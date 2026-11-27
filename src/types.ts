@@ -774,6 +774,8 @@ export interface PricingConfig {
   price_unit_label?: string;
   price_quantity_factor?: number;
   base_fee?: number;
+  /** A fixed charge per day (subscription, standing charge), added for every day of the period begun so far. */
+  daily_fee?: number;
   currency?: string;
 }
 
@@ -2492,6 +2494,11 @@ export interface M3EnergyUsageCardConfig extends DetailModeConfig, NotifyConfigB
   /** Rows per device from the energy dashboard's individual devices. */
   show_devices?: boolean;
   max_devices?: number;
+  /**
+   * A fixed charge per day (subscription, standing charge), as its own row
+   * in the table: the amount times the days of the period begun so far.
+   */
+  daily_fee?: number;
   /** Override the energy dashboard's sources (statistic ids). */
   sources?: {
     grid_from?: string[];

@@ -94,9 +94,8 @@ export function formatCurrencyParts(
 
 // €/month base fee prorated to `days` days of the *actual* current calendar
 // month (28-31), not a flat /30 — matters at the edges of short/long months.
-export function proratedBaseFee(baseFeeMonthly: number, days: number): number {
-  const now = new Date();
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+export function proratedBaseFee(baseFeeMonthly: number, days: number, month: Date = new Date()): number {
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   return (baseFeeMonthly / daysInMonth) * days;
 }
 

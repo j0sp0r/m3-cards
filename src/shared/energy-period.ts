@@ -154,3 +154,14 @@ export function kindFromRange(start: Date, end: Date | undefined): EnergyPeriodK
   if (days <= 31.5) return "month";
   return "year";
 }
+
+/**
+ * Calendar days of [start, end) that have begun by `now`: a fixed daily
+ * charge (a subscription, a standing charge) is owed for each of them, today
+ * included, and for none still to come.
+ */
+export function daysBegun(start: Date, end: Date, now: Date): number {
+  let n = 0;
+  for (const d = new Date(start); d < end && d <= now; d.setDate(d.getDate() + 1)) n++;
+  return n;
+}

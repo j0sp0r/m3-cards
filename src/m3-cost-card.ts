@@ -48,6 +48,7 @@ import {
   getGridCostEntities,
 } from "./shared/pricing";
 import { activateOnKey } from "./shared/a11y";
+import { daysBegun } from "./shared/energy-period";
 import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { formatNumber } from "./shared/formatting";
@@ -300,10 +301,23 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
       this._bucketValues = bucketize(currentDayMap, window);
       let total = Array.from(currentDayMap.values()).reduce((a, b) => a + b, 0);
       if (period === "month" && this._config.base_fee) {
-        total += proratedBaseFee(this._config.base_fee, bucketsElapsed(period, window, now));
+        // Prorated by the viewed month's own length, not the current one's.
+        total += proratedBaseFee(this._config.base_fee, bucketsElapsed(period, window, now), window.start);
+      }
+      if (this._config.daily_fee) {
+        // Every period, every day begun: a browsed month counts all its days.
+        total += this._config.daily_fee * daysBegun(window.start, window.complete ? window.end : now, now);
       }
       this._totalSoFar = total;
-      this._previousPeriodTotal = Array.from(prevDayMap.values()).reduce((a, b) => a + b, 0);
+      let previous = Array.from(prevDayMap.values()).reduce((a, b) => a + b, 0);
+      // The fixed charges on both sides, or the comparison reads them as use.
+      if (period === "month" && this._config.base_fee) {
+        previous += proratedBaseFee(this._config.base_fee, bucketsTotal(period, prevWindow.start), prevWindow.start);
+      }
+      if (this._config.daily_fee) {
+        previous += this._config.daily_fee * daysBegun(prevWindow.start, prevWindow.end, now);
+      }
+      this._previousPeriodTotal = previous;
     } catch (e) {
       console.error("m3-cost-card: failed to load cost data", e);
     } finally {

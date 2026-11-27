@@ -14,6 +14,16 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   ticks only while on screen.
 - **Camera card, `sensors`:** up to two readings per camera beside its name,
   such as a nursery's temperature and humidity. A tap opens the sensor.
+- **Energy usage and cost cards, `daily_fee`:** a fixed charge per day, such as
+  a subscription, for every day of the period begun so far. The usage card
+  shows it as its own table row, the cost card adds it to the total in any
+  period and to its notification (#56).
+
+### Fixed
+
+- **Cost card:** `base_fee` on a past month was prorated by the length of the
+  current month, and the comparison with the period before left it out of
+  that period, so a base fee read as more use.
 
 ## [2.12.0] – 2026-11-27
 

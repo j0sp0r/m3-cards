@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
+import { daysBegun,
   bucketOf,
   bucketsOf,
   getSharedPeriod,
@@ -61,5 +61,22 @@ describe("energy periods", () => {
     expect(haEnergyCollection({ _energy: c })).toBe(c);
     expect(haEnergyCollection({ _energy_x: c }, "x")).toBe(c);
     expect(kindFromRange(new Date(2026, 10, 1), new Date(2026, 10, 30, 23, 59))).toBe("month");
+  });
+});
+
+describe("daysBegun", () => {
+  const at = (s: string) => new Date(s);
+  it("counts today and no day still to come", () => {
+    const month = periodFor("month", at("2026-11-27T10:00:00"));
+    expect(daysBegun(month.start, month.end, at("2026-11-27T10:00:00"))).toBe(27);
+    expect(daysBegun(month.start, month.end, at("2026-11-01T00:00:00"))).toBe(1);
+  });
+  it("counts every day of a period that is over, and none of one ahead", () => {
+    const oct = periodFor("month", at("2026-10-15T12:00:00"));
+    expect(daysBegun(oct.start, oct.end, at("2026-11-27T10:00:00"))).toBe(31);
+    const dec = periodFor("month", at("2026-12-15T12:00:00"));
+    expect(daysBegun(dec.start, dec.end, at("2026-11-27T10:00:00"))).toBe(0);
+    const day = periodFor("day", at("2026-11-20T12:00:00"));
+    expect(daysBegun(day.start, day.end, at("2026-11-27T10:00:00"))).toBe(1);
   });
 });

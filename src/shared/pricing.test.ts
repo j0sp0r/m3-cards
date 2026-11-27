@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { getGridCostEntities } from "./pricing";
+import { proratedBaseFee, getGridCostEntities } from "./pricing";
 import type { HomeAssistant } from "../types";
 
 function hassWith(prefs: unknown, info: unknown | Error) {
@@ -54,5 +54,12 @@ describe("getGridCostEntities", () => {
   it("still uses stat_cost when energy/info cannot be read", async () => {
     const hass = hassWith(tariffs("sensor.my_cost"), new Error("unknown command"));
     expect(await getGridCostEntities(hass)).toEqual(["sensor.my_cost"]);
+  });
+});
+
+describe("proratedBaseFee", () => {
+  it("divides by the length of the month the days belong to", () => {
+    expect(proratedBaseFee(28, 28, new Date(2026, 1, 10))).toBeCloseTo(28);
+    expect(proratedBaseFee(31, 31, new Date(2026, 9, 10))).toBeCloseTo(31);
   });
 });

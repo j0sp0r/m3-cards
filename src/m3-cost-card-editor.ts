@@ -166,12 +166,14 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
     }
 
     const baseFee = cfg.base_fee ?? 0;
-    const expr =
+    const dailyFee = cfg.daily_fee ?? 0;
+    let expr =
       baseFee === 0
         ? quantityToCost
         : mode === "month_end"
           ? `${quantityToCost} + ${baseFee}`
           : `${quantityToCost} + (${baseFee} * now().day / ${DAYS_IN_MONTH})`;
+    if (dailyFee) expr += mode === "month_end" ? ` + (${dailyFee} * ${DAYS_IN_MONTH})` : ` + (${dailyFee} * now().day)`;
 
     // Same normalisation the card asks the recorder for. Skipped in custom
     // mode, where the user's own factor does the converting.
@@ -475,6 +477,7 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
       });
     }
     schema.push({ name: "base_fee", selector: { number: { min: 0, step: 0.5, mode: "box" } } });
+    schema.push({ name: "daily_fee", selector: { number: { min: 0, step: 0.01, mode: "box" } } });
     schema.push({ name: "currency", selector: { text: {} } });
     return schema;
   }
@@ -532,6 +535,7 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
       entity: "editor_cost_entity",
       statistic_type: "editor_energy_statistic_type",
       base_fee: "editor_cost_base_fee",
+      daily_fee: "editor_cost_daily_fee",
       currency: "editor_cost_currency",
       name: "editor_name",
       icon: "editor_icon",
@@ -635,6 +639,7 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
       entity: this._config.entity,
       statistic_type: this._config.statistic_type ?? "auto",
       base_fee: this._config.base_fee ?? 0,
+      daily_fee: this._config.daily_fee ?? 0,
       currency: this._config.currency ?? DEFAULT_COST_CURRENCY,
     };
     const contentData = {
@@ -671,6 +676,9 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
             ></ha-form>
             ${this._config.base_fee
               ? html`<div class="hint">${this._t("editor_cost_base_fee_helper")}</div>`
+              : nothing}
+            ${this._config.daily_fee
+              ? html`<div class="hint">${this._t("editor_cost_daily_fee_helper")}</div>`
               : nothing}
           </div>
         </ha-expansion-panel>

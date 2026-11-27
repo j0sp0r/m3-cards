@@ -71,6 +71,7 @@ export class M3EnergyUsageCardEditor extends LitElement implements LovelaceCardE
       { name: "show_self_sufficiency", selector: { boolean: {} } },
       { name: "show_devices", selector: { boolean: {} } },
       { name: "max_devices", selector: { number: { min: 1, max: 50, mode: "box" } } },
+      { name: "daily_fee", selector: { number: { min: 0, step: 0.01, mode: "box" } } },
       { name: "collection_key", selector: { text: {} } },
     ];
   }
@@ -87,6 +88,7 @@ export class M3EnergyUsageCardEditor extends LitElement implements LovelaceCardE
       show_self_sufficiency: "editor_usage_show_self",
       show_devices: "editor_usage_show_devices",
       max_devices: "editor_usage_max_devices",
+      daily_fee: "editor_usage_daily_fee",
       collection_key: "editor_usage_key",
       notify_mode: "editor_usage_notify_mode",
       notify_time: "editor_notify_time",
@@ -284,6 +286,7 @@ export class M3EnergyUsageCardEditor extends LitElement implements LovelaceCardE
       show_self_sufficiency: c.show_self_sufficiency !== false,
       show_devices: c.show_devices === true,
       max_devices: c.max_devices ?? 10,
+      daily_fee: c.daily_fee,
       collection_key: c.collection_key ?? "",
     };
     return html`

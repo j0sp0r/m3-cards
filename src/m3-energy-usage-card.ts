@@ -44,6 +44,7 @@ import {
   bucketsOf,
   getSharedPeriod,
   haEnergyCollection,
+  daysBegun,
   isFuture,
   kindFromRange,
   periodFor,
@@ -465,6 +466,8 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
     if (src.solar.length) rows.push({ key: "solar", label: this._t("usage_solar"), kwh: u.solar, entity: src.solar[0] });
     if (src.batteryFrom.length) rows.push({ key: "battery", label: this._t("usage_battery"), kwh: u.battery, entity: src.batteryFrom[0] });
     if (src.gridTo.length) rows.push({ key: "export", label: this._t("usage_export"), kwh: u.export, money: d.compensation, entity: src.gridTo[0] });
+    const fee = this._config?.daily_fee;
+    const feeDays = fee && fee > 0 ? daysBegun(d.period.start, d.period.end, new Date()) : 0;
     const devices = (this._config?.show_devices ? d.devices : []).slice(0, this._config?.max_devices ?? 10);
     return html`
       <div class="table" role="table">
@@ -482,6 +485,14 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
             <span class="tcost" role="cell">${this._money(r.money)}</span>
           </div>`,
         )}
+        ${feeDays
+          ? html`<div class="trow" role="row" title=${this._t("usage_daily_fee_days").replace("{n}", String(feeDays))}>
+              <ha-icon class="dicon" icon="mdi:calendar-today-outline"></ha-icon>
+              <span class="tname" role="cell">${this._t("usage_daily_fee")}</span>
+              <span class="tkwh" role="cell">${this._t("usage_daily_fee_days").replace("{n}", String(feeDays))}</span>
+              <span class="tcost" role="cell">${this._money(fee! * feeDays)}</span>
+            </div>`
+          : nothing}
       </div>
       ${devices.length
         ? html`<div class="table" role="table" aria-label=${this._t("usage_devices")}>
