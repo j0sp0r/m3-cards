@@ -1540,6 +1540,15 @@ export interface M3WeatherCardConfig extends DetailModeConfig {
   show_hourly_icons?: boolean;
   show_hourly_temperatures?: boolean;
   show_temp_axis?: boolean;
+  /**
+   * A large clock with the date above the current conditions, for a wall
+   * tablet's screensaver. Default false.
+   */
+  show_clock?: boolean;
+  /** 12 or 24 hours; "auto" follows the user's Home Assistant profile. */
+  time_format?: "auto" | "12" | "24";
+  /** The date under the clock. Default true. */
+  show_date?: boolean;
   accent_color?: string;
   accent_opacity?: number;
   precipitation_color?: string;
@@ -2240,6 +2249,11 @@ export interface CameraConfig {
   icon?: string;
   /** Battery level in %. */
   battery?: string;
+  /**
+   * Up to two readings beside the name, such as a nursery's temperature and
+   * humidity. They change with the camera.
+   */
+  sensors?: string[];
   /** event.* or binary_sensor.* for the doorbell. */
   doorbell?: string;
   motion?: string;

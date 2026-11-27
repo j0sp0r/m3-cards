@@ -5,6 +5,7 @@
 // for a camera that has none of its own. The card then only ever reads one
 // shape.
 
+import { CAMERA_MAX_SENSORS } from "../const";
 import type { CameraConfig, M3CameraCardConfig } from "../types";
 
 /**
@@ -47,9 +48,15 @@ export function cameraEntities(cam: CameraConfig): string[] {
   return [
     cam.camera,
     cam.battery,
+    ...cameraSensors(cam),
     ...eventEntities(cam),
     cam.door_action?.feedback_entity,
   ].filter((e): e is string => !!e);
+}
+
+/** The readings shown beside the camera's name: two at most, so the name keeps its room. */
+export function cameraSensors(cam: CameraConfig): string[] {
+  return (cam.sensors ?? []).filter((e): e is string => typeof e === "string" && !!e).slice(0, CAMERA_MAX_SENSORS);
 }
 
 /** The entities whose changes are events, with the role each plays. */

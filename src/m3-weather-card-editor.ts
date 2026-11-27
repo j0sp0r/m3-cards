@@ -67,6 +67,25 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
   private _contentSchema(): SchemaEntry[] {
     return [
       { name: "name", selector: { text: {} } },
+      { name: "show_clock", selector: { boolean: {} } },
+      ...(this._config?.show_clock
+        ? [
+            {
+              name: "time_format",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "auto", label: this._t("editor_weather_time_format_auto") },
+                    { value: "24", label: "24 h" },
+                    { value: "12", label: "12 h" },
+                  ],
+                },
+              },
+            },
+            { name: "show_date", selector: { boolean: {} } },
+          ]
+        : []),
       { name: "show_current", selector: { boolean: {} } },
       { name: "decimals", selector: { number: { min: 0, max: 2, step: 1, mode: "box" } } },
       { name: "hours", selector: { number: { min: 0, max: 24, step: 1, mode: "box" } } },
@@ -161,6 +180,9 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
       entity: "editor_entity",
       name: "editor_name",
       show_current: "editor_weather_show_current",
+      show_clock: "editor_weather_show_clock",
+      time_format: "editor_weather_time_format",
+      show_date: "editor_weather_show_date",
       hours: "editor_weather_hours",
       show_chart: "editor_weather_show_chart",
       show_hour_labels: "editor_weather_show_hour_labels",
@@ -260,6 +282,9 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
     const entityData = { entity: this._config.entity };
     const contentData = {
       name: this._config.name,
+      show_clock: this._config.show_clock ?? false,
+      time_format: this._config.time_format ?? "auto",
+      show_date: this._config.show_date ?? true,
       show_current: this._config.show_current ?? true,
       decimals: this._config.decimals ?? 0,
       hours: this._config.hours,

@@ -2249,6 +2249,25 @@ temperature itself, on a fixed outdoor scale: blue up to 0 °C, cyan around
 in between. A cold week stays blue and a hot one turns red, rather than every
 week running from blue to red.
 
+### A clock for a wall tablet
+
+`show_clock: true` puts a large clock with the date above the current
+conditions — a screensaver for a kiosk dashboard. The clock grows with the
+card, so it fills a tablet and still fits a half-width slot. With `days: 5`
+and `show_days_toggle: false` the five days stand below it without a button.
+
+```yaml
+type: custom:m3-weather-card
+entity: weather.forecast_home
+show_clock: true
+days: 5
+show_days_toggle: false
+```
+
+The time follows the 12/24-hour setting of your Home Assistant profile
+unless `time_format` names one, and Home Assistant's time zone. It changes on
+the minute, and only while the card is on screen.
+
 ### Your own sensors
 
 A weather entity does not always carry everything: many have no feels-like
@@ -2291,6 +2310,9 @@ tap_action:
 | `show_hourly_temperatures` | boolean | `true` | Temperature per shown hour |
 | `show_hour_labels` | boolean | `true` | The hour under each column. Without it the temperatures say nothing about when they apply |
 | `show_temp_axis` | boolean | `false` | Min/mid/max temperature marks along the curve |
+| `show_clock` | boolean | `false` | A large clock with the date above the current conditions |
+| `time_format` | `auto`\|`12`\|`24` | `auto` | The clock's hours; `auto` follows your Home Assistant profile |
+| `show_date` | boolean | `true` | The date under the clock |
 | `accent_color` | string | solar yellow; `primary` on a card added from the card picker | Curve color |
 | `precipitation_color` | string | `#6ba7dc` | Precipitation bar color |
 | `gradient_color` | string | same as `accent_color` | Gradient fill under the curve |
@@ -9182,8 +9204,9 @@ cameras:
 
 ### States
 
-- **At rest:** the camera's name, "Last: Doorbell at 14:12", a battery pill
-  (red below 30 %) and the still with "Still · 14:12". The still is fetched
+- **At rest:** the camera's name, "Last: Doorbell at 14:12", up to two
+  readings of your own (`sensors`, say a nursery's temperature and humidity),
+  a battery pill (red below 30 %) and the still with "Still · 14:12". The still is fetched
   again every `snapshot_refresh` seconds, but only while the card is on
   screen, and at once after an event.
 - **Motion, a person, a parcel:** the icon takes the event's colour (green
@@ -9417,6 +9440,7 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `cameras[].camera` | entity | – | The camera. Leave it out for an intercom without one; `doorbell` is then required |
 | `cameras[].name` / `icon` | string | the entity's | Name and icon for header and chip |
 | `cameras[].battery` | entity | – | Battery level in %, as a pill in the header |
+| `cameras[].sensors` | list of entities | – | Up to two readings beside the name, such as a room's temperature and humidity. A tap opens the sensor; they change with the camera |
 | `cameras[].doorbell` | entity | – | `event.*` or `binary_sensor.*` that rings |
 | `cameras[].person` / `package` / `motion` | entity | – | `event.*` or `binary_sensor.*` per kind of detection |
 | `cameras[].events` | list | – | Further event entities for the timeline |

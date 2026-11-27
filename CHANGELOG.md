@@ -4,6 +4,17 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Added
+
+- **Weather card, `show_clock`:** a large clock with the date above the
+  current conditions, for a wall tablet's screensaver. It grows with the card,
+  follows the profile's 12/24-hour setting unless `time_format` names one, and
+  ticks only while on screen.
+- **Camera card, `sensors`:** up to two readings per camera beside its name,
+  such as a nursery's temperature and humidity. A tap opens the sensor.
+
 ## [2.12.0] – 2026-11-27
 
 ### Added

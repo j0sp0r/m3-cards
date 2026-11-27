@@ -3498,6 +3498,8 @@ export const CAMERA_LIVE_LINGER_MAX_MS = 4000;
 export const CAMERA_IMAGE_RETRY_MS = [10_000, 30_000, 60_000] as const;
 /** Battery pill turns to the error colour below this. */
 export const CAMERA_BATTERY_LOW = 30;
+/** Readings beside a camera's name in the card header. */
+export const CAMERA_MAX_SENSORS = 2;
 /** Round icon buttons beside "Watch live" before the rest go to a menu. */
 export const CAMERA_MAX_ICON_BUTTONS = 3;
 /** Colours per event kind: the info container for a ring, accent green for a person, amber for a parcel. */

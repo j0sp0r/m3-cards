@@ -54,6 +54,8 @@ import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { runHaAction, navigateTo, isActionable } from "./shared/actions";
 import { isMissingState } from "./shared/entity-actions";
+import { VisibleTicker } from "./shared/visible-ticker";
+import { uses12Hour } from "./shared/ha-time";
 
 console.info(
   `%c M3-WEATHER-CARD %c v${CARD_VERSION} `,
@@ -175,6 +177,8 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
   @state() private _measuredWidth = 300;
   @state() private _curveRevealed = false;
   @state() private _daysExpanded = false;
+  /** The clock's minute, so a tick only renders when the reading changes. */
+  @state() private _clockMinute = 0;
 
   @query(".hourly-wrap") private _hourlyWrapEl?: HTMLDivElement;
 
@@ -182,6 +186,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
   private _refreshTimer?: number;
   private _lastFetchKey?: string;
   private _resizeObserver?: ResizeObserver;
+  private _clockTicker?: VisibleTicker;
   // Snapshot of the entity while it was last available, so a transient
   // "unavailable" (e.g. the weather integration briefly losing connectivity)
   // keeps showing the last known conditions instead of blanking the card.
@@ -246,6 +251,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       this._lastFetchKey = undefined;
       this._maybeFetch();
     }, WEATHER_REFRESH_MS);
+    this._syncClock();
   }
 
   public disconnectedCallback(): void {
@@ -255,10 +261,29 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       this._refreshTimer = undefined;
     }
     this._resizeObserver?.disconnect();
+    this._clockTicker?.disconnect();
+    this._clockTicker = undefined;
+  }
+
+  // Ticks once a minute, and only while the card is on screen and its tab in
+  // front: a wall tablet's screensaver runs for weeks.
+  private _syncClock(): void {
+    const want = !!this._config?.show_clock && this.isConnected;
+    if (want && !this._clockTicker) {
+      this._clockTicker = new VisibleTicker(this, (now) => {
+        const minute = Math.floor(now / 60_000);
+        if (minute !== this._clockMinute) this._clockMinute = minute;
+      });
+      this._clockTicker.connect();
+    } else if (!want && this._clockTicker) {
+      this._clockTicker.disconnect();
+      this._clockTicker = undefined;
+    }
   }
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    if (changed.has("_config")) this._syncClock();
     this._maybeFetch();
     if (this._hourlyWrapEl && !this._resizeObserver) {
       this._resizeObserver = new ResizeObserver((entries) => {
@@ -483,6 +508,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
           class="card-inner ${glassCardClass(this._config.glass_background)} ${animClass}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
+          ${this._config.show_clock ? this._renderClock() : nothing}
           ${showCurrent || chips.length > 0
             ? html`
                 <div
@@ -516,6 +542,40 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
           ${days > 0 ? this._renderDaily(days) : nothing}
         </div>
       </ha-card>
+    `;
+  }
+
+  private _renderClock() {
+    const now = new Date(this._clockMinute ? this._clockMinute * 60_000 : Date.now());
+    const format = this._config?.time_format ?? "auto";
+    const hour12 = format === "12" || (format === "auto" && uses12Hour(this.hass));
+    const zone = this.hass?.config?.time_zone;
+    const fmt = (opts: Intl.DateTimeFormatOptions) => {
+      try {
+        return new Intl.DateTimeFormat(this._language, { ...opts, timeZone: zone });
+      } catch {
+        // An unknown zone: the device's own time rather than a broken card.
+        return new Intl.DateTimeFormat(this._language, opts);
+      }
+    };
+    const parts = fmt({ hour: hour12 ? "numeric" : "2-digit", minute: "2-digit", hour12 }).formatToParts(now);
+    // AM/PM sits smaller beside the digits, as on a clock face.
+    const time = parts
+      .filter((p) => p.type !== "dayPeriod")
+      .map((p) => p.value)
+      .join("")
+      .trim();
+    const period = parts.find((p) => p.type === "dayPeriod")?.value;
+    const showDate = this._config?.show_date ?? true;
+    return html`
+      <div class="clock">
+        <div class="clock-time">
+          ${time}${period ? html`<span class="clock-period">${period}</span>` : nothing}
+        </div>
+        ${showDate
+          ? html`<div class="clock-date">${fmt({ weekday: "long", day: "numeric", month: "long" }).format(now)}</div>`
+          : nothing}
+      </div>
     `;
   }
 
@@ -827,6 +887,36 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         gap: 12px;
         cursor: pointer;
+      }
+
+      /* The screensaver clock: the largest thing on the card, scaled with it
+         so it fills a wall tablet and still fits a half-width slot. */
+      .clock {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .clock-time {
+        font-size: clamp(44px, 19cqi, 128px);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        color: var(--m3p-text);
+      }
+
+      .clock-period {
+        font-size: 0.32em;
+        font-weight: 500;
+        letter-spacing: 0;
+        margin-inline-start: 0.25em;
+        color: var(--m3p-secondary-text);
+      }
+
+      .clock-date {
+        font-size: clamp(14px, 4.4cqi, 24px);
+        color: var(--m3p-secondary-text);
       }
 
 

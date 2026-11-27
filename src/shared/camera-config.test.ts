@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cameraEntities, initialCamera, normalizeCameras } from "./camera-config";
+import { cameraEntities, cameraSensors, initialCamera, normalizeCameras } from "./camera-config";
 
 describe("normalizeCameras", () => {
   it("takes the short forms", () => {
@@ -35,5 +35,13 @@ describe("initialCamera / cameraEntities", () => {
   });
   it("lists what a camera reads", () => {
     expect(cameraEntities(cams[1])).toEqual(["camera.b", "sensor.bat", "event.ding"]);
+  });
+  it("shows two readings at most and listens to them", () => {
+    const [cam] = normalizeCameras({
+      type: "x",
+      cameras: [{ camera: "camera.kids", sensors: ["sensor.t", "", "sensor.h", "sensor.co2"] }],
+    });
+    expect(cameraSensors(cam)).toEqual(["sensor.t", "sensor.h"]);
+    expect(cameraEntities(cam)).toEqual(["camera.kids", "sensor.t", "sensor.h"]);
   });
 });

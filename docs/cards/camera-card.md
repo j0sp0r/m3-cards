@@ -28,8 +28,9 @@ cameras:
 
 ### States
 
-- **At rest:** the camera's name, "Last: Doorbell at 14:12", a battery pill
-  (red below 30 %) and the still with "Still · 14:12". The still is fetched
+- **At rest:** the camera's name, "Last: Doorbell at 14:12", up to two
+  readings of your own (`sensors`, say a nursery's temperature and humidity),
+  a battery pill (red below 30 %) and the still with "Still · 14:12". The still is fetched
   again every `snapshot_refresh` seconds, but only while the card is on
   screen, and at once after an event.
 - **Motion, a person, a parcel:** the icon takes the event's colour (green
@@ -263,6 +264,7 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `cameras[].camera` | entity | – | The camera. Leave it out for an intercom without one; `doorbell` is then required |
 | `cameras[].name` / `icon` | string | the entity's | Name and icon for header and chip |
 | `cameras[].battery` | entity | – | Battery level in %, as a pill in the header |
+| `cameras[].sensors` | list of entities | – | Up to two readings beside the name, such as a room's temperature and humidity. A tap opens the sensor; they change with the camera |
 | `cameras[].doorbell` | entity | – | `event.*` or `binary_sensor.*` that rings |
 | `cameras[].person` / `package` / `motion` | entity | – | `event.*` or `binary_sensor.*` per kind of detection |
 | `cameras[].events` | list | – | Further event entities for the timeline |

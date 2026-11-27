@@ -54,7 +54,8 @@ import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from ".
 import { syncDialogOpenState } from "./shared/popup-card";
 import { ensureHaCardDefined } from "./shared/card-helpers";
 import { openEntityDetail } from "./shared/entity-detail";
-import { cameraEntities, eventEntities, initialCamera, normalizeCameras, type CameraEntry } from "./shared/camera-config";
+import { chipStateText } from "./shared/info-chips";
+import { cameraEntities, cameraSensors, eventEntities, initialCamera, normalizeCameras, type CameraEntry } from "./shared/camera-config";
 import {
   currentDetection,
   eventFromChange,
@@ -986,7 +987,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         icon: ringing ? "mdi:bell-ring-outline" : cam.icon ?? this._defaultIcon(cam),
         name: ringing ? this._t("camera_ringing") : name,
         subtitle,
-        right: this._renderBattery(cam),
+        right: this._renderHeaderPills(cam),
       })}
       ${cam.camera
         ? this._renderStage(cam, st, unavailable, ringing, det?.kind, inOverlay || !overlayMode)
@@ -1022,6 +1023,47 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         ${renderConfirmDialog({ request: this._confirm, host: this, onCancel: () => (this._confirm = undefined) })}
       </ha-card>
     `;
+  }
+
+  /** The camera's own readings, then its battery, as pills beside the name. */
+  private _renderHeaderPills(cam: CameraEntry): TemplateResult | undefined {
+    const sensors = cameraSensors(cam)
+      .map((id) => this._renderSensor(id))
+      .filter((t): t is TemplateResult => !!t);
+    const battery = this._renderBattery(cam);
+    if (!sensors.length && !battery) return undefined;
+    if (!sensors.length) return battery;
+    return html`<div class="header-pills">${sensors}${battery ?? nothing}</div>`;
+  }
+
+  private _renderSensor(entityId: string): TemplateResult | undefined {
+    const st = this.hass?.states[entityId];
+    if (!st || st.state === "unavailable" || st.state === "unknown") return undefined;
+    const dc = st.attributes.device_class as string | undefined;
+    const icon =
+      (st.attributes.icon as string | undefined) ??
+      (dc === "temperature"
+        ? "mdi:thermometer"
+        : dc === "humidity"
+          ? "mdi:water-percent"
+          : dc === "carbon_dioxide"
+            ? "mdi:molecule-co2"
+            : dc === "illuminance"
+              ? "mdi:brightness-5"
+              : "mdi:gauge");
+    const text = chipStateText(this.hass, this._lang, st, st.state);
+    const label = `${(st.attributes.friendly_name as string | undefined) ?? entityId}: ${text}`;
+    return html`<button
+      class="battery sensor"
+      aria-label=${label}
+      title=${label}
+      @click=${(e: Event) => {
+        e.stopPropagation();
+        this._moreInfo(entityId);
+      }}
+    >
+      <ha-icon icon=${icon}></ha-icon>${text}
+    </button>`;
   }
 
   private _renderBattery(cam: CameraEntry): TemplateResult | undefined {
@@ -1339,6 +1381,33 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .battery ha-icon {
         --mdc-icon-size: 18px;
+      }
+      /* Readings beside the name; where the name would be cut short, they
+         take a line of their own under it instead. */
+      .m3-header {
+        flex-wrap: wrap;
+        row-gap: 8px;
+      }
+      .m3-header .m3-text-block {
+        flex: 1 1 120px;
+      }
+      .header-pills {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .battery.sensor {
+        border: none;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        color: inherit;
+        cursor: pointer;
+      }
+      .battery.sensor:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
       }
       .battery.low {
         color: var(--error-color, #db4437);

@@ -43,6 +43,7 @@ const LABELS: Record<string, TranslationKey> = {
   name: "editor_name",
   icon: "editor_icon",
   battery: "editor_camera_battery",
+  sensors: "editor_camera_sensors",
   doorbell: "editor_camera_doorbell",
   person: "editor_camera_person",
   package: "editor_camera_package",
@@ -132,6 +133,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
       { name: "package", selector: ev },
       { name: "motion", selector: ev },
       { name: "battery", selector: { entity: { domain: "sensor", device_class: "battery" } } },
+      { name: "sensors", selector: { entity: { domain: "sensor", multiple: true } } },
       {
         name: "live_provider",
         selector: {
@@ -176,6 +178,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
       package: c.package ?? "",
       motion: c.motion ?? "",
       battery: c.battery ?? "",
+      sensors: c.sensors ?? [],
       live_provider: c.live_provider ?? "auto",
       snapshot_url_template: c.snapshot_url_template ?? "",
       door_tap_action: c.door_action?.tap_action,
@@ -199,6 +202,9 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
       if (typeof val === "string" && val) next[key] = val;
       else delete next[key];
     }
+    const sensors = Array.isArray(v.sensors) ? (v.sensors as string[]).filter(Boolean).slice(0, 2) : [];
+    if (sensors.length) next.sensors = sensors;
+    else delete next.sensors;
     if (v.live_provider && v.live_provider !== "auto") next.live_provider = v.live_provider as CameraConfig["live_provider"];
     else delete next.live_provider;
     const doorAction = v.door_tap_action as HaActionConfig | undefined;
