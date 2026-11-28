@@ -9,6 +9,7 @@ import {
   type SVGTemplateResult,
   type TemplateResult,
 } from "lit";
+import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 import type {
@@ -778,7 +779,6 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     const accent = this._accent;
     const rule = this._rule;
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
-    const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_APPLIANCE_RADIUS, cfg.corners);
 
     const iconBg = tintOn(this, accent, cfg.accent_opacity, APPLIANCE_ICON_TINT);
     const cssVars = buildCssVars({
@@ -824,6 +824,9 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
           ? "done"
           : "running";
     this._machinePhase = phase;
+    const running = phase === "running" && !unavailable && !tile;
+    const radius = resolveCornerRadius(stateRadius(cfg, running, DEFAULT_APPLIANCE_RADIUS), cfg.corners);
+    const fill = stateFill(this, cfg, running, accent);
     // A new run, or a machine emptied, starts the "Done … ago" clock afresh.
     if (phase !== "done" && !unavailable && !tile) this._forgetDone();
     const remaining = phase === "running" ? progress?.remaining : undefined;
@@ -924,7 +927,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
           class="card-inner phase-${phase} ${glassCardClass(cfg.glass_background)} ${
             unavailable ? "off" : ""
           } ${this._narrow ? "narrow" : ""} ${shouldAnimate(cfg.animation) ? "" : "no-animations"}"
-          style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
+          style=${`border-radius: ${radius};${fill || (cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "")}`}
         >
           ${renderCardHeader({
             icon: rule?.icon ?? cfg.icon ?? DEFAULT_APPLIANCE_ICON,

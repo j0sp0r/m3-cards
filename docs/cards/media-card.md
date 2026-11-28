@@ -105,5 +105,7 @@ playing_layout: compact
 | `animation` | `auto` \| `on` \| `off` | `auto` | Progress/volume animation; `auto`/`on` respect `prefers-reduced-motion` |
 | `glass_background` | boolean | `true` | Frosted glass background |
 | `radius` / `corners` | number / object | `28` | Corner radius, optional per corner |
+| `shape_by_state` | boolean | `false` | While it plays, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | boolean | `false` | While it plays, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 
 </details>

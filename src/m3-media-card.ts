@@ -1,4 +1,5 @@
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
+import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 import type {
@@ -948,7 +949,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const accentColor =
       configuredAccent ?? (this._config.use_artwork_color ? this._artworkColor : undefined) ?? DEFAULT_MEDIA_ACCENT;
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(this._config);
-    const radius = resolveCornerRadius(this._config.radius ?? DEFAULT_MEDIA_RADIUS, this._config.corners);
+    const playing = state === "playing";
+    const radius = resolveCornerRadius(stateRadius(this._config, playing, DEFAULT_MEDIA_RADIUS), this._config.corners);
+    const fill = stateFill(this, this._config, playing, accentColor);
     const animClass = shouldAnimate(this._config.animation) ? "" : "no-animations";
 
     // The glyph sits on this well, not on the card, so its contrast has to be
@@ -977,7 +980,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
         <div
           class="card-inner ${glassCardClass(this._config.glass_background)} ${animClass}"
-          style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
+          style=${`border-radius: ${radius};${fill || (cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "")}`}
         >
           ${isPlaybackState ? this._renderPlayback(entity, attrs, name) : this._renderCompact(entity, attrs, name)}
         </div>

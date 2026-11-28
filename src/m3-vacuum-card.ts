@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HaActionConfig,
@@ -512,7 +513,9 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     // A configured accent pins the card to one colour; without one the state
     // is the colour, which is the whole point of the header.
     const accent = this._accent(activity);
-    const radius = `${this._config.radius ?? DEFAULT_VACUUM_RADIUS}px`;
+    const busy = activity === "cleaning" || activity === "returning";
+    const radius = `${stateRadius(this._config, busy, DEFAULT_VACUUM_RADIUS)}px`;
+    const fill = stateFill(this, this._config, busy, accent);
     // The state and the battery never fold. Start/Pause folds only when
     // `collapse_blocks` names `controls` — a card folded to its header then
     // looks like every other folded card. Of what is below, the fold hides
@@ -538,7 +541,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         <div
           class="card-inner ${glassCardClass(this._config.glass_background)}"
           style=${`border-radius: ${radius};${
-            colors.cardBackgroundCss ? ` background: ${colors.cardBackgroundCss};` : ""
+            fill || (colors.cardBackgroundCss ? ` background: ${colors.cardBackgroundCss};` : "")
           }`}
         >
           ${this._renderHeader(activity, pending)}

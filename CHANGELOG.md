@@ -77,9 +77,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
-- **Compact climate card, `shape_by_state` and `active_fill`:** while the
-  thermostat is on, its corners tighten and it takes a wash of the mode's
-  colour, so it reads like the button cards beside it in a room card.
+- **`shape_by_state` and `active_fill` beyond the button card:** the climate,
+  compact climate, appliance, vacuum, media and printer cards can tighten
+  their corners while on or busy, and take a wash of their colour
+  (`shared/state-shape.ts`); off, they keep their own radius. The compact
+  climate card's on/off button also follows the buttons' icon well (a circle
+  off, a squircle on), and `power_fill: solid` fills it with the colour.
 - **Room card, nested `cards`:** a card with `grid_options.columns: full` (or
   12) spans the whole row, and `rows: 2` (up to 4) makes it that many rows
   tall with the other cards beside it — a thermostat next to two buttons.

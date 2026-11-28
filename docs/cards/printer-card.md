@@ -161,6 +161,8 @@ number their slots 1–4, and merging them would quietly hide half the filament.
 | `chip_style` | string | `pill` | `pill` or `tile` |
 | `nozzle_temp_entity`, `nozzle_target_entity`, `bed_temp_entity`, `bed_target_entity`, `chamber_temp_entity`, `speed_entity`, `speed_state_entity`, `start_time_entity`, `end_time_entity`, `power_entity`, `camera_entity`, `light_entity` | string | discovered | Override any lookup that got it wrong. |
 | `accent_color`, `text_color`, `card_background`, `glass_background`, `radius`, `corners`, `card_version` | — | — | The usual shared appearance options. |
+| `shape_by_state` | boolean | `false` | While it prints, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | boolean | `false` | While it prints, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 
 ## There is no Start button
 

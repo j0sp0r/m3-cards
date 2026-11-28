@@ -1,4 +1,5 @@
 import { RADIUS } from "./shared/tokens";
+import { stateFill, stateRadius } from "./shared/state-shape";
 import {
   LitElement,
   html,
@@ -782,10 +783,8 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       minTemp,
       maxTemp,
       limits,
-      radius: resolveCornerRadius(
-        config.radius ?? DEFAULT_CLIMATE_RADIUS,
-        config.corners,
-      ),
+      radius: resolveCornerRadius(stateRadius(config, active, DEFAULT_CLIMATE_RADIUS), config.corners),
+      fill: stateFill(this, config, active, modeColor),
       heightStyle: config.height ? `min-height: ${config.height}px;` : "",
       animClass: shouldAnimate(config.animation) ? "" : "no-animations",
     };
@@ -895,7 +894,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       >
         <div
           class="card-inner style-tiles ${glassCardClass(config.glass_background)} ${v.animClass}"
-          style=${`border-radius: ${v.radius}; ${v.heightStyle}`}
+          style=${`border-radius: ${v.radius}; ${v.heightStyle}${v.fill}`}
         >
           ${this._renderHeader(v)}
 
@@ -1306,7 +1305,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       >
         <div
           class="card-inner style-expressive ${glassCardClass(config.glass_background)} ${v.animClass}"
-          style=${`border-radius: ${v.radius}; ${v.heightStyle}`}
+          style=${`border-radius: ${v.radius}; ${v.heightStyle}${v.fill}`}
         >
           ${renderActionGlow(glow, config.show_action_glow, {
             heat: this._modeColor("heat"),

@@ -100,6 +100,18 @@ export class M3ClimateCardMiniEditor
       { name: "shape_by_state", selector: { boolean: {} } },
       { name: "active_fill", selector: { boolean: {} } },
       {
+        name: "power_fill",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "tint", label: this._t("editor_mini_power_fill_tint") },
+              { value: "solid", label: this._t("editor_mini_power_fill_solid") },
+            ],
+          },
+        },
+      },
+      {
         name: "animation",
         selector: {
           select: {
@@ -148,6 +160,7 @@ export class M3ClimateCardMiniEditor
       glass_background: "editor_glass_background",
       shape_by_state: "editor_mini_shape_by_state",
       active_fill: "editor_mini_active_fill",
+      power_fill: "editor_mini_power_fill",
       radius: "editor_radius",
       radius_preset: "editor_radius_preset",
       animation: "editor_progress_animation",
@@ -301,6 +314,7 @@ export class M3ClimateCardMiniEditor
       glass_background: this._config.glass_background ?? true,
       shape_by_state: this._config.shape_by_state ?? false,
       active_fill: this._config.active_fill ?? false,
+      power_fill: this._config.power_fill ?? "tint",
       animation: this._config.animation ?? "auto",
       unavailable_style: this._config.unavailable_style ?? "dimmed",
     };

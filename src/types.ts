@@ -3,6 +3,7 @@ import type { EntityFilterConfig } from "./shared/entity-filter";
 import type { LightGroupHandling } from "./shared/ha-registry";
 import type { QuickBarMode } from "./shared/quick-bar";
 import type { CollapseMemory } from "./shared/collapse-state";
+import type { StateShapeConfig } from "./shared/state-shape";
 import type { AlarmMode, AlarmModeConfig } from "./shared/alarm";
 
 export interface HomeAssistant {
@@ -114,7 +115,7 @@ export interface ModeColorOverrides {
  */
 export type ClimateCardStyle = "tiles" | "expressive";
 
-export interface M3ClimateCardConfig extends DetailModeConfig {
+export interface M3ClimateCardConfig extends DetailModeConfig, StateShapeConfig {
   type: string;
   entity: string;
   /**
@@ -190,6 +191,8 @@ export interface M3ClimateCardMiniConfig extends DetailModeConfig {
   shape_by_state?: boolean;
   /** On, the card takes a wash of the mode's colour, like a lamp's brightness fill. */
   active_fill?: boolean;
+  /** "solid": the on/off button is filled with the colour while on, as the button cards' icon wells. */
+  power_fill?: "tint" | "solid";
   type: string;
   entity: string;
   /** A tap on the target: `edit` opens a field to type it, `more_info` the details. @default "edit" */
@@ -982,7 +985,7 @@ export interface VacuumEntityOverrides {
 
 export type VacuumMapFit = "plan" | "picture";
 
-export interface M3VacuumCardConfig extends VacuumEntityOverrides, NotifyConfigBase, DetailModeConfig {
+export interface M3VacuumCardConfig extends VacuumEntityOverrides, NotifyConfigBase, DetailModeConfig, StateShapeConfig {
   type: string;
   /** The `vacuum` entity. Everything else is optional. */
   entity: string;
@@ -1414,7 +1417,7 @@ export interface M3VehicleCardConfig extends NotifyConfigBase, DetailModeConfig 
   haptics?: boolean;
 }
 
-export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig, StateShapeConfig {
   /**
    * The entity whose state drives the layout — a status or stage sensor. Any
    * domain is accepted, because integrations disagree about which one holds
@@ -1679,7 +1682,7 @@ export interface M3PresenceCardConfig extends DetailModeConfig {
 
 export type MediaCompactButton = "previous" | "play" | "next" | "browse";
 
-export interface M3MediaCardConfig extends DetailModeConfig {
+export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig {
   type: string;
   entity: string;
   name?: string;
@@ -4407,7 +4410,7 @@ export interface AppliancePopupConfig {
   content: Record<string, unknown>;
 }
 
-export interface M3ApplianceCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3ApplianceCardConfig extends NotifyConfigBase, DetailModeConfig, StateShapeConfig {
   type: string;
   /**
    * The entity that says what the appliance is doing. Usually a `sensor`

@@ -660,6 +660,8 @@ does nothing. Notifications need an entity, so the editor blocks them here.
 | `accent_color` | `primary` (the theme's primary colour) | Overridden by a matched rule's own `color`. Chips without a colour of their own use it |
 | `text_color` / `secondary_text_color` / `card_background` | theme | The usual colour overrides |
 | `glass_background` | `true` | Frosted card surface |
+| `shape_by_state` | boolean | `false` | While the machine runs, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | boolean | `false` | While the machine runs, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 | `animation` | `auto` | `auto`, `on`, `off` — also honours `prefers-reduced-motion` |
 | `radius` / `corners` | `28` | Card shape |
 

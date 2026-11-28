@@ -678,6 +678,8 @@ chevron, since the header no longer folds anything — see "Tapping the header".
 | `unavailable_style` | `dimmed` \| `normal` \| `hidden` | `dimmed` | Display when the entity is `unavailable`/`unknown`: `dimmed` (greyed out, not tappable, as before), `normal` (normal display, mode pills/stepper stay tappable), or `hidden` (card is fully hidden) |
 | `height` | number (px) | – (automatic) | Fixed minimum card height. See [Equal-height tiles](#equal-height-tiles) |
 | `radius` | number (px) | `32` | Card corner radius (editor offers Square/Slightly rounded/Round/Custom) |
+| `shape_by_state` | boolean | `false` | While the climate entity is not off, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | boolean | `false` | While the climate entity is not off, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 | `corners` | object | – | Optional per-corner override: `top_left`, `top_right`, `bottom_right`, `bottom_left` (px) — for asymmetric Material 3 Expressive shapes, only overrides `radius` for the given corners |
 | `mode_colors` | object | see below | Color override per HVAC mode. The editor shows a text field + color swatch; accepts hex/CSS **or** HA color names, same as the button card's `color` |
 | `icon_active_color` | string | `var(--primary-color)` | Header icon color when active (not "off") |
@@ -779,7 +781,8 @@ enough. An unavailable sensor drops the segment rather than printing a dash.
 | `target_tap_action` | `edit` \| `more_info` | `edit` | A tap on the target temperature: a field to type the value, or `more_info` for the details as before |
 | `humidity_sensor` | string | – | Where that humidity comes from. Most thermostats report none of their own, so this is usually the room's sensor. Setting it turns the reading on by itself |
 | `glass_background` | boolean | `true` | Frosted glass background (off for solid themes) |
-| `shape_by_state` | boolean | `false` | While the thermostat is on, the corners tighten to the button cards' active shape |
+| `shape_by_state` | boolean | `false` | While the thermostat is on, the corners tighten to the button cards' active shape, and the on/off button turns from a circle into a squircle, as their icon wells do |
+| `power_fill` | `tint` \| `solid` | `tint` | `solid` fills the on/off button with the colour while on, with dark ink, as the button cards' solid icon wells |
 | `active_fill` | boolean | `false` | While it is on, the card takes a wash of the mode's colour, like a lamp's brightness fill on a button card |
 | `animations` | boolean | `true` | Transitions for icon tile/on-off button/stepper; `false` disables them |
 | `unavailable_style` | `dimmed` \| `normal` \| `hidden` | `dimmed` | Display when the entity is `unavailable`/`unknown` |
@@ -2641,6 +2644,8 @@ playing_layout: compact
 | `animation` | `auto` \| `on` \| `off` | `auto` | Progress/volume animation; `auto`/`on` respect `prefers-reduced-motion` |
 | `glass_background` | boolean | `true` | Frosted glass background |
 | `radius` / `corners` | number / object | `28` | Corner radius, optional per corner |
+| `shape_by_state` | boolean | `false` | While it plays, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | boolean | `false` | While it plays, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 
 </details>
 
@@ -5122,6 +5127,8 @@ does nothing. Notifications need an entity, so the editor blocks them here.
 | `accent_color` | `primary` (the theme's primary colour) | Overridden by a matched rule's own `color`. Chips without a colour of their own use it |
 | `text_color` / `secondary_text_color` / `card_background` | theme | The usual colour overrides |
 | `glass_background` | `true` | Frosted card surface |
+| `shape_by_state` | boolean | `false` | While the machine runs, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | boolean | `false` | While the machine runs, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 | `animation` | `auto` | `auto`, `on`, `off` — also honours `prefers-reduced-motion` |
 | `radius` / `corners` | `28` | Card shape |
 
@@ -6324,6 +6331,8 @@ something.
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message` | — | — | The error notification above. Off until switched on. |
 | `accent_color` | string | the state colour | Pins the card to one colour instead of letting the state pick it. |
 | `text_color`, `secondary_text_color`, `card_background`, `glass_background`, `radius`, `corners`, `card_version` | — | — | The usual shared appearance options. |
+| `shape_by_state` | boolean | `false` | While it cleans or returns, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | boolean | `false` | While it cleans or returns, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 
 Every companion entity can also be named explicitly — `map_entity`,
 `mop_mode_entity`, `mop_intensity_entity`, `empty_mode_entity`,
@@ -6652,6 +6661,8 @@ number their slots 1–4, and merging them would quietly hide half the filament.
 | `chip_style` | string | `pill` | `pill` or `tile` |
 | `nozzle_temp_entity`, `nozzle_target_entity`, `bed_temp_entity`, `bed_target_entity`, `chamber_temp_entity`, `speed_entity`, `speed_state_entity`, `start_time_entity`, `end_time_entity`, `power_entity`, `camera_entity`, `light_entity` | string | discovered | Override any lookup that got it wrong. |
 | `accent_color`, `text_color`, `card_background`, `glass_background`, `radius`, `corners`, `card_version` | — | — | The usual shared appearance options. |
+| `shape_by_state` | boolean | `false` | While it prints, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | boolean | `false` | While it prints, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 
 ## There is no Start button
 

@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing, type PropertyValues } from "lit";
+import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -15,6 +15,7 @@ import {
   DEFAULT_MINI_RADIUS,
   resolveCornerRadius,
   BUTTON_SHAPE_ON_RADIUS,
+  BUTTON_SHAPE_ON_ICON_RADIUS,
   MINI_ACTIVE_FILL_TINT,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
@@ -26,7 +27,7 @@ import { shouldAnimate } from "./shared/animation";
 import { migrateAnimationsField } from "./shared/config-migration";
 import { SetpointDraft, parseTarget } from "./shared/setpoint-draft";
 import { activateOnKey } from "./shared/a11y";
-import { tintOn, tintInk, foregroundOn, foregroundColor , resolveThemeColor } from "./shared/color-config";
+import { tintOn, tintInk, foregroundOn, foregroundColor, resolveThemeColor, fillColor, inkOn } from "./shared/color-config";
 import { TemplatedCard } from "./shared/templated-card";
 import {
   readClimateTarget,
@@ -484,11 +485,12 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
       this._config.power_inactive_opacity,
       14,
     );
-    const powerActiveBg = tintOn(this, 
-      powerActiveColor,
-      this._config.power_active_opacity,
-      30,
-    );
+    // power_fill: solid — the button cards' solid icon well: the colour on
+    // the button and dark ink on it, rather than a wash with a coloured glyph.
+    const solidPower = this._config.power_fill === "solid";
+    const powerActiveBg = solidPower
+      ? fillColor(this, powerActiveColor)
+      : tintOn(this, powerActiveColor, this._config.power_active_opacity, 30);
     const minusBg = tintOn(this, minusColor, this._config.minus_opacity, 8);
     const plusBg = tintOn(this, plusColor, this._config.plus_opacity, 20);
 
@@ -546,7 +548,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
 
     return html`
       <ha-card
-        style=${`--m3-mode-color: ${modeColor}; --m3-icon-active-color: ${foregroundOn(iconActiveColor, iconActiveBg)}; --m3-icon-inactive-color: ${foregroundOn(iconInactiveColor, iconInactiveBg)}; --m3-power-active-color: ${foregroundOn(powerActiveColor, powerActiveBg)}; --m3-power-inactive-color: ${foregroundOn(powerInactiveColor, powerInactiveBg)}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-inactive-bg: ${iconInactiveBg}; --m3-icon-active-bg: ${iconActiveBg}; --m3-power-inactive-bg: ${powerInactiveBg}; --m3-power-active-bg: ${powerActiveBg}; --m3-minus-bg: ${minusBg}; --m3-plus-bg: ${plusBg}; border-radius: ${radius};`}
+        style=${`--m3-mode-color: ${modeColor}; --m3-icon-active-color: ${foregroundOn(iconActiveColor, iconActiveBg)}; --m3-icon-inactive-color: ${foregroundOn(iconInactiveColor, iconInactiveBg)}; --m3-power-active-color: ${solidPower ? inkOn(powerActiveBg, this) : foregroundOn(powerActiveColor, powerActiveBg)}; --m3-power-inactive-color: ${foregroundOn(powerInactiveColor, powerInactiveBg)}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-inactive-bg: ${iconInactiveBg}; --m3-icon-active-bg: ${iconActiveBg}; --m3-power-inactive-bg: ${powerInactiveBg}; --m3-power-active-bg: ${powerActiveBg}; --m3-minus-bg: ${minusBg}; --m3-plus-bg: ${plusBg}; border-radius: ${radius};`}
         class=${dimUnavailable ? "unavailable" : ""}
       >
         <div
@@ -580,7 +582,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
               <div class="status">${statusText}</div>
             </div>
             <button
-              class="power-btn ${active ? "active" : ""}"
+              class="power-btn ${active ? "active" : ""} ${this._config.shape_by_state === true ? "shaped" : ""}"
               ?disabled=${dimUnavailable}
               aria-label="mdi:power"
               @click=${() => this._handlePowerToggle(dimUnavailable)}
@@ -701,6 +703,15 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
       cursor: pointer;
       padding: 0;
       transition: all 0.35s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* shape_by_state: the button cards' icon well — a circle while off, a
+       squircle while on — instead of the other way round. */
+    .power-btn.shaped {
+      border-radius: 50%;
+    }
+    .power-btn.shaped.active {
+      border-radius: ${unsafeCSS(BUTTON_SHAPE_ON_ICON_RADIUS)};
     }
 
     .power-btn:disabled {

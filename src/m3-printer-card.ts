@@ -1,4 +1,5 @@
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HaActionConfig,
@@ -1148,7 +1149,9 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     const accent = this._config.accent_color
       ? resolveThemeColor(this._config.accent_color)
       : printerStateColor(state);
-    const radius = `${this._config.radius ?? DEFAULT_PRINTER_RADIUS}px`;
+    const printing = state === "printing";
+    const radius = `${stateRadius(this._config, printing, DEFAULT_PRINTER_RADIUS)}px`;
+    const fill = stateFill(this, this._config, printing, accent);
     // Header and controls never fold. Of the rest, the fold takes what
     // `collapse_blocks` names — or everything. While the printer is offline the
     // details and the chips stay whatever the config says, because the socket
@@ -1200,7 +1203,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         <div
           class="card-inner ${glassCardClass(this._config.glass_background)}"
           style=${`border-radius: ${radius};${
-            colors.cardBackgroundCss ? ` background: ${colors.cardBackgroundCss};` : ""
+            fill || (colors.cardBackgroundCss ? ` background: ${colors.cardBackgroundCss};` : "")
           }`}
         >
           ${body("camera")}
