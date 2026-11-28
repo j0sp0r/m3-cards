@@ -1143,6 +1143,20 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     }
   }
 
+  /**
+   * The cameras are being switched on or off — a pressed button still waits,
+   * or one of its busy / busy_off automations runs. The controls stand still
+   * meanwhile: a move or a second press would cut into the automation.
+   */
+  private get _working(): boolean {
+    const states = this.hass?.states ?? {};
+    return this._cameras.some((cam) =>
+      (cam.actions ?? []).some(
+        (a) => (a.entity ? this._isPending(a.entity) : false) || anyRunning(states, a.busy) || anyRunning(states, a.busy_off),
+      ),
+    );
+  }
+
   /** An off automation is still running: folding waits for it, so the cameras can be seen going off. */
   private get _offRunning(): boolean {
     const states = this.hass?.states ?? {};
@@ -1561,6 +1575,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const hasPad = !!(ptz?.left || ptz?.right || ptz?.up || ptz?.down);
     if (!hasPad && !options.length) return nothing;
     const { prefix, labels } = presetLabels(options);
+    const working = this._working;
     const choose = (option: string) => {
       this._controller.touch();
       void this._quietCall("select", "select_option", cam.presets!, { option });
@@ -1570,6 +1585,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       ptz?.[dir]
         ? html`<button
             class="pad-button"
+            ?disabled=${working}
             style=${`grid-area: ${area};`}
             aria-label=${this._t(`camera_move_${dir}` as TranslationKey)}
             title=${this._t(`camera_move_${dir}` as TranslationKey)}
@@ -1602,6 +1618,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
                 ${options.map(
                   (o, i) => html`<button
                     class="preset ${presetState?.state === o ? "active" : ""}"
+                    ?disabled=${working}
                     aria-label=${o}
                     title=${o}
                     @click=${() => choose(o)}
@@ -1696,6 +1713,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   private _renderActions(cam: CameraEntry, unavailable: boolean): TemplateResult {
+    const working = this._working;
     const mode = cam.camera ? liveMode(cam.live_provider, this._featuresOf(cam)) : "image";
     // Without a camera there is nothing to watch: opening the door takes the wide button.
     const doorWide = !cam.camera && !!cam.door_action;
@@ -1729,7 +1747,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       <div class="actions">
         ${doorWide && !slide ? this._renderDoorButton(cam, "primary") : nothing}
         ${mode !== "image"
-          ? html`<button class="primary ${this._live ? "on" : ""}" ?disabled=${unavailable} @click=${this._toggleLive}>
+          ? html`<button class="primary ${this._live ? "on" : ""}" ?disabled=${unavailable || working} @click=${this._toggleLive}>
               <ha-icon icon=${this._live ? "mdi:stop" : "mdi:play"}></ha-icon>
               <span>${this._live ? this._t("camera_stop_live") : this._t("camera_watch_live")}</span>
             </button>`
@@ -1739,6 +1757,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             ? this._renderDoorButton(cam, "round")
             : html`<button
                 class="round ${b.on ? "on" : ""} ${b.pending ? "pending" : ""}"
+                ?disabled=${working}
                 aria-label=${b.label}
                 title=${b.label}
                 aria-busy=${b.pending ? "true" : nothing}
@@ -2349,6 +2368,17 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
           opacity: 0;
           transform: translate(-50%, 6px);
         }
+      }
+      /* Standing still while the cameras switch on or off. */
+      .pad-button[disabled],
+      .preset[disabled] {
+        opacity: 0.38;
+        cursor: default;
+        pointer-events: none;
+      }
+      /* The button that started it keeps its colour and ring, only dimmed. */
+      .actions button.round.pending[disabled] {
+        opacity: 0.75;
       }
       .preset:focus-visible,
       .pad-button:focus-visible {
