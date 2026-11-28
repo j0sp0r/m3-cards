@@ -45,9 +45,10 @@ import {
   STATUS_PILL_TINT,
   resolveCornerRadius,
 } from "./const";
-import { buildCssVars, foregroundOn, inkOn, resolveCommonColors, tintOn } from "./shared/color-config";
+import { buildCssVars, foregroundOn, resolveCommonColors, tintOn } from "./shared/color-config";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
-import { easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
+import { FOLD_EASE_MS, easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
+import { ScrollReveal } from "./shared/scroll-reveal";
 import { sinceParts } from "./shared/appliance";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
@@ -293,6 +294,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     if (this._playWatch !== undefined) window.clearInterval(this._playWatch);
     if (this._pendingTimer !== undefined) window.clearTimeout(this._pendingTimer);
     this._pendingTimer = undefined;
+    if (this._revealTimer !== undefined) window.clearTimeout(this._revealTimer);
+    this._revealTimer = undefined;
+    this._reveal.cancel();
     this._playWatch = undefined;
     for (const t of [this._refreshTimer, this._clockTimer]) if (t !== undefined) window.clearInterval(t);
     for (const t of [this._ringTimer, this._retryTimer, this._doorTimer, this._openingTimer, this._closingTimer]) if (t !== undefined) window.clearTimeout(t);
@@ -1073,13 +1077,32 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._lastPower = power;
   }
 
+  private _reveal = new ScrollReveal(this);
+  private _revealTimer?: number;
+
   private _toggleFold = (e: Event): void => {
     e.stopPropagation();
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
-    void this.updateComplete.then(() => easeFoldHeight(inner, before, shouldAnimate(this._config?.animation)));
+    const opening = !this._folded;
+    const animate = shouldAnimate(this._config?.animation);
+    void this.updateComplete.then(() => {
+      const after = inner?.offsetHeight ?? 0;
+      easeFoldHeight(inner, before, animate);
+      // As the room card does: the scroll runs alongside the unfolding, aimed
+      // at the final height, and once more when the card has grown into it.
+      if (!opening || this._config?.scroll_on_expand !== true) return;
+      const reveal = (growth: number) =>
+        this._reveal.reveal(growth, { duration: this._config?.scroll_duration, animate });
+      reveal(after - before);
+      if (this._revealTimer !== undefined) window.clearTimeout(this._revealTimer);
+      this._revealTimer = window.setTimeout(() => {
+        this._revealTimer = undefined;
+        if (!this._folded) reveal(0);
+      }, FOLD_EASE_MS + 40);
+    });
   };
 
   /** On or Off, as the dryer says it; on a folding card the pill is also the fold. */
@@ -1093,8 +1116,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     }
     const on = st?.state === "on";
     const text = this._t(on ? "camera_power_on" : "camera_power_off");
-    const bg = on ? CAMERA_PERSON_COLOR : tintOn(this, CAMERA_PERSON_COLOR, undefined, STATUS_PILL_TINT);
-    const ink = on ? inkOn(CAMERA_PERSON_COLOR, this) : foregroundOn(CAMERA_PERSON_COLOR, bg, 3, this);
+    // The appliance cards' pill in both states — tinted, with the colour as ink —
+    // so the camera card sits in a column of them without shouting. The word
+    // says on or off; the button under the picture carries the solid green.
+    const bg = tintOn(this, CAMERA_PERSON_COLOR, undefined, STATUS_PILL_TINT);
+    const ink = foregroundOn(CAMERA_PERSON_COLOR, bg, 3, this);
     const style = `background: ${bg}; color: ${ink};`;
     const body = html`<ha-icon icon="mdi:power"></ha-icon>${text}`;
     return cfg.collapsible

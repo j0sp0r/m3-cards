@@ -16,7 +16,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   such as a nursery's temperature and humidity. A tap opens the sensor.
 - **Camera card, `collapsible` and `power_entity`:** the card folds to its
   header, with an On/Off pill for the cameras' power that opens and closes it,
-  and folds by itself when the power goes off. A ring always opens it.
+  and folds by itself when the power goes off. A ring always opens it. With
+  `scroll_on_expand` an unfolding card scrolls itself into view the way the
+  room card does; the two now share that code.
 - **Camera card, `ptz`, `presets` and `power`:** arrows for pan and tilt and a
   button per saved position under the picture, while the camera is
   reachable; with the camera's plug as `power`, a camera switched off counts

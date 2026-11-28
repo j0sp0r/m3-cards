@@ -330,6 +330,7 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `default_camera` | entity | the first | The camera shown first |
 | `power_entity` | entity | – | A switch or group that powers the cameras: an On/Off pill in the header |
 | `collapsible` | boolean | `false` | Folds the card to its header. With `power_entity` the pill is the fold and the card folds by itself when the power goes off |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an unfolding card scrolls itself into view, clear of a docked navbar |
 | `default_collapsed`, `collapse_state_entity`, `collapse_memory` | | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |
 | `name` | string | – | The header's name while folded, instead of the selected camera's |
 | `show_events` | boolean | `true` | The timeline |

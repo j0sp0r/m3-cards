@@ -2306,6 +2306,10 @@ export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase {
   power_entity?: string;
   /** Folds the card to its header; the pill (or a chevron) opens it again. */
   collapsible?: boolean;
+  /** Scroll the page so an unfolded card is in view, as the room card does. */
+  scroll_on_expand?: boolean;
+  /** Milliseconds for that scroll. @default 240 */
+  scroll_duration?: number;
   default_collapsed?: boolean;
   collapse_state_entity?: string;
   collapse_memory?: CollapseMemory;

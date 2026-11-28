@@ -60,19 +60,14 @@ import {
   ROOM_ARROW_RADIUS,
   ROOM_ARROW_RADIUS_FOLDED,
   ROOM_FOLD_MS,
-  ROOM_SCROLL_MARGIN,
-  DOCK_SCAN_BUDGET,
-  DOCK_MIN_WIDTH_SHARE,
-  DOCK_MAX_HEIGHT_SHARE,
   ROOM_CARD_SCAN_DEPTH,
-  ROOM_SCROLL_MS,
-  ROOM_SCROLL_MAX_MS,
   ROOM_TILE_TINT_IDLE,
   resolveCornerRadius,
   type RoomCategoryDef,
   SHAPE_OFF_TILE_RADIUS,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
+import { ScrollReveal } from "./shared/scroll-reveal";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { handleAction, isActionable } from "./shared/actions";
@@ -129,90 +124,6 @@ interface Category {
   override?: RoomCategoryConfig;
 }
 
-/**
- * How much of the bottom of the window something is parked over.
- *
- * Asking the point what covers it looked like the tidy way to do this and does
- * not work: `elementsFromPoint` hands back the shadow host rather than what is
- * inside it, and following the hosts down one branch at a time walks into
- * whichever subtree paints on top — on a real dashboard that is the card being
- * scrolled, not the navigation bar two sections away. So the tree is walked
- * instead, and every element that is pinned to the viewport and lies across the
- * bottom edge counts, wherever in the shadow DOM it happens to live.
- */
-function bottomDock(): number {
-  const viewport = window.innerHeight;
-  const edge = viewport - 2;
-  const minWidth = window.innerWidth * DOCK_MIN_WIDTH_SHARE;
-  let covered = 0;
-  let budget = DOCK_SCAN_BUDGET;
-
-  const stack: (Element | ShadowRoot)[] = [document.body];
-  while (stack.length && budget-- > 0) {
-    const node = stack.pop()!;
-    if (node instanceof Element) {
-      const position = getComputedStyle(node).position;
-      if (position === "fixed" || position === "sticky") {
-        const rect = node.getBoundingClientRect();
-        // Across the bottom edge and wide enough to be a bar rather than a
-        // floating button, which leaves plenty of room beside it. The height
-        // test is per element and not a check on the result: a dashboard has
-        // several viewport-sized fixed layers — the background, the dialog
-        // host — and every one of them crosses the bottom edge. Taking the
-        // largest first and rejecting it afterwards throws the bar away with
-        // them, which is exactly what happened here.
-        const inset = viewport - rect.top;
-        if (
-          rect.top <= edge &&
-          rect.bottom >= edge &&
-          rect.width >= minWidth &&
-          inset <= viewport * DOCK_MAX_HEIGHT_SHARE
-        ) {
-          covered = Math.max(covered, inset);
-        }
-      }
-      if (node.shadowRoot) stack.push(node.shadowRoot);
-    }
-    stack.push(...node.children);
-  }
-
-  return covered;
-}
-
-/**
- * The thing that actually scrolls above an element.
- *
- * `scrollIntoView` finds this by itself and was the first choice for exactly
- * that reason, but it also owns the timing, and the browser's smooth scroll is
- * slower than a card opening under a finger wants to be. Driving the scroll by
- * hand means finding the scroller by hand — up the tree and out through each
- * shadow root, since a Lovelace view is several of them deep.
- */
-function scrollParent(start: Element): Element {
-  let node: Node | null = start;
-  while (node) {
-    if (node instanceof ShadowRoot) {
-      node = node.host;
-      continue;
-    }
-    if (node instanceof Element && node !== start) {
-      const overflow = getComputedStyle(node).overflowY;
-      if (
-        (overflow === "auto" || overflow === "scroll" || overflow === "overlay") &&
-        node.scrollHeight > node.clientHeight + 1
-      ) {
-        return node;
-      }
-    }
-    node = node.parentNode;
-  }
-  return document.scrollingElement ?? document.documentElement;
-}
-
-/** Fast out of the gate, gentle into the stop — Material's usual shape. */
-function easeOut(t: number): number {
-  return 1 - (1 - t) ** 3;
-}
 
 /** `folded_sensors: true`: the temperature, and windows or doors while open. */
 const ROOM_FOLDED_DEFAULT: RoomFoldedSensor[] = ["temperature", "windows", "doors"];
@@ -392,7 +303,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     window.clearTimeout(this._holdTimer);
     window.clearTimeout(this._sheetCloseTimer);
     window.clearTimeout(this._foldTimer);
-    if (this._scrollFrame !== undefined) cancelAnimationFrame(this._scrollFrame);
+    this._reveal.cancel();
   }
 
   protected updated(): void {
@@ -478,91 +389,16 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     if (!this._folded) this._scrollIntoView(to - from);
   }
 
-  /**
-   * Whatever is docked over the bottom of the screen.
-   *
-   * A navigation bar from this suite sits on top of the view, so the bottom of
-   * the window is not the bottom of what can be seen. Scrolling a card flush to
-   * the window edge leaves its last row underneath the bar — visible to the
-   * layout, hidden to the reader.
-   */
-  private _bottomObstruction(): number {
-    return bottomDock();
-  }
 
   private _scrollIntoView(growth: number): void {
     if (this._config?.scroll_on_expand !== true) return;
-    const rect = this.getBoundingClientRect();
-    const obstruction = this._bottomObstruction();
-    const bottomLimit = window.innerHeight - obstruction - ROOM_SCROLL_MARGIN;
-    const grow = Math.max(0, growth);
-    const finalBottom = rect.bottom + grow;
-    const fitsBelow = finalBottom <= bottomLimit;
-    const tooTall = finalBottom - rect.top > bottomLimit;
-
-    if (fitsBelow && rect.top >= 0) return;
-
-    // A card taller than the space left over cannot be shown whole, so its top
-    // is what matters; anything else is aligned by its bottom, which is the
-    // edge that was hidden.
-    const shift = tooTall
-      ? rect.top - ROOM_SCROLL_MARGIN
-      : finalBottom - bottomLimit;
-
-    this._scrollBy(shift);
+    this._reveal.reveal(growth, {
+      duration: this._config?.scroll_duration,
+      animate: shouldAnimate(this._config?.animation),
+    });
   }
 
-  /**
-   * Move the page by this much, over `ROOM_SCROLL_MS` rather than the browser's
-   * own idea of a smooth scroll — see `ROOM_SCROLL_MS` for why.
-   *
-   * The destination is re-asked every frame instead of being worked out once.
-   * A card that is unfolding is still growing the page, and a page cannot be
-   * scrolled to a place that does not exist yet: computing the limit at the
-   * moment of the tap meant the first movement was whatever little room there
-   * happened to be, and the real travel only came afterwards, from the second
-   * aim once the card had finished growing. Two movements, one after the
-   * other, when the fold and the scroll should be the same gesture.
-   */
-  private _scrollBy(shift: number): void {
-    if (this._scrollFrame !== undefined) cancelAnimationFrame(this._scrollFrame);
-    if (Math.abs(shift) < 1) return;
-
-    const scroller = scrollParent(this);
-    const from = scroller.scrollTop;
-    const desired = from + shift;
-    const reachable = (): number =>
-      Math.min(Math.max(0, scroller.scrollHeight - scroller.clientHeight), Math.max(0, desired));
-
-    const duration = Math.max(
-      0,
-      Math.min(ROOM_SCROLL_MAX_MS, this._config?.scroll_duration ?? ROOM_SCROLL_MS),
-    );
-    if (duration === 0 || !shouldAnimate(this._config?.animation)) {
-      scroller.scrollTop = reachable();
-      return;
-    }
-
-    // Out of room for now means the fold is what is holding the scroll back,
-    // so the scroll keeps pace with it and the two land together. When the room
-    // is already there the configured duration stands and nothing waits.
-    const span =
-      Math.abs(reachable() - desired) > 1 ? Math.max(duration, ROOM_FOLD_MS) : duration;
-
-    const started = performance.now();
-    const step = (now: number): void => {
-      const progress = Math.min(1, (now - started) / span);
-      const wanted = from + (desired - from) * easeOut(progress);
-      scroller.scrollTop = Math.min(
-        Math.max(0, scroller.scrollHeight - scroller.clientHeight),
-        Math.max(0, wanted),
-      );
-      this._scrollFrame = progress < 1 ? requestAnimationFrame(step) : undefined;
-    };
-    this._scrollFrame = requestAnimationFrame(step);
-  }
-
-  private _scrollFrame?: number;
+  private _reveal = new ScrollReveal(this);
 
   private get _language(): string {
     return this.hass?.locale?.language ?? this.hass?.language ?? "en";
