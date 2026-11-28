@@ -222,8 +222,12 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     // thermostat among two-up tiles.
     if (cards.length === configs.length) {
       cards.forEach((card, i) => {
-        const cols = (configs[i] as { grid_options?: { columns?: number | string } }).grid_options?.columns;
+        const grid = (configs[i] as { grid_options?: { columns?: number | string; rows?: number | string } }).grid_options;
+        const cols = grid?.columns;
         card.style.gridColumn = cols === "full" || (typeof cols === "number" && cols >= 12) ? "1 / -1" : "";
+        // rows: 2 — as tall as two rows of tiles, with two of them beside it.
+        const rows = typeof grid?.rows === "number" ? Math.round(grid.rows) : 0;
+        card.style.gridRow = rows >= 2 && rows <= 4 ? `span ${rows}` : "";
       });
     }
     this._cards = cards;
@@ -1573,6 +1577,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
          a phone falls back to a single column on its own. */
       .cards {
         display: grid;
+        grid-auto-rows: minmax(0, auto);
         grid-template-columns: repeat(
           var(--room-card-columns, 2),
           minmax(0, 1fr)

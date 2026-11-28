@@ -4295,7 +4295,7 @@ area_picture: banner
 | `area` | string | – | The HA area id. Required |
 | `mode` | `auto` \| `manual` | `auto` | `auto` discovers the area's devices and draws a tile per category; `manual` draws none of that and shows only `cards` |
 | `cards` | list | – | Lovelace cards drawn inside the folding body — below the tiles in `auto`, on their own in `manual`. Written as in a view |
-| `cards_columns` | number | `2` | How many of those cards sit side by side ; a card with `grid_options: { columns: full }` (or 12) takes the whole row |
+| `cards_columns` | number | `2` | How many of those cards sit side by side ; a card with `grid_options: { columns: full }` (or 12) takes the whole row, and `rows: 2` (up to 4) makes it as tall as that many rows, with the others beside it |
 | `name` / `icon` | string | the area's own | The icon falls back to a guess from the room name |
 | `area_picture` | `icon` \| `banner` | – | The area's picture in the icon well, or as a band across the top |
 | `tap_action` | action | – | What a tap on the header does. Unset, it folds the card when `collapsible` is on. Set, it takes the header over from the fold; the pill still folds the card. |

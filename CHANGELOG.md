@@ -78,7 +78,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 ### Changed
 
 - **Room card, nested `cards`:** a card with `grid_options.columns: full` (or
-  12) spans the whole row, so a thermostat can sit under two-up tiles.
+  12) spans the whole row, and `rows: 2` (up to 4) makes it that many rows
+  tall with the other cards beside it — a thermostat next to two buttons.
 
 - **Room card, `folded_sensors`:** a list of two or more kinds now keeps only
   those under the header while the card is folded, not the whole chip row;
