@@ -33,9 +33,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Camera card, loading and the last picture:** switching cameras or starting
   live shows the camera's last picture with a turning ring until the new one
   is in, and a camera that is off keeps its last picture, dimmed, under
-  "Camera unavailable". A snapshot that fails while the camera is there is
-  retried within seconds behind the last picture before the card calls the
-  camera unavailable. A button with an `entity` shows a running ring after a
+  "Camera unavailable". A snapshot that fails while the camera's entity is
+  there never makes the card call it unavailable: the last picture stays,
+  retried after 1.5 s, 4 s, 10 s, 30 s and then once a minute, with a "No
+  current picture" pill once the quick retries are spent. A button with an `entity` shows a running ring after a
   tap until that entity changes.
 - **Camera card, `actions[].entity`:** a button of your own turns green while
   that entity is on, so a power button shows whether the cameras are on.

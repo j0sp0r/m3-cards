@@ -17,8 +17,8 @@ describe("snapshotUrl / imageRetryDelay", () => {
     expect(snapshotUrl(undefined, 1)).toBeUndefined();
     expect(snapshotUrl("data:image/svg+xml,%3Csvg%3E", 3)).toBe("data:image/svg+xml,%3Csvg%3E");
   });
-  it("backs off and then gives up", () => {
-    expect([1, 2, 3, 4, 5, 6].map(imageRetryDelay)).toEqual([1_500, 4_000, 10_000, 30_000, 60_000, undefined]);
+  it("backs off, then keeps trying once a minute", () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 9].map(imageRetryDelay)).toEqual([undefined, 1_500, 4_000, 10_000, 30_000, 60_000, 60_000, 60_000]);
   });
 });
 

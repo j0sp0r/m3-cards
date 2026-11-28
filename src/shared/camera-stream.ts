@@ -74,7 +74,10 @@ export function snapshotUrl(entityPicture: string | undefined, tick: number): st
 
 /** How long to wait before trying a failed still again; undefined = stop trying until the next event. */
 export function imageRetryDelay(failures: number): number | undefined {
-  return failures >= 1 && failures <= CAMERA_IMAGE_RETRY_MS.length ? CAMERA_IMAGE_RETRY_MS[failures - 1] : undefined;
+  if (failures < 1) return undefined;
+  // Quickly at first, then once a minute for as long as it fails: a camera
+  // that is there but busy comes back by itself, and the card should notice.
+  return CAMERA_IMAGE_RETRY_MS[Math.min(failures, CAMERA_IMAGE_RETRY_MS.length) - 1];
 }
 
 /**

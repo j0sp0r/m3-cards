@@ -1324,19 +1324,22 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     // shows a picture. Stopping, the player stays until the new still is in.
     const showPlayer = mayStream && !unavailable && mode !== "image" && this._streamReady && (streaming || this._lingering);
     const showStill = !unavailable && (!!this._frozen || (!!url && !this._imgError));
-    // A snapshot that fails once while the camera is there is usually a busy
-    // camera, not a missing one: the last picture and the ring stay, and the
-    // retry comes quickly. Only repeated failures say "unavailable".
-    const retrying = !unavailable && this._imgError && this._imgFailures < CAMERA_IMAGE_SOFT_FAILURES;
+    // A snapshot that fails while the camera's entity is there is a camera
+    // too busy to hand over a frame — a Tapo answers one request in three
+    // with an error while it streams — not a missing one. The card never
+    // calls such a camera unavailable: the last picture stays, with the ring
+    // for the first quick retries and a "no current picture" pill after.
+    const retrying = !unavailable && this._imgError;
+    const stale = retrying && this._imgFailures >= CAMERA_IMAGE_SOFT_FAILURES;
     const playerClass = `live ${this._streamPlaying ? "playing" : ""}`;
     // The last picture this browser saw, under everything: on a switch it
     // fills the stage until the camera's own still is in, and for a camera
     // that is off it stays, dimmed, under the notice.
     const thumb = cam.camera ? this._thumbFor(cam.camera) : undefined;
-    const stillPending = (showStill && !this._frozen && !this._stillAt) || retrying;
+    const stillPending = (showStill && !this._frozen && !this._stillAt) || (retrying && !stale);
     const loading = (stillPending && !showPlayer) || (streaming && !this._streamPlaying);
     const picture = html`
-      ${thumb && (unavailable || stillPending || (!showStill && !showPlayer))
+      ${thumb && (unavailable || stillPending || stale || (!showStill && !showPlayer))
         ? html`<img class="last-picture ${unavailable ? "off" : ""}" src=${thumb} alt="" aria-hidden="true" />`
         : nothing}
       ${showStill
@@ -1344,11 +1347,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             cam.id,
             html`<img class="still" src=${this._frozen ?? url!} alt=${this._cameraName(cam)} @load=${this._imgLoaded} @error=${this._imgFailed} />`,
           )
-        : showPlayer || retrying
+        : showPlayer || (retrying && (thumb || !stale))
           ? nothing
           : html`<div class="placeholder ${thumb ? "over" : ""}">
-              <ha-icon icon="mdi:video-off-outline"></ha-icon>
-              <span>${this._t("camera_unavailable")}</span>
+              <ha-icon icon=${unavailable ? "mdi:video-off-outline" : "mdi:image-off-outline"}></ha-icon>
+              <span>${unavailable ? this._t("camera_unavailable") : this._t("camera_no_current_picture")}</span>
             </div>`}
       ${loading ? html`<div class="loading" role="progressbar" aria-label=${this._t("camera_loading_live")}></div>` : nothing}
       ${showPlayer
@@ -1377,9 +1380,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         <div class="pills top-left">
           ${streaming
             ? html`<span class="pill live-pill"><span class="dot"></span>${this._streamPlaying ? this._t("camera_live") : this._t("camera_loading_live")}</span>`
-            : !unavailable && this._stillAt
-              ? html`<span class="pill"><ha-icon icon="mdi:image-outline"></ha-icon>${this._t("camera_still", { time: this._time(this._stillAt) })}</span>`
-              : nothing}
+            : stale
+              ? html`<span class="pill"><ha-icon icon="mdi:image-off-outline"></ha-icon>${this._t("camera_no_current_picture")}</span>`
+              : !unavailable && this._stillAt
+                ? html`<span class="pill"><ha-icon icon="mdi:image-outline"></ha-icon>${this._t("camera_still", { time: this._time(this._stillAt) })}</span>`
+                : nothing}
         </div>
         <div class="pills top-right">
           ${detection && !ringing
