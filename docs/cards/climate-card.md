@@ -234,6 +234,10 @@ chevron, since the header no longer folds anything — see "Tapping the header".
 | `height` | number (px) | – (automatic) | Fixed minimum card height. See [Equal-height tiles](#equal-height-tiles) |
 | `radius` | number (px) | `32` | Card corner radius (editor offers Square/Slightly rounded/Round/Custom) |
 | `shape_by_state` | boolean | `false` | While the climate entity is not off, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `collapsible` | boolean | `false` | Folds the card to its header, with a chevron to open it again |
+| `default_collapsed`, `collapse_state_entity`, `collapse_memory` | | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | An opening card scrolls itself into view, clear of a docked navbar |
+| `fold_when_idle` | boolean | `false` | Fold by itself when it is switched off, once |
 | `active_fill` | boolean | `false` | While the climate entity is not off, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 | `corners` | object | – | Optional per-corner override: `top_left`, `top_right`, `bottom_right`, `bottom_left` (px) — for asymmetric Material 3 Expressive shapes, only overrides `radius` for the given corners |
 | `mode_colors` | object | see below | Color override per HVAC mode. The editor shows a text field + color swatch; accepts hex/CSS **or** HA color names, same as the button card's `color` |

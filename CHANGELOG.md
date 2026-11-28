@@ -77,6 +77,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **Climate, humidifier, remote and media cards can fold** (`collapsible`,
+  off by default): to their header with a chevron, the media card to its
+  mini row while playing. They share the folding cards' options —
+  `default_collapsed`, `collapse_state_entity`, `collapse_memory`,
+  `scroll_on_expand` and `fold_when_idle` — through one controller
+  (`shared/card-fold.ts`).
 - **Folding cards scroll into view, and can fold when done:** the appliance,
   printer, vacuum, vehicle and vacuum maintenance cards take
   `scroll_on_expand` (and `scroll_duration`), the room card's scroll-into-view

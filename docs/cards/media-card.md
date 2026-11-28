@@ -106,6 +106,10 @@ playing_layout: compact
 | `glass_background` | boolean | `true` | Frosted glass background |
 | `radius` / `corners` | number / object | `28` | Corner radius, optional per corner |
 | `shape_by_state` | boolean | `false` | While it plays, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `collapsible` | boolean | `false` | Folds the card to its header, with a chevron to open it again — while playing, folded shows the mini row |
+| `default_collapsed`, `collapse_state_entity`, `collapse_memory` | | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | An opening card scrolls itself into view, clear of a docked navbar |
+| `fold_when_idle` | boolean | `false` | Fold by itself when playback stops, once |
 | `active_fill` | boolean | `false` | While it plays, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 
 </details>

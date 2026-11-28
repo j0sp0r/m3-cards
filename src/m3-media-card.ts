@@ -1,4 +1,6 @@
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
+import { CardFold } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
@@ -545,6 +547,13 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     return hassChangeMatters(changed, this.hass, [this._config?.entity]);
   }
 
+  /** collapsible: while playing, the mini row when folded. */
+  private _fold = new CardFold(this, "m3-media-folded");
+
+  private get _foldAccent(): string {
+    return this._config?.accent_color ? resolveThemeColor(this._config.accent_color) : DEFAULT_MEDIA_ACCENT;
+  }
+
   public setConfig(config: M3MediaCardConfig): void {
     if (!config.entity) {
       throw new Error("Bitte eine media_player-Entität auswählen / Please select a media_player entity");
@@ -557,6 +566,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       show_shuffle_repeat: false,
       ...config,
     };
+    this._fold.configure(config, config.entity);
   }
 
   public getCardSize(): number {
@@ -597,6 +607,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   protected updated(changed: PropertyValues): void {
+    this._fold.sync(this._config ? this.hass?.states[this._config.entity]?.state === "playing" : false);
     super.updated(changed);
     this._syncPositionTimer();
     this._maybeExtractColor();
@@ -983,6 +994,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           style=${`border-radius: ${radius};${fill || (cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "")}`}
         >
           ${isPlaybackState ? this._renderPlayback(entity, attrs, name) : this._renderCompact(entity, attrs, name)}
+          ${isPlaybackState && this._fold.enabled && !this._fold.folded && (this._config.playing_layout ?? "full") === "full"
+            ? html`<div class="fold-corner">${this._fold.arrow(accentColor, name)}</div>`
+            : nothing}
         </div>
       </ha-card>
     `;
@@ -1229,6 +1243,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
                 <ha-icon icon="mdi:skip-next"></ha-icon>
               </button>`
             : nothing}
+          ${this._fold.arrow(this._foldAccent, p.name) ?? nothing}
         </div>
         ${p.mini
           ? nothing
@@ -1322,7 +1337,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const shownPosition =
       this._seeking && this._seekPosition !== undefined ? this._seekPosition : this._displayPosition;
 
-    const layout = this._config?.playing_layout ?? "full";
+    // Folded (collapsible): the mini row, with the chevron to open it again.
+    const layout = this._fold.folded ? "mini" : (this._config?.playing_layout ?? "full");
     if (layout !== "full") {
       this._syncWaveAnimation(false);
       return this._renderPlayingCompact({
@@ -1950,8 +1966,20 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     css`
+      /* The fold's chevron over the full player, top right. */
+      .fold-corner {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        z-index: 2;
+      }
+      .card-inner {
+        position: relative;
+      }
+
       .compact-row {
         display: flex;
         align-items: center;

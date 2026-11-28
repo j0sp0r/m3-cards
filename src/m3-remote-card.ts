@@ -1,4 +1,6 @@
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { CardFold } from "./shared/card-fold";
 import { stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
@@ -177,6 +179,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
   public setConfig(config: M3RemoteCardConfig): void {
     if (!config.entity) throw new Error("m3-remote-card: entity is required");
     this._config = { ...config };
+    this._fold.configure(config, config.entity);
     this._registryLoaded = false;
     this._registryPlatform = undefined;
     this._clearTimers();
@@ -477,14 +480,16 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
           @keydown=${this._onKeyDown}
         >
           ${this._renderHeader()}
-          ${this._renderNowPlaying()}
-          <div class="body">
-            ${this._renderControls()}
-            ${this._renderFunctionRow()}
-            ${this._renderTransport()}
-            ${this._renderNumpad()}
-            ${this._renderApps()}
-          </div>
+          ${this._fold.folded ? nothing : this._renderNowPlaying()}
+          ${this._fold.folded
+            ? nothing
+            : html`<div class="body">
+                ${this._renderControls()}
+                ${this._renderFunctionRow()}
+                ${this._renderTransport()}
+                ${this._renderNumpad()}
+                ${this._renderApps()}
+              </div>`}
         </div>
       </ha-card>
       ${this._renderKeyboardDialog()}
@@ -527,9 +532,13 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
           <div class="m3-subtitle accent">${subtitle}</div>
         </div>
         ${this._renderPower()}
+        ${this._fold.arrow(resolveThemeColor(cfg.accent_color ?? THEME_PRIMARY), name) ?? nothing}
       </div>
     `;
   }
+
+  /** collapsible: the header alone while folded. */
+  private _fold = new CardFold(this, "m3-remote-folded");
 
   /**
    * One button that toggles, morphing between a squircle and a circle.
@@ -1247,6 +1256,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
   };
 
   protected updated(changed: PropertyValues): void {
+    this._fold.sync(this._isOn);
     // setConfig can run before `hass` is set, so the registry lookup has to be
     // retried once the card is actually connected to one.
     if (this.hass && !this._registryLoaded) void this._loadPlatform();
@@ -1266,6 +1276,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
   };
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     css`

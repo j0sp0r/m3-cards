@@ -4,6 +4,7 @@ import type { LightGroupHandling } from "./shared/ha-registry";
 import type { QuickBarMode } from "./shared/quick-bar";
 import type { CollapseMemory } from "./shared/collapse-state";
 import type { StateShapeConfig } from "./shared/state-shape";
+import type { CardFoldConfig } from "./shared/card-fold";
 import type { AlarmMode, AlarmModeConfig } from "./shared/alarm";
 
 export interface HomeAssistant {
@@ -115,7 +116,7 @@ export interface ModeColorOverrides {
  */
 export type ClimateCardStyle = "tiles" | "expressive";
 
-export interface M3ClimateCardConfig extends DetailModeConfig, StateShapeConfig {
+export interface M3ClimateCardConfig extends DetailModeConfig, StateShapeConfig, Omit<CardFoldConfig, "animation"> {
   type: string;
   entity: string;
   /**
@@ -1682,7 +1683,7 @@ export interface M3PresenceCardConfig extends DetailModeConfig {
 
 export type MediaCompactButton = "previous" | "play" | "next" | "browse";
 
-export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig {
+export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, Omit<CardFoldConfig, "animation"> {
   type: string;
   entity: string;
   name?: string;
@@ -3267,7 +3268,7 @@ export interface HumidifierChipConfig {
 /** The blocks the card can draw, in the order they should appear. */
 export type HumidifierBlock = "slider" | "modes" | "fan" | "chips";
 
-export interface M3HumidifierCardConfig extends StateShapeConfig {
+export interface M3HumidifierCardConfig extends StateShapeConfig, Omit<CardFoldConfig, "animation"> {
   type: string;
   /**
    * The entity the card turns on and off. A `humidifier` is the normal case and
@@ -4771,7 +4772,7 @@ export interface RemoteButtonConfig {
   action?: HaActionConfig;
 }
 
-export interface M3RemoteCardConfig extends DetailModeConfig, StateShapeConfig {
+export interface M3RemoteCardConfig extends DetailModeConfig, StateShapeConfig, Omit<CardFoldConfig, "animation"> {
   type: string;
   /** A `remote.*` or `media_player.*` entity. Everything else is found from it. */
   entity: string;

@@ -1,4 +1,6 @@
 import { RADIUS } from "./shared/tokens";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { CardFold } from "./shared/card-fold";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import {
   LitElement,
@@ -160,6 +162,9 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     ]);
   }
 
+  /** collapsible: the header alone while folded. */
+  private _fold = new CardFold(this, "m3-climate-folded");
+
   public setConfig(config: M3ClimateCardConfig): void {
     if (!config.entity) {
       throw new Error(
@@ -173,6 +178,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       battery_threshold: DEFAULT_BATTERY_THRESHOLD,
       ...config,
     });
+    this._fold.configure(config, config.entity);
   }
 
   public getCardSize(): number {
@@ -513,6 +519,10 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
   protected updated(changed: PropertyValues): void {
     super.updated?.(changed);
+    {
+      const st = this._config ? this.hass?.states[this._config.entity]?.state : undefined;
+      this._fold.sync(!!st && st !== "off" && st !== "unavailable" && st !== "unknown");
+    }
     if (changed.has("_editing") && this._editing) {
       const input = this.renderRoot.querySelector<HTMLInputElement>(".target-input");
       input?.focus();
@@ -860,6 +870,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
                 </div>
               `
             : nothing}
+          ${this._fold.arrow(v.modeColor, v.name) ?? nothing}
         </div>
       </div>
     `;
@@ -893,7 +904,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         class=${v.dimUnavailable ? "unavailable" : ""}
       >
         <div
-          class="card-inner style-tiles ${glassCardClass(config.glass_background)} ${v.animClass}"
+          class="card-inner style-tiles ${glassCardClass(config.glass_background)} ${v.animClass} ${this._fold.folded ? "folded" : ""}"
           style=${`border-radius: ${v.radius}; ${v.heightStyle}${v.fill}`}
         >
           ${this._renderHeader(v)}
@@ -1304,7 +1315,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         class=${v.dimUnavailable ? "unavailable" : ""}
       >
         <div
-          class="card-inner style-expressive ${glassCardClass(config.glass_background)} ${v.animClass}"
+          class="card-inner style-expressive ${glassCardClass(config.glass_background)} ${v.animClass} ${this._fold.folded ? "folded" : ""}"
           style=${`border-radius: ${v.radius}; ${v.heightStyle}${v.fill}`}
         >
           ${renderActionGlow(glow, config.show_action_glow, {
@@ -1635,7 +1646,14 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     );
   }
 
-  static styles = css`
+  static styles = [
+    cardFoldStyles,
+    css`
+      /* Folded (collapsible): only the header stays. */
+      .card-inner.folded > :not(.header):not(.m3-header) {
+        display: none;
+      }
+
     ${glassCardStyles}
 
     ha-card {
@@ -2533,7 +2551,8 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         background: var(--ha-card-background, var(--card-background-color));
       }
     }
-    `;
+    `,
+  ];
 }
 
 declare global {

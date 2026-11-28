@@ -1,4 +1,6 @@
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { CardFold } from "./shared/card-fold";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
@@ -173,6 +175,9 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     };
   }
 
+  /** collapsible: the header alone while folded. */
+  private _fold = new CardFold(this, "m3-humidifier-folded");
+
   public setConfig(config: M3HumidifierCardConfig): void {
     if (!config?.entity) throw new Error("entity is required");
     this._config = {
@@ -182,6 +187,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
       tank_style: "chip",
       ...config,
     };
+    this._fold.configure(config, config.entity);
   }
 
   public getCardSize(): number {
@@ -251,6 +257,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    this._fold.sync(this._isOn);
     const el = this.renderRoot.querySelector(".wave-slider") as HTMLElement | null;
     if (el && this._resizeObserver) {
       this._resizeObserver.disconnect();
@@ -778,8 +785,8 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
             subtitle,
             right:
               current === undefined
-                ? undefined
-                : html`
+                ? this._fold.arrow(accent, cfg.name ?? cfg.entity)
+                : html`<div class="fold-right">
                     <div class="reading">
                       <div class="reading-value">
                         ${formatNumber(this._language, current, { maximumFractionDigits: 0 })}<span
@@ -789,9 +796,10 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
                       </div>
                       <div class="reading-caption">${this._t("humidifier_current")}</div>
                     </div>
-                  `,
+                    ${this._fold.arrow(accent, cfg.name ?? cfg.entity) ?? nothing}
+                  </div>`,
           })}
-          ${this._renderTankHint()} ${blocks}
+          ${this._fold.folded ? nothing : html`${this._renderTankHint()} ${blocks}`}
         </div>
       </ha-card>
     `;
@@ -1097,7 +1105,16 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     return html`<div class="hint">${this._t("humidifier_tank_hint")}</div>`;
   }
 
-  static styles = css`
+  static styles = [
+    cardFoldStyles,
+    css`
+      /* The reading and, on a folding card, its chevron side by side. */
+      .fold-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
     ${glassCardStyles}
     ${cardHeaderStyles}
 
@@ -1390,7 +1407,8 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
       background: var(--m3h-chip);
       color: var(--m3h-chip-ink);
     }
-  `;
+  `,
+  ];
 }
 
 declare global {
