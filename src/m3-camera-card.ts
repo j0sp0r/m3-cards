@@ -1437,8 +1437,14 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     // MJPEG camera that is switched off stays "idle" in Home Assistant, and
     // each request waits ten seconds before it fails. That one is offline;
     // the card keeps asking in the background and shows it once it answers.
+    // A camera whose plug the card knows and sees on is there, however slowly
+    // its stills come: a Tapo's grab can take the full ten seconds and fail
+    // while it streams. Only a camera without that knowledge can be judged
+    // silent by its stills alone.
+    const plugOn = !!cam.power && this.hass?.states[cam.power]?.state === "on";
     const silent =
       !unavailable &&
+      !plugOn &&
       !this._everLoaded &&
       (this._slowFail || this._imgFailures >= CAMERA_IMAGE_SOFT_FAILURES) &&
       this._imgFailures > 0;

@@ -46,7 +46,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   current picture" pill once the quick retries are spent. A camera that has
   not delivered one picture since it was chosen and does not answer (an MJPEG
   camera that is switched off stays "idle" and each request waits ten
-  seconds) is shown as unavailable at once, while the card keeps asking. The
+  seconds) is shown as unavailable at once, while the card keeps asking —
+  unless its plug (`power`) is known to be on: then it is busy, not gone. The
   still refresh no longer replaces a still that is still loading — with Home
   Assistant's ten-second wait equal to the refresh, such a camera never got
   to fail and the ring turned for ever — and a still that has not arrived
