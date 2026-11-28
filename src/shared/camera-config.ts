@@ -52,6 +52,8 @@ export function cameraEntities(cam: CameraConfig): string[] {
     ...eventEntities(cam),
     cam.door_action?.feedback_entity,
     ...(cam.actions ?? []).map((a) => a.entity),
+    cam.presets,
+    cam.power,
   ].filter((e): e is string => !!e);
 }
 
@@ -63,4 +65,24 @@ export function cameraSensors(cam: CameraConfig): string[] {
 /** The entities whose changes are events, with the role each plays. */
 export function eventEntities(cam: CameraConfig): string[] {
   return [...new Set([cam.doorbell, cam.person, cam.package, cam.motion, ...(cam.events ?? [])].filter((e): e is string => !!e))];
+}
+
+/**
+ * Short labels for a camera's saved positions. Names such as "Viewpoint 1",
+ * "Viewpoint 2" share everything but the number, and five of them do not fit
+ * a row: the shared part becomes the row's label and the buttons say "1",
+ * "2". Names with nothing in common stay whole.
+ */
+export function presetLabels(options: string[]): { prefix?: string; labels: string[] } {
+  if (options.length < 2) return { labels: options };
+  let prefix = options[0];
+  for (const o of options) {
+    while (prefix && !o.startsWith(prefix)) prefix = prefix.slice(0, -1);
+  }
+  // Only a whole word ending in a space counts, so "Sofa" and "Sofa left" keep their names.
+  const cut = prefix.lastIndexOf(" ");
+  prefix = cut > 0 ? prefix.slice(0, cut + 1) : "";
+  const labels = options.map((o) => o.slice(prefix.length));
+  if (!prefix || labels.some((l) => !l)) return { labels: options };
+  return { prefix: prefix.trim(), labels };
 }

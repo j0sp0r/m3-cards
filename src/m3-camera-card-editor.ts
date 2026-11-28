@@ -56,6 +56,12 @@ const LABELS: Record<string, TranslationKey> = {
   door_feedback_entity: "editor_camera_feedback",
   talk_tap_action: "editor_camera_talk",
   ring_overlay: "editor_camera_ring_overlay",
+  presets: "editor_camera_presets",
+  power: "editor_camera_power",
+  ptz_left: "camera_move_left",
+  ptz_right: "camera_move_right",
+  ptz_up: "camera_move_up",
+  ptz_down: "camera_move_down",
   collapsible: "editor_room_collapsible",
   power_entity: "editor_camera_power_entity",
   ring_timeout: "editor_camera_ring_timeout",
@@ -136,6 +142,12 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
       { name: "motion", selector: ev },
       { name: "battery", selector: { entity: { domain: "sensor", device_class: "battery" } } },
       { name: "sensors", selector: { entity: { domain: "sensor", multiple: true } } },
+      { name: "power", selector: { entity: { domain: ["switch", "input_boolean", "light"] } } },
+      { name: "presets", selector: { entity: { domain: "select" } } },
+      { name: "ptz_left", selector: { entity: { domain: "button" } } },
+      { name: "ptz_right", selector: { entity: { domain: "button" } } },
+      { name: "ptz_up", selector: { entity: { domain: "button" } } },
+      { name: "ptz_down", selector: { entity: { domain: "button" } } },
       {
         name: "live_provider",
         selector: {
@@ -181,6 +193,12 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
       motion: c.motion ?? "",
       battery: c.battery ?? "",
       sensors: c.sensors ?? [],
+      power: c.power ?? "",
+      presets: c.presets ?? "",
+      ptz_left: c.ptz?.left ?? "",
+      ptz_right: c.ptz?.right ?? "",
+      ptz_up: c.ptz?.up ?? "",
+      ptz_down: c.ptz?.down ?? "",
       live_provider: c.live_provider ?? "auto",
       snapshot_url_template: c.snapshot_url_template ?? "",
       door_tap_action: c.door_action?.tap_action,
@@ -199,7 +217,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
     const next: CameraConfig = { ...prev };
     if (typeof v.camera === "string" && v.camera) next.camera = v.camera;
     else delete next.camera;
-    for (const key of ["name", "icon", "doorbell", "person", "package", "motion", "battery", "snapshot_url_template"] as const) {
+    for (const key of ["name", "icon", "doorbell", "person", "package", "motion", "battery", "snapshot_url_template", "presets", "power"] as const) {
       const val = v[key];
       if (typeof val === "string" && val) next[key] = val;
       else delete next[key];
@@ -207,6 +225,13 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
     const sensors = Array.isArray(v.sensors) ? (v.sensors as string[]).filter(Boolean).slice(0, 2) : [];
     if (sensors.length) next.sensors = sensors;
     else delete next.sensors;
+    const ptz: NonNullable<CameraConfig["ptz"]> = {};
+    for (const d of ["left", "right", "up", "down"] as const) {
+      const val = v[`ptz_${d}`];
+      if (typeof val === "string" && val) ptz[d] = val;
+    }
+    if (Object.keys(ptz).length) next.ptz = ptz;
+    else delete next.ptz;
     if (v.live_provider && v.live_provider !== "auto") next.live_provider = v.live_provider as CameraConfig["live_provider"];
     else delete next.live_provider;
     const doorAction = v.door_tap_action as HaActionConfig | undefined;

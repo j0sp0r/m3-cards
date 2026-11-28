@@ -17,6 +17,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Camera card, `collapsible` and `power_entity`:** the card folds to its
   header, with an On/Off pill for the cameras' power that opens and closes it,
   and folds by itself when the power goes off. A ring always opens it.
+- **Camera card, `ptz`, `presets` and `power`:** arrows for pan and tilt and a
+  button per saved position under the picture, while the camera is
+  reachable; with the camera's plug as `power`, a camera switched off counts
+  as unavailable at once.
 - **Camera card, loading and the last picture:** switching cameras or starting
   live shows the camera's last picture with a turning ring until the new one
   is in, and a camera that is off keeps its last picture, dimmed, under

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cameraEntities, cameraSensors, initialCamera, normalizeCameras } from "./camera-config";
+import { cameraEntities, cameraSensors, initialCamera, normalizeCameras, presetLabels } from "./camera-config";
 
 describe("normalizeCameras", () => {
   it("takes the short forms", () => {
@@ -51,5 +51,19 @@ describe("initialCamera / cameraEntities", () => {
     });
     expect(cameraSensors(cam)).toEqual(["sensor.t", "sensor.h"]);
     expect(cameraEntities(cam)).toEqual(["camera.kids", "sensor.t", "sensor.h"]);
+  });
+});
+
+describe("presetLabels", () => {
+  it("lifts a shared word out, so the buttons say only the number", () => {
+    expect(presetLabels(["Aussichtspunkt 1", "Aussichtspunkt 2", "Aussichtspunkt 3"])).toEqual({
+      prefix: "Aussichtspunkt",
+      labels: ["1", "2", "3"],
+    });
+  });
+  it("keeps names whole that share no whole word", () => {
+    expect(presetLabels(["Sofa", "Sofa left"])).toEqual({ labels: ["Sofa", "Sofa left"] });
+    expect(presetLabels(["Door", "Window"])).toEqual({ labels: ["Door", "Window"] });
+    expect(presetLabels(["Only"])).toEqual({ labels: ["Only"] });
   });
 });

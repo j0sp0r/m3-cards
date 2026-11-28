@@ -2281,6 +2281,12 @@ export interface CameraConfig {
   actions?: CameraActionConfig[];
   door_action?: CameraDoorActionConfig;
   talk_action?: CameraTalkActionConfig;
+  /** Pan and tilt: a `button.*` per direction, pressed by the arrows under the picture. */
+  ptz?: { up?: string; down?: string; left?: string; right?: string };
+  /** A `select.*` of saved positions: each option becomes a button. */
+  presets?: string;
+  /** The camera's own plug: while it is off the camera counts as unavailable at once. */
+  power?: string;
 }
 
 export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase {

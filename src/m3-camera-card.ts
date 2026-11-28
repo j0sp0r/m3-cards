@@ -65,7 +65,7 @@ import { syncDialogOpenState } from "./shared/popup-card";
 import { ensureHaCardDefined } from "./shared/card-helpers";
 import { openEntityDetail } from "./shared/entity-detail";
 import { chipStateText } from "./shared/info-chips";
-import { cameraEntities, cameraSensors, eventEntities, initialCamera, normalizeCameras, type CameraEntry } from "./shared/camera-config";
+import { cameraEntities, cameraSensors, eventEntities, initialCamera, normalizeCameras, presetLabels, type CameraEntry } from "./shared/camera-config";
 import {
   currentDetection,
   eventFromChange,
@@ -1127,7 +1127,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     if (!cfg || !cam || !this.hass) return nothing;
     // An intercom without a camera has no picture: it is never "unavailable" for want of one.
     const st = cam.camera ? this.hass.states[cam.camera] : undefined;
-    const unavailable = !!cam.camera && (!st || st.state === "unavailable");
+    // Switched off at the plug, a camera's entity can stay "idle" for minutes:
+    // its plug says so first, and then nothing is loaded or offered.
+    const poweredOff = !!cam.power && this.hass.states[cam.power]?.state === "off";
+    const unavailable = !!cam.camera && (poweredOff || !st || st.state === "unavailable");
     const ringing = this._ringing && this._ringCamera === cam.id;
     const det = ringing ? undefined : currentDetection(cam, this.hass.states, this._now, this._ringTimeoutMs);
     const events = (this._events.get(cam.id) ?? []).filter((e) => e.at >= this._windowStart());
@@ -1181,6 +1184,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
           ? this._renderStage(cam, st, unavailable, ringing, det?.kind, inOverlay || !overlayMode)
           : this._renderStatus()}
       ${folded ? nothing : ringing ? this._renderRingActions(cam) : this._renderActions(cam, unavailable)}
+      ${folded || ringing || unavailable ? nothing : this._renderControls(cam)}
     `;
 
     return html`
@@ -1355,6 +1359,65 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
           : html`<button class="fs-button" aria-label=${this._t("camera_fullscreen")} title=${this._t("camera_fullscreen")} @click=${this._fullscreen}>
               <ha-icon icon="mdi:fullscreen"></ha-icon>
             </button>`}
+      </div>
+    `;
+  }
+
+  /**
+   * Pan and tilt, and the saved positions, under the buttons. Only for a
+   * camera that is there: a camera that is off cannot turn its head. A press
+   * keeps a live view going, as a touch on the picture does.
+   */
+  private _renderControls(cam: CameraEntry): TemplateResult | typeof nothing {
+    const ptz = cam.ptz;
+    const dirs = (["left", "up", "down", "right"] as const).filter((d) => ptz?.[d]);
+    const presetState = cam.presets ? this.hass?.states[cam.presets] : undefined;
+    const options = presetState && presetState.state !== "unavailable" ? ((presetState.attributes.options as string[] | undefined) ?? []) : [];
+    if (!dirs.length && !options.length) return nothing;
+    const { prefix, labels } = presetLabels(options);
+    const press = (entity: string) => {
+      this._controller.touch();
+      void this.hass?.callService("button", "press", { entity_id: entity }).catch((e: { message?: string }) =>
+        showSnackbar({ message: this._t("camera_action_failed", { error: e?.message ?? String(e) }), tone: "error" }),
+      );
+    };
+    const choose = (option: string) => {
+      this._controller.touch();
+      void this.hass?.callService("select", "select_option", { entity_id: cam.presets, option }).catch((e: { message?: string }) =>
+        showSnackbar({ message: this._t("camera_action_failed", { error: e?.message ?? String(e) }), tone: "error" }),
+      );
+    };
+    return html`
+      <div class="controls">
+        ${dirs.length
+          ? html`<div class="ptz" role="group" aria-label=${this._t("camera_ptz")}>
+              ${dirs.map(
+                (d) => html`<button
+                  class="round small"
+                  aria-label=${this._t(`camera_move_${d}` as TranslationKey)}
+                  title=${this._t(`camera_move_${d}` as TranslationKey)}
+                  @click=${() => press(ptz![d]!)}
+                >
+                  <ha-icon icon=${`mdi:chevron-${d}`}></ha-icon>
+                </button>`,
+              )}
+            </div>`
+          : nothing}
+        ${options.length
+          ? html`<div class="presets" role="group" aria-label=${prefix ?? this._t("camera_presets")}>
+              <span class="presets-label">${prefix ?? this._t("camera_presets")}</span>
+              ${options.map(
+                (o, i) => html`<button
+                  class="preset ${presetState?.state === o ? "active" : ""}"
+                  aria-label=${o}
+                  title=${o}
+                  @click=${() => choose(o)}
+                >
+                  ${labels[i]}
+                </button>`,
+              )}
+            </div>`
+          : nothing}
       </div>
     `;
   }
@@ -1892,6 +1955,71 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       .round.on {
         background: ${unsafeCSS(CAMERA_PERSON_COLOR)};
         color: #1c1c1c;
+      }
+      /* Pan and tilt and the saved positions: one row, wrapping when narrow. */
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+      }
+      .ptz {
+        display: flex;
+        gap: 6px;
+      }
+      .round.small {
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        font: inherit;
+        cursor: pointer;
+        border: none;
+        -webkit-tap-highlight-color: transparent;
+        transition: border-radius 200ms ${unsafeCSS(STANDARD_EASING)}, background 200ms ease;
+      }
+      .round.small:active,
+      .preset:active {
+        border-radius: 12px;
+      }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+      }
+      .presets-label {
+        font-size: 13px;
+        color: var(--cam-secondary);
+        margin-right: 2px;
+      }
+      .preset {
+        min-width: 36px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 18px;
+        border: none;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        color: var(--cam-text);
+        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+        -webkit-tap-highlight-color: transparent;
+        transition: border-radius 200ms ${unsafeCSS(STANDARD_EASING)}, background 200ms ease;
+      }
+      .preset:hover {
+        background: color-mix(in srgb, var(--primary-text-color) 13%, transparent);
+      }
+      .preset.active {
+        background: ${unsafeCSS(CAMERA_PERSON_COLOR)};
+        color: #1c1c1c;
+      }
+      .preset:focus-visible,
+      .round.small:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
       }
       /* Pressed, waiting for the entity: a ring runs round the button and the
          icon breathes, until the state changes. */

@@ -9317,6 +9317,22 @@ URL — and the card shows "Two-way audio on" until Talk is tapped again, when
 `stop_action` runs if there is one. Without a `talk_action` there is no Talk
 button.
 
+### Pan, tilt and positions
+
+A camera that turns gets arrows and its saved positions under the buttons,
+while it is reachable. A press keeps a live view going.
+
+```yaml
+cameras:
+  - camera: camera.living_room
+    presets: select.living_room_move_to_preset
+    ptz:
+      left: button.living_room_move_left
+      right: button.living_room_move_right
+      up: button.living_room_move_up
+      down: button.living_room_move_down
+```
+
 ### Folding away
 
 Cameras that are switched off have nothing to show. With `collapsible: true`
@@ -9508,6 +9524,9 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `cameras[].live_provider` | `auto` \| `webrtc` \| `hls` \| `image` | `auto` | How live video is shown. See [Live view](#live-view) |
 | `cameras[].snapshot_url_template` | string | – | A picture per event. See [Events](#events) |
 | `cameras[].event_tap` | `more-info` \| `{url_template}` \| `{media_path}` | `more-info` | Where a tap on an event goes |
+| `cameras[].ptz` | object | – | Pan and tilt: `left`, `right`, `up`, `down`, each a `button.*` the arrows under the picture press |
+| `cameras[].power` | entity | – | The camera's own plug. While it is off the camera counts as unavailable at once, before its own entity notices |
+| `cameras[].presets` | entity | – | A `select.*` of saved positions; each option is a button. Names like "Viewpoint 1", "Viewpoint 2" become a "Viewpoint" label and buttons 1, 2 |
 | `cameras[].actions` | list | – | Buttons of your own: `name`, `icon`, `tap_action`, `confirmation`, `primary`, and `entity`: the button turns green while that entity is on, such as a group of the cameras' plugs, and after a tap a ring runs round it until the entity changes (two minutes at most) |
 | `cameras[].door_action` | object | – | `tap_action`, `style` (`button` \| `slide`, default `button`), `confirmation` (default `true`, never with `slide`), `feedback_entity`, `name`, `icon` |
 | `cameras[].talk_action` | object | – | `tap_action`, `stop_action`, `name`, `icon` |
