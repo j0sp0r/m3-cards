@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cameraEntities, cameraSensors, initialCamera, normalizeCameras, presetLabels } from "./camera-config";
+import { anyRunning, cameraEntities, cameraSensors, initialCamera, normalizeCameras, presetLabels } from "./camera-config";
 
 describe("normalizeCameras", () => {
   it("takes the short forms", () => {
@@ -65,5 +65,21 @@ describe("presetLabels", () => {
     expect(presetLabels(["Sofa", "Sofa left"])).toEqual({ labels: ["Sofa", "Sofa left"] });
     expect(presetLabels(["Door", "Window"])).toEqual({ labels: ["Door", "Window"] });
     expect(presetLabels(["Only"])).toEqual({ labels: ["Only"] });
+  });
+});
+
+describe("anyRunning", () => {
+  const states = {
+    "automation.on": { state: "on", attributes: { current: 1 } },
+    "automation.idle": { state: "on", attributes: { current: 0 } },
+    "script.going": { state: "on", attributes: {} },
+    "script.done": { state: "off", attributes: {} },
+  };
+  it("counts an automation's runs and a script's state", () => {
+    expect(anyRunning(states, "automation.on")).toBe(true);
+    expect(anyRunning(states, ["automation.idle", "script.done"])).toBe(false);
+    expect(anyRunning(states, ["automation.idle", "script.going"])).toBe(true);
+    expect(anyRunning(states, undefined)).toBe(false);
+    expect(anyRunning(states, "automation.missing")).toBe(false);
   });
 });

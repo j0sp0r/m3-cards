@@ -2208,6 +2208,12 @@ export interface CameraActionConfig {
   primary?: boolean;
   /** Filled in the card's green while this entity is on, so the button shows what it switches. */
   entity?: string;
+  /**
+   * Automations or scripts that do the work after a tap: the button shows
+   * the waiting ring for as long as any of them is running, such as cameras
+   * calibrating and turning to their positions after the power comes on.
+   */
+  busy?: string | string[];
 }
 
 /** "Open the door": any action — a button press, an unlock, a script. */

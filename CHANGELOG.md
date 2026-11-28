@@ -43,8 +43,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   still refresh no longer replaces a still that is still loading — with Home
   Assistant's ten-second wait equal to the refresh, such a camera never got
   to fail and the ring turned for ever — and a still that has not arrived
-  after 12 s counts as failed. A button with an `entity` shows a running ring after a
-  tap until that entity changes.
+  after 12 s counts as failed. A button with an `entity` shows a running
+  ring after a tap until that entity changes, and with `busy` for as long as
+  the automations or scripts named there run — cameras calibrating and
+  turning to their positions after the power comes on.
 - **Camera card, `actions[].entity`:** a button of your own turns green while
   that entity is on, so a power button shows whether the cameras are on.
 - **Energy usage and cost cards, `daily_fee`:** a fixed charge per day, such as

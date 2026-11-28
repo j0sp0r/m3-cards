@@ -52,6 +52,7 @@ export function cameraEntities(cam: CameraConfig): string[] {
     ...eventEntities(cam),
     cam.door_action?.feedback_entity,
     ...(cam.actions ?? []).map((a) => a.entity),
+    ...(cam.actions ?? []).flatMap((a) => (Array.isArray(a.busy) ? a.busy : a.busy ? [a.busy] : [])),
     cam.presets,
     cam.power,
   ].filter((e): e is string => !!e);
@@ -85,4 +86,18 @@ export function presetLabels(options: string[]): { prefix?: string; labels: stri
   const labels = options.map((o) => o.slice(prefix.length));
   if (!prefix || labels.some((l) => !l)) return { labels: options };
   return { prefix: prefix.trim(), labels };
+}
+
+/**
+ * Whether one of these automations or scripts is running: an automation
+ * counts its runs in `current`, a script is "on" while it runs.
+ */
+export function anyRunning(states: Record<string, { state: string; attributes: Record<string, unknown> } | undefined>, ids: string | string[] | undefined): boolean {
+  const list = Array.isArray(ids) ? ids : ids ? [ids] : [];
+  return list.some((id) => {
+    const st = states[id];
+    if (!st) return false;
+    if (id.startsWith("automation.")) return Number(st.attributes.current ?? 0) > 0;
+    return st.state === "on";
+  });
 }

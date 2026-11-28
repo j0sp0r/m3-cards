@@ -72,7 +72,7 @@ import { syncDialogOpenState } from "./shared/popup-card";
 import { ensureHaCardDefined } from "./shared/card-helpers";
 import { openEntityDetail } from "./shared/entity-detail";
 import { chipStateText } from "./shared/info-chips";
-import { cameraEntities, cameraSensors, eventEntities, initialCamera, normalizeCameras, presetLabels, type CameraEntry } from "./shared/camera-config";
+import { anyRunning, cameraEntities, cameraSensors, eventEntities, initialCamera, normalizeCameras, presetLabels, type CameraEntry } from "./shared/camera-config";
 import {
   currentDetection,
   eventFromChange,
@@ -1629,7 +1629,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         label: a.name ?? a.icon,
         run: () => this._runCustom(a),
         on: a.entity ? ACTION_ON_STATES.has(this.hass?.states[a.entity]?.state ?? "") : undefined,
-        pending: a.entity ? this._isPending(a.entity) : false,
+        pending: (a.entity ? this._isPending(a.entity) : false) || anyRunning(this.hass?.states ?? {}, a.busy),
       }),
     );
     const overflow = icons.length > CAMERA_MAX_ICON_BUTTONS;
