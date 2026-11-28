@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -43,7 +44,7 @@ import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from ".
 import { syncDialogOpenState } from "./shared/popup-card";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
-import { easeFoldHeight, foldArrowStyles, renderFoldArrow } from "./shared/fold-arrow";
+import { foldArrowStyles, renderFoldArrow } from "./shared/fold-arrow";
 import { resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { formatNumber } from "./shared/formatting";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
@@ -174,10 +175,17 @@ export class M3VacuumMaintenanceCard
     const before = inner?.offsetHeight ?? 0;
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
+    const opening = !this._folded;
     void this.updateComplete.then(() =>
-      easeFoldHeight(inner, before, shouldAnimate(this._config?.animation)),
+      easeAndReveal(this._reveal, inner, before, opening, {
+        animate: shouldAnimate(this._config?.animation),
+        scroll: this._config?.scroll_on_expand === true,
+        duration: this._config?.scroll_duration,
+      }),
     );
   };
+
+  private _reveal = new ScrollReveal(this);
 
   protected updated(): void {
     // A native <dialog> is opened imperatively, not by an attribute, so the

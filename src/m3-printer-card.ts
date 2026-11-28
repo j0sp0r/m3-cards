@@ -1,4 +1,5 @@
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -78,8 +79,8 @@ import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/g
 import { OptimisticState } from "./shared/optimistic-state";
 import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from "./shared/confirm-dialog";
 import { syncDialogOpenState } from "./shared/popup-card";
-import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
-import { easeFoldHeight, foldArrowStyles, renderFoldArrow } from "./shared/fold-arrow";
+import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget, foldOnIdle } from "./shared/collapse-state";
+import { foldArrowStyles, renderFoldArrow } from "./shared/fold-arrow";
 import { hassChangeMatters } from "./shared/should-update";
 import { infoChipStyles, renderInfoChips } from "./shared/info-chips";
 import { TemplatedCard } from "./shared/templated-card";
@@ -230,7 +231,16 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     // automation, so it is re-read rather than only written on a tap.
     const wanted = readCollapsed(this.hass, this._foldTarget);
     if (wanted !== this._folded) this._folded = wanted;
+    const { state } = this._resolve();
+    const busy = state === "printing" || state === "paused";
+    if (foldOnIdle(this._config.fold_when_idle, this._wasBusy, busy, this._folded)) {
+      this._folded = true;
+      writeCollapsed(this.hass, this._foldTarget, true);
+    }
+    this._wasBusy = busy;
   }
+
+  private _wasBusy?: boolean;
 
   /** Same keys and the same storage as the vacuum cards, so the suite folds one way. */
   private get _foldTarget(): CollapseTarget {
@@ -250,10 +260,17 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     const before = inner?.offsetHeight ?? 0;
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
+    const opening = !this._folded;
     void this.updateComplete.then(() =>
-      easeFoldHeight(inner, before, shouldAnimate(this._config?.animation)),
+      easeAndReveal(this._reveal, inner, before, opening, {
+        animate: shouldAnimate(this._config?.animation),
+        scroll: this._config?.scroll_on_expand === true,
+        duration: this._config?.scroll_duration,
+      }),
     );
   };
+
+  private _reveal = new ScrollReveal(this);
 
   protected shouldUpdate(changed: PropertyValues): boolean {
     return hassChangeMatters(changed, this.hass, this._watched());

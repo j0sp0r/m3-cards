@@ -121,3 +121,17 @@ export function keptWhenFolded<B extends string>(all: readonly B[], collapseBloc
 export function collapseBlocksFor<B extends string>(all: readonly B[], kept: readonly B[]): B[] | undefined {
   return kept.length ? all.filter((b) => !kept.includes(b)) : undefined;
 }
+
+/**
+ * `fold_when_idle`: the moment a device goes from busy to idle — a run
+ * done, a robot back at its dock — the card folds by itself, once. Only on
+ * that change, so a card someone opens while idle stays open.
+ */
+export function foldOnIdle(
+  enabled: boolean | undefined,
+  wasBusy: boolean | undefined,
+  busy: boolean,
+  folded: boolean,
+): boolean {
+  return enabled === true && wasBusy === true && !busy && !folded;
+}

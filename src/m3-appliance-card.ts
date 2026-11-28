@@ -9,6 +9,7 @@ import {
   type SVGTemplateResult,
   type TemplateResult,
 } from "lit";
+import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
@@ -127,8 +128,8 @@ import {
 import { formatNumber } from "./shared/formatting";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
-import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
-import { easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
+import { foldHides, foldOnIdle, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
 import { hassChangeMatters } from "./shared/should-update";
 import { createCards, updateCardsHass } from "./shared/card-helpers";
 import { stopSwipe } from "./shared/swipe";
@@ -334,6 +335,8 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     };
   }
 
+  private _wasBusy?: boolean;
+
   private _toggleFold = (e: Event): void => {
     e.stopPropagation();
     // Measured before the change, so the card can ease from it once the
@@ -342,10 +345,17 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     const before = inner?.offsetHeight ?? 0;
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
+    const opening = !this._folded;
     void this.updateComplete.then(() =>
-      easeFoldHeight(inner, before, shouldAnimate(this._config?.animation)),
+      easeAndReveal(this._reveal, inner, before, opening, {
+        animate: shouldAnimate(this._config?.animation),
+        scroll: this._config?.scroll_on_expand === true,
+        duration: this._config?.scroll_duration,
+      }),
     );
   };
+
+  private _reveal = new ScrollReveal(this);
 
   public getCardSize(): number {
     const cfg = this._config;
@@ -435,6 +445,12 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     if (this._config?.collapsible) {
       const wanted = readCollapsed(this.hass, this._foldTarget);
       if (wanted !== this._folded) this._folded = wanted;
+      const busy = this._machinePhase === "running" && !this._unavailable;
+      if (foldOnIdle(this._config.fold_when_idle, this._wasBusy, busy, this._folded)) {
+        this._folded = true;
+        writeCollapsed(this.hass, this._foldTarget, true);
+      }
+      this._wasBusy = busy;
     }
     const el = this.renderRoot.querySelector(".wave-host") as HTMLElement | null;
     if (el && this._blockObserver) {

@@ -152,6 +152,8 @@ number their slots 1–4, and merging them would quietly hide half the filament.
 | `wave_style` | string | `wavy` | `wavy` or `flat`: the progress as a wave or a plain line, as on the appliance card. |
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message`, `notify_on_start`, `notify_start_message` | — | — | Set in the editor's Notifications panel — see below. |
 | `collapsible` | boolean | `false` | Folds the card to its header and controls, with the chevron the vacuum cards use. |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
+| `fold_when_idle` | boolean | `false` | Fold by itself when a print ends, once; a card opened while idle stays open |
 | `collapse_blocks` | list | all | Which blocks the fold takes: `camera`, `progress`, `temps`, `speed`, `ams`, `details`, `chips`. |
 | `default_collapsed`, `collapse_state_entity`, `collapse_memory` | — | — | Same keys as the vacuum, room and heading cards: start folded, keep the state in an `input_boolean`, or remember it per device or per session. |
 | `filament_warn` | number | `40` | Percent below which a tray's bar turns amber. |

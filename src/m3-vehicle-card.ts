@@ -1,4 +1,5 @@
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HaActionConfig,
@@ -247,8 +248,17 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
     const before = inner?.offsetHeight ?? 0;
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
-    void this.updateComplete.then(() => easeFoldHeight(inner, before, shouldAnimate(this._config?.animation)));
+    const opening = !this._folded;
+    void this.updateComplete.then(() =>
+      easeAndReveal(this._reveal, inner, before, opening, {
+        animate: shouldAnimate(this._config?.animation),
+        scroll: this._config?.scroll_on_expand === true,
+        duration: this._config?.scroll_duration,
+      }),
+    );
   };
+
+  private _reveal = new ScrollReveal(this);
 
   // ---- the charging ↔ parked change ---------------------------------------------
 

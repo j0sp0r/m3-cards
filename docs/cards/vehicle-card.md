@@ -239,6 +239,7 @@ trigger on.
 | `layout` | `[energy, alerts, chips, actions, footer]` | Order and visibility of the blocks |
 | `tap_action` | more-info of the battery | Header tap |
 | `collapsible`, `collapse_blocks`, `default_collapsed`, `collapse_memory`, `collapse_state_entity` | – | Folding |
+| `scroll_on_expand`, `scroll_duration` | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
 | `accent_color`, `accent_opacity`, `text_color`, `secondary_text_color`, `card_background`, `glass_background`, `radius`, `corners`, `animation` | — | The usual shared appearance options |
 
 Integration presets — one line that maps every slot for a given brand — are

@@ -5120,6 +5120,8 @@ does nothing. Notifications need an entity, so the editor blocks them here.
 | `cards` | — | Other cards drawn inside, under the readings — written as in a view; the `cards` block, which folds with the rest |
 | `layout` | all five | Which blocks, in which order |
 | `collapsible` | `false` | A chevron in the header that folds the blocks away |
+| `scroll_on_expand`, `scroll_duration` | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
+| `fold_when_idle` | `false` | Fold by itself when a run ends, once; a card opened while idle stays open |
 | `collapse_blocks` | all | Which blocks the fold hides |
 | `default_collapsed` | `false` | Start folded |
 | `collapse_state_entity` | — | An `input_boolean` holding the fold |
@@ -6305,6 +6307,8 @@ something.
 | `name` | string | entity name | Header title. |
 | `icon` | string | `mdi:robot-vacuum` | Overrides the header icon. By default it stays a robot vacuum — the colour carries the state — and changes only to `robot-vacuum-alert` on an error and `robot-vacuum-off` when the vacuum cannot be reached. |
 | `collapsible` | boolean | `false` | Folds the blocks below the primary buttons. State, battery and Start/Pause stay in view. |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
+| `fold_when_idle` | boolean | `false` | Fold by itself when the robot is back at its dock, once; a card opened while idle stays open |
 | `collapse_blocks` | list | all | Which blocks the fold hides: `map`, `rooms`, `fan_speed`, `mop`, `buttons`, `chips`. Left out, it hides all of them. |
 | `default_collapsed` | boolean | `false` | Whether it starts folded. |
 | `collapse_state_entity` | string | — | An `input_boolean` holding the fold, so it survives a different browser and an automation can fold it. |
@@ -6503,6 +6507,7 @@ everything below the header.
 | `show_settings` | boolean | `false` | Child lock, do-not-disturb and volume. |
 | `show_reset` | boolean | `false` | A reset button on every part row, behind a confirmation. See above. |
 | `collapsible`, `default_collapsed`, `collapse_state_entity`, `collapse_memory` | — | — | Folds the blocks below the header, as on the room and heading cards. |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
 | `collapse_blocks` | list | all | Which blocks the fold hides: `parts`, `reminders`, `station`, `stats`, `settings`. Left out, it hides all of them. |
 | `notify_enabled`, `notify_service`, `notify_time`, `notify_title`, `notify_message` | — | — | The notification above. Off until switched on. |
 | `accent_color`, `text_color`, `secondary_text_color`, `card_background`, `glass_background`, `radius`, `corners`, `card_version` | — | — | The usual shared appearance options. |
@@ -6656,6 +6661,8 @@ number their slots 1–4, and merging them would quietly hide half the filament.
 | `wave_style` | string | `wavy` | `wavy` or `flat`: the progress as a wave or a plain line, as on the appliance card. |
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message`, `notify_on_start`, `notify_start_message` | — | — | Set in the editor's Notifications panel — see below. |
 | `collapsible` | boolean | `false` | Folds the card to its header and controls, with the chevron the vacuum cards use. |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
+| `fold_when_idle` | boolean | `false` | Fold by itself when a print ends, once; a card opened while idle stays open |
 | `collapse_blocks` | list | all | Which blocks the fold takes: `camera`, `progress`, `temps`, `speed`, `ams`, `details`, `chips`. |
 | `default_collapsed`, `collapse_state_entity`, `collapse_memory` | — | — | Same keys as the vacuum, room and heading cards: start folded, keep the state in an `input_boolean`, or remember it per device or per session. |
 | `filament_warn` | number | `40` | Percent below which a tray's bar turns amber. |
@@ -8308,6 +8315,7 @@ trigger on.
 | `layout` | `[energy, alerts, chips, actions, footer]` | Order and visibility of the blocks |
 | `tap_action` | more-info of the battery | Header tap |
 | `collapsible`, `collapse_blocks`, `default_collapsed`, `collapse_memory`, `collapse_state_entity` | – | Folding |
+| `scroll_on_expand`, `scroll_duration` | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
 | `accent_color`, `accent_opacity`, `text_color`, `secondary_text_color`, `card_background`, `glass_background`, `radius`, `corners`, `animation` | — | The usual shared appearance options |
 
 Integration presets — one line that maps every slot for a given brand — are

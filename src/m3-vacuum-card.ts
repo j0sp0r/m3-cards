@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -63,8 +64,8 @@ import {
   levelSliderStyles,
   type LevelStep,
 } from "./shared/level-slider";
-import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
-import { easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
+import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget, foldOnIdle } from "./shared/collapse-state";
+import { foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
 import {
   ChipRowController,
   chipButtonsStyles,
@@ -278,6 +279,8 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     };
   }
 
+  private _wasBusy?: boolean;
+
   private _toggleFold = (e: Event): void => {
     e.stopPropagation();
     // Measured before the change, so the card can ease from it once the
@@ -286,10 +289,17 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     const before = inner?.offsetHeight ?? 0;
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
+    const opening = !this._folded;
     void this.updateComplete.then(() =>
-      easeFoldHeight(inner, before, shouldAnimate(this._config?.animation)),
+      easeAndReveal(this._reveal, inner, before, opening, {
+        animate: shouldAnimate(this._config?.animation),
+        scroll: this._config?.scroll_on_expand === true,
+        duration: this._config?.scroll_duration,
+      }),
     );
   };
+
+  private _reveal = new ScrollReveal(this);
 
   protected updated(): void {
     this._chipRow.sync(this.renderRoot);
@@ -317,6 +327,15 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     // automation, so it is re-read rather than only written on a tap.
     const wanted = readCollapsed(this.hass, this._foldTarget);
     if (wanted !== this._folded) this._folded = wanted;
+    {
+      const { activity } = this._activity();
+      const busy = activity === "cleaning" || activity === "returning";
+      if (foldOnIdle(this._config?.fold_when_idle, this._wasBusy, busy, this._folded)) {
+        this._folded = true;
+        writeCollapsed(this.hass, this._foldTarget, true);
+      }
+      this._wasBusy = busy;
+    }
   }
 
   private get _language(): string {

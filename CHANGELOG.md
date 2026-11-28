@@ -77,6 +77,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **Folding cards scroll into view, and can fold when done:** the appliance,
+  printer, vacuum, vehicle and vacuum maintenance cards take
+  `scroll_on_expand` (and `scroll_duration`), the room card's scroll-into-view
+  on opening, now shared (`easeAndReveal`). The appliance, printer and vacuum
+  cards take `fold_when_idle`: they fold once when a run or print ends or the
+  robot is back at its dock. Both off by default.
+
 - **`shape_by_state` and `active_fill` beyond the button card:** the climate,
   compact climate, appliance, vacuum, media, printer, humidifier and
   progress cards can tighten their corners while on or busy, and take a

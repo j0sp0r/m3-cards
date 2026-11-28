@@ -7,6 +7,7 @@ import {
   ROOM_SCROLL_MAX_MS,
   ROOM_SCROLL_MS,
 } from "../const";
+import { FOLD_EASE_MS, easeFoldHeight } from "./fold-arrow";
 
 // Bringing a card that has just unfolded into view, above whatever bar is
 // docked over the bottom of the screen. The room card worked this out first;
@@ -183,4 +184,34 @@ export class ScrollReveal {
     };
     this._frame = requestAnimationFrame(step);
   }
+}
+
+/** What a folding card needs to say about scrolling when it opens. */
+export interface FoldScrollOptions {
+  animate: boolean;
+  /** `scroll_on_expand` */
+  scroll?: boolean;
+  /** `scroll_duration` */
+  duration?: number;
+}
+
+/**
+ * The fold every folding card shares, once the folded or opened layout has
+ * rendered: the height eases from where it was, and an opening card with
+ * `scroll_on_expand` scrolls into view alongside it — aimed at the final
+ * height, then once more when it has grown into it.
+ */
+export function easeAndReveal(
+  reveal: ScrollReveal,
+  inner: HTMLElement | null,
+  before: number,
+  opening: boolean,
+  options: FoldScrollOptions,
+): void {
+  const after = inner?.offsetHeight ?? 0;
+  easeFoldHeight(inner, before, options.animate);
+  if (!opening || !options.scroll) return;
+  const go = (growth: number) => reveal.reveal(growth, { duration: options.duration, animate: options.animate });
+  go(after - before);
+  window.setTimeout(() => go(0), FOLD_EASE_MS + 40);
 }

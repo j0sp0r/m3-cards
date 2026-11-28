@@ -985,7 +985,7 @@ export interface VacuumEntityOverrides {
 
 export type VacuumMapFit = "plan" | "picture";
 
-export interface M3VacuumCardConfig extends VacuumEntityOverrides, NotifyConfigBase, DetailModeConfig, StateShapeConfig {
+export interface M3VacuumCardConfig extends VacuumEntityOverrides, NotifyConfigBase, DetailModeConfig, StateShapeConfig, FoldScrollConfig {
   type: string;
   /** The `vacuum` entity. Everything else is optional. */
   entity: string;
@@ -1153,7 +1153,7 @@ export type VacuumMaintenanceBlock =
   | "stats"
   | "settings";
 
-export interface M3VacuumMaintenanceCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3VacuumMaintenanceCardConfig extends NotifyConfigBase, DetailModeConfig, FoldScrollConfig {
   type: string;
   /** The vacuum. Everything else is found on its device and its dock. */
   entity: string;
@@ -1357,7 +1357,7 @@ export type VehicleBlock = "energy" | "alerts" | "chips" | "actions" | "footer";
 
 export type VehicleDrive = "ev" | "fuel" | "hybrid";
 
-export interface M3VehicleCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3VehicleCardConfig extends NotifyConfigBase, DetailModeConfig, FoldScrollConfig {
   type: string;
   name?: string;
   /** Default mdi:car (mdi:car-electric is not used: the card is for every drive). */
@@ -1417,7 +1417,7 @@ export interface M3VehicleCardConfig extends NotifyConfigBase, DetailModeConfig 
   haptics?: boolean;
 }
 
-export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig, StateShapeConfig {
+export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig, StateShapeConfig, FoldScrollConfig {
   /**
    * The entity whose state drives the layout — a status or stage sensor. Any
    * domain is accepted, because integrations disagree about which one holds
@@ -2305,6 +2305,16 @@ export interface CameraConfig {
   presets?: string;
   /** The camera's own plug: while it is off the camera counts as unavailable at once. */
   power?: string;
+}
+
+/** Folding cards: scroll into view on opening, and optionally fold when the work is done. */
+export interface FoldScrollConfig {
+  /** Scroll the page so a card that opens is in view, as the room card does. */
+  scroll_on_expand?: boolean;
+  /** Milliseconds for that scroll. @default 240 */
+  scroll_duration?: number;
+  /** Fold by itself when the device goes from busy to idle (a run done, back at the dock). */
+  fold_when_idle?: boolean;
 }
 
 /**
@@ -4410,7 +4420,7 @@ export interface AppliancePopupConfig {
   content: Record<string, unknown>;
 }
 
-export interface M3ApplianceCardConfig extends NotifyConfigBase, DetailModeConfig, StateShapeConfig {
+export interface M3ApplianceCardConfig extends NotifyConfigBase, DetailModeConfig, StateShapeConfig, FoldScrollConfig {
   type: string;
   /**
    * The entity that says what the appliance is doing. Usually a `sensor`
