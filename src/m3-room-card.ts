@@ -217,6 +217,15 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     if (this._cardsFor !== configs) return;
     // Nothing could be built: forget it, so reconnecting tries again.
     if (!cards.length && configs.length) this._cardsFor = undefined;
+    // A card that asks for the full width in Home Assistant's own words
+    // (grid_options.columns: full, or 12) spans the row, such as a
+    // thermostat among two-up tiles.
+    if (cards.length === configs.length) {
+      cards.forEach((card, i) => {
+        const cols = (configs[i] as { grid_options?: { columns?: number | string } }).grid_options?.columns;
+        card.style.gridColumn = cols === "full" || (typeof cols === "number" && cols >= 12) ? "1 / -1" : "";
+      });
+    }
     this._cards = cards;
     // Home Assistant sets the config before it sets hass, and building is
     // asynchronous — so the hass that arrived while this was awaiting never
