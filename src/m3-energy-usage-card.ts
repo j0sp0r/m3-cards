@@ -468,6 +468,8 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
     if (src.gridTo.length) rows.push({ key: "export", label: this._t("usage_export"), kwh: u.export, money: d.compensation, entity: src.gridTo[0] });
     const fee = this._config?.daily_fee;
     const feeDays = fee && fee > 0 ? daysBegun(d.period.start, d.period.end, new Date()) : 0;
+    const feeDaysText =
+      feeDays === 1 ? this._t("usage_daily_fee_day") : this._t("usage_daily_fee_days").replace("{n}", String(feeDays));
     const devices = (this._config?.show_devices ? d.devices : []).slice(0, this._config?.max_devices ?? 10);
     return html`
       <div class="table" role="table">
@@ -486,10 +488,10 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
           </div>`,
         )}
         ${feeDays
-          ? html`<div class="trow" role="row" title=${this._t("usage_daily_fee_days").replace("{n}", String(feeDays))}>
+          ? html`<div class="trow" role="row" title=${feeDaysText}>
               <ha-icon class="dicon" icon="mdi:calendar-today-outline"></ha-icon>
               <span class="tname" role="cell">${this._t("usage_daily_fee")}</span>
-              <span class="tkwh" role="cell">${this._t("usage_daily_fee_days").replace("{n}", String(feeDays))}</span>
+              <span class="tkwh" role="cell">${feeDaysText}</span>
               <span class="tcost" role="cell">${this._money(fee! * feeDays)}</span>
             </div>`
           : nothing}

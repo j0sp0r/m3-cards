@@ -809,6 +809,7 @@ const nlBe: CustomTranslations = {
   usage_export: "Geïnjecteerd",
   usage_daily_fee: "Vaste kosten",
   usage_daily_fee_days: "{n} dagen",
+  usage_daily_fee_day: "1 dag",
   usage_devices: "Toestellen",
   usage_no_dashboard: "Geen energiedashboard ingesteld",
   usage_no_data: "Geen gegevens voor deze periode",

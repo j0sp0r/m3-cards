@@ -832,6 +832,7 @@ const uk: CustomTranslations = {
   usage_export: "Віддача в мережу",
   usage_daily_fee: "Фіксована плата",
   usage_daily_fee_days: "{n} дн.",
+  usage_daily_fee_day: "1 день",
   usage_devices: "Пристрої",
   usage_no_dashboard: "Панель енергії не налаштовано",
   usage_no_data: "Немає даних за цей період",
