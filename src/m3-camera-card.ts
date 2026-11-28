@@ -1236,7 +1236,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const subtitle = ringing
       ? `${name} · ${this._ago(this._ringAt)}`
       : unavailable
-        ? this._t("camera_unavailable")
+        ? poweredOff
+          ? this._t("camera_off")
+          : this._t("camera_unavailable")
         : det
           ? this._t("camera_detected", { event: this._kindLabel(det.kind), when: this._ago(det.at) })
           : latest
@@ -1366,6 +1368,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   ): TemplateResult {
     const mode = liveMode(cam.live_provider, this._featuresOf(cam));
     const streaming = mayStream && this._live && mode !== "image" && !unavailable;
+    // Off at its plug is not a fault: the card says the camera is off.
+    const offAtPlug = !!cam.power && this.hass?.states[cam.power]?.state === "off";
     const url = snapshotUrl(st?.attributes.entity_picture as string | undefined, this._tick);
     const doorOpen = this._doorOpen(cam);
     // Layers, so a change never shows an empty stage: the still at the bottom
@@ -1415,8 +1419,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         : showPlayer || silent || (retrying && (thumb || !stale))
           ? nothing
           : html`<div class="placeholder ${thumb ? "over" : ""}">
-              <ha-icon icon=${unavailable ? "mdi:video-off-outline" : "mdi:image-off-outline"}></ha-icon>
-              <span>${unavailable ? this._t("camera_unavailable") : this._t("camera_no_current_picture")}</span>
+              <ha-icon icon=${offAtPlug ? "mdi:power-plug-off-outline" : unavailable ? "mdi:video-off-outline" : "mdi:image-off-outline"}></ha-icon>
+              <span>${offAtPlug ? this._t("camera_off") : unavailable ? this._t("camera_unavailable") : this._t("camera_no_current_picture")}</span>
             </div>`}
       ${silent
         ? html`<div class="placeholder ${thumb ? "over" : ""}">
