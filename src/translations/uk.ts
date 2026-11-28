@@ -1286,6 +1286,7 @@ const uk: CustomTranslations = {
   camera_no_current_picture: "Немає актуального зображення",
   camera_off: "Камеру вимкнено",
   camera_starting: "Камера запускається …",
+  camera_stopping: "Камера вимикається …",
   camera_fullscreen: "На весь екран",
   camera_more: "Інші дії",
   camera_events_today: "Сьогодні · подій: {n}",

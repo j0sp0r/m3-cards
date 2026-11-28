@@ -1374,6 +1374,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     // Off at its plug is not a fault: the card says the camera is off.
     const offAtPlug = !!cam.power && this.hass?.states[cam.power]?.state === "off";
     const booting = this._booting(cam);
+    // Being switched off: the automation that does it is running and the
+    // plug still has power — the camera is turning to its rest position.
+    const stopping =
+      !offAtPlug && (cam.actions ?? []).some((a) => anyRunning(this.hass?.states ?? {}, a.busy_off));
     const url = snapshotUrl(st?.attributes.entity_picture as string | undefined, this._tick);
     const doorOpen = this._doorOpen(cam);
     // Layers, so a change never shows an empty stage: the still at the bottom
@@ -1430,6 +1434,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             </div>`}
       ${starting
         ? html`<div class="placeholder starting ${thumb ? "over" : ""}"><span>${this._t("camera_starting")}</span></div>`
+        : nothing}
+      ${stopping
+        ? html`<div class="stopping" role="status">
+            <div class="loading"></div>
+            <span>${this._t("camera_stopping")}</span>
+          </div>`
         : nothing}
       ${silent && !starting
         ? html`<div class="placeholder ${thumb ? "over" : ""}">
@@ -1653,7 +1663,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         label: a.name ?? a.icon,
         run: () => this._runCustom(a),
         on: a.entity ? ACTION_ON_STATES.has(this.hass?.states[a.entity]?.state ?? "") : undefined,
-        pending: (a.entity ? this._isPending(a.entity) : false) || anyRunning(this.hass?.states ?? {}, a.busy),
+        pending:
+          (a.entity ? this._isPending(a.entity) : false) ||
+          anyRunning(this.hass?.states ?? {}, a.busy) ||
+          anyRunning(this.hass?.states ?? {}, a.busy_off),
       }),
     );
     const overflow = icons.length > CAMERA_MAX_ICON_BUTTONS;
@@ -1954,6 +1967,25 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       .placeholder.over {
         color: #fff;
         text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      }
+      /* Switching off: the picture dims under the ring and the word. */
+      .stopping {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 22%;
+        color: #fff;
+        font-size: 14px;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        background: color-mix(in srgb, #000 45%, transparent);
+        animation: cam-dim 400ms ease-out;
+      }
+      @keyframes cam-dim {
+        from {
+          background: transparent;
+        }
       }
       /* Starting: the word under the ring in the middle. */
       .placeholder.starting {

@@ -1287,6 +1287,7 @@ const pl: CustomTranslations = {
   camera_no_current_picture: "Brak aktualnego obrazu",
   camera_off: "Kamera jest wyłączona",
   camera_starting: "Kamera się uruchamia …",
+  camera_stopping: "Kamera się wyłącza …",
   camera_fullscreen: "Pełny ekran",
   camera_more: "Więcej działań",
   camera_events_today: "Dzisiaj · {n} zdarzeń",

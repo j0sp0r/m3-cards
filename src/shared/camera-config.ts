@@ -53,6 +53,7 @@ export function cameraEntities(cam: CameraConfig): string[] {
     cam.door_action?.feedback_entity,
     ...(cam.actions ?? []).map((a) => a.entity),
     ...(cam.actions ?? []).flatMap((a) => (Array.isArray(a.busy) ? a.busy : a.busy ? [a.busy] : [])),
+    ...(cam.actions ?? []).flatMap((a) => (Array.isArray(a.busy_off) ? a.busy_off : a.busy_off ? [a.busy_off] : [])),
     cam.presets,
     cam.power,
   ].filter((e): e is string => !!e);

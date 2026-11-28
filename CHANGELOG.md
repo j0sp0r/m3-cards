@@ -47,7 +47,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   after 12 s counts as failed. A button with an `entity` shows a running
   ring after a tap until that entity changes, and with `busy` for as long as
   the automations or scripts named there run — cameras calibrating and
-  turning to their positions after the power comes on.
+  turning to their positions after the power comes on. With `busy_off` the
+  picture dims and says "Camera is switching off …" while those run.
 - **Camera card, `actions[].entity`:** a button of your own turns green while
   that entity is on, so a power button shows whether the cameras are on.
 - **Energy usage and cost cards, `daily_fee`:** a fixed charge per day, such as

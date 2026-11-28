@@ -2214,6 +2214,11 @@ export interface CameraActionConfig {
    * calibrating and turning to their positions after the power comes on.
    */
   busy?: string | string[];
+  /**
+   * Of those, the ones that switch the cameras off: while one runs, the
+   * picture says the camera is switching off, until its plug is off.
+   */
+  busy_off?: string | string[];
 }
 
 /** "Open the door": any action — a button press, an unlock, a script. */
