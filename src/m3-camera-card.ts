@@ -22,6 +22,8 @@ import {
   CAMERA_LIVE_LINGER_MAX_MS,
   CAMERA_PENDING_MAX_MS,
   CAMERA_IMAGE_SOFT_FAILURES,
+  CAMERA_STILL_SILENT_MS,
+  CAMERA_STILL_TIMEOUT_MS,
   CAMERA_MOVE_HOLD_MS,
   CAMERA_MOVE_REPEAT_MS,
   CAMERA_NOTICE_MS,
@@ -205,6 +207,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   private _handledDetection = new Map<string, number>();
   private _ignoredAt = 0;
   private _imgFailures = 0;
+  /** When the current still was asked for, to tell a busy camera from a silent one. */
+  private _stillAskedAt = Date.now();
+  /** The selected camera has delivered a picture since it was chosen. */
+  @state() private _everLoaded = false;
+  /** The last failure took as long as a camera that does not answer at all. */
+  @state() private _slowFail = false;
   private _refreshTimer?: number;
   private _clockTimer?: number;
   private _ringTimer?: number;
@@ -302,6 +310,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._revealTimer = undefined;
     this._stopMove();
     if (this._noticeTimer !== undefined) window.clearTimeout(this._noticeTimer);
+    if (this._stillWatch !== undefined) window.clearTimeout(this._stillWatch);
+    this._stillWatch = undefined;
     this._reveal.cancel();
     this._playWatch = undefined;
     for (const t of [this._refreshTimer, this._clockTimer]) if (t !== undefined) window.clearInterval(t);
@@ -336,7 +346,14 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       if (this._frozen) {
         this._tick++;
         this._preloadStill();
-      } else if (!this._imgError) this._tick++;
+      } else if (!this._imgError && !this._stillLoading()) {
+        // Never over a still that is still on its way: Home Assistant waits
+        // ten seconds for a camera that does not answer, as long as this
+        // interval, and a new request each time meant the old one never
+        // got to fail — the ring turned for ever.
+        this._stillAskedAt = Date.now();
+        this._tick++;
+      }
     }, seconds * 1000);
   }
 
@@ -443,6 +460,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     this._syncFold();
+    this._watchStill();
     const cam = this._camera;
     if (cam && this._config?.show_events !== false) void this._loadHistory(cam);
     if (cam?.door_action) {
@@ -545,6 +563,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._endLinger();
     this._frozen = undefined;
     this._selected = camera;
+    this._everLoaded = false;
+    this._slowFail = false;
+    this._stillAskedAt = Date.now();
     this._imgFailures = 0;
     this._imgError = false;
     this._stillAt = undefined;
@@ -901,6 +922,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const id = this._camera?.camera;
     if (id && !this._frozen && img.naturalWidth) this._keepThumb(id, img, img.naturalWidth, img.naturalHeight);
     this._imgFailures = 0;
+    this._everLoaded = true;
+    this._slowFail = false;
     this._imgError = false;
     this._stillAt = Date.now();
     if (this._lingering) this._endLinger();
@@ -1014,15 +1037,38 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   /** A still that will not load: try again later, slower each time, then wait for an event. */
+  /** A still is in the stage and has not finished loading. */
+  private _stillLoading(): boolean {
+    const still = this.renderRoot?.querySelector<HTMLImageElement>(".stage .still");
+    return !!still && !still.complete;
+  }
+
+  private _stillWatch?: number;
+
+  /** A still that has not arrived after a while counts as failed, like one that errors. */
+  private _watchStill(): void {
+    if (this._stillWatch !== undefined || !this._stillLoading()) return;
+    const check = (): void => {
+      this._stillWatch = undefined;
+      if (!this._stillLoading()) return;
+      const waited = Date.now() - this._stillAskedAt;
+      if (waited >= CAMERA_STILL_TIMEOUT_MS) this._imgFailed();
+      else this._stillWatch = window.setTimeout(check, CAMERA_STILL_TIMEOUT_MS - waited);
+    };
+    this._stillWatch = window.setTimeout(check, CAMERA_STILL_TIMEOUT_MS);
+  }
+
   private _imgFailed = (): void => {
     this._imgFailures++;
     this._imgError = true;
+    this._slowFail = Date.now() - this._stillAskedAt >= CAMERA_STILL_SILENT_MS;
     const delay = imageRetryDelay(this._imgFailures);
     if (delay === undefined) return;
     if (this._retryTimer !== undefined) window.clearTimeout(this._retryTimer);
     this._retryTimer = window.setTimeout(() => {
       this._retryTimer = undefined;
       this._imgError = false;
+      this._stillAskedAt = Date.now();
       this._tick++;
     }, delay);
   };
@@ -1329,30 +1375,52 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     // with an error while it streams — not a missing one. The card never
     // calls such a camera unavailable: the last picture stays, with the ring
     // for the first quick retries and a "no current picture" pill after.
-    const retrying = !unavailable && this._imgError;
+    // A camera that has not delivered a single picture since it was chosen,
+    // and fails slowly or again and again, is one that does not answer: an
+    // MJPEG camera that is switched off stays "idle" in Home Assistant, and
+    // each request waits ten seconds before it fails. That one is offline;
+    // the card keeps asking in the background and shows it once it answers.
+    const silent =
+      !unavailable &&
+      !this._everLoaded &&
+      (this._slowFail || this._imgFailures >= CAMERA_IMAGE_SOFT_FAILURES) &&
+      this._imgFailures > 0;
+    const retrying = !unavailable && this._imgError && !silent;
     const stale = retrying && this._imgFailures >= CAMERA_IMAGE_SOFT_FAILURES;
     const playerClass = `live ${this._streamPlaying ? "playing" : ""}`;
     // The last picture this browser saw, under everything: on a switch it
     // fills the stage until the camera's own still is in, and for a camera
     // that is off it stays, dimmed, under the notice.
     const thumb = cam.camera ? this._thumbFor(cam.camera) : undefined;
-    const stillPending = (showStill && !this._frozen && !this._stillAt) || (retrying && !stale);
+    const stillPending = !silent && ((showStill && !this._frozen && !this._stillAt) || (retrying && !stale));
     const loading = (stillPending && !showPlayer) || (streaming && !this._streamPlaying);
     const picture = html`
-      ${thumb && (unavailable || stillPending || stale || (!showStill && !showPlayer))
-        ? html`<img class="last-picture ${unavailable ? "off" : ""}" src=${thumb} alt="" aria-hidden="true" />`
+      ${thumb && (unavailable || silent || stillPending || stale || (!showStill && !showPlayer))
+        ? html`<img class="last-picture ${unavailable || silent ? "off" : ""}" src=${thumb} alt="" aria-hidden="true" />`
         : nothing}
       ${showStill
         ? keyed(
             cam.id,
-            html`<img class="still" src=${this._frozen ?? url!} alt=${this._cameraName(cam)} @load=${this._imgLoaded} @error=${this._imgFailed} />`,
+            html`<img
+              class="still ${silent ? "probing" : ""}"
+              src=${this._frozen ?? url!}
+              alt=${this._cameraName(cam)}
+              @load=${this._imgLoaded}
+              @error=${this._imgFailed}
+            />`,
           )
-        : showPlayer || (retrying && (thumb || !stale))
+        : showPlayer || silent || (retrying && (thumb || !stale))
           ? nothing
           : html`<div class="placeholder ${thumb ? "over" : ""}">
               <ha-icon icon=${unavailable ? "mdi:video-off-outline" : "mdi:image-off-outline"}></ha-icon>
               <span>${unavailable ? this._t("camera_unavailable") : this._t("camera_no_current_picture")}</span>
             </div>`}
+      ${silent
+        ? html`<div class="placeholder ${thumb ? "over" : ""}">
+            <ha-icon icon="mdi:video-off-outline"></ha-icon>
+            <span>${this._t("camera_unavailable")}</span>
+          </div>`
+        : nothing}
       ${loading ? html`<div class="loading" role="progressbar" aria-label=${this._t("camera_loading_live")}></div>` : nothing}
       ${showPlayer
         ? mode === "webrtc" && customElements.get("ha-web-rtc-player")
@@ -1849,6 +1917,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         display: block;
       }
       /* Off: the last picture, dimmed and grey, so it reads as the past. */
+      /* Still asked for behind the notice, so the camera shows once it answers. */
+      .still.probing {
+        opacity: 0;
+      }
       .last-picture.off {
         filter: grayscale(1) brightness(0.45);
       }

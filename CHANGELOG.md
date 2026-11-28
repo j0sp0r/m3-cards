@@ -36,7 +36,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   "Camera unavailable". A snapshot that fails while the camera's entity is
   there never makes the card call it unavailable: the last picture stays,
   retried after 1.5 s, 4 s, 10 s, 30 s and then once a minute, with a "No
-  current picture" pill once the quick retries are spent. A button with an `entity` shows a running ring after a
+  current picture" pill once the quick retries are spent. A camera that has
+  not delivered one picture since it was chosen and does not answer (an MJPEG
+  camera that is switched off stays "idle" and each request waits ten
+  seconds) is shown as unavailable at once, while the card keeps asking. The
+  still refresh no longer replaces a still that is still loading — with Home
+  Assistant's ten-second wait equal to the refresh, such a camera never got
+  to fail and the ring turned for ever — and a still that has not arrived
+  after 12 s counts as failed. A button with an `entity` shows a running ring after a
   tap until that entity changes.
 - **Camera card, `actions[].entity`:** a button of your own turns green while
   that entity is on, so a power button shows whether the cameras are on.
@@ -57,7 +64,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Room card, `folded_sensors`:** a list of two or more kinds now keeps only
   those under the header while the card is folded, not the whole chip row;
   `[temperature, humidity]` no longer brings the power and windows along.
-  Open, the card shows every chip as before, and `true` still keeps them all.
+  The other chips sit in the folding part and slide in with the tiles, so
+  the row never jumps when the card opens; `true` still keeps them all in
+  the row.
 
 ### Fixed
 

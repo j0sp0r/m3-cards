@@ -3500,6 +3500,10 @@ export const CAMERA_THUMB_WIDTH = 640;
 export const CAMERA_THUMB_EVERY_MS = 60_000;
 /** A snapshot may fail this often while the camera is there before the card says it is unavailable. */
 export const CAMERA_IMAGE_SOFT_FAILURES = 3;
+/** A still that takes this long to fail came from a camera that did not answer (Home Assistant gives up at 10 s). */
+export const CAMERA_STILL_SILENT_MS = 8_000;
+/** A still that has not arrived after this long counts as failed. */
+export const CAMERA_STILL_TIMEOUT_MS = 12_000;
 /** A held arrow starts repeating after this long, then steps at this pace. */
 export const CAMERA_MOVE_HOLD_MS = 450;
 export const CAMERA_MOVE_REPEAT_MS = 350;

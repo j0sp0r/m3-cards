@@ -1218,21 +1218,24 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   /**
-   * The chip row while folded, when `folded_sensors` lists its kinds: only
-   * those, so a folded card says what was asked for and nothing more. Windows
-   * and doors only while one is open, as beside the name. `true` keeps the
-   * whole row. Open, the card shows every chip again.
+   * When `folded_sensors` lists its kinds, the row under the header holds
+   * only those — folded or open, so it never changes as the card moves — and
+   * the other chips sit inside the body and fold with it. Swapping chips in
+   * the row the moment the card opened made it jump a line before the body
+   * had started to grow. Windows and doors stay in the row only while one is
+   * open, as beside the name. `true` keeps the whole row outside.
    */
-  private _foldedChips(chips: Chip[]): Chip[] {
+  private _splitChips(chips: Chip[]): { outside: Chip[]; inside: Chip[] } {
     const asked = this._config?.folded_sensors;
-    if (!this._folded || !Array.isArray(asked)) return chips;
-    return chips.filter((c) => {
+    if (!Array.isArray(asked)) return { outside: chips, inside: [] };
+    const keep = (c: Chip): boolean => {
       if (c.icon === "mdi:thermometer") return asked.includes("temperature");
       if (c.icon === "mdi:water-percent") return asked.includes("humidity");
       if (c.icon === "mdi:flash") return asked.includes("power");
       if (c.key === "windows" || c.key === "doors") return asked.includes(c.key) && !!c.color;
       return false;
-    });
+    };
+    return { outside: chips.filter(keep), inside: chips.filter((c) => !keep(c)) };
   }
 
   private _renderPeek(chips: Chip[]): TemplateResult | typeof nothing {
@@ -1448,7 +1451,8 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     const peek = this._renderPeek(chips);
     const chipsOutside = this._chipsOutsideFold;
     // A block with nothing in it would still take the gap.
-    const outsideChips = chipsOutside ? this._foldedChips(chips) : [];
+    const split = chipsOutside ? this._splitChips(chips) : { outside: [], inside: chips };
+    const outsideChips = split.outside;
 
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
@@ -1509,7 +1513,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
           ${outsideChips.length ? html`<div class="chips-outside">${this._renderChips(outsideChips)}</div>` : nothing}
           <div class="body">
             <div class="body-inner">
-              ${chipsOutside ? nothing : this._renderChips(chips)}
+              ${this._renderChips(split.inside)}
               ${manual
                 ? nothing
                 : categories.length
