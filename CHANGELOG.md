@@ -31,6 +31,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   gets a few words on the picture rather than an error toast; with the camera's plug as `power`, a camera switched off
   says "Camera is off" at once instead of "unavailable", and for three
   minutes after the plug comes on, "Camera is starting …" with the ring.
+- **Material 3 Expressive loading indicator** (`shared/loading-indicator.ts`):
+  one shape that morphs through soft burst, cookie, pentagon, pill, sunny,
+  cookie and oval while it turns, in place of the circular spinner. The
+  camera card uses it, contained, over the picture; "starting" and
+  "switching off" put the word under it in one block, so the two no longer
+  overlap on a short picture.
 - **Camera card, loading and the last picture:** switching cameras or starting
   live shows the camera's last picture with a turning ring until the new one
   is in, and a camera that is off keeps its last picture, dimmed, under

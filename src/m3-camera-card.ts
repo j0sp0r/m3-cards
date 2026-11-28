@@ -56,6 +56,7 @@ import { buildCssVars, foregroundOn, resolveCommonColors, resolveThemeColor, tin
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { FOLD_EASE_MS, easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
 import { ScrollReveal } from "./shared/scroll-reveal";
+import { loadingIndicatorStyles, renderLoadingIndicator } from "./shared/loading-indicator";
 import { sinceParts } from "./shared/appliance";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
@@ -1473,13 +1474,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
               <ha-icon icon=${offAtPlug ? "mdi:power-plug-off-outline" : unavailable ? "mdi:video-off-outline" : "mdi:image-off-outline"}></ha-icon>
               <span>${offAtPlug ? this._t("camera_off") : unavailable ? this._t("camera_unavailable") : this._t("camera_no_current_picture")}</span>
             </div>`}
-      ${starting
-        ? html`<div class="placeholder starting ${thumb ? "over" : ""}"><span>${this._t("camera_starting")}</span></div>`
-        : nothing}
-      ${stopping
-        ? html`<div class="stopping" role="status">
-            <div class="loading"></div>
-            <span>${this._t("camera_stopping")}</span>
+      ${starting || stopping
+        ? html`<div class="busy ${stopping ? "dim" : ""}" role="status">
+            ${renderLoadingIndicator({ contained: true, size: 56 })}
+            <span>${stopping ? this._t("camera_stopping") : this._t("camera_starting")}</span>
           </div>`
         : nothing}
       ${silent && !starting
@@ -1488,7 +1486,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             <span>${this._t("camera_unavailable")}</span>
           </div>`
         : nothing}
-      ${loading ? html`<div class="loading" role="progressbar" aria-label=${this._t("camera_loading_live")}></div>` : nothing}
+      ${loading && !starting && !stopping
+        ? html`<div class="loading">${renderLoadingIndicator({ contained: true, size: 56, label: this._t("camera_loading_live") })}</div>`
+        : nothing}
       ${showPlayer
         ? mode === "webrtc" && customElements.get("ha-web-rtc-player")
           ? html`<ha-web-rtc-player class=${playerClass} .hass=${this.hass} .entityid=${cam.camera} .muted=${true} .playsInline=${true} .controls=${false}></ha-web-rtc-player>`
@@ -1872,6 +1872,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     confirmDialogStyles,
     foldArrowStyles,
     pillChevronStyles,
+    loadingIndicatorStyles,
     css`
       /* The dryer's pill: the same size, so a camera card beside an appliance card matches. */
       .power-pill {
@@ -2009,47 +2010,36 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         color: #fff;
         text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
       }
-      /* Switching off: the picture dims under the ring and the word. */
-      .stopping {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: flex-end;
-        justify-content: center;
-        padding-bottom: 22%;
-        color: #fff;
-        font-size: 14px;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-        background: color-mix(in srgb, #000 45%, transparent);
-        animation: cam-dim 400ms ease-out;
-      }
       @keyframes cam-dim {
         from {
           background: transparent;
         }
       }
-      /* Starting: the word under the ring in the middle. */
-      .placeholder.starting {
-        justify-content: flex-end;
-        padding-bottom: 22%;
-      }
       .placeholder.over ha-icon {
         opacity: 0.9;
       }
-      /* Loading: a ring turning in the middle, over the last picture. */
-      .loading {
+      /* Loading: Material's expressive indicator, in the middle of the picture. */
+      .loading,
+      .busy {
         position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 40px;
-        height: 40px;
-        margin: -20px 0 0 -20px;
-        border-radius: 50%;
-        border: 4px solid color-mix(in srgb, #fff 30%, transparent);
-        border-top-color: #fff;
-        box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
-        animation: cam-spin 0.9s linear infinite;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
         pointer-events: none;
+      }
+      /* Starting or switching off: the indicator with the word under it, one block. */
+      .busy {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      }
+      .busy.dim {
+        background: color-mix(in srgb, #000 45%, transparent);
+        animation: cam-dim 400ms ease-out;
       }
       @keyframes cam-spin {
         to {
