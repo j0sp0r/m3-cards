@@ -1460,8 +1460,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const starting = booting && (unavailable || silent);
     const loading = starting || (stillPending && !showPlayer) || (streaming && !this._streamPlaying);
     const picture = html`
-      ${thumb && (unavailable || silent || stillPending || stale || (!showStill && !showPlayer))
-        ? html`<img class="last-picture ${(unavailable || silent) && !starting ? "off" : ""}" src=${thumb} alt="" aria-hidden="true" />`
+      ${thumb
+        ? // Always at the bottom, under the still and the player: whatever is
+          // between two pictures — a new still on its way, a retry, the video
+          // starting — shows the last one instead of an empty grey stage.
+          html`<img class="last-picture ${(unavailable || silent) && !starting ? "off" : ""}" src=${thumb} alt="" aria-hidden="true" />`
         : nothing}
       ${showStill
         ? keyed(

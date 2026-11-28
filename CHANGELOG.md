@@ -39,7 +39,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   overlap on a short picture.
 - **Camera card, loading and the last picture:** switching cameras or starting
   live shows the camera's last picture with a turning ring until the new one
-  is in, and a camera that is off keeps its last picture, dimmed, under
+  is in — that picture lies under the still and the video at all times, so
+  there is never a grey stage between two pictures — and a camera that is off keeps its last picture, dimmed, under
   "Camera unavailable". A snapshot that fails while the camera's entity is
   there never makes the card call it unavailable: the last picture stays,
   retried after 1.5 s, 4 s, 10 s, 30 s and then once a minute, with a "No
