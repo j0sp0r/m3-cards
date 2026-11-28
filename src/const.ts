@@ -301,6 +301,8 @@ export const BUTTON_SHAPE_OFF_RADIUS = 999;
  * An explicit `radius` still wins; this is only the default while shaping.
  */
 export const BUTTON_SHAPE_ON_RADIUS = 16;
+/** The compact climate card's wash while on (active_fill), as strong as a button's slider fill. */
+export const MINI_ACTIVE_FILL_TINT = 45;
 /**
  * Corner radius of the icon well while the entity is on, as a share of its own
  * size. A circle when off, a rounded square when on — the same pair of shapes

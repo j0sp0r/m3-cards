@@ -86,6 +86,8 @@ const pl: CustomTranslations = {
   editor_temperature_sensor: "Czujnik temperatury",
   editor_humidity_sensor: "Czujnik wilgotności",
   editor_mini_show_humidity: "Pokaż wilgotność",
+  editor_mini_shape_by_state: "Bardziej kanciasta, gdy włączona",
+  editor_mini_active_fill: "Wypełniona kolorem, gdy włączona",
   editor_window_sensor: "Czujnik otwarcia okien",
   editor_battery_sensor: "Czujnik stanu baterii",
   editor_battery_threshold: "Próg naładowania baterii",

@@ -84,6 +84,8 @@ const uk: CustomTranslations = {
   editor_temperature_sensor: "Датчик температури",
   editor_humidity_sensor: "Датчик вологості",
   editor_mini_show_humidity: "Показати вологість",
+  editor_mini_shape_by_state: "Кутастіша, поки ввімкнено",
+  editor_mini_active_fill: "Заповнена кольором, поки ввімкнено",
   editor_window_sensor: "Датчик вікна",
   editor_battery_sensor: "Датчик батареї",
   editor_battery_threshold: "Поріг заряду батареї",

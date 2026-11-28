@@ -67,6 +67,8 @@ const nlBe: CustomTranslations = {
   editor_temperature_sensor: "Temperatuursensor",
   editor_humidity_sensor: "Luchtvochtigheidssensor",
   editor_mini_show_humidity: "Luchtvochtigheid tonen",
+  editor_mini_shape_by_state: "Hoekiger zolang aan",
+  editor_mini_active_fill: "Gevuld met kleur zolang aan",
   editor_window_sensor: "Raamsensor",
   editor_battery_sensor: "Batterijsensor",
   editor_battery_threshold: "Batterijdrempel",

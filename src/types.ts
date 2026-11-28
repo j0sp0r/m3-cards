@@ -186,6 +186,10 @@ export interface M3ClimateCardConfig extends DetailModeConfig {
 }
 
 export interface M3ClimateCardMiniConfig extends DetailModeConfig {
+  /** On, the corners tighten to the button cards' active shape; off, the configured radius. */
+  shape_by_state?: boolean;
+  /** On, the card takes a wash of the mode's colour, like a lamp's brightness fill. */
+  active_fill?: boolean;
   type: string;
   entity: string;
   /** A tap on the target: `edit` opens a field to type it, `more_info` the details. @default "edit" */

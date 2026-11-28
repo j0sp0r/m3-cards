@@ -97,6 +97,8 @@ export class M3ClimateCardMiniEditor
   private _appearanceSchema(): SchemaEntry[] {
     return [
       { name: "glass_background", selector: { boolean: {} } },
+      { name: "shape_by_state", selector: { boolean: {} } },
+      { name: "active_fill", selector: { boolean: {} } },
       {
         name: "animation",
         selector: {
@@ -144,6 +146,8 @@ export class M3ClimateCardMiniEditor
       target_tap_action: "editor_target_tap_action",
       humidity_sensor: "editor_humidity_sensor",
       glass_background: "editor_glass_background",
+      shape_by_state: "editor_mini_shape_by_state",
+      active_fill: "editor_mini_active_fill",
       radius: "editor_radius",
       radius_preset: "editor_radius_preset",
       animation: "editor_progress_animation",
@@ -295,6 +299,8 @@ export class M3ClimateCardMiniEditor
 
     const appearanceData = {
       glass_background: this._config.glass_background ?? true,
+      shape_by_state: this._config.shape_by_state ?? false,
+      active_fill: this._config.active_fill ?? false,
       animation: this._config.animation ?? "auto",
       unavailable_style: this._config.unavailable_style ?? "dimmed",
     };

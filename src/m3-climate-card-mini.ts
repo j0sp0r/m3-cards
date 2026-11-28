@@ -14,6 +14,8 @@ import {
   DEFAULT_TEMP_STEP,
   DEFAULT_MINI_RADIUS,
   resolveCornerRadius,
+  BUTTON_SHAPE_ON_RADIUS,
+  MINI_ACTIVE_FILL_TINT,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
@@ -530,10 +532,16 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
     const step = attrs.target_temp_step ?? DEFAULT_TEMP_STEP;
     const minTemp = attrs.min_temp ?? 7;
     const maxTemp = attrs.max_temp ?? 35;
+    // As on the button cards beside it in a room: on, the corners tighten
+    // (shape_by_state) and the card takes a wash of the mode's colour
+    // (active_fill), like a lamp's brightness fill; off, it is left as it was.
     const radius = resolveCornerRadius(
-      this._config.radius ?? DEFAULT_MINI_RADIUS,
+      this._config.shape_by_state === true && active
+        ? BUTTON_SHAPE_ON_RADIUS
+        : (this._config.radius ?? DEFAULT_MINI_RADIUS),
       this._config.corners,
     );
+    const fill = this._config.active_fill === true && active ? tintOn(this, modeColor, undefined, MINI_ACTIVE_FILL_TINT) : undefined;
     const animClass = shouldAnimate(this._config.animation) ? "" : "no-animations";
 
     return html`
@@ -542,8 +550,8 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
         class=${dimUnavailable ? "unavailable" : ""}
       >
         <div
-          class="card-inner ${glassCardClass(this._config.glass_background)} ${animClass}"
-          style=${`border-radius: ${radius};`}
+          class="card-inner ${glassCardClass(this._config.glass_background)} ${animClass} ${fill ? "filled" : ""}"
+          style=${`border-radius: ${radius};${fill ? ` background: ${fill};` : ""}`}
         >
           <div class="header">
             <div
@@ -619,6 +627,11 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
 
     /* .card-inner's glass/solid background and border come from
        glassCardStyles. Only the layout this card differs on is set here. */
+    /* Rounding follows the state, as on the button cards. */
+    .card-inner,
+    ha-card {
+      transition: border-radius 0.35s cubic-bezier(0.2, 0, 0, 1), background 0.35s ease;
+    }
     .card-inner {
       gap: 10px;
       padding: var(--m3-group-padding, 12px 10px);
