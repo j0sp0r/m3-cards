@@ -54,7 +54,7 @@ import {
   chipConditionEntities,
 } from "./shared/chip-buttons";
 import { TapHoldGesture } from "./shared/gestures";
-import { openActionUrl, toggleSidebar } from "./shared/actions";
+import { editDashboard, openActionUrl, toggleSidebar } from "./shared/actions";
 import { SUPPORTS_CONTAINER_UNITS } from "./shared/css-support";
 import { openEntityDetail } from "./shared/entity-detail";
 import { SliderIntent, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
@@ -365,6 +365,9 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
         return;
       case "sidebar":
         toggleSidebar(this);
+        return;
+      case "edit-dashboard":
+        editDashboard();
         return;
       default:
         return;

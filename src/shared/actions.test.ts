@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { runHaAction, safeActionUrl, type RunActionContext } from "./actions";
+import { editDashboardUrl, runHaAction, safeActionUrl, type RunActionContext } from "./actions";
 import type { HomeAssistant } from "../types";
 
 function fakeHass(): { hass: HomeAssistant; callService: ReturnType<typeof vi.fn> } {
@@ -196,5 +196,21 @@ describe("sidebar action", () => {
   it("does nothing without a card to start from", () => {
     const { hass } = fakeHass();
     expect(() => runHaAction(hass, { action: "sidebar" }, fakeCtx())).not.toThrow();
+  });
+});
+
+describe("edit-dashboard action", () => {
+  it("adds edit mode and kiosk-mode's off switch to the current page", () => {
+    const url = new URL(editDashboardUrl("http://ha.local:8123/lovelace/stecker"));
+    expect(url.pathname).toBe("/lovelace/stecker");
+    expect(url.searchParams.get("edit")).toBe("1");
+    expect(url.searchParams.has("disable_km")).toBe(true);
+  });
+
+  it("keeps other parameters and the hash, and does not repeat its own", () => {
+    const url = new URL(editDashboardUrl("http://ha.local/lovelace/0?edit=1&kiosk#remotes"));
+    expect(url.searchParams.getAll("edit")).toEqual(["1"]);
+    expect(url.searchParams.has("kiosk")).toBe(true);
+    expect(url.hash).toBe("#remotes");
   });
 });

@@ -239,6 +239,9 @@ export interface HaActionConfig {
     // Opens Home Assistant's own sidebar — the drawer on a phone, where the
     // header that carries its button may be hidden behind a navbar.
     | "sidebar"
+    // Opens the current dashboard in edit mode, with kiosk-mode off for that
+    // load, so a dashboard whose header is hidden can still be edited.
+    | "edit-dashboard"
     | "none";
   service?: string;
   perform_action?: string;

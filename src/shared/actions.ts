@@ -95,6 +95,23 @@ export function toggleSidebar(source: EventTarget): void {
   source.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true, detail: {} }));
 }
 
+/**
+ * The current page with Home Assistant's `edit=1` (open in edit mode) and
+ * kiosk-mode's `disable_km` (off for this load): with the header hidden, the
+ * edit toolbar — and its Done button — would be hidden too.
+ */
+export function editDashboardUrl(href: string): string {
+  const url = new URL(href);
+  url.searchParams.set("edit", "1");
+  url.searchParams.set("disable_km", "");
+  return url.toString();
+}
+
+/** Reloads the page in edit mode; kiosk-mode only reads its switch on load. */
+export function editDashboard(): void {
+  window.location.assign(editDashboardUrl(window.location.href));
+}
+
 export function handleAction(
   source: HTMLElement,
   hass: HomeAssistant | undefined,
@@ -139,6 +156,9 @@ export function handleAction(
       return;
     case "sidebar":
       toggleSidebar(source);
+      return;
+    case "edit-dashboard":
+      editDashboard();
       return;
     default:
       return;
@@ -224,6 +244,9 @@ export function runHaAction(
       return;
     case "sidebar":
       if (ctx.source) toggleSidebar(ctx.source);
+      return;
+    case "edit-dashboard":
+      editDashboard();
       return;
     default:
       return;
