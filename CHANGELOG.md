@@ -18,6 +18,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   a subscription, for every day of the period begun so far. The usage card
   shows it as its own table row, the cost card adds it to the total in any
   period and to its notification (#56).
+- **Polish (#76).** The cards speak Polish as a fifth built-in language,
+  including the card descriptions in the "Add card" picker. Thanks to
+  @Jurny123!
 
 ### Fixed
 

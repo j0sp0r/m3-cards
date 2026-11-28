@@ -1,8 +1,9 @@
 import { expect, it, vi } from "vitest";
 import { dutchBeCardDescriptions } from "./translations/nl-be-card-descriptions";
+import { polishCardDescriptions } from "./translations/pl-card-descriptions";
 import { ukrainianCardDescriptions } from "./translations/uk-card-descriptions";
 
-it("registers Ukrainian and Belgian Dutch picker descriptions for every M3 card", { timeout: 20_000 }, async () => {
+it("registers Ukrainian, Belgian Dutch and Polish picker descriptions for every M3 card", { timeout: 20_000 }, async () => {
   const otherCard = { type: "other-card", description: "Another custom card" };
   const cards = [otherCard];
   vi.stubGlobal("window", Object.assign(new EventTarget(), { customCards: cards }));
@@ -14,6 +15,7 @@ it("registers Ukrainian and Belgian Dutch picker descriptions for every M3 card"
     const m3Cards = cards.filter((card) => card.type.startsWith("m3-"));
     expect(m3Cards.map(({ type }) => type).sort()).toEqual([...ukrainianCardDescriptions.keys()].sort());
     expect(m3Cards.map(({ type }) => type).sort()).toEqual([...dutchBeCardDescriptions.keys()].sort());
+    expect(m3Cards.map(({ type }) => type).sort()).toEqual([...polishCardDescriptions.keys()].sort());
 
     const root: { hass?: { locale?: { language: string }; language?: string } } = {};
     vi.stubGlobal("document", {
@@ -32,6 +34,12 @@ it("registers Ukrainian and Belgian Dutch picker descriptions for every M3 card"
     root.hass = { locale: { language: "nl-BE" }, language: "en" };
     for (const card of m3Cards) {
       expect(card.description, card.type).toBe(dutchBeCardDescriptions.get(card.type));
+    }
+    expect(otherCard.description).toBe("Another custom card");
+
+    root.hass = { locale: { language: "pl" }, language: "en" };
+    for (const card of m3Cards) {
+      expect(card.description, card.type).toBe(polishCardDescriptions.get(card.type));
     }
     expect(otherCard.description).toBe("Another custom card");
 

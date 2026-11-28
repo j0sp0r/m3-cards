@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { localize, type CustomTranslationRegistry, type TranslationKey } from "./localize";
 import nlBe from "./translations/nl-be";
+import pl from "./translations/pl";
 import uk from "./translations/uk";
 
 /**
@@ -252,6 +253,23 @@ describe("Belgian Dutch translation placeholders", () => {
       const english = localize(key, "en").match(placeholders) ?? [];
       const dutchBe = localize(key, "nl-BE").match(placeholders) ?? [];
       return english.sort().join() !== dutchBe.sort().join();
+    });
+    expect(mismatches).toEqual([]);
+  });
+});
+
+describe("Polish translation", () => {
+  it.each(["pl", "pl-PL", "PL-pl"])("selects Polish for %s", (language) => {
+    expect(localize("energy_weekday_today", language)).toBe(pl.energy_weekday_today);
+    expect(localize("editor_entity", language)).toBe(pl.editor_entity);
+  });
+
+  it("preserves the placeholders and Jinja delimiters used by the English strings", () => {
+    const tokens = /\{[a-z_]+\}|\[\[[a-z_]+\]\]|\{\{|\}\}|\{%|%\}/g;
+    const mismatches = (Object.keys(pl) as TranslationKey[]).filter((key) => {
+      const english = localize(key, "en").match(tokens) ?? [];
+      const polish = localize(key, "pl").match(tokens) ?? [];
+      return english.sort().join() !== polish.sort().join();
     });
     expect(mismatches).toEqual([]);
   });
