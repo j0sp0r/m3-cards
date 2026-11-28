@@ -1293,12 +1293,14 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const latest = events[0];
     const subtitle = ringing
       ? `${name} · ${this._ago(this._ringAt)}`
-      : unavailable
-        ? poweredOff
-          ? this._t("camera_off")
-          : this._booting(cam)
-            ? this._t("camera_starting")
-            : this._t("camera_unavailable")
+      : !poweredOff && this._stopping.has(cam.id)
+        ? this._t("camera_stopping")
+        : unavailable
+          ? poweredOff
+            ? this._t("camera_off")
+            : this._booting(cam)
+              ? this._t("camera_starting")
+              : this._t("camera_unavailable")
         : det
           ? this._t("camera_detected", { event: this._kindLabel(det.kind), when: this._ago(det.at) })
           : latest
@@ -1491,7 +1493,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
               @error=${this._imgFailed}
             />`,
           )
-        : showPlayer || silent || starting || (retrying && (thumb || !stale))
+        : showPlayer || silent || starting || stopping || (retrying && (thumb || !stale))
           ? nothing
           : html`<div class="placeholder ${thumb ? "over" : ""}">
               <ha-icon icon=${offAtPlug ? "mdi:power-plug-off-outline" : unavailable ? "mdi:video-off-outline" : "mdi:image-off-outline"}></ha-icon>
@@ -1503,7 +1505,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             <span>${stopping ? this._t("camera_stopping") : this._t("camera_starting")}</span>
           </div>`
         : nothing}
-      ${silent && !starting
+      ${silent && !starting && !stopping
         ? html`<div class="placeholder ${thumb ? "over" : ""}">
             <ha-icon icon="mdi:video-off-outline"></ha-icon>
             <span>${this._t("camera_unavailable")}</span>

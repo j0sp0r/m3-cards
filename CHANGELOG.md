@@ -59,7 +59,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   picture dims and says "Camera is switching off …" until that camera's
   plug is really off, and a card that folds itself on power-off waits for
   them to finish. While the cameras switch on or off, Live, the arrows, the
-  positions and the buttons are greyed out, so nothing cuts in.
+  positions and the buttons are greyed out, so nothing cuts in. A camera that
+  drops off while switching off says only that, not "unavailable" as well.
 - **Camera card, `actions[].entity`:** a button of your own turns green while
   that entity is on, so a power button shows whether the cameras are on.
 - **Energy usage and cost cards, `daily_fee`:** a fixed charge per day, such as
