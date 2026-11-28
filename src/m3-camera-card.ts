@@ -371,6 +371,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const before = changed.get("hass") as HomeAssistant | undefined;
     const now = Date.now();
     this._now = now;
+    this._trackStopping();
 
     // New events go onto the timeline without asking the history again, and
     // fetch a fresh still of the camera they belong to.
@@ -1115,6 +1116,40 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
    * are off have nothing to show. Only on that change, so a card opened while
    * the cameras are off stays open.
    */
+  /**
+   * Which cameras are being switched off. Noted the moment an off
+   * automation (busy_off) runs, and kept until that camera's plug is
+   * really off — the automation may end, or the camera drop off the
+   * network, a moment before. A plug that comes back on, or two minutes,
+   * clears it.
+   */
+  private _stopping = new Map<string, number>();
+
+  private _trackStopping(): void {
+    const states = this.hass?.states ?? {};
+    const now = Date.now();
+    for (const cam of this._cameras) {
+      const running = (cam.actions ?? []).some((a) => anyRunning(states, a.busy_off));
+      const plug = cam.power ? states[cam.power]?.state : undefined;
+      if (running && plug !== "off") {
+        if (!this._stopping.has(cam.id)) this._stopping.set(cam.id, now);
+        continue;
+      }
+      const since = this._stopping.get(cam.id);
+      if (since === undefined) continue;
+      // Without a plug to watch, the automation ending is the end.
+      if (plug === "off" || plug === undefined || now - since > CAMERA_PENDING_MAX_MS) this._stopping.delete(cam.id);
+    }
+  }
+
+  /** An off automation is still running: folding waits for it, so the cameras can be seen going off. */
+  private get _offRunning(): boolean {
+    const states = this.hass?.states ?? {};
+    return this._cameras.some((cam) => (cam.actions ?? []).some((a) => anyRunning(states, a.busy_off)));
+  }
+
+  private _foldWhenIdle = false;
+
   private _syncFold(): void {
     const cfg = this._config;
     if (!cfg?.collapsible) return;
@@ -1123,9 +1158,16 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       if (wanted !== this._folded) this._folded = wanted;
     }
     const power = cfg.power_entity ? this.hass?.states[cfg.power_entity]?.state : undefined;
-    if (this._lastPower === "on" && power === "off" && !this._folded) {
-      this._folded = true;
-      writeCollapsed(this.hass, this._foldTarget, true);
+    // A group of plugs reads "off" when the first one goes, while the others
+    // are still turning: the fold waits until the off automation is done.
+    if (this._lastPower === "on" && power === "off") this._foldWhenIdle = true;
+    if (power === "on") this._foldWhenIdle = false;
+    if (this._foldWhenIdle && !this._offRunning) {
+      this._foldWhenIdle = false;
+      if (!this._folded) {
+        this._folded = true;
+        writeCollapsed(this.hass, this._foldTarget, true);
+      }
     }
     this._lastPower = power;
   }
@@ -1376,8 +1418,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const booting = this._booting(cam);
     // Being switched off: the automation that does it is running and the
     // plug still has power — the camera is turning to its rest position.
-    const stopping =
-      !offAtPlug && (cam.actions ?? []).some((a) => anyRunning(this.hass?.states ?? {}, a.busy_off));
+    const stopping = !offAtPlug && this._stopping.has(cam.id);
     const url = snapshotUrl(st?.attributes.entity_picture as string | undefined, this._tick);
     const doorOpen = this._doorOpen(cam);
     // Layers, so a change never shows an empty stage: the still at the bottom
