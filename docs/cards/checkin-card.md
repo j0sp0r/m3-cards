@@ -159,5 +159,6 @@ tap does. The swipe style ignores `confirm`: its slide is the confirmation.
 | `tap_action` | `more-info` | A tap on the header |
 | `card_background`, `text_color`, `secondary_text_color` | — | The card's own colours; the state's tint goes over `card_background` |
 | `animation`, `haptics`, `glass_background`, `radius`, `corners`, `detail_mode` | — | The usual shared options |
+| `shape_by_state` | boolean | `false` | While checked in, the corners tighten to the button cards' active radius; off, the card keeps its own |
 
 </details>

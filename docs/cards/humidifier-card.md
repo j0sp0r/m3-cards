@@ -135,6 +135,8 @@ fan_steps:
 | `controls` | — | Chips that toggle: switch, button, select |
 | `sensors` | — | Read-only chips |
 | `layout` | all four | Which blocks, in which order |
+| `shape_by_state` | `false` | While it is on, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | `false` | While it is on, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 
 ### What it does when things are missing
 

@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing, svg, type SVGTemplateResult, type PropertyValues } from "lit";
+import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state, query } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -384,10 +385,12 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
       this._config,
     );
 
+    const running = category === "running" || category === "preparing";
     const radius = resolveCornerRadius(
-      this._config.radius ?? DEFAULT_PROGRESS_RADIUS,
+      stateRadius(this._config, running, DEFAULT_PROGRESS_RADIUS),
       this._config.corners,
     );
+    const fill = stateFill(this, this._config, running, accentColor);
 
     // Decide animation behaviour for this render.
     const mode = this._config.animation ?? "auto";
@@ -422,7 +425,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
       >
         <div
           class="card-inner ${glassCardClass(this._config.glass_background)}"
-          style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
+          style=${`border-radius: ${radius};${fill || (cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "")}`}
         >
           <div class="header">
             <div class="icon-swatch">

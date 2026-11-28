@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
+import { stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 import type {
@@ -1274,7 +1275,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const det = ringing ? undefined : currentDetection(cam, this.hass.states, this._now, this._ringTimeoutMs);
     const events = (this._events.get(cam.id) ?? []).filter((e) => e.at >= this._windowStart());
     const name = this._cameraName(cam);
-    const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_CAMERA_RADIUS, cfg.corners);
+    const powered = !!cfg.power_entity && this.hass.states[cfg.power_entity]?.state === "on";
+    const radius = resolveCornerRadius(stateRadius(cfg, powered, DEFAULT_CAMERA_RADIUS), cfg.corners);
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const animate = shouldAnimate(cfg.animation);
 

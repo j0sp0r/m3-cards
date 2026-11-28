@@ -337,7 +337,7 @@ export interface ProgressStateColors {
   done?: string;
 }
 
-export interface M3ProgressCardConfig extends NotifyConfigBase {
+export interface M3ProgressCardConfig extends NotifyConfigBase, StateShapeConfig {
   // notify_service / notify_automation_id come from NotifyConfigBase — see
   // shared/notify-editor. The "appliance finished" automation needs no
   // schedule, so notify_mode/time/weekday stay unused here.
@@ -2333,7 +2333,7 @@ export interface M3DoorbellCardConfig
   door_confirmation?: boolean;
 }
 
-export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase {
+export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase, StateShapeConfig {
   /** The notification also for a person or a parcel, not only the doorbell. */
   notify_detections?: boolean;
   /** Minutes between two detection messages (default 5); a ring always gets through. */
@@ -3257,7 +3257,7 @@ export interface HumidifierChipConfig {
 /** The blocks the card can draw, in the order they should appear. */
 export type HumidifierBlock = "slider" | "modes" | "fan" | "chips";
 
-export interface M3HumidifierCardConfig {
+export interface M3HumidifierCardConfig extends StateShapeConfig {
   type: string;
   /**
    * The entity the card turns on and off. A `humidifier` is the normal case and
@@ -4021,7 +4021,7 @@ export interface M3SolarBatteryCardConfig extends DetailModeConfig {
   card_version?: string;
 }
 
-export interface M3AlarmCardConfig extends DetailModeConfig {
+export interface M3AlarmCardConfig extends DetailModeConfig, StateShapeConfig {
   type: string;
   /** An alarm_control_panel entity. Required. */
   entity: string;
@@ -4056,7 +4056,7 @@ export interface M3AlarmCardConfig extends DetailModeConfig {
   card_version?: string;
 }
 
-export interface M3CheckinCardConfig extends DetailModeConfig {
+export interface M3CheckinCardConfig extends DetailModeConfig, StateShapeConfig {
   type: string;
   /**
    * input_boolean (switchable), binary_sensor (display), person or
@@ -4761,7 +4761,7 @@ export interface RemoteButtonConfig {
   action?: HaActionConfig;
 }
 
-export interface M3RemoteCardConfig extends DetailModeConfig {
+export interface M3RemoteCardConfig extends DetailModeConfig, StateShapeConfig {
   type: string;
   /** A `remote.*` or `media_player.*` entity. Everything else is found from it. */
   entity: string;

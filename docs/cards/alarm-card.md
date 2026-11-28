@@ -93,6 +93,7 @@ buttons; an entry delay or a triggered alarm opens them by itself.
 | `text_color` / `secondary_text_color` / `card_background` | string | theme | As on every card |
 | `glass_background` | boolean | `true` | Frosted glass background |
 | `radius` / `corners` | number / object | `28` | Corner radius, as on every card |
+| `shape_by_state` | boolean | `false` | While armed, the corners tighten to the button cards' active radius; off, the card keeps its own |
 | `animation` | `auto` \| `on` \| `off` | `auto` | Pulse, morphs and the fold; `auto` respects `prefers-reduced-motion` |
 
 </details>

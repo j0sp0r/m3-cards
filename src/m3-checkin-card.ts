@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HaActionConfig,
@@ -485,7 +486,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
     const tone = checkedIn ? colorIn : colorOff;
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const iconBg = tintOn(this, tone, undefined, checkedIn ? 20 : 12);
-    const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_CHECKIN_RADIUS, cfg.corners);
+    const radius = resolveCornerRadius(stateRadius(cfg, checkedIn, DEFAULT_CHECKIN_RADIUS), cfg.corners);
     const name =
       cfg.name ?? (this._entity.attributes?.friendly_name as string | undefined) ?? this._t("checkin_default_name");
     const canSwitch = !!checkinAction(this._model, "in") && !unavailable;

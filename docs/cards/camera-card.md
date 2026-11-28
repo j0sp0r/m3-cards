@@ -350,5 +350,6 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `notify_cooldown` | number | `5` | Minutes between two detection messages |
 | `notify_snapshot` | boolean | `true` | The camera's picture in the push (companion app) |
 | `accent_color`, `text_color`, `secondary_text_color`, `card_background`, `glass_background`, `radius`, `corners`, `animation`, `card_version` | — | — | The usual shared appearance options. |
+| `shape_by_state` | boolean | `false` | While the cameras have power (`power_entity`), the corners tighten to the button cards' active radius; off, the card keeps its own |
 
 </details>

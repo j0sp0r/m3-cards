@@ -306,6 +306,7 @@ whoever finds the default out of step with their device.
 | `art_mode` | boolean | `false` | Samsung Frame: see below. |
 | `haptics` | boolean | `true` | Haptic feedback on the companion app. |
 | `accent_color`, `text_color`, `secondary_text_color`, `card_background`, `glass_background`, `radius`, `corners`, `animation`, `card_version` | — | — | The usual shared appearance options. |
+| `shape_by_state` | boolean | `false` | While the TV is on, the corners tighten to the button cards' active radius; off, the card keeps its own |
 
 ## Samsung Frame: art mode
 

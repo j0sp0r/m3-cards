@@ -1,4 +1,5 @@
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
+import { stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { styleMap } from "lit/directives/style-map.js";
@@ -461,7 +462,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       "m3rc-accent-tint": tintOn(this, accentCss, undefined, REMOTE_NOW_PLAYING_TINT),
       "m3rc-accent-strong": tintOn(this, accentCss, undefined, REMOTE_ACTIVE_TINT),
       "ha-card-background": common.cardBackgroundCss,
-      "m3rc-radius": resolveCornerRadius(cfg.radius ?? DEFAULT_REMOTE_RADIUS, cfg.corners),
+      "m3rc-radius": resolveCornerRadius(stateRadius(cfg, on && !unavailable, DEFAULT_REMOTE_RADIUS), cfg.corners),
       "m3rc-dpad": `${this._dpadSize}px`,
     });
 

@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -308,7 +309,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
             : ALARM_NEUTRAL_COLOR;
 
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
-    const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_ALARM_RADIUS, cfg.corners);
+    const radius = resolveCornerRadius(stateRadius(cfg, phase === "armed", DEFAULT_ALARM_RADIUS), cfg.corners);
     const iconBg = tintOn(this, color, undefined, ALARM_ICON_TINT);
     const pillBg = tintOn(this, color, undefined, STATUS_PILL_TINT);
     const accentFill = fillColor(this, accent);

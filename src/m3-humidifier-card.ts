@@ -1,4 +1,5 @@
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
+import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 import type {
@@ -725,7 +726,9 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     const unavailable = this._unavailable;
     const accent = this._accent;
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
-    const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_HUMIDIFIER_RADIUS, cfg.corners);
+    const on = this._isOn && !unavailable;
+    const radius = resolveCornerRadius(stateRadius(cfg, on, DEFAULT_HUMIDIFIER_RADIUS), cfg.corners);
+    const fill = stateFill(this, cfg, on, accent);
 
     const iconBg = tintOn(this, accent, undefined, HUMIDIFIER_ICON_TINT);
     const cssVars = buildCssVars({
@@ -767,7 +770,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
           class="card-inner ${glassCardClass(cfg.glass_background)} ${unavailable ? "off" : ""} ${
             shouldAnimate(cfg.animation) ? "" : "no-animations"
           }"
-          style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
+          style=${`border-radius: ${radius};${fill || (cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "")}`}
         >
           ${renderCardHeader({
             icon: cfg.icon ?? (this._kind === "dehumidifier" ? "mdi:air-humidifier-off" : "mdi:air-humidifier"),

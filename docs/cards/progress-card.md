@@ -68,6 +68,8 @@ reads `run`, which is how a Bosch dryer reports its anti-crease phase.
 | `hide_when_ready` | boolean | `false` | Hide the whole card in the "ready" state (instead of just the bar) |
 | `glass_background` | boolean | `true` | Frosted glass background (off for solid themes) |
 | `radius` | number (px) | `28` | Card corner radius |
+| `shape_by_state` | boolean | `false` | While the machine runs, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | boolean | `false` | While the machine runs, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 | `corners` | object | – | Optional per-corner override: `top_left`, `top_right`, `bottom_right`, `bottom_left` (px) |
 
 #### Colors

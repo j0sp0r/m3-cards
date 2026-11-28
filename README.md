@@ -1032,6 +1032,8 @@ reads `run`, which is how a Bosch dryer reports its anti-crease phase.
 | `hide_when_ready` | boolean | `false` | Hide the whole card in the "ready" state (instead of just the bar) |
 | `glass_background` | boolean | `true` | Frosted glass background (off for solid themes) |
 | `radius` | number (px) | `28` | Card corner radius |
+| `shape_by_state` | boolean | `false` | While the machine runs, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | boolean | `false` | While the machine runs, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 | `corners` | object | – | Optional per-corner override: `top_left`, `top_right`, `bottom_right`, `bottom_left` (px) |
 
 #### Colors
@@ -4462,6 +4464,8 @@ fan_steps:
 | `controls` | — | Chips that toggle: switch, button, select |
 | `sensors` | — | Read-only chips |
 | `layout` | all four | Which blocks, in which order |
+| `shape_by_state` | `false` | While it is on, the corners tighten to the button cards' active radius; off, the card keeps its own |
+| `active_fill` | `false` | While it is on, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 
 ### What it does when things are missing
 
@@ -7538,6 +7542,7 @@ whoever finds the default out of step with their device.
 | `art_mode` | boolean | `false` | Samsung Frame: see below. |
 | `haptics` | boolean | `true` | Haptic feedback on the companion app. |
 | `accent_color`, `text_color`, `secondary_text_color`, `card_background`, `glass_background`, `radius`, `corners`, `animation`, `card_version` | — | — | The usual shared appearance options. |
+| `shape_by_state` | boolean | `false` | While the TV is on, the corners tighten to the button cards' active radius; off, the card keeps its own |
 
 ## Samsung Frame: art mode
 
@@ -7980,6 +7985,7 @@ tap does. The swipe style ignores `confirm`: its slide is the confirmation.
 | `tap_action` | `more-info` | A tap on the header |
 | `card_background`, `text_color`, `secondary_text_color` | — | The card's own colours; the state's tint goes over `card_background` |
 | `animation`, `haptics`, `glass_background`, `radius`, `corners`, `detail_mode` | — | The usual shared options |
+| `shape_by_state` | boolean | `false` | While checked in, the corners tighten to the button cards' active radius; off, the card keeps its own |
 
 </details>
 
@@ -8609,6 +8615,7 @@ buttons; an entry delay or a triggered alarm opens them by itself.
 | `text_color` / `secondary_text_color` / `card_background` | string | theme | As on every card |
 | `glass_background` | boolean | `true` | Frosted glass background |
 | `radius` / `corners` | number / object | `28` | Corner radius, as on every card |
+| `shape_by_state` | boolean | `false` | While armed, the corners tighten to the button cards' active radius; off, the card keeps its own |
 | `animation` | `auto` \| `on` \| `off` | `auto` | Pulse, morphs and the fold; `auto` respects `prefers-reduced-motion` |
 
 </details>
@@ -9568,6 +9575,7 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `notify_cooldown` | number | `5` | Minutes between two detection messages |
 | `notify_snapshot` | boolean | `true` | The camera's picture in the push (companion app) |
 | `accent_color`, `text_color`, `secondary_text_color`, `card_background`, `glass_background`, `radius`, `corners`, `animation`, `card_version` | — | — | The usual shared appearance options. |
+| `shape_by_state` | boolean | `false` | While the cameras have power (`power_entity`), the corners tighten to the button cards' active radius; off, the card keeps its own |
 
 </details>
 

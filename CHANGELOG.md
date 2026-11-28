@@ -78,8 +78,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 ### Changed
 
 - **`shape_by_state` and `active_fill` beyond the button card:** the climate,
-  compact climate, appliance, vacuum, media and printer cards can tighten
-  their corners while on or busy, and take a wash of their colour
+  compact climate, appliance, vacuum, media, printer, humidifier and
+  progress cards can tighten their corners while on or busy, and take a
+  wash of their colour; the check-in, alarm, camera and remote cards can
+  tighten theirs while checked in, armed, powered or on
   (`shared/state-shape.ts`); off, they keep their own radius. The compact
   climate card's on/off button also follows the buttons' icon well (a circle
   off, a squircle on), and `power_fill: solid` fills it with the colour.
