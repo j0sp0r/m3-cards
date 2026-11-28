@@ -2330,6 +2330,8 @@ export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase {
   default_camera?: string;
   /** A switch or group that powers the cameras: an On/Off pill in the header. */
   power_entity?: string;
+  /** Colour of the power pill and the fold. @default "primary", as on the appliance cards */
+  accent_color?: string;
   /** Folds the card to its header; the pill (or a chevron) opens it again. */
   collapsible?: boolean;
   /** Scroll the page so an unfolded card is in view, as the room card does. */

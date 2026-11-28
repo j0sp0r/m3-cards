@@ -51,7 +51,7 @@ import {
   STATUS_PILL_TINT,
   resolveCornerRadius,
 } from "./const";
-import { buildCssVars, foregroundOn, resolveCommonColors, tintOn } from "./shared/color-config";
+import { buildCssVars, foregroundOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { FOLD_EASE_MS, easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
 import { ScrollReveal } from "./shared/scroll-reveal";
@@ -1163,7 +1163,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const st = cfg?.power_entity ? this.hass?.states[cfg.power_entity] : undefined;
     if (!cfg?.power_entity) {
       return cfg?.collapsible
-        ? renderFoldArrow({ folded, accent: CAMERA_PERSON_COLOR, host: this, label: name, onToggle: this._toggleFold })
+        ? renderFoldArrow({ folded, accent: resolveThemeColor(cfg.accent_color ?? "primary"), host: this, label: name, onToggle: this._toggleFold })
         : undefined;
     }
     const on = st?.state === "on";
@@ -1171,8 +1171,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     // The appliance cards' pill in both states — tinted, with the colour as ink —
     // so the camera card sits in a column of them without shouting. The word
     // says on or off; the button under the picture carries the solid green.
-    const bg = tintOn(this, CAMERA_PERSON_COLOR, undefined, STATUS_PILL_TINT);
-    const ink = foregroundOn(CAMERA_PERSON_COLOR, bg, 3, this);
+    // The appliance cards' colour too: the theme's primary unless the card
+    // names an accent, so a column of status pills is one green.
+    const accent = resolveThemeColor(cfg.accent_color ?? "primary");
+    const bg = tintOn(this, accent, undefined, STATUS_PILL_TINT);
+    const ink = foregroundOn(accent, bg, 3, this);
     const style = `background: ${bg}; color: ${ink};`;
     const body = html`<ha-icon icon="mdi:power"></ha-icon>${text}`;
     return cfg.collapsible
