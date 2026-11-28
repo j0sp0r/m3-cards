@@ -2289,6 +2289,32 @@ export interface CameraConfig {
   power?: string;
 }
 
+/**
+ * A doorbell or intercom without video: the camera card's ring, door slider
+ * and timeline, under a name people look for. Converted to a camera card
+ * config with one camera-less entry (shared/doorbell-config.ts).
+ */
+export interface M3DoorbellCardConfig
+  extends Omit<M3CameraCardConfig, "type" | "cameras" | "camera" | "default_camera" | "power_entity" | "collapsible"> {
+  type: string;
+  icon?: string;
+  /** `event.*` or `binary_sensor.*` that rings. */
+  doorbell?: string;
+  /** Battery level in %, as a pill in the header. */
+  battery?: string;
+  /** Further event entities for the timeline, such as the door being unlocked. */
+  events?: string[];
+  motion?: string;
+  person?: string;
+  package?: string;
+  /** Short form for the door: a `button`, `lock`, `switch` or `script` to open it. */
+  door?: string;
+  /** @default "slide" */
+  door_style?: "slide" | "button";
+  /** Asked before opening with `door_style: button`. @default true */
+  door_confirmation?: boolean;
+}
+
 export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase {
   /** The notification also for a person or a parcel, not only the doorbell. */
   notify_detections?: boolean;

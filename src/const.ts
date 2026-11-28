@@ -3498,10 +3498,17 @@ export const CAMERA_LIVE_LINGER_MAX_MS = 4000;
 export const CAMERA_THUMB_WIDTH = 640;
 /** And refreshes that copy at most this often. */
 export const CAMERA_THUMB_EVERY_MS = 60_000;
+/** A snapshot may fail this often while the camera is there before the card says it is unavailable. */
+export const CAMERA_IMAGE_SOFT_FAILURES = 3;
+/** A held arrow starts repeating after this long, then steps at this pace. */
+export const CAMERA_MOVE_HOLD_MS = 450;
+export const CAMERA_MOVE_REPEAT_MS = 350;
+/** How long a word about a move that did not work stays on the picture. */
+export const CAMERA_NOTICE_MS = 2200;
 /** A button with an `entity` waits this long for the entity to change before it stops saying so. */
 export const CAMERA_PENDING_MAX_MS = 120_000;
 /** Tries again after a still image failed to load, then gives up until the next event. */
-export const CAMERA_IMAGE_RETRY_MS = [10_000, 30_000, 60_000] as const;
+export const CAMERA_IMAGE_RETRY_MS = [1_500, 4_000, 10_000, 30_000, 60_000] as const;
 /** Battery pill turns to the error colour below this. */
 export const CAMERA_BATTERY_LOW = 30;
 /** Readings beside a camera's name in the card header. */

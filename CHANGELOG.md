@@ -14,19 +14,28 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   ticks only while on screen.
 - **Camera card, `sensors`:** up to two readings per camera beside its name,
   such as a nursery's temperature and humidity. A tap opens the sensor.
+- **Doorbell card (`m3-doorbell-card`).** Doorbells and intercoms without
+  video got their own card: the ring that takes the card over, the door
+  slider and the timeline from the camera card, under a name the picker
+  finds, with an editor that asks only for what a doorbell has. The door is
+  one entity (`door`): a button is pressed, a lock unlocked, a switch or
+  script turned on.
 - **Camera card, `collapsible` and `power_entity`:** the card folds to its
   header, with an On/Off pill for the cameras' power that opens and closes it,
   and folds by itself when the power goes off. A ring always opens it. With
   `scroll_on_expand` an unfolding card scrolls itself into view the way the
   room card does; the two now share that code.
-- **Camera card, `ptz`, `presets` and `power`:** arrows for pan and tilt and a
-  button per saved position under the picture, while the camera is
-  reachable; with the camera's plug as `power`, a camera switched off counts
+- **Camera card, `ptz`, `presets` and `power`:** a cross of arrows for pan
+  and tilt, which keep turning while held, and a button per saved position
+  beside it, while the camera is reachable. A camera at the end of its travel
+  gets a few words on the picture rather than an error toast; with the camera's plug as `power`, a camera switched off counts
   as unavailable at once.
 - **Camera card, loading and the last picture:** switching cameras or starting
   live shows the camera's last picture with a turning ring until the new one
   is in, and a camera that is off keeps its last picture, dimmed, under
-  "Camera unavailable". A button with an `entity` shows a running ring after a
+  "Camera unavailable". A snapshot that fails while the camera is there is
+  retried within seconds behind the last picture before the card calls the
+  camera unavailable. A button with an `entity` shows a running ring after a
   tap until that entity changes.
 - **Camera card, `actions[].entity`:** a button of your own turns green while
   that entity is on, so a power button shows whether the cameras are on.

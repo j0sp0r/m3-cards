@@ -115,8 +115,10 @@ button.
 
 ### Pan, tilt and positions
 
-A camera that turns gets arrows and its saved positions under the buttons,
-while it is reachable. A press keeps a live view going.
+A camera that turns gets a cross of arrows and its saved positions beside it,
+under the buttons, while it is reachable. Holding an arrow keeps the camera
+turning; at the end of its travel the card says so on the picture instead of
+Home Assistant's error message. A press keeps a live view going.
 
 ```yaml
 cameras:

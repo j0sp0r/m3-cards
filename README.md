@@ -9,7 +9,7 @@
 Material 3–inspired, native Lovelace cards for Home Assistant — built with
 TypeScript + [Lit](https://lit.dev), **without** any dependency on
 `button-card`, `card-mod`, `mod-card`, or `stack-in-card`. A single bundle
-(`m3-cards.js`) registers **60 cards**, all sharing one design language.
+(`m3-cards.js`) registers **61 cards**, all sharing one design language.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
 simulated values, scenarios and a phone view, in the browser. Nothing to install,
@@ -190,6 +190,7 @@ card links to its full documentation further down.
 | [Openings](#m3-openings-card) | `m3-openings-card` | Windows and doors — what is open, for how long, and a warning when it is cold outside |
 | [Alarm](#m3-alarm-card) | `m3-alarm-card` | An alarm panel with mode buttons, keypad and entry-delay countdown, in the theme's own colours |
 | [Camera](#m3-camera-card) | `m3-camera-card` | Cameras and doorbells, any vendor — a still at rest, live on demand, a ring that takes the card over |
+| [Doorbell](#m3-doorbell-card) | `m3-doorbell-card` | Doorbells and intercoms without video — a ring that takes the card over, a slider that opens the door |
 
 ### 🧺 Household & planning
 
@@ -9319,8 +9320,10 @@ button.
 
 ### Pan, tilt and positions
 
-A camera that turns gets arrows and its saved positions under the buttons,
-while it is reachable. A press keeps a live view going.
+A camera that turns gets a cross of arrows and its saved positions beside it,
+under the buttons, while it is reachable. Holding an arrow keeps the camera
+turning; at the end of its travel the card says so on the picture instead of
+Home Assistant's error message. A press keeps a live view going.
 
 ```yaml
 cameras:
@@ -9552,6 +9555,69 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `notify_cooldown` | number | `5` | Minutes between two detection messages |
 | `notify_snapshot` | boolean | `true` | The camera's picture in the push (companion app) |
 | `accent_color`, `text_color`, `secondary_text_color`, `card_background`, `glass_background`, `radius`, `corners`, `animation`, `card_version` | — | — | The usual shared appearance options. |
+
+</details>
+
+## M3 Doorbell Card
+
+For a doorbell or intercom without a camera — a Ring Intercom, a buzzer on a
+relay, a smart lock by the front door. At rest it shows the battery and when
+it last rang; when it rings the card turns blue and says someone is at the
+door. The door opens with a slide across the track, so a stray tap never
+opens it. Underneath, the day's rings and openings as a timeline.
+
+It is the [camera card](#m3-camera-card) without a camera, under a name you
+find in the picker and with an editor that asks only for what a doorbell has.
+A doorbell with video belongs on the camera card.
+
+<details>
+<summary>Configuration, examples & options</summary>
+
+```yaml
+type: custom:m3-doorbell-card
+name: Front door
+doorbell: event.front_door_ding
+door: button.front_door_open
+```
+
+### The door
+
+`door` is the entity that opens it: a `button` is pressed, a `lock` unlocked,
+a `switch` or `script` turned on. By default it opens with a slide; with
+`door_style: button` it is a button that asks first, unless
+`door_confirmation: false`. A lock shows "Door opened" for as long as it
+stays unlocked. For anything else, write the action out in full as
+`door_action`, exactly as on the camera card.
+
+### Example: Ring Intercom
+
+```yaml
+type: custom:m3-doorbell-card
+name: Front door
+icon: mdi:door
+doorbell: event.hallway_ding
+battery: sensor.hallway_battery
+events:
+  - event.hallway_intercom_unlock
+door: button.hallway_open_door
+```
+
+### Configuration options
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `doorbell` | entity | – | `event.*` or `binary_sensor.*` that rings |
+| `door` | entity | – | What opens the door: `button`, `input_button`, `lock`, `switch`, `input_boolean` or `script` |
+| `door_style` | `slide` \| `button` | `slide` | How the door is opened |
+| `door_confirmation` | boolean | `true` | With `door_style: button`: ask first |
+| `door_action` | object | – | The door written out in full, as on the camera card; wins over `door` |
+| `name` / `icon` | string | – | Name and icon in the header |
+| `battery` | entity | – | Battery level in %, as a pill in the header |
+| `events` | list | – | Further event entities for the timeline, such as the door being unlocked |
+| `person` / `package` / `motion` | entity | – | Detections, if the doorbell reports them |
+| `talk_action` | object | – | Two-way audio, as on the camera card |
+| `show_events`, `events_hours`, `max_events`, `ring_overlay`, `ring_timeout`, `notify_*`, `scroll_on_expand` | | | As on the camera card |
+| `accent_color`, `text_color`, `card_background`, `glass_background`, `radius`, `corners`, `animation` | — | — | The usual shared appearance options. |
 
 </details>
 

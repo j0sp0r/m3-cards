@@ -9,6 +9,7 @@ export const polishCardDescriptions = new Map([
   ["m3-button-card", "Przycisk w stylu Material 3 dla encji Home Assistant, takich jak przełączniki, światła i sceny."],
   ["m3-calendar-card", "Agenda i widok miesiąca dla wielu kalendarzy. Trwające wydarzenia są wyróżnione, a wielodniowe pojawiają się każdego dnia."],
   ["m3-camera-card", "Kamery i wideodomofony dowolnej marki: zdjęcie w spoczynku, podgląd na żywo na żądanie, dzwonek przejmujący całą kartę i wydarzenia dnia."],
+  ["m3-doorbell-card", "Dzwonki i domofony bez wideo: dzwonek przejmujący całą kartę, suwak otwierający drzwi i dzwonki z całego dnia."],
   ["m3-checkin-card", "Meldowanie i wymeldowanie jednym elementem. Kolor karty pokazuje aktualny stan."],
   ["m3-chip-buttons-card", "Rząd kompaktowych przycisków Material 3 do obsługi dowolnych encji."],
   ["m3-climate-card", "Obsługa klimatyzacji lub termostatu w stylu Material 3."],

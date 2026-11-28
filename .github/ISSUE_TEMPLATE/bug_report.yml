@@ -26,6 +26,7 @@ body:
         - Counter (m3-counter-card)
         - Cover (m3-cover-card)
         - Detail (m3-detail-card)
+        - Doorbell (m3-doorbell-card)
         - Energy (m3-energy-card)
         - Energy Flow (m3-energy-flow-card)
         - Energy usage (m3-energy-usage-card)

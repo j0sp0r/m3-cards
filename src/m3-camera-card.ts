@@ -21,6 +21,10 @@ import {
   CAMERA_DOOR_CLOSING_MS,
   CAMERA_LIVE_LINGER_MAX_MS,
   CAMERA_PENDING_MAX_MS,
+  CAMERA_IMAGE_SOFT_FAILURES,
+  CAMERA_MOVE_HOLD_MS,
+  CAMERA_MOVE_REPEAT_MS,
+  CAMERA_NOTICE_MS,
   CAMERA_THUMB_EVERY_MS,
   CAMERA_THUMB_WIDTH,
   CAMERA_SLIDE_HANDLE,
@@ -296,6 +300,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._pendingTimer = undefined;
     if (this._revealTimer !== undefined) window.clearTimeout(this._revealTimer);
     this._revealTimer = undefined;
+    this._stopMove();
+    if (this._noticeTimer !== undefined) window.clearTimeout(this._noticeTimer);
     this._reveal.cancel();
     this._playWatch = undefined;
     for (const t of [this._refreshTimer, this._clockTimer]) if (t !== undefined) window.clearInterval(t);
@@ -1318,23 +1324,27 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     // shows a picture. Stopping, the player stays until the new still is in.
     const showPlayer = mayStream && !unavailable && mode !== "image" && this._streamReady && (streaming || this._lingering);
     const showStill = !unavailable && (!!this._frozen || (!!url && !this._imgError));
+    // A snapshot that fails once while the camera is there is usually a busy
+    // camera, not a missing one: the last picture and the ring stay, and the
+    // retry comes quickly. Only repeated failures say "unavailable".
+    const retrying = !unavailable && this._imgError && this._imgFailures < CAMERA_IMAGE_SOFT_FAILURES;
     const playerClass = `live ${this._streamPlaying ? "playing" : ""}`;
     // The last picture this browser saw, under everything: on a switch it
     // fills the stage until the camera's own still is in, and for a camera
     // that is off it stays, dimmed, under the notice.
     const thumb = cam.camera ? this._thumbFor(cam.camera) : undefined;
-    const stillPending = showStill && !this._frozen && !this._stillAt;
+    const stillPending = (showStill && !this._frozen && !this._stillAt) || retrying;
     const loading = (stillPending && !showPlayer) || (streaming && !this._streamPlaying);
     const picture = html`
-      ${thumb && (unavailable || stillPending)
-        ? html`<img class="thumb ${unavailable ? "off" : ""}" src=${thumb} alt="" aria-hidden="true" />`
+      ${thumb && (unavailable || stillPending || (!showStill && !showPlayer))
+        ? html`<img class="last-picture ${unavailable ? "off" : ""}" src=${thumb} alt="" aria-hidden="true" />`
         : nothing}
       ${showStill
         ? keyed(
             cam.id,
             html`<img class="still" src=${this._frozen ?? url!} alt=${this._cameraName(cam)} @load=${this._imgLoaded} @error=${this._imgFailed} />`,
           )
-        : showPlayer
+        : showPlayer || retrying
           ? nothing
           : html`<div class="placeholder ${thumb ? "over" : ""}">
               <ha-icon icon="mdi:video-off-outline"></ha-icon>
@@ -1376,6 +1386,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             ? html`<span class="pill kind" style=${`--kind: ${kindColor};`}><ha-icon icon=${KIND_ICON[detection]}></ha-icon>${this._kindLabel(detection)}</span>`
             : nothing}
         </div>
+        ${this._notice ? html`<div class="notice" role="status">${this._notice}</div>` : nothing}
         <div class="pills bottom-left">
           ${this._talk ? html`<span class="pill talk"><ha-icon icon="mdi:microphone"></ha-icon>${this._t("camera_talk_active")}</span>` : nothing}
           ${doorOpen ? html`<span class="pill door"><ha-icon icon="mdi:door-open"></ha-icon>${this._t("camera_door_opened")}</span>` : nothing}
@@ -1396,57 +1407,118 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
    */
   private _renderControls(cam: CameraEntry): TemplateResult | typeof nothing {
     const ptz = cam.ptz;
-    const dirs = (["left", "up", "down", "right"] as const).filter((d) => ptz?.[d]);
     const presetState = cam.presets ? this.hass?.states[cam.presets] : undefined;
     const options = presetState && presetState.state !== "unavailable" ? ((presetState.attributes.options as string[] | undefined) ?? []) : [];
-    if (!dirs.length && !options.length) return nothing;
+    const hasPad = !!(ptz?.left || ptz?.right || ptz?.up || ptz?.down);
+    if (!hasPad && !options.length) return nothing;
     const { prefix, labels } = presetLabels(options);
-    const press = (entity: string) => {
-      this._controller.touch();
-      void this.hass?.callService("button", "press", { entity_id: entity }).catch((e: { message?: string }) =>
-        showSnackbar({ message: this._t("camera_action_failed", { error: e?.message ?? String(e) }), tone: "error" }),
-      );
-    };
     const choose = (option: string) => {
       this._controller.touch();
-      void this.hass?.callService("select", "select_option", { entity_id: cam.presets, option }).catch((e: { message?: string }) =>
-        showSnackbar({ message: this._t("camera_action_failed", { error: e?.message ?? String(e) }), tone: "error" }),
-      );
+      void this._quietCall("select", "select_option", cam.presets!, { option });
     };
+    // A cross, as on a remote: up above, down below, left and right beside.
+    const arrow = (dir: "up" | "down" | "left" | "right", area: string) =>
+      ptz?.[dir]
+        ? html`<button
+            class="pad-button"
+            style=${`grid-area: ${area};`}
+            aria-label=${this._t(`camera_move_${dir}` as TranslationKey)}
+            title=${this._t(`camera_move_${dir}` as TranslationKey)}
+            @pointerdown=${(e: PointerEvent) => this._startMove(e, ptz[dir]!)}
+            @pointerup=${this._stopMove}
+            @pointercancel=${this._stopMove}
+            @pointerleave=${this._stopMove}
+            @contextmenu=${(e: Event) => e.preventDefault()}
+            @keydown=${(e: KeyboardEvent) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                this._move(ptz[dir]!);
+              }
+            }}
+          >
+            <ha-icon icon=${`mdi:chevron-${dir}`}></ha-icon>
+          </button>`
+        : nothing;
     return html`
       <div class="controls">
-        ${dirs.length
-          ? html`<div class="ptz" role="group" aria-label=${this._t("camera_ptz")}>
-              ${dirs.map(
-                (d) => html`<button
-                  class="round small"
-                  aria-label=${this._t(`camera_move_${d}` as TranslationKey)}
-                  title=${this._t(`camera_move_${d}` as TranslationKey)}
-                  @click=${() => press(ptz![d]!)}
-                >
-                  <ha-icon icon=${`mdi:chevron-${d}`}></ha-icon>
-                </button>`,
-              )}
+        ${hasPad
+          ? html`<div class="pad" role="group" aria-label=${this._t("camera_ptz")}>
+              ${arrow("up", "u")}${arrow("left", "l")}<span class="pad-hub" style="grid-area: c;"></span>${arrow("right", "r")}${arrow("down", "d")}
             </div>`
           : nothing}
         ${options.length
           ? html`<div class="presets" role="group" aria-label=${prefix ?? this._t("camera_presets")}>
               <span class="presets-label">${prefix ?? this._t("camera_presets")}</span>
-              ${options.map(
-                (o, i) => html`<button
-                  class="preset ${presetState?.state === o ? "active" : ""}"
-                  aria-label=${o}
-                  title=${o}
-                  @click=${() => choose(o)}
-                >
-                  ${labels[i]}
-                </button>`,
-              )}
+              <div class="preset-grid">
+                ${options.map(
+                  (o, i) => html`<button
+                    class="preset ${presetState?.state === o ? "active" : ""}"
+                    aria-label=${o}
+                    title=${o}
+                    @click=${() => choose(o)}
+                  >
+                    ${labels[i]}
+                  </button>`,
+                )}
+              </div>
             </div>`
           : nothing}
       </div>
     `;
   }
+
+  private _moveTimer?: number;
+
+  /** Held down, an arrow keeps the camera turning, a step at a time. */
+  private _startMove(e: PointerEvent, entity: string): void {
+    if (e.button !== 0) return;
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    this._stopMove();
+    this._move(entity);
+    this._moveTimer = window.setTimeout(function repeat(this: M3CameraCard) {
+      this._move(entity);
+      this._moveTimer = window.setTimeout(repeat.bind(this), CAMERA_MOVE_REPEAT_MS);
+    }.bind(this), CAMERA_MOVE_HOLD_MS);
+  }
+
+  private _stopMove = (): void => {
+    if (this._moveTimer !== undefined) window.clearTimeout(this._moveTimer);
+    this._moveTimer = undefined;
+  };
+
+  private _move(entity: string): void {
+    this._controller.touch();
+    void this._quietCall("button", "press", entity).then((ok) => {
+      // At the end of its travel a camera answers with an error each step: stop asking.
+      if (!ok) this._stopMove();
+    });
+  }
+
+  /**
+   * A service call without Home Assistant's own error toast, which for a
+   * camera at the end of its travel is a paragraph of JSON — twice, when held.
+   * The card says it in a few words on the picture instead.
+   */
+  private async _quietCall(domain: string, service: string, entity: string, data: Record<string, unknown> = {}): Promise<boolean> {
+    if (!this.hass) return false;
+    try {
+      await this.hass.callWS({ type: "call_service", domain, service, service_data: data, target: { entity_id: entity } });
+      return true;
+    } catch (e) {
+      const msg = (e as { message?: string })?.message ?? String(e);
+      this._notice = /range|LOCKED_ROTOR/i.test(msg)
+        ? this._t("camera_move_limit")
+        : /BUSY/i.test(msg)
+          ? this._t("camera_move_busy")
+          : this._t("camera_move_failed");
+      if (this._noticeTimer !== undefined) window.clearTimeout(this._noticeTimer);
+      this._noticeTimer = window.setTimeout(() => (this._notice = undefined), CAMERA_NOTICE_MS);
+      return false;
+    }
+  }
+
+  @state() private _notice?: string;
+  private _noticeTimer?: number;
 
   /** Without a camera there is no picture to carry Talk's pill: it gets a row of its own. */
   private _renderStatus(): TemplateResult | typeof nothing {
@@ -1763,7 +1835,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       .stage:fullscreen .still {
         object-fit: contain;
       }
-      .thumb {
+      .last-picture {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -1772,7 +1844,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         display: block;
       }
       /* Off: the last picture, dimmed and grey, so it reads as the past. */
-      .thumb.off {
+      .last-picture.off {
         filter: grayscale(1) brightness(0.45);
       }
       .placeholder.over {
@@ -1982,58 +2054,91 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         background: ${unsafeCSS(CAMERA_PERSON_COLOR)};
         color: #1c1c1c;
       }
-      /* Pan and tilt and the saved positions: one row, wrapping when narrow. */
+      /* Pan and tilt on the left as a cross, the saved positions beside it. */
       .controls {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        gap: 8px 12px;
+        gap: 16px;
+        padding: 4px 0;
       }
-      .ptz {
-        display: flex;
-        gap: 6px;
+      .pad {
+        flex: 0 0 auto;
+        display: grid;
+        grid-template-areas: ". u ." "l c r" ". d .";
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(3, 44px);
+        gap: 2px;
+        padding: 6px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
       }
-      .round.small {
+      .pad-button {
         width: 44px;
         height: 44px;
-        border-radius: 22px;
-        font: inherit;
-        cursor: pointer;
         border: none;
+        border-radius: 22px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--cam-text);
+        background: color-mix(in srgb, var(--primary-text-color) 9%, transparent);
+        --mdc-icon-size: 26px;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
         -webkit-tap-highlight-color: transparent;
-        transition: border-radius 200ms ${unsafeCSS(STANDARD_EASING)}, background 200ms ease;
+        transition: background 160ms ease, transform 120ms ease;
       }
-      .round.small:active,
-      .preset:active {
-        border-radius: 12px;
+      .pad-button:active {
+        background: ${unsafeCSS(CAMERA_PERSON_COLOR)};
+        color: #1c1c1c;
+        transform: scale(0.94);
+      }
+      .pad-hub {
+        width: 14px;
+        height: 14px;
+        margin: auto;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--primary-text-color) 14%, transparent);
       }
       .presets {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px;
         flex: 1;
         min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
       }
       .presets-label {
         font-size: 13px;
+        font-weight: 600;
         color: var(--cam-secondary);
-        margin-right: 2px;
+      }
+      .preset-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+        gap: 8px;
       }
       .preset {
-        min-width: 36px;
-        height: 36px;
-        padding: 0 12px;
-        border-radius: 18px;
+        height: 44px;
+        padding: 0 8px;
+        border-radius: 22px;
         border: none;
         font: inherit;
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 700;
         cursor: pointer;
         color: var(--cam-text);
         background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
         -webkit-tap-highlight-color: transparent;
         transition: border-radius 200ms ${unsafeCSS(STANDARD_EASING)}, background 200ms ease;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .preset:active {
+        border-radius: 12px;
       }
       .preset:hover {
         background: color-mix(in srgb, var(--primary-text-color) 13%, transparent);
@@ -2042,8 +2147,30 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         background: ${unsafeCSS(CAMERA_PERSON_COLOR)};
         color: #1c1c1c;
       }
+      /* A short word on the picture when a move did not work. */
+      .notice {
+        position: absolute;
+        left: 50%;
+        bottom: 14px;
+        transform: translateX(-50%);
+        padding: 8px 14px;
+        border-radius: 18px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        background: color-mix(in srgb, #000 62%, transparent);
+        white-space: nowrap;
+        pointer-events: none;
+        animation: cam-fade 180ms ease-out;
+      }
+      @keyframes cam-fade {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 6px);
+        }
+      }
       .preset:focus-visible,
-      .round.small:focus-visible {
+      .pad-button:focus-visible {
         outline: 2px solid var(--primary-color);
         outline-offset: 2px;
       }
