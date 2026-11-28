@@ -22,6 +22,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   including the card descriptions in the "Add card" picker. Thanks to
   @Jurny123!
 
+### Changed
+
+- **Room card, `folded_sensors`:** a list of two or more kinds now keeps only
+  those under the header while the card is folded, not the whole chip row;
+  `[temperature, humidity]` no longer brings the power and windows along.
+  Open, the card shows every chip as before, and `true` still keeps them all.
+
 ### Fixed
 
 - **Cost card:** `base_fee` on a past month was prorated by the length of the

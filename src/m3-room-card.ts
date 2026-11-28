@@ -1381,6 +1381,24 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     return this._foldedKinds().length > 1;
   }
 
+  /**
+   * The chip row while folded, when `folded_sensors` lists its kinds: only
+   * those, so a folded card says what was asked for and nothing more. Windows
+   * and doors only while one is open, as beside the name. `true` keeps the
+   * whole row. Open, the card shows every chip again.
+   */
+  private _foldedChips(chips: Chip[]): Chip[] {
+    const asked = this._config?.folded_sensors;
+    if (!this._folded || !Array.isArray(asked)) return chips;
+    return chips.filter((c) => {
+      if (c.icon === "mdi:thermometer") return asked.includes("temperature");
+      if (c.icon === "mdi:water-percent") return asked.includes("humidity");
+      if (c.icon === "mdi:flash") return asked.includes("power");
+      if (c.key === "windows" || c.key === "doors") return asked.includes(c.key) && !!c.color;
+      return false;
+    });
+  }
+
   private _renderPeek(chips: Chip[]): TemplateResult | typeof nothing {
     const kinds = this._foldedKinds();
     // One reading sits beside the name while folded; several are the chip row.
@@ -1593,6 +1611,8 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     const showFoldArrow = !!cfg.collapsible && !headerAction;
     const peek = this._renderPeek(chips);
     const chipsOutside = this._chipsOutsideFold;
+    // A block with nothing in it would still take the gap.
+    const outsideChips = chipsOutside ? this._foldedChips(chips) : [];
 
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
@@ -1650,7 +1670,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
                 </button>`
               : nothing}
           </div>
-          ${chipsOutside ? html`<div class="chips-outside">${this._renderChips(chips)}</div>` : nothing}
+          ${outsideChips.length ? html`<div class="chips-outside">${this._renderChips(outsideChips)}</div>` : nothing}
           <div class="body">
             <div class="body-inner">
               ${chipsOutside ? nothing : this._renderChips(chips)}
