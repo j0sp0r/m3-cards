@@ -17,6 +17,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Camera card, `collapsible` and `power_entity`:** the card folds to its
   header, with an On/Off pill for the cameras' power that opens and closes it,
   and folds by itself when the power goes off. A ring always opens it.
+- **Camera card, loading and the last picture:** switching cameras or starting
+  live shows the camera's last picture with a turning ring until the new one
+  is in, and a camera that is off keeps its last picture, dimmed, under
+  "Camera unavailable". A button with an `entity` shows a running ring after a
+  tap until that entity changes.
 - **Camera card, `actions[].entity`:** a button of your own turns green while
   that entity is on, so a power button shows whether the cameras are on.
 - **Energy usage and cost cards, `daily_fee`:** a fixed charge per day, such as

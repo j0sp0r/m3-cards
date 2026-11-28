@@ -3494,6 +3494,12 @@ export const CAMERA_SLIDE_SPRING_MS = 460;
 export const CAMERA_DOOR_SPRING_EASING = "cubic-bezier(0.34, 1.4, 0.64, 1)";
 /** Stopping live, the player waits this long at most for the new still under it. */
 export const CAMERA_LIVE_LINGER_MAX_MS = 4000;
+/** The browser keeps a copy of each camera's last picture this wide, for a switch or a camera that is off. */
+export const CAMERA_THUMB_WIDTH = 640;
+/** And refreshes that copy at most this often. */
+export const CAMERA_THUMB_EVERY_MS = 60_000;
+/** A button with an `entity` waits this long for the entity to change before it stops saying so. */
+export const CAMERA_PENDING_MAX_MS = 120_000;
 /** Tries again after a still image failed to load, then gives up until the next event. */
 export const CAMERA_IMAGE_RETRY_MS = [10_000, 30_000, 60_000] as const;
 /** Battery pill turns to the error colour below this. */

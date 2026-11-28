@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { keyed } from "lit/directives/keyed.js";
 import type {
   CameraActionConfig,
   HaActionConfig,
@@ -19,6 +20,9 @@ import {
   CAMERA_DOOR_SPRING_EASING,
   CAMERA_DOOR_CLOSING_MS,
   CAMERA_LIVE_LINGER_MAX_MS,
+  CAMERA_PENDING_MAX_MS,
+  CAMERA_THUMB_EVERY_MS,
+  CAMERA_THUMB_WIDTH,
   CAMERA_SLIDE_HANDLE,
   CAMERA_SLIDE_HEIGHT,
   CAMERA_SLIDE_PAD,
@@ -122,6 +126,16 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   @state() private _now = Date.now();
   @state() private _live = false;
   @state() private _folded = false;
+  /**
+   * A button with an `entity`, pressed and waiting for that entity to change:
+   * cameras take half a minute to turn their heads and switch off, and a
+   * button that only changes colour at the end looks as if it did nothing.
+   */
+  @state() private _pending = new Map<string, { from: string | undefined; until: number }>();
+  private _pendingTimer?: number;
+  /** Each camera's last picture, small, for a switch or a camera that is off. */
+  private _thumbs = new Map<string, string>();
+  private _thumbSavedAt = new Map<string, number>();
   /** The power entity's state at the last update, so a switch-off can fold the card once. */
   private _lastPower?: string;
   @state() private _streamReady = false;
@@ -277,6 +291,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._controller.stop();
     this._endLinger();
     if (this._playWatch !== undefined) window.clearInterval(this._playWatch);
+    if (this._pendingTimer !== undefined) window.clearTimeout(this._pendingTimer);
+    this._pendingTimer = undefined;
     this._playWatch = undefined;
     for (const t of [this._refreshTimer, this._clockTimer]) if (t !== undefined) window.clearInterval(t);
     for (const t of [this._ringTimer, this._retryTimer, this._doorTimer, this._openingTimer, this._closingTimer]) if (t !== undefined) window.clearTimeout(t);
@@ -784,8 +800,37 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     }, this._doorUntil - Date.now() + 30);
   }
 
+  /** Whether a pressed button still waits for its entity to change. */
+  private _isPending(entity: string): boolean {
+    const p = this._pending.get(entity);
+    if (!p) return false;
+    return Date.now() < p.until && this.hass?.states[entity]?.state === p.from;
+  }
+
+  private _markPending(entity: string): void {
+    this._pending = new Map(this._pending).set(entity, {
+      from: this.hass?.states[entity]?.state,
+      until: Date.now() + CAMERA_PENDING_MAX_MS,
+    });
+    // Nothing else may render when the wait runs out without a change.
+    if (this._pendingTimer !== undefined) window.clearTimeout(this._pendingTimer);
+    this._pendingTimer = window.setTimeout(() => {
+      this._pendingTimer = undefined;
+      this._pending = new Map();
+    }, CAMERA_PENDING_MAX_MS + 50);
+  }
+
   private _runCustom(action: CameraActionConfig): void {
-    const go = () => void this._run(action.tap_action);
+    const go = () => {
+      if (action.entity) this._markPending(action.entity);
+      void this._run(action.tap_action).then((ok) => {
+        if (!ok && action.entity) {
+          const next = new Map(this._pending);
+          next.delete(action.entity);
+          this._pending = next;
+        }
+      });
+    };
     if (!action.confirmation) {
       go();
       return;
@@ -841,12 +886,52 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
   // ---- image -----------------------------------------------------------
 
-  private _imgLoaded = (): void => {
+  private _imgLoaded = (e: Event): void => {
+    const img = e.target as HTMLImageElement;
+    const id = this._camera?.camera;
+    if (id && !this._frozen && img.naturalWidth) this._keepThumb(id, img, img.naturalWidth, img.naturalHeight);
     this._imgFailures = 0;
     this._imgError = false;
     this._stillAt = Date.now();
     if (this._lingering) this._endLinger();
   };
+
+  private _thumbKey(camera: string): string {
+    return `m3-camera-thumb:${camera}`;
+  }
+
+  /** The last picture this browser saw of a camera, if any. */
+  private _thumbFor(camera: string): string | undefined {
+    const known = this._thumbs.get(camera);
+    if (known) return known;
+    try {
+      const stored = window.localStorage.getItem(this._thumbKey(camera));
+      if (stored) this._thumbs.set(camera, stored);
+      return stored ?? undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Keeps a small copy of a picture, at most once a minute per camera. */
+  private _keepThumb(camera: string, source: CanvasImageSource, width: number, height: number): void {
+    const last = this._thumbSavedAt.get(camera) ?? 0;
+    if (this._thumbs.has(camera) && Date.now() - last < CAMERA_THUMB_EVERY_MS) return;
+    try {
+      const scale = Math.min(1, CAMERA_THUMB_WIDTH / width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      canvas.getContext("2d")?.drawImage(source, 0, 0, canvas.width, canvas.height);
+      const url = canvas.toDataURL("image/jpeg", 0.7);
+      this._thumbs.set(camera, url);
+      this._thumbSavedAt.set(camera, Date.now());
+      window.localStorage.setItem(this._thumbKey(camera), url);
+    } catch {
+      // A picture from another origin cannot be read, or storage is full or
+      // blocked: the copy in memory, if any, still serves this page.
+    }
+  }
 
   /** The live video's current frame as an image, if there is one to take. */
   private _grabFrame(): string | undefined {
@@ -869,6 +954,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       canvas.width = v.videoWidth;
       canvas.height = v.videoHeight;
       canvas.getContext("2d")?.drawImage(v, 0, 0);
+      const id = this._camera?.camera;
+      if (id) this._keepThumb(id, v, v.videoWidth, v.videoHeight);
       return canvas.toDataURL("image/jpeg", 0.85);
     } catch {
       // A video from another origin cannot be read; the player lingers instead.
@@ -1202,15 +1289,28 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const showPlayer = mayStream && !unavailable && mode !== "image" && this._streamReady && (streaming || this._lingering);
     const showStill = !unavailable && (!!this._frozen || (!!url && !this._imgError));
     const playerClass = `live ${this._streamPlaying ? "playing" : ""}`;
+    // The last picture this browser saw, under everything: on a switch it
+    // fills the stage until the camera's own still is in, and for a camera
+    // that is off it stays, dimmed, under the notice.
+    const thumb = cam.camera ? this._thumbFor(cam.camera) : undefined;
+    const stillPending = showStill && !this._frozen && !this._stillAt;
+    const loading = (stillPending && !showPlayer) || (streaming && !this._streamPlaying);
     const picture = html`
+      ${thumb && (unavailable || stillPending)
+        ? html`<img class="thumb ${unavailable ? "off" : ""}" src=${thumb} alt="" aria-hidden="true" />`
+        : nothing}
       ${showStill
-        ? html`<img class="still" src=${this._frozen ?? url!} alt=${this._cameraName(cam)} @load=${this._imgLoaded} @error=${this._imgFailed} />`
+        ? keyed(
+            cam.id,
+            html`<img class="still" src=${this._frozen ?? url!} alt=${this._cameraName(cam)} @load=${this._imgLoaded} @error=${this._imgFailed} />`,
+          )
         : showPlayer
           ? nothing
-          : html`<div class="placeholder">
+          : html`<div class="placeholder ${thumb ? "over" : ""}">
               <ha-icon icon="mdi:video-off-outline"></ha-icon>
               <span>${this._t("camera_unavailable")}</span>
             </div>`}
+      ${loading ? html`<div class="loading" role="progressbar" aria-label=${this._t("camera_loading_live")}></div>` : nothing}
       ${showPlayer
         ? mode === "webrtc" && customElements.get("ha-web-rtc-player")
           ? html`<ha-web-rtc-player class=${playerClass} .hass=${this.hass} .entityid=${cam.camera} .muted=${true} .playsInline=${true} .controls=${false}></ha-web-rtc-player>`
@@ -1280,7 +1380,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const doorWide = !cam.camera && !!cam.door_action;
     // A slider needs the width: it takes a row of its own under the buttons.
     const slide = this._slideStyle(cam);
-    const icons: Array<{ key: string; icon: string; label: string; run: () => void; door?: boolean; on?: boolean }> = [];
+    const icons: Array<{ key: string; icon: string; label: string; run: () => void; door?: boolean; on?: boolean; pending?: boolean }> = [];
     if (cam.door_action && !doorWide && !slide) {
       icons.push({ key: "door", icon: cam.door_action.icon ?? "mdi:lock-outline", label: cam.door_action.name ?? this._t("camera_open_door"), run: this._requestDoor, door: true });
     }
@@ -1292,6 +1392,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         label: a.name ?? a.icon,
         run: () => this._runCustom(a),
         on: a.entity ? ACTION_ON_STATES.has(this.hass?.states[a.entity]?.state ?? "") : undefined,
+        pending: a.entity ? this._isPending(a.entity) : false,
       }),
     );
     const overflow = icons.length > CAMERA_MAX_ICON_BUTTONS;
@@ -1313,9 +1414,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
           b.door
             ? this._renderDoorButton(cam, "round")
             : html`<button
-                class="round ${b.on ? "on" : ""}"
+                class="round ${b.on ? "on" : ""} ${b.pending ? "pending" : ""}"
                 aria-label=${b.label}
                 title=${b.label}
+                aria-busy=${b.pending ? "true" : nothing}
                 aria-pressed=${b.on === undefined ? nothing : String(b.on)}
                 @click=${b.run}
               ><ha-icon icon=${b.icon}></ha-icon></button>`,
@@ -1572,6 +1674,45 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       .stage:fullscreen .still {
         object-fit: contain;
       }
+      .thumb {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      /* Off: the last picture, dimmed and grey, so it reads as the past. */
+      .thumb.off {
+        filter: grayscale(1) brightness(0.45);
+      }
+      .placeholder.over {
+        color: #fff;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      }
+      .placeholder.over ha-icon {
+        opacity: 0.9;
+      }
+      /* Loading: a ring turning in the middle, over the last picture. */
+      .loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 40px;
+        height: 40px;
+        margin: -20px 0 0 -20px;
+        border-radius: 50%;
+        border: 4px solid color-mix(in srgb, #fff 30%, transparent);
+        border-top-color: #fff;
+        box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
+        animation: cam-spin 0.9s linear infinite;
+        pointer-events: none;
+      }
+      @keyframes cam-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
       /* The player fades in over the still once it shows a picture. */
       .live {
         opacity: 0;
@@ -1751,6 +1892,29 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       .round.on {
         background: ${unsafeCSS(CAMERA_PERSON_COLOR)};
         color: #1c1c1c;
+      }
+      /* Pressed, waiting for the entity: a ring runs round the button and the
+         icon breathes, until the state changes. */
+      .round.pending {
+        position: relative;
+      }
+      .round.pending::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 3px solid transparent;
+        border-top-color: ${unsafeCSS(CAMERA_PERSON_COLOR)};
+        border-right-color: ${unsafeCSS(CAMERA_PERSON_COLOR)};
+        animation: cam-spin 1s linear infinite;
+      }
+      .round.pending ha-icon {
+        animation: cam-breathe 1.2s ease-in-out infinite;
+      }
+      @keyframes cam-breathe {
+        50% {
+          opacity: 0.35;
+        }
       }
 
       /* The door button: a pill with a closed lock; squarer while the door
