@@ -14,6 +14,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   ticks only while on screen.
 - **Camera card, `sensors`:** up to two readings per camera beside its name,
   such as a nursery's temperature and humidity. A tap opens the sensor.
+- **Camera card, `collapsible` and `power_entity`:** the card folds to its
+  header, with an On/Off pill for the cameras' power that opens and closes it,
+  and folds by itself when the power goes off. A ring always opens it.
 - **Camera card, `actions[].entity`:** a button of your own turns green while
   that entity is on, so a power button shows whether the cameras are on.
 - **Energy usage and cost cards, `daily_fee`:** a fixed charge per day, such as

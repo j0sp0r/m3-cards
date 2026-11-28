@@ -2296,6 +2296,13 @@ export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase {
   /** Short form for a single camera. */
   camera?: string;
   default_camera?: string;
+  /** A switch or group that powers the cameras: an On/Off pill in the header. */
+  power_entity?: string;
+  /** Folds the card to its header; the pill (or a chevron) opens it again. */
+  collapsible?: boolean;
+  default_collapsed?: boolean;
+  collapse_state_entity?: string;
+  collapse_memory?: CollapseMemory;
   /** @default true */
   show_events?: boolean;
   /** @default 24 */

@@ -1272,6 +1272,8 @@ const uk: CustomTranslations = {
   camera_talk_active: "Двосторонній звук увімкнено",
   camera_ignore: "Ігнорувати",
   camera_unavailable: "Камера недоступна",
+  camera_power_on: "Увімкнено",
+  camera_power_off: "Вимкнено",
   camera_fullscreen: "На весь екран",
   camera_more: "Інші дії",
   camera_events_today: "Сьогодні · подій: {n}",

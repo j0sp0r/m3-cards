@@ -9311,6 +9311,33 @@ URL — and the card shows "Two-way audio on" until Talk is tapped again, when
 `stop_action` runs if there is one. Without a `talk_action` there is no Talk
 button.
 
+### Folding away
+
+Cameras that are switched off have nothing to show. With `collapsible: true`
+the card folds to its header, and `power_entity` puts an On/Off pill there,
+the size of the appliance card's, which opens and closes the card:
+
+```yaml
+type: custom:m3-camera-card
+name: Cameras
+power_entity: switch.cameras   # a group of the cameras' plugs
+collapsible: true
+cameras:
+  - camera.living_room
+  - camera.hallway
+actions:
+  - name: Cameras on/off
+    icon: mdi:power
+    entity: switch.cameras
+    tap_action:
+      action: perform-action
+      perform_action: script.cameras_toggle
+```
+
+When the power goes from on to off the card folds by itself; opened again
+while the cameras are off, it stays open. A ring always opens it. Folded, the
+line under the name says how long the cameras have been on or off.
+
 ### Over the dashboard
 
 `ring_overlay: fullscreen` also opens the ringing card over the dashboard:
@@ -9480,6 +9507,10 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `cameras[].talk_action` | object | – | `tap_action`, `stop_action`, `name`, `icon` |
 | `actions` / `door_action` / `talk_action` | | – | For every camera that has none of its own |
 | `default_camera` | entity | the first | The camera shown first |
+| `power_entity` | entity | – | A switch or group that powers the cameras: an On/Off pill in the header |
+| `collapsible` | boolean | `false` | Folds the card to its header. With `power_entity` the pill is the fold and the card folds by itself when the power goes off |
+| `default_collapsed`, `collapse_state_entity`, `collapse_memory` | | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |
+| `name` | string | – | The header's name while folded, instead of the selected camera's |
 | `show_events` | boolean | `true` | The timeline |
 | `events_hours` | number | `24` | How far back the timeline reaches |
 | `max_events` | number | `10` | Events in the timeline |

@@ -36,9 +36,15 @@ import {
   DEFAULT_CAMERA_RADIUS,
   DEFAULT_CAMERA_RING_TIMEOUT_S,
   DEFAULT_CAMERA_SNAPSHOT_REFRESH_S,
+  APPLIANCE_PILL_HEIGHT,
+  APPLIANCE_PILL_RADIUS,
+  STATUS_PILL_TINT,
   resolveCornerRadius,
 } from "./const";
-import { buildCssVars, resolveCommonColors } from "./shared/color-config";
+import { buildCssVars, foregroundOn, inkOn, resolveCommonColors, tintOn } from "./shared/color-config";
+import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
+import { sinceParts } from "./shared/appliance";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
@@ -115,6 +121,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   @state() private _tick = 0;
   @state() private _now = Date.now();
   @state() private _live = false;
+  @state() private _folded = false;
+  /** The power entity's state at the last update, so a switch-off can fold the card once. */
+  private _lastPower?: string;
   @state() private _streamReady = false;
   @state() private _imgError = false;
   /** When the still on screen was taken (loaded), epoch ms. */
@@ -194,6 +203,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     if (!cameras.length) throw new Error("cameras is required: a camera.* entity, or a doorbell for an intercom without a camera");
     this._config = config;
     this._cameras = cameras;
+    this._folded = config.collapsible ? readCollapsed(this.hass, this._foldTarget) : false;
     if (!this._selected || !cameras.some((c) => c.id === this._selected)) {
       this._selected = initialCamera(cameras, config.default_camera);
     }
@@ -307,7 +317,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   // ---- updates ---------------------------------------------------------
 
   protected shouldUpdate(changed: PropertyValues): boolean {
-    return hassChangeMatters(changed, this.hass, this._cameras.flatMap(cameraEntities));
+    const own = [this._config?.power_entity, this._config?.collapse_state_entity].filter((e): e is string => !!e);
+    return hassChangeMatters(changed, this.hass, [...this._cameras.flatMap(cameraEntities), ...own]);
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -405,6 +416,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    this._syncFold();
     const cam = this._camera;
     if (cam && this._config?.show_events !== false) void this._loadHistory(cam);
     if (cam?.door_action) {
@@ -944,6 +956,84 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
   // ---- render ----------------------------------------------------------
 
+  private get _foldTarget(): CollapseTarget {
+    return {
+      entity: this._config?.collapse_state_entity,
+      storageKey: `m3-camera-folded:${location.pathname}:${this._cameras.map((c) => c.id).join(",")}`,
+      defaultCollapsed: this._config?.default_collapsed,
+      memory: this._config?.collapse_memory,
+    };
+  }
+
+  /**
+   * An entity-backed fold can change elsewhere, so it is re-read. And when the
+   * power entity goes from on to off the card folds by itself: cameras that
+   * are off have nothing to show. Only on that change, so a card opened while
+   * the cameras are off stays open.
+   */
+  private _syncFold(): void {
+    const cfg = this._config;
+    if (!cfg?.collapsible) return;
+    if (cfg.collapse_state_entity) {
+      const wanted = readCollapsed(this.hass, this._foldTarget);
+      if (wanted !== this._folded) this._folded = wanted;
+    }
+    const power = cfg.power_entity ? this.hass?.states[cfg.power_entity]?.state : undefined;
+    if (this._lastPower === "on" && power === "off" && !this._folded) {
+      this._folded = true;
+      writeCollapsed(this.hass, this._foldTarget, true);
+    }
+    this._lastPower = power;
+  }
+
+  private _toggleFold = (e: Event): void => {
+    e.stopPropagation();
+    const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
+    const before = inner?.offsetHeight ?? 0;
+    this._folded = !this._folded;
+    writeCollapsed(this.hass, this._foldTarget, this._folded);
+    void this.updateComplete.then(() => easeFoldHeight(inner, before, shouldAnimate(this._config?.animation)));
+  };
+
+  /** On or Off, as the dryer says it; on a folding card the pill is also the fold. */
+  private _renderPower(folded: boolean, name: string): TemplateResult | undefined {
+    const cfg = this._config;
+    const st = cfg?.power_entity ? this.hass?.states[cfg.power_entity] : undefined;
+    if (!cfg?.power_entity) {
+      return cfg?.collapsible
+        ? renderFoldArrow({ folded, accent: CAMERA_PERSON_COLOR, host: this, label: name, onToggle: this._toggleFold })
+        : undefined;
+    }
+    const on = st?.state === "on";
+    const text = this._t(on ? "camera_power_on" : "camera_power_off");
+    const bg = on ? CAMERA_PERSON_COLOR : tintOn(this, CAMERA_PERSON_COLOR, undefined, STATUS_PILL_TINT);
+    const ink = on ? inkOn(CAMERA_PERSON_COLOR, this) : foregroundOn(CAMERA_PERSON_COLOR, bg, 3, this);
+    const style = `background: ${bg}; color: ${ink};`;
+    const body = html`<ha-icon icon="mdi:power"></ha-icon>${text}`;
+    return cfg.collapsible
+      ? html`<button
+          class="power-pill pill-toggle ${on ? "on" : ""}"
+          style=${style}
+          aria-expanded=${String(!folded)}
+          aria-label=${`${name}: ${text}`}
+          @click=${this._toggleFold}
+        >
+          ${body}${renderPillChevron(folded)}
+        </button>`
+      : html`<span class="power-pill ${on ? "on" : ""}" style=${style}>${body}</span>`;
+  }
+
+  /** "Since 2 h" under the name of a folded card: how long the cameras have been on or off. */
+  private _powerSince(): string | undefined {
+    const id = this._config?.power_entity;
+    const changed = id ? Date.parse(this.hass?.states[id]?.last_changed ?? "") : NaN;
+    if (!Number.isFinite(changed)) return undefined;
+    const parts = sinceParts(changed, this._now);
+    return "m" in parts
+      ? this._t("appliance_since_m").replace("{m}", String(parts.m))
+      : this._t("appliance_since_h").replace("{h}", String(parts.h));
+  }
+
   protected render() {
     const cfg = this._config;
     const cam = this._camera;
@@ -985,17 +1075,25 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
               : this._t("camera_no_events");
 
     const overlayMode = cfg.ring_overlay === "fullscreen" && ringing && this._overlay;
+    // A ring opens a folded card: it is the one thing that must not stay hidden.
+    const folded = !!cfg.collapsible && this._folded && !ringing;
+    const headerName = folded ? (cfg.name ?? name) : name;
+    const power = this._renderPower(folded, headerName);
+    const pills = this._renderHeaderPills(cam);
+    const right = power ? html`<div class="header-pills">${folded ? nothing : (pills ?? nothing)}${power}</div>` : pills;
     const body = (inOverlay: boolean) => html`
       ${renderCardHeader({
         icon: ringing ? "mdi:bell-ring-outline" : cam.icon ?? this._defaultIcon(cam),
-        name: ringing ? this._t("camera_ringing") : name,
-        subtitle,
-        right: this._renderHeaderPills(cam),
+        name: ringing ? this._t("camera_ringing") : headerName,
+        subtitle: folded ? (this._powerSince() ?? "") : subtitle,
+        right,
       })}
-      ${cam.camera
-        ? this._renderStage(cam, st, unavailable, ringing, det?.kind, inOverlay || !overlayMode)
-        : this._renderStatus()}
-      ${ringing ? this._renderRingActions(cam) : this._renderActions(cam, unavailable)}
+      ${folded
+        ? nothing
+        : cam.camera
+          ? this._renderStage(cam, st, unavailable, ringing, det?.kind, inOverlay || !overlayMode)
+          : this._renderStatus()}
+      ${folded ? nothing : ringing ? this._renderRingActions(cam) : this._renderActions(cam, unavailable)}
     `;
 
     return html`
@@ -1006,8 +1104,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         >
           <div class="sr-only" aria-live="assertive">${ringing ? `${this._t("camera_ringing")}: ${name}` : ""}</div>
           ${body(false)}
-          ${!ringing && this._cameras.length > 1 ? this._renderChips() : nothing}
-          ${!ringing && cfg.show_events !== false ? this._renderTimeline(cam, events) : nothing}
+          ${!ringing && !folded && this._cameras.length > 1 ? this._renderChips() : nothing}
+          ${!ringing && !folded && cfg.show_events !== false ? this._renderTimeline(cam, events) : nothing}
         </div>
         ${cfg.ring_overlay === "fullscreen"
           ? html`<dialog
@@ -1355,7 +1453,28 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     glassCardStyles,
     cardHeaderStyles,
     confirmDialogStyles,
+    foldArrowStyles,
+    pillChevronStyles,
     css`
+      /* The dryer's pill: the same size, so a camera card beside an appliance card matches. */
+      .power-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        height: ${APPLIANCE_PILL_HEIGHT}px;
+        padding: 0 10px 0 8px;
+        border-radius: ${APPLIANCE_PILL_RADIUS}px;
+        line-height: 1;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .power-pill ha-icon {
+        display: flex;
+        --mdc-icon-size: 15px;
+        width: 15px;
+        height: 15px;
+      }
       .card-inner {
         display: flex;
         flex-direction: column;

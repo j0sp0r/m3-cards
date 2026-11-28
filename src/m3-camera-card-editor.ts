@@ -56,6 +56,8 @@ const LABELS: Record<string, TranslationKey> = {
   door_feedback_entity: "editor_camera_feedback",
   talk_tap_action: "editor_camera_talk",
   ring_overlay: "editor_camera_ring_overlay",
+  collapsible: "editor_room_collapsible",
+  power_entity: "editor_camera_power_entity",
   ring_timeout: "editor_camera_ring_timeout",
   auto_live_on_motion: "editor_camera_auto_live",
   live_idle_timeout: "editor_camera_idle",
@@ -394,8 +396,14 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
               auto_live_on_motion: c.auto_live_on_motion === true,
               live_idle_timeout: c.live_idle_timeout ?? DEFAULT_CAMERA_LIVE_IDLE_S,
               snapshot_refresh: c.snapshot_refresh ?? DEFAULT_CAMERA_SNAPSHOT_REFRESH_S,
+              power_entity: c.power_entity,
+              collapsible: c.collapsible ?? false,
+              name: c.name,
             },
             [
+              { name: "power_entity", selector: { entity: { domain: ["switch", "input_boolean", "binary_sensor", "light"] } } },
+              { name: "collapsible", selector: { boolean: {} } },
+              ...(c.collapsible ? [{ name: "name", selector: { text: {} } }] : []),
               {
                 name: "ring_overlay",
                 selector: {
