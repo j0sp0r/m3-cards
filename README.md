@@ -5495,8 +5495,8 @@ action_button:
 ```
 
 The page reloads with `?edit=1&disable_km`: Home Assistant opens its editor, and
-kiosk-mode stays off for that load so the toolbar with Done is there. The next
-reload brings kiosk-mode back. Only administrators can edit; for anyone else
+kiosk-mode stays off for that load so the toolbar with Done is there. On Done
+the page reloads once more without the switch, and kiosk-mode is back. Only administrators can edit; for anyone else
 the page simply reloads. Like `sidebar`, it works on any M3 card's
 `tap_action` and is set in YAML.
 

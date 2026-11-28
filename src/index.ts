@@ -1,9 +1,12 @@
 import { installFocusAnchor } from "./shared/focus-anchor";
+import { watchEditReturn } from "./shared/actions";
 import { localizeCardPickerDescriptions } from "./shared/card-picker";
 
 // Before any card registers: closing a more-info dialog should not throw the
 // dashboard back to whatever was focused last. See shared/focus-anchor.ts.
 installFocusAnchor();
+// A page opened by the edit-dashboard action brings kiosk-mode back on Done.
+watchEditReturn();
 
 export * from "./m3-climate-card";
 export * from "./m3-climate-card-mini";

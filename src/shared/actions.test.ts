@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { editDashboardUrl, runHaAction, safeActionUrl, type RunActionContext } from "./actions";
+import { editDashboardUrl, editReturnUrl, runHaAction, safeActionUrl, type RunActionContext } from "./actions";
 import type { HomeAssistant } from "../types";
 
 function fakeHass(): { hass: HomeAssistant; callService: ReturnType<typeof vi.fn> } {
@@ -212,5 +212,13 @@ describe("edit-dashboard action", () => {
     expect(url.searchParams.getAll("edit")).toEqual(["1"]);
     expect(url.searchParams.has("kiosk")).toBe(true);
     expect(url.hash).toBe("#remotes");
+  });
+
+  it("takes both switches off again for the way back, and nothing else", () => {
+    const back = new URL(editReturnUrl("http://ha.local/lovelace/0?disable_km=&kiosk&edit=1#remotes"));
+    expect(back.searchParams.has("disable_km")).toBe(false);
+    expect(back.searchParams.has("edit")).toBe(false);
+    expect(back.searchParams.has("kiosk")).toBe(true);
+    expect(back.hash).toBe("#remotes");
   });
 });

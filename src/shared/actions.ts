@@ -107,9 +107,73 @@ export function editDashboardUrl(href: string): string {
   return url.toString();
 }
 
+/** Set while a page opened by `edit-dashboard` waits for its editor to close. */
+const EDIT_RETURN_KEY = "m3-edit-dashboard";
+
 /** Reloads the page in edit mode; kiosk-mode only reads its switch on load. */
 export function editDashboard(): void {
+  try {
+    window.sessionStorage.setItem(EDIT_RETURN_KEY, "1");
+  } catch {
+    // Without storage the header simply stays until the next reload.
+  }
   window.location.assign(editDashboardUrl(window.location.href));
+}
+
+/** The page without the two switches `edit-dashboard` added. */
+export function editReturnUrl(href: string): string {
+  const url = new URL(href);
+  url.searchParams.delete("edit");
+  url.searchParams.delete("disable_km");
+  return url.toString();
+}
+
+/** Whether Lovelace is in edit mode, or undefined when no dashboard is showing. */
+function lovelaceEditMode(): boolean | undefined {
+  const main = document.querySelector("home-assistant")?.shadowRoot?.querySelector("home-assistant-main");
+  const panel = main?.shadowRoot?.querySelector("ha-panel-lovelace");
+  const root = panel?.shadowRoot?.querySelector("hui-root") as { lovelace?: { editMode?: boolean } } | null | undefined;
+  return root?.lovelace?.editMode;
+}
+
+/**
+ * After `edit-dashboard`: once the editor has been open and is closed again
+ * (Done), reload without `disable_km`, so kiosk-mode hides the header again
+ * instead of leaving it up until the app is next restarted.
+ */
+export function watchEditReturn(): void {
+  let flagged = false;
+  try {
+    flagged = window.sessionStorage.getItem(EDIT_RETURN_KEY) === "1";
+  } catch {
+    return;
+  }
+  if (!flagged) return;
+  let seen = false;
+  const started = Date.now();
+  const forget = (): void => {
+    window.clearInterval(timer);
+    try {
+      window.sessionStorage.removeItem(EDIT_RETURN_KEY);
+    } catch {
+      // Nothing to clean up then.
+    }
+  };
+  const timer = window.setInterval(() => {
+    const mode = lovelaceEditMode();
+    if (mode === true) {
+      seen = true;
+      return;
+    }
+    // A user who may not edit never gets the editor: stop waiting for it.
+    if (!seen && Date.now() - started > 30_000) {
+      forget();
+      return;
+    }
+    if (mode !== false || !seen) return;
+    forget();
+    window.location.replace(editReturnUrl(window.location.href));
+  }, 500);
 }
 
 export function handleAction(

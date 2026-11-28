@@ -36,7 +36,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   period and to its notification (#56).
 - **`action: edit-dashboard`:** opens the current view in edit mode, with
   kiosk-mode off for that load, so a dashboard without a header can still be
-  edited — from the navbar's menu or any M3 card's `tap_action`.
+  edited — from the navbar's menu or any M3 card's `tap_action`. On Done the
+  page reloads without the switch, so kiosk-mode hides the header again.
 - **Polish (#76).** The cards speak Polish as a fifth built-in language,
   including the card descriptions in the "Add card" picker. Thanks to
   @Jurny123!
