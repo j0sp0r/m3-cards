@@ -51,6 +51,7 @@ export function cameraEntities(cam: CameraConfig): string[] {
     ...cameraSensors(cam),
     ...eventEntities(cam),
     cam.door_action?.feedback_entity,
+    ...(cam.actions ?? []).map((a) => a.entity),
   ].filter((e): e is string => !!e);
 }
 

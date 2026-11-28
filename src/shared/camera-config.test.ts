@@ -36,6 +36,14 @@ describe("initialCamera / cameraEntities", () => {
   it("lists what a camera reads", () => {
     expect(cameraEntities(cams[1])).toEqual(["camera.b", "sensor.bat", "event.ding"]);
   });
+  it("listens to a button's entity, also when the button is card-wide", () => {
+    const [cam] = normalizeCameras({
+      type: "x",
+      cameras: ["camera.a"],
+      actions: [{ icon: "mdi:power", tap_action: { action: "none" }, entity: "switch.cams" }],
+    });
+    expect(cameraEntities(cam)).toEqual(["camera.a", "switch.cams"]);
+  });
   it("shows two readings at most and listens to them", () => {
     const [cam] = normalizeCameras({
       type: "x",

@@ -96,6 +96,9 @@ const KIND_COLOR: Record<CameraEventKind, string> = {
 /** States of a feedback entity that mean "the door is open". */
 const DOOR_OPEN_STATES = new Set(["on", "open", "unlocked", "opening", "unlocking"]);
 
+/** States in which a custom button's `entity` counts as on. */
+const ACTION_ON_STATES = new Set(["on", "open", "unlocked", "home", "playing"]);
+
 /**
  * Cameras and doorbells, any vendor: a still at rest, live on demand, a ring
  * that takes the card over, and the day's events underneath. The logic lives
@@ -1179,12 +1182,20 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const doorWide = !cam.camera && !!cam.door_action;
     // A slider needs the width: it takes a row of its own under the buttons.
     const slide = this._slideStyle(cam);
-    const icons: Array<{ key: string; icon: string; label: string; run: () => void; door?: boolean }> = [];
+    const icons: Array<{ key: string; icon: string; label: string; run: () => void; door?: boolean; on?: boolean }> = [];
     if (cam.door_action && !doorWide && !slide) {
       icons.push({ key: "door", icon: cam.door_action.icon ?? "mdi:lock-outline", label: cam.door_action.name ?? this._t("camera_open_door"), run: this._requestDoor, door: true });
     }
     const custom = [...(cam.actions ?? [])].sort((a, b) => Number(!!b.primary) - Number(!!a.primary));
-    custom.forEach((a, i) => icons.push({ key: `a${i}`, icon: a.icon, label: a.name ?? a.icon, run: () => this._runCustom(a) }));
+    custom.forEach((a, i) =>
+      icons.push({
+        key: `a${i}`,
+        icon: a.icon,
+        label: a.name ?? a.icon,
+        run: () => this._runCustom(a),
+        on: a.entity ? ACTION_ON_STATES.has(this.hass?.states[a.entity]?.state ?? "") : undefined,
+      }),
+    );
     const overflow = icons.length > CAMERA_MAX_ICON_BUTTONS;
     const shown = overflow ? icons.slice(0, CAMERA_MAX_ICON_BUTTONS - 1) : icons;
     const rest = overflow ? icons.slice(CAMERA_MAX_ICON_BUTTONS - 1) : [];
@@ -1203,7 +1214,13 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         ${shown.map((b) =>
           b.door
             ? this._renderDoorButton(cam, "round")
-            : html`<button class="round" aria-label=${b.label} title=${b.label} @click=${b.run}><ha-icon icon=${b.icon}></ha-icon></button>`,
+            : html`<button
+                class="round ${b.on ? "on" : ""}"
+                aria-label=${b.label}
+                title=${b.label}
+                aria-pressed=${b.on === undefined ? nothing : String(b.on)}
+                @click=${b.run}
+              ><ha-icon icon=${b.icon}></ha-icon></button>`,
         )}
         ${rest.length
           ? html`<button
@@ -1611,6 +1628,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .round:hover {
         background: color-mix(in srgb, var(--primary-text-color) 13%, transparent);
+      }
+      .round.on {
+        background: ${unsafeCSS(CAMERA_PERSON_COLOR)};
+        color: #1c1c1c;
       }
 
       /* The door button: a pill with a closed lock; squarer while the door

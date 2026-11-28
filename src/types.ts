@@ -2206,6 +2206,8 @@ export interface CameraActionConfig {
   confirmation?: boolean | { text?: string };
   /** Ahead of the others, so it stays out of the overflow menu. */
   primary?: boolean;
+  /** Filled in the card's green while this entity is on, so the button shows what it switches. */
+  entity?: string;
 }
 
 /** "Open the door": any action — a button press, an unlock, a script. */
