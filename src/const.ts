@@ -3504,6 +3504,8 @@ export const CAMERA_IMAGE_SOFT_FAILURES = 3;
 export const CAMERA_STILL_SILENT_MS = 8_000;
 /** A still that has not arrived after this long counts as failed. */
 export const CAMERA_STILL_TIMEOUT_MS = 12_000;
+/** After its plug comes on, a camera that does not answer yet counts as starting for this long. */
+export const CAMERA_BOOT_MS = 180_000;
 /** A held arrow starts repeating after this long, then steps at this pace. */
 export const CAMERA_MOVE_HOLD_MS = 450;
 export const CAMERA_MOVE_REPEAT_MS = 350;

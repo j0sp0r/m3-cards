@@ -29,7 +29,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   and tilt, which keep turning while held, and a button per saved position
   beside it, while the camera is reachable. A camera at the end of its travel
   gets a few words on the picture rather than an error toast; with the camera's plug as `power`, a camera switched off
-  says "Camera is off" at once instead of "unavailable".
+  says "Camera is off" at once instead of "unavailable", and for three
+  minutes after the plug comes on, "Camera is starting …" with the ring.
 - **Camera card, loading and the last picture:** switching cameras or starting
   live shows the camera's last picture with a turning ring until the new one
   is in, and a camera that is off keeps its last picture, dimmed, under

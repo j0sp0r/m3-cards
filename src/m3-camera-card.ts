@@ -24,6 +24,7 @@ import {
   CAMERA_IMAGE_SOFT_FAILURES,
   CAMERA_STILL_SILENT_MS,
   CAMERA_STILL_TIMEOUT_MS,
+  CAMERA_BOOT_MS,
   CAMERA_MOVE_HOLD_MS,
   CAMERA_MOVE_REPEAT_MS,
   CAMERA_NOTICE_MS,
@@ -1238,7 +1239,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       : unavailable
         ? poweredOff
           ? this._t("camera_off")
-          : this._t("camera_unavailable")
+          : this._booting(cam)
+            ? this._t("camera_starting")
+            : this._t("camera_unavailable")
         : det
           ? this._t("camera_detected", { event: this._kindLabel(det.kind), when: this._ago(det.at) })
           : latest
@@ -1370,6 +1373,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const streaming = mayStream && this._live && mode !== "image" && !unavailable;
     // Off at its plug is not a fault: the card says the camera is off.
     const offAtPlug = !!cam.power && this.hass?.states[cam.power]?.state === "off";
+    const booting = this._booting(cam);
     const url = snapshotUrl(st?.attributes.entity_picture as string | undefined, this._tick);
     const doorOpen = this._doorOpen(cam);
     // Layers, so a change never shows an empty stage: the still at the bottom
@@ -1400,10 +1404,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     // that is off it stays, dimmed, under the notice.
     const thumb = cam.camera ? this._thumbFor(cam.camera) : undefined;
     const stillPending = !silent && ((showStill && !this._frozen && !this._stillAt) || (retrying && !stale));
-    const loading = (stillPending && !showPlayer) || (streaming && !this._streamPlaying);
+    // Just switched on and not answering yet: starting, with the ring, not a fault.
+    const starting = booting && (unavailable || silent);
+    const loading = starting || (stillPending && !showPlayer) || (streaming && !this._streamPlaying);
     const picture = html`
       ${thumb && (unavailable || silent || stillPending || stale || (!showStill && !showPlayer))
-        ? html`<img class="last-picture ${unavailable || silent ? "off" : ""}" src=${thumb} alt="" aria-hidden="true" />`
+        ? html`<img class="last-picture ${(unavailable || silent) && !starting ? "off" : ""}" src=${thumb} alt="" aria-hidden="true" />`
         : nothing}
       ${showStill
         ? keyed(
@@ -1416,13 +1422,16 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
               @error=${this._imgFailed}
             />`,
           )
-        : showPlayer || silent || (retrying && (thumb || !stale))
+        : showPlayer || silent || starting || (retrying && (thumb || !stale))
           ? nothing
           : html`<div class="placeholder ${thumb ? "over" : ""}">
               <ha-icon icon=${offAtPlug ? "mdi:power-plug-off-outline" : unavailable ? "mdi:video-off-outline" : "mdi:image-off-outline"}></ha-icon>
               <span>${offAtPlug ? this._t("camera_off") : unavailable ? this._t("camera_unavailable") : this._t("camera_no_current_picture")}</span>
             </div>`}
-      ${silent
+      ${starting
+        ? html`<div class="placeholder starting ${thumb ? "over" : ""}"><span>${this._t("camera_starting")}</span></div>`
+        : nothing}
+      ${silent && !starting
         ? html`<div class="placeholder ${thumb ? "over" : ""}">
             <ha-icon icon="mdi:video-off-outline"></ha-icon>
             <span>${this._t("camera_unavailable")}</span>
@@ -1599,6 +1608,17 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
   @state() private _notice?: string;
   private _noticeTimer?: number;
+
+  /**
+   * The camera's plug came on a short while ago: a camera that does not
+   * answer yet is starting, not missing. A Tapo takes half a minute to join
+   * the network and Home Assistant longer to notice.
+   */
+  private _booting(cam: CameraEntry): boolean {
+    const plug = cam.power ? this.hass?.states[cam.power] : undefined;
+    if (!plug || plug.state !== "on") return false;
+    return this._now - Date.parse(plug.last_changed) < CAMERA_BOOT_MS;
+  }
 
   /** Without a camera there is no picture to carry Talk's pill: it gets a row of its own. */
   private _renderStatus(): TemplateResult | typeof nothing {
@@ -1934,6 +1954,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       .placeholder.over {
         color: #fff;
         text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+      }
+      /* Starting: the word under the ring in the middle. */
+      .placeholder.starting {
+        justify-content: flex-end;
+        padding-bottom: 22%;
       }
       .placeholder.over ha-icon {
         opacity: 0.9;
