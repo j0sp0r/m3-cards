@@ -111,6 +111,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Humidifier and cover sliders:** dragging them could change the view with
+  the navbar's `swipe_navigation` or hass-swipe-navigation; they now shield
+  the gesture as the other sliders do.
+
 - **Cost card:** `base_fee` on a past month was prorated by the length of the
   current month, and the comparison with the period before left it out of
   that period, so a base fee read as more use.

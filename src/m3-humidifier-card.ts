@@ -1,4 +1,5 @@
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
+import { stopSwipe } from "./shared/swipe";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { CardFold } from "./shared/card-fold";
 import { stateFill, stateRadius } from "./shared/state-shape";
@@ -851,7 +852,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
           >
         </div>
         <div
-          class="wave-slider ${unavailable ? "disabled" : ""} ${this._dragging ? "dragging" : ""}"
+          class="wave-slider swiper ${unavailable ? "disabled" : ""} ${this._dragging ? "dragging" : ""}"
           role="slider"
           aria-label=${this._t("humidifier_slider_label")}
           aria-valuemin=${min}
@@ -863,6 +864,12 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
           @pointermove=${this._sliderPointer.move}
           @pointerup=${this._sliderPointer.up}
           @pointercancel=${this._sliderPointer.cancel}
+          @touchstart=${stopSwipe}
+          @touchmove=${stopSwipe}
+          @touchend=${stopSwipe}
+          @mousedown=${stopSwipe}
+          @mousemove=${stopSwipe}
+          @mouseup=${stopSwipe}
           @keydown=${this._handleKeydown}
         >
           <svg

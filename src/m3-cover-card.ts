@@ -1,4 +1,5 @@
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { stopSwipe } from "./shared/swipe";
 import { customElement, property, state } from "lit/decorators.js";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 import type {
@@ -490,7 +491,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     });
     return html`
       <div
-        class="slider"
+        class="slider swiper"
         role="slider"
         tabindex="0"
         aria-valuemin="0"
@@ -501,6 +502,12 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         @pointermove=${slide.move}
         @pointerup=${slide.up}
         @pointercancel=${slide.cancel}
+        @touchstart=${stopSwipe}
+        @touchmove=${stopSwipe}
+        @touchend=${stopSwipe}
+        @mousedown=${stopSwipe}
+        @mousemove=${stopSwipe}
+        @mouseup=${stopSwipe}
         @keydown=${(e: KeyboardEvent) => this._onSliderKey(m, e)}
         style=${`--cv-accent: ${accent};`}
       >
