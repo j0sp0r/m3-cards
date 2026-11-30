@@ -55,6 +55,7 @@ import {
   EXPRESSIVE_PILL_RADIUS_PRESSED_PX,
   EXPRESSIVE_PILL_MORPH_MS,
   resolveCornerRadius,
+  CLIMATE_FRAMED_PADDING,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
@@ -1315,7 +1316,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         class=${v.dimUnavailable ? "unavailable" : ""}
       >
         <div
-          class="card-inner style-expressive ${glassCardClass(config.glass_background)} ${v.animClass} ${this._fold.folded ? "folded" : ""}"
+          class="card-inner style-expressive ${glassCardClass(config.glass_background)} ${v.animClass} ${this._fold.folded ? "folded" : ""} ${config.show_action_glow === false ? "" : "framed"}"
           style=${`border-radius: ${v.radius}; ${v.heightStyle}${v.fill}`}
         >
           ${renderActionGlow(glow, config.show_action_glow, {
@@ -2158,6 +2159,14 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
        remaining rows can sit closer together and read as one stack under it. */
     .card-inner.style-expressive {
       gap: 8px;
+    }
+
+    /* A group card takes its children's frame and padding away so they read
+       as one card (#80) — but the heat/cool glow is a frame this card draws
+       itself, and without padding the icon, the name and the buttons sat on
+       it. While the glow can show, the card keeps its own padding. */
+    .card-inner.style-expressive.framed {
+      padding: ${unsafeCSS(CLIMATE_FRAMED_PADDING)}px;
     }
 
     ha-card.unavailable .style-expressive .hero,

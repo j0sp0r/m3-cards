@@ -114,6 +114,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Climate card, expressive, inside a group card (#80):** the group takes
+  its children's padding away, but the heat/cool glow is a frame the card
+  draws itself, so the icon, the name and the buttons sat on it. While the
+  glow can show, the card keeps its own padding.
+
 - **Humidifier and cover sliders:** dragging them could change the view with
   the navbar's `swipe_navigation` or hass-swipe-navigation; they now shield
   the gesture as the other sliders do.
