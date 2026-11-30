@@ -309,6 +309,8 @@ const pl: CustomTranslations = {
   editor_align_icons_helper: "Domyślnie odstęp między lewą krawędzią a ikoną nieco się zmniejsza w przypadku mniejszych kafelków. Włącz tę opcję, aby wszystkie ikony znalazły się w tej samej odległości od lewej krawędzi, niezależnie od wysokości kafelka (co pozwala na równe ustawienie kafelków o różnych wysokościach). Wyśrodkowanie w pionie pozostaje bez zmian.",
   editor_vertical: "Układ pionowy (ikona na górze)",
   editor_shape_by_state: "Kształt zależny od stanu",
+  editor_active_fill: "Wypełniona kolorem, gdy włączona",
+  editor_fold_when_idle: "Zwiń po zakończeniu lub wyłączeniu",
   editor_presence_shape_by_state_helper: "Obecność domowników zmienia kształt na bardziej kwadratowy – awatar zyskuje formę kwadratu z zaokrąglonymi rogami, a w układzie kompaktowym kształt zmienia się w zaokrąglony prostokąt. W przypadku nieobecności kształt pozostaje okrągły. Zmiana jest animowana.",
   editor_icon_off: "Ikona w stanie wyłączonym",
   editor_icon_fill: "Wypełnienie za ikoną",

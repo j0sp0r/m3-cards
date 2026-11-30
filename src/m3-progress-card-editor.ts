@@ -124,6 +124,8 @@ export class M3ProgressCardEditor
   private _appearanceSchema(): SchemaEntry[] {
     return [
       { name: "glass_background", selector: { boolean: {} } },
+      { name: "shape_by_state", selector: { boolean: {} } },
+      { name: "active_fill", selector: { boolean: {} } },
       { name: "hide_when_ready", selector: { boolean: {} } },
     ];
   }
@@ -257,6 +259,8 @@ export class M3ProgressCardEditor
       animation: "editor_progress_animation",
       wave_style: "editor_progress_wave_style",
       glass_background: "editor_glass_background",
+      shape_by_state: "editor_shape_by_state",
+      active_fill: "editor_active_fill",
       hide_when_ready: "editor_progress_hide_when_ready",
       notify_service: "editor_notify_service",
       notify_title: "editor_notify_title",
@@ -450,6 +454,8 @@ export class M3ProgressCardEditor
 
     const appearanceData = {
       glass_background: this._config.glass_background ?? true,
+      shape_by_state: this._config.shape_by_state ?? false,
+      active_fill: this._config.active_fill ?? false,
       hide_when_ready: this._config.hide_when_ready ?? false,
     };
 

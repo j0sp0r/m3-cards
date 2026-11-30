@@ -302,6 +302,8 @@ const ptPt: CustomTranslations = {
   editor_align_icons_helper: "Por predefinição, o espaço entre a margem esquerda e o ícone diminui ligeiramente nos blocos mais pequenos. Active isto para que todos os ícones fiquem à mesma distância da margem esquerda, independentemente da altura do bloco (por exemplo, para um alinhamento limpo entre blocos empilhados de diferentes alturas). A centralização vertical não é afetada.",
   editor_vertical: "Disposição vertical (ícone na parte superior)",
   editor_shape_by_state: "A forma segue o estado",
+  editor_active_fill: "Preenchido com cor enquanto ligado",
+  editor_fold_when_idle: "Recolher quando terminar ou desligar",
   editor_presence_shape_by_state_helper: "Quem está em casa ganha um formato mais quadrado — o avatar transforma-se num quadrado arredondado, e no layout compacto a pílula também. Quem está fora fica por perto. A mudança é animada.",
   editor_icon_off: "Ícone desligado",
   editor_icon_fill: "Preencha atrás do ícone",

@@ -81,7 +81,62 @@ const OWN_LABELS: Record<string, TranslationKey> = {
   glass_background: "editor_glass_background",
   detail_mode: "editor_detail_mode",
   haptics: "editor_haptics",
+  shape_by_state: "editor_shape_by_state",
+  active_fill: "editor_active_fill",
+  collapsible: "editor_room_collapsible",
+  default_collapsed: "editor_room_default_collapsed",
+  scroll_on_expand: "editor_room_scroll_on_expand",
+  fold_when_idle: "editor_fold_when_idle",
 };
+
+/**
+ * The state and folding options a card has picked up from the shared code
+ * (shared/state-shape.ts, shared/card-fold.ts, easeAndReveal), so its editor
+ * shows them in the appearance panel without each editor wiring them by hand.
+ * `fill`: active_fill as well as shape_by_state. `collapsible`: the card's own
+ * editor does not already ask for it. `idle`: fold_when_idle. `scroll`:
+ * scroll_on_expand.
+ */
+export const STATE_FOLD_OPTIONS: Record<string, { shape?: boolean; fill?: boolean; collapsible?: boolean; idle?: boolean; scroll?: boolean }> = {
+  "custom:m3-climate-card": { shape: true, fill: true, collapsible: true, idle: true, scroll: true },
+  "custom:m3-humidifier-card": { shape: true, fill: true, collapsible: true, idle: true, scroll: true },
+  "custom:m3-media-card": { shape: true, fill: true, collapsible: true, idle: true, scroll: true },
+  "custom:m3-remote-card": { shape: true, collapsible: true, idle: true, scroll: true },
+  "custom:m3-appliance-card": { shape: true, fill: true, idle: true, scroll: true },
+  "custom:m3-vacuum-card": { shape: true, fill: true, idle: true, scroll: true },
+  "custom:m3-printer-card": { shape: true, fill: true, idle: true, scroll: true },
+  "custom:m3-vehicle-card": { scroll: true },
+  "custom:m3-vacuum-maintenance-card": { scroll: true },
+  "custom:m3-checkin-card": { shape: true },
+  "custom:m3-alarm-card": { shape: true },
+  "custom:m3-camera-card": { shape: true },
+};
+
+function renderStateFoldFields(params: RadiusCornerFieldsParams): TemplateResult | typeof nothing {
+  const { hass, language, config, onValueChanged, computeLabel } = params;
+  const opts = STATE_FOLD_OPTIONS[(config as { type?: string }).type ?? ""];
+  if (!opts) return nothing;
+  const c = config as Record<string, unknown>;
+  const folds = opts.collapsible ? c.collapsible === true : c.collapsible === true;
+  const schema: SchemaEntry[] = [
+    ...(opts.shape ? [{ name: "shape_by_state", selector: { boolean: {} } }] : []),
+    ...(opts.fill ? [{ name: "active_fill", selector: { boolean: {} } }] : []),
+    ...(opts.collapsible ? [{ name: "collapsible", selector: { boolean: {} } }] : []),
+    ...(opts.collapsible && folds ? [{ name: "default_collapsed", selector: { boolean: {} } }] : []),
+    ...(opts.scroll && folds ? [{ name: "scroll_on_expand", selector: { boolean: {} } }] : []),
+    ...(opts.idle && folds ? [{ name: "fold_when_idle", selector: { boolean: {} } }] : []),
+  ];
+  if (!schema.length) return nothing;
+  const data: Record<string, boolean> = {};
+  for (const s of schema) data[s.name] = c[s.name] === true;
+  return html`<ha-form
+    .hass=${hass}
+    .data=${data}
+    .schema=${schema}
+    .computeLabel=${withOwnLabels(computeLabel, language)}
+    @value-changed=${onValueChanged}
+  ></ha-form>`;
+}
 
 /**
  * Cards that never open an entity's details, and so have nothing for
@@ -309,6 +364,7 @@ export function renderAppearanceSection(params: RadiusCornerFieldsParams): Templ
           @value-changed=${params.onValueChanged}
         ></ha-form>
         ${renderRadiusCornerFields(params)}
+        ${renderStateFoldFields(params)}
         ${renderDetailModeField(params)}
         ${renderHapticsField(params)}
       </div>

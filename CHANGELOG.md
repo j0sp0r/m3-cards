@@ -80,6 +80,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **The new options are in the editors:** `shape_by_state`, `active_fill`,
+  `collapsible`, `default_collapsed`, `scroll_on_expand` and `fold_when_idle`
+  appear in the appearance panel of every card that reads them.
 - **Climate, humidifier, remote and media cards can fold** (`collapsible`,
   off by default): to their header with a chevron, the media card to its
   mini row while playing. They share the folding cards' options —

@@ -290,6 +290,8 @@ const nlBe: CustomTranslations = {
   editor_align_icons_helper: "Standaard wordt de ruimte tussen de linkerrand en het icoon iets kleiner bij lagere tegels. Schakel dit in zodat alle iconen op dezelfde afstand van de linkerrand staan, ongeacht de tegelhoogte (bv. voor een nette uitlijning bij gestapelde tegels van verschillende hoogtes). De verticale centrering blijft ongewijzigd.",
   editor_vertical: "Verticale indeling (icoon bovenaan)",
   editor_shape_by_state: "Vorm volgt de status",
+  editor_active_fill: "Gevuld met kleur zolang aan",
+  editor_fold_when_idle: "Inklappen als klaar of uit",
   editor_presence_shape_by_state_helper: "Wie thuis is krijgt een hoekigere vorm — de avatar wordt een afgerond vierkant, en in de compacte indeling de pil ook. Wie weg is blijft rond. De overgang is geanimeerd.",
   editor_icon_off: "Icoon wanneer uit",
   editor_icon_fill: "Vulling achter het icoon",
