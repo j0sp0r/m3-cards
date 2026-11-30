@@ -2192,6 +2192,9 @@ export const NAV_SUBMENU_ROW_HEIGHT = 44;
 export const NAV_SUBMENU_ROW_RADIUS = 15;
 export const NAV_SUBMENU_PADDING = 6;
 export const NAV_SUBMENU_MIN_WIDTH = 180;
+/** A tile in a grid submenu (submenu_style: grid), as wide as a sheet tile. */
+export const NAV_SUBMENU_TILE_WIDTH = 76;
+export const NAV_SUBMENU_TILE_GAP = 6;
 export const NAV_SUBMENU_MS = 300;
 export const NAV_SUBMENU_TINT = 10;
 

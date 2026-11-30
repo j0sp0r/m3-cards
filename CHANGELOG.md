@@ -86,6 +86,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   `default_collapsed`, `collapse_state_entity`, `collapse_memory`,
   `scroll_on_expand` and `fold_when_idle` — through one controller
   (`shared/card-fold.ts`).
+- **Navbar, `submenu_style: grid` (#81):** a submenu can lay its entries out
+  as the sheet's tiles — icon above, label under — with `submenu_columns`
+  per row; the list stays the default.
 - **Folding cards scroll into view, and can fold when done:** the appliance,
   printer, vacuum, vehicle and vacuum maintenance cards take
   `scroll_on_expand` (and `scroll_duration`), the room card's scroll-into-view

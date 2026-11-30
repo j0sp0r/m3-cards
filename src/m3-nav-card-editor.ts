@@ -839,6 +839,21 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           },
         },
       });
+      schema.push({
+        name: "submenu_style",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "list", label: this._t("editor_nav_submenu_style_list") },
+              { value: "grid", label: this._t("editor_nav_submenu_style_grid") },
+            ],
+          },
+        },
+      });
+      if (this._config?.submenu_style === "grid") {
+        schema.push({ name: "submenu_columns", selector: { number: { min: 2, max: 5, mode: "box" } } });
+      }
     }
     return schema;
   }
@@ -1153,6 +1168,8 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
       bar_scroll: "editor_nav_bar_scroll",
       auto_hide_on_scroll: "editor_nav_auto_hide",
       submenu_trigger: "editor_nav_submenu_trigger",
+      submenu_style: "editor_nav_submenu_style",
+      submenu_columns: "editor_nav_submenu_columns",
       preload_views: "editor_nav_preload_views",
       sheet_title: "editor_nav_sheet_title",
       sheet_max_height: "editor_nav_sheet_max_height",
@@ -1710,6 +1727,8 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                 page_transition: cfg.page_transition ?? "none",
                 page_transition_ms: cfg.page_transition_ms ?? (cfg.page_transition === "slide" ? SLIDE_IN_MS : 180),
                 submenu_trigger: cfg.submenu_trigger ?? "tap",
+                submenu_style: cfg.submenu_style ?? "list",
+                submenu_columns: cfg.submenu_columns ?? 3,
               }}
               .schema=${this._behaviorSchema()}
               .computeLabel=${this._computeLabel}

@@ -5679,6 +5679,8 @@ without a breaking config change.
 | `blur` | `20` | Backdrop blur in px |
 | `radius` | capsule | Corner radius of the bar. Left unset the ends are fully round whatever the bar's height, which is what the reference bars do; a number fixes it instead. Beware of a value just under half the bar's height (31 px unscaled) — that reads as a squashed capsule rather than as a rounded rectangle |
 | `submenu_trigger` | `tap` | `tap` or `hold` |
+| `submenu_style` | `list` | `list` (rows) or `grid` (tiles with the label under the icon, as the sheet's) |
+| `submenu_columns` | `3` | Grid only: tiles per row, 2–5 (fewer when there are fewer entries) |
 | `haptics` | `true` | Fire Home Assistant's haptic event on a tap |
 | `swipe_navigation` | `false` | A sideways swipe along the bar goes to the neighbouring entry that navigates. The active pill follows the finger; on release the page beside the bar slides out and the new one in, while the bar and the view's background stay put. Off on a bar that scrolls sideways, where the swipe is the bar's own — unless `bar_scroll: false` |
 | `swipe_direction` | `follow` | `follow`: the pill follows the finger, so a swipe to the left goes to the entry on the left. `inverted`: the finger pulls the bar, so a swipe to the left brings in the entry on the right. While the pill travels, the ink under it is already the active ink, letter by letter |

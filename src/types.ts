@@ -3668,6 +3668,10 @@ export interface M3NavCardConfig extends DetailModeConfig {
 
   // ---- behaviour
   submenu_trigger?: NavSubmenuTrigger;
+  /** `list` (rows, the default) or `grid` (tiles with the label under the icon, as the sheet's) (#81). */
+  submenu_style?: "list" | "grid";
+  /** Grid only: tiles per row, 2–5. @default 3 (fewer when there are fewer entries) */
+  submenu_columns?: number;
   haptics?: boolean;
   auto_hide_on_scroll?: boolean;
   /**

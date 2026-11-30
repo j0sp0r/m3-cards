@@ -94,6 +94,8 @@ import {
   NAV_SIZE_MAX,
   NAV_SIZE_MIN,
   NAV_SUBMENU_MIN_WIDTH,
+  NAV_SUBMENU_TILE_WIDTH,
+  NAV_SUBMENU_TILE_GAP,
   NAV_SUBMENU_MS,
   NAV_SUBMENU_PADDING,
   NAV_SUBMENU_RADIUS,
@@ -3298,11 +3300,17 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     if (!entries.length) return nothing;
 
     const anchor = this._submenuAnchor;
-    const width = Math.max(
-      NAV_SUBMENU_MIN_WIDTH,
-      anchor?.width ?? NAV_SUBMENU_MIN_WIDTH,
-    );
     const viewport = window.innerWidth;
+    // submenu_style: grid lays the entries out as the sheet's tiles (#81):
+    // the width follows the columns, never wider than the screen allows.
+    const grid = this._config?.submenu_style === "grid";
+    const columns = Math.max(2, Math.min(5, Math.round(this._config?.submenu_columns ?? Math.min(3, entries.length))));
+    const width = grid
+      ? Math.min(
+          viewport - 2 * NAV_FLOAT_INSET,
+          columns * NAV_SUBMENU_TILE_WIDTH + (columns - 1) * NAV_SUBMENU_TILE_GAP + 2 * NAV_SUBMENU_PADDING,
+        )
+      : Math.max(NAV_SUBMENU_MIN_WIDTH, anchor?.width ?? NAV_SUBMENU_MIN_WIDTH);
     // Centred on the entry, then pulled back inside the screen: an entry at the
     // far edge would otherwise open a menu half off it.
     const rawLeft = (anchor?.left ?? 0) + (anchor?.width ?? 0) / 2 - width / 2;
@@ -3325,17 +3333,17 @@ export class M3NavCard extends LitElement implements LovelaceCard {
 
     return html`
       <div
-        class="submenu ${shouldAnimate(this._config?.animation) ? "" : "no-animations"}"
+        class="submenu ${grid ? "grid" : ""} ${shouldAnimate(this._config?.animation) ? "" : "no-animations"}"
         role="menu"
         style=${`left: ${left}px; width: ${width}px; ${vertical} transform-origin: ${originX}px ${
           fromTop ? "0" : "100%"
-        };`}
+        };${grid ? ` --submenu-columns: ${columns};` : ""}`}
       >
         ${entries.map((entry, entryIndex) => {
           const tint = tintOn(this, accent, undefined, NAV_SUBMENU_TINT);
           return html`
             <div
-              class="submenu-row"
+              class=${grid ? "submenu-tile" : "submenu-row"}
               role="menuitem"
               tabindex="0"
               @click=${() => this._runSubmenuEntry(index, entryIndex)}
@@ -4760,6 +4768,45 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     .submenu-row:focus-visible {
       background: rgba(127, 127, 127, 0.16);
       outline: none;
+    }
+
+    /* submenu_style: grid — the sheet's tiles in the popup (#81). */
+    .submenu.grid {
+      display: grid;
+      grid-template-columns: repeat(var(--submenu-columns, 3), minmax(0, 1fr));
+      gap: ${NAV_SUBMENU_TILE_GAP}px;
+      min-width: 0;
+    }
+
+    .submenu-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 4px;
+      border-radius: ${NAV_SUBMENU_ROW_RADIUS}px;
+      cursor: pointer;
+      font-size: 12px;
+      text-align: center;
+      min-width: 0;
+      transition: background ${unsafeCSS(NAV_PRESS_MS)}ms ${EASING};
+    }
+
+    .submenu-tile:hover,
+    .submenu-tile:focus-visible {
+      background: rgba(127, 127, 127, 0.16);
+      outline: none;
+    }
+
+    .submenu-tile .submenu-glyph {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      --mdc-icon-size: 22px;
+    }
+
+    .submenu-tile .submenu-label {
+      max-width: 100%;
     }
 
     .submenu-glyph {
