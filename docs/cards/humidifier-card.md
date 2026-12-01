@@ -36,7 +36,7 @@ and target humidity, the modes and the range all come off the entity.
 | Block | What it draws |
 | --- | --- |
 | `slider` | The target-humidity slider, with the label and value above it. Its wave only moves while the device is actually working; at idle it flattens to a bar, which is what the screenshot above shows |
-| `modes` | A pill per mode, plus an off pill — turning the device off is not a mode |
+| `modes` | A pill per mode, plus an off pill — turning the device off is not a mode. A device without modes gets the two pills Off and On |
 | `fan` | A pill per fan step, with a three-bar icon that fills with the step |
 | `chips` | Water tank, toggleable switches, read-only readings |
 

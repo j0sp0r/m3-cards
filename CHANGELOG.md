@@ -6,6 +6,24 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- **Camera card, several doors:** `door_action` takes a list, so a camera
+  that watches a gate and a wicket gate gets a button for each, with its own
+  name, icon, question and feedback entity. The editor offers a second door
+  (#85).
+- **Detail card and details dialog, state intervals:** hovering a stretch of
+  the state bar, or tapping it on a phone, shows its state, start, end and
+  length; the list of changes under the bar says how long each lasted (#83).
+
+### Fixed
+
+- **Humidifier card:** a dehumidifier or humidifier without modes could not
+  be turned on or off from the card. Its modes row is now the two pills Off
+  and On (#84).
+- **Camera card:** the full-screen button leaves full screen again, so a
+  touch-only tablet without an Esc key can get out (#85).
+
 ## [2.13.0] – 2026-12-01
 
 ### Added

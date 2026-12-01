@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { CameraConfig, HaActionConfig, HomeAssistant, LovelaceCardEditor, M3CameraCardConfig } from "./types";
+import type { CameraConfig, CameraDoorActionConfig, HaActionConfig, HomeAssistant, LovelaceCardEditor, M3CameraCardConfig } from "./types";
 import {
   DEFAULT_CAMERA_EVENTS_HOURS,
   DEFAULT_CAMERA_LIVE_IDLE_S,
@@ -37,6 +37,43 @@ import { buildCameraNotifyAutomation, cameraNotifySources } from "./shared/camer
 const EVENT_DOMAINS = ["event", "binary_sensor"];
 const DEFAULT_NOTIFY_COOLDOWN_MIN = 5;
 
+/** A camera's doors as a list, whether its YAML gives one or several. */
+function doorList(c: CameraConfig): CameraDoorActionConfig[] {
+  const raw = c.door_action;
+  return Array.isArray(raw) ? raw : raw ? [raw] : [];
+}
+
+function doorData(prefix: string, d: CameraDoorActionConfig | undefined): Record<string, unknown> {
+  return {
+    [`${prefix}_tap_action`]: d?.tap_action,
+    [`${prefix}_name`]: d?.name ?? "",
+    [`${prefix}_icon`]: d?.icon ?? "",
+    [`${prefix}_style`]: d?.style ?? "button",
+    [`${prefix}_confirmation`]: d?.confirmation !== false,
+    [`${prefix}_feedback_entity`]: d?.feedback_entity ?? "",
+  };
+}
+
+/** A door from the flat form, keeping what the form does not show; none without an action. */
+function doorFromForm(v: Record<string, unknown>, prefix: string, prev: CameraDoorActionConfig | undefined): CameraDoorActionConfig | undefined {
+  const action = v[`${prefix}_tap_action`] as HaActionConfig | undefined;
+  if (!action?.action || action.action === "none") return undefined;
+  const door: CameraDoorActionConfig = { ...(prev ?? {}), tap_action: action };
+  const text = (key: "name" | "icon" | "feedback_entity") => {
+    const val = v[`${prefix}_${key}`];
+    if (typeof val === "string" && val) door[key] = val;
+    else delete door[key];
+  };
+  text("name");
+  text("icon");
+  text("feedback_entity");
+  if (v[`${prefix}_confirmation`] === false) door.confirmation = false;
+  else delete door.confirmation;
+  if (v[`${prefix}_style`] === "slide") door.style = "slide";
+  else delete door.style;
+  return door;
+}
+
 /** Labels for the fields of the forms, by schema name. */
 const LABELS: Record<string, TranslationKey> = {
   camera: "editor_camera_camera",
@@ -54,6 +91,8 @@ const LABELS: Record<string, TranslationKey> = {
   door_confirmation: "editor_camera_door_confirm",
   door_style: "editor_camera_door_style",
   door_feedback_entity: "editor_camera_feedback",
+  door_name: "editor_camera_door_name",
+  door_icon: "editor_camera_door_icon",
   talk_tap_action: "editor_camera_talk",
   ring_overlay: "editor_camera_ring_overlay",
   presets: "editor_camera_presets",
@@ -110,6 +149,11 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
   }
 
   private _computeLabel = (schema: SchemaEntry): string => {
+    // The second door's fields read as the first's, prefixed "Second door".
+    if (schema.name.startsWith("door2_")) {
+      const base = LABELS[schema.name.replace("door2_", "door_")];
+      return `${this._t("editor_camera_door2")} · ${base ? this._t(base) : schema.name}`;
+    }
     const key = LABELS[schema.name] ?? radiusLabelMap[schema.name as keyof typeof radiusLabelMap];
     return key ? this._t(key as TranslationKey) : schema.name;
   };
@@ -130,7 +174,29 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
     this._emit({ ...rest, cameras: out } as M3CameraCardConfig);
   }
 
-  private _cameraSchema(): SchemaEntry[] {
+  private _doorSchema(prefix: "door" | "door2"): SchemaEntry[] {
+    return [
+      { name: `${prefix}_tap_action`, selector: { ui_action: {} } },
+      { name: `${prefix}_name`, selector: { text: {} } },
+      { name: `${prefix}_icon`, selector: { icon: {} } },
+      {
+        name: `${prefix}_style`,
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "button", label: this._t("editor_camera_door_style_button") },
+              { value: "slide", label: this._t("editor_camera_door_style_slide") },
+            ],
+          },
+        },
+      },
+      { name: `${prefix}_confirmation`, selector: { boolean: {} } },
+      { name: `${prefix}_feedback_entity`, selector: { entity: {} } },
+    ];
+  }
+
+  private _cameraSchema(hasDoor: boolean): SchemaEntry[] {
     const ev = { entity: { domain: EVENT_DOMAINS } };
     return [
       // Optional: an intercom without a camera has only its doorbell.
@@ -164,21 +230,10 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
         },
       },
       { name: "snapshot_url_template", selector: { text: {} } },
-      { name: "door_tap_action", selector: { ui_action: {} } },
-      {
-        name: "door_style",
-        selector: {
-          select: {
-            mode: "dropdown",
-            options: [
-              { value: "button", label: this._t("editor_camera_door_style_button") },
-              { value: "slide", label: this._t("editor_camera_door_style_slide") },
-            ],
-          },
-        },
-      },
-      { name: "door_confirmation", selector: { boolean: {} } },
-      { name: "door_feedback_entity", selector: { entity: {} } },
+      ...this._doorSchema("door"),
+      // A second door once there is a first: a gate and a wicket gate (#85).
+      // More than two are written in YAML as a list.
+      ...(hasDoor ? this._doorSchema("door2") : []),
       { name: "talk_tap_action", selector: { ui_action: {} } },
     ];
   }
@@ -202,10 +257,8 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
       ptz_down: c.ptz?.down ?? "",
       live_provider: c.live_provider ?? "auto",
       snapshot_url_template: c.snapshot_url_template ?? "",
-      door_tap_action: c.door_action?.tap_action,
-      door_confirmation: c.door_action?.confirmation !== false,
-      door_style: c.door_action?.style ?? "button",
-      door_feedback_entity: c.door_action?.feedback_entity ?? "",
+      ...doorData("door", doorList(c)[0]),
+      ...doorData("door2", doorList(c)[1]),
       talk_tap_action: c.talk_action?.tap_action,
     };
   }
@@ -235,21 +288,14 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
     else delete next.ptz;
     if (v.live_provider && v.live_provider !== "auto") next.live_provider = v.live_provider as CameraConfig["live_provider"];
     else delete next.live_provider;
-    const doorAction = v.door_tap_action as HaActionConfig | undefined;
-    if (doorAction?.action && doorAction.action !== "none") {
-      next.door_action = {
-        ...(prev.door_action ?? {}),
-        tap_action: doorAction,
-        ...(v.door_confirmation === false ? { confirmation: false } : {}),
-        ...(v.door_feedback_entity ? { feedback_entity: v.door_feedback_entity as string } : {}),
-        ...(v.door_style === "slide" ? { style: "slide" as const } : {}),
-      };
-      if (v.door_confirmation !== false) delete next.door_action.confirmation;
-      if (!v.door_feedback_entity) delete next.door_action.feedback_entity;
-      if (v.door_style !== "slide") delete next.door_action.style;
-    } else {
-      delete next.door_action;
-    }
+    // The form edits the first two doors; any further ones from YAML stay.
+    const prevDoors = doorList(prev);
+    const first = doorFromForm(v, "door", prevDoors[0]);
+    const second = first ? doorFromForm(v, "door2", prevDoors[1]) : undefined;
+    const doors = [first, second, ...prevDoors.slice(2)].filter((d): d is CameraDoorActionConfig => !!d);
+    if (doors.length > 1) next.door_action = doors;
+    else if (doors.length === 1) next.door_action = doors[0];
+    else delete next.door_action;
     const talk = v.talk_tap_action as { action?: string } | undefined;
     if (talk?.action && talk.action !== "none") next.talk_action = { ...(prev.talk_action ?? {}), tap_action: talk as HaActionConfig };
     else delete next.talk_action;
@@ -399,7 +445,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
               (cam, i) => html`
                 <ha-expansion-panel outlined .header=${cam.name ?? (this.hass!.states[cam.camera ?? cam.doorbell ?? ""]?.attributes.friendly_name as string | undefined) ?? cam.camera ?? cam.doorbell ?? "?"} ?expanded=${cameras.length === 1}>
                   <div class="panel-content">
-                    ${form(this._cameraData(cam), this._cameraSchema(), (e) => this._cameraChanged(i, e))}
+                    ${form(this._cameraData(cam), this._cameraSchema(doorList(cam).length > 0), (e) => this._cameraChanged(i, e))}
                     ${cameras.length > 1
                       ? html`<button class="remove" @click=${() => this._removeCamera(i)}>${this._t("editor_camera_remove")}</button>`
                       : nothing}

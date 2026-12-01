@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { anyRunning, cameraEntities, cameraSensors, initialCamera, normalizeCameras, presetLabels } from "./camera-config";
+import { anyRunning, cameraDoors, cameraEntities, cameraSensors, initialCamera, normalizeCameras, presetLabels } from "./camera-config";
 
 describe("normalizeCameras", () => {
   it("takes the short forms", () => {
@@ -81,5 +81,24 @@ describe("anyRunning", () => {
     expect(anyRunning(states, ["automation.idle", "script.going"])).toBe(true);
     expect(anyRunning(states, undefined)).toBe(false);
     expect(anyRunning(states, "automation.missing")).toBe(false);
+  });
+});
+
+describe("cameraDoors", () => {
+  const gate = { tap_action: { action: "toggle" as const }, name: "Gate", feedback_entity: "binary_sensor.gate" };
+  const wicket = { tap_action: { action: "toggle" as const }, name: "Wicket gate", feedback_entity: "lock.wicket" };
+  it("reads one door or a list, each with its own key", () => {
+    expect(cameraDoors({ camera: "camera.drive", door_action: gate }).map((d) => d.key)).toEqual(["camera.drive#0"]);
+    const both = cameraDoors({ camera: "camera.drive", door_action: [gate, wicket] });
+    expect(both.map((d) => [d.key, d.name])).toEqual([
+      ["camera.drive#0", "Gate"],
+      ["camera.drive#1", "Wicket gate"],
+    ]);
+    expect(cameraDoors({ camera: "camera.drive" })).toEqual([]);
+  });
+  it("watches every door's feedback entity", () => {
+    const ents = cameraEntities({ camera: "camera.drive", door_action: [gate, wicket] });
+    expect(ents).toContain("binary_sensor.gate");
+    expect(ents).toContain("lock.wicket");
   });
 });

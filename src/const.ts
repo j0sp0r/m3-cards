@@ -3140,6 +3140,8 @@ export const DETAIL_DOMAIN_ICONS: Record<string, string> = {
   automation: "mdi:robot",
 };
 export const DETAIL_MAX_SHARES = 6;
+/** Within this far of a state bar's end its tooltip stands on that end instead of centring on the pointer. */
+export const DETAIL_SEG_TIP_HALF = 110;
 export const DETAIL_DEFAULT_MAX_RELATED = 5;
 export const DETAIL_RELATED_ROW_HEIGHT = 44;
 export const DETAIL_RELATED_ROW_RADIUS = 15;

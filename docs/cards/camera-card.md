@@ -105,6 +105,32 @@ door_action:
       entity_id: button.hallway_open_door
 ```
 
+A camera that watches two doors, a gate and a wicket gate beside it, takes
+`door_action` as a list: each door gets its own button, with its own name,
+icon, question and `feedback_entity`, and each opens on its own. The buttons
+sit side by side; while it rings, the doors take a row of their own under
+Talk. A door that is open says which one it is ("Gate opened"). The editor
+offers a second door once the first has an action; more go in YAML.
+
+```yaml
+door_action:
+  - name: Gate
+    icon: mdi:gate
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.gate_open
+  - name: Wicket gate
+    icon: mdi:gate-open
+    feedback_entity: lock.wicket_gate
+    tap_action:
+      action: perform-action
+      perform_action: lock.open
+      target:
+        entity_id: lock.wicket_gate
+```
+
 ### Talk
 
 The card sends no audio itself. `talk_action` starts whatever does — an
@@ -328,7 +354,7 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `cameras[].power` | entity | – | The camera's own plug. While it is off the card says "Camera is off" at once, before the camera's own entity notices; for three minutes after it comes on, a camera that does not answer yet is "starting", with the ring, rather than unavailable |
 | `cameras[].presets` | entity | – | A `select.*` of saved positions; each option is a button. Names like "Viewpoint 1", "Viewpoint 2" become a "Viewpoint" label and buttons 1, 2 |
 | `cameras[].actions` | list | – | Buttons of your own: `name`, `icon`, `tap_action`, `confirmation`, `primary`, and `entity`: the button turns green while that entity is on, such as a group of the cameras' plugs, and after a tap a ring runs round it until the entity changes (two minutes at most). `busy`: automations or scripts that do the work afterwards; the ring keeps running while any of them runs. `busy_off`: the ones that switch the cameras off; while one runs, the picture dims and says the camera is switching off |
-| `cameras[].door_action` | object | – | `tap_action`, `style` (`button` \| `slide`, default `button`), `confirmation` (default `true`, never with `slide`), `feedback_entity`, `name`, `icon` |
+| `cameras[].door_action` | object or list | – | One door, or a list of doors with a button each. Per door: `tap_action`, `style` (`button` \| `slide`, default `button`), `confirmation` (default `true`, never with `slide`), `feedback_entity`, `name`, `icon` |
 | `cameras[].talk_action` | object | – | `tap_action`, `stop_action`, `name`, `icon` |
 | `actions` / `door_action` / `talk_action` | | – | For every camera that has none of its own |
 | `default_camera` | entity | the first | The camera shown first |

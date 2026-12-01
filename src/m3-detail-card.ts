@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues } from "lit";
+import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { DetailStat, HomeAssistant, HassEntity, LovelaceCard, LovelaceCardEditor, M3DetailCardConfig } from "./types";
 import {
@@ -25,6 +25,7 @@ import {
   DETAIL_DOMAIN_COLORS,
   DETAIL_DOMAIN_ICONS,
   DETAIL_MAX_SHARES,
+  DETAIL_SEG_TIP_HALF,
   DETAIL_DEFAULT_MAX_RELATED,
   DETAIL_RELATED_ICON_RADIUS,
   DETAIL_RELATED_ICON_SIZE,
@@ -62,7 +63,7 @@ import {
   DETAIL_TREND_UP_COLOR,
   resolveCornerRadius,
 } from "./const";
-import { RADIUS } from "./shared/tokens";
+import { PALETTE, RADIUS } from "./shared/tokens";
 import {
   buildCssVars,
   fillColor,
@@ -75,7 +76,7 @@ import {
 } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { shouldAnimate, isReducedMotion, STANDARD_EASING } from "./shared/animation";
-import { formatClock, formatNumber, formatDayMonth } from "./shared/formatting";
+import { formatClock, formatNumber, formatDayMonth, formatSpan } from "./shared/formatting";
 import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -164,6 +165,14 @@ function nearestValued(points: readonly SeriesPoint[], t: number, t0: number): S
  * (shared/detail-sheet.ts) shows when a card is set to `detail_mode: sheet`.
  * In the sheet it is handed a `closeHandler` and draws a close button.
  */
+/**
+ * The changes listed under the bar, newest first: whole stretches, so the
+ * oldest one keeps its real start and length rather than the window's edge.
+ */
+function shownEvents(segments: readonly StateSegment[], t0: number): StateSegment[] {
+  return segments.filter((s) => s.to > t0).reverse().slice(0, DETAIL_MAX_SHARES);
+}
+
 @customElement("m3-detail-card")
 export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
@@ -191,6 +200,8 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
   private readonly _controlCtl = new DetailCardController();
   /** Where the pointer is on the curve, as a time; the nearest reading is shown. */
   @state() private _hoverT?: number;
+  /** The stretch of the state bar under the pointer or last tapped: its tooltip (#83). */
+  @state() private _segTip?: { seg: StateSegment; x: number; width: number; label: string; color: string };
   /** "out" while the old entity fades, "in" for the first frame of the new one. */
   @state() private _swap?: "out" | "in";
   private _hoverTimer?: number;
@@ -1622,17 +1633,17 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     if (part === "bar") {
       // Home Assistant shows the latest changes under the bar for a sensor;
       // for something to operate the whole bar is behind the fold anyway.
-      const events = clipSegments(segments, t0, t1).reverse().slice(0, DETAIL_MAX_SHARES);
+      const events = shownEvents(segments, t0);
       const neutral = tintOn(this, "var(--primary-text-color)", undefined, 40);
       return html`
-        ${renderTimeline({ segments: clipSegments(segments, t0, t1), t0, t1, colors, stale, label })}
+        ${this._renderBar(segments, t0, t1, colors, stale, label)}
         <div class="axis">
           ${labels.map((l, i) => {
             const pct = i === labels.length - 1 ? 100 : Math.min(100, Math.max(0, ((l.t - t0) / (t1 - t0)) * 100));
             return html`<span class="tick ${i === 0 && pct < 8 ? "start" : ""} ${i === labels.length - 1 ? "end" : ""}" style="left:${pct}%">${l.text}</span>`;
           })}
         </div>
-        ${this._renderActivity(events, label, (state) => colors.get(state) ?? neutral, stale)}
+        ${this._renderActivity(events, label, (state) => colors.get(state) ?? neutral, stale, true)}
       `;
     }
     return html`
@@ -1669,11 +1680,11 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     const colors = new Map([[SET, fillColor(this, accent)]]);
     const label = (state: string) => (state === SET ? this._t("detail_set") : this._stateLabel(st, state));
     const labels = this._labels(t0, range);
-    const events = clipSegments(segments, t0, t1).reverse().slice(0, DETAIL_MAX_SHARES);
+    const events = shownEvents(segments, t0);
     const text = (state: string) =>
       isMissingState(state) ? this._stateLabel(st, state) : (formatClock(state, this._language) ?? state);
     return html`
-      ${renderTimeline({ segments: clipSegments(bar, t0, t1), t0, t1, colors, stale, label })}
+      ${this._renderBar(bar, t0, t1, colors, stale, label)}
       <div class="axis">
         ${labels.map((l, i) => {
           const pct = i === labels.length - 1 ? 100 : Math.min(100, Math.max(0, ((l.t - t0) / (t1 - t0)) * 100));
@@ -1685,26 +1696,99 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   /**
+   * The state bar, with a tooltip over the stretch under the pointer: the
+   * state, from when to when and how long (#83), as Home Assistant's history
+   * shows it. A mouse gets it on hover; a finger taps a stretch for it and
+   * taps again, or elsewhere on the bar's stretch, to change or close it.
+   * `segments` are the whole stretches, so the tooltip of the first one
+   * starts when it really did and not at the window's edge.
+   */
+  private _renderBar(
+    segments: readonly StateSegment[],
+    t0: number,
+    t1: number,
+    colors: Map<string, string>,
+    stale: boolean,
+    label: (state: string) => string,
+  ): unknown {
+    const enabled = this._config?.show_tooltip !== false;
+    const pick = (e: PointerEvent): M3DetailCard["_segTip"] => {
+      const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      if (!box.width) return undefined;
+      const x = Math.min(Math.max(e.clientX - box.left, 0), box.width);
+      const t = t0 + (x / box.width) * (t1 - t0);
+      const seg = segments.find((sg) => sg.from <= t && t < sg.to && sg.to > t0);
+      if (!seg || isMissingState(seg.state)) return undefined;
+      return { seg, x, width: box.width, label: label(seg.state), color: colors.get(seg.state) ?? PALETTE.off };
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!enabled || e.pointerType !== "mouse") return;
+      this._segTip = pick(e);
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!enabled || e.pointerType === "mouse") return;
+      const next = pick(e);
+      this._segTip = next && this._segTip?.seg.from === next.seg.from ? undefined : next;
+    };
+    const onLeave = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") this._segTip = undefined;
+    };
+    const tip = enabled && !stale ? this._segTip : undefined;
+    return html`<div class="bar-wrap" @pointermove=${onMove} @pointerdown=${onDown} @pointerleave=${onLeave}>
+      ${renderTimeline({ segments: clipSegments(segments, t0, t1), t0, t1, colors, stale, label })}
+      ${tip ? this._renderSegTip(tip, t1) : nothing}
+    </div>`;
+  }
+
+  private _renderSegTip(tip: NonNullable<M3DetailCard["_segTip"]>, t1: number): TemplateResult {
+    const { seg } = tip;
+    const ongoing = seg.to >= t1 - 1000;
+    const end = ongoing ? Math.max(seg.to, this._now) : seg.to;
+    const clock = (t: number) => formatClock(new Date(t).toISOString(), this._language) ?? "";
+    // Kept inside the bar: near either end it stands on that end instead of
+    // centring on the pointer, so it never hangs out of the card.
+    const place =
+      tip.x < DETAIL_SEG_TIP_HALF ? "left:0" : tip.x > tip.width - DETAIL_SEG_TIP_HALF ? "right:0" : `left:${tip.x}px`;
+    const align = tip.x < DETAIL_SEG_TIP_HALF ? "start" : tip.x > tip.width - DETAIL_SEG_TIP_HALF ? "end" : "";
+    return html`<div class="tooltip seg-tip ${align}" role="status" style="${place}; top:0">
+      <b><span class="tip-dot" style="background:${tip.color}"></span>${tip.label}</b>
+      <span>${clock(seg.from)} – ${ongoing ? this._t("detail_now") : clock(end)}</span>
+      <span>${this._span(end - seg.from)}</span>
+    </div>`;
+  }
+
+  /** How long a stretch lasted; under a minute in seconds, as "0 min" says nothing. */
+  private _span(ms: number): string {
+    if (ms >= 59_500) return formatSpan(ms, this._language);
+    return formatNumber(this._language, Math.max(1, Math.round(ms / 1000)), { style: "unit", unit: "second", unitDisplay: "short" });
+  }
+
+  /**
    * The latest changes, newest first, with their time: Home Assistant's
    * "Activity" under the history, for anything whose states are words.
+   * With `durations`, each says how long it lasted, or has lasted so far.
    */
   private _renderActivity(
     events: readonly StateSegment[],
     text: (state: string) => string,
     color: (state: string) => string,
     stale: boolean,
+    durations = false,
   ): unknown {
     if (!events.length) return nothing;
     return html`
       <div class="below ${stale ? "stale" : ""}">
         <div class="shares">
           ${events.map(
-            (e) => html`<div class="share event">
+            (e) => html`<div class="share event ${durations ? "timed" : ""}">
               <span
                 class="dot ${isMissingState(e.state) ? "missing" : ""}"
                 style="background:${isMissingState(e.state) ? "transparent" : color(e.state)}"
               ></span>
               <span class="share-name">${text(e.state)}</span>
+              ${durations
+                ? html`<span class="share-span">${this._span(e.to - e.from)}</span>`
+                : nothing}
               <span class="share-time">${formatClock(new Date(e.from).toISOString(), this._language)}</span>
             </div>`,
           )}
@@ -1967,6 +2051,44 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .share.event {
         grid-template-columns: 10px minmax(0, 1fr) auto;
+      }
+      .share.event.timed {
+        grid-template-columns: 10px minmax(0, 1fr) auto auto;
+      }
+      .share-span {
+        color: var(--dc-secondary, var(--secondary-text-color));
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        font-size: 0.9em;
+      }
+      .bar-wrap {
+        position: relative;
+        touch-action: pan-y;
+      }
+      .seg-tip {
+        transform: translate(-50%, calc(-100% - 8px));
+        z-index: 2;
+      }
+      .seg-tip.start {
+        transform: translate(0, calc(-100% - 8px));
+        align-items: flex-start;
+      }
+      .seg-tip.end {
+        transform: translate(0, calc(-100% - 8px));
+        align-items: flex-end;
+      }
+      .seg-tip b {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+      }
+      .tip-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex: none;
+        opacity: 1 !important;
       }
       .dot.missing {
         box-shadow: inset 0 0 0 1.5px currentColor;

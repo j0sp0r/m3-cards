@@ -101,6 +101,8 @@ interface ResolvedMode {
   color: string;
   /** The off pill is not a mode — it calls turn_off. */
   isOff: boolean;
+  /** The on pill of a device without modes: it calls turn_on. */
+  isOn?: boolean;
   active: boolean;
 }
 
@@ -438,7 +440,29 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
       (selectEntity?.attributes?.options as string[] | undefined) ??
       ((this._main?.attributes?.available_modes as string[] | undefined) ?? []);
 
-    if (available.length === 0) return [];
+    // A device without modes still turns on and off (#84): the row is then the
+    // two pills Off and On, so whether it runs reads at a glance.
+    if (available.length === 0) {
+      return [
+        {
+          mode: "__off__",
+          name: this._t("humidifier_off"),
+          icon: "mdi:power",
+          color: resolveThemeColor(HUMIDIFIER_MODE_COLORS.off),
+          isOff: true,
+          active: !this._isOn,
+        },
+        {
+          mode: "__on__",
+          name: this._t("humidifier_on"),
+          icon: "mdi:water-percent",
+          color: resolveThemeColor(HUMIDIFIER_MODE_COLORS.normal),
+          isOff: false,
+          isOn: true,
+          active: this._isOn,
+        },
+      ];
+    }
 
     const currentMode = selectEntity
       ? selectEntity.state
@@ -632,6 +656,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
       const domain = c.entity.split(".")[0];
       this._call(domain, "turn_on", {}, c.entity);
     }
+    if (mode.isOn) return;
     if (c.mode_entity) {
       this._call(c.mode_entity.split(".")[0], "select_option", { option: mode.mode }, c.mode_entity);
       return;

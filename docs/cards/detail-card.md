@@ -144,7 +144,7 @@ The period last picked is remembered per entity on that device.
 | `ranges` | list | all four | The periods offered above the graph, in order |
 | `stats` | list of `min` / `mean` / `max` / `sum` | min, mean, max (+ sum for a meter) | The tiles under the curve |
 | `trend_inverted` | boolean | `false` | For readings where rising is bad news |
-| `show_tooltip` | boolean | `true` | The reading under the pointer on the curve |
+| `show_tooltip` | boolean | `true` | The reading under the pointer on the curve; on a state bar, the stretch under the pointer (or tapped) with its state, start, end and length |
 | `y_axis` | boolean | `true` | Three or four round values up the side of the curve, with faint guide lines |
 | `smoothing` | `auto` \| `none` \| `strong` | `auto` | How the curves are drawn. `auto` as the multi graph card draws them: the time-weighted mean of the readings in buckets about 4px wide, softened over a few buckets. `none` draws every point read — on 24 h and longer those are the statistics' 5-minute or hourly means. `strong` adds a moving mean over a thirtieth of the period, a day on a month, which leaves the trend. Behind the curve a faint band runs from each bucket's lowest to highest reading (from the statistics' own min and max), so a short spike still shows; the rings mark its extremes and the tooltip adds the bucket's range. The tooltip reads the drawn line; the tiles keep the readings |
 | `y_min_span` | number | – | The least the scale spans, in the entity's unit. With `6` on a temperature a swing of one degree takes a sixth of the height instead of all of it |

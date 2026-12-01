@@ -4375,7 +4375,7 @@ and target humidity, the modes and the range all come off the entity.
 | Block | What it draws |
 | --- | --- |
 | `slider` | The target-humidity slider, with the label and value above it. Its wave only moves while the device is actually working; at idle it flattens to a bar, which is what the screenshot above shows |
-| `modes` | A pill per mode, plus an off pill — turning the device off is not a mode |
+| `modes` | A pill per mode, plus an off pill — turning the device off is not a mode. A device without modes gets the two pills Off and On |
 | `fan` | A pill per fan step, with a three-bar icon that fills with the step |
 | `chips` | Water tank, toggleable switches, read-only readings |
 
@@ -7738,7 +7738,7 @@ The period last picked is remembered per entity on that device.
 | `ranges` | list | all four | The periods offered above the graph, in order |
 | `stats` | list of `min` / `mean` / `max` / `sum` | min, mean, max (+ sum for a meter) | The tiles under the curve |
 | `trend_inverted` | boolean | `false` | For readings where rising is bad news |
-| `show_tooltip` | boolean | `true` | The reading under the pointer on the curve |
+| `show_tooltip` | boolean | `true` | The reading under the pointer on the curve; on a state bar, the stretch under the pointer (or tapped) with its state, start, end and length |
 | `y_axis` | boolean | `true` | Three or four round values up the side of the curve, with faint guide lines |
 | `smoothing` | `auto` \| `none` \| `strong` | `auto` | How the curves are drawn. `auto` as the multi graph card draws them: the time-weighted mean of the readings in buckets about 4px wide, softened over a few buckets. `none` draws every point read — on 24 h and longer those are the statistics' 5-minute or hourly means. `strong` adds a moving mean over a thirtieth of the period, a day on a month, which leaves the trend. Behind the curve a faint band runs from each bucket's lowest to highest reading (from the statistics' own min and max), so a short spike still shows; the rings mark its extremes and the tooltip adds the bucket's range. The tooltip reads the drawn line; the tiles keep the readings |
 | `y_min_span` | number | – | The least the scale spans, in the entity's unit. With `6` on a temperature a swing of one degree takes a sixth of the height instead of all of it |
@@ -9358,6 +9358,32 @@ door_action:
       entity_id: button.hallway_open_door
 ```
 
+A camera that watches two doors, a gate and a wicket gate beside it, takes
+`door_action` as a list: each door gets its own button, with its own name,
+icon, question and `feedback_entity`, and each opens on its own. The buttons
+sit side by side; while it rings, the doors take a row of their own under
+Talk. A door that is open says which one it is ("Gate opened"). The editor
+offers a second door once the first has an action; more go in YAML.
+
+```yaml
+door_action:
+  - name: Gate
+    icon: mdi:gate
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.gate_open
+  - name: Wicket gate
+    icon: mdi:gate-open
+    feedback_entity: lock.wicket_gate
+    tap_action:
+      action: perform-action
+      perform_action: lock.open
+      target:
+        entity_id: lock.wicket_gate
+```
+
 ### Talk
 
 The card sends no audio itself. `talk_action` starts whatever does — an
@@ -9581,7 +9607,7 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `cameras[].power` | entity | – | The camera's own plug. While it is off the card says "Camera is off" at once, before the camera's own entity notices; for three minutes after it comes on, a camera that does not answer yet is "starting", with the ring, rather than unavailable |
 | `cameras[].presets` | entity | – | A `select.*` of saved positions; each option is a button. Names like "Viewpoint 1", "Viewpoint 2" become a "Viewpoint" label and buttons 1, 2 |
 | `cameras[].actions` | list | – | Buttons of your own: `name`, `icon`, `tap_action`, `confirmation`, `primary`, and `entity`: the button turns green while that entity is on, such as a group of the cameras' plugs, and after a tap a ring runs round it until the entity changes (two minutes at most). `busy`: automations or scripts that do the work afterwards; the ring keeps running while any of them runs. `busy_off`: the ones that switch the cameras off; while one runs, the picture dims and says the camera is switching off |
-| `cameras[].door_action` | object | – | `tap_action`, `style` (`button` \| `slide`, default `button`), `confirmation` (default `true`, never with `slide`), `feedback_entity`, `name`, `icon` |
+| `cameras[].door_action` | object or list | – | One door, or a list of doors with a button each. Per door: `tap_action`, `style` (`button` \| `slide`, default `button`), `confirmation` (default `true`, never with `slide`), `feedback_entity`, `name`, `icon` |
 | `cameras[].talk_action` | object | – | `tap_action`, `stop_action`, `name`, `icon` |
 | `actions` / `door_action` / `talk_action` | | – | For every camera that has none of its own |
 | `default_camera` | entity | the first | The camera shown first |

@@ -75,7 +75,18 @@ import { syncDialogOpenState } from "./shared/popup-card";
 import { ensureHaCardDefined } from "./shared/card-helpers";
 import { openEntityDetail } from "./shared/entity-detail";
 import { chipStateText } from "./shared/info-chips";
-import { anyRunning, cameraEntities, cameraSensors, eventEntities, initialCamera, normalizeCameras, presetLabels, type CameraEntry } from "./shared/camera-config";
+import {
+  anyRunning,
+  cameraDoors,
+  cameraEntities,
+  cameraSensors,
+  eventEntities,
+  initialCamera,
+  normalizeCameras,
+  presetLabels,
+  type CameraDoor,
+  type CameraEntry,
+} from "./shared/camera-config";
 import {
   currentDetection,
   eventFromChange,
@@ -156,15 +167,19 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   @state() private _ringCamera?: string;
   @state() private _ringAt = 0;
   @state() private _overlay = false;
+  /** The stage fills the screen: its button then leaves full screen (#85). */
+  @state() private _inFullscreen = false;
   @state() private _talk = false;
-  @state() private _doorUntil = 0;
-  /** The camera whose door is opening: tapped, and not yet reported open. */
-  @state() private _doorOpening?: string;
-  /** The camera whose door just locked again: its lock snaps shut. */
+  /** Until when each door (by its key) shows as opened without a feedback entity. */
+  @state() private _doorUntil: Record<string, number> = {};
+  /** The doors that are opening: tapped, and not yet reported open. */
+  @state() private _doorOpening: ReadonlySet<string> = new Set();
+  /** The door that just locked again: its lock snaps shut. */
   @state() private _doorClosing?: string;
-  /** A drag in progress on the door slider's handle. */
-  @state() private _slide?: { pointerId: number; startX: number; travel: number; progress: number; moved: boolean };
-  @state() private _slideNudge = false;
+  /** A drag in progress on a door slider's handle. */
+  @state() private _slide?: { door: string; pointerId: number; startX: number; travel: number; progress: number; moved: boolean };
+  /** The door slider whose lock nudges after a tap. */
+  @state() private _slideNudge?: string;
   @state() private _confirm?: ConfirmRequest;
   @state() private _menuOpen = false;
 
@@ -220,8 +235,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   private _clockTimer?: number;
   private _ringTimer?: number;
   private _retryTimer?: number;
-  private _doorTimer?: number;
-  private _openingTimer?: number;
+  private _doorTimers = new Map<string, number>();
+  private _openingTimers = new Map<string, number>();
   private _closingTimer?: number;
   private _lastDoorPhase = new Map<string, string>();
   private _observer?: IntersectionObserver;
@@ -285,6 +300,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     super.connectedCallback();
     this._tabVisible = !document.hidden;
     document.addEventListener("visibilitychange", this._onDocVisibility);
+    document.addEventListener("fullscreenchange", this._onFullscreenChange);
     if (typeof IntersectionObserver !== "undefined") {
       this._observer = new IntersectionObserver((entries) => {
         this._onScreen = entries.some((e) => e.isIntersecting);
@@ -302,6 +318,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     document.removeEventListener("visibilitychange", this._onDocVisibility);
+    document.removeEventListener("fullscreenchange", this._onFullscreenChange);
+    this._inFullscreen = false;
     this._observer?.disconnect();
     this._observer = undefined;
     this._controller.stop();
@@ -318,9 +336,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._reveal.cancel();
     this._playWatch = undefined;
     for (const t of [this._refreshTimer, this._clockTimer]) if (t !== undefined) window.clearInterval(t);
-    for (const t of [this._ringTimer, this._retryTimer, this._doorTimer, this._openingTimer, this._closingTimer]) if (t !== undefined) window.clearTimeout(t);
-    this._refreshTimer = this._clockTimer = this._ringTimer = this._retryTimer = this._doorTimer = this._openingTimer = this._closingTimer = undefined;
-    this._doorOpening = undefined;
+    for (const t of [this._ringTimer, this._retryTimer, this._closingTimer]) if (t !== undefined) window.clearTimeout(t);
+    for (const t of [...this._doorTimers.values(), ...this._openingTimers.values()]) window.clearTimeout(t);
+    this._doorTimers.clear();
+    this._openingTimers.clear();
+    this._refreshTimer = this._clockTimer = this._ringTimer = this._retryTimer = this._closingTimer = undefined;
+    this._doorOpening = new Set();
   }
 
   private _onDocVisibility = (): void => {
@@ -398,18 +419,18 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
     // A feedback entity that is an event (an intercom's "unlocked"): the door
     // shows as opened for a moment after each one.
-    for (const cam of this._cameras) {
-      const fb = cam.door_action?.feedback_entity;
-      if (!fb?.startsWith("event.") || !before || before.states[fb] === this.hass.states[fb]) continue;
-      const at = Date.parse(this.hass.states[fb]?.state ?? "");
-      if (!isNaN(at) && now - at < CAMERA_DOOR_FEEDBACK_MS) {
-        if (this._doorOpening === cam.id) this._stopOpening();
-        this._showDoorOpened(at + CAMERA_DOOR_FEEDBACK_MS - now);
+    for (const door of this._cameras.flatMap((c) => cameraDoors(c))) {
+      const fb = door.feedback_entity;
+      if (fb?.startsWith("event.") && before && before.states[fb] !== this.hass.states[fb]) {
+        const at = Date.parse(this.hass.states[fb]?.state ?? "");
+        if (!isNaN(at) && now - at < CAMERA_DOOR_FEEDBACK_MS) {
+          this._stopOpening(door.key);
+          this._showDoorOpened(door.key, at + CAMERA_DOOR_FEEDBACK_MS - now);
+        }
       }
+      // A feedback entity with a state ends "opening" as soon as it reports open.
+      if (this._doorOpening.has(door.key) && this._doorOpen(door)) this._stopOpening(door.key);
     }
-    // A feedback entity with a state ends "opening" as soon as it reports open.
-    const opening = this._cameras.find((c) => c.id === this._doorOpening);
-    if (opening && this._doorOpen(opening)) this._stopOpening();
 
     this._checkRing(now);
     this._checkDetection(now);
@@ -467,17 +488,17 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._watchStill();
     const cam = this._camera;
     if (cam && this._config?.show_events !== false) void this._loadHistory(cam);
-    if (cam?.door_action) {
-      const phase = this._doorPhase(cam);
-      if (this._lastDoorPhase.get(cam.id) === "open" && phase === "locked") {
-        this._doorClosing = cam.id;
+    for (const door of cam ? cameraDoors(cam) : []) {
+      const phase = this._doorPhase(door);
+      if (this._lastDoorPhase.get(door.key) === "open" && phase === "locked") {
+        this._doorClosing = door.key;
         if (this._closingTimer !== undefined) window.clearTimeout(this._closingTimer);
         this._closingTimer = window.setTimeout(() => {
           this._closingTimer = undefined;
           this._doorClosing = undefined;
         }, CAMERA_DOOR_CLOSING_MS);
       }
-      this._lastDoorPhase.set(cam.id, phase);
+      this._lastDoorPhase.set(door.key, phase);
     }
     if (this._live && !this._streamReady) void this._ensureStream();
     this._watchPlayer();
@@ -612,18 +633,17 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     return true;
   }
 
-  /** Never without a tap: the door only opens from this button, after the question unless it is turned off. */
-  private _requestDoor = (): void => {
+  /** Never without a tap: the door only opens from its button, after the question unless it is turned off. */
+  private _requestDoor(door: CameraDoor): void {
     const cam = this._camera;
-    const door = cam?.door_action;
-    if (!cam || !door) return;
-    const open = () => void this._openDoor(cam);
+    if (!cam) return;
+    const open = () => void this._openDoor(door);
     if (door.confirmation === false) {
       open();
       return;
     }
     this._confirm = {
-      title: this._t("camera_door_confirm_title"),
+      title: door.name ?? this._t("camera_door_confirm_title"),
       message: this._t("camera_door_confirm_text", { camera: this._cameraName(cam) }),
       confirmLabel: door.name ?? this._t("camera_open_door"),
       cancelLabel: this._t("camera_cancel"),
@@ -631,7 +651,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       destructive: false,
       onConfirm: open,
     };
-  };
+  }
 
   /**
    * The button shows the door's way from locked to open: "opening" from the
@@ -640,46 +660,68 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
    * lasts until the entity says so, at most CAMERA_DOOR_OPENING_MAX_MS. An
    * event feedback that never comes still ends in "opened" — the call went
    * through — while a state one that never turns says nothing it cannot know.
+   * Each door goes its own way: a gate can open while the wicket gate beside
+   * it is still on its way.
    */
-  private async _openDoor(cam: CameraEntry): Promise<void> {
-    const door = cam.door_action;
-    if (!door || this._doorOpening === cam.id) return;
+  private async _openDoor(door: CameraDoor): Promise<void> {
+    if (this._doorOpening.has(door.key)) return;
     const fb = door.feedback_entity;
     const started = Date.now();
-    this._doorOpening = cam.id;
+    this._doorOpening = new Set([...this._doorOpening, door.key]);
     const ok = await this._run(door.tap_action);
-    if (this._doorOpening !== cam.id) return;
+    if (!this._doorOpening.has(door.key)) return;
     if (!ok) {
-      this._stopOpening();
+      this._stopOpening(door.key);
       return;
     }
     if (fb && !fb.startsWith("event.")) {
-      if (this._doorOpen(cam)) this._stopOpening();
-      else this._holdOpening(CAMERA_DOOR_OPENING_MAX_MS - (Date.now() - started), false);
+      if (this._doorOpen(door)) this._stopOpening(door.key);
+      else this._holdOpening(door.key, CAMERA_DOOR_OPENING_MAX_MS - (Date.now() - started), false);
       return;
     }
-    if (fb) this._holdOpening(CAMERA_DOOR_OPENING_MAX_MS - (Date.now() - started), true);
-    else this._holdOpening(CAMERA_DOOR_OPENING_MIN_MS - (Date.now() - started), true);
+    if (fb) this._holdOpening(door.key, CAMERA_DOOR_OPENING_MAX_MS - (Date.now() - started), true);
+    else this._holdOpening(door.key, CAMERA_DOOR_OPENING_MIN_MS - (Date.now() - started), true);
   }
 
   /** Keeps "opening" for `ms` more, then shows "opened" or goes back to locked. */
-  private _holdOpening(ms: number, thenOpened: boolean): void {
-    if (this._openingTimer !== undefined) window.clearTimeout(this._openingTimer);
-    this._openingTimer = window.setTimeout(() => {
-      this._stopOpening();
-      if (thenOpened) this._showDoorOpened(CAMERA_DOOR_FEEDBACK_MS);
-    }, Math.max(0, ms));
+  private _holdOpening(key: string, ms: number, thenOpened: boolean): void {
+    const t = this._openingTimers.get(key);
+    if (t !== undefined) window.clearTimeout(t);
+    this._openingTimers.set(
+      key,
+      window.setTimeout(() => {
+        this._stopOpening(key);
+        if (thenOpened) this._showDoorOpened(key, CAMERA_DOOR_FEEDBACK_MS);
+      }, Math.max(0, ms)),
+    );
   }
 
-  private _stopOpening(): void {
-    if (this._openingTimer !== undefined) window.clearTimeout(this._openingTimer);
-    this._openingTimer = undefined;
-    this._doorOpening = undefined;
+  private _stopOpening(key: string): void {
+    const t = this._openingTimers.get(key);
+    if (t !== undefined) window.clearTimeout(t);
+    this._openingTimers.delete(key);
+    if (!this._doorOpening.has(key)) return;
+    const next = new Set(this._doorOpening);
+    next.delete(key);
+    this._doorOpening = next;
   }
 
-  private _doorPhase(cam: CameraEntry): "locked" | "opening" | "open" {
-    if (this._doorOpen(cam)) return "open";
-    return this._doorOpening === cam.id ? "opening" : "locked";
+  private _doorPhase(door: CameraDoor): "locked" | "opening" | "open" {
+    if (this._doorOpen(door)) return "open";
+    return this._doorOpening.has(door.key) ? "opening" : "locked";
+  }
+
+  /** The time left on a door's "opened" when nothing reports it closing: a feedback entity with a state says so itself. */
+  private _doorLeft(door: CameraDoor, phase: string): number {
+    const fb = door.feedback_entity;
+    if (phase !== "open" || (fb && !fb.startsWith("event."))) return 0;
+    return Math.max(0, (this._doorUntil[door.key] ?? 0) - Date.now());
+  }
+
+  private _doorIcon(door: CameraDoor, phase: string): string {
+    if (phase === "open") return door.icon ? "mdi:check" : "mdi:lock-open-variant";
+    if (phase === "opening") return door.icon ?? "mdi:lock-open-variant-outline";
+    return door.icon ?? "mdi:lock-outline";
   }
 
   /**
@@ -687,23 +729,14 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
    * a squarer shape and the lock opens while it waits; once the door is open
    * it stays square in a lighter tone until the door closes again.
    */
-  private _renderDoorButton(cam: CameraEntry, variant: "primary" | "round", extra = ""): TemplateResult {
-    const door = cam.door_action!;
-    const phase = this._doorPhase(cam);
+  private _renderDoorButton(door: CameraDoor, variant: "primary" | "round", extra = ""): TemplateResult {
+    const phase = this._doorPhase(door);
     const name = door.name ?? this._t("camera_open_door");
-    const icon =
-      phase === "open"
-        ? door.icon ? "mdi:check" : "mdi:lock-open-variant"
-        : phase === "opening"
-          ? door.icon ?? "mdi:lock-open-variant-outline"
-          : door.icon ?? "mdi:lock-outline";
-    const label = phase === "open" ? this._t("camera_door_opened") : phase === "opening" ? this._t("camera_door_opening") : name;
-    const run = phase === "locked" ? this._requestDoor : undefined;
-    const closing = phase === "locked" && this._doorClosing === cam.id;
-    // While open on a timer, a fill drains over the time that is left; a
-    // feedback entity with a state says itself when it is over, so none then.
-    const fb = door.feedback_entity;
-    const left = phase === "open" && !(fb && !fb.startsWith("event.")) ? Math.max(0, this._doorUntil - Date.now()) : 0;
+    const icon = this._doorIcon(door, phase);
+    const label = phase === "open" ? this._doorOpenedLabel(door) : phase === "opening" ? this._t("camera_door_opening") : name;
+    const closing = phase === "locked" && this._doorClosing === door.key;
+    // While open on a timer, a fill drains over the time that is left.
+    const left = this._doorLeft(door, phase);
     return html`<button
       class="${variant} door-button ${phase} ${closing ? "closing" : ""} ${left ? "timed" : ""} ${extra}"
       style=${left ? `--door-left: ${left}ms;` : nothing}
@@ -711,16 +744,28 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       title=${variant === "round" ? label : nothing}
       aria-busy=${phase === "opening" ? "true" : "false"}
       aria-disabled=${phase === "locked" ? "false" : "true"}
-      @click=${() => run?.()}
+      @click=${() => {
+        if (phase === "locked") this._requestDoor(door);
+      }}
     >
       <ha-icon icon=${icon}></ha-icon>
       ${variant === "primary" ? html`<span aria-live="polite">${label}</span>` : nothing}
     </button>`;
   }
 
+  /**
+   * "Opened", or with several doors "Gate opened": the button of one of two
+   * doors has to say which one it was.
+   */
+  private _doorOpenedLabel(door: CameraDoor): string {
+    const cam = this._camera;
+    const several = cam ? cameraDoors(cam).length > 1 : false;
+    return several && door.name ? this._t("camera_door_named_opened", { name: door.name }) : this._t("camera_door_opened");
+  }
+
   /** `style: slide`, unless motion is reduced: then there is nothing to slide, and the button asks. */
-  private _slideStyle(cam: CameraEntry): boolean {
-    return cam.door_action?.style === "slide" && shouldAnimate(this._config?.animation);
+  private _slideStyle(door: CameraDoor): boolean {
+    return door.style === "slide" && shouldAnimate(this._config?.animation);
   }
 
   /**
@@ -730,25 +775,18 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
    * while the door opens and is open, and springs home as it locks again.
    * The keyboard gets the button's way: Enter, then the question.
    */
-  private _renderDoorSlide(cam: CameraEntry): TemplateResult {
-    const door = cam.door_action!;
-    const phase = this._doorPhase(cam);
-    const drag = phase === "locked" ? this._slide : undefined;
+  private _renderDoorSlide(door: CameraDoor): TemplateResult {
+    const phase = this._doorPhase(door);
+    const drag = phase === "locked" && this._slide?.door === door.key ? this._slide : undefined;
     const p = phase === "locked" ? (drag?.progress ?? 0) : 1;
-    const closing = phase === "locked" && this._doorClosing === cam.id;
-    const fb = door.feedback_entity;
-    const left = phase === "open" && !(fb && !fb.startsWith("event.")) ? Math.max(0, this._doorUntil - Date.now()) : 0;
-    const icon =
-      phase === "open"
-        ? door.icon ? "mdi:check" : "mdi:lock-open-variant"
-        : phase === "opening"
-          ? door.icon ?? "mdi:lock-open-variant-outline"
-          : door.icon ?? "mdi:lock-outline";
+    const closing = phase === "locked" && this._doorClosing === door.key;
+    const left = this._doorLeft(door, phase);
+    const icon = this._doorIcon(door, phase);
     const label =
-      phase === "open" ? this._t("camera_door_opened") : phase === "opening" ? this._t("camera_door_opening") : door.name ?? this._t("camera_door_slide");
+      phase === "open" ? this._doorOpenedLabel(door) : phase === "opening" ? this._t("camera_door_opening") : door.name ?? this._t("camera_door_slide");
     const handleStyle = drag ? `left: ${CAMERA_SLIDE_PAD + drag.travel * drag.progress}px;` : "";
     return html`<div
-      class="door-slide ${phase} ${drag ? "dragging" : ""} ${closing ? "closing" : ""} ${left ? "timed" : ""} ${this._slideNudge ? "nudge" : ""}"
+      class="door-slide ${phase} ${drag ? "dragging" : ""} ${closing ? "closing" : ""} ${left ? "timed" : ""} ${this._slideNudge === door.key ? "nudge" : ""}"
       role="button"
       tabindex=${phase === "locked" ? "0" : "-1"}
       aria-label=${label}
@@ -758,17 +796,17 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       @keydown=${(e: KeyboardEvent) => {
         if ((e.key !== " " && e.key !== "Enter") || phase !== "locked") return;
         e.preventDefault();
-        this._requestDoor();
+        this._requestDoor(door);
       }}
     >
       <span class="slide-label" aria-live="polite">${label}</span>
       <div
         class="swiper slide-handle"
         style=${handleStyle}
-        @pointerdown=${(e: PointerEvent) => this._slideStart(e, phase === "locked")}
+        @pointerdown=${(e: PointerEvent) => this._slideStart(e, door, phase === "locked")}
         @pointermove=${this._slideMove}
-        @pointerup=${(e: PointerEvent) => this._slideEnd(e, cam, false)}
-        @pointercancel=${(e: PointerEvent) => this._slideEnd(e, cam, true)}
+        @pointerup=${(e: PointerEvent) => this._slideEnd(e, door, false)}
+        @pointercancel=${(e: PointerEvent) => this._slideEnd(e, door, true)}
         @touchstart=${stopSwipe}
         @touchmove=${stopSwipe}
         @touchend=${stopSwipe}
@@ -781,7 +819,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     </div>`;
   }
 
-  private _slideStart(e: PointerEvent, allowed: boolean): void {
+  private _slideStart(e: PointerEvent, door: CameraDoor, allowed: boolean): void {
     if (!allowed || this._slide) return;
     const handle = e.currentTarget as HTMLElement;
     const track = handle.parentElement;
@@ -794,6 +832,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     }
     this._touch();
     this._slide = {
+      door: door.key,
       pointerId: e.pointerId,
       startX: e.clientX,
       travel: track.clientWidth - 2 * CAMERA_SLIDE_PAD - CAMERA_SLIDE_HANDLE,
@@ -811,28 +850,35 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._slide = { ...drag, progress, moved: drag.moved || Math.abs(dx) > 4 };
   };
 
-  private _slideEnd(e: PointerEvent, cam: CameraEntry, cancelled: boolean): void {
+  private _slideEnd(e: PointerEvent, door: CameraDoor, cancelled: boolean): void {
     const drag = this._slide;
-    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (!drag || e.pointerId !== drag.pointerId || drag.door !== door.key) return;
     this._slide = undefined;
     if (!cancelled && drag.progress >= CAMERA_SLIDE_THRESHOLD) {
-      void this._openDoor(cam);
+      void this._openDoor(door);
       return;
     }
     // A tap, not a slide: nudge the lock the way it goes, so the gesture explains itself.
     if (!cancelled && !drag.moved) {
-      this._slideNudge = true;
-      window.setTimeout(() => (this._slideNudge = false), 180);
+      this._slideNudge = door.key;
+      window.setTimeout(() => {
+        if (this._slideNudge === door.key) this._slideNudge = undefined;
+      }, 180);
     }
   }
 
-  private _showDoorOpened(ms: number): void {
-    this._doorUntil = Math.max(this._doorUntil, Date.now() + ms);
-    if (this._doorTimer !== undefined) window.clearTimeout(this._doorTimer);
-    this._doorTimer = window.setTimeout(() => {
-      this._doorTimer = undefined;
-      this._now = Date.now();
-    }, this._doorUntil - Date.now() + 30);
+  private _showDoorOpened(key: string, ms: number): void {
+    const until = Math.max(this._doorUntil[key] ?? 0, Date.now() + ms);
+    this._doorUntil = { ...this._doorUntil, [key]: until };
+    const t = this._doorTimers.get(key);
+    if (t !== undefined) window.clearTimeout(t);
+    this._doorTimers.set(
+      key,
+      window.setTimeout(() => {
+        this._doorTimers.delete(key);
+        this._now = Date.now();
+      }, until - Date.now() + 30),
+    );
   }
 
   /** Whether a pressed button still waits for its entity to change. */
@@ -894,8 +940,20 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     }
   };
 
+  private _onFullscreenChange = (): void => {
+    this._inFullscreen = !!this.shadowRoot?.fullscreenElement;
+  };
+
+  /**
+   * One button in and out: on a touch-only tablet there is no Esc key, so the
+   * button that filled the screen is the way back (#85).
+   */
   private _fullscreen = (e: Event): void => {
     e.stopPropagation();
+    if (this.shadowRoot?.fullscreenElement) {
+      void document.exitFullscreen?.().catch(() => undefined);
+      return;
+    }
     const stage = (e.currentTarget as HTMLElement).closest<HTMLElement>(".stage");
     if (stage?.requestFullscreen && document.fullscreenEnabled) {
       void stage.requestFullscreen().catch(() => this._moreInfo());
@@ -1439,7 +1497,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     // plug still has power — the camera is turning to its rest position.
     const stopping = !offAtPlug && this._stopping.has(cam.id);
     const url = snapshotUrl(st?.attributes.entity_picture as string | undefined, this._tick);
-    const doorOpen = this._doorOpen(cam);
+    const openDoors = cameraDoors(cam).filter((d) => this._doorOpen(d));
     // Layers, so a change never shows an empty stage: the still at the bottom
     // whenever there is one, and the player over it, see-through until it
     // shows a picture. Stopping, the player stays until the new still is in.
@@ -1556,12 +1614,19 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         ${this._notice ? html`<div class="notice" role="status">${this._notice}</div>` : nothing}
         <div class="pills bottom-left">
           ${this._talk ? html`<span class="pill talk"><ha-icon icon="mdi:microphone"></ha-icon>${this._t("camera_talk_active")}</span>` : nothing}
-          ${doorOpen ? html`<span class="pill door"><ha-icon icon="mdi:door-open"></ha-icon>${this._t("camera_door_opened")}</span>` : nothing}
+          ${openDoors.map(
+            (d) => html`<span class="pill door"><ha-icon icon="mdi:door-open"></ha-icon>${this._doorOpenedLabel(d)}</span>`,
+          )}
         </div>
         ${unavailable
           ? nothing
-          : html`<button class="fs-button" aria-label=${this._t("camera_fullscreen")} title=${this._t("camera_fullscreen")} @click=${this._fullscreen}>
-              <ha-icon icon="mdi:fullscreen"></ha-icon>
+          : html`<button
+              class="fs-button"
+              aria-label=${this._t(this._inFullscreen ? "camera_fullscreen_exit" : "camera_fullscreen")}
+              title=${this._t(this._inFullscreen ? "camera_fullscreen_exit" : "camera_fullscreen")}
+              @click=${this._fullscreen}
+            >
+              <ha-icon icon=${this._inFullscreen ? "mdi:fullscreen-exit" : "mdi:fullscreen"}></ha-icon>
             </button>`}
       </div>
     `;
@@ -1710,22 +1775,27 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     </div>`;
   }
 
-  private _doorOpen(cam: CameraEntry): boolean {
-    const fb = cam.door_action?.feedback_entity;
+  private _doorOpen(door: CameraDoor): boolean {
+    const fb = door.feedback_entity;
     if (fb && !fb.startsWith("event.")) return DOOR_OPEN_STATES.has(this.hass?.states[fb]?.state ?? "");
-    return this._now < this._doorUntil || Date.now() < this._doorUntil;
+    const until = this._doorUntil[door.key] ?? 0;
+    return this._now < until || Date.now() < until;
   }
 
   private _renderActions(cam: CameraEntry, unavailable: boolean): TemplateResult {
     const working = this._working;
     const mode = cam.camera ? liveMode(cam.live_provider, this._featuresOf(cam)) : "image";
-    // Without a camera there is nothing to watch: opening the door takes the wide button.
-    const doorWide = !cam.camera && !!cam.door_action;
-    // A slider needs the width: it takes a row of its own under the buttons.
-    const slide = this._slideStyle(cam);
-    const icons: Array<{ key: string; icon: string; label: string; run: () => void; door?: boolean; on?: boolean; pending?: boolean }> = [];
-    if (cam.door_action && !doorWide && !slide) {
-      icons.push({ key: "door", icon: cam.door_action.icon ?? "mdi:lock-outline", label: cam.door_action.name ?? this._t("camera_open_door"), run: this._requestDoor, door: true });
+    const doors = cameraDoors(cam);
+    // Without a camera there is nothing to watch: opening a door takes a wide button.
+    const doorWide = !cam.camera && doors.length > 0;
+    // A slider needs the width: each takes a row of its own under the buttons.
+    const slides = doors.filter((d) => this._slideStyle(d));
+    const tapDoors = doors.filter((d) => !this._slideStyle(d));
+    const icons: Array<{ key: string; icon: string; label: string; run: () => void; door?: CameraDoor; on?: boolean; pending?: boolean }> = [];
+    if (!doorWide) {
+      for (const d of tapDoors) {
+        icons.push({ key: d.key, icon: d.icon ?? "mdi:lock-outline", label: d.name ?? this._t("camera_open_door"), run: () => this._requestDoor(d), door: d });
+      }
     }
     const custom = [...(cam.actions ?? [])].sort((a, b) => Number(!!b.primary) - Number(!!a.primary));
     custom.forEach((a, i) =>
@@ -1744,12 +1814,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const overflow = icons.length > CAMERA_MAX_ICON_BUTTONS;
     const shown = overflow ? icons.slice(0, CAMERA_MAX_ICON_BUTTONS - 1) : icons;
     const rest = overflow ? icons.slice(CAMERA_MAX_ICON_BUTTONS - 1) : [];
-    const slider = slide ? html`<div class="actions">${this._renderDoorSlide(cam)}</div>` : nothing;
-    if (slide && doorWide && !icons.length) return html`${slider}`;
-    if (mode === "image" && !icons.length && !doorWide) return html`${slider}`;
+    const slider = slides.map((d) => html`<div class="actions">${this._renderDoorSlide(d)}</div>`);
+    const wide = doorWide ? tapDoors : [];
+    if (mode === "image" && !icons.length && !wide.length) return html`${slider}`;
     return html`
       <div class="actions">
-        ${doorWide && !slide ? this._renderDoorButton(cam, "primary") : nothing}
+        ${wide.map((d) => this._renderDoorButton(d, "primary"))}
         ${mode !== "image"
           ? html`<button class="primary ${this._live ? "on" : ""}" ?disabled=${unavailable || working} @click=${this._toggleLive}>
               <ha-icon icon=${this._live ? "mdi:stop" : "mdi:play"}></ha-icon>
@@ -1758,7 +1828,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
           : nothing}
         ${shown.map((b) =>
           b.door
-            ? this._renderDoorButton(cam, "round")
+            ? this._renderDoorButton(b.door, "round")
             : html`<button
                 class="round ${b.on ? "on" : ""} ${b.pending ? "pending" : ""}"
                 ?disabled=${working}
@@ -1809,16 +1879,32 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const ignore = html`<button class="round ignore" aria-label=${this._t("camera_ignore")} title=${this._t("camera_ignore")} @click=${this._ignore}>
       <ha-icon icon="mdi:close"></ha-icon>
     </button>`;
-    if (cam.door_action && this._slideStyle(cam)) {
+    const doors = cameraDoors(cam);
+    const slides = doors.filter((d) => this._slideStyle(d));
+    const tapDoors = doors.filter((d) => !this._slideStyle(d));
+    if (slides.length || tapDoors.length > 1) {
+      // Sliders, or two doors: Talk and Ignore keep their row, and the doors
+      // get a row under it, side by side, each slider a row of its own.
+      // Ignore goes with the last door when there is no Talk.
+      const ignoreUp = !!cam.talk_action;
       return html`
-        ${cam.talk_action ? html`<div class="actions ring-actions">${talk}${ignore}</div>` : nothing}
-        <div class="actions ring-actions">${this._renderDoorSlide(cam)}${cam.talk_action ? nothing : ignore}</div>
+        ${ignoreUp ? html`<div class="actions ring-actions">${talk}${ignore}</div>` : nothing}
+        ${tapDoors.length
+          ? html`<div class="actions ring-actions">
+              ${tapDoors.map((d) => this._renderDoorButton(d, "primary", "door"))}${!ignoreUp && !slides.length ? ignore : nothing}
+            </div>`
+          : nothing}
+        ${slides.map(
+          (d, i) => html`<div class="actions ring-actions">
+            ${this._renderDoorSlide(d)}${!ignoreUp && i === slides.length - 1 ? ignore : nothing}
+          </div>`,
+        )}
       `;
     }
     return html`
       <div class="actions ring-actions">
         ${talk}
-        ${cam.door_action ? this._renderDoorButton(cam, "primary", "door") : nothing}
+        ${tapDoors.map((d) => this._renderDoorButton(d, "primary", "door"))}
         ${ignore}
       </div>
     `;

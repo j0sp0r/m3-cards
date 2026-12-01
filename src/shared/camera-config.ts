@@ -6,7 +6,7 @@
 // shape.
 
 import { CAMERA_MAX_SENSORS } from "../const";
-import type { CameraConfig, M3CameraCardConfig } from "../types";
+import type { CameraConfig, CameraDoorActionConfig, M3CameraCardConfig } from "../types";
 
 /**
  * A camera as the card works with it: the config plus `id`, which names it in
@@ -37,6 +37,20 @@ export function normalizeCameras(config: M3CameraCardConfig | undefined): Camera
   return out;
 }
 
+/**
+ * A door the camera's buttons open, with a key that names it in the card's
+ * state: one camera can watch a gate and a wicket gate beside it (#85).
+ */
+export type CameraDoor = CameraDoorActionConfig & { key: string };
+
+/** A camera's doors: `door_action` is one door, or a list of them. */
+export function cameraDoors(cam: CameraConfig & { id?: string }): CameraDoor[] {
+  const raw = cam.door_action;
+  const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  const id = cam.id ?? cam.camera ?? cam.doorbell ?? "";
+  return list.filter((d): d is CameraDoorActionConfig => !!d && typeof d === "object").map((d, i) => ({ ...d, key: `${id}#${i}` }));
+}
+
 /** The camera shown first: `default_camera` when it is one of them, else the first. */
 export function initialCamera(cameras: readonly CameraEntry[], preferred?: string): string | undefined {
   if (preferred && cameras.some((c) => c.id === preferred)) return preferred;
@@ -50,7 +64,7 @@ export function cameraEntities(cam: CameraConfig): string[] {
     cam.battery,
     ...cameraSensors(cam),
     ...eventEntities(cam),
-    cam.door_action?.feedback_entity,
+    ...cameraDoors(cam).map((d) => d.feedback_entity),
     ...(cam.actions ?? []).map((a) => a.entity),
     ...(cam.actions ?? []).flatMap((a) => (Array.isArray(a.busy) ? a.busy : a.busy ? [a.busy] : [])),
     ...(cam.actions ?? []).flatMap((a) => (Array.isArray(a.busy_off) ? a.busy_off : a.busy_off ? [a.busy_off] : [])),

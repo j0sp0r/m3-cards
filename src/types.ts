@@ -2298,7 +2298,8 @@ export interface CameraConfig {
   /** @default "more-info" */
   event_tap?: CameraEventTap;
   actions?: CameraActionConfig[];
-  door_action?: CameraDoorActionConfig;
+  /** One door, or a list: a gate and a wicket gate get a button each. */
+  door_action?: CameraDoorActionConfig | CameraDoorActionConfig[];
   talk_action?: CameraTalkActionConfig;
   /** Pan and tilt: a `button.*` per direction, pressed by the arrows under the picture. */
   ptz?: { up?: string; down?: string; left?: string; right?: string };
@@ -2380,7 +2381,8 @@ export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase, 
   events_all_action?: HaActionConfig;
   /** Defaults for every camera that has none of its own. */
   actions?: CameraActionConfig[];
-  door_action?: CameraDoorActionConfig;
+  /** One door, or a list: a gate and a wicket gate get a button each. */
+  door_action?: CameraDoorActionConfig | CameraDoorActionConfig[];
   talk_action?: CameraTalkActionConfig;
   /** @default "card" */
   ring_overlay?: "card" | "fullscreen";
