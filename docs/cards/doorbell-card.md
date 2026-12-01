@@ -18,6 +18,8 @@ It is the [camera card](#m3-camera-card) without a camera, under a name you
 find in the picker and with an editor that asks only for what a doorbell has.
 A doorbell with video belongs on the camera card.
 
+<img src="docs/images/doorbell-card.png" alt="Doorbell Card with the door slider and the day's rings" width="440">
+
 <details>
 <summary>Configuration, examples & options</summary>
 

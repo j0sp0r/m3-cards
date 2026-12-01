@@ -396,15 +396,24 @@ export class Sim {
         if (service === "turn_off") return this.set(id, "off");
         if (service === "turn_on") return this.set(id, "heat");
         return;
-      case "lock":
-        // The front door locks itself again a moment after it was opened.
-        if (service === "unlock" && id === "lock.front_door") {
+      case "lock": {
+        // A lock takes a moment: locking/unlocking/opening first, then there.
+        const target = service === "lock" ? "locked" : service === "unlock" ? "unlocked" : service === "open" ? "open" : s.state === "locked" ? "unlocked" : "locked";
+        const moving = { locked: "locking", unlocked: "unlocking", open: "opening" }[target];
+        setTimeout(() => {
+          this.set(id, target);
+          this.flush();
+        }, 1200);
+        // The front door locks itself again a moment after it was opened, and
+        // an opened latch falls back to locked.
+        if ((service === "unlock" && id === "lock.front_door") || service === "open") {
           setTimeout(() => {
             this.set(id, "locked");
             this.flush();
-          }, 5000);
+          }, 6000);
         }
-        return this.set(id, service === "lock" ? "locked" : service === "unlock" ? "unlocked" : s.state === "locked" ? "unlocked" : "locked");
+        return this.set(id, moving);
+      }
       case "alarm_control_panel": {
         if (service === "alarm_disarm") return this.set(id, "disarmed", { changed_by: "Alex" });
         const mode = service.replace("alarm_arm_", "armed_");

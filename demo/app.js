@@ -351,6 +351,14 @@ function views() {
       [t("Alarm", "Alarm"), [
         { type: "custom:m3-alarm-card", entity: "alarm_control_panel.home" },
       ]],
+      [t("Locks and doorbell", "Schlösser und Klingel"), [
+        { type: "custom:m3-lock-card", name: t("Doors", "Türen"), entities: [
+          { entity: "lock.front_door", battery: "sensor.front_door_battery" },
+          { entity: "lock.patio_door", battery: "sensor.patio_door_battery" },
+          { entity: "lock.garden_gate", icon: "mdi:gate" },
+        ] },
+        { type: "custom:m3-doorbell-card", name: t("Front door", "Haustür"), doorbell: "event.front_door_ding", door: "lock.front_door" },
+      ]],
       [t("Doors and windows", "Türen und Fenster"), [
         { type: "custom:m3-openings-card", outdoor_temperature: "sensor.outdoor_temperature" },
         { type: "custom:m3-leak-card", auto_discover: true, valve_entity: "valve.main_water" },

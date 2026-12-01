@@ -126,7 +126,7 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.12.0"><img src="docs/images/release-2.12.jpg" alt="What's new in 2.12: a camera card that rings with the doorbell and opens the door with a slide, compact bins, folded rooms that show their sensors, and Dutch" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.13.0"><img src="docs/images/release-2.13.jpg" alt="What's new in 2.13: a lock card with an M3 Expressive keypad, a doorbell card without video, shape by state, more cards that fold, and Polish and European Portuguese" width="880"></a>
 </p>
 
 <p align="center"><sub>
@@ -9373,6 +9373,8 @@ under the buttons, while it is reachable. Holding an arrow keeps the camera
 turning; at the end of its travel the card says so on the picture instead of
 Home Assistant's error message. A press keeps a live view going.
 
+<img src="docs/images/camera-card-controls.png" alt="Camera Card with readings beside the name, the arrows and four saved positions" width="440">
+
 ```yaml
 cameras:
   - camera: camera.living_room
@@ -9619,6 +9621,8 @@ It is the [camera card](#m3-camera-card) without a camera, under a name you
 find in the picker and with an editor that asks only for what a doorbell has.
 A doorbell with video belongs on the camera card.
 
+<img src="docs/images/doorbell-card.png" alt="Doorbell Card with the door slider and the day's rings" width="440">
+
 <details>
 <summary>Configuration, examples & options</summary>
 
@@ -9683,6 +9687,8 @@ pulses and holds its buttons until it gets there.
 A lock with a code asks for it on the [alarm card](#m3-alarm-card)'s keypad.
 Opening asks for a second tap ("Really open?") unless that is switched off, so
 a stray tap does not open the door.
+
+<img src="docs/images/lock-card.png" alt="Lock Card: one lock, and three in one card with one jammed" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

@@ -20,6 +20,8 @@ A lock with a code asks for it on the [alarm card](#m3-alarm-card)'s keypad.
 Opening asks for a second tap ("Really open?") unless that is switched off, so
 a stray tap does not open the door.
 
+<img src="docs/images/lock-card.png" alt="Lock Card: one lock, and three in one card with one jammed" width="440">
+
 <details>
 <summary>Configuration, examples & options</summary>
 

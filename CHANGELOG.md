@@ -6,6 +6,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [2.13.0] – 2026-12-01
+
 ### Added
 
 - **Lock card (`m3-lock-card`):** door locks on their own, without a camera

@@ -54,7 +54,7 @@ Beide Fehler ließen die Seite besser aussehen, als sie war.
 - Ein Handy oder ein per DevTools emuliertes Touch-Gerät für alle Drag-Interaktionen
   (Wave-Slider, Wischen) — Maus-Events allein decken `touch-action`-Konflikte nicht ab.
 
-## Cross-Cutting-Checkliste (für jede der 60 Karten)
+## Cross-Cutting-Checkliste (für jede der 62 Karten)
 
 Diese Punkte gelten kartenübergreifend, weil sie über gemeinsame `shared/*`-Module
 implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichzeitig.
@@ -1454,6 +1454,36 @@ Türöffner und der Demo-Ansicht „Sicherheit“ (gemalte Standbilder).
 | Ereignisse | Bewegung, Person, Paket | Zeitleiste „Heute“ mit Einträgen; ohne Ereignis „Noch keine Ereignisse“ |
 | Hell / dunkel | Theme umschalten | Chips und Knöpfe lesbar |
 
+| Steuerung | `ptz`, `presets`, `power` | Pfeilkreuz und Positionsknöpfe nur, solange die Kamera erreichbar ist; gehaltener Pfeil dreht weiter; am Anschlag ein Hinweis im Bild statt eines Fehler-Toasts |
+| Ein/Aus | `power_entity`, `collapsible`, `busy`, `busy_off` | Pill schaltet und klappt; beim Ein- und Ausschalten Ladeanimation mit Text, alle Knöpfe ausgegraut, bis die Kameras fertig sind |
+
+## M3 Doorbell Card
+
+Getestet in der Demo (Ansichten „Neu“ und „Sicherheit“) und mit der Testseite
+`dev/poster/readme-shots.html?card=doorbell`.
+
+| Test | Schritte | Erwartung |
+|---|---|---|
+| Ruhe | Klingel ohne aktuelles Ereignis | Akku als Pill, „Zuletzt: Klingel um HH:MM“, Schieber „Zum Öffnen schieben“ |
+| Klingeln | `doorbell`-Event auslösen | Karte färbt sich, „Jemand ist an der Tür“ |
+| Tür öffnen | Schieber bis zum Ende | Je nach `door`: Button gedrückt, Schloss entriegelt, Schalter/Skript an; davor losgelassen schnappt er zurück |
+| Zeitleiste | Mehrere Klingel-Ereignisse heute | „Heute · N Ereignisse“ mit Kacheln |
+
+## M3 Lock Card
+
+Getestet mit Mock-Schlössern auf der Testansicht (keine echten Schlösser im
+Haus) und in der Demo (Terrassentür mit Code, Gartentor mit Öffnen).
+
+| Test | Schritte | Erwartung |
+|---|---|---|
+| Ein Schloss | `entity` | Kopf ist das Schloss: Name, „Verriegelt · seit HH:MM“, Akku-Chip; Knöpfe Verriegeln · Entriegeln · Öffnen (nur mit Feature OPEN) |
+| Mehrere | `entities` mit drei Schlössern | Zusammenfassung im Kopf („Alle verriegelt“ / „Nicht verriegelt: …“ / „Blockiert: …“), eine Zeile je Schloss |
+| Übergänge | Entriegeln | „Wird entriegelt …“, Symbol pulsiert, Knöpfe gesperrt, dann „Entriegelt“ in Warnfarbe |
+| Öffnen | „Öffnen“ tippen | „Wirklich öffnen?“, die anderen Knöpfe nur noch mit Symbol; zweiter Tipp binnen 4 s öffnet; `confirm_open: false` öffnet sofort |
+| Code | Schloss mit `code_format: ^\d{4}$` | Ziffernblock klappt auf; zu kurzer Code: „Der Code passt nicht zum Schloss“, Feld wackelt; passender Code geht raus, Feld schließt sich |
+| Blockiert | Zustand `jammed` | Pill „Blockiert“, Knöpfe in Fehlerfarbe, erneut versuchen möglich |
+| Hell / dunkel | Theme umschalten | Alle Zustände lesbar |
+
 ## Bekannte Einschränkungen
 
 Beide Punkte, die hier bis 2.0 standen — die Akzentfarben im hellen Theme und
@@ -1473,7 +1503,7 @@ kleiner konfigurierte Kachel angehoben und nicht abgeschnitten wird.
 1. Alle Cross-Cutting-Punkte (C1–C15) auf mindestens 3 unterschiedlichen Karten
    durchgehen (eine einfache, eine mit Editor-Unterinhalten wie Battery/Power-List,
    eine mit Animation wie Progress/Light).
-2. Jede der 60 Karten mindestens einmal mit einer Minimal-Config und einmal mit
+2. Jede der 62 Karten mindestens einmal mit einer Minimal-Config und einmal mit
    einer voll ausgereizten Config (alle Farben/Optionen gesetzt) rendern.
 3. `CHANGELOG.md` gegen die tatsächlich getesteten Änderungen abgleichen.
 4. Die Kartenzahl abgleichen. Zwei der vier Stellen zählen sich seit der

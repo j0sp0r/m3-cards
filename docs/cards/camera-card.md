@@ -120,6 +120,8 @@ under the buttons, while it is reachable. Holding an arrow keeps the camera
 turning; at the end of its travel the card says so on the picture instead of
 Home Assistant's error message. A press keeps a live view going.
 
+<img src="docs/images/camera-card-controls.png" alt="Camera Card with readings beside the name, the arrows and four saved positions" width="440">
+
 ```yaml
 cameras:
   - camera: camera.living_room

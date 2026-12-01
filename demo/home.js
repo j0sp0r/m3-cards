@@ -213,6 +213,15 @@ function devices() {
 
     // Garden and garage
     garden_light: ["Garden Lights", "garden", "Outdoor spots", [["light.garden", "off", { friendly_name: "Garden", ...dim }]]],
+    // A patio door with a keypad lock (any four digits open it in the demo) and
+    // a gate whose latch can be pulled.
+    patio_door: ["Patio Door", "garden", "Keypad lock", [
+      ["lock.patio_door", "unlocked", { friendly_name: "Patio Door", supported_features: 0, code_format: "^\\d{4}$" }],
+      sensor("sensor.patio_door_battery", B(14), "Patio Door Battery"),
+    ]],
+    garden_gate: ["Garden Gate", "garden", "Gate lock", [
+      ["lock.garden_gate", "locked", { friendly_name: "Garden Gate", supported_features: 1 }],
+    ]],
     garden_camera: ["Garden Camera", "garden", "Outdoor camera", [
       ["camera.garden", "idle", { friendly_name: "Garden", entity_picture: CAMERA_SCENES.garden, supported_features: 2 }],
       ["binary_sensor.garden_motion", "off", { friendly_name: "Garden Motion", device_class: "motion" }],
@@ -390,7 +399,7 @@ export const NAMES_DE = {
     "sensor.office_temperature": "Temperatur Büro", "sensor.office_humidity": "Luftfeuchte Büro", "switch.desk_plug": "Schreibtisch-Steckdose",
     "sensor.desk_plug_power": "Schreibtisch", "light.bathroom": "Bad", "sensor.bathroom_temperature": "Temperatur Bad",
     "sensor.bathroom_humidity": "Luftfeuchte Bad", "fan.bathroom": "Lüfter Bad", "binary_sensor.bathroom_leak": "Hinter dem Waschbecken",
-    "light.hallway": "Flur", "lock.front_door": "Haustür", "camera.front_door": "Haustür", "camera.garden": "Garten", "camera.driveway": "Einfahrt", "binary_sensor.front_door": "Haustür", "alarm_control_panel.home": "Haus",
+    "light.hallway": "Flur", "lock.front_door": "Haustür", "lock.patio_door": "Terrassentür", "lock.garden_gate": "Gartentor", "camera.front_door": "Haustür", "camera.garden": "Garten", "camera.driveway": "Einfahrt", "binary_sensor.front_door": "Haustür", "alarm_control_panel.home": "Haus",
     "binary_sensor.smoke_hallway": "Rauchmelder", "sensor.smoke_hallway_battery": "Rauchmelder", "sensor.washer_state": "Waschmaschine",
     "sensor.washer_power": "Waschmaschine", "sensor.dryer_state": "Trockner", "sensor.dryer_power": "Trockner",
     "binary_sensor.utility_leak": "Neben der Waschmaschine", "valve.main_water": "Hauptwasser", "light.garden": "Garten",
