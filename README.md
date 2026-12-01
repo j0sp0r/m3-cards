@@ -3649,8 +3649,8 @@ entity: cover.living_room
 ## M3 Cover Card Mini
 
 The mini layout places the open, stop and close buttons in a horizontal row
-on the left, with the position slider directly below. The animated cover
-preview sits on the right. When the preview is hidden, the controls use the
+on the right, with the position slider directly below. The animated cover
+preview sits on the left. When the preview is hidden, the controls use the
 full width.
 
 ```yaml

@@ -579,13 +579,13 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       ${this.mini
         ? html`
             <div class="single-body mini-body ${m.available ? "" : "dimmed"}">
+              ${this._renderPreview(m)}
               <div class="mini-controls">
                 ${m.features & (COVER_FEATURE.OPEN | COVER_FEATURE.STOP | COVER_FEATURE.CLOSE)
                   ? this._renderButtonRow(m, false)
                   : nothing}
                 ${this._renderSlider(m)}
               </div>
-              ${this._renderPreview(m)}
             </div>
           `
         : html`
