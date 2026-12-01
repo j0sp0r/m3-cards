@@ -2119,6 +2119,7 @@ icon_tap_action:
 | `icon` | string | entity icon | Icon in the icon tile |
 | `transition` | number | – | Transition duration (seconds) for `light.turn_on` calls |
 | `compact` | boolean | `false` | Drop the power button and make the header icon the toggle instead |
+| `hide_handle_when_off` | boolean | `false` | No handle on the brightness slider while the light is off or unavailable, only the bare track; it comes back as soon as you drag |
 | `tap_action` | action | `more-info` | Tap on the header. `toggle` switches the light with the card's `transition` |
 | `icon_tap_action` | action | `toggle` in compact mode, none otherwise | Tap on the icon. Swap it with `tap_action` for a tile that toggles on tap and opens more-info from the icon |
 | `hold_action` | action | none | Long press on the header |
@@ -2332,6 +2333,7 @@ tap_action:
 | `show_hour_labels` | boolean | `true` | The hour under each column. Without it the temperatures say nothing about when they apply |
 | `show_temp_axis` | boolean | `false` | Min/mid/max temperature marks along the curve |
 | `show_clock` | boolean | `false` | A large clock with the date above the current conditions |
+| `condition_colors` | boolean | `false` | The icons in the colour of their weather: sun orange, partly cloudy yellow, clouds light blue, rain blue, thunder violet, snow and hail nearly white, a clear night muted blue. The curve keeps `accent_color` |
 | `time_format` | `auto`\|`12`\|`24` | `auto` | The clock's hours; `auto` follows your Home Assistant profile |
 | `show_date` | boolean | `true` | The date under the clock |
 | `accent_color` | string | solar yellow; `primary` on a card added from the card picker | Curve color |

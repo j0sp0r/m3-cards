@@ -688,7 +688,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
                 }),
           })}
           </div>
-          ${hasBrightness ? this._renderWaveSlider(displayPct, unavailable) : nothing}
+          ${hasBrightness ? this._renderWaveSlider(displayPct, unavailable, !effectiveOn) : nothing}
           ${this._config.show_color_temp !== false && supportsColorTemp
             ? this._renderColorTemp(entity, unavailable)
             : nothing}
@@ -702,8 +702,11 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     `;
   }
 
-  private _renderWaveSlider(pct: number, unavailable: boolean) {
+  private _renderWaveSlider(pct: number, unavailable: boolean, off = false) {
     const width = this._measuredWidth;
+    // hide_handle_when_off (#86): a light that is off or gone has no
+    // brightness to hold, so its slider is the bare track until a drag starts.
+    const bare = !!this._config?.hide_handle_when_off && (off || unavailable) && !this._dragging;
     const height = LIGHT_WAVE_HEIGHT;
     const midY = height / 2;
     const amplitude = this._displayAmplitude;
@@ -712,7 +715,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     const handleX = handleW / 2 + (pct / 100) * Math.max(0, width - handleW);
     const gapHalf = LIGHT_WAVE_GAP / 2;
     const activeEnd = Math.max(0, handleX - gapHalf - handleW / 2);
-    const trackStart = Math.min(width, handleX + gapHalf + handleW / 2);
+    const trackStart = bare ? 0 : Math.min(width, handleX + gapHalf + handleW / 2);
     const hasActive = activeEnd > 1;
     const hasTrack = trackStart < width - 1;
     // Kept for the animation frame, which repaints the path without a render:
@@ -760,7 +763,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
             : nothing}
         </svg>
         <div
-          class="wave-handle"
+          class="wave-handle ${bare ? "bare" : ""}"
           style=${`left: ${handleX - handleW / 2}px; top: ${midY - LIGHT_HANDLE_HEIGHT / 2}px;`}
         ></div>
       </div>
@@ -1060,11 +1063,19 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: ${LIGHT_HANDLE_RADIUS}px;
         background: var(--lc-handle);
         pointer-events: none;
-        transition: left 150ms ${EASING};
+        transition:
+          left 150ms ${EASING},
+          opacity 200ms ${EASING},
+          transform 200ms ${EASING};
       }
 
       .wave-slider.dragging .wave-handle {
         transition: none;
+      }
+
+      .wave-handle.bare {
+        opacity: 0;
+        transform: scaleY(0.4);
       }
 
       .card-inner.no-animations .wave-handle {

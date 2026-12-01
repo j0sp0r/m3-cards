@@ -873,6 +873,8 @@ export interface M3LightCardConfig extends DetailModeConfig {
    * which is the point when several sit side by side in a grid.
    */
   compact?: boolean;
+  /** No slider handle while the light is off or unavailable: the bare track (#86). @default false */
+  hide_handle_when_off?: boolean;
   /**
    * Tap on the header (#42). Default `more-info`. A `toggle` switches the light
    * with the card's `transition`.
@@ -1558,6 +1560,8 @@ export interface M3WeatherCardConfig extends DetailModeConfig {
    * tablet's screensaver. Default false.
    */
   show_clock?: boolean;
+  /** Icons in the colour of their weather: sun orange, rain blue, snow white, night a muted blue (#86). Default false. */
+  condition_colors?: boolean;
   /** 12 or 24 hours; "auto" follows the user's Home Assistant profile. */
   time_format?: "auto" | "12" | "24";
   /** The date under the clock. Default true. */

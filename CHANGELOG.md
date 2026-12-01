@@ -16,6 +16,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   its preview on the left and open, stop and close in a row beside it, the
   position slider under them. Same options and editor as the cover card.
   Thanks to @luisfmelo (#82)!
+- **Light card, `hide_handle_when_off`:** the brightness slider drops its
+  handle while the light is off or unavailable (#86).
+- **Weather card, `condition_colors`:** the current and forecast icons take
+  the colour of their weather (#86).
 - **Detail card and details dialog, state intervals:** hovering a stretch of
   the state bar, or tapping it on a phone, shows its state, start, end and
   length; the list of changes under the bar says how long each lasted (#83).
@@ -25,6 +29,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Humidifier card:** a dehumidifier or humidifier without modes could not
   be turned on or off from the card. Its modes row is now the two pills Off
   and On (#84).
+- **Weather card:** night icons follow `sun.sun` instead of a fixed 6 to 20,
+  so a December evening shows the moon, not the sun.
 - **Camera card:** the full-screen button leaves full screen again, so a
   touch-only tablet without an Esc key can get out (#85).
 

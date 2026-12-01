@@ -753,6 +753,29 @@ export const DEFAULT_WEATHER_CHIPS: WeatherChipType[] = [
 ];
 export const WEATHER_HEADER_ICON_SIZE = 56;
 export const WEATHER_HEADER_ICON_RADIUS = RADIUS.squircle56;
+/**
+ * condition_colors (#86): a colour per kind of weather, from the palette the
+ * other cards share where it has one. Night is a muted blue, snow and hail
+ * nearly white (darkened for contrast on a light card).
+ */
+export const WEATHER_NIGHT_COLOR = "#7d8fb8";
+export const WEATHER_CONDITION_COLORS: Record<string, string> = {
+  sunny: PALETTE.solar,
+  partlycloudy: PALETTE.light,
+  cloudy: "#a9c1d9",
+  fog: PALETTE.fan,
+  windy: PALETTE.fan,
+  "windy-variant": PALETTE.fan,
+  rainy: PALETTE.cool,
+  pouring: PALETTE.cool,
+  lightning: PALETTE.grid,
+  "lightning-rainy": PALETTE.grid,
+  snowy: "#e4ecf2",
+  "snowy-rainy": "#cfdde8",
+  hail: "#dfe7ee",
+  exceptional: PALETTE.heat,
+  "clear-night": WEATHER_NIGHT_COLOR,
+};
 /** Below this card width the header chips go under the temperature (#46). */
 export const WEATHER_NARROW_WIDTH = 260;
 /** Below this card width the condition goes under the icon, across the card (#46). */

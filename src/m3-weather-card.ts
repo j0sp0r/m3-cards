@@ -18,6 +18,8 @@ import {
   DEFAULT_WEATHER_PRECIPITATION_COLOR,
   DEFAULT_WEATHER_CHIPS,
   WEATHER_HEADER_ICON_RADIUS,
+  WEATHER_CONDITION_COLORS,
+  WEATHER_NIGHT_COLOR,
   WEATHER_NARROW_WIDTH,
   WEATHER_CONDITION_UNDER_WIDTH,
   WEATHER_CHIP_RADIUS,
@@ -41,7 +43,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, foregroundOn , foregroundVars} from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, foregroundOn, foregroundVars, foregroundColor } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
@@ -105,6 +107,16 @@ const NIGHT_ICON_OVERRIDES: Record<string, string> = {
   partlycloudy: "mdi:weather-night-partly-cloudy",
 };
 
+/**
+ * The colour of a kind of weather, for `condition_colors`. A clear or partly
+ * cloudy sky at night takes the night's colour, as its icon takes the moon.
+ */
+function conditionColor(condition: string | undefined, daytime: boolean): string | undefined {
+  if (!condition) return undefined;
+  if (!daytime && NIGHT_ICON_OVERRIDES[condition]) return WEATHER_NIGHT_COLOR;
+  return WEATHER_CONDITION_COLORS[condition];
+}
+
 function weatherIcon(condition: string | undefined, daytime: boolean): string {
   if (!condition) return "mdi:weather-cloudy";
   if (!daytime && NIGHT_ICON_OVERRIDES[condition]) return NIGHT_ICON_OVERRIDES[condition];
@@ -128,9 +140,32 @@ function displayStride(n: number, width: number, minSlotWidthPx: number): number
 // round-trips, so daytime is approximated from the hour of day. Close
 // enough for icon selection; `is_daytime` on the forecast item (provided by
 // most modern weather integrations) is preferred when present.
-function isDaytime(item: WeatherForecastItem): boolean {
+/** Sunrise and sunset as minutes after midnight, from `sun.sun`. */
+type SunWindow = { rise: number; set: number };
+
+function sunWindow(sun: { attributes: Record<string, unknown> } | undefined): SunWindow | undefined {
+  const minutes = (raw: unknown) => {
+    if (typeof raw !== "string") return undefined;
+    const d = new Date(raw);
+    return isNaN(d.getTime()) ? undefined : d.getHours() * 60 + d.getMinutes();
+  };
+  const rise = minutes(sun?.attributes.next_rising);
+  const set = minutes(sun?.attributes.next_setting);
+  return rise !== undefined && set !== undefined && rise < set ? { rise, set } : undefined;
+}
+
+/**
+ * Day or night for an hour of the forecast: the integration's own word, else
+ * the sun's times today (a December evening at five is night), else 6 to 20.
+ */
+function isDaytime(item: WeatherForecastItem, sun?: SunWindow): boolean {
   if (typeof item.is_daytime === "boolean") return item.is_daytime;
-  const hour = new Date(item.datetime).getHours();
+  const d = new Date(item.datetime);
+  if (sun) {
+    const m = d.getHours() * 60 + d.getMinutes();
+    return m >= sun.rise && m < sun.set;
+  }
+  const hour = d.getHours();
   return hour >= 6 && hour < 20;
 }
 
@@ -419,6 +454,13 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
     }).format(date);
   }
 
+  /** The ink for a forecast icon with `condition_colors`, kept readable on the card; none without. */
+  private _conditionInk(condition: string | undefined, daytime: boolean): string | undefined {
+    if (!this._config?.condition_colors) return undefined;
+    const c = conditionColor(condition, daytime);
+    return c ? foregroundColor(this, c) : undefined;
+  }
+
   private _formatWeekday(date: Date): string {
     return new Intl.DateTimeFormat(this._language, { weekday: "short" }).format(date);
   }
@@ -452,7 +494,10 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         : typeof attrs.temperature === "number"
           ? attrs.temperature
           : undefined;
-    const daytimeNow = isDaytime({ datetime: new Date().toISOString() });
+    const sun = this.hass.states["sun.sun"];
+    const daytimeNow = sun?.state
+      ? sun.state === "above_horizon"
+      : isDaytime({ datetime: new Date().toISOString() });
     const headerIcon = weatherIcon(displayState, daytimeNow);
     const conditionText =
       unavailable && !stale
@@ -478,9 +523,12 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, 18);
+    // condition_colors: the header's icon takes the colour of the weather it
+    // shows; the curve and the rest keep the accent.
+    const headerColor = (this._config.condition_colors && conditionColor(displayState, daytimeNow)) || accentColor;
+    const iconWellCss = tintOn(this, headerColor, this._config.accent_opacity, 18);
     const cssVars = buildCssVars({
-      "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(headerColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -492,7 +540,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       "wc-days-toggle-ink": tintInk(this, accentColor, this._config.accent_opacity, 14),
       // Fills keep the accent; these twins carry it where it is text.
       ...foregroundVars(this, {
-        "m3p-icon-color": accentColor,
+        "m3p-icon-color": headerColor,
         "wc-accent": accentColor,
       }),
     });
@@ -603,6 +651,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   private _renderHourly(hours: number, accentColor: string, precipColor: string, gradientColor: string) {
+    const sun = sunWindow(this.hass?.states["sun.sun"]);
     if (this._hourly === undefined) {
       return html`<div class="chart-loading-hint"></div>`;
     }
@@ -690,7 +739,11 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
                   (it, i) => html`
                     <div class="hour-slot">
                       ${showHourlyIcons && isHourlySlotVisible(i)
-                        ? html`<ha-icon class="hour-icon" icon=${weatherIcon(it.condition, isDaytime(it))}></ha-icon>`
+                        ? html`<ha-icon
+                            class="hour-icon ${this._conditionInk(it.condition, isDaytime(it, sun)) ? "tinted" : ""}"
+                            style=${this._conditionInk(it.condition, isDaytime(it, sun)) ? `color: ${this._conditionInk(it.condition, isDaytime(it, sun))}` : nothing}
+                            icon=${weatherIcon(it.condition, isDaytime(it, sun))}
+                          ></ha-icon>`
                         : nothing}
                       ${showHourlyTemps && isHourlySlotVisible(i)
                         ? html`<span class="hour-temp">${it.temperature !== undefined ? `${this._formatNumber(it.temperature)}°` : "–"}</span>`
@@ -836,7 +889,11 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
           return html`
             <div class="day-row">
               <span class="day-name">${i === 0 ? this._t("weather_today") : this._formatWeekday(new Date(it.datetime))}</span>
-              <ha-icon class="day-icon" icon=${weatherIcon(it.condition, true)}></ha-icon>
+              <ha-icon
+                class="day-icon"
+                style=${this._conditionInk(it.condition, true) ? `color: ${this._conditionInk(it.condition, true)}` : nothing}
+                icon=${weatherIcon(it.condition, true)}
+              ></ha-icon>
               ${it.precipitation_probability !== undefined && it.precipitation_probability > 0
                 ? html`<span class="day-pop">${Math.round(it.precipitation_probability)} %</span>`
                 : html`<span class="day-pop"></span>`}
@@ -1097,6 +1154,9 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         --mdc-icon-size: 14px;
         opacity: 0.6;
         color: var(--m3p-text);
+      }
+      .hour-icon.tinted {
+        opacity: 0.9;
       }
 
       .hour-temp {

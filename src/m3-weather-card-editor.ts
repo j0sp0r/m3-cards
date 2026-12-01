@@ -67,6 +67,7 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
   private _contentSchema(): SchemaEntry[] {
     return [
       { name: "name", selector: { text: {} } },
+      { name: "condition_colors", selector: { boolean: {} } },
       { name: "show_clock", selector: { boolean: {} } },
       ...(this._config?.show_clock
         ? [
@@ -181,6 +182,7 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
       name: "editor_name",
       show_current: "editor_weather_show_current",
       show_clock: "editor_weather_show_clock",
+      condition_colors: "editor_weather_condition_colors",
       time_format: "editor_weather_time_format",
       show_date: "editor_weather_show_date",
       hours: "editor_weather_hours",
@@ -283,6 +285,7 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
     const contentData = {
       name: this._config.name,
       show_clock: this._config.show_clock ?? false,
+      condition_colors: this._config.condition_colors ?? false,
       time_format: this._config.time_format ?? "auto",
       show_date: this._config.show_date ?? true,
       show_current: this._config.show_current ?? true,
