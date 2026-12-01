@@ -767,7 +767,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .mini-body {
-        align-items: center;
+        align-items: flex-start;
         gap: 8px;
       }
       .mini-controls {
