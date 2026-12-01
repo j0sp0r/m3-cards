@@ -15,7 +15,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   theme's colours (green locked, warning unlocked or open, error jammed) and
   gets lock, unlock and, where the lock supports it, open; a lock with a code
   asks for it on the alarm card's keypad, and opening wants a second tap
-  unless `confirm_open: false`. Battery chips, a summary over several locks,
+  unless `confirm_open: false` — in a row the question unfolds under the
+  lock with its own buttons, on a single lock the button grows into it. Battery chips, a summary over several locks,
   an editor, and `shape_by_state`. With several locks each gets a plate
   of its own, the battery a quiet note after the state. 62 cards.
 

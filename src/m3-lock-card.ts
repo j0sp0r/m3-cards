@@ -500,10 +500,33 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
           </div>
           ${this._renderButtons(e.entity, stateObj, phase, true)}
         </div>
+        ${this._confirm?.entity === e.entity ? this._renderConfirmBar(e.entity, this._confirm.action) : nothing}
         ${this._errors[e.entity] ? html`<div class="error" role="alert">${this._errors[e.entity]}</div>` : nothing}
         ${entry ? this._renderEntry(entry, name) : nothing}
       </div>
     `;
+  }
+
+  /**
+   * A row has no room for "Really open?" on its button, so the question
+   * unfolds under the lock with its own answer buttons; the row's button
+   * only turns to the warning colour.
+   */
+  private _renderConfirmBar(entity: string, action: LockAction) {
+    const question = this._t(action === "open" ? "lock_confirm_open" : "lock_confirm_unlock");
+    const cancel = () => {
+      this._confirm = undefined;
+      window.clearTimeout(this._confirmTimer);
+    };
+    return html`<div class="confirm-unfold"><div class="confirm-clip">
+      <div class="confirm-bar" role="alertdialog" aria-label=${question}>
+        <span class="confirm-text"><ha-icon icon="mdi:help-circle-outline"></ha-icon>${question}</span>
+        <button class="confirm-cancel" @click=${cancel}>${this._t("alarm_cancel")}</button>
+        <button class="confirm-go" @click=${() => this._press(entity, action)}>
+          <ha-icon icon=${ACTION_ICONS[action]}></ha-icon>${this._t(`lock_action_${action}` as TranslationKey)}
+        </button>
+      </div>
+    </div></div>`;
   }
 
   private _renderButtons(entity: string, stateObj: HassEntity | undefined, phase: LockPhase, small: boolean) {
@@ -529,7 +552,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
           @click=${() => this._press(entity, action)}
         >
           <ha-icon icon=${confirming ? "mdi:help-circle-outline" : ACTION_ICONS[action]}></ha-icon>
-          ${small && !confirming ? nothing : html`<span class="btn-label">${label}</span>`}
+          ${small ? nothing : html`<span class="btn-label">${label}</span>`}
         </button>`;
       })}
     </div>`;
@@ -695,6 +718,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         cursor: pointer;
         --mdc-icon-size: 20px;
         transition:
+          flex 320ms ${EASING},
           border-radius 300ms ${EASING},
           background-color 300ms ${EASING},
           color 300ms ${EASING};
@@ -713,8 +737,22 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       .buttons.asking:not(.small) .btn:not(.confirming) {
         flex: 0 0 ${unsafeCSS(LOCK_BUTTON_HEIGHT + 8)}px;
       }
+      /* The others' labels fade and fold away rather than vanish. */
       .buttons.asking .btn:not(.confirming) .btn-label {
-        display: none;
+        max-width: 0;
+        opacity: 0;
+      }
+      .buttons.asking:not(.small) .btn:not(.confirming) {
+        gap: 0;
+      }
+      .btn.confirming .btn-label {
+        animation: lock-label-in 260ms ${EASING};
+      }
+      @keyframes lock-label-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
       }
       .btn.active,
       .btn.target,
@@ -748,9 +786,13 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         opacity: 1;
       }
       .btn-label {
+        max-width: 240px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+        transition:
+          max-width 320ms ${EASING},
+          opacity 200ms ${EASING};
       }
 
       /* ---- several locks: a row each ---- */
@@ -763,7 +805,6 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       .row {
         display: flex;
         flex-direction: column;
-        gap: 10px;
         padding: 10px;
         border-radius: ${unsafeCSS(LOCK_ROW_RADIUS)}px;
         background: var(--lock-row-bg);
@@ -773,6 +814,14 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         align-items: center;
         gap: 12px;
         min-width: 0;
+      }
+      /* What opens under a row brings its own space with it, inside the part
+         that unfolds, so the row grows smoothly instead of jumping by a gap. */
+      .row > .error {
+        margin-top: 10px;
+      }
+      .row .keypad {
+        padding-top: 12px;
       }
       .well {
         flex-shrink: 0;
@@ -842,9 +891,89 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         padding: 0;
       }
       .buttons.small .btn.confirming {
-        width: auto;
-        padding: 0 12px;
-        font-size: 13px;
+        animation: lock-ask 1200ms ${EASING} infinite;
+      }
+      @keyframes lock-ask {
+        50% {
+          transform: scale(0.92);
+        }
+      }
+
+      /* ---- the question under a row ---- */
+      .confirm-unfold {
+        display: grid;
+        grid-template-rows: 1fr;
+        animation: lock-unfold 300ms ${EASING};
+      }
+      .confirm-clip {
+        min-height: 0;
+        overflow: hidden;
+      }
+      @keyframes lock-unfold {
+        from {
+          grid-template-rows: 0fr;
+          opacity: 0;
+        }
+      }
+      .confirm-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-top: 10px;
+      }
+      .confirm-text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--m3p-text, var(--primary-text-color));
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        --mdc-icon-size: 18px;
+      }
+      .confirm-text ha-icon {
+        flex-shrink: 0;
+        color: var(--lock-warn-ink);
+      }
+      .confirm-cancel,
+      .confirm-go {
+        flex-shrink: 0;
+        height: 40px;
+        padding: 0 16px;
+        border: none;
+        border-radius: 20px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        --mdc-icon-size: 18px;
+        transition: border-radius 160ms ${EASING}, transform 160ms ${EASING};
+        -webkit-tap-highlight-color: transparent;
+      }
+      .confirm-cancel {
+        background: var(--lock-row-button-bg);
+        color: var(--m3p-text, var(--primary-text-color));
+      }
+      .confirm-go {
+        background: var(--lock-open-fill);
+        color: var(--lock-open-ink);
+      }
+      .confirm-cancel:active,
+      .confirm-go:active {
+        border-radius: 12px;
+        transform: scale(0.96);
+      }
+      .confirm-cancel:focus-visible,
+      .confirm-go:focus-visible {
+        outline: 2px solid var(--lock-focus);
+        outline-offset: 2px;
       }
       .buttons.small .btn.active,
       .buttons.small .btn.target,
@@ -874,7 +1003,10 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         transition: none !important;
       }
       @media (prefers-reduced-motion: reduce) {
-        .pulse {
+        .pulse,
+        .buttons.small .btn.confirming,
+        .confirm-unfold,
+        .btn.confirming .btn-label {
           animation: none;
         }
         .btn,
