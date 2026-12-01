@@ -18,6 +18,7 @@ import {
   LOCK_BUTTON_RADIUS_INNER,
   LOCK_BUTTON_RADIUS_OUTER,
   LOCK_CONFIRM_MS,
+  LOCK_STACK_LABEL_WIDTH,
   LOCK_HEADER_ICON,
   LOCK_HEADER_ICON_RADIUS,
   LOCK_ICON_TINT,
@@ -480,7 +481,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
     const open = () => openEntityDetail(this, e.entity);
     return html`
       <div class="row phase-${phase}">
-        <div class="row-main">
+        <div class="row-main ${this._confirm?.entity === e.entity ? "asking" : ""}">
           <div
             class="well ${lockMoving(phase) ? "pulse" : ""}"
             role="button"
@@ -500,33 +501,10 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
           </div>
           ${this._renderButtons(e.entity, stateObj, phase, true)}
         </div>
-        ${this._confirm?.entity === e.entity ? this._renderConfirmBar(e.entity, this._confirm.action) : nothing}
         ${this._errors[e.entity] ? html`<div class="error" role="alert">${this._errors[e.entity]}</div>` : nothing}
         ${entry ? this._renderEntry(entry, name) : nothing}
       </div>
     `;
-  }
-
-  /**
-   * A row has no room for "Really open?" on its button, so the question
-   * unfolds under the lock with its own answer buttons; the row's button
-   * only turns to the warning colour.
-   */
-  private _renderConfirmBar(entity: string, action: LockAction) {
-    const question = this._t(action === "open" ? "lock_confirm_open" : "lock_confirm_unlock");
-    const cancel = () => {
-      this._confirm = undefined;
-      window.clearTimeout(this._confirmTimer);
-    };
-    return html`<div class="confirm-unfold"><div class="confirm-clip">
-      <div class="confirm-bar" role="alertdialog" aria-label=${question}>
-        <span class="confirm-text"><ha-icon icon="mdi:help-circle-outline"></ha-icon>${question}</span>
-        <button class="confirm-cancel" @click=${cancel}>${this._t("alarm_cancel")}</button>
-        <button class="confirm-go" @click=${() => this._press(entity, action)}>
-          <ha-icon icon=${ACTION_ICONS[action]}></ha-icon>${this._t(`lock_action_${action}` as TranslationKey)}
-        </button>
-      </div>
-    </div></div>`;
   }
 
   private _renderButtons(entity: string, stateObj: HassEntity | undefined, phase: LockPhase, small: boolean) {
@@ -552,7 +530,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
           @click=${() => this._press(entity, action)}
         >
           <ha-icon icon=${confirming ? "mdi:help-circle-outline" : ACTION_ICONS[action]}></ha-icon>
-          ${small ? nothing : html`<span class="btn-label">${label}</span>`}
+          ${small && !confirming ? nothing : html`<span class="btn-label">${label}</span>`}
         </button>`;
       })}
     </div>`;
@@ -593,6 +571,25 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         overflow: hidden;
         clip: rect(0 0 0 0);
         white-space: nowrap;
+      }
+
+      .card-inner {
+        container: lock-card / inline-size;
+      }
+      /* A narrow single lock (a phone, a half-width slot): the icon goes above
+         the word, as on the alarm card's mode buttons, so the words fit. */
+      @container lock-card (max-width: ${unsafeCSS(LOCK_STACK_LABEL_WIDTH)}px) {
+        .buttons:not(.small) .btn {
+          flex-direction: column;
+          gap: 2px;
+          padding: 0 4px;
+          font-size: 12px;
+        }
+        .buttons.asking:not(.small) .btn.confirming {
+          flex-direction: row;
+          gap: 8px;
+          font-size: 13px;
+        }
       }
 
       /* ---- header ---- */
@@ -878,103 +875,44 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         color: var(--lock-warn-ink);
         font-weight: 600;
       }
-      .buttons.small {
-        flex-shrink: 0;
-      }
       .row .btn:not(.active):not(.target):not(.confirming):not(.jammed) {
         background: var(--lock-row-button-bg);
       }
       .buttons.small .btn {
-        flex: 0 0 auto;
-        width: ${unsafeCSS(LOCK_ROW_BUTTON_HEIGHT + 4)}px;
+        flex: 0 0 ${unsafeCSS(LOCK_ROW_BUTTON_HEIGHT + 4)}px;
         height: ${unsafeCSS(LOCK_ROW_BUTTON_HEIGHT)}px;
         padding: 0;
       }
-      .buttons.small .btn.confirming {
-        animation: lock-ask 1200ms ${EASING} infinite;
+      /* Asking in a row, as on a single lock: the name fades and gives its
+         room up, the buttons take the row, and the asked one grows into the
+         question while the others keep only their icons. */
+      .row-text {
+        transition:
+          flex 320ms ${EASING},
+          margin 320ms ${EASING},
+          opacity 200ms ${EASING};
       }
-      @keyframes lock-ask {
-        50% {
-          transform: scale(0.92);
-        }
+      .row-main.asking .row-text {
+        flex: 0 0 0;
+        opacity: 0;
+        overflow: hidden;
+        /* Its gap goes with it, or two gaps would sit between icon and buttons. */
+        margin-right: -12px;
+      }
+      .buttons.small {
+        flex: 0 0 auto;
+        transition: flex 320ms ${EASING};
+      }
+      .row-main.asking .buttons.small {
+        flex: 1 1 auto;
+      }
+      .buttons.small .btn.confirming {
+        flex: 1 1 ${unsafeCSS(LOCK_ROW_BUTTON_HEIGHT + 4)}px;
+        padding: 0 12px;
+        gap: 8px;
+        font-size: 14px;
       }
 
-      /* ---- the question under a row ---- */
-      .confirm-unfold {
-        display: grid;
-        grid-template-rows: 1fr;
-        animation: lock-unfold 300ms ${EASING};
-      }
-      .confirm-clip {
-        min-height: 0;
-        overflow: hidden;
-      }
-      @keyframes lock-unfold {
-        from {
-          grid-template-rows: 0fr;
-          opacity: 0;
-        }
-      }
-      .confirm-bar {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding-top: 10px;
-      }
-      .confirm-text {
-        flex: 1;
-        min-width: 0;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--m3p-text, var(--primary-text-color));
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        --mdc-icon-size: 18px;
-      }
-      .confirm-text ha-icon {
-        flex-shrink: 0;
-        color: var(--lock-warn-ink);
-      }
-      .confirm-cancel,
-      .confirm-go {
-        flex-shrink: 0;
-        height: 40px;
-        padding: 0 16px;
-        border: none;
-        border-radius: 20px;
-        font: inherit;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        --mdc-icon-size: 18px;
-        transition: border-radius 160ms ${EASING}, transform 160ms ${EASING};
-        -webkit-tap-highlight-color: transparent;
-      }
-      .confirm-cancel {
-        background: var(--lock-row-button-bg);
-        color: var(--m3p-text, var(--primary-text-color));
-      }
-      .confirm-go {
-        background: var(--lock-open-fill);
-        color: var(--lock-open-ink);
-      }
-      .confirm-cancel:active,
-      .confirm-go:active {
-        border-radius: 12px;
-        transform: scale(0.96);
-      }
-      .confirm-cancel:focus-visible,
-      .confirm-go:focus-visible {
-        outline: 2px solid var(--lock-focus);
-        outline-offset: 2px;
-      }
       .buttons.small .btn.active,
       .buttons.small .btn.target,
       .buttons.small .btn.confirming {
@@ -1005,7 +943,6 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       @media (prefers-reduced-motion: reduce) {
         .pulse,
         .buttons.small .btn.confirming,
-        .confirm-unfold,
         .btn.confirming .btn-label {
           animation: none;
         }

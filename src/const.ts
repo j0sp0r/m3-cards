@@ -3315,6 +3315,8 @@ export const LOCK_PULSE_MS = 1400;
 export const LOCK_BATTERY_LOW = 20;
 /** How long "Really open?" waits for the second tap. */
 export const LOCK_CONFIRM_MS = 5000;
+/** Below this card width a single lock's buttons put the icon above the word. */
+export const LOCK_STACK_LABEL_WIDTH = 380;
 
 // ---- Openings card ----------------------------------------------------------
 /** Something open: a warm amber, a heads-up rather than an alarm. */
