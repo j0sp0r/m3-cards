@@ -787,6 +787,29 @@ export function deviceSiblings(hass: HomeAssistant, entityId: string): string[] 
   return [...primary.sort(), ...diagnostic.sort()];
 }
 
+/**
+ * An entity's name without its device's name in front (#87). Home Assistant
+ * builds `friendly_name` as "<device> <entity>" for an entity that has a name
+ * of its own on a device — a switch shown as a light becomes "KitchenSwitch
+ * Kitchen Light" — and drops the device part itself wherever the device is
+ * already clear from context. A name that is only the device's (the device's
+ * main entity) stays whole.
+ */
+export function entityShortName(hass: HomeAssistant, entityId: string): string {
+  const full = (hass.states[entityId]?.attributes?.friendly_name as string | undefined) ?? entityId;
+  const registry = hass.entities as unknown as Record<string, RegistryEntity> | undefined;
+  const deviceId = registry?.[entityId]?.device_id;
+  if (!deviceId) return full;
+  const device = (hass.devices as unknown as Record<string, DeviceRegistryEntry> | undefined)?.[deviceId];
+  const deviceName = (device?.name_by_user || device?.name || "").trim();
+  if (!deviceName || full.length <= deviceName.length) return full;
+  if (!full.toLowerCase().startsWith(deviceName.toLowerCase())) return full;
+  // Only a whole word: a device "Hall" leaves "Hallway lamp" alone.
+  if (!/[\s:·\-–—]/.test(full.charAt(deviceName.length))) return full;
+  const rest = full.slice(deviceName.length).replace(/^[\s:·\-–—]+/, "");
+  return rest || full;
+}
+
 interface RegistryEntity {
   area_id?: string | null;
   device_id?: string | null;

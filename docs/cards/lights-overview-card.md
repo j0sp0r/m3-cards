@@ -82,6 +82,7 @@ Lovelace card built from `popup.card`, with `[[area_id]]`, `[[entity_id]]`,
 | `show_count` | boolean | `true` | "N/total on" on a multi-light tile |
 | `shape_by_state` | boolean | `false` | A tile whose lights are all off rounds out; one with a light on keeps its corners |
 | `show_area` | boolean | `true` | Room name caption in `entities` view |
+| `hide_device_name` | boolean | `false` | In `entities` view, a light's name without its device's in front ("KitchenSwitch Kitchen Light" becomes "Kitchen Light"), as Home Assistant's own cards show it. Handy for a switch shown as a light |
 | `hide_empty_rooms` | boolean | `false` | Drop rooms with no matching lights |
 | `toggle_filter` | object (same fields as the display filter) | – | Narrower filter for what a tap actually switches |
 | `exclude_toggle_entities` | list\<string\> | – | Shorthand: show these, but never toggle them |

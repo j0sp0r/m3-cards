@@ -7,6 +7,7 @@ import {
   discoverLightRooms,
   discoverOccupancyRooms,
   discoverPersonEntities,
+  entityShortName,
   isHiddenEntity,
 } from "./ha-registry";
 import type { HomeAssistant, HassEntity } from "../types";
@@ -354,5 +355,34 @@ describe("discovery leaves hidden entities out", () => {
       filter: { include_entities: ["sensor.office_temperature", "sensor.trv_temperature"] },
     });
     expect(named.map((r) => r.name).sort()).toEqual(["Bedroom", "Office"]);
+  });
+});
+
+describe("entityShortName", () => {
+  const st = (name: string) => ({ state: "off", attributes: { friendly_name: name } }) as unknown as HassEntity;
+  const hass = {
+    states: {
+      "light.kitchen": st("KitchenSwitch Kitchen Light"),
+      "light.hall": st("HallSwitch"),
+      "light.hallway": st("Hall way lamp"),
+      "light.loose": st("Porch"),
+      "light.hallway2": st("Hallway lamp"),
+    },
+    entities: {
+      "light.kitchen": { device_id: "d1" },
+      "light.hall": { device_id: "d2" },
+      "light.hallway": { device_id: "d3" },
+      "light.hallway2": { device_id: "d3" },
+    },
+    devices: { d1: { name: "KitchenSwitch" }, d2: { name: "HallSwitch" }, d3: { name: "Old name", name_by_user: "Hall" } },
+  } as unknown as HomeAssistant;
+  it("drops the device's name in front of the entity's own (#87)", () => {
+    expect(entityShortName(hass, "light.kitchen")).toBe("Kitchen Light");
+    expect(entityShortName(hass, "light.hallway")).toBe("way lamp");
+  });
+  it("keeps a name that is only the device's, one without a device, and a prefix that is not a whole word", () => {
+    expect(entityShortName(hass, "light.hall")).toBe("HallSwitch");
+    expect(entityShortName(hass, "light.loose")).toBe("Porch");
+    expect(entityShortName(hass, "light.hallway2")).toBe("Hallway lamp");
   });
 });

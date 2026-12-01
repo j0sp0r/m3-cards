@@ -2789,6 +2789,7 @@ const ptPt: CustomTranslations = {
   editor_lights_sort_on_first: "No primeiro",
   editor_lights_show_count: "Mostrar contagem",
   editor_lights_show_area: "Mostrar nome da área",
+  editor_lights_hide_device_name: "Omitir o nome do dispositivo à frente",
   editor_lights_hide_empty_rooms: "Ocultar salas vazias",
   editor_lights_include_area: "Restringir à área",
   editor_lights_exclude_area: "Áreas excluídas",

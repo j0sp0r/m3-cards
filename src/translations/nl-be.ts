@@ -2676,6 +2676,7 @@ const nlBe: CustomTranslations = {
   editor_lights_sort_on_first: "Aan eerst",
   editor_lights_show_count: "Aantal tonen",
   editor_lights_show_area: "Ruimtenaam tonen",
+  editor_lights_hide_device_name: "Apparaatnaam vooraan weglaten",
   editor_lights_hide_empty_rooms: "Lege kamers verbergen",
   editor_lights_include_area: "Beperken tot ruimte",
   editor_lights_exclude_area: "Uitgesloten ruimtes",

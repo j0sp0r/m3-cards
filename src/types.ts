@@ -3900,6 +3900,12 @@ export interface M3LightsOverviewCardConfig extends EntityFilterConfig, DetailMo
   show_header?: boolean;
   show_count?: boolean;
   show_area?: boolean;
+  /**
+   * In the entities view, a light's name without its device's in front
+   * ("KitchenSwitch Kitchen Light" → "Kitchen Light"), as Home Assistant's
+   * own cards show it (#87). Default false.
+   */
+  hide_device_name?: boolean;
   hide_empty_rooms?: boolean;
   group_handling?: LightGroupHandling;
   /** What a tap actually switches — defaults to the display filter above.

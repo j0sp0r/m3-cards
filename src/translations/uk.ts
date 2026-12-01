@@ -2655,6 +2655,7 @@ const uk: CustomTranslations = {
   editor_lights_sort_on_first: "На першому",
   editor_lights_show_count: "Показати кількість",
   editor_lights_show_area: "Показати назву області",
+  editor_lights_hide_device_name: "Не показувати назву пристрою перед назвою",
   editor_lights_hide_empty_rooms: "Сховайте порожні кімнати",
   editor_lights_include_area: "Обмежити область",
   editor_lights_exclude_area: "Виключені території",

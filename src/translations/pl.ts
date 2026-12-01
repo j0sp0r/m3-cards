@@ -2827,6 +2827,7 @@ const pl: CustomTranslations = {
   editor_lights_sort_on_first: "Włączone na początku",
   editor_lights_show_count: "Pokaż liczbę",
   editor_lights_show_area: "Pokaż nazwę obszaru",
+  editor_lights_hide_device_name: "Pomiń nazwę urządzenia przed nazwą",
   editor_lights_hide_empty_rooms: "Ukryj puste pomieszczenia",
   editor_lights_include_area: "Ogranicz do obszaru",
   editor_lights_exclude_area: "Wykluczone obszary",

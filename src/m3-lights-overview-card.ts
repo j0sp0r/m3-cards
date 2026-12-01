@@ -27,7 +27,7 @@ import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroun
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
-import { discoverLightRooms, type DiscoveredLightRoom } from "./shared/ha-registry";
+import { discoverLightRooms, entityShortName, type DiscoveredLightRoom } from "./shared/ha-registry";
 import {
   buildStatePredicate,
   hasStateFilter,
@@ -254,7 +254,9 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
             const on = st.state === "on";
             return {
               key: `entity:${id}`,
-              name: (st.attributes.friendly_name as string | undefined) ?? id,
+              name: cfg.hide_device_name
+                ? entityShortName(hass, id)
+                : ((st.attributes.friendly_name as string | undefined) ?? id),
               icon: (st.attributes.icon as string | undefined) ?? (on ? "mdi:lightbulb" : "mdi:lightbulb-outline"),
               entities: [id],
               switchable: switchableSet.has(id) ? [id] : [],

@@ -6,6 +6,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- **Lights overview, `hide_device_name`:** in the entities view a light's
+  name can leave out its device's name in front ("KitchenSwitch Kitchen
+  Light" becomes "Kitchen Light"), as Home Assistant's own cards show it;
+  a switch shown as a light was the common case (#87).
+
 ## [2.14.0] – 2026-12-01
 
 ### Added
