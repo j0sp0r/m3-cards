@@ -3258,8 +3258,10 @@ export const ALARM_MODE_RADIUS_OUTER = 24;
 export const ALARM_MODE_RADIUS_INNER = 8;
 /** The keypad's round keys, squaring off a little while pressed. */
 export const ALARM_KEY_SIZE = 56;
-export const ALARM_KEY_RADIUS_PRESSED = 18;
-export const ALARM_KEY_GAP = 10;
+export const ALARM_KEY_RADIUS_PRESSED = 14;
+export const ALARM_KEY_GAP = 8;
+/** The keypad fills the card up to this width, centred beyond it. */
+export const KEYPAD_MAX_WIDTH = 420;
 /** Warning (arming, entry delay) and error (triggered) follow the theme. */
 export const ALARM_WARNING_COLOR = "var(--warning-color, #ffa600)";
 export const ALARM_ERROR_COLOR = "var(--error-color, #db4437)";

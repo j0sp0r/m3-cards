@@ -4,13 +4,14 @@ import {
   ALARM_KEY_RADIUS_PRESSED,
   ALARM_KEY_SIZE,
   ALARM_SHAKE_MS,
+  KEYPAD_MAX_WIDTH,
 } from "../const";
 import { STANDARD_EASING } from "./animation";
 import type { CodeFormat } from "./alarm";
 
-// The alarm card's code entry (#47). A number code gets a keypad — twelve
-// round keys that square off a little while pressed, and dots for the digits
-// typed so far — a text code a field. Nothing is submitted by itself after
+// The code entry of the alarm card (#47) and the lock card. A number code
+// gets a keypad — a full-width grid of pill keys that square off while
+// pressed, and a field with a dot per digit typed — a text code a field. Nothing is submitted by itself after
 // some number of digits: codes differ in length, so there is a confirm
 // button, and Enter.
 //
@@ -52,46 +53,51 @@ export function renderKeypad(p: KeypadParams): TemplateResult {
       p.onDelete();
     }
   };
+  const shake = p.shake % 2 ? "shake-a" : p.shake ? "shake-b" : "";
   return html`
-    <div class="keypad ${p.shake % 2 ? "shake-a" : p.shake ? "shake-b" : ""}" @keydown=${onKey}>
-      <div class="keypad-title">${p.title}</div>
+    <div class="keypad ${shake}" @keydown=${onKey}>
+      <div class="keypad-head">
+        <div class="keypad-title">${p.title}</div>
+        <button class="keypad-close" aria-label=${p.labels.cancel} title=${p.labels.cancel} @click=${p.onCancel}>
+          <ha-icon icon="mdi:close"></ha-icon>
+        </button>
+      </div>
       ${p.format === "number"
         ? html`
-            <div class="keypad-dots" aria-label=${p.labels.code} aria-live="polite">
+            <div class="keypad-field ${p.error ? "error" : ""}" aria-label=${p.labels.code} aria-live="polite">
               ${p.code.length
                 ? Array.from(p.code).map(() => html`<span class="keypad-dot"></span>`)
-                : html`<span class="keypad-dot empty"></span>`}
+                : html`<span class="keypad-placeholder">${p.labels.code}</span>`}
             </div>
             ${p.error ? html`<div class="keypad-error" role="alert">${p.error}</div>` : nothing}
             <div class="keypad-grid">
               ${DIGITS.map((d) => key(d, () => p.onDigit(d), p.busy))}
-              ${key(p.labels.cancel, p.onCancel, false, "mdi:close", "cancel")}
-              ${key("0", () => p.onDigit("0"), p.busy)}
               ${key(p.labels.delete, p.onDelete, p.busy || !p.code, "mdi:backspace-outline", "delete")}
+              ${key("0", () => p.onDigit("0"), p.busy)}
+              ${key(p.labels.confirm, p.onSubmit, p.busy || !p.code, "mdi:check", "confirm")}
             </div>
-            <button class="keypad-confirm" ?disabled=${p.busy} @click=${p.onSubmit}>${p.labels.confirm}</button>
           `
         : html`
             <div class="keypad-text">
               <input
                 type="password"
                 autocomplete="off"
+                class=${p.error ? "error" : ""}
                 .value=${p.code}
                 aria-label=${p.labels.code}
                 placeholder=${p.labels.code}
                 @input=${(e: Event) => p.onInput((e.target as HTMLInputElement).value)}
               />
-              <button class="keypad-confirm" ?disabled=${p.busy} @click=${p.onSubmit}>${p.labels.confirm}</button>
+              ${key(p.labels.confirm, p.onSubmit, p.busy, "mdi:check", "confirm")}
             </div>
             ${p.error ? html`<div class="keypad-error" role="alert">${p.error}</div>` : nothing}
-            <button class="keypad-link" @click=${p.onCancel}>${p.labels.cancel}</button>
           `}
     </div>
   `;
 }
 
 function key(label: string, onClick: () => void, disabled: boolean, icon?: string, kind = "digit"): TemplateResult {
-  return html`<button class="keypad-key ${kind}" aria-label=${label} ?disabled=${disabled} @click=${onClick}>
+  return html`<button class="keypad-key ${kind}" aria-label=${label} title=${icon ? label : nothing} ?disabled=${disabled} @click=${onClick}>
     ${icon ? html`<ha-icon icon=${icon}></ha-icon>` : label}
   </button>`;
 }
@@ -99,73 +105,140 @@ function key(label: string, onClick: () => void, disabled: boolean, icon?: strin
 const EASING = unsafeCSS(STANDARD_EASING);
 
 export const keypadStyles = css`
+  /* M3 Expressive: the keys fill the card's width as a grid of pills that
+     square off and give a little when pressed; the code sits in a field of
+     its own, its dots popping in; the last row is delete, 0 and a filled
+     confirm. Wide cards cap the pad so the keys do not turn into bars. */
   .keypad {
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: 10px;
+    width: 100%;
+    max-width: ${unsafeCSS(KEYPAD_MAX_WIDTH)}px;
+    margin: 0 auto;
     padding-top: 2px;
   }
 
+  .keypad-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+  }
+
   .keypad-title {
-    font-size: 13px;
-    font-weight: 600;
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--m3p-text, var(--primary-text-color));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .keypad-close {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 18px;
+    background: var(--alarm-key-bg);
+    color: var(--m3p-text, var(--primary-text-color));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    --mdc-icon-size: 20px;
+    transition: border-radius 160ms ${EASING};
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .keypad-close:active {
+    border-radius: 10px;
+  }
+
+  .keypad-field {
+    height: 52px;
+    border-radius: 16px;
+    background: var(--alarm-key-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-sizing: border-box;
+    border: 2px solid transparent;
+    transition: border-color 200ms ${EASING};
+  }
+
+  .keypad-field.error,
+  .keypad-text input.error {
+    border-color: var(--alarm-error-fg);
+  }
+
+  .keypad-placeholder {
+    font-size: 14px;
     color: var(--m3p-secondary-text, var(--secondary-text-color));
   }
 
-  .keypad-dots {
-    display: flex;
-    gap: 8px;
-    height: 12px;
-    align-items: center;
-  }
-
   .keypad-dot {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
     background: var(--m3p-text, var(--primary-text-color));
+    animation: keypad-dot-in 220ms ${EASING};
   }
 
-  .keypad-dot.empty {
-    background: transparent;
-    border: 1.5px solid var(--m3p-secondary-text, var(--secondary-text-color));
-    box-sizing: border-box;
+  @keyframes keypad-dot-in {
+    0% { transform: scale(0); border-radius: 3px; }
+    60% { transform: scale(1.35); }
+    100% { transform: scale(1); border-radius: 50%; }
   }
 
   .keypad-grid {
     display: grid;
-    grid-template-columns: repeat(3, ${unsafeCSS(ALARM_KEY_SIZE)}px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: ${unsafeCSS(ALARM_KEY_GAP)}px;
   }
 
   .keypad-key {
-    width: ${unsafeCSS(ALARM_KEY_SIZE)}px;
     height: ${unsafeCSS(ALARM_KEY_SIZE)}px;
-    border-radius: 50%;
+    min-width: 0;
+    border-radius: ${unsafeCSS(ALARM_KEY_SIZE / 2)}px;
     border: none;
     background: var(--alarm-key-bg);
     color: var(--m3p-text, var(--primary-text-color));
     font: inherit;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: border-radius 160ms ${EASING}, background-color 160ms ${EASING};
+    --mdc-icon-size: 24px;
+    transition:
+      border-radius 160ms ${EASING},
+      transform 160ms ${EASING},
+      background-color 160ms ${EASING},
+      opacity 160ms ${EASING};
     -webkit-tap-highlight-color: transparent;
   }
 
   .keypad-key:active:not(:disabled) {
     border-radius: ${unsafeCSS(ALARM_KEY_RADIUS_PRESSED)}px;
+    transform: scale(0.94);
   }
 
-  .keypad-key.cancel,
   .keypad-key.delete {
     background: transparent;
-    --mdc-icon-size: 22px;
+    box-shadow: inset 0 0 0 1.5px var(--alarm-key-bg);
+  }
+
+  .keypad-key.confirm {
+    background: var(--alarm-confirm-bg);
+    color: var(--alarm-confirm-ink);
+    --mdc-icon-size: 28px;
   }
 
   .keypad-key:disabled {
@@ -173,30 +246,14 @@ export const keypadStyles = css`
     cursor: default;
   }
 
+  .keypad-key.confirm:disabled {
+    opacity: 0.35;
+  }
+
   .keypad-key:focus-visible,
-  .keypad-confirm:focus-visible,
-  .keypad-link:focus-visible {
+  .keypad-close:focus-visible {
     outline: 2px solid var(--alarm-accent-fg, var(--primary-color));
     outline-offset: 2px;
-  }
-
-  .keypad-confirm {
-    min-width: 160px;
-    height: 44px;
-    padding: 0 20px;
-    border: none;
-    border-radius: 22px;
-    background: var(--alarm-confirm-bg);
-    color: var(--alarm-confirm-ink);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .keypad-confirm:disabled {
-    opacity: 0.5;
-    cursor: default;
   }
 
   .keypad-text {
@@ -208,48 +265,44 @@ export const keypadStyles = css`
   .keypad-text input {
     flex: 1;
     min-width: 0;
-    height: 44px;
-    padding: 0 14px;
-    border-radius: 14px;
-    border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.4));
+    height: 52px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: 16px;
+    border: 2px solid transparent;
     background: var(--alarm-key-bg);
     color: var(--m3p-text, var(--primary-text-color));
     font: inherit;
     font-size: 16px;
+    outline: none;
   }
 
-  .keypad-text .keypad-confirm {
-    min-width: 0;
+  .keypad-text input:focus-visible {
+    border-color: var(--alarm-accent-fg, var(--primary-color));
   }
 
-  .keypad-link {
-    border: none;
-    background: none;
-    color: var(--m3p-secondary-text, var(--secondary-text-color));
-    font: inherit;
-    font-size: 13px;
-    cursor: pointer;
-    padding: 4px 8px;
+  .keypad-text .keypad-key {
+    flex: 0 0 72px;
+    height: 52px;
   }
 
   .keypad-error {
     font-size: 13px;
     font-weight: 600;
+    text-align: center;
     color: var(--alarm-error-fg);
   }
 
   /* A rejected code: a short shake. Two classes so a second rejection in a
      row restarts the animation. */
-  .keypad.shake-a .keypad-dots,
-  .keypad.shake-a .keypad-text,
-  .keypad.shake-b .keypad-dots,
-  .keypad.shake-b .keypad-text {
+  .keypad.shake-a .keypad-field,
+  .keypad.shake-a .keypad-text {
     animation: alarm-shake-a ${unsafeCSS(ALARM_SHAKE_MS)}ms ${EASING};
   }
 
-  .keypad.shake-b .keypad-dots,
+  .keypad.shake-b .keypad-field,
   .keypad.shake-b .keypad-text {
-    animation-name: alarm-shake-b;
+    animation: alarm-shake-b ${unsafeCSS(ALARM_SHAKE_MS)}ms ${EASING};
   }
 
   @keyframes alarm-shake-a {
@@ -269,11 +322,13 @@ export const keypadStyles = css`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .keypad-key {
+    .keypad-key,
+    .keypad-close {
       transition: none;
     }
 
-    .keypad .keypad-dots,
+    .keypad-dot,
+    .keypad .keypad-field,
     .keypad .keypad-text {
       animation: none !important;
     }

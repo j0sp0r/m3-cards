@@ -88,6 +88,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **Keypad (alarm and lock cards):** M3 Expressive. The keys fill the card's
+  width (up to 420 px) as pills that square off and give a little when
+  pressed; the code sits in a field of its own with dots that pop in; the
+  last row is delete, 0 and a filled confirm; cancel is a close button by
+  the title.
+
 - **The new options are in the editors:** `shape_by_state`, `active_fill`,
   `collapsible`, `default_collapsed`, `scroll_on_expand` and `fold_when_idle`
   appear in the appearance panel of every card that reads them.
