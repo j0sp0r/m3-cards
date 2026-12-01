@@ -832,8 +832,9 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         --mdc-icon-size: 20px;
       }
       .row-text {
-        flex: 1;
+        flex: 1 1 0%;
         min-width: 0;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         gap: 3px;
@@ -893,21 +894,27 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
           opacity 200ms ${EASING};
       }
       .row-main.asking .row-text {
-        flex: 0 0 0;
+        flex: 0 1 0%;
         opacity: 0;
         overflow: hidden;
         /* Its gap goes with it, or two gaps would sit between icon and buttons. */
         margin-right: -12px;
       }
+      /* The group never shrinks and stays against the right edge: with
+         flex-shrink in the transition it squeezed below its buttons while the
+         row settled back, and the last one stood past the card for a moment;
+         any space the transition leaves free goes to its left. */
       .buttons.small {
         flex: 0 0 auto;
+        margin-left: auto;
+        justify-content: flex-end;
         transition: flex 320ms ${EASING};
       }
       .row-main.asking .buttons.small {
-        flex: 1 1 auto;
+        flex: 1 0 auto;
       }
       .buttons.small .btn.confirming {
-        flex: 1 1 ${unsafeCSS(LOCK_ROW_BUTTON_HEIGHT + 4)}px;
+        flex: 1 0 ${unsafeCSS(LOCK_ROW_BUTTON_HEIGHT + 4)}px;
         padding: 0 12px;
         gap: 8px;
         font-size: 14px;
