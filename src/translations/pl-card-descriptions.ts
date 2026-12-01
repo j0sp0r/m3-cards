@@ -2,6 +2,7 @@
 // maintainer alongside @Jurny123's translation (#76); corrections welcome.
 export const polishCardDescriptions = new Map([
   ["m3-alarm-card", "Panel alarmowy dla Alarmo i innych integracji: przyciski trybów, klawiatura i odliczanie czasu na wejście."],
+  ["m3-lock-card", "Zamki do drzwi, jeden lub kilka: stan w kolorach motywu, przyciski zamykania, otwierania i otwarcia drzwi, klawiatura dla zamków z kodem."],
   ["m3-appliance-card", "Stan i obsługa urządzenia AGD na jednej karcie: postęp, suwaki, wybór programu, przyciski akcji i etykiety stanu."],
   ["m3-aquarium-card", "Parametry wody, oświetlenie i sprzęt akwariowy na jednej karcie."],
   ["m3-availability-card", "Przegląd nieosiągalnych urządzeń, jeden wiersz na urządzenie. Wpisy można wyciszyć i przywrócić."],

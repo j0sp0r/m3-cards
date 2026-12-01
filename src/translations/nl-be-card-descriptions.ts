@@ -1,5 +1,6 @@
 export const dutchBeCardDescriptions = new Map([
   ["m3-alarm-card", "Alarmpaneel voor Alarmo en andere integraties. Modusknoppen, cijferklavier en aftelling van de inloopvertraging."],
+  ["m3-lock-card", "Deursloten, één of meer. Status in de kleuren van het thema, knoppen om te vergrendelen, ontgrendelen en openen, cijferklavier voor sloten met een code."],
   ["m3-appliance-card", "Status en bediening van een huishoudtoestel op één kaart. Voortgang, schuifregelaars, programmakeuze, actieknoppen en statuschips."],
   ["m3-aquarium-card", "Waterwaarden, verlichting en bediening van aquariumapparatuur op één kaart."],
   ["m3-availability-card", "Overzicht van onbereikbare apparaten, één rij per apparaat. Vermeldingen kunnen gedempt en hersteld worden."],

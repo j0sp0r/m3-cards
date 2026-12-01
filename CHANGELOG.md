@@ -8,6 +8,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Lock card (`m3-lock-card`):** door locks on their own, without a camera
+  or a doorbell — one lock, or several as rows. Each says its state in the
+  theme's colours (green locked, warning unlocked or open, error jammed) and
+  gets lock, unlock and, where the lock supports it, open; a lock with a code
+  asks for it on the alarm card's keypad, and opening wants a second tap
+  unless `confirm_open: false`. Battery chips, a summary over several locks,
+  an editor, and `shape_by_state`. 62 cards.
+
 - **Weather card, `show_clock`:** a large clock with the date above the
   current conditions, for a wall tablet's screensaver. It grows with the card,
   follows the profile's 12/24-hour setting unless `time_format` names one, and

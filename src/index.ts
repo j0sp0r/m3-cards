@@ -69,6 +69,7 @@ export * from "./m3-energy-usage-card";
 export * from "./m3-network-card";
 export * from "./m3-camera-card";
 export * from "./m3-doorbell-card";
+export * from "./m3-lock-card";
 // Registers itself with shared/entity-detail.ts, which never imports it.
 import "./shared/detail-sheet";
 

@@ -9,7 +9,7 @@
 Material 3–inspired, native Lovelace cards for Home Assistant — built with
 TypeScript + [Lit](https://lit.dev), **without** any dependency on
 `button-card`, `card-mod`, `mod-card`, or `stack-in-card`. A single bundle
-(`m3-cards.js`) registers **61 cards**, all sharing one design language.
+(`m3-cards.js`) registers **62 cards**, all sharing one design language.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
 simulated values, scenarios and a phone view, in the browser. Nothing to install,
@@ -64,7 +64,7 @@ How to build it:
    - Energy: m3-energy-flow-card and m3-energy-usage-card. They read the energy
      dashboard, so only if it is set up; ask me in the plan if you can't tell.
    - Household: m3-appliance-card for washer, dryer, dishwasher; m3-vacuum-card.
-   - Security: m3-alarm-card, m3-openings-card, m3-leak-card, m3-battery-card,
+   - Security: m3-alarm-card, m3-lock-card, m3-openings-card, m3-leak-card, m3-battery-card,
      m3-availability-card, m3-updates-card.
 3. Prefer the cards that find things on their own (room, lights overview,
    battery, leak, availability, updates) over long hand-made entity lists.
@@ -191,6 +191,7 @@ card links to its full documentation further down.
 | [Alarm](#m3-alarm-card) | `m3-alarm-card` | An alarm panel with mode buttons, keypad and entry-delay countdown, in the theme's own colours |
 | [Camera](#m3-camera-card) | `m3-camera-card` | Cameras and doorbells, any vendor — a still at rest, live on demand, a ring that takes the card over |
 | [Doorbell](#m3-doorbell-card) | `m3-doorbell-card` | Doorbells and intercoms without video — a ring that takes the card over, a slider that opens the door |
+| [Lock](#m3-lock-card) | `m3-lock-card` | Door locks, one or several — state in the theme's colours, lock, unlock and open, a keypad for a code |
 
 ### 🧺 Household & planning
 
@@ -9666,6 +9667,92 @@ door: button.hallway_open_door
 | `talk_action` | object | – | Two-way audio, as on the camera card |
 | `show_events`, `events_hours`, `max_events`, `ring_overlay`, `ring_timeout`, `notify_*`, `scroll_on_expand` | | | As on the camera card |
 | `accent_color`, `text_color`, `card_background`, `glass_background`, `radius`, `corners`, `animation` | — | — | The usual shared appearance options. |
+
+</details>
+
+## M3 Lock Card
+
+Door locks on their own, without a camera or a doorbell around them: a front
+door, a security door with its own keypad, the garden gate. Each lock says its
+state in the theme's colours — green while locked, the warning colour while
+unlocked or open, the error colour when it is jammed — and gets a connected
+group of buttons: lock, unlock and, when the lock can pull the latch, open.
+The button for the current state is a full pill; a lock on its way somewhere
+pulses and holds its buttons until it gets there.
+
+A lock with a code asks for it on the [alarm card](#m3-alarm-card)'s keypad.
+Opening asks for a second tap ("Really open?") unless that is switched off, so
+a stray tap does not open the door.
+
+<details>
+<summary>Configuration, examples & options</summary>
+
+### One lock
+
+```yaml
+type: custom:m3-lock-card
+entity: lock.front_door
+battery: sensor.front_door_battery
+```
+
+The header is the lock: its name, its state and since when, and the battery
+as a chip. A tap on it opens the lock's details.
+
+### Several locks
+
+```yaml
+type: custom:m3-lock-card
+name: Doors
+entities:
+  - lock.front_door
+  - entity: lock.security_door
+    name: Security door
+    battery: sensor.security_door_battery
+  - entity: lock.garden_gate
+    icon: mdi:gate
+```
+
+The header sums them up — "All locked", or which ones are not — and each lock
+gets a row with its own buttons. A tap on a lock's icon opens its details.
+
+### Codes
+
+Home Assistant gives a lock's code format as a pattern (`code_format`, for
+example `^\d{4,6}$`). A lock that has one asks for the code before every
+action: digits only get the keypad, anything else a text field. A code that
+does not fit the pattern is turned away before it is sent; one the lock
+rejects clears the field and shakes it. The code lives only in the card while
+it is typed — it is not stored or logged.
+
+### What it shows
+
+| State | Colour | Buttons |
+| --- | --- | --- |
+| Locked | Green, or `accent_color` | "Lock" a full pill |
+| Unlocked | Warning colour | "Unlock" a full pill |
+| Open | Warning colour | "Open" a full pill |
+| Locking, unlocking, opening | Warning colour, the icon pulsing | The target in the warning colour, all held |
+| Jammed | Error colour, a "Jammed" pill | All three, in the error colour, to try again |
+| Unavailable | Neutral | Disabled |
+
+### Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `entity` | — | One lock |
+| `entities` | — | Several locks: an entity id, or `{entity, name, icon, battery}` |
+| `name` | friendly name / "Locks" | The card's title |
+| `icon` | follows the state | The header's icon |
+| `battery` | — | With one lock: a battery sensor, shown as a chip (low below 20 %) |
+| `show_open` | `true` | The "Open" button, for locks that support it |
+| `confirm_open` | `true` | A second tap before opening |
+| `confirm_unlock` | `false` | A second tap before unlocking |
+| `shape_by_state` | `false` | The card's corners square off while everything is locked |
+| `accent_color` | green | The locked colour |
+| `text_color`, `secondary_text_color`, `card_background` | theme | Colours |
+| `glass_background` | `true` | The suite's glass surface |
+| `radius`, `corners` | card | Corner radius, all or each |
+| `animation` | `auto` | `auto` follows the system's reduced-motion setting |
 
 </details>
 

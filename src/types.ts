@@ -4071,6 +4071,45 @@ export interface M3AlarmCardConfig extends DetailModeConfig, StateShapeConfig {
   card_version?: string;
 }
 
+/** One lock in the lock card: an entity id, or an entry with its own name, icon and battery. */
+export interface LockEntryConfig {
+  entity: string;
+  name?: string;
+  icon?: string;
+  /** A battery sensor (percent) shown as a chip by the lock. */
+  battery?: string;
+}
+
+export interface M3LockCardConfig extends DetailModeConfig, StateShapeConfig {
+  type: string;
+  /** One lock. Shorthand for `entities: [entity]`. */
+  entity?: string;
+  /** Several locks, each a row with its own buttons. */
+  entities?: (string | LockEntryConfig)[];
+  /** The card's title; with one lock, the lock's name. Default: the friendly name, or "Locks". */
+  name?: string;
+  /** The header icon. Default follows the state. */
+  icon?: string;
+  /** With one lock, its battery sensor. */
+  battery?: string;
+  /** The "Open" button, for locks that can pull the latch. Default true. */
+  show_open?: boolean;
+  /** Ask "Really open?" with a second tap before opening. Default true. */
+  confirm_open?: boolean;
+  /** Ask the same before unlocking. Default false. */
+  confirm_unlock?: boolean;
+  /** The locked colour. Default the suite's green. */
+  accent_color?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_background?: string;
+  animation?: "auto" | "on" | "off";
+  glass_background?: boolean;
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_version?: string;
+}
+
 export interface M3CheckinCardConfig extends DetailModeConfig, StateShapeConfig {
   type: string;
   /**

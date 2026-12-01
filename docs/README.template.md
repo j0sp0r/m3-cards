@@ -64,7 +64,7 @@ How to build it:
    - Energy: m3-energy-flow-card and m3-energy-usage-card. They read the energy
      dashboard, so only if it is set up; ask me in the plan if you can't tell.
    - Household: m3-appliance-card for washer, dryer, dishwasher; m3-vacuum-card.
-   - Security: m3-alarm-card, m3-openings-card, m3-leak-card, m3-battery-card,
+   - Security: m3-alarm-card, m3-lock-card, m3-openings-card, m3-leak-card, m3-battery-card,
      m3-availability-card, m3-updates-card.
 3. Prefer the cards that find things on their own (room, lights overview,
    battery, leak, availability, updates) over long hand-made entity lists.

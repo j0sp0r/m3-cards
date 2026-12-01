@@ -3280,6 +3280,33 @@ export const ALARM_MODE_ICONS: Record<string, string> = {
   armed_custom_bypass: "mdi:shield-star",
 };
 
+// ---- Lock card --------------------------------------------------------------
+export const DEFAULT_LOCK_RADIUS = RADIUS.card;
+/** The suite's header: a 44px squircle. */
+export const LOCK_HEADER_ICON = 44;
+export const LOCK_HEADER_ICON_RADIUS = RADIUS.squircle44;
+/** A lock's row when the card holds several: a 36px well and a button group. */
+export const LOCK_ROW_ICON = 36;
+export const LOCK_ROW_ICON_RADIUS = 12;
+/** The connected action buttons, as the alarm card's modes but lower. */
+export const LOCK_BUTTON_HEIGHT = 56;
+export const LOCK_ROW_BUTTON_HEIGHT = 40;
+export const LOCK_BUTTON_GAP = 3;
+export const LOCK_BUTTON_RADIUS_OUTER = 20;
+export const LOCK_BUTTON_RADIUS_INNER = 8;
+/** Locked is the calm, secure state: the suite's green unless an accent is set. */
+export const LOCK_SECURE_COLOR = PALETTE.ok;
+/** Unlocked or open: a heads-up in the theme's warning colour. */
+export const LOCK_OPEN_COLOR = "var(--warning-color, #ffa600)";
+export const LOCK_JAMMED_COLOR = "var(--error-color, #db4437)";
+export const LOCK_NEUTRAL_COLOR = "var(--secondary-text-color)";
+export const LOCK_ICON_TINT = 18;
+export const LOCK_PULSE_MS = 1400;
+/** A battery below this reads as low. */
+export const LOCK_BATTERY_LOW = 20;
+/** How long "Really open?" waits for the second tap. */
+export const LOCK_CONFIRM_MS = 4000;
+
 // ---- Openings card ----------------------------------------------------------
 /** Something open: a warm amber, a heads-up rather than an alarm. */
 export const OPENINGS_COLOR_OPEN = PALETTE.light;

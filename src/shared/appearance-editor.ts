@@ -109,6 +109,7 @@ export const STATE_FOLD_OPTIONS: Record<string, { shape?: boolean; fill?: boolea
   "custom:m3-vacuum-maintenance-card": { scroll: true },
   "custom:m3-checkin-card": { shape: true },
   "custom:m3-alarm-card": { shape: true },
+  "custom:m3-lock-card": { shape: true },
   "custom:m3-camera-card": { shape: true },
 };
 
