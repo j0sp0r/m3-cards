@@ -119,8 +119,12 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     };
   }
 
+  protected get mini(): boolean {
+    return false;
+  }
+
   public getCardSize(): number {
-    return this._config?.mode === "group" ? 4 : 5;
+    return this._config?.mode === "group" ? 4 : this.mini ? 3 : 5;
   }
 
   private get _language(): string {
@@ -400,7 +404,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     // A curtain's buttons sit side by side, the way it moves, a shutter's
     // stacked — unless `button_layout` says otherwise (#51).
     const layout = this._config?.button_layout;
-    const side = layout === "side" || (layout !== "stacked" && icons.sideways);
+    const side = this.mini || layout === "side" || (layout !== "stacked" && icons.sideways);
     const cls = compact ? "btn-compact" : side ? "btn-side" : "btn-stacked";
     return html`
       <div class="btn-row ${cls}">
@@ -579,11 +583,25 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         onClick: () => this._moreInfo(m.entity),
         right: posChip,
       })}
-      <div class="single-body ${m.available ? "" : "dimmed"}">
-        ${this._renderPreview(m)}
-        ${this._renderButtonRow(m, false)}
-      </div>
-      ${this._renderSlider(m)}
+      ${this.mini
+        ? html`
+            <div class="single-body mini-body ${m.available ? "" : "dimmed"}">
+              ${this._renderPreview(m)}
+              <div class="mini-controls">
+                ${m.features & (COVER_FEATURE.OPEN | COVER_FEATURE.STOP | COVER_FEATURE.CLOSE)
+                  ? this._renderButtonRow(m, false)
+                  : nothing}
+                ${this._renderSlider(m)}
+              </div>
+            </div>
+          `
+        : html`
+            <div class="single-body ${m.available ? "" : "dimmed"}">
+              ${this._renderPreview(m)}
+              ${this._renderButtonRow(m, false)}
+            </div>
+            ${this._renderSlider(m)}
+          `}
       ${this._renderTilt(m)}
     `;
   }
@@ -753,6 +771,29 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       .single-body.dimmed {
         opacity: 0.4;
         pointer-events: none;
+      }
+
+      .mini-body {
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .mini-controls {
+        flex: 1;
+        min-width: 0;
+      }
+      .mini-body .preview {
+        box-sizing: border-box;
+        width: min(72px, 30%);
+        height: auto;
+        aspect-ratio: 1;
+        border-radius: 16px;
+      }
+      .mini-controls .btn-side .cbtn {
+        min-height: 44px;
+        padding-inline: 0;
+      }
+      .mini-controls .slider {
+        height: 36px;
       }
 
       .preview {

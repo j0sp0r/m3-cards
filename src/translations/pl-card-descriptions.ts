@@ -20,6 +20,7 @@ export const polishCardDescriptions = new Map([
   ["m3-cost-card", "Koszty dzienne, prognoza kosztów i porównanie z poprzednimi okresami."],
   ["m3-counter-card", "Stan licznika z przewijanymi cyframi, np. dla zużycia energii elektrycznej."],
   ["m3-cover-card", "Obsługa rolet, żaluzji i grup. Przyciski, pozycja i lamele dopasowują się do możliwości urządzenia."],
+  ["m3-cover-card-mini", "Kompaktowa obsługa rolet i żaluzji: poziome przyciski i suwak pozycji obok podglądu."],
   ["m3-detail-card", "Duża bieżąca wartość, wygładzona krzywa historii i zmiana w wybranym okresie."],
   ["m3-energy-card", "Wykres słupkowy energii na dzień, godzinę lub miesiąc. Dla fotowoltaiki przebieg dnia z prognozą."],
   ["m3-energy-flow-card", "Dzisiejsze przepływy energii między fotowoltaiką, siecią i domem."],

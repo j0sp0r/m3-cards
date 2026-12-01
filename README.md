@@ -9,7 +9,7 @@
 Material 3–inspired, native Lovelace cards for Home Assistant — built with
 TypeScript + [Lit](https://lit.dev), **without** any dependency on
 `button-card`, `card-mod`, `mod-card`, or `stack-in-card`. A single bundle
-(`m3-cards.js`) registers **62 cards**, all sharing one design language.
+(`m3-cards.js`) registers **63 cards**, all sharing one design language.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
 simulated values, scenarios and a phone view, in the browser. Nothing to install,
@@ -176,6 +176,7 @@ card links to its full documentation further down.
 | [Media](#m3-media-card) | `m3-media-card` | Media player with artwork colors, wave sliders and a library browser |
 | [Button](#m3-button-card) | `m3-button-card` | Generic button/entity card for any domain |
 | [Cover](#m3-cover-card) | `m3-cover-card` | Blinds/shutters that adapt to the device's capabilities, plus a group mode |
+| [Cover Mini](#m3-cover-card-mini) | `m3-cover-card-mini` | Compact horizontal controls and a position slider beside the cover preview |
 | [Lights Overview](#m3-lights-overview-card) | `m3-lights-overview-card` | Every light grouped by area, with separate display and toggle filters |
 | [Chip Buttons](#m3-chip-buttons-card) | `m3-chip-buttons-card` | A row of compact entity pills, each with its own actions |
 
@@ -3692,6 +3693,22 @@ entity: cover.living_room
 > switches into one `cover` entity, unlocking the position/preview features.
 
 </details>
+
+## M3 Cover Card Mini
+
+The mini layout places the open, stop and close buttons in a horizontal row
+on the right, with the position slider directly below. The animated cover
+preview sits on the left. When the preview is hidden, the controls use the
+full width.
+
+```yaml
+type: custom:m3-cover-card-mini
+entity: cover.living_room
+```
+
+The mini variant uses the [Cover Card](#m3-cover-card) options. In single
+mode its buttons are always horizontal. Group mode uses the Cover Card's
+list layout.
 
 ## M3 Leak Card
 

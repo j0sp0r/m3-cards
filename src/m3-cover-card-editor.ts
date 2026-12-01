@@ -152,19 +152,23 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
                 },
               },
             ]),
-        {
-          name: "button_layout",
-          selector: {
-            select: {
-              mode: "dropdown",
-              options: [
-                { value: "auto", label: this._t("editor_cover_buttons_auto") },
-                { value: "stacked", label: this._t("editor_cover_buttons_stacked") },
-                { value: "side", label: this._t("editor_cover_buttons_side") },
-              ],
-            },
-          },
-        },
+        ...(this._config?.type === "custom:m3-cover-card-mini"
+          ? []
+          : [
+              {
+                name: "button_layout",
+                selector: {
+                  select: {
+                    mode: "dropdown",
+                    options: [
+                      { value: "auto", label: this._t("editor_cover_buttons_auto") },
+                      { value: "stacked", label: this._t("editor_cover_buttons_stacked") },
+                      { value: "side", label: this._t("editor_cover_buttons_side") },
+                    ],
+                  },
+                },
+              },
+            ]),
         {
           name: "slider_style",
           selector: {

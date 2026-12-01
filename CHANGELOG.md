@@ -12,6 +12,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   that watches a gate and a wicket gate gets a button for each, with its own
   name, icon, question and feedback entity. The editor offers a second door
   (#85).
+- **Cover card mini (`m3-cover-card-mini`, card 63):** the cover card with
+  its preview on the left and open, stop and close in a row beside it, the
+  position slider under them. Same options and editor as the cover card.
+  Thanks to @luisfmelo (#82)!
 - **Detail card and details dialog, state intervals:** hovering a stretch of
   the state bar, or tapping it on a phone, shows its state, start, end and
   length; the list of changes under the bar says how long each lasted (#83).

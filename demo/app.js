@@ -170,6 +170,7 @@ function views() {
         { type: "custom:m3-light-card", entity: "light.floor_lamp" },
         { type: "custom:m3-media-card", entity: "media_player.living_room" },
         { type: "custom:m3-cover-card", entity: "cover.living_room" },
+        { type: "custom:m3-cover-card-mini", entity: "cover.living_room" },
       ]],
     ],
     climate: [

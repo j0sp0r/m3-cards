@@ -25,6 +25,7 @@ body:
         - Cost (m3-cost-card)
         - Counter (m3-counter-card)
         - Cover (m3-cover-card)
+        - Cover Mini (m3-cover-card-mini)
         - Detail (m3-detail-card)
         - Doorbell (m3-doorbell-card)
         - Energy (m3-energy-card)

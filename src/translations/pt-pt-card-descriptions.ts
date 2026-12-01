@@ -18,6 +18,7 @@ export const portuguesePtCardDescriptions = new Map([
   ["m3-cost-card", "Custos diários, previsão de custos e comparação com períodos anteriores."],
   ["m3-counter-card", "Leitura de um contador com algarismos animados, por exemplo para acompanhar o consumo de eletricidade."],
   ["m3-cover-card", "Controlo de estores, persianas e grupos. Os botões, a posição e as lâminas adaptam-se ao dispositivo."],
+  ["m3-cover-card-mini", "Controlo compacto de estores e persianas, com botões horizontais e um controlo de posição ao lado da pré-visualização."],
   ["m3-detail-card", "Valor em destaque, evolução ao longo do período escolhido e outras entidades do mesmo dispositivo."],
   ["m3-energy-card", "Gráfico de barras de energia por dia, hora ou mês, com previsão para a produção solar."],
   ["m3-energy-flow-card", "Diagrama dos fluxos de energia de hoje entre os painéis solares, a rede elétrica e a casa."],
