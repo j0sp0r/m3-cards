@@ -3295,6 +3295,8 @@ export const LOCK_HEADER_ICON_RADIUS = RADIUS.squircle44;
 /** A lock's row when the card holds several: a 36px well and a button group. */
 export const LOCK_ROW_ICON = 36;
 export const LOCK_ROW_ICON_RADIUS = 12;
+/** Each lock's plate when the card holds several. */
+export const LOCK_ROW_RADIUS = 20;
 /** The connected action buttons, as the alarm card's modes but lower. */
 export const LOCK_BUTTON_HEIGHT = 56;
 export const LOCK_ROW_BUTTON_HEIGHT = 40;

@@ -173,6 +173,9 @@ function views() {
       ]],
     ],
     climate: [
+      [t("Outside", "Draußen"), [
+        { type: "custom:m3-weather-card", entity: "weather.home", show_clock: true, variant: "show_clock" },
+      ]],
       [t("Living room", "Wohnzimmer"), [
         { type: "custom:m3-climate-card", entity: "climate.living_room", temperature_sensor: "sensor.living_room_temperature", humidity_sensor: "sensor.living_room_humidity", show_presets: true },
         { type: "custom:m3-detail-card", entity: "sensor.living_room_temperature", secondary_entity: "sensor.living_room_humidity", show_related: false, details: "hidden" },
@@ -239,6 +242,15 @@ function views() {
       ]],
     ],
     household: [
+      [t("Bins", "Müll"), (() => {
+        const bins = ["sensor.waste_recycling", "sensor.waste_paper", "sensor.waste_organic", "sensor.waste_residual"];
+        return [
+          { type: "custom:m3-waste-card", entities: bins, layout: "row", variant: "layout: row" },
+          { type: "custom:m3-waste-card", entities: ["sensor.waste_organic"], layout: "tile", variant: "layout: tile", grid_options: { columns: 6 } },
+          { type: "custom:m3-waste-card", entities: ["sensor.waste_residual"], layout: "tile", hero_primary: "date", variant: "hero_primary: date", grid_options: { columns: 6 } },
+          { type: "custom:m3-waste-card", entities: bins, layout: "pill", variant: "layout: pill" },
+        ];
+      })()],
       [t("Appliances", "Geräte"), [
         { type: "custom:m3-appliance-card", entity: "sensor.washer_state", name: t("Washing machine", "Waschmaschine"), icon: "mdi:washing-machine",
           progress: { percentage_entity: "sensor.washer_progress", remaining_entity: "sensor.washer_remaining" },
@@ -322,7 +334,9 @@ function views() {
           ["kitchen", [["light.kitchen", "mdi:ceiling-light"], ["light.kitchen_counter", "mdi:light-recessed"]]],
           ["office", [["light.desk", "mdi:desk-lamp"], ["switch.desk_plug", "mdi:power-socket-eu"]]],
           ["bedroom", [["light.bedroom", "mdi:ceiling-light"], ["light.bedside", "mdi:lamp"]]],
-        ].map(([area, buttons], i) => foldedRoom(area, buttons, i === 0 ? { variant: "mode: manual · collapsible" } : { untitled: true }))],
+        ].map(([area, buttons], i) => foldedRoom(area, buttons,
+          i === 0 ? { variant: "folded_sensors: [temperature, humidity, windows]", folded_sensors: ["temperature", "humidity", "windows"] }
+            : i === 1 ? { untitled: true, folded_sensors: ["temperature"] } : { untitled: true }))],
         [t("Headings", "Überschriften"), ["simple", "status", "divider", "collapsible"].map((style) => ({
           type: "custom:m3-heading-card", style, title: t("Living room", "Wohnzimmer"), icon: "mdi:sofa", variant: `style: ${style}`,
           ...(style === "divider" ? { label: t("Living room", "Wohnzimmer") } : {}),
@@ -347,6 +361,12 @@ function views() {
           { camera: "camera.garden", name: t("Garden", "Garten"), icon: "mdi:flower-outline", motion: "binary_sensor.garden_motion" },
           { camera: "camera.driveway", name: t("Driveway", "Einfahrt"), icon: "mdi:car-outline", motion: "binary_sensor.driveway_motion" },
         ] },
+        { type: "custom:m3-camera-card", variant: "door_action.style: slide", cameras: [{
+          camera: "camera.front_door", name: t("Front door", "Haustür"), icon: "mdi:doorbell-video",
+          doorbell: "event.front_door_ding", person: "binary_sensor.front_door_person", package: "event.front_door_package",
+          door_action: { style: "slide", tap_action: { action: "perform-action", perform_action: "lock.unlock", target: { entity_id: "lock.front_door" } }, feedback_entity: "lock.front_door" },
+          talk_action: { tap_action: { action: "none" } },
+        }] },
       ]],
       [t("Alarm", "Alarm"), [
         { type: "custom:m3-alarm-card", entity: "alarm_control_panel.home" },

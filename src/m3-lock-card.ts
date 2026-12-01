@@ -28,6 +28,7 @@ import {
   LOCK_ROW_BUTTON_HEIGHT,
   LOCK_ROW_ICON,
   LOCK_ROW_ICON_RADIUS,
+  LOCK_ROW_RADIUS,
   LOCK_SECURE_COLOR,
   STATUS_PILL_TINT,
   resolveCornerRadius,
@@ -356,6 +357,8 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       "lock-err-bg": errTint,
       "lock-err-ink": foregroundOn(LOCK_JAMMED_COLOR, errTint, 4.5, this),
       "lock-button-bg": tintOn(this, "var(--primary-text-color)", undefined, 6),
+      "lock-row-bg": tintOn(this, "var(--primary-text-color)", undefined, 4),
+      "lock-row-button-bg": tintOn(this, "var(--primary-text-color)", undefined, 9),
       "lock-focus": foregroundOn(accent, "var(--card-background-color)", 3, this),
       // The keypad's own variables, under the names it reads.
       "alarm-key-bg": keyBg,
@@ -407,6 +410,17 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
     const low = level < LOCK_BATTERY_LOW;
     const icon = low ? "mdi:battery-alert-variant-outline" : level >= 90 ? "mdi:battery" : `mdi:battery-${Math.max(10, Math.floor(level / 10) * 10)}`;
     return html`<span class="chip ${low ? "low" : ""}" title=${this._t("lock_battery")}>
+      <ha-icon icon=${icon}></ha-icon>${level} %
+    </span>`;
+  }
+
+  /** In a row the battery is a quiet note after the state, not a pill: the line stays light. */
+  private _batteryInline(e: LockEntryConfig) {
+    const level = this._battery(e);
+    if (level === undefined) return nothing;
+    const low = level < LOCK_BATTERY_LOW;
+    const icon = low ? "mdi:battery-alert-variant-outline" : level >= 90 ? "mdi:battery" : `mdi:battery-${Math.max(10, Math.floor(level / 10) * 10)}`;
+    return html`<span class="battery ${low ? "low" : ""}" title=${this._t("lock_battery")}>
       <ha-icon icon=${icon}></ha-icon>${level} %
     </span>`;
   }
@@ -481,7 +495,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
           <div class="row-text">
             <div class="row-name">${name}</div>
             <div class="row-state">
-              <span class="state-${phase}">${this._phaseText(phase)}</span>${this._batteryChip(e)}
+              <span class="state-${phase}">${this._phaseText(phase)}</span>${this._batteryInline(e)}
             </div>
           </div>
           ${this._renderButtons(e.entity, stateObj, phase, true)}
@@ -743,17 +757,21 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       .rows {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 6px;
       }
+      /* Each lock is a plate of its own: the rows no longer run together. */
       .row {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 10px;
+        padding: 10px;
+        border-radius: ${unsafeCSS(LOCK_ROW_RADIUS)}px;
+        background: var(--lock-row-bg);
       }
       .row-main {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
         min-width: 0;
       }
       .well {
@@ -772,7 +790,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 3px;
       }
       .row-name {
         font-size: 14px;
@@ -795,11 +813,27 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .row-state .chip {
-        height: 20px;
+      .battery {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        font-variant-numeric: tabular-nums;
+        --mdc-icon-size: 14px;
+      }
+      .battery::before {
+        content: "·";
+        margin-right: 4px;
+      }
+      .battery.low {
+        color: var(--lock-warn-ink);
+        font-weight: 600;
       }
       .buttons.small {
         flex-shrink: 0;
+      }
+      .row .btn:not(.active):not(.target):not(.confirming):not(.jammed) {
+        background: var(--lock-row-button-bg);
       }
       .buttons.small .btn {
         flex: 0 0 auto;

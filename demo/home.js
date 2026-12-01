@@ -399,7 +399,7 @@ export const NAMES_DE = {
     "sensor.office_temperature": "Temperatur Büro", "sensor.office_humidity": "Luftfeuchte Büro", "switch.desk_plug": "Schreibtisch-Steckdose",
     "sensor.desk_plug_power": "Schreibtisch", "light.bathroom": "Bad", "sensor.bathroom_temperature": "Temperatur Bad",
     "sensor.bathroom_humidity": "Luftfeuchte Bad", "fan.bathroom": "Lüfter Bad", "binary_sensor.bathroom_leak": "Hinter dem Waschbecken",
-    "light.hallway": "Flur", "lock.front_door": "Haustür", "lock.patio_door": "Terrassentür", "lock.garden_gate": "Gartentor", "camera.front_door": "Haustür", "camera.garden": "Garten", "camera.driveway": "Einfahrt", "binary_sensor.front_door": "Haustür", "alarm_control_panel.home": "Haus",
+    "light.hallway": "Flur", "lock.front_door": "Haustür", "lock.patio_door": "Terrassentür", "sensor.patio_door_battery": "Terrassentür", "lock.garden_gate": "Gartentor", "camera.front_door": "Haustür", "camera.garden": "Garten", "camera.driveway": "Einfahrt", "binary_sensor.front_door": "Haustür", "alarm_control_panel.home": "Haus",
     "binary_sensor.smoke_hallway": "Rauchmelder", "sensor.smoke_hallway_battery": "Rauchmelder", "sensor.washer_state": "Waschmaschine",
     "sensor.washer_power": "Waschmaschine", "sensor.dryer_state": "Trockner", "sensor.dryer_power": "Trockner",
     "binary_sensor.utility_leak": "Neben der Waschmaschine", "valve.main_water": "Hauptwasser", "light.garden": "Garten",
