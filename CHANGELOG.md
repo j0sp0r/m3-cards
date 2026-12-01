@@ -93,6 +93,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   pressed; the code sits in a field of its own with dots that pop in; the
   last row is delete, 0 and a filled confirm; cancel is a close button by
   the title.
+  It unfolds when it opens, its keys popping in row by row, and the remote
+  card's number pad (`show_numpad`) follows the same look, enter filled.
 
 - **The new options are in the editors:** `shape_by_state`, `active_fill`,
   `collapsible`, `default_collapsed`, `scroll_on_expand` and `fold_when_idle`

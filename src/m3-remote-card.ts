@@ -47,6 +47,7 @@ import {
   REMOTE_NOW_PLAYING_HEIGHT,
   REMOTE_NOW_PLAYING_RADIUS,
   REMOTE_NOW_PLAYING_TINT,
+  KEYPAD_MAX_WIDTH,
   REMOTE_NUMPAD_HEIGHT,
   REMOTE_NUMPAD_RADIUS,
   REMOTE_OK_RADIUS_PRESSED,
@@ -1072,10 +1073,11 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       <div class="numpad">
         ${digits.map((key) => {
           const label = key.startsWith("digit_") ? key.slice(6) : key === "dash" ? "—" : "↵";
+          const icon = key === "dash" ? "mdi:minus" : key === "enter" ? "mdi:keyboard-return" : undefined;
           const id = `np-${key}`;
           return html`
             <button
-              class=${classMap({ "num-btn": true, pressed: this._pressed === id })}
+              class=${classMap({ "num-btn": true, enter: key === "enter", dash: key === "dash", pressed: this._pressed === id })}
               type="button"
               aria-label=${label}
               ?disabled=${!this._canSend(key)}
@@ -1085,7 +1087,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
               @pointerleave=${() => this._release()}
               @click=${() => this._send(key)}
             >
-              ${label}
+              ${icon ? html`<ha-icon icon=${icon}></ha-icon>` : label}
             </button>
           `;
         })}
@@ -1752,30 +1754,60 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
 
       /* ---- numpad ---- */
 
+      /* The same pad as the alarm and lock cards' keypad: pills across the
+         card's width that square off and give while pressed, enter filled. */
       .numpad {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+        max-width: ${KEYPAD_MAX_WIDTH}px;
+        margin: 0 auto;
       }
 
       .num-btn {
         height: ${REMOTE_NUMPAD_HEIGHT}px;
+        min-width: 0;
         border: none;
-        border-radius: ${REMOTE_NUMPAD_RADIUS}px;
+        border-radius: ${REMOTE_NUMPAD_HEIGHT / 2}px;
         background: rgba(128, 128, 128, 0.16);
         color: var(--m3rc-text);
-        font-size: 17px;
+        font-size: 19px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         font-family: inherit;
         cursor: pointer;
-        transition: border-radius 180ms ${unsafeCSS(STANDARD_EASING)};
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        --mdc-icon-size: 22px;
+        transition:
+          border-radius 160ms ${unsafeCSS(STANDARD_EASING)},
+          transform 160ms ${unsafeCSS(STANDARD_EASING)},
+          background-color 160ms ${unsafeCSS(STANDARD_EASING)};
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .num-btn.dash {
+        background: transparent;
+        box-shadow: inset 0 0 0 1.5px rgba(128, 128, 128, 0.16);
+      }
+
+      .num-btn.enter {
+        background: var(--m3rc-accent);
+        color: var(--m3rc-accent-ink);
       }
 
       .num-btn.pressed {
-        border-radius: 10px;
+        border-radius: ${REMOTE_NUMPAD_RADIUS}px;
+        transform: scale(0.94);
         background: var(--m3rc-accent);
         color: var(--m3rc-accent-ink);
+      }
+
+      .num-btn:disabled {
+        opacity: 0.4;
+        cursor: default;
       }
 
       /* ---- apps ---- */

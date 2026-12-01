@@ -4,7 +4,10 @@ import {
   ALARM_KEY_RADIUS_PRESSED,
   ALARM_KEY_SIZE,
   ALARM_SHAKE_MS,
+  KEYPAD_KEY_IN_MS,
   KEYPAD_MAX_WIDTH,
+  KEYPAD_STAGGER_MS,
+  KEYPAD_UNFOLD_MS,
 } from "../const";
 import { STANDARD_EASING } from "./animation";
 import type { CodeFormat } from "./alarm";
@@ -54,7 +57,10 @@ export function renderKeypad(p: KeypadParams): TemplateResult {
     }
   };
   const shake = p.shake % 2 ? "shake-a" : p.shake ? "shake-b" : "";
+  // The wrapper unfolds from nothing (grid rows 0fr → 1fr) so the card grows
+  // smoothly instead of jumping; the keys follow one after another.
   return html`
+    <div class="keypad-unfold"><div class="keypad-clip">
     <div class="keypad ${shake}" @keydown=${onKey}>
       <div class="keypad-head">
         <div class="keypad-title">${p.title}</div>
@@ -71,10 +77,10 @@ export function renderKeypad(p: KeypadParams): TemplateResult {
             </div>
             ${p.error ? html`<div class="keypad-error" role="alert">${p.error}</div>` : nothing}
             <div class="keypad-grid">
-              ${DIGITS.map((d) => key(d, () => p.onDigit(d), p.busy))}
-              ${key(p.labels.delete, p.onDelete, p.busy || !p.code, "mdi:backspace-outline", "delete")}
-              ${key("0", () => p.onDigit("0"), p.busy)}
-              ${key(p.labels.confirm, p.onSubmit, p.busy || !p.code, "mdi:check", "confirm")}
+              ${DIGITS.map((d, i) => key(d, () => p.onDigit(d), p.busy, undefined, "digit", i))}
+              ${key(p.labels.delete, p.onDelete, p.busy || !p.code, "mdi:backspace-outline", "delete", 9)}
+              ${key("0", () => p.onDigit("0"), p.busy, undefined, "digit", 10)}
+              ${key(p.labels.confirm, p.onSubmit, p.busy || !p.code, "mdi:check", "confirm", 11)}
             </div>
           `
         : html`
@@ -93,11 +99,21 @@ export function renderKeypad(p: KeypadParams): TemplateResult {
             ${p.error ? html`<div class="keypad-error" role="alert">${p.error}</div>` : nothing}
           `}
     </div>
+    </div></div>
   `;
 }
 
-function key(label: string, onClick: () => void, disabled: boolean, icon?: string, kind = "digit"): TemplateResult {
-  return html`<button class="keypad-key ${kind}" aria-label=${label} title=${icon ? label : nothing} ?disabled=${disabled} @click=${onClick}>
+function key(label: string, onClick: () => void, disabled: boolean, icon?: string, kind = "digit", index = 0): TemplateResult {
+  // Row by row, then a little along the row: the pad fills in from the top.
+  const delay = Math.floor(index / 3) * KEYPAD_STAGGER_MS + (index % 3) * (KEYPAD_STAGGER_MS / 3);
+  return html`<button
+    class="keypad-key ${kind}"
+    style=${`animation-delay: ${delay}ms;`}
+    aria-label=${label}
+    title=${icon ? label : nothing}
+    ?disabled=${disabled}
+    @click=${onClick}
+  >
     ${icon ? html`<ha-icon icon=${icon}></ha-icon>` : label}
   </button>`;
 }
@@ -109,6 +125,50 @@ export const keypadStyles = css`
      square off and give a little when pressed; the code sits in a field of
      its own, its dots popping in; the last row is delete, 0 and a filled
      confirm. Wide cards cap the pad so the keys do not turn into bars. */
+  .keypad-unfold {
+    display: grid;
+    grid-template-rows: 1fr;
+    animation: keypad-unfold ${unsafeCSS(KEYPAD_UNFOLD_MS)}ms ${EASING};
+  }
+
+  .keypad-clip {
+    min-height: 0;
+    overflow: hidden;
+    /* Room for the focus ring and the pressed keys' outline. */
+    padding: 2px;
+    margin: -2px;
+  }
+
+  @keyframes keypad-unfold {
+    from {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+    to {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+  }
+
+  .keypad-key,
+  .keypad-field,
+  .keypad-text {
+    /* backwards, not both: a held fill would pin the transform and the
+       pressed key could no longer give. */
+    animation: keypad-key-in ${unsafeCSS(KEYPAD_KEY_IN_MS)}ms ${EASING} backwards;
+  }
+
+  @keyframes keypad-key-in {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
   .keypad {
     display: flex;
     flex-direction: column;
@@ -327,6 +387,8 @@ export const keypadStyles = css`
       transition: none;
     }
 
+    .keypad-unfold,
+    .keypad-key,
     .keypad-dot,
     .keypad .keypad-field,
     .keypad .keypad-text {

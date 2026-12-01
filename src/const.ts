@@ -2953,8 +2953,9 @@ export const REMOTE_TILE_COLUMNS = 5;
 export const REMOTE_ACTIVE_OUTLINE = 1.5;
 export const REMOTE_ACTIVE_TINT = 22;
 
-export const REMOTE_NUMPAD_HEIGHT = 46;
-export const REMOTE_NUMPAD_RADIUS = 16;
+export const REMOTE_NUMPAD_HEIGHT = 52;
+/** Pressed: the pill squares off to this. */
+export const REMOTE_NUMPAD_RADIUS = 14;
 
 /** How long a held direction waits before repeating, and then how often. */
 export const REMOTE_REPEAT_DELAY = 400;
@@ -3262,6 +3263,10 @@ export const ALARM_KEY_RADIUS_PRESSED = 14;
 export const ALARM_KEY_GAP = 8;
 /** The keypad fills the card up to this width, centred beyond it. */
 export const KEYPAD_MAX_WIDTH = 420;
+/** Opening: the pad unfolds, its keys pop in row by row. */
+export const KEYPAD_UNFOLD_MS = 320;
+export const KEYPAD_KEY_IN_MS = 240;
+export const KEYPAD_STAGGER_MS = 40;
 /** Warning (arming, entry delay) and error (triggered) follow the theme. */
 export const ALARM_WARNING_COLOR = "var(--warning-color, #ffa600)";
 export const ALARM_ERROR_COLOR = "var(--error-color, #db4437)";
