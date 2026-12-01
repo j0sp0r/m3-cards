@@ -1724,6 +1724,8 @@ const ptPt: CustomTranslations = {
   waste_count: "Caixas {n}",
   waste_ack: "Marcar como lançado",
   waste_timeline_label: "Próximas duas semanas",
+  waste_timeline_week: "Próxima semana",
+  waste_timeline_days: "Próximos {n} dias",
   editor_clock_style_section: "Estilo",
   editor_clock_style: "Estilo de relógio",
   editor_clock_size: "Tamanho",

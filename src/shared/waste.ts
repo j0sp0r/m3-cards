@@ -12,19 +12,40 @@ export function wasteDaysFromState(state: string | undefined, now: Date = new Da
   if (!state) return undefined;
   const s = state.trim();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const ymd = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])/.exec(s);
+  const days = (y: number, m: number, d: number): number | undefined => {
+    if (m < 1 || m > 12 || d < 1 || d > 31) return undefined;
+    const at = new Date(y, m - 1, d);
+    return Math.round((at.getTime() - today.getTime()) / 86400_000);
+  };
+  // A plain count first: "3", "3.0", "3,0".
+  if (/^-?\d+(?:[.,]\d+)?$/.test(s) && !/^\d{4}$/.test(s)) return Math.round(Number(s.replace(",", ".")));
+  // Year first: 2026-11-26, 2026/11/26, 2026.11.26, 2026-11-6 — or a timestamp.
+  const ymd = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:$|[T ])/.exec(s);
   if (ymd) {
     // A timestamp carries its own zone: the local calendar day it falls on.
     // A bare date is already a calendar day.
-    const at =
-      s.length > 10 && !isNaN(Date.parse(s))
-        ? new Date(Date.parse(s))
-        : new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
-    const day = new Date(at.getFullYear(), at.getMonth(), at.getDate());
-    return Math.round((day.getTime() - today.getTime()) / 86400_000);
+    if (s.length > 10 && /[T ]\d/.test(s) && !isNaN(Date.parse(s))) {
+      const at = new Date(Date.parse(s));
+      return days(at.getFullYear(), at.getMonth() + 1, at.getDate());
+    }
+    return days(Number(ymd[1]), Number(ymd[2]), Number(ymd[3]));
   }
-  const n = Number(s.replace(",", "."));
-  return Number.isFinite(n) ? Math.round(n) : undefined;
+  // Day first, as most of Europe writes it: 26.11.2026, 26-11-2026, 26/11/2026.
+  // With a slash and a middle part above 12 it can only be the US order.
+  const dmy = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{4})(?:$|[T ,])/.exec(s);
+  if (dmy) {
+    const a = Number(dmy[1]);
+    const b = Number(dmy[3]);
+    const usOrder = dmy[2] === "/" && b > 12 && a <= 12;
+    return usOrder ? days(Number(dmy[4]), a, b) : days(Number(dmy[4]), b, a);
+  }
+  // A written date with a four-digit year ("Fri Nov 27 2026", "27 November
+  // 2026"): whatever the browser understands. A bare year is never a count.
+  if (/\d{4}/.test(s) && /[a-z]/i.test(s) && !isNaN(Date.parse(s))) {
+    const at = new Date(Date.parse(s));
+    return days(at.getFullYear(), at.getMonth() + 1, at.getDate());
+  }
+  return undefined;
 }
 
 /**

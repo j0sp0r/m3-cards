@@ -1625,6 +1625,8 @@ const nlBe: CustomTranslations = {
   waste_count: "{n} containers",
   waste_ack: "Als buitengezet markeren",
   waste_timeline_label: "Komende twee weken",
+  waste_timeline_week: "Komende week",
+  waste_timeline_days: "Komende {n} dagen",
   editor_clock_style_section: "Stijl",
   editor_clock_style: "Klokstijl",
   editor_clock_size: "Grootte",

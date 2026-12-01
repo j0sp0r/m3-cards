@@ -705,7 +705,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
     }
     return html`
       <div class="timeline-block">
-        <div class="tl-label">${this._t("waste_timeline_label")}</div>
+        <div class="tl-label">${timelineDays === 7 ? this._t("waste_timeline_week") : timelineDays === 14 ? this._t("waste_timeline_label") : this._t("waste_timeline_days").replace("{n}", String(timelineDays))}</div>
         <div class="tl-track">
           <div class="tl-line"></div>
           ${dots}

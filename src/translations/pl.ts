@@ -1758,6 +1758,8 @@ const pl: CustomTranslations = {
   waste_count: "{n} pojemników",
   waste_ack: "Oznacz jako wystawione",
   waste_timeline_label: "Następne dwa tygodnie",
+  waste_timeline_week: "Następny tydzień",
+  waste_timeline_days: "Następne {n} dni",
   editor_clock_style_section: "Styl",
   editor_clock_style: "Styl zegara",
   editor_clock_size: "Rozmiar",

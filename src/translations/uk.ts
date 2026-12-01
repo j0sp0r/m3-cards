@@ -1602,6 +1602,8 @@ const uk: CustomTranslations = {
   waste_count: "{n} контейнери",
   waste_ack: "Позначити як виданий",
   waste_timeline_label: "Наступні два тижні",
+  waste_timeline_week: "Наступний тиждень",
+  waste_timeline_days: "Наступні {n} днів",
   editor_clock_style_section: "Стиль",
   editor_clock_style: "Стиль годинника",
   editor_clock_size: "Розмір",

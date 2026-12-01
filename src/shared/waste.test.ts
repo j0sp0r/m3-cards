@@ -26,6 +26,21 @@ describe("wasteDaysFromState", () => {
     expect(wasteDaysFromState("2.4", now)).toBe(2);
   });
 
+  it("reads the other ways a date gets written", () => {
+    expect(wasteDaysFromState("2026/12/01", now)).toBe(5);
+    expect(wasteDaysFromState("2026-12-1", now)).toBe(5);
+    expect(wasteDaysFromState("01.12.2026", now)).toBe(5);
+    expect(wasteDaysFromState("1-12-2026", now)).toBe(5);
+    expect(wasteDaysFromState("01/12/2026", now)).toBe(5);
+    expect(wasteDaysFromState("12/31/2026", now)).toBe(35);
+    expect(wasteDaysFromState("Tue Dec 01 2026", now)).toBe(5);
+    expect(wasteDaysFromState("1 December 2026", now)).toBe(5);
+  });
+
+  it("never reads a bare year as a day count", () => {
+    expect(wasteDaysFromState("2026", now)).toBeUndefined();
+  });
+
   it("knows nothing for an unreadable state", () => {
     for (const s of [undefined, "", "unknown", "unavailable", "Restmüll"]) {
       expect(wasteDaysFromState(s, now)).toBeUndefined();

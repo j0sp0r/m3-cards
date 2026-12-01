@@ -141,6 +141,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Waste card:** the timeline's label said "Next two weeks" whatever
+  `timeline_days` was set to; it now says "Next week", "Next two weeks" or
+  "Next N days". Sensors whose state is a date in another order than
+  `2026-12-04` — `04.12.2026`, `04/12/2026`, `2026/12/04`, `2026-12-4` or a
+  written date — are read as that date, and a bare year is never a day
+  count.
+
 - **Climate card, expressive, inside a group card (#80):** the group takes
   its children's padding away, but the heat/cool glow is a frame the card
   draws itself, so the icon, the name and the buttons sat on it. While the
