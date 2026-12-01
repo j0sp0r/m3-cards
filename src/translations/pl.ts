@@ -17,7 +17,7 @@ const pl: CustomTranslations = {
   current_temperature: "Aktualna temperatura",
   current_humidity: "Aktualna wilgotność",
   unavailable: "Niedostępne",
-  open: "Otwórz",
+  open: "Otwarte",
   select_preset: "Wybierz ustawienie wstępne",
   fan_mode: "Prędkość wentylatora",
   fan_mode_auto: "Auto",
