@@ -317,6 +317,15 @@ function views() {
           { ...flow, layout: "compact", variant: "layout: compact" },
           { type: "custom:m3-power-summary-card", grid_entity: "sensor.grid_power", consumption_entity: "sensor.house_power", solar_entity: "sensor.solar_power", layout: "compact", variant: "layout: compact" },
         ]],
+        [t("Shape and colour by state", "Form und Farbe nach Zustand"), [
+          { type: "custom:m3-climate-card-mini", entity: "climate.living_room", shape_by_state: true, active_fill: true, variant: "shape_by_state · active_fill" },
+          { type: "custom:m3-climate-card-mini", entity: "climate.bedroom", shape_by_state: true, power_fill: "solid", variant: "power_fill: solid" },
+          { type: "custom:m3-media-card", entity: "media_player.living_room", shape_by_state: true, active_fill: true, variant: "shape_by_state · active_fill" },
+        ]],
+        [t("Folding", "Einklappen"), [
+          { type: "custom:m3-climate-card", entity: "climate.office", style: "expressive", collapsible: true, variant: "collapsible" },
+          { type: "custom:m3-vacuum-card", entity: "vacuum.robo", collapsible: true, fold_when_idle: true, variant: "fold_when_idle" },
+        ]],
         [t("Switches", "Schalter"), ["segmented", "status", "swipe"].map((style) => ({ ...checkin, style, variant: `style: ${style}` }))],
         [t("People and status", "Personen und Status"), [
           { type: "custom:m3-presence-card", auto_discover: true, layout: "compact", variant: "layout: compact" },

@@ -261,7 +261,10 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     this._fold.sync(this._isOn);
-    const el = this.renderRoot.querySelector(".wave-slider") as HTMLElement | null;
+    // The slider when there is one, for its wave; otherwise the card's inner
+    // box, so a layout without the slider still learns its width and does not
+    // stay "narrow" (icons without labels) at the default it starts from.
+    const el = (this.renderRoot.querySelector(".wave-slider") ?? this.renderRoot.querySelector(".card-inner")) as HTMLElement | null;
     if (el && this._resizeObserver) {
       this._resizeObserver.disconnect();
       this._resizeObserver.observe(el);

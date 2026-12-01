@@ -36,6 +36,15 @@ const ENERGY = {
   "sensor.office_energy": { perDay: 1.6, shape: (h) => (h > 8 && h < 18 ? 1 : 0.08) },
   "sensor.tv_energy": { perDay: 0.5, shape: (h) => (h > 18 && h < 23 ? 1 : 0.03) },
 };
+/**
+ * An invented day for a door: [minutes ago it opened, minutes it stayed open],
+ * so the detail card's state bar has stretches to hover and the change list
+ * has lengths to tell.
+ */
+const OPEN_PAST = {
+  "binary_sensor.front_door": [[1310, 4], [1140, 22], [905, 2], [690, 48], [420, 9], [185, 95], [40, 3]],
+};
+
 /** Minutes ago of the camera events in the invented day (the timeline's history). */
 const CAMERA_PAST = {
   "event.front_door_ding": [132, 610],
@@ -644,6 +653,18 @@ export class Sim {
       if (!s) continue;
       if (CAMERA_PAST[id]) {
         out[id] = this._cameraHistory(id, start, end);
+        continue;
+      }
+      if (OPEN_PAST[id]) {
+        const now = Date.now();
+        const rows = [{ s: "off", lu: start / 1000 }];
+        for (const [ago, mins] of OPEN_PAST[id]) {
+          const from = now - ago * 60e3;
+          if (from < start || from > end) continue;
+          rows.push({ s: "on", lu: from / 1000 }, { s: "off", lu: (from + mins * 60e3) / 1000 });
+        }
+        for (const c of this.changes[id] ?? []) if (c.lu * 1000 >= start) rows.push(c);
+        out[id] = rows;
         continue;
       }
       const numeric = s.attributes.unit_of_measurement && Number.isFinite(Number(s.state));

@@ -6,6 +6,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [2.14.0] – 2026-12-01
+
 ### Added
 
 - **Camera card, several doors:** `door_action` takes a list, so a camera
@@ -29,6 +31,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Humidifier card:** a dehumidifier or humidifier without modes could not
   be turned on or off from the card. Its modes row is now the two pills Off
   and On (#84).
+- **Humidifier card:** a layout without the slider measured no width and
+  kept its mode pills as bare icons; it now measures the card.
 - **Weather card:** night icons follow `sun.sun` instead of a fixed 6 to 20,
   so a December evening shows the moon, not the sun.
 - **Camera card:** the full-screen button leaves full screen again, so a

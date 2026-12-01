@@ -156,6 +156,8 @@ function devices() {
 
     // Bathroom
     bathroom_light: ["Bathroom Light", "bathroom", "Ceiling light", [["light.bathroom", "off", { friendly_name: "Bathroom", ...dim }]]],
+    // A dehumidifier without modes: the card's modes row is Off and On (#84).
+    bathroom_dehumidifier: ["Dehumidifier", "bathroom", "Dehumidifier", [["humidifier.bathroom", "on", { friendly_name: "Dehumidifier", humidity: 55, current_humidity: 63, min_humidity: 35, max_humidity: 80, action: "drying", device_class: "dehumidifier", supported_features: 0 }]]],
     bathroom_climate: ["Bathroom Sensor", "bathroom", "Temperature & humidity sensor", [
       sensor("sensor.bathroom_temperature", T(22.6), "Bathroom Temperature"),
       sensor("sensor.bathroom_humidity", H(63), "Bathroom Humidity"),
@@ -229,6 +231,8 @@ function devices() {
     driveway_camera: ["Driveway Camera", "garage", "Outdoor camera", [
       ["camera.driveway", "idle", { friendly_name: "Driveway", entity_picture: CAMERA_SCENES.drive, supported_features: 2 }],
       ["binary_sensor.driveway_motion", "off", { friendly_name: "Driveway Motion", device_class: "motion" }],
+      // The gate's opener: the driveway camera's second door beside the garden gate.
+      ["button.driveway_gate", "unknown", { friendly_name: "Driveway Gate" }],
     ]],
     outdoor: ["Weather Station", "garden", "Outdoor sensor", [
       sensor("sensor.outdoor_temperature", T(11.8), "Outdoor Temperature"),
@@ -397,7 +401,7 @@ export const NAMES_DE = {
     "light.kids_room": "Leos Zimmer", "climate.kids_room": "Leos Zimmer", "sensor.kids_room_temperature": "Temperatur Leos Zimmer",
     "sensor.kids_room_humidity": "Luftfeuchte Leos Zimmer", "light.desk": "Schreibtischlampe", "climate.office": "Büro",
     "sensor.office_temperature": "Temperatur Büro", "sensor.office_humidity": "Luftfeuchte Büro", "switch.desk_plug": "Schreibtisch-Steckdose",
-    "sensor.desk_plug_power": "Schreibtisch", "light.bathroom": "Bad", "sensor.bathroom_temperature": "Temperatur Bad",
+    "sensor.desk_plug_power": "Schreibtisch", "light.bathroom": "Bad", "humidifier.bathroom": "Entfeuchter", "button.driveway_gate": "Einfahrtstor", "sensor.bathroom_temperature": "Temperatur Bad",
     "sensor.bathroom_humidity": "Luftfeuchte Bad", "fan.bathroom": "Lüfter Bad", "binary_sensor.bathroom_leak": "Hinter dem Waschbecken",
     "light.hallway": "Flur", "lock.front_door": "Haustür", "lock.patio_door": "Terrassentür", "sensor.patio_door_battery": "Terrassentür", "lock.garden_gate": "Gartentor", "camera.front_door": "Haustür", "camera.garden": "Garten", "camera.driveway": "Einfahrt", "binary_sensor.front_door": "Haustür", "alarm_control_panel.home": "Haus",
     "binary_sensor.smoke_hallway": "Rauchmelder", "sensor.smoke_hallway_battery": "Rauchmelder", "sensor.washer_state": "Waschmaschine",

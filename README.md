@@ -126,7 +126,7 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.13.0"><img src="docs/images/release-2.13.jpg" alt="What's new in 2.13: a lock card with an M3 Expressive keypad, a doorbell card without video, shape by state, more cards that fold, and Polish and European Portuguese" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.14.0"><img src="docs/images/release-2.14.jpg" alt="What's new in 2.14: a compact cover card, two doors on one camera, weather icons in the colour of the weather, how long each state lasted, and cards that go quieter when off" width="880"></a>
 </p>
 
 <p align="center"><sub>
