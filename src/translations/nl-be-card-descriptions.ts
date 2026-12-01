@@ -16,6 +16,7 @@ export const dutchBeCardDescriptions = new Map([
   ["m3-cost-card", "Kosten per dag, kostenprognose en vergelijking met vorige periodes."],
   ["m3-counter-card", "Meterstand met rollende cijfers, bijvoorbeeld voor elektriciteitsverbruik."],
   ["m3-cover-card", "Bediening van rolluiken, zonwering en groepen. Knoppen, positie en lamellen passen zich aan de mogelijkheden van het apparaat aan."],
+  ["m3-cover-card-mini", "Compacte bediening van rolluiken en zonwering, met horizontale knoppen en een positieschuifregelaar naast het voorbeeld."],
   ["m3-detail-card", "Grote huidige waarde, vloeiende historiekcurve en verandering over de gekozen periode."],
   ["m3-energy-card", "Staafdiagram van energie per dag, uur of maand. Voor zonne-energie is er een dagverloop met prognose."],
   ["m3-energy-flow-card", "Stroomdiagram van vandaag tussen zonnepanelen, elektriciteitsnet en woning."],
