@@ -37,8 +37,10 @@ import { localize, type TranslationKey } from "./localize";
 // page's scroll, and the tiles fill almost the whole card, so a plain swipe
 // stays a scroll: a finger held still for a moment (HEATING_HOLD_MS) picks the
 // level up — a tick of haptics says so — and only then does up/down change
-// it. The arrows step it one notch at a time; a tap opens the details; the
-// icon switches the thermostat on and off.
+// it. A tap opens the details; the icon switches the thermostat on and off.
+// The arrows (one notch at a time) and the dashed line at the temperature now
+// are options: the drag is the way to change it, and the tile reads cleaner
+// without them.
 
 console.info(
   `%c M3-HEATING-CARD %c v${CARD_VERSION} `,
@@ -395,7 +397,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     const level = (v: number): number => Math.min(100, Math.max(0, ((v - room.min) / span) * 100));
     const active = !room.missing && !room.off;
     const fill = active && shown !== undefined ? level(shown) : 0;
-    const now = active && room.current !== undefined ? level(room.current) : undefined;
+    const now = this._config?.show_now_line && active && room.current !== undefined ? level(room.current) : undefined;
     const fillColor = tintOn(this, heat, undefined, room.heating ? HEATING_FILL_ACTIVE : HEATING_FILL_IDLE);
     const wellBg = room.heating ? heat : active ? tintOn(this, heat, undefined, 20) : undefined;
     const vars = buildCssVars({
@@ -422,7 +424,8 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
           : shown !== undefined
             ? html`<span class="big">${this._fmt(shown)}<span class="deg">°</span></span>`
             : html`<span class="big off">–</span>`;
-    const steppable = active && shown !== undefined && !room.range;
+    const steppable = !!this._config?.show_arrows && active && shown !== undefined && !room.range;
+    const shaped = this._config?.shape_by_state !== false;
     const dragging = this._dragging === room.entity;
     const label = `${room.name}: ${room.off ? status : shown !== undefined ? `${this._fmt(shown)} °C` : status}`;
 
@@ -448,7 +451,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         ${now !== undefined ? html`<div class="now" style=${`bottom: ${now}%;`}></div>` : nothing}
         <div class="top">
           <button
-            class="well"
+            class="well ${shaped ? (active ? "shape-on" : "shape-off") : ""}"
             aria-label=${`${room.name}: ${room.off ? this._t("heating_turn_on") : this._t("heating_turn_off")}`}
             @pointerdown=${(e: Event) => e.stopPropagation()}
             @click=${(e: Event) => {
@@ -486,7 +489,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
           : nothing}
         <div class="bottom">
           ${big}
-          <span class="status">${[status, nowText].filter(Boolean).join(" · ")}</span>
+          <span class="status">${[room.off ? "" : status, nowText].filter(Boolean).join(" · ")}</span>
         </div>
       </div>
     `;
@@ -608,7 +611,19 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         color: var(--m3h-glyph, var(--m3p-secondary-text, var(--secondary-text-color)));
         --mdc-icon-size: 18px;
         --ha-icon-display: flex;
-        transition: background 0.25s ease, color 0.25s ease;
+        transition:
+          background 0.25s ease,
+          color 0.25s ease,
+          border-radius 0.3s ${unsafeCSS(STANDARD_EASING)};
+      }
+
+      /* shape_by_state: round while off, squared up while on. */
+      .well.shape-off {
+        border-radius: 50%;
+      }
+
+      .well.shape-on {
+        border-radius: ${HEATING_WELL_RADIUS}px;
       }
 
       .well ha-icon {

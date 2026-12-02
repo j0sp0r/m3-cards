@@ -30,6 +30,9 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       { name: "columns", selector: { number: { min: 1, max: 4, mode: "box" } } },
       { name: "step", selector: { number: { min: 0.1, max: 2, step: 0.1, mode: "box", unit_of_measurement: "°" } } },
       { name: "show_header", selector: { boolean: {} } },
+      { name: "show_arrows", selector: { boolean: {} } },
+      { name: "show_now_line", selector: { boolean: {} } },
+      { name: "shape_by_state", selector: { boolean: {} } },
       { name: "glass_background", selector: { boolean: {} } },
     ];
   }
@@ -43,6 +46,9 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       columns: "editor_heating_columns",
       step: "editor_heating_step",
       show_header: "editor_heating_show_header",
+      show_arrows: "editor_heating_show_arrows",
+      show_now_line: "editor_heating_show_now_line",
+      shape_by_state: "editor_heating_shape_by_state",
       glass_background: "editor_glass_background",
     };
     const key = labels[schema.name];
@@ -62,6 +68,8 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
     }
     for (const key of ["name", "icon", "color"] as const) if (!next[key]) delete next[key];
     if (next.show_header === true) delete next.show_header;
+    if (next.shape_by_state === true) delete next.shape_by_state;
+    for (const key of ["show_arrows", "show_now_line"] as const) if (!next[key]) delete next[key];
     if (next.columns === undefined || next.columns === 2) delete next.columns;
     if (!next.step) delete next.step;
     this._config = next;
@@ -76,6 +84,9 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       entities: (c.entities ?? []).map((e) => (typeof e === "string" ? e : e.entity)),
       columns: c.columns ?? 2,
       show_header: c.show_header ?? true,
+      show_arrows: c.show_arrows ?? false,
+      show_now_line: c.show_now_line ?? false,
+      shape_by_state: c.shape_by_state ?? true,
       glass_background: c.glass_background ?? true,
     };
     return html`

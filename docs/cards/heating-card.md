@@ -3,17 +3,17 @@ title: M3 Heating Card
 type: m3-heating-card
 category: climate
 display: Heating
-summary: Every thermostat as a tile that fills to its target; hold and drag, or step, to change it
+summary: Every thermostat as a tile that fills to its target; hold and drag up or down to change it
 table_order: 5
 section_order: 64
 ---
 
 The heating at a glance: one tile per thermostat, two to a row. Each tile is
 a level. It fills from the bottom to the target temperature, between the
-thermostat's own minimum and maximum, and a dashed line marks the room's
-temperature now. Under the fill, the room is still warming; at or over it,
-the target is reached. The tile says so in words too: *Heating*, *Reached*,
-or *Off*, with the temperature now beside it.
+thermostat's own minimum and maximum. The tile says how the room is doing
+in words: *Heating*, *Reached* or *Off*, with the temperature now beside it.
+The icon well is round while the thermostat is off and squares up while it
+is on (`shape_by_state`).
 
 ```yaml
 type: custom:m3-heating-card
@@ -46,9 +46,12 @@ scrolls, and the tiles fill almost the whole card, so a swipe that changed
 the temperature would leave nowhere to scroll from. With a mouse the drag
 starts at once.
 
-The arrows on the right step it one notch at a time; several taps in a row
-are sent as one call. A tap on the tile opens the thermostat's details, and
-the icon switches it on and off. A thermostat holding a heat/cool band shows
+A tap on the tile opens the thermostat's details, and the icon switches it
+on and off. `show_arrows` adds up/down arrows that step it one notch at a
+time (several taps in a row are sent as one call), and `show_now_line` a
+dashed line at the room's temperature now — under the fill, the room is
+still warming. Both are off by default: the drag is the way to change it,
+and the tile reads cleaner without them. A thermostat holding a heat/cool band shows
 the band and has no level to drag.
 
 `chips` puts action buttons under the tiles — everything to eco, a window
@@ -66,6 +69,9 @@ open — each with a `name`, an `icon` and a `tap_action`.
 | `columns` | number | `2` | Tiles per row |
 | `step` | number | the thermostat's | The setpoint step |
 | `show_header` | boolean | `true` | The header with the summary |
+| `show_arrows` | boolean | `false` | Up/down arrows for single steps |
+| `show_now_line` | boolean | `false` | A dashed line at the temperature now |
+| `shape_by_state` | boolean | `true` | Icon well round while off, squared while on |
 | `chips` | list | – | Action chips: `name`, `icon`, `tap_action` |
 | `glass_background` | boolean | `true` | Frosted glass |
 

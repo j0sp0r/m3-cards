@@ -5043,6 +5043,12 @@ export interface M3HeatingCardConfig extends DetailModeConfig {
   /** The setpoint step; left out, the thermostat's own (or 0.5). */
   step?: number;
   show_header?: boolean;
+  /** Up/down arrows on each tile, for one step at a time. @default false */
+  show_arrows?: boolean;
+  /** A dashed line at the room's temperature now. @default false */
+  show_now_line?: boolean;
+  /** The icon well is round while off and squares up while on. @default true */
+  shape_by_state?: boolean;
   chips?: M3HeatingChipConfig[];
   glass_background?: boolean;
   card_background?: string;
