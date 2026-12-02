@@ -2832,6 +2832,9 @@ const defaultTranslations = {
     editor_nav_sheet_second_instance: "Auf dieser Ansicht gibt es bereits ein Sheet. Dieses hier wird normal im Kartenfluss gezeichnet statt fixiert.",
 
     // ---- Lights Overview, Chip Buttons, Group Card ----
+    editor_popup_return_to_origin: "Beim Schließen zur vorherigen Ansicht zurück",
+    editor_popup_return_to_origin_helper:
+      "Für Popups auf einer eigenen Ansicht: Öffnet ein Button auf einer anderen Ansicht das Popup, führt Schließen dorthin zurück.",
     editor_popup_hash: "Hash",
     editor_popup_hash_helper: "Öffnet sich, wenn die Adresse auf diesen Hash endet. Ein Button öffnet es mit der Aktion „Navigieren“ zu z. B. #fernbedienungen.",
     editor_popup_width: "Breite",
@@ -6611,6 +6614,9 @@ const defaultTranslations = {
     editor_nav_sheet_second_instance: "This view already has a sheet. This one renders inline in the card flow instead of docking.",
 
     // ---- Lights Overview, Chip Buttons, Group Card ----
+    editor_popup_return_to_origin: "Go back to the previous view on close",
+    editor_popup_return_to_origin_helper:
+      "For popups kept on a view of their own: opened by a button on another view, closing it goes back there.",
     editor_popup_hash: "Hash",
     editor_popup_hash_helper: "Opens when the address ends in this hash. A button opens it with a navigate action to e.g. #remotes.",
     editor_popup_width: "Width",

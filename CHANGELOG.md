@@ -27,6 +27,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   in Google Home: it fills from the left to the brightness, a sideways drag
   dims, a tap still toggles, a hold still opens the details and a vertical
   swipe still scrolls. `update_on_release` works here too (#88).
+- **Popup card, `return_to_origin`:** popups can live on a view of their
+  own. A button on another view navigates there with the hash, and closing
+  the popup goes back to the view the button was on, as Bubble Card's
+  pop-ups do (#89).
 - **Appliance card, icons:** option rows and the progress bar take an
   `icon`; a tile chip without an icon shows the entity's own, as Home
   Assistant resolves it (#94).

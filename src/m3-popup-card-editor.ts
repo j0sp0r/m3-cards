@@ -43,6 +43,7 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
     const next = { ...this._config, ...(ev.detail.value as Record<string, unknown>) } as M3PopupCardConfig;
     // An emptied optional field leaves the config rather than staying as "".
     for (const key of ["title", "icon", "width", "height", "mobile_width", "mobile_height"] as const) if (!next[key]) delete next[key];
+    if (!next.return_to_origin) delete next.return_to_origin;
     this._emit(next);
   }
 
@@ -51,6 +52,7 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
       hash: "editor_popup_hash",
       title: "editor_popup_title",
       icon: "editor_popup_icon",
+      return_to_origin: "editor_popup_return_to_origin",
       glass_background: "editor_glass_background",
       animation: "editor_progress_animation",
       width: "editor_popup_width",
@@ -65,6 +67,8 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
   private _computeHelper = (schema: SchemaEntry): string | undefined =>
     schema.name === "hash"
       ? this._t("editor_popup_hash_helper")
+      : schema.name === "return_to_origin"
+        ? this._t("editor_popup_return_to_origin_helper")
       : schema.name === "width" || schema.name === "height"
         ? this._t("editor_popup_size_helper")
         : schema.name === "mobile_width" || schema.name === "mobile_height"
@@ -107,12 +111,18 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
       { name: "hash", required: true, selector: { text: {} } },
       { name: "title", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
+      { name: "return_to_origin", selector: { boolean: {} } },
     ];
   }
 
   protected render() {
     if (!this.hass || !this._config) return nothing;
-    const data = { hash: this._config.hash ?? "", title: this._config.title ?? "", icon: this._config.icon ?? "" };
+    const data = {
+      hash: this._config.hash ?? "",
+      title: this._config.title ?? "",
+      icon: this._config.icon ?? "",
+      return_to_origin: this._config.return_to_origin ?? false,
+    };
     return html`
       <div class="editor">
         <ha-expansion-panel outlined .header=${this._t("editor_popup_general")} expanded>

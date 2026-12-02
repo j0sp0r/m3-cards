@@ -35,6 +35,20 @@ same hash and the buttons open it. Back closes it — Android's back gesture
 included — and closing it any other way takes the hash back out of the
 address. A link to the page with the hash opens the popup straight away.
 
+Popups can also live on a view of their own, so a busy dashboard does not
+carry them all. A button on another view navigates to that view with the
+hash — `navigation_path: /lovelace/popups#remotes` — and the popup opens over
+it. With `return_to_origin: true`, closing it takes you back to the view the
+button was on, as Bubble Card's pop-ups do; without it you stay on the popup
+view.
+
+```yaml
+type: custom:m3-popup-card
+hash: "#remotes"
+return_to_origin: true
+cards: []
+```
+
 The sheet is frosted glass by default, as every card in the suite is, and the
 cards in it keep their own surface. Home Assistant's own cards (sensor, tile,
 entities) get the thin rim the M3 cards draw, so they stay outlined even in a
@@ -89,6 +103,7 @@ cards:
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `hash` | string | – | **Required.** The hash that opens it. The leading `#` is optional |
+| `return_to_origin` | boolean | `false` | For a popup on a view of its own: opened from another view, closing goes back there |
 | `title` | string | – | Heading beside the close button |
 | `icon` | string | – | Icon before the heading, and on the edit-mode placeholder |
 | `glass_background` | boolean | `true` | Frosted glass behind the cards, as on every card. `false` makes the sheet the solid card colour |

@@ -4369,6 +4369,12 @@ export interface M3PopupCardConfig {
   type: string;
   /** The URL hash that opens it, e.g. `#remotes`; the leading # is optional. */
   hash: string;
+  /**
+   * For a popup kept on a view of its own (#89): opened by a button on another
+   * view, closing it goes back to that view, as Bubble Card's pop-ups do.
+   * @default false
+   */
+  return_to_origin?: boolean;
   title?: string;
   icon?: string;
   cards: LovelaceCardConfig[];

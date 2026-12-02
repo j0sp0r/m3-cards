@@ -33,6 +33,34 @@ console.info(
   "color: #85b7eb; background: #222; font-weight: 700; border-radius: 0 4px 4px 0;",
 );
 
+// The last change of view, for `return_to_origin` (#89). A popup on a view of
+// its own is not on the page when a button elsewhere navigates to it: its
+// card connects only once Home Assistant has drawn that view, after the
+// navigation's location-changed has gone by. Recorded here, once per page,
+// so the card can tell "arrived from another view a moment ago" (one step
+// back returns there) from a deep link (nothing to go back to).
+const ORIGIN_WINDOW_MS = 3000;
+// Read through `globalThis`: the bundle is also imported where there is no
+// page (the unit tests), and must not throw there.
+const pathNow = (): string => globalThis.location?.pathname ?? "";
+let currentPath = pathNow();
+let lastViewChange: { from: string; at: number } | undefined;
+const noteViewChange = (): void => {
+  if (pathNow() === currentPath) return;
+  lastViewChange = { from: currentPath, at: Date.now() };
+  currentPath = pathNow();
+};
+if (typeof globalThis.addEventListener === "function") {
+  globalThis.addEventListener("location-changed", noteViewChange);
+  globalThis.addEventListener("popstate", noteViewChange);
+}
+
+/** Whether the page arrived on this view from another one just now. */
+function cameFromOtherView(): boolean {
+  noteViewChange();
+  return !!lastViewChange && Date.now() - lastViewChange.at < ORIGIN_WINDOW_MS;
+}
+
 /** The wrappers a sections view puts round a card, which would hold a grid cell open. */
 interface HiddenWrapper {
   el: HTMLElement;
@@ -97,8 +125,10 @@ export class M3PopupCard extends TemplatedCard(LitElement) implements LovelaceCa
     window.addEventListener("location-changed", this._onLocation);
     window.addEventListener("popstate", this._onLocation);
     window.addEventListener("hashchange", this._onLocation);
-    // A page loaded with the hash already in the address: a deep link.
-    void this.updateComplete.then(() => this._syncToLocation(false));
+    // A page loaded with the hash already in the address: a deep link —
+    // unless this view was just navigated to from another one, and the popup
+    // is meant to take the user back there when it closes.
+    void this.updateComplete.then(() => this._syncToLocation(this._config?.return_to_origin === true && cameFromOtherView()));
   }
 
   public disconnectedCallback(): void {
