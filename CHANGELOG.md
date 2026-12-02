@@ -20,6 +20,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   bar hid the menu button and the three-dot menu, which on a phone left no
   way to the sidebar or the editor. With the header hidden (kiosk-mode) the
   bar still goes to the top of the screen.
+- **Waste card, one day early west of Greenwich:** an all-day collection
+  from the calendar ("2026-12-03") was read as midnight UTC, which in the
+  Americas is the evening before, so the card announced Thursday's bins
+  for Wednesday. It now reads the date as the local day (#90).
 
 ## [2.14.0] – 2026-12-01
 

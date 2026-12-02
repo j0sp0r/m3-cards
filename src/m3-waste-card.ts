@@ -37,6 +37,7 @@ import { openEntityDetail } from "./shared/entity-detail";
 import { iconWell } from "./shared/icon-well";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { wasteDaysFromState, withoutDeviceName } from "./shared/waste";
+import { parseCalendarDate } from "./shared/ha-calendar";
 
 console.info(
   `%c M3-WASTE-CARD %c v${CARD_VERSION} `,
@@ -240,7 +241,9 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       if (!summary) continue;
       const roh = ev.start?.date ?? ev.start?.dateTime;
       if (!roh) continue;
-      const date = new Date(roh);
+      // Not `new Date(roh)`: an all-day "2026-12-03" would be read as UTC
+      // midnight and land on the 2nd anywhere west of Greenwich (#90).
+      const date = parseCalendarDate(roh);
       if (isNaN(date.getTime())) continue;
       date.setHours(0, 0, 0, 0);
       if (date.getTime() < startOfToday.getTime()) continue;

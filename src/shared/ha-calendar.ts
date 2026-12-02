@@ -62,9 +62,12 @@ function isAllDay(raw: string): boolean {
   return !raw.includes("T") && !raw.includes(":");
 }
 
-function parse(raw: string): Date {
-  // A date-only string parsed by `new Date()` is treated as UTC midnight,
-  // which lands on the previous day west of Greenwich. Split it by hand.
+/**
+ * A calendar date or timestamp as a local `Date`. A date-only string parsed by
+ * `new Date()` is treated as UTC midnight, which lands on the previous day
+ * west of Greenwich, so it is split by hand.
+ */
+export function parseCalendarDate(raw: string): Date {
   if (isAllDay(raw)) {
     const [y, m, d] = raw.split("-").map(Number);
     return new Date(y, (m ?? 1) - 1, d ?? 1);
@@ -74,8 +77,8 @@ function parse(raw: string): Date {
 
 function normalise(calendarId: string, raw: RawEvent): CalendarEvent {
   const allDay = isAllDay(raw.start);
-  const start = parse(raw.start);
-  const end = parse(raw.end);
+  const start = parseCalendarDate(raw.start);
+  const end = parseCalendarDate(raw.end);
   return {
     calendarId,
     summary: raw.summary ?? "",
