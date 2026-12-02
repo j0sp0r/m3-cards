@@ -343,6 +343,28 @@ interface ResolvedItem {
 }
 
 /**
+ * Where Home Assistant's dashboard header ends, in viewport pixels, or 0 when
+ * there is none to keep clear of: not found, hidden (kiosk-mode), or scrolled
+ * out of sight. Found by walking up from the card to the dashboard's root,
+ * crossing shadow boundaries; nothing is changed on the way.
+ */
+function haHeaderBottom(from: Element): number {
+  let node: Node | null = from;
+  for (let depth = 0; depth < NAV_DOCK_MAX_DEPTH && node; depth++) {
+    const root = node.getRootNode();
+    if (!(root instanceof ShadowRoot)) return 0;
+    if (root.host.localName === "hui-root") {
+      const header = root.querySelector<HTMLElement>(".header");
+      if (!header || getComputedStyle(header).display === "none") return 0;
+      const rect = header.getBoundingClientRect();
+      return rect.height > 0 && rect.bottom > 0 ? Math.round(rect.bottom) : 0;
+    }
+    node = root.host;
+  }
+  return 0;
+}
+
+/**
  * Scrolls a bar wider than its box by the least that brings `item` fully
  * into view, with a little air, or leaves it exactly where it is.
  */
@@ -1072,8 +1094,29 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     const right = edge(Math.max(0, window.innerWidth - rect.right));
     this.style.setProperty("--nav-dock-left", `${left}px`);
     this.style.setProperty("--nav-dock-right", `${right}px`);
+    this._measureDockTop();
     this._measureReserve();
   };
+
+  /**
+   * A bar at the top docks below Home Assistant's own header, not over it.
+   * Over it, the bar covers the menu button and the overflow menu — on a phone
+   * the only way to the sidebar and the editor. The header already holds the
+   * phone's safe area, so the bar below it drops its own.
+   *
+   * Only read, never changed; with no header found, or one hidden by
+   * kiosk-mode, the bar goes to the top of the screen as before.
+   */
+  private _measureDockTop(): void {
+    const below = this._position === "top" && !this.hasAttribute("inline") ? haHeaderBottom(this) : 0;
+    if (below > 0) {
+      this.style.setProperty("--nav-dock-top", `${below}px`);
+      this.style.setProperty("--nav-safe-top", "0px");
+    } else {
+      this.style.removeProperty("--nav-dock-top");
+      this.style.removeProperty("--nav-safe-top");
+    }
+  }
 
   /**
    * The room a bottom bar takes from the view: from the top of the bar to the
@@ -3734,7 +3777,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     :host([variant="footer"][edge="top"]) .dock,
     :host([variant="floating"][edge="top"]) .dock,
     :host([variant="sheet"][edge="top"]) .dock {
-      top: 0;
+      /* Below Home Assistant's header when it shows, see _measureDockTop. */
+      top: var(--nav-dock-top, 0px);
     }
 
     /* Everything inside the bar takes pointer events back; the host itself
@@ -3880,7 +3924,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       padding-bottom: calc(${NAV_BAR_PADDING}px * var(--nav-scale, 1));
       padding-top: calc(
         var(--nav-edge, calc(${NAV_BAR_PADDING}px * var(--nav-scale, 1))) +
-        var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+        var(--nav-safe-top, var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))
       );
     }
 

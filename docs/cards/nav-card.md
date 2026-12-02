@@ -62,6 +62,10 @@ instead of ending underneath; no spacer card is needed.
 screen, so their slot in the grid collapses and they do not take a row of the
 view. `segmented` is an ordinary card and sits wherever it is placed.
 
+A bar at the top docks below Home Assistant's own header while that header
+shows, so the menu button and the three-dot menu stay reachable. With the
+header hidden (see below), it goes to the top of the screen.
+
 While the dashboard is being edited — and in the card picker's preview — every
 variant renders in the flow instead. A docked bar has no slot to click on, so
 without this the card could be added but never opened again.

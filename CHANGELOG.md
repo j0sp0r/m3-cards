@@ -13,6 +13,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   Light" becomes "Kitchen Light"), as Home Assistant's own cards show it;
   a switch shown as a light was the common case (#87).
 
+### Fixed
+
+- **Nav card, bar at the top:** a `header` (or any bar at the top edge) now
+  docks below Home Assistant's own header instead of over it. Over it, the
+  bar hid the menu button and the three-dot menu, which on a phone left no
+  way to the sidebar or the editor. With the header hidden (kiosk-mode) the
+  bar still goes to the top of the screen.
+
 ## [2.14.0] – 2026-12-01
 
 ### Added
