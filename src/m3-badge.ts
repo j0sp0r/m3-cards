@@ -230,12 +230,22 @@ export class M3Badge extends LitElement {
       border-radius: 10px;
     }
 
+    /* The glyph's box is the well's centre, whatever element draws it:
+       ha-state-icon wraps an ha-icon that is inline-flex by default and sat
+       on the text's baseline, a few pixels low and to the right. */
+    .well {
+      --mdc-icon-size: 18px;
+      --ha-icon-display: flex;
+      line-height: 0;
+    }
+
     .well ha-icon,
     .well ha-state-icon {
-      --mdc-icon-size: 18px;
       width: 18px;
       height: 18px;
       display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .text {
