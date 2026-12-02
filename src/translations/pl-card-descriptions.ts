@@ -31,6 +31,7 @@ export const polishCardDescriptions = new Map([
   ["m3-humidifier-card", "Docelowa wilgotność, tryb i prędkość wentylatora nawilżacza lub osuszacza. Działa też z przełącznikami i wentylatorami."],
   ["m3-leak-card", "Przegląd czujników zalania z wyraźnym alarmem i przyciskiem odcięcia wody."],
   ["m3-light-card", "Obsługa światła z falowym suwakiem jasności, temperaturą barwy, kołem kolorów i scenami."],
+  ["m3-heating-card", "Wszystkie termostaty jako kafelki wypełnione do temperatury docelowej; przytrzymaj i przeciągnij lub użyj strzałek, aby ją zmienić."],
   ["m3-lights-overview-card", "Przegląd i obsługa oświetlenia, automatycznie pogrupowane według obszaru."],
   ["m3-media-card", "Obsługa odtwarzacza multimediów z kolorami okładki, postępem odtwarzania i suwakiem głośności."],
   ["m3-multi-graph-card", "Historia kilku czujników tego samego rodzaju na jednym wykresie. Jeden w centrum uwagi, z przewijaną osią czasu."],

@@ -5013,3 +5013,40 @@ export interface M3BadgeConfig {
   tap_action?: HaActionConfig;
   hold_action?: HaActionConfig;
 }
+
+/** A thermostat on the heating card: its entity, and optionally its own name and icon. */
+export interface M3HeatingRoomConfig {
+  entity: string;
+  name?: string;
+  icon?: string;
+}
+
+/** A chip under the heating card's tiles: an action, such as "everything to eco". */
+export interface M3HeatingChipConfig {
+  name?: string;
+  icon?: string;
+  entity?: string;
+  tap_action?: HaActionConfig;
+}
+
+/** The heating card: every thermostat as a tile that fills to its target. */
+export interface M3HeatingCardConfig extends DetailModeConfig {
+  type: string;
+  /** The thermostats; left out, every climate entity. */
+  entities?: (string | M3HeatingRoomConfig)[];
+  name?: string;
+  icon?: string;
+  /** The heating colour. @default #ef8a5a */
+  color?: string;
+  /** Tiles per row. @default 2 */
+  columns?: number;
+  /** The setpoint step; left out, the thermostat's own (or 0.5). */
+  step?: number;
+  show_header?: boolean;
+  chips?: M3HeatingChipConfig[];
+  glass_background?: boolean;
+  card_background?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_version?: string;
+}

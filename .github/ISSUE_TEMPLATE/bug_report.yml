@@ -35,6 +35,7 @@ body:
         - Gauge (m3-gauge-card)
         - Group (m3-group-card)
         - Heading (m3-heading-card)
+        - Heating (m3-heating-card)
         - Humidifier (m3-humidifier-card)
         - Leak (m3-leak-card)
         - Light (m3-light-card)

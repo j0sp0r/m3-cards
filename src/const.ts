@@ -3599,3 +3599,23 @@ export const CAMERA_PERSON_COLOR = PALETTE.ok;
 export const CAMERA_PACKAGE_COLOR = PALETTE.solar;
 export const CAMERA_MOTION_COLOR = PALETTE.fan;
 
+
+// ---- m3-heating-card ------------------------------------------------------
+/** A room tile: tall enough for the fill to read as a level. */
+export const HEATING_TILE_HEIGHT = 156;
+export const HEATING_TILE_RADIUS = RADIUS.cardHero - 8;
+export const HEATING_GRID_GAP = 10;
+/** Each tile's icon well. */
+export const HEATING_WELL = 32;
+export const HEATING_WELL_RADIUS = RADIUS.squircle32;
+/** A finger held this long on a tile starts a drag; a quicker move is a scroll. */
+export const HEATING_HOLD_MS = 320;
+/** Movement that cancels a pending hold (it was a scroll). */
+export const HEATING_HOLD_SLOP_PX = 8;
+/** The heating colour, as the design's warm orange. */
+export const DEFAULT_HEATING_COLOR = "#ef8a5a";
+/** Fill strength: a room heating vs. one at its target. */
+export const HEATING_FILL_ACTIVE = 62;
+export const HEATING_FILL_IDLE = 22;
+/** Within this of the target, a room counts as reached. */
+export const HEATING_REACHED_K = 0.2;

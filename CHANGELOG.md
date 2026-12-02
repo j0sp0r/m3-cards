@@ -8,6 +8,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **New card: M3 Heating Card (`custom:m3-heating-card`).** Every
+  thermostat as a tile that fills from the bottom to its target, between
+  the thermostat's minimum and maximum, with a dashed line at the room's
+  temperature now and *Heating* / *Reached* / *Off* beside it. Hold a tile
+  for a moment, then drag up or down to change the target (a plain swipe
+  still scrolls); the arrows step it, a tap opens the details, the icon
+  switches it on and off. Action chips (e.g. everything to eco) go under
+  the tiles.
+
 - **Lights overview, `hide_device_name`:** in the entities view a light's
   name can leave out its device's name in front ("KitchenSwitch Kitchen
   Light" becomes "Kitchen Light"), as Home Assistant's own cards show it;

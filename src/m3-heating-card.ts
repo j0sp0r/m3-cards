@@ -1,0 +1,748 @@
+import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { customElement, property, state } from "lit/decorators.js";
+import type { HassEntity, HomeAssistant, LovelaceCard, LovelaceCardEditor, LovelaceGridOptions, M3HeatingCardConfig } from "./types";
+import {
+  CARD_VERSION,
+  DEFAULT_HEATING_COLOR,
+  HEATING_FILL_ACTIVE,
+  HEATING_FILL_IDLE,
+  HEATING_GRID_GAP,
+  HEATING_HOLD_MS,
+  HEATING_HOLD_SLOP_PX,
+  HEATING_REACHED_K,
+  HEATING_TILE_HEIGHT,
+  HEATING_TILE_RADIUS,
+  HEATING_WELL,
+  HEATING_WELL_RADIUS,
+} from "./const";
+import { resolveThemeColor, buildCssVars, tintOn, foregroundOn, inkOn, resolveCommonColors } from "./shared/color-config";
+import { glassCardStyles, glassCardClass, glassBackground } from "./shared/glass-card";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
+import { STANDARD_EASING } from "./shared/animation";
+import { formatNumber } from "./shared/formatting";
+import { hassChangeMatters } from "./shared/should-update";
+import { TemplatedCard } from "./shared/templated-card";
+import { openEntityDetail } from "./shared/entity-detail";
+import { runHaAction, navigateTo } from "./shared/actions";
+import { stopSwipe } from "./shared/swipe";
+import { localize, type TranslationKey } from "./localize";
+
+// The heating at a glance, one tile per thermostat (a design the author had
+// drawn, after Tapo's app). Each tile is a level: it fills from the bottom to
+// the target temperature, between the thermostat's own minimum and maximum,
+// and a dashed line marks the room's temperature now — under the fill, the
+// room is still warming; at or over it, the target is reached.
+//
+// The design asked for an up/down swipe on the tile. On a phone that is the
+// page's scroll, and the tiles fill almost the whole card, so a plain swipe
+// stays a scroll: a finger held still for a moment (HEATING_HOLD_MS) picks the
+// level up — a tick of haptics says so — and only then does up/down change
+// it. The arrows step it one notch at a time; a tap opens the details; the
+// icon switches the thermostat on and off.
+
+console.info(
+  `%c M3-HEATING-CARD %c v${CARD_VERSION} `,
+  "color: #222; background: #ef8a5a; font-weight: 700; border-radius: 4px 0 0 4px;",
+  "color: #ef8a5a; background: #222; font-weight: 700; border-radius: 0 4px 4px 0;",
+);
+
+interface Room {
+  entity: string;
+  name: string;
+  icon?: string;
+  st?: HassEntity;
+  min: number;
+  max: number;
+  step: number;
+  target?: number;
+  current?: number;
+  range?: [number, number];
+  off: boolean;
+  missing: boolean;
+  heating: boolean;
+  reached: boolean;
+}
+
+interface Press {
+  entity: string;
+  id: number;
+  x: number;
+  y: number;
+  height: number;
+  start: number;
+  mouse: boolean;
+  dragging: boolean;
+  moved: boolean;
+  timer?: number;
+}
+
+/** A setpoint shown before the thermostat reports it, and until when. */
+interface Pending {
+  value: number;
+  commit?: number;
+  until?: number;
+}
+
+@customElement("m3-heating-card")
+export class M3HeatingCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  @property({ attribute: false }) public hass?: HomeAssistant;
+  @state() private _config?: M3HeatingCardConfig;
+  /** The value each thermostat shows while dragged, stepped or waiting for its own report. */
+  @state() private _pending = new Map<string, Pending>();
+  @state() private _dragging?: string;
+  private _press?: Press;
+
+  public static async getConfigElement(): Promise<LovelaceCardEditor> {
+    await import("./m3-heating-card-editor");
+    return document.createElement("m3-heating-card-editor") as unknown as LovelaceCardEditor;
+  }
+
+  public static getStubConfig(): M3HeatingCardConfig {
+    return { type: "custom:m3-heating-card", glass_background: true };
+  }
+
+  public setConfig(config: M3HeatingCardConfig): void {
+    this._config = { glass_background: true, ...config };
+  }
+
+  public getCardSize(): number {
+    return 4;
+  }
+
+  public getGridOptions(): LovelaceGridOptions {
+    return { columns: 12, rows: "auto", min_columns: 6 };
+  }
+
+  public disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this._cancelPress();
+    for (const p of this._pending.values()) if (p.commit !== undefined) window.clearTimeout(p.commit);
+  }
+
+  private get _language(): string {
+    return this.hass?.locale?.language ?? this.hass?.language ?? "en";
+  }
+
+  private _t(key: TranslationKey): string {
+    return localize(key, this._language);
+  }
+
+  private _entityIds(): string[] {
+    const cfg = this._config;
+    if (cfg?.entities?.length) return cfg.entities.map((e) => (typeof e === "string" ? e : e.entity));
+    return Object.keys(this.hass?.states ?? {})
+      .filter((id) => id.startsWith("climate."))
+      .sort();
+  }
+
+  protected shouldUpdate(changed: PropertyValues): boolean {
+    return hassChangeMatters(changed, this.hass, this._entityIds());
+  }
+
+  protected updated(changed: PropertyValues): void {
+    super.updated(changed);
+    // A pending value stays until the thermostat reports it (or a few seconds
+    // pass): otherwise the number would flick back to the old setpoint for
+    // the moment between the call and the state change.
+    if (!changed.has("hass") || !this.hass) return;
+    let dropped = false;
+    for (const [id, p] of this._pending) {
+      if (p.commit !== undefined || this._dragging === id) continue;
+      const reported = this.hass.states[id]?.attributes?.temperature;
+      if (reported === p.value || (p.until !== undefined && Date.now() > p.until)) {
+        this._pending.delete(id);
+        dropped = true;
+      }
+    }
+    if (dropped) this._pending = new Map(this._pending);
+  }
+
+  private _rooms(): Room[] {
+    const cfg = this._config!;
+    const byId = new Map<string, { name?: string; icon?: string }>();
+    for (const e of cfg.entities ?? []) if (typeof e !== "string") byId.set(e.entity, e);
+    return this._entityIds().map((entity) => {
+      const st = this.hass?.states[entity];
+      const a = (st?.attributes ?? {}) as Record<string, unknown>;
+      const num = (v: unknown): number | undefined => (typeof v === "number" && isFinite(v) ? v : undefined);
+      const min = num(a.min_temp) ?? 7;
+      const max = num(a.max_temp) ?? 30;
+      const step = cfg.step ?? num(a.target_temp_step) ?? 0.5;
+      const target = num(a.temperature);
+      const low = num(a.target_temp_low);
+      const high = num(a.target_temp_high);
+      const current = num(a.current_temperature);
+      const missing = !st || st.state === "unavailable" || st.state === "unknown";
+      const off = !missing && st!.state === "off";
+      const action = a.hvac_action as string | undefined;
+      const reached = target !== undefined && current !== undefined && current >= target - HEATING_REACHED_K;
+      const heating = !missing && !off && (action ? action === "heating" : target !== undefined && current !== undefined && !reached);
+      const own = byId.get(entity);
+      return {
+        entity,
+        name: own?.name ?? (a.friendly_name as string | undefined) ?? entity,
+        icon: own?.icon,
+        st,
+        min,
+        max,
+        step,
+        target,
+        current,
+        range: target === undefined && low !== undefined && high !== undefined ? [low, high] : undefined,
+        off,
+        missing,
+        heating,
+        reached,
+      };
+    });
+  }
+
+  private _shown(room: Room): number | undefined {
+    return this._pending.get(room.entity)?.value ?? room.target;
+  }
+
+  private _clampStep(room: Room, value: number): number {
+    const snapped = Math.round(value / room.step) * room.step;
+    return Math.min(room.max, Math.max(room.min, Number(snapped.toFixed(2))));
+  }
+
+  private _setPending(entity: string, p: Pending): void {
+    const next = new Map(this._pending);
+    next.set(entity, p);
+    this._pending = next;
+  }
+
+  private _commit(room: Room, value: number): void {
+    if (!this.hass) return;
+    void this.hass.callService("climate", "set_temperature", { entity_id: room.entity, temperature: value });
+    this._setPending(room.entity, { value, until: Date.now() + 8000 });
+  }
+
+  /** The arrows: one step, sent once the taps stop, so five taps are one call. */
+  private _nudge(room: Room, dir: 1 | -1): void {
+    const base = this._shown(room);
+    if (base === undefined) return;
+    const value = this._clampStep(room, base + dir * room.step);
+    const old = this._pending.get(room.entity);
+    if (old?.commit !== undefined) window.clearTimeout(old.commit);
+    const commit = window.setTimeout(() => this._commit(room, value), 700);
+    this._setPending(room.entity, { value, commit });
+  }
+
+  private _toggle(room: Room): void {
+    if (!this.hass || !room.st) return;
+    const modes = (room.st.attributes.hvac_modes as string[] | undefined) ?? [];
+    const on = modes.includes("heat") ? "heat" : (modes.find((m) => m !== "off") ?? "heat");
+    void this.hass.callService("climate", "set_hvac_mode", { entity_id: room.entity, hvac_mode: room.off ? on : "off" });
+  }
+
+  private _haptic(): void {
+    this.dispatchEvent(new CustomEvent("haptic", { detail: "selection", bubbles: true, composed: true }));
+  }
+
+  private _cancelPress(): void {
+    if (this._press?.timer !== undefined) window.clearTimeout(this._press.timer);
+    this._press = undefined;
+  }
+
+  private _startDrag(): void {
+    const p = this._press;
+    if (!p) return;
+    p.dragging = true;
+    p.timer = undefined;
+    this._dragging = p.entity;
+    this._setPending(p.entity, { value: p.start });
+    this._haptic();
+  }
+
+  private _down(room: Room, e: PointerEvent): void {
+    if (room.missing || room.off || room.target === undefined) {
+      this._press = { entity: room.entity, id: e.pointerId, x: e.clientX, y: e.clientY, height: 1, start: 0, mouse: true, dragging: false, moved: false };
+      return;
+    }
+    this._cancelPress();
+    const el = e.currentTarget as HTMLElement;
+    const mouse = e.pointerType === "mouse";
+    this._press = {
+      entity: room.entity,
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      height: Math.max(40, el.getBoundingClientRect().height),
+      start: this._shown(room) ?? room.target,
+      mouse,
+      dragging: false,
+      moved: false,
+    };
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {
+      /* already released */
+    }
+    if (!mouse) this._press.timer = window.setTimeout(() => this._startDrag(), HEATING_HOLD_MS);
+  }
+
+  private _move(room: Room, e: PointerEvent): void {
+    const p = this._press;
+    if (!p || p.entity !== room.entity || p.id !== e.pointerId) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    if (!p.dragging) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < HEATING_HOLD_SLOP_PX) return;
+      p.moved = true;
+      // A finger that moved before the hold was a scroll; a mouse drags at once.
+      if (!p.mouse || room.target === undefined || room.off) {
+        this._cancelPress();
+        return;
+      }
+      this._startDrag();
+    }
+    const span = room.max - room.min;
+    const value = this._clampStep(room, p.start - (dy / p.height) * span);
+    if (this._pending.get(room.entity)?.value !== value) {
+      this._setPending(room.entity, { value });
+      if (!p.mouse) this._haptic();
+    }
+  }
+
+  private _up(room: Room, e: PointerEvent): void {
+    const p = this._press;
+    if (!p || p.entity !== room.entity || p.id !== e.pointerId) return;
+    const dragged = p.dragging;
+    const moved = p.moved;
+    this._cancelPress();
+    if (dragged) {
+      this._dragging = undefined;
+      const value = this._pending.get(room.entity)?.value;
+      if (value !== undefined && value !== room.target) this._commit(room, value);
+      else {
+        const next = new Map(this._pending);
+        next.delete(room.entity);
+        this._pending = next;
+      }
+      return;
+    }
+    if (!moved) openEntityDetail(this, room.entity);
+  }
+
+  private _cancel(room: Room): void {
+    if (this._press?.entity !== room.entity) return;
+    const dragged = this._press.dragging;
+    this._cancelPress();
+    if (dragged) {
+      this._dragging = undefined;
+      const value = this._pending.get(room.entity)?.value;
+      if (value !== undefined && value !== room.target) this._commit(room, value);
+    }
+  }
+
+  /** Non-passive, so a drag that has started can keep the page from scrolling. */
+  private readonly _touchMove = {
+    handleEvent: (e: TouchEvent): void => {
+      stopSwipe(e);
+      if (this._press?.dragging) e.preventDefault();
+    },
+    passive: false,
+  };
+
+  private _fmt(value: number): string {
+    return formatNumber(this._language, value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  }
+
+  protected render() {
+    const cfg = this._config;
+    if (!cfg || !this.hass) return nothing;
+    const rooms = this._rooms();
+    const heat = resolveThemeColor(cfg.color ?? DEFAULT_HEATING_COLOR);
+    const heatingCount = rooms.filter((r) => r.heating).length;
+    const onCount = rooms.filter((r) => !r.off && !r.missing).length;
+    const subtitle =
+      onCount === 0
+        ? this._t("heating_all_off")
+        : this._t("heating_summary").replace("{n}", String(heatingCount)).replace("{m}", String(rooms.length));
+    const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
+    const headerWell = heatingCount ? tintOn(this, heat, undefined, 24) : tintOn(this, heat, undefined, 14);
+    const vars = buildCssVars({
+      "m3p-icon-bg": headerWell,
+      "m3p-icon-color": foregroundOn(heat, headerWell),
+      "m3p-text": textColorCss,
+      "m3p-secondary-text": secondaryTextColorCss,
+      "m3h-heat": heat,
+      "m3h-columns": String(cfg.columns ?? 2),
+    });
+
+    return html`
+      <ha-card style=${vars}>
+        <div
+          class="card-inner ${glassCardClass(cfg.glass_background)}"
+          style=${cardBackgroundCss ? `background: ${cardBackgroundCss};` : ""}
+        >
+          ${cfg.show_header === false
+            ? nothing
+            : renderCardHeader({ icon: cfg.icon ?? "mdi:fire", name: cfg.name ?? this._t("heating_default_name"), subtitle })}
+          ${rooms.length
+            ? html`<div class="grid">${rooms.map((r) => this._renderRoom(r, heat))}</div>`
+            : html`<div class="empty">${this._t("heating_empty")}</div>`}
+          ${cfg.chips?.length ? this._renderChips() : nothing}
+        </div>
+      </ha-card>
+    `;
+  }
+
+  private _renderRoom(room: Room, heat: string) {
+    const shown = this._shown(room);
+    const span = room.max - room.min || 1;
+    const level = (v: number): number => Math.min(100, Math.max(0, ((v - room.min) / span) * 100));
+    const active = !room.missing && !room.off;
+    const fill = active && shown !== undefined ? level(shown) : 0;
+    const now = active && room.current !== undefined ? level(room.current) : undefined;
+    const fillColor = tintOn(this, heat, undefined, room.heating ? HEATING_FILL_ACTIVE : HEATING_FILL_IDLE);
+    const wellBg = room.heating ? heat : active ? tintOn(this, heat, undefined, 20) : undefined;
+    const vars = buildCssVars({
+      "m3h-fill": fillColor,
+      "m3h-well": wellBg,
+      "m3h-glyph": room.heating ? inkOn(heat, this) : wellBg ? foregroundOn(heat, wellBg, 3, this) : undefined,
+    });
+    const status = room.missing
+      ? this._t("unavailable")
+      : room.off
+        ? this._t("heating_off")
+        : room.heating
+          ? this._t("heating_heating")
+          : room.reached
+            ? this._t("heating_reached")
+            : this._t("heating_ready");
+    const nowText = room.current !== undefined ? `${this._t("heating_now")} ${this._fmt(room.current)} °C` : "";
+    const big = room.missing
+      ? html`<span class="big off">–</span>`
+      : room.off
+        ? html`<span class="big off">${this._t("heating_off")}</span>`
+        : room.range
+          ? html`<span class="big">${this._fmt(room.range[0])}–${this._fmt(room.range[1])}<span class="deg">°</span></span>`
+          : shown !== undefined
+            ? html`<span class="big">${this._fmt(shown)}<span class="deg">°</span></span>`
+            : html`<span class="big off">–</span>`;
+    const steppable = active && shown !== undefined && !room.range;
+    const dragging = this._dragging === room.entity;
+    const label = `${room.name}: ${room.off ? status : shown !== undefined ? `${this._fmt(shown)} °C` : status}`;
+
+    return html`
+      <div
+        class="room swiper ${room.heating ? "heating" : ""} ${active ? "" : "inactive"} ${dragging ? "dragging" : ""}"
+        style=${vars}
+        role="group"
+        aria-label=${label}
+        @pointerdown=${(e: PointerEvent) => this._down(room, e)}
+        @pointermove=${(e: PointerEvent) => this._move(room, e)}
+        @pointerup=${(e: PointerEvent) => this._up(room, e)}
+        @pointercancel=${() => this._cancel(room)}
+        @contextmenu=${(e: Event) => e.preventDefault()}
+        @touchstart=${stopSwipe}
+        @touchmove=${this._touchMove}
+        @touchend=${stopSwipe}
+        @mousedown=${stopSwipe}
+        @mousemove=${stopSwipe}
+        @mouseup=${stopSwipe}
+      >
+        <div class="fill" style=${`height: ${fill}%;`}></div>
+        ${now !== undefined ? html`<div class="now" style=${`bottom: ${now}%;`}></div>` : nothing}
+        <div class="top">
+          <button
+            class="well"
+            aria-label=${`${room.name}: ${room.off ? this._t("heating_turn_on") : this._t("heating_turn_off")}`}
+            @pointerdown=${(e: Event) => e.stopPropagation()}
+            @click=${(e: Event) => {
+              e.stopPropagation();
+              this._toggle(room);
+            }}
+          >
+            <ha-icon icon=${room.icon ?? (room.off || room.missing ? "mdi:power" : "mdi:fire")}></ha-icon>
+          </button>
+          <span class="name">${room.name}</span>
+        </div>
+        ${steppable
+          ? html`<div class="arrows">
+              <button
+                aria-label=${`${room.name}: ${this._t("heating_warmer")}`}
+                @pointerdown=${(e: Event) => e.stopPropagation()}
+                @click=${(e: Event) => {
+                  e.stopPropagation();
+                  this._nudge(room, 1);
+                }}
+              >
+                <ha-icon icon="mdi:chevron-up"></ha-icon>
+              </button>
+              <button
+                aria-label=${`${room.name}: ${this._t("heating_colder")}`}
+                @pointerdown=${(e: Event) => e.stopPropagation()}
+                @click=${(e: Event) => {
+                  e.stopPropagation();
+                  this._nudge(room, -1);
+                }}
+              >
+                <ha-icon icon="mdi:chevron-down"></ha-icon>
+              </button>
+            </div>`
+          : nothing}
+        <div class="bottom">
+          ${big}
+          <span class="status">${[status, nowText].filter(Boolean).join(" · ")}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  private _renderChips() {
+    return html`<div class="chips">
+      ${this._config!.chips!.map(
+        (c) => html`<button
+          class="chip"
+          @click=${() => {
+            if (!this.hass) return;
+            runHaAction(this.hass, c.tap_action, {
+              source: this,
+              entityId: c.entity,
+              fireMoreInfo: (id) => openEntityDetail(this, id ?? c.entity),
+              navigate: (path) => navigateTo(this, path),
+            });
+          }}
+        >
+          ${c.icon ? html`<ha-icon icon=${c.icon}></ha-icon>` : nothing}<span>${c.name ?? ""}</span>
+        </button>`,
+      )}
+    </div>`;
+  }
+
+  static styles = [
+    glassCardStyles,
+    cardHeaderStyles,
+    css`
+      ha-card {
+        color: var(--m3p-text, var(--primary-text-color));
+      }
+
+      .card-inner {
+        display: flex;
+        flex-direction: column;
+        gap: var(--m3-card-gap, 12px);
+        padding: var(--m3-group-padding, 12px);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(var(--m3h-columns, 2), minmax(0, 1fr));
+        gap: ${HEATING_GRID_GAP}px;
+      }
+
+      .room {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        height: ${HEATING_TILE_HEIGHT}px;
+        border-radius: ${HEATING_TILE_RADIUS}px;
+        background: color-mix(in srgb, var(--m3h-heat) 6%, ${glassBackground});
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 12px 14px 14px;
+        box-sizing: border-box;
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+        cursor: ns-resize;
+        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .room.inactive {
+        cursor: pointer;
+      }
+
+      /* Picked up: the tile lifts a little, as a held object does. */
+      .room.dragging {
+        transform: scale(1.02);
+      }
+
+      .fill {
+        position: absolute;
+        inset: auto 0 0 0;
+        z-index: -1;
+        background: var(--m3h-fill);
+        transition: height 0.35s ${unsafeCSS(STANDARD_EASING)}, background 0.3s ease;
+      }
+
+      .room.dragging .fill {
+        transition: background 0.3s ease;
+      }
+
+      /* The room's temperature now, against the target's fill. */
+      .now {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        z-index: -1;
+        border-top: 2px dashed color-mix(in srgb, var(--m3p-text, var(--primary-text-color)) 45%, transparent);
+        transition: bottom 0.35s ${unsafeCSS(STANDARD_EASING)};
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .well {
+        flex: none;
+        width: ${HEATING_WELL}px;
+        height: ${HEATING_WELL}px;
+        border-radius: ${HEATING_WELL_RADIUS}px;
+        border: none;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        background: var(--m3h-well, color-mix(in srgb, var(--m3p-secondary-text, var(--secondary-text-color)) 12%, transparent));
+        color: var(--m3h-glyph, var(--m3p-secondary-text, var(--secondary-text-color)));
+        --mdc-icon-size: 18px;
+        --ha-icon-display: flex;
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+
+      .well ha-icon {
+        display: flex;
+        width: 18px;
+        height: 18px;
+      }
+
+      .name {
+        min-width: 0;
+        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .arrows {
+        position: absolute;
+        right: 6px;
+        top: 50px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .arrows button {
+        width: 32px;
+        height: 28px;
+        border: none;
+        background: none;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        border-radius: 10px;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+        --mdc-icon-size: 20px;
+      }
+
+      .arrows button:active {
+        background: color-mix(in srgb, var(--m3p-text, var(--primary-text-color)) 10%, transparent);
+      }
+
+      .bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .big {
+        font-size: 40px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -1px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .big.off {
+        opacity: 0.55;
+      }
+
+      .deg {
+        font-size: 22px;
+        font-weight: 600;
+        vertical-align: super;
+        margin-left: 1px;
+      }
+
+      .status {
+        font-size: 12px;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .room.heating .status {
+        color: var(--m3p-text, var(--primary-text-color));
+        opacity: 0.85;
+      }
+
+      .empty {
+        font-size: 13px;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(100, 100, 100, 0.35);
+        background: none;
+        color: var(--m3p-text, var(--primary-text-color));
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        --mdc-icon-size: 18px;
+      }
+
+      .chip:active {
+        background: color-mix(in srgb, var(--m3h-heat) 14%, transparent);
+      }
+
+      .well:focus-visible,
+      .arrows button:focus-visible,
+      .chip:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+      }
+    `,
+  ];
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "m3-heating-card": M3HeatingCard;
+  }
+}
+
+const windowWithCards = window as unknown as { customCards: Array<Record<string, unknown>> };
+windowWithCards.customCards = windowWithCards.customCards || [];
+windowWithCards.customCards.push({
+  type: "m3-heating-card",
+  name: "M3 Heating Card",
+  description: "Every thermostat as a tile that fills to its target; hold and drag, or step, to change it.",
+  preview: true,
+});

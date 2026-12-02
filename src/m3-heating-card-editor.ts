@@ -1,0 +1,109 @@
+import { LitElement, html, css, nothing } from "lit";
+import { customElement, property, state } from "lit/decorators.js";
+import type { HomeAssistant, LovelaceCardEditor, M3HeatingCardConfig } from "./types";
+import { localize, type TranslationKey } from "./localize";
+import { fireEvent, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+
+@customElement("m3-heating-card-editor")
+export class M3HeatingCardEditor extends LitElement implements LovelaceCardEditor<M3HeatingCardConfig> {
+  @property({ attribute: false }) public hass?: HomeAssistant;
+  @state() private _config?: M3HeatingCardConfig;
+
+  public setConfig(config: M3HeatingCardConfig): void {
+    this._config = config;
+  }
+
+  private get _language(): string {
+    return this.hass?.locale?.language ?? this.hass?.language ?? "en";
+  }
+
+  private _t(key: TranslationKey): string {
+    return localize(key, this._language);
+  }
+
+  private _schema(): SchemaEntry[] {
+    return [
+      { name: "entities", selector: { entity: { domain: "climate", multiple: true } } },
+      { name: "name", selector: { text: {} } },
+      { name: "icon", selector: { icon: {} } },
+      { name: "color", selector: { text: {} } },
+      { name: "columns", selector: { number: { min: 1, max: 4, mode: "box" } } },
+      { name: "step", selector: { number: { min: 0.1, max: 2, step: 0.1, mode: "box", unit_of_measurement: "°" } } },
+      { name: "show_header", selector: { boolean: {} } },
+      { name: "glass_background", selector: { boolean: {} } },
+    ];
+  }
+
+  private _computeLabel = (schema: SchemaEntry): string => {
+    const labels: Record<string, TranslationKey> = {
+      entities: "editor_heating_entities",
+      name: "editor_name",
+      icon: "editor_icon",
+      color: "editor_heating_color",
+      columns: "editor_heating_columns",
+      step: "editor_heating_step",
+      show_header: "editor_heating_show_header",
+      glass_background: "editor_glass_background",
+    };
+    const key = labels[schema.name];
+    return key ? this._t(key) : schema.name;
+  };
+
+  private _valueChanged(ev: CustomEvent): void {
+    if (!this._config) return;
+    const value = ev.detail.value as Record<string, unknown>;
+    const next = { ...this._config, ...value } as M3HeatingCardConfig;
+    // The picker hands back plain ids; a thermostat with its own name or icon
+    // keeps them, so editing the list in the form does not drop YAML detail.
+    if (Array.isArray(value.entities)) {
+      const old = new Map((this._config.entities ?? []).map((e) => [typeof e === "string" ? e : e.entity, e]));
+      next.entities = (value.entities as string[]).map((id) => old.get(id) ?? id);
+      if (!next.entities.length) delete next.entities;
+    }
+    for (const key of ["name", "icon", "color"] as const) if (!next[key]) delete next[key];
+    if (next.show_header === true) delete next.show_header;
+    if (next.columns === undefined || next.columns === 2) delete next.columns;
+    if (!next.step) delete next.step;
+    this._config = next;
+    fireEvent(this, "config-changed", { config: next });
+  }
+
+  protected render() {
+    if (!this.hass || !this._config) return nothing;
+    const c = this._config;
+    const data = {
+      ...c,
+      entities: (c.entities ?? []).map((e) => (typeof e === "string" ? e : e.entity)),
+      columns: c.columns ?? 2,
+      show_header: c.show_header ?? true,
+      glass_background: c.glass_background ?? true,
+    };
+    return html`
+      <ha-form
+        .hass=${this.hass}
+        .data=${data}
+        .schema=${this._schema()}
+        .computeLabel=${this._computeLabel}
+        @value-changed=${this._valueChanged}
+      ></ha-form>
+      <p class="hint">${this._t("editor_heating_hint")}</p>
+    `;
+  }
+
+  static styles = [
+    editorStyles,
+    css`
+      .hint {
+        font-size: 12px;
+        opacity: 0.7;
+        margin: 12px 0 0;
+      }
+    `,
+  ];
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "m3-heating-card-editor": M3HeatingCardEditor;
+  }
+}
