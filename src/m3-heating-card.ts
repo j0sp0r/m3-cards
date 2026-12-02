@@ -577,10 +577,11 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       /* The room's temperature now, against the target's fill. */
+      /* Stops short of the arrows, so the line never runs through them. */
       .now {
         position: absolute;
         left: 14px;
-        right: 14px;
+        right: 46px;
         z-index: -1;
         border-top: 2px dashed color-mix(in srgb, var(--m3p-text, var(--primary-text-color)) 45%, transparent);
         transition: bottom 0.35s ${unsafeCSS(STANDARD_EASING)};
