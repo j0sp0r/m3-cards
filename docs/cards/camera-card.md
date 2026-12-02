@@ -58,6 +58,16 @@ on — and stops by itself after `live_idle_timeout` seconds without a touch,
 when the card leaves the screen, when the tab goes to the background, or when
 you pick another camera. That spares a battery camera and a phone's data.
 
+Live is muted unless you ask for sound. `live_audio: button` puts a speaker
+button next to the full-screen one, starting muted; `live_audio: on` starts
+with sound when you tap Watch live. A ring or motion always starts muted:
+browsers refuse to autoplay a video with sound that no one tapped for, and
+would play nothing at all.
+
+```yaml
+live_audio: button   # off (default) | button | on
+```
+
 `live_provider: auto` uses `ha-camera-stream`, Home Assistant's own player,
 which picks WebRTC or HLS for the camera. `webrtc` asks for Home Assistant's
 WebRTC player where the frontend has it, `hls` leaves the choice to
@@ -371,6 +381,7 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `ring_timeout` | number | `60` | Seconds a ring and a detection count as current |
 | `auto_live_on_motion` | boolean | `false` | Go live on motion or a person |
 | `live_idle_timeout` | number | `60` | Seconds without a touch before live stops |
+| `live_audio` | string | `off` | `off`, `button` (speaker button, starts muted) or `on` (sound when started by a tap) |
 | `snapshot_refresh` | number | `10` | Seconds between stills at rest; `0` only on an event |
 | `detail_mode` | `more-info` \| `sheet` | `more-info` | Where the camera and event details open |
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message` | — | — | The notification above. Off until switched on in the editor. |

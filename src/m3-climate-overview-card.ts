@@ -37,6 +37,7 @@ import {
   CLIMATE_OVERVIEW_CHIP_RADIUS,
   CLIMATE_OVERVIEW_TREND_REFRESH_MS,
   CLIMATE_OVERVIEW_TREND_THRESHOLD_K,
+  CLIMATE_OVERVIEW_HUMIDITY_TREND_THRESHOLD,
   CLIMATE_OVERVIEW_MOLD_HUMIDITY_THRESHOLD,
   CLIMATE_OVERVIEW_MOLD_TEMP_THRESHOLD,
   resolveCornerRadius,
@@ -247,8 +248,14 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
   }
 
   private _maybeFetchTrend(): void {
-    if (!this.hass || !this._config?.show_trend || this._trendInFlight) return;
-    const entityIds = this._buildTiles().map((t) => t.entity);
+    const cfg = this._config;
+    if (!this.hass || !(cfg?.show_trend || cfg?.show_humidity_trend) || this._trendInFlight) return;
+    const tiles = this._buildTiles();
+    const entityIds = [
+      ...(cfg.show_trend ? tiles.map((t) => t.entity) : []),
+      // Only a humidity with an entity of its own has a history to compare with.
+      ...(cfg.show_humidity_trend ? tiles.filter((t) => t.humidityOwnEntity && t.humidityEntity).map((t) => t.humidityEntity!) : []),
+    ];
     const key = entityIds.join(",");
     if (key === this._trendLastKey || entityIds.length === 0) return;
     this._trendLastKey = key;
@@ -268,6 +275,14 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
     if (past === undefined) return undefined;
     const delta = tile.temperature - past;
     return Math.abs(delta) > CLIMATE_OVERVIEW_TREND_THRESHOLD_K ? delta : undefined;
+  }
+
+  private _humidityTrendDelta(tile: ClimateOverviewTile): number | undefined {
+    if (!this._config?.show_humidity_trend || tile.humidity === undefined || !tile.humidityOwnEntity || !tile.humidityEntity) return undefined;
+    const past = this._trendValues.get(tile.humidityEntity);
+    if (past === undefined) return undefined;
+    const delta = tile.humidity - past;
+    return Math.abs(delta) > CLIMATE_OVERVIEW_HUMIDITY_TREND_THRESHOLD ? delta : undefined;
   }
 
   private _moldRisk(tile: ClimateOverviewTile): boolean {
@@ -983,9 +998,13 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
     const text = tile.humidityUnavailable
       ? this._t("climate_overview_unavailable")
       : `${Math.round(tile.humidity!)} %`;
+    const trend = tile.humidityUnavailable ? undefined : this._humidityTrendDelta(tile);
     const body = html`
       <ha-icon icon="mdi:water-outline"></ha-icon>
       <span>${text}</span>
+      ${trend !== undefined
+        ? html`<ha-icon class="trend-icon humidity-trend" icon=${trend > 0 ? "mdi:arrow-up-thin" : "mdi:arrow-down-thin"}></ha-icon>`
+        : nothing}
     `;
     const style = `color: ${humidity.color}; opacity: ${humidity.opacity};`;
 
@@ -1193,6 +1212,12 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
         font-size: 11px;
         font-weight: 500;
         color: var(--tile-ink, var(--tile-color));
+      }
+
+      /* Beside the humidity the arrow takes the humidity's colour, not the tile's. */
+      .humidity-trend {
+        color: inherit;
+        margin-left: 0;
       }
 
       .tile-humidity {

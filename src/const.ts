@@ -882,6 +882,8 @@ export const CLIMATE_OVERVIEW_DOT_TRANSITION_MS = DURATION_MS.flip;
 export const CLIMATE_OVERVIEW_CHIP_RADIUS = RADIUS.chip;
 export const CLIMATE_OVERVIEW_TREND_REFRESH_MS = 15 * 60 * 1000;
 export const CLIMATE_OVERVIEW_TREND_THRESHOLD_K = 0.5;
+/** Percentage points of relative humidity in an hour before the arrow shows. */
+export const CLIMATE_OVERVIEW_HUMIDITY_TREND_THRESHOLD = 5;
 export const CLIMATE_OVERVIEW_MOLD_HUMIDITY_THRESHOLD = 65;
 export const CLIMATE_OVERVIEW_MOLD_TEMP_THRESHOLD = 18;
 

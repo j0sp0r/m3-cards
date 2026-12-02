@@ -107,6 +107,7 @@ const LABELS: Record<string, TranslationKey> = {
   ring_timeout: "editor_camera_ring_timeout",
   auto_live_on_motion: "editor_camera_auto_live",
   live_idle_timeout: "editor_camera_idle",
+  live_audio: "editor_camera_live_audio",
   snapshot_refresh: "editor_camera_refresh",
   show_events: "editor_camera_show_events",
   events_hours: "editor_camera_events_hours",
@@ -467,6 +468,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
               ring_timeout: c.ring_timeout ?? DEFAULT_CAMERA_RING_TIMEOUT_S,
               auto_live_on_motion: c.auto_live_on_motion === true,
               live_idle_timeout: c.live_idle_timeout ?? DEFAULT_CAMERA_LIVE_IDLE_S,
+              live_audio: c.live_audio ?? "off",
               snapshot_refresh: c.snapshot_refresh ?? DEFAULT_CAMERA_SNAPSHOT_REFRESH_S,
               power_entity: c.power_entity,
               collapsible: c.collapsible ?? false,
@@ -493,6 +495,19 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
               { name: "ring_timeout", selector: { number: { min: 10, max: 600, mode: "box", unit_of_measurement: "s" } } },
               { name: "auto_live_on_motion", selector: { boolean: {} } },
               { name: "live_idle_timeout", selector: { number: { min: 0, max: 900, mode: "box", unit_of_measurement: "s" } } },
+              {
+                name: "live_audio",
+                selector: {
+                  select: {
+                    mode: "dropdown",
+                    options: [
+                      { value: "off", label: this._t("editor_camera_live_audio_off") },
+                      { value: "button", label: this._t("editor_camera_live_audio_button") },
+                      { value: "on", label: this._t("editor_camera_live_audio_on") },
+                    ],
+                  },
+                },
+              },
               { name: "snapshot_refresh", selector: { number: { min: 0, max: 600, mode: "box", unit_of_measurement: "s" } } },
             ],
             (e) => this._valueChanged(e),

@@ -618,6 +618,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
       },
       { name: "remaining_entity", selector: { entity: { domain: ["sensor", "input_datetime"] } } },
       { name: "label", selector: { text: {} } },
+      { name: "icon", selector: { icon: {} } },
     ];
   }
 
@@ -637,6 +638,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
         return [
           { name: "entity", selector: { entity: { domain: ["select", "input_select"] } }, required: true },
           { name: "label", selector: { text: {} } },
+          { name: "icon", selector: { icon: {} } },
           {
             name: "style",
             selector: {
@@ -657,7 +659,10 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
             name: "entity",
             selector: {
               entity: {
-                domain: ["button", "input_button", "script", "scene", "switch", "input_boolean", "automation"],
+                domain: [
+                  "button", "input_button", "script", "scene", "switch", "input_boolean", "automation",
+                  "light", "fan", "siren", "lock", "cover",
+                ],
               },
             },
           },

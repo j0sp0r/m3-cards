@@ -130,6 +130,7 @@ import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/g
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { foldHides, foldOnIdle, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
+import { openDropdownMenu } from "./shared/dropdown-menu";
 import { hassChangeMatters } from "./shared/should-update";
 import { createCards, updateCardsHass } from "./shared/card-helpers";
 import { stopSwipe } from "./shared/swipe";
@@ -213,6 +214,8 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
   private _cards: HTMLElement[] = [];
   private _cardsFor?: string;
 
+  /** The option row whose menu is open, for its `aria-expanded` and chevron. */
+  @state() private _openMenu?: string;
   @state() private _config?: M3ApplianceCardConfig;
   @state() private _popupOpen = false;
   @state() private _folded = false;
@@ -1006,30 +1009,50 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
 
     // The percentage sits on the bar's own line rather than over it: the
     // label row above said "Progress" over a bar that says progress.
+    const percent =
+      progress.percent === undefined
+        ? nothing
+        : html`<span class="block-value"
+            >${formatNumber(this._language, progress.percent, { maximumFractionDigits: 0 })} %</span
+          >`;
+    // Only a label someone wrote, or an icon, earns a row of its own (#94):
+    // the default "Progress" over a bar would say what the bar already says.
+    const head = cfg?.label !== undefined || cfg?.icon;
+    if (head) {
+      return html`
+        <div class="block" style=${color ? buildCssVars({ "m3a-accent": color }) : nothing}>
+          <div class="block-head">
+            <span class="block-label">${cfg?.icon ? html`<ha-icon icon=${cfg.icon}></ha-icon>` : nothing}${label}</span>
+            ${percent}
+          </div>
+          ${this._renderBar(progress, label, animate)}
+        </div>
+      `;
+    }
     return html`
       <div class="block progress-row" style=${color ? buildCssVars({ "m3a-accent": color }) : nothing}>
-        <div
-          class="bar wave-host ${this._wavy ? "wavy" : "flat"}"
-          role="progressbar"
-          aria-label=${label}
-          aria-valuemin=${progress.indeterminate ? nothing : 0}
-          aria-valuemax=${progress.indeterminate ? nothing : 100}
-          aria-valuenow=${progress.indeterminate ? nothing : Math.round(progress.percent ?? 0)}
-        >
-          ${this._wavy && this._blockWidth > 0
-            ? this._renderWaveBar(progress)
-            : html`<div
-                class="bar-fill ${progress.indeterminate ? "indeterminate" : ""} ${
-                  animate ? "" : "still"
-                }"
-                style=${progress.indeterminate ? nothing : `width: ${progress.percent ?? 0}%;`}
-              ></div>`}
-        </div>
-        ${progress.percent === undefined
-          ? nothing
-          : html`<span class="block-value"
-              >${formatNumber(this._language, progress.percent, { maximumFractionDigits: 0 })} %</span
-            >`}
+        ${this._renderBar(progress, label, animate)}
+        ${percent}
+      </div>
+    `;
+  }
+
+  private _renderBar(progress: ProgressReading, label: string, animate: boolean): TemplateResult {
+    return html`
+      <div
+        class="bar wave-host ${this._wavy ? "wavy" : "flat"}"
+        role="progressbar"
+        aria-label=${label}
+        aria-valuemin=${progress.indeterminate ? nothing : 0}
+        aria-valuemax=${progress.indeterminate ? nothing : 100}
+        aria-valuenow=${progress.indeterminate ? nothing : Math.round(progress.percent ?? 0)}
+      >
+        ${this._wavy && this._blockWidth > 0
+          ? this._renderWaveBar(progress)
+          : html`<div
+              class="bar-fill ${progress.indeterminate ? "indeterminate" : ""} ${animate ? "" : "still"}"
+              style=${progress.indeterminate ? nothing : `width: ${progress.percent ?? 0}%;`}
+            ></div>`}
       </div>
     `;
   }
@@ -1417,6 +1440,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
 
     const domain = selectOptionDomain(cfg.entity.split(".")[0]);
     const label = cfg.label ?? (st.attributes?.friendly_name as string | undefined) ?? cfg.entity;
+    const labelIcon = cfg.icon ? html`<ha-icon icon=${cfg.icon}></ha-icon>` : nothing;
     const color = resolveThemeColor(
       cfg.color ?? APPLIANCE_PALETTE[index % APPLIANCE_PALETTE.length],
     );
@@ -1434,20 +1458,36 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     if (style === "dropdown") {
       return html`
         <div class="block">
-          <span class="block-label">${label}</span>
-          <select
+          <span class="block-label">${labelIcon}${label}</span>
+          <button
             class="dropdown"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded=${this._openMenu === cfg.entity ? "true" : "false"}
             aria-label=${label}
             ?disabled=${disabled}
-            @change=${(e: Event) => select((e.target as HTMLSelectElement).value)}
+            @click=${(e: Event) => {
+              // The suite's own menu, not the browser's: a native <select>
+              // opened in the phone's system picker, unlike every other
+              // control on the card (#94).
+              this._openMenu = cfg.entity;
+              openDropdownMenu({
+                anchor: e.currentTarget as HTMLElement,
+                label,
+                items: options.map((option) => ({
+                  value: option,
+                  label: nameFor(option),
+                  icon: cfg.icons?.[option],
+                  selected: option === st.state,
+                })),
+                onSelect: select,
+                onClose: () => (this._openMenu = undefined),
+              });
+            }}
           >
-            ${options.map(
-              (option) =>
-                html`<option value=${option} ?selected=${option === st.state}>
-                  ${nameFor(option)}
-                </option>`,
-            )}
-          </select>
+            <span class="dropdown-value">${options.includes(st.state) ? nameFor(st.state) : disabled ? "—" : nameFor(st.state)}</span>
+            ${renderPillChevron(this._openMenu !== cfg.entity)}
+          </button>
         </div>
       `;
     }
@@ -1461,7 +1501,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
           "m3a-pill-ink": inkOn(color, this),
         })}
       >
-        <span class="block-label">${label}</span>
+        <span class="block-label">${labelIcon}${label}</span>
         <div class="pill-row wrap" role="group" aria-label=${label}>
           ${options.map((option) => {
             const active = st.state === option;
@@ -1561,6 +1601,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       style: this._config?.chip_style,
       tileAppearance: this._config?.tile_appearance,
       accent: this._config?.accent_color ?? DEFAULT_APPLIANCE_ACCENT,
+      entityIcons: true,
       run: (action, entityId) => this._run(action, entityId),
     });
   }
@@ -1761,10 +1802,14 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       white-space: nowrap;
     }
 
+    /* display: flex, or the icon sits on the text's baseline and reads a
+       pixel or two low beside the label (#94). */
     .block-label ha-icon {
       --mdc-icon-size: 14px;
       width: 14px;
       height: 14px;
+      display: flex;
+      flex: none;
     }
 
     .block-value {
@@ -2025,10 +2070,28 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       border-radius: 14px;
       border: none;
       padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       font-family: inherit;
       font-size: 13px;
+      text-align: left;
+      cursor: pointer;
       color: var(--m3p-text, var(--primary-text-color));
       background: color-mix(in srgb, var(--m3p-secondary-text) 8%, transparent);
+    }
+
+    .dropdown:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    .dropdown-value {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
 

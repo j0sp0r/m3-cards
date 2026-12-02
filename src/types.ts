@@ -861,6 +861,8 @@ export interface LightSceneConfig {
 export interface M3LightCardConfig extends DetailModeConfig {
   /** The outline follows the state: rounder while off, squarer while on. */
   shape_by_state?: boolean;
+  /** Sliders send their value once, when let go, instead of while dragging. @default false */
+  update_on_release?: boolean;
   type: string;
   entity: string;
   name?: string;
@@ -1813,6 +1815,8 @@ export interface M3ClimateOverviewCardConfig extends NotifyConfigBase, EntityFil
   show_scale_labels?: boolean;
   show_outlier_chip?: boolean;
   show_trend?: boolean;
+  /** Arrow beside the humidity for a change of more than 5 points in the last hour (#95). */
+  show_humidity_trend?: boolean;
   show_mold_warning?: boolean;
   // notify_service / notify_time / notify_weekday / notify_automation_id come
   // from NotifyConfigBase — see shared/notify-editor.
@@ -2396,6 +2400,12 @@ export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase, 
   auto_live_on_motion?: boolean;
   /** Seconds without interaction before a live view stops. @default 60 */
   live_idle_timeout?: number;
+  /**
+   * The live view's sound. `off` keeps it muted, as before; `button` adds a
+   * speaker button that starts muted; `on` starts with sound when live is
+   * started by a tap (a ring or motion still starts muted). @default "off"
+   */
+  live_audio?: "off" | "button" | "on";
   /** Seconds between still images while idle; 0 = only on an event. @default 10 */
   snapshot_refresh?: number;
   name?: string;
@@ -4390,7 +4400,9 @@ export interface ApplianceProgressConfig {
    * timestamp — all four shapes are read, because integrations disagree.
    */
   remaining_entity?: string;
+  /** Set (or `icon` set), a label row is drawn above the bar; otherwise the label only names it for screen readers. */
   label?: string;
+  icon?: string;
   color?: string;
 }
 
@@ -4412,6 +4424,8 @@ export interface ApplianceSliderConfig {
 export interface ApplianceSelectConfig {
   entity: string;
   label?: string;
+  /** Icon in front of the row's label. */
+  icon?: string;
   /** Show only these of the entity's options, in this order. */
   options?: string[];
   /** Per-option icon, keyed by the raw option string. */

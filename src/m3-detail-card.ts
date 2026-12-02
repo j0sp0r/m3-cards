@@ -202,6 +202,8 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
   @state() private _hoverT?: number;
   /** The stretch of the state bar under the pointer or last tapped: its tooltip (#83). */
   @state() private _segTip?: { seg: StateSegment; x: number; width: number; label: string; color: string };
+  /** A finger on the state bar: which stretch was shown when it went down, and whether it has moved since. */
+  private _barPress?: { was: number | undefined; moved: boolean };
   /** "out" while the old entity fades, "in" for the first frame of the new one. */
   @state() private _swap?: "out" | "in";
   private _hoverTimer?: number;
@@ -1722,19 +1724,43 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       return { seg, x, width: box.width, label: label(seg.state), color: colors.get(seg.state) ?? PALETTE.off };
     };
     const onMove = (e: PointerEvent) => {
-      if (!enabled || e.pointerType !== "mouse") return;
-      this._segTip = pick(e);
+      if (!enabled) return;
+      if (e.pointerType === "mouse") {
+        this._segTip = pick(e);
+        return;
+      }
+      // A finger held down scrubs along the bar, the tooltip following it, as
+      // Home Assistant's history does and the curve already did (#93).
+      if (!this._barPress || (!e.buttons && e.pressure === 0)) return;
+      this._barPress.moved = true;
+      this._segTip = pick(e) ?? this._segTip;
     };
     const onDown = (e: PointerEvent) => {
       if (!enabled || e.pointerType === "mouse") return;
-      const next = pick(e);
-      this._segTip = next && this._segTip?.seg.from === next.seg.from ? undefined : next;
+      // Captured, so the moves keep coming when the finger runs past the bar's ends.
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      this._barPress = { was: this._segTip?.seg.from, moved: false };
+      this._segTip = pick(e);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!enabled || e.pointerType === "mouse" || !this._barPress) return;
+      const press = this._barPress;
+      this._barPress = undefined;
+      // A tap on the stretch already shown closes it; a scrub leaves the last one up.
+      if (!press.moved && press.was !== undefined && press.was === this._segTip?.seg.from) this._segTip = undefined;
     };
     const onLeave = (e: PointerEvent) => {
       if (e.pointerType === "mouse") this._segTip = undefined;
     };
     const tip = enabled && !stale ? this._segTip : undefined;
-    return html`<div class="bar-wrap" @pointermove=${onMove} @pointerdown=${onDown} @pointerleave=${onLeave}>
+    return html`<div
+      class="bar-wrap"
+      @pointermove=${onMove}
+      @pointerdown=${onDown}
+      @pointerup=${onUp}
+      @pointercancel=${onUp}
+      @pointerleave=${onLeave}
+    >
       ${renderTimeline({ segments: clipSegments(segments, t0, t1), t0, t1, colors, stale, label })}
       ${tip ? this._renderSegTip(tip, t1) : nothing}
     </div>`;

@@ -146,6 +146,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   @state() private _tick = 0;
   @state() private _now = Date.now();
   @state() private _live = false;
+  /** The live view's sound; starts muted unless `live_audio: on` and a tap started it (#92). */
+  @state() private _muted = true;
   @state() private _folded = false;
   /**
    * A button with an `entity`, pressed and waiting for that entity to change:
@@ -184,7 +186,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   @state() private _menuOpen = false;
 
   private _cameras: CameraEntry[] = [];
-  private _controller = new LiveController((live) => {
+  private _controller = new LiveController((live, reason) => {
     // Stopping live: the player stays up until the fresh still has loaded
     // under it, so the picture never drops to an empty stage in between.
     // Best of all, the stream's last frame becomes the still at once, and a
@@ -205,6 +207,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         this._lingerTimer = window.setTimeout(() => this._endLinger(), CAMERA_LIVE_LINGER_MAX_MS);
       }
     }
+    // Sound only on a tap: a ring or motion starting live unmuted would be
+    // refused by the browser's autoplay rules, and no picture would play.
+    if (live && !this._live) this._muted = !(this._config?.live_audio === "on" && reason === "user");
     this._live = live;
     if (live) this._endLinger();
     else this._tick++;
@@ -948,6 +953,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
    * One button in and out: on a touch-only tablet there is no Esc key, so the
    * button that filled the screen is the way back (#85).
    */
+  private _toggleSound = (e: Event): void => {
+    e.stopPropagation();
+    this._muted = !this._muted;
+    this._controller.touch();
+  };
+
   private _fullscreen = (e: Event): void => {
     e.stopPropagation();
     if (this.shadowRoot?.fullscreenElement) {
@@ -1576,8 +1587,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         : nothing}
       ${showPlayer
         ? mode === "webrtc" && customElements.get("ha-web-rtc-player")
-          ? html`<ha-web-rtc-player class=${playerClass} .hass=${this.hass} .entityid=${cam.camera} .muted=${true} .playsInline=${true} .controls=${false}></ha-web-rtc-player>`
-          : html`<ha-camera-stream class=${playerClass} .hass=${this.hass} .stateObj=${st} .muted=${true} .controls=${false} allow-exoplayer></ha-camera-stream>`
+          ? html`<ha-web-rtc-player class=${playerClass} .hass=${this.hass} .entityid=${cam.camera} .muted=${this._muted} .playsInline=${true} .controls=${false}></ha-web-rtc-player>`
+          : html`<ha-camera-stream class=${playerClass} .hass=${this.hass} .stateObj=${st} .muted=${this._muted} .controls=${false} allow-exoplayer></ha-camera-stream>`
         : nothing}
     `;
     const kindColor = detection ? KIND_COLOR[detection] : undefined;
@@ -1618,6 +1629,17 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             (d) => html`<span class="pill door"><ha-icon icon="mdi:door-open"></ha-icon>${this._doorOpenedLabel(d)}</span>`,
           )}
         </div>
+        ${streaming && (this._config?.live_audio === "button" || this._config?.live_audio === "on")
+          ? html`<button
+              class="fs-button audio-button"
+              aria-label=${this._t(this._muted ? "camera_sound_on" : "camera_sound_off")}
+              aria-pressed=${this._muted ? "false" : "true"}
+              title=${this._t(this._muted ? "camera_sound_on" : "camera_sound_off")}
+              @click=${this._toggleSound}
+            >
+              <ha-icon icon=${this._muted ? "mdi:volume-off" : "mdi:volume-high"}></ha-icon>
+            </button>`
+          : nothing}
         ${unavailable
           ? nothing
           : html`<button
@@ -2171,6 +2193,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .live.playing {
         opacity: 1;
+        /* A stream that is not 16:9 is letterboxed inside the player; the bars
+           are black, not the still showing through at the sides (#91). */
+        background: #000;
       }
       .placeholder {
         position: absolute;
@@ -2254,6 +2279,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
         cursor: pointer;
+      }
+      .audio-button {
+        right: 58px;
       }
 
       .actions {

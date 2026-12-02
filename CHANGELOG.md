@@ -12,6 +12,19 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   name can leave out its device's name in front ("KitchenSwitch Kitchen
   Light" becomes "Kitchen Light"), as Home Assistant's own cards show it;
   a switch shown as a light was the common case (#87).
+- **Camera card, `live_audio`:** live is still muted by default. `button`
+  adds a speaker button beside the full-screen one, starting muted; `on`
+  starts with sound when live is started by a tap. A ring or motion always
+  starts muted, since browsers refuse to autoplay sound no one tapped for
+  (#92).
+- **Climate overview, `show_humidity_trend`:** an arrow beside the humidity
+  when it changed by more than 5 points in the last hour, as `show_trend`
+  does for the temperature (#95).
+- **Light card, `update_on_release`:** the sliders change the light once,
+  when let go, instead of while dragging (#88).
+- **Appliance card, icons:** option rows and the progress bar take an
+  `icon`; a tile chip without an icon shows the entity's own, as Home
+  Assistant resolves it (#94).
 
 ### Fixed
 
@@ -24,6 +37,21 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   from the calendar ("2026-12-03") was read as midnight UTC, which in the
   Americas is the evening before, so the card announced Thursday's bins
   for Wednesday. It now reads the date as the local day (#90).
+- **Camera card, a stream that is not 16:9:** the live video is letterboxed
+  on black; before, the still showed through at the sides (#91).
+- **Detail card, state bar:** a finger dragged along the bar now moves the
+  tooltip with it, stretch by stretch, as on the curve and in Home
+  Assistant's history (#93).
+- **Appliance card (#94):**
+  - A progress `label` did nothing; set (or with an `icon`), it now draws a
+    row above the bar with the percentage at its end.
+  - Small icons beside labels and dividers sat a pixel or two low.
+  - A dropdown row opens the suite's own menu instead of the browser's.
+  - Two tiles on a row with room for three now share the width; the whole
+    text shows on hover or a long press.
+  - The editor says that a row with more than six options is always a
+    dropdown, and the button picker offers lights, fans, sirens, locks and
+    covers.
 
 ## [2.14.0] – 2026-12-01
 

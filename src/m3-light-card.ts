@@ -309,15 +309,20 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     this._dragging = true;
     const value = this._pctFromClientX(e.clientX, this._sliderEl, LIGHT_MIN_BRIGHTNESS_PCT);
     this._dragValue = value;
-    this._brightnessThrottle.call(value);
+    if (!this._onRelease) this._brightnessThrottle.call(value);
   };
+
+  /** `update_on_release`: a drag only moves the handle; the light changes once, on letting go (#88). */
+  private get _onRelease(): boolean {
+    return this._config?.update_on_release === true;
+  }
 
   private _handlePointerMove = (e: PointerEvent): void => {
     if (!this._dragging) return;
     const value = this._pctFromClientX(e.clientX, this._sliderEl, LIGHT_MIN_BRIGHTNESS_PCT);
     if (value === this._dragValue) return;
     this._dragValue = value;
-    this._brightnessThrottle.call(value);
+    if (!this._onRelease) this._brightnessThrottle.call(value);
   };
 
   // Drag and tap only; a touch that turns into a vertical scroll reaches none
@@ -395,7 +400,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     const pct = this._pctFromClientX(e.clientX, el);
     const value = Math.round(minK + (pct / 100) * (maxK - minK));
     this._tempDragValue = value;
-    this._tempThrottle.call(value);
+    if (!this._onRelease) this._tempThrottle.call(value);
   };
 
   private _handleTempPointerMove = (e: PointerEvent, minK: number, maxK: number): void => {
@@ -405,7 +410,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     const value = Math.round(minK + (pct / 100) * (maxK - minK));
     if (value === this._tempDragValue) return;
     this._tempDragValue = value;
-    this._tempThrottle.call(value);
+    if (!this._onRelease) this._tempThrottle.call(value);
   };
 
   private _handleTempPointerUp = (): void => {
@@ -442,14 +447,14 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     this._wheelDragging = true;
     const hs = this._hsFromWheelEvent(e);
     this._wheelDragValue = hs;
-    this._hsThrottle.call(hs);
+    if (!this._onRelease) this._hsThrottle.call(hs);
   };
 
   private _handleWheelPointerMove = (e: PointerEvent): void => {
     if (!this._wheelDragging || !this._wheelEl) return;
     const hs = this._hsFromWheelEvent(e);
     this._wheelDragValue = hs;
-    this._hsThrottle.call(hs);
+    if (!this._onRelease) this._hsThrottle.call(hs);
   };
 
   private _handleWheelPointerUp = (): void => {

@@ -72,7 +72,9 @@ hot side — and disappears once every room is comfortable.
 
 `show_trend` adds a small arrow when a room's temperature changed by more
 than 0.5 K in the last hour (fetched via the History API, refreshed every
-15 minutes). `show_mold_warning` adds a warning icon on tiles above 65%
+15 minutes). `show_humidity_trend` does the same beside the humidity, for a
+change of more than 5 points; a humidity read off a thermostat's attribute
+has no history of its own and gets none. `show_mold_warning` adds a warning icon on tiles above 65%
 humidity **and** below 18°C.
 
 ### Opening the thermostat instead of the graph
@@ -163,6 +165,7 @@ it outright.
 | `show_scale` | boolean | `true` | Comparison scale below the tile grid |
 | `show_outlier_chip` | boolean | `true` | Header chip for the most conspicuous room |
 | `show_trend` | boolean | `false` | Arrow for a >0.5 K change in the last hour |
+| `show_humidity_trend` | boolean | `false` | Arrow for a >5 point humidity change in the last hour |
 | `show_mold_warning` | boolean | `false` | Warning icon above 65% humidity and below 18°C |
 | `temp_thresholds` | object (`cold`/`cool`/`comfortable`/`warm`) | `19`/`20.5`/`23.5`/`25` | Boundaries between the five color stages |
 | `humidity_range` | `[number, number]` | `[35, 65]` | Comfort band; outside it uses the warning color |

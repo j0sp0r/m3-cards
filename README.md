@@ -2118,6 +2118,7 @@ icon_tap_action:
 | `name` | string | entity name | Displayed name |
 | `icon` | string | entity icon | Icon in the icon tile |
 | `transition` | number | – | Transition duration (seconds) for `light.turn_on` calls |
+| `update_on_release` | boolean | `false` | Sliders change the light once, when let go, instead of while dragging — for lights that flicker or jump under a stream of calls |
 | `compact` | boolean | `false` | Drop the power button and make the header icon the toggle instead |
 | `hide_handle_when_off` | boolean | `false` | No handle on the brightness slider while the light is off or unavailable, only the bare track; it comes back as soon as you drag |
 | `tap_action` | action | `more-info` | Tap on the header. `toggle` switches the light with the card's `transition` |
@@ -2730,7 +2731,9 @@ hot side — and disappears once every room is comfortable.
 
 `show_trend` adds a small arrow when a room's temperature changed by more
 than 0.5 K in the last hour (fetched via the History API, refreshed every
-15 minutes). `show_mold_warning` adds a warning icon on tiles above 65%
+15 minutes). `show_humidity_trend` does the same beside the humidity, for a
+change of more than 5 points; a humidity read off a thermostat's attribute
+has no history of its own and gets none. `show_mold_warning` adds a warning icon on tiles above 65%
 humidity **and** below 18°C.
 
 ### Opening the thermostat instead of the graph
@@ -2821,6 +2824,7 @@ it outright.
 | `show_scale` | boolean | `true` | Comparison scale below the tile grid |
 | `show_outlier_chip` | boolean | `true` | Header chip for the most conspicuous room |
 | `show_trend` | boolean | `false` | Arrow for a >0.5 K change in the last hour |
+| `show_humidity_trend` | boolean | `false` | Arrow for a >5 point humidity change in the last hour |
 | `show_mold_warning` | boolean | `false` | Warning icon above 65% humidity and below 18°C |
 | `temp_thresholds` | object (`cold`/`cool`/`comfortable`/`warm`) | `19`/`20.5`/`23.5`/`25` | Boundaries between the five color stages |
 | `humidity_range` | `[number, number]` | `[35, 65]` | Comfort band; outside it uses the warning color |
@@ -4558,6 +4562,18 @@ flags that can contradict it.
 ```yaml
 layout: [progress, buttons]   # no sliders, no selects, no chips
 ```
+
+### Labels and icons
+
+A slider, an option row and a button take an `icon` in front of their label.
+The progress bar has no label row by default — "Progress" over a bar says
+what the bar says — but gives it one, with the percentage at its end, as
+soon as you set a `label` or an `icon` under `progress`.
+
+A tile chip without an `icon` shows the entity's own icon, as Home Assistant
+resolves it, the integration's included. An option row with more than six
+options is always drawn as a dropdown, whatever its `style` says: seven pills
+or more would wrap into a block nobody can scan.
 
 ### Wave style
 
@@ -9335,6 +9351,16 @@ on — and stops by itself after `live_idle_timeout` seconds without a touch,
 when the card leaves the screen, when the tab goes to the background, or when
 you pick another camera. That spares a battery camera and a phone's data.
 
+Live is muted unless you ask for sound. `live_audio: button` puts a speaker
+button next to the full-screen one, starting muted; `live_audio: on` starts
+with sound when you tap Watch live. A ring or motion always starts muted:
+browsers refuse to autoplay a video with sound that no one tapped for, and
+would play nothing at all.
+
+```yaml
+live_audio: button   # off (default) | button | on
+```
+
 `live_provider: auto` uses `ha-camera-stream`, Home Assistant's own player,
 which picks WebRTC or HLS for the camera. `webrtc` asks for Home Assistant's
 WebRTC player where the frontend has it, `hls` leaves the choice to
@@ -9648,6 +9674,7 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `ring_timeout` | number | `60` | Seconds a ring and a detection count as current |
 | `auto_live_on_motion` | boolean | `false` | Go live on motion or a person |
 | `live_idle_timeout` | number | `60` | Seconds without a touch before live stops |
+| `live_audio` | string | `off` | `off`, `button` (speaker button, starts muted) or `on` (sound when started by a tap) |
 | `snapshot_refresh` | number | `10` | Seconds between stills at rest; `0` only on an event |
 | `detail_mode` | `more-info` \| `sheet` | `more-info` | Where the camera and event details open |
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message` | — | — | The notification above. Off until switched on in the editor. |

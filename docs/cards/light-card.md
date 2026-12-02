@@ -78,6 +78,7 @@ icon_tap_action:
 | `name` | string | entity name | Displayed name |
 | `icon` | string | entity icon | Icon in the icon tile |
 | `transition` | number | – | Transition duration (seconds) for `light.turn_on` calls |
+| `update_on_release` | boolean | `false` | Sliders change the light once, when let go, instead of while dragging — for lights that flicker or jump under a stream of calls |
 | `compact` | boolean | `false` | Drop the power button and make the header icon the toggle instead |
 | `hide_handle_when_off` | boolean | `false` | No handle on the brightness slider while the light is off or unavailable, only the bare track; it comes back as soon as you drag |
 | `tap_action` | action | `more-info` | Tap on the header. `toggle` switches the light with the card's `transition` |

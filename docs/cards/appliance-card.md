@@ -55,6 +55,18 @@ flags that can contradict it.
 layout: [progress, buttons]   # no sliders, no selects, no chips
 ```
 
+### Labels and icons
+
+A slider, an option row and a button take an `icon` in front of their label.
+The progress bar has no label row by default — "Progress" over a bar says
+what the bar says — but gives it one, with the percentage at its end, as
+soon as you set a `label` or an `icon` under `progress`.
+
+A tile chip without an `icon` shows the entity's own icon, as Home Assistant
+resolves it, the integration's included. An option row with more than six
+options is always drawn as a dropdown, whatever its `style` says: seven pills
+or more would wrap into a block nobody can scan.
+
 ### Wave style
 
 The progress bar and the sliders are drawn as an M3-Expressive sine wave, the

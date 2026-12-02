@@ -330,6 +330,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       { name: "show_scale_labels", selector: { boolean: {} } },
       { name: "show_outlier_chip", selector: { boolean: {} } },
       { name: "show_trend", selector: { boolean: {} } },
+      { name: "show_humidity_trend", selector: { boolean: {} } },
       { name: "show_mold_warning", selector: { boolean: {} } },
     ];
   }
@@ -456,6 +457,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       show_scale_labels: "editor_climate_overview_show_scale_labels",
       show_outlier_chip: "editor_climate_overview_show_outlier_chip",
       show_trend: "editor_climate_overview_show_trend",
+      show_humidity_trend: "editor_climate_overview_show_humidity_trend",
       show_mold_warning: "editor_climate_overview_show_mold_warning",
       cold: "editor_climate_overview_threshold_cold",
       cool: "editor_climate_overview_threshold_cool",
@@ -685,6 +687,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       show_scale_labels: this._config.show_scale_labels ?? true,
       show_outlier_chip: this._config.show_outlier_chip ?? true,
       show_trend: this._config.show_trend ?? false,
+      show_humidity_trend: this._config.show_humidity_trend ?? false,
       show_mold_warning: this._config.show_mold_warning ?? false,
     };
 

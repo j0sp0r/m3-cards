@@ -46,6 +46,11 @@ export interface InfoChipContext {
   tileAppearance?: "auto" | "active" | "inactive";
   /** The colour a chip takes when neither it nor a rule names one. */
   accent: string;
+  /**
+   * A tile with no icon of its own shows the entity's, as Home Assistant
+   * resolves it (integration icons included), instead of none (#94).
+   */
+  entityIcons?: boolean;
   run: (action: HaActionConfig | undefined, entityId: string) => void;
 }
 
@@ -170,7 +175,11 @@ function renderInfoChip(cfg: InfoChipConfig, ctx: InfoChipContext): TemplateResu
         : card === "active" ? "on" : "";
   const body = tile
     ? html`
-        ${icon ? html`<span class="tile-icon"><ha-icon icon=${icon}></ha-icon></span>` : nothing}
+        ${icon
+          ? html`<span class="tile-icon"><ha-icon icon=${icon}></ha-icon></span>`
+          : ctx.entityIcons
+            ? html`<span class="tile-icon"><ha-state-icon .hass=${ctx.hass} .stateObj=${st}></ha-state-icon></span>`
+            : nothing}
         <span class="tile-text">
           ${name ? html`<span class="tile-name">${name}</span>` : nothing}
           <span class="tile-value">${cfg.label ?? valueText ?? cfg.entity}</span>
@@ -179,7 +188,8 @@ function renderInfoChip(cfg: InfoChipConfig, ctx: InfoChipContext): TemplateResu
     : html`${icon ? html`<ha-icon icon=${icon}></ha-icon>` : nothing}<span>${text}</span>`;
 
   if (!cfg.tap_action || !isActionable(cfg.tap_action)) {
-    return html`<span class="chip ${tile ? `tile ${power}` : ""}" style=${vars}>${body}</span>`;
+    // The whole text on hover or long press, for a name or value cut short.
+    return html`<span class="chip ${tile ? `tile ${power}` : ""}" style=${vars} title=${text}>${body}</span>`;
   }
 
   // Only a chip that actually switches something reports a pressed state.
@@ -196,6 +206,7 @@ function renderInfoChip(cfg: InfoChipConfig, ctx: InfoChipContext): TemplateResu
       class="chip control ${tile ? `tile ${power}` : ""} ${on && !tile ? "active" : ""}"
       type="button"
       style=${vars}
+      title=${text}
       aria-label=${text}
       aria-pressed=${togglish ? (on ? "true" : "false") : nothing}
       @click=${onTap}
@@ -219,7 +230,9 @@ export const infoChipStyles = css`
      grid that gives two columns on a phone and more on a wide card. */
   .chip-row.tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(${APPLIANCE_TILE_MIN_WIDTH}px, 1fr));
+    /* auto-fit, not auto-fill: two tiles on a row with room for three share
+       the width, so a long name or value has room to show (#94). */
+    grid-template-columns: repeat(auto-fit, minmax(${APPLIANCE_TILE_MIN_WIDTH}px, 1fr));
   }
 
   /* A divider spans the row in either style: the full grid width for tiles,
@@ -244,6 +257,9 @@ export const infoChipStyles = css`
     --mdc-icon-size: 16px;
     width: 16px;
     height: 16px;
+    /* Off the text's baseline, so it does not sit low beside the words (#94). */
+    display: flex;
+    flex: none;
   }
 
   /* A tile is drawn as the button card draws itself — the room card's
@@ -332,7 +348,8 @@ export const infoChipStyles = css`
   /* Three classes deep on purpose: the pill's ".chip ha-icon" further down
      sets 16px, and at equal weight it won by coming later — the tiles drew
      a pill's icon in a button's well. */
-  .chip.tile .tile-icon ha-icon {
+  .chip.tile .tile-icon ha-icon,
+  .chip.tile .tile-icon ha-state-icon {
     --mdc-icon-size: ${APPLIANCE_TILE_GLYPH}px;
     width: ${APPLIANCE_TILE_GLYPH}px;
     height: ${APPLIANCE_TILE_GLYPH}px;
