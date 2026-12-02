@@ -993,12 +993,77 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           class="card-inner ${glassCardClass(this._config.glass_background)} ${animClass}"
           style=${`border-radius: ${radius};${fill || (cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "")}`}
         >
-          ${isPlaybackState ? this._renderPlayback(entity, attrs, name) : this._renderCompact(entity, attrs, name)}
-          ${isPlaybackState && this._fold.enabled && !this._fold.folded && (this._config.playing_layout ?? "full") === "full"
+          ${this._config.volume_only
+            ? this._renderVolumeOnly(entity, attrs, name)
+            : isPlaybackState
+              ? this._renderPlayback(entity, attrs, name)
+              : this._renderCompact(entity, attrs, name)}
+          ${isPlaybackState && !this._config.volume_only && this._fold.enabled && !this._fold.folded && (this._config.playing_layout ?? "full") === "full"
             ? html`<div class="fold-corner">${this._fold.arrow(accentColor, name)}</div>`
             : nothing}
         </div>
       </ha-card>
+    `;
+  }
+
+  /**
+   * `volume_only` (#86): the player as a volume control and nothing else — for
+   * an AV receiver whose source is a PC or a console, where nothing "plays"
+   * that the card could show. Its name, the volume, the power button and the
+   * slider. The wave flows while the receiver is on and makes sound, not only
+   * while a track plays, since here nothing ever does.
+   */
+  private _renderVolumeOnly(entity: { state: string }, attrs: Record<string, unknown>, name: string) {
+    const off = OFF_STATES.has(entity.state) || entity.state === "unavailable";
+    const features = (attrs.supported_features as number) ?? 0;
+    const volume = (attrs.volume_level as number | undefined) ?? 0;
+    const displayVolume = this._dragging ? (this._dragVolume ?? volume) : volume;
+    const muted = !!attrs.is_volume_muted;
+    const canTurnOn = features & (FEATURE.TURN_ON | FEATURE.TURN_OFF);
+    this._syncWaveAnimation(!off && !muted && displayVolume > 0 && !this._reducedMotion);
+    const status =
+      entity.state === "unavailable"
+        ? this._t("unavailable")
+        : off
+          ? this._t("media_off")
+          : muted
+            ? this._t("media_muted")
+            : `${Math.round(displayVolume * 100)} %`;
+    return html`
+      <div class="volume-only">
+        <div
+          class="compact-row"
+          role="button"
+          tabindex="0"
+          aria-label=${name}
+          @click=${() => this._fireMoreInfo()}
+          @keydown=${activateOnKey(() => this._fireMoreInfo())}
+        >
+          <div class="icon-swatch">
+            <ha-icon icon=${this._config?.icon ?? "mdi:speaker"}></ha-icon>
+          </div>
+          <div class="compact-text">
+            <div class="compact-name">${name}</div>
+            <div class="compact-status">${status}</div>
+          </div>
+          ${canTurnOn
+            ? html`
+                <button
+                  class="power-btn"
+                  ?disabled=${entity.state === "unavailable"}
+                  aria-label=${this._t("media_power")}
+                  @click=${(e: Event) => {
+                    e.stopPropagation();
+                    this._callService(off ? "turn_on" : "turn_off");
+                  }}
+                >
+                  <ha-icon icon="mdi:power"></ha-icon>
+                </button>
+              `
+            : nothing}
+        </div>
+        ${off ? nothing : this._renderVolumeRow(displayVolume, muted, features)}
+      </div>
     `;
   }
 
@@ -1978,6 +2043,12 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .card-inner {
         position: relative;
+      }
+
+      .volume-only {
+        display: flex;
+        flex-direction: column;
+        gap: var(--m3-card-gap, 12px);
       }
 
       .compact-row {

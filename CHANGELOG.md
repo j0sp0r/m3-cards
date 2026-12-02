@@ -31,6 +31,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   own. A button on another view navigates there with the hash, and closing
   the popup goes back to the view the button was on, as Bubble Card's
   pop-ups do (#89).
+- **Media card, `volume_only`:** the player as a volume control and nothing
+  else — name, volume, power and the wave slider — for an AV receiver whose
+  source is a PC or a console. The wave flows while it is on and makes
+  sound, not only while a track plays (#86).
+- **M3 Badge (`custom:m3-badge`):** a badge, not a card, for the badge row
+  at the top of a view: an entity as a frosted Material 3 Expressive pill,
+  the icon in a tonal well, the name over the value. On, the well squares up
+  and fills. Layout, parts, colour and per-state rules are configurable
+  (#86).
 - **Appliance card, icons:** option rows and the progress bar take an
   `icon`; a tile chip without an icon shows the entity's own, as Home
   Assistant resolves it (#94).

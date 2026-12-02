@@ -12,6 +12,7 @@ body:
         - Appliance (m3-appliance-card)
         - Aquarium (m3-aquarium-card)
         - Availability (m3-availability-card)
+        - Badge (m3-badge)
         - Battery (m3-battery-card)
         - Button (m3-button-card)
         - Calendar (m3-calendar-card)

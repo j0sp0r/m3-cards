@@ -79,6 +79,22 @@ entity: media_player.living_room
 playing_layout: compact
 ```
 
+### Volume only
+
+An AV receiver with a PC or a console on its input plays nothing the card
+could show — no cover, no title, no progress — and all that is left to do
+from a phone is turn it up or down. `volume_only: true` makes the card just
+that: the player's name with its volume, the power button and the wave
+slider. The wave flows while the receiver is on and makes sound, since here
+no track ever "plays".
+
+```yaml
+type: custom:m3-media-card
+entity: media_player.av_receiver
+volume_only: true
+icon: mdi:audio-video
+```
+
 ### Configuration options
 
 | Option | Type | Default | Description |
@@ -94,6 +110,8 @@ playing_layout: compact
 | `show_device_chip` / `show_source_chip` | boolean | `true` | The chip naming the player and the one naming its source or app, each hideable |
 | `meta_chips` | list | `[]` | Extra chips beside device and source: `track`, `year`, `bitrate`. Each is rendered only when the player actually reports the attribute — note that HA has no standard bitrate attribute, so most integrations never fill that one |
 | `show_volume` | boolean | `true` | The volume row |
+| `volume_only` | boolean | `false` | Only the name, the volume and the slider — for an AV receiver whose source is a PC or a console |
+| `icon` | string | `mdi:speaker` | The icon of the `volume_only` row |
 | `volume_down_action` / `volume_up_action` | action | – | Replace the slider with two step buttons running these actions, e.g. scripts sending IR codes to a soundbar. A player that can only step its volume gets the buttons without them, calling `volume_down` / `volume_up` |
 | `show_browser` | boolean | `true` | The library/queue section (only ever shown for players reporting `BROWSE_MEDIA`) |
 | `default_tab` | `queue` \| `library` | `library` | Which tab opens first, where both exist |

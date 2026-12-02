@@ -206,6 +206,7 @@ card links to its full documentation further down.
 | [Clock](#m3-clock-card) | `m3-clock-card` | A clock in five styles, from rounded tiles to an organic analogue dial |
 | [Status](#m3-status-card) | `m3-status-card` | Big numbers, text and yes/no states, with a rule list behind them |
 | [Heading](#m3-heading-card) | `m3-heading-card` | Section headings between the cards: simple, with status, a divider, or collapsible |
+| [Badge](#m3-badge) | `m3-badge` | Not a card but a badge: an entity as a frosted M3 pill in a view's badge row |
 | [Nav](#m3-nav-card) | `m3-nav-card` | A navigation bar for the dashboard, in five variants, with a pull-up drawer |
 | [Search](#m3-search-card) | `m3-search-card` | A Material 3 search bar that opens Home Assistant's own search and Assist |
 | [Group](#m3-group-card) | `m3-group-card` | Several cards on one shared surface, so they read as a single block |
@@ -2630,6 +2631,22 @@ entity: media_player.living_room
 playing_layout: compact
 ```
 
+### Volume only
+
+An AV receiver with a PC or a console on its input plays nothing the card
+could show — no cover, no title, no progress — and all that is left to do
+from a phone is turn it up or down. `volume_only: true` makes the card just
+that: the player's name with its volume, the power button and the wave
+slider. The wave flows while the receiver is on and makes sound, since here
+no track ever "plays".
+
+```yaml
+type: custom:m3-media-card
+entity: media_player.av_receiver
+volume_only: true
+icon: mdi:audio-video
+```
+
 ### Configuration options
 
 | Option | Type | Default | Description |
@@ -2645,6 +2662,8 @@ playing_layout: compact
 | `show_device_chip` / `show_source_chip` | boolean | `true` | The chip naming the player and the one naming its source or app, each hideable |
 | `meta_chips` | list | `[]` | Extra chips beside device and source: `track`, `year`, `bitrate`. Each is rendered only when the player actually reports the attribute — note that HA has no standard bitrate attribute, so most integrations never fill that one |
 | `show_volume` | boolean | `true` | The volume row |
+| `volume_only` | boolean | `false` | Only the name, the volume and the slider — for an AV receiver whose source is a PC or a console |
+| `icon` | string | `mdi:speaker` | The icon of the `volume_only` row |
 | `volume_down_action` / `volume_up_action` | action | – | Replace the slider with two step buttons running these actions, e.g. scripts sending IR codes to a soundbar. A player that can only step its volume gets the buttons without them, calling `volume_down` / `volume_up` |
 | `show_browser` | boolean | `true` | The library/queue section (only ever shown for players reporting `BROWSE_MEDIA`) |
 | `default_tab` | `queue` \| `library` | `library` | Which tab opens first, where both exist |
@@ -9853,6 +9872,57 @@ it is typed — it is not stored or logged.
 | `glass_background` | `true` | The suite's glass surface |
 | `radius`, `corners` | card | Corner radius, all or each |
 | `animation` | `auto` | `auto` follows the system's reduced-motion setting |
+
+</details>
+
+## M3 Badge
+
+Home Assistant's badges, the small pills along the top of a view, in the
+suite's look. It is a badge, not a card: add it where badges go, under
+*Badges* when editing a view, and pick **M3 Badge**.
+
+A frosted pill with a rim, the icon in a round tonal well, and the name set
+small over the value. It is Material 3 Expressive held still: something that
+is on says so with its shape, not with motion. The well squares up and fills
+with the colour, and the pill squares a little, as the room's button tiles do.
+
+```yaml
+type: custom:m3-badge
+entity: sensor.living_room_temperature
+```
+
+`layout: inline` puts the name and the value on one line. `show_name`,
+`show_state` and `show_icon` leave a part out. `color` sets the well's
+colour (a theme name or a hex value). `states` gives a state its own label,
+icon or colour, as the status rules of the cards do.
+
+```yaml
+type: custom:m3-badge
+entity: binary_sensor.front_door
+name: Front door
+states:
+  - { value: "on", label: Open, color: amber, icon: mdi:door-open }
+  - { label: Closed, icon: mdi:door-closed }
+```
+
+A tap opens the entity's details; `tap_action` and `hold_action` change that.
+
+<details>
+<summary>Configuration, examples & options</summary>
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `entity` | string | – | **Required.** The entity it shows |
+| `name` | string | friendly name | The name |
+| `icon` | string | the entity's | The icon |
+| `color` | string | `primary` | The well's colour, and the fill while on |
+| `layout` | string | `stacked` | `stacked` (name over value) or `inline` (one line) |
+| `show_name` | boolean | `true` | The name |
+| `show_state` | boolean | `true` | The value |
+| `show_icon` | boolean | `true` | The icon well |
+| `states` | list | – | Per-state `label`, `icon` and `color`, matched by `value`, `regex`, `above` or `below` |
+| `tap_action` | action | `more-info` | On a tap |
+| `hold_action` | action | – | On a long press |
 
 </details>
 

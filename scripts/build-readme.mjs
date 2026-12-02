@@ -49,10 +49,13 @@ const cards = cardFiles.map((f) => {
 const registeredTypes = new Set();
 for (const f of readdirSync('src').filter((f) => f.endsWith('.ts'))) {
   const src = readFileSync(`src/${f}`, 'utf8');
-  const at = src.indexOf('customCards.push(');
-  if (at === -1) continue;
-  const m = src.slice(at).match(/type:\s*["']([^"']+)["']/);
-  if (m) registeredTypes.add(m[1]);
+  // Badges register in their own list; a doc with `kind: badge` stands for one.
+  for (const list of ['customCards.push(', 'customBadges.push(']) {
+    const at = src.indexOf(list);
+    if (at === -1) continue;
+    const m = src.slice(at).match(/type:\s*["']([^"']+)["']/);
+    if (m) registeredTypes.add(m[1]);
+  }
 }
 const documentedTypes = new Set(cards.flatMap((c) => [c.type, c.also_type].filter(Boolean)));
 const undocumented = [...registeredTypes].filter((t) => !documentedTypes.has(t)).sort();
@@ -75,7 +78,9 @@ if (undocumented.length || unregistered.length) {
 // src/index.ts export order — which upstream does not keep in sync with
 // the README's hand-curated section order.
 const orderedCards = [...cards].sort((a, b) => Number(a.section_order) - Number(b.section_order));
-const cardCount = cards.length + cards.filter((c) => c.also_type).length;
+// A badge is documented with the cards but is not one, and is not counted.
+const countedCards = cards.filter((c) => c.kind !== 'badge');
+const cardCount = countedCards.length + countedCards.filter((c) => c.also_type).length;
 
 // --- category tables (row order follows each card's own `table_order`) ---
 const categoryTables = CATEGORY_ORDER.map((key) => ({ key, heading: CATEGORY_HEADINGS[key], entries: [] }));

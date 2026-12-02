@@ -1693,6 +1693,14 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
   type: string;
   entity: string;
   name?: string;
+  /**
+   * The player as a volume control only (#86): name, volume, power and the
+   * slider, with the wave flowing while it is on. For an AV receiver whose
+   * source is a PC or a console. @default false
+   */
+  volume_only?: boolean;
+  /** The icon of the `volume_only` row. @default mdi:speaker */
+  icon?: string;
   show_source_select?: boolean;
   show_shuffle_repeat?: boolean;
   show_browser?: boolean;
@@ -4985,4 +4993,23 @@ export interface M3DetailCardConfig {
   glass_background?: boolean;
   radius?: number;
   corners?: CornerRadiusConfig;
+}
+
+/** An M3 badge (#86): one entity as a Material 3 Expressive pill in a view's badge row. */
+export interface M3BadgeConfig {
+  type: string;
+  entity: string;
+  name?: string;
+  icon?: string;
+  /** The badge's colour: its icon well, and its fill while on. @default primary */
+  color?: string;
+  /** `stacked`: the name small over the value; `inline`: one line. @default stacked */
+  layout?: "stacked" | "inline";
+  show_name?: boolean;
+  show_state?: boolean;
+  show_icon?: boolean;
+  /** Per-state label, icon and colour, as the status rules of the other cards. */
+  states?: StatusRule[];
+  tap_action?: HaActionConfig;
+  hold_action?: HaActionConfig;
 }
