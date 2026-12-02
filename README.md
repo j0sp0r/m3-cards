@@ -9995,6 +9995,7 @@ open — each with a `name`, an `icon` and a `tap_action`.
 | `shape_by_state` | boolean | `true` | Icon well round while off, squared while on |
 | `chips` | list | – | Action chips: `name`, `icon`, `tap_action` |
 | `glass_background` | boolean | `true` | Frosted glass |
+| `radius` | number | `28` | The card's corner radius |
 
 </details>
 

@@ -3601,6 +3601,7 @@ export const CAMERA_MOTION_COLOR = PALETTE.fan;
 
 
 // ---- m3-heating-card ------------------------------------------------------
+export const DEFAULT_HEATING_RADIUS = RADIUS.card;
 /** A room tile: tall enough for the fill to read as a level. */
 export const HEATING_TILE_HEIGHT = 156;
 export const HEATING_TILE_RADIUS = RADIUS.cardHero - 8;

@@ -5038,6 +5038,9 @@ export interface M3HeatingCardConfig extends DetailModeConfig {
   icon?: string;
   /** The heating colour. @default #ef8a5a */
   color?: string;
+  /** The card's corner radius, as on every card. @default 28 */
+  radius?: number;
+  corners?: CornerRadiusConfig;
   /** Tiles per row. @default 2 */
   columns?: number;
   /** The setpoint step; left out, the thermostat's own (or 0.5). */

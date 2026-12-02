@@ -4,6 +4,8 @@ import type { HassEntity, HomeAssistant, LovelaceCard, LovelaceCardEditor, Lovel
 import {
   CARD_VERSION,
   DEFAULT_HEATING_COLOR,
+  DEFAULT_HEATING_RADIUS,
+  resolveCornerRadius,
   HEATING_FILL_ACTIVE,
   HEATING_FILL_IDLE,
   HEATING_GRID_GAP,
@@ -373,11 +375,14 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       "m3h-columns": String(cfg.columns ?? 2),
     });
 
+    // The frame is .card-inner's rim: without the radius on both, ha-card's own
+    // corner clipped the rim away at the corners, unlike every other card.
+    const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_HEATING_RADIUS, cfg.corners);
     return html`
-      <ha-card style=${vars}>
+      <ha-card style=${`${vars} border-radius: ${radius};`}>
         <div
           class="card-inner ${glassCardClass(cfg.glass_background)}"
-          style=${cardBackgroundCss ? `background: ${cardBackgroundCss};` : ""}
+          style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
           ${cfg.show_header === false
             ? nothing
