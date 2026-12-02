@@ -5034,6 +5034,12 @@ export interface M3HeatingCardConfig extends DetailModeConfig {
   type: string;
   /** The thermostats; left out, every climate entity. */
   entities?: (string | M3HeatingRoomConfig)[];
+  /**
+   * One thermostat on its own: just its tile, with no card, header or chips
+   * round it — to sit inside a room card or a grid. `name` and `icon` then
+   * belong to the tile.
+   */
+  entity?: string;
   name?: string;
   icon?: string;
   /** The heating colour. @default #ef8a5a */

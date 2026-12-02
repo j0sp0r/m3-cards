@@ -15,7 +15,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   for a moment, then drag up or down to change the target (a plain swipe
   still scrolls); the arrows step it, a tap opens the details, the icon
   switches it on and off. Action chips (e.g. everything to eco) go under
-  the tiles.
+  the tiles. With `entity` instead of `entities` it is one thermostat's
+  tile alone, with nothing round it, to sit in a room card or a grid.
 
 - **Lights overview, `hide_device_name`:** in the entities view a light's
   name can leave out its device's name in front ("KitchenSwitch Kitchen

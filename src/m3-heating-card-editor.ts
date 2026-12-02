@@ -23,7 +23,8 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
 
   private _schema(): SchemaEntry[] {
     return [
-      { name: "entities", selector: { entity: { domain: "climate", multiple: true } } },
+      { name: "entity", selector: { entity: { domain: "climate" } } },
+      ...(this._config?.entity ? [] : [{ name: "entities", selector: { entity: { domain: "climate", multiple: true } } }]),
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
       { name: "color", selector: { text: {} } },
@@ -39,6 +40,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const labels: Record<string, TranslationKey> = {
+      entity: "editor_heating_entity",
       entities: "editor_heating_entities",
       name: "editor_name",
       icon: "editor_icon",
@@ -66,7 +68,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       next.entities = (value.entities as string[]).map((id) => old.get(id) ?? id);
       if (!next.entities.length) delete next.entities;
     }
-    for (const key of ["name", "icon", "color"] as const) if (!next[key]) delete next[key];
+    for (const key of ["name", "icon", "color", "entity"] as const) if (!next[key]) delete next[key];
     if (next.show_header === true) delete next.show_header;
     if (next.shape_by_state === true) delete next.shape_by_state;
     for (const key of ["show_arrows", "show_now_line"] as const) if (!next[key]) delete next[key];

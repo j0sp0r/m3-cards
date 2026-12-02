@@ -114,7 +114,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public getGridOptions(): LovelaceGridOptions {
-    return { columns: 12, rows: "auto", min_columns: 6 };
+    return this._single ? { columns: 6, rows: 2, min_columns: 3, min_rows: 2 } : { columns: 12, rows: "auto", min_columns: 6 };
   }
 
   public disconnectedCallback(): void {
@@ -131,8 +131,14 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     return localize(key, this._language);
   }
 
+  /** `entity`: a single tile, nothing round it. */
+  private get _single(): boolean {
+    return !!this._config?.entity;
+  }
+
   private _entityIds(): string[] {
     const cfg = this._config;
+    if (cfg?.entity) return [cfg.entity];
     if (cfg?.entities?.length) return cfg.entities.map((e) => (typeof e === "string" ? e : e.entity));
     return Object.keys(this.hass?.states ?? {})
       .filter((id) => id.startsWith("climate."))
@@ -181,7 +187,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       const action = a.hvac_action as string | undefined;
       const reached = target !== undefined && current !== undefined && current >= target - HEATING_REACHED_K;
       const heating = !missing && !off && (action ? action === "heating" : target !== undefined && current !== undefined && !reached);
-      const own = byId.get(entity);
+      const own = cfg.entity ? { name: cfg.name, icon: cfg.icon } : byId.get(entity);
       return {
         entity,
         name: own?.name ?? (a.friendly_name as string | undefined) ?? entity,
@@ -375,6 +381,11 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       "m3h-columns": String(cfg.columns ?? 2),
     });
 
+    if (this._single) {
+      // One tile on its own: the tile is the card, with nothing round it, so
+      // it sits in a room card's grid beside the button tiles.
+      return html`<ha-card class="single" style=${vars}>${rooms[0] ? this._renderRoom(rooms[0], heat) : nothing}</ha-card>`;
+    }
     // The frame is .card-inner's rim: without the radius on both, ha-card's own
     // corner clipped the rim away at the corners, unlike every other card.
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_HEATING_RADIUS, cfg.corners);
@@ -527,6 +538,21 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     css`
       ha-card {
         color: var(--m3p-text, var(--primary-text-color));
+      }
+
+      /* entity: the tile alone fills whatever cell it is given. */
+      ha-card.single {
+        background: none;
+        border: none;
+        box-shadow: none;
+        border-radius: ${HEATING_TILE_RADIUS}px;
+      }
+
+      ha-card.single .room {
+        height: 100%;
+        min-height: 120px;
+        /* Alone, it carries the rim the tiles beside it draw. */
+        border: 1px solid rgba(100, 100, 100, 0.25);
       }
 
       .card-inner {

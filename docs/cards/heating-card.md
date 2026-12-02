@@ -36,6 +36,22 @@ chips:
       perform_action: script.heating_eco
 ```
 
+### One tile on its own
+
+With `entity` instead of `entities`, the card is a single thermostat's tile
+and nothing else — no card, header or chips round it — to sit in a room
+card or a grid beside other tiles. It takes half a row and two rows of
+height by default; in a room card, `grid_options: { rows: 2 }` gives it the
+same.
+
+```yaml
+type: custom:m3-heating-card
+entity: climate.bedroom
+name: Thermostat
+grid_options:
+  rows: 2
+```
+
 ### Changing the temperature
 
 Hold a tile for a moment — a tick of haptics says it has picked the level
@@ -63,6 +79,7 @@ open — each with a `name`, an `icon` and a `tap_action`.
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `entities` | list | every climate entity | The thermostats: an id, or `{ entity, name, icon }` |
+| `entity` | string | – | One thermostat's tile alone, with nothing round it |
 | `name` | string | `Heating` | The header's name |
 | `icon` | string | `mdi:fire` | The header's icon |
 | `color` | string | `#ef8a5a` | The heating colour: the fill, and the icon while heating |
