@@ -3916,6 +3916,13 @@ export interface M3LightsOverviewCardConfig extends EntityFilterConfig, DetailMo
    * own cards show it (#87). Default false.
    */
   hide_device_name?: boolean;
+  /**
+   * Entities view: a dimmable light's tile is its own brightness slider, as in
+   * Google Home — drag sideways to dim, tap to toggle (#88). @default false
+   */
+  brightness_slider?: boolean;
+  /** With `brightness_slider`: change the light once, on letting go. @default false */
+  update_on_release?: boolean;
   hide_empty_rooms?: boolean;
   group_handling?: LightGroupHandling;
   /** What a tap actually switches — defaults to the display filter above.

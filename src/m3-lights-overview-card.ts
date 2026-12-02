@@ -22,6 +22,8 @@ import {
   resolveCornerRadius,
   SHAPE_OFF_TILE_RADIUS,
   BUTTON_SHAPE_MS,
+  LIGHT_THROTTLE_MS,
+  LIGHT_DRAG_SETTLE_MS,
 } from "./const";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
@@ -36,6 +38,8 @@ import {
 } from "./shared/entity-filter";
 import { guessRoomIcon } from "./shared/room-icons";
 import { TapHoldGesture } from "./shared/gestures";
+import { DragThrottle } from "./shared/drag-throttle";
+import { capturePointer, INTENT_SLOP_PX } from "./shared/slider-intent";
 import { runHaAction, navigateTo } from "./shared/actions";
 import {
   syncPopupCardElement,
@@ -73,6 +77,15 @@ interface LightsOverviewTile {
   areaName?: string;
   /** Room name shown under an individual light, in the "entities" view. */
   secondary?: string;
+  /** A single light that dims, in the "entities" view: its brightness in percent (0 while off). */
+  brightness?: number;
+}
+
+/** Whether a light can be dimmed, read off its colour modes (or a brightness it reports). */
+function isDimmable(st: { attributes: Record<string, unknown> }): boolean {
+  const modes = st.attributes.supported_color_modes as string[] | undefined;
+  if (Array.isArray(modes)) return modes.some((m) => m !== "onoff");
+  return typeof st.attributes.brightness === "number";
 }
 
 // The 8-key subset every EntityFilterConfig consumer wants, pulled off the
@@ -105,6 +118,14 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
   private _discoverInFlight = false;
   private _lastDiscoverKey?: string;
   private _gestures = new TapHoldGesture();
+  /** A brightness drag on a tile, and the value shown until the light reports it (#88). */
+  @state() private _drag?: { key: string; pct: number };
+  private _press?: { key: string; x: number; y: number; width: number; start: number; dragging: boolean; id: number };
+  private _dragSettle?: number;
+  private readonly _briThrottle = new DragThrottle<{ entity: string; pct: number }>(
+    ({ entity, pct }) => this._setBrightness(entity, pct),
+    LIGHT_THROTTLE_MS,
+  );
   private _popupOpenedAt = 0;
   private _popupCardEl?: HTMLElement & PopupCardHandle;
   private _popupCardKey?: string;
@@ -146,6 +167,8 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     this._gestures.cancel();
+    this._briThrottle.clear();
+    if (this._dragSettle !== undefined) window.clearTimeout(this._dragSettle);
     this._closePopup();
   }
 
@@ -266,6 +289,12 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
               secondary: showArea ? room.name : undefined,
               areaName: room.name,
               areaId: room.areaId,
+              brightness:
+                cfg.brightness_slider && id.startsWith("light.") && switchableSet.has(id) && isDimmable(st)
+                  ? on
+                    ? Math.max(1, Math.round(((st.attributes.brightness as number | undefined) ?? 255) / 2.55))
+                    : 0
+                  : undefined,
             };
           });
       });
@@ -568,10 +597,98 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     `;
   }
 
+  private _setBrightness(entity: string, pct: number): void {
+    if (!this.hass) return;
+    if (pct <= 0) void this.hass.callService("light", "turn_off", { entity_id: entity });
+    else void this.hass.callService("light", "turn_on", { entity_id: entity, brightness_pct: pct });
+  }
+
+  /**
+   * `brightness_slider`: the tile is its own slider, as in Google Home (#88).
+   * A sideways drag dims, relative to where it started; a tap still toggles
+   * and a hold still opens the details, because the drag only takes over once
+   * the finger has clearly moved sideways, and a vertical move stays a scroll.
+   */
+  private _sliderListeners(tile: LightsOverviewTile, base: ReturnType<TapHoldGesture["listeners"]>) {
+    const entity = tile.entities[0];
+    const live = this._config?.update_on_release !== true;
+    const pctAt = (e: PointerEvent, p: NonNullable<M3LightsOverviewCard["_press"]>): number =>
+      Math.min(100, Math.max(0, Math.round(p.start + ((e.clientX - p.x) / Math.max(1, p.width)) * 100)));
+    const settle = (): void => {
+      if (this._dragSettle !== undefined) window.clearTimeout(this._dragSettle);
+      this._dragSettle = window.setTimeout(() => {
+        this._drag = undefined;
+        this._dragSettle = undefined;
+      }, LIGHT_DRAG_SETTLE_MS * 4);
+    };
+    return {
+      "@pointerdown": (e: PointerEvent) => {
+        const el = e.currentTarget as HTMLElement;
+        this._press = {
+          key: tile.key,
+          x: e.clientX,
+          y: e.clientY,
+          width: el.getBoundingClientRect().width,
+          start: this._drag?.key === tile.key ? this._drag.pct : (tile.brightness ?? 0),
+          dragging: false,
+          id: e.pointerId,
+        };
+        base["@pointerdown"](e);
+      },
+      "@pointermove": (e: PointerEvent) => {
+        const p = this._press;
+        if (!p || p.key !== tile.key || p.id !== e.pointerId) return base["@pointermove"](e);
+        if (!p.dragging) {
+          const dx = Math.abs(e.clientX - p.x);
+          const dy = Math.abs(e.clientY - p.y);
+          if (Math.max(dx, dy) < INTENT_SLOP_PX) return base["@pointermove"](e);
+          if (dy >= dx) {
+            this._press = undefined;
+            return base["@pointermove"](e);
+          }
+          p.dragging = true;
+          this._gestures.cancel();
+          this._pressedKey = undefined;
+          capturePointer(e.currentTarget as Element, e);
+        }
+        const pct = pctAt(e, p);
+        this._drag = { key: tile.key, pct };
+        if (live) this._briThrottle.call({ entity, pct });
+      },
+      "@pointerup": (e: PointerEvent) => {
+        const p = this._press;
+        this._press = undefined;
+        if (!p?.dragging) return base["@pointerup"](e);
+        const pct = pctAt(e, p);
+        this._drag = { key: tile.key, pct };
+        this._briThrottle.flush({ entity, pct });
+        settle();
+      },
+      "@pointercancel": (e: PointerEvent) => {
+        const p = this._press;
+        this._press = undefined;
+        if (!p?.dragging) return base["@pointercancel"](e);
+        if (this._drag) this._briThrottle.flush({ entity, pct: this._drag.pct });
+        settle();
+      },
+      "@contextmenu": base["@contextmenu"],
+      "@keydown": (e: KeyboardEvent) => {
+        const dir = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0;
+        if (!dir) return base["@keydown"](e);
+        e.preventDefault();
+        const current = this._drag?.key === tile.key ? this._drag.pct : (tile.brightness ?? 0);
+        const pct = Math.min(100, Math.max(0, current + dir * (e.shiftKey ? 1 : 10)));
+        this._drag = { key: tile.key, pct };
+        this._briThrottle.call({ entity, pct });
+        settle();
+      },
+    };
+  }
+
   private _renderTile(tile: LightsOverviewTile, onColor: string, offColor: string) {
     const hasDoubleTap = (this._config?.double_tap_action?.action ?? "none") !== "none";
     const holdAction = this._resolveAction("hold");
-    const listeners = this._gestures.listeners({
+    const tapHold = this._gestures.listeners({
       onTap: () => this._runAction(tile, "tap"),
       onHold: holdAction.action === "none" ? undefined : () => this._runAction(tile, "hold"),
       onDoubleTap: hasDoubleTap ? () => this._runAction(tile, "double_tap") : undefined,
@@ -579,9 +696,12 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         this._pressedKey = pressed ? tile.key : undefined;
       },
     });
-    const on = tile.onCount > 0;
+    const slider = tile.brightness !== undefined;
+    const listeners = slider ? this._sliderListeners(tile, tapHold) : tapHold;
+    const pct = slider ? (this._drag?.key === tile.key ? this._drag.pct : tile.brightness!) : undefined;
+    const on = slider ? pct! > 0 : tile.onCount > 0;
     const color = on ? onColor : offColor;
-    const stateLabel = on ? this._t("lights_overview_on") : this._t("lights_overview_off");
+    const stateLabel = slider && on ? `${pct} %` : on ? this._t("lights_overview_on") : this._t("lights_overview_off");
     const ariaLabel = `${tile.name}: ${stateLabel}`;
 
     return html`
@@ -590,8 +710,10 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
           ? "not-switchable"
           : ""} ${on ? "is-on" : ""} ${this._pressedKey === tile.key ? "pressed" : ""} ${this._config?.shape_by_state === true
           ? "shaped"
-          : ""}"
-        style=${`--tile-color: ${color}; background: ${tintOn(this, color, this._config?.tile_tint_opacity, on ? 20 : 10)};`}
+          : ""} ${slider ? "slider-tile" : ""}"
+        style=${`--tile-color: ${color}; background: ${tintOn(this, color, this._config?.tile_tint_opacity, on && !slider ? 20 : 10)};${
+          slider ? ` --fill: ${tintOn(this, color, undefined, 34)};` : ""
+        }`}
         role="button"
         tabindex="0"
         aria-label=${ariaLabel}
@@ -603,6 +725,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         @contextmenu=${listeners["@contextmenu"]}
         @keydown=${listeners["@keydown"]}
       >
+        ${slider ? html`<div class="fill ${this._press?.dragging ? "dragging" : ""}" style=${`width: ${pct}%;`}></div>` : nothing}
         <div class="tile-header">
           <ha-icon icon=${tile.icon}></ha-icon>
           <span class="tile-name">${tile.name}</span>
@@ -639,6 +762,24 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
       .entity-grid {
         grid-template-columns: repeat(auto-fit, minmax(${LIGHTS_OVERVIEW_ENTITY_GRID_MIN_COL}px, 1fr));
+      }
+
+      /* brightness_slider: the tile fills from the left to the brightness. */
+      .room-tile.slider-tile {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        touch-action: pan-y;
+      }
+      .slider-tile .fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: -1;
+        background: var(--fill);
+        transition: width 200ms ease-out;
+      }
+      .slider-tile .fill.dragging {
+        transition: none;
       }
 
       .room-tile {

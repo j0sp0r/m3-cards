@@ -22,6 +22,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   does for the temperature (#95).
 - **Light card, `update_on_release`:** the sliders change the light once,
   when let go, instead of while dragging (#88).
+- **Lights overview, `brightness_slider`:** in the entities view, and so in
+  the room popups, a dimmable light's tile is its own brightness slider, as
+  in Google Home: it fills from the left to the brightness, a sideways drag
+  dims, a tap still toggles, a hold still opens the details and a vertical
+  swipe still scrolls. `update_on_release` works here too (#88).
 - **Appliance card, icons:** option rows and the progress bar take an
   `icon`; a tile chip without an icon shows the entity's own, as Home
   Assistant resolves it (#94).

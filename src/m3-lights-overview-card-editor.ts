@@ -173,6 +173,8 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       { name: "shape_by_state", selector: { boolean: {} } },
       { name: "show_area", selector: { boolean: {} } },
       { name: "hide_device_name", selector: { boolean: {} } },
+      { name: "brightness_slider", selector: { boolean: {} } },
+      ...(this._config?.brightness_slider ? [{ name: "update_on_release", selector: { boolean: {} } }] : []),
       { name: "hide_empty_rooms", selector: { boolean: {} } },
     ];
   }
@@ -260,6 +262,8 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       show_count: "editor_lights_show_count",
       show_area: "editor_lights_show_area",
       hide_device_name: "editor_lights_hide_device_name",
+      brightness_slider: "editor_lights_brightness_slider",
+      update_on_release: "editor_light_update_on_release",
       hide_empty_rooms: "editor_lights_hide_empty_rooms",
       exclude_toggle_entities: "editor_lights_exclude_toggle",
       toggle_inherit_filters: "editor_lights_toggle_inherit",
@@ -453,6 +457,8 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       shape_by_state: cfg.shape_by_state ?? false,
       show_area: cfg.show_area ?? true,
       hide_device_name: cfg.hide_device_name ?? false,
+      brightness_slider: cfg.brightness_slider ?? false,
+      update_on_release: cfg.update_on_release ?? false,
       hide_empty_rooms: cfg.hide_empty_rooms ?? false,
     };
 
