@@ -1753,13 +1753,20 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       if (e.pointerType === "mouse") this._segTip = undefined;
     };
     const tip = enabled && !stale ? this._segTip : undefined;
+    // A finger now scrubs along the bar (#93): shielded from swipe navigation like every drag zone.
     return html`<div
-      class="bar-wrap"
+      class="bar-wrap swiper"
       @pointermove=${onMove}
       @pointerdown=${onDown}
       @pointerup=${onUp}
       @pointercancel=${onUp}
       @pointerleave=${onLeave}
+      @touchstart=${stopSwipe}
+      @touchmove=${stopSwipe}
+      @touchend=${stopSwipe}
+      @mousedown=${stopSwipe}
+      @mousemove=${stopSwipe}
+      @mouseup=${stopSwipe}
     >
       ${renderTimeline({ segments: clipSegments(segments, t0, t1), t0, t1, colors, stale, label })}
       ${tip ? this._renderSegTip(tip, t1) : nothing}

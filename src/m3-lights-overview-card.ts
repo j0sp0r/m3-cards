@@ -40,6 +40,7 @@ import { guessRoomIcon } from "./shared/room-icons";
 import { TapHoldGesture } from "./shared/gestures";
 import { DragThrottle } from "./shared/drag-throttle";
 import { capturePointer, INTENT_SLOP_PX } from "./shared/slider-intent";
+import { stopSwipe, SWIPE_PLUGIN_SKIP } from "./shared/swipe";
 import { runHaAction, navigateTo } from "./shared/actions";
 import {
   syncPopupCardElement,
@@ -710,7 +711,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
           ? "not-switchable"
           : ""} ${on ? "is-on" : ""} ${this._pressedKey === tile.key ? "pressed" : ""} ${this._config?.shape_by_state === true
           ? "shaped"
-          : ""} ${slider ? "slider-tile" : ""}"
+          : ""} ${slider ? `slider-tile ${SWIPE_PLUGIN_SKIP}` : ""}"
         style=${`--tile-color: ${color}; background: ${tintOn(this, color, this._config?.tile_tint_opacity, on && !slider ? 20 : 10)};${
           slider ? ` --fill: ${tintOn(this, color, undefined, 34)};` : ""
         }`}
@@ -724,6 +725,12 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         @pointercancel=${listeners["@pointercancel"]}
         @contextmenu=${listeners["@contextmenu"]}
         @keydown=${listeners["@keydown"]}
+        @touchstart=${slider ? stopSwipe : nothing}
+        @touchmove=${slider ? stopSwipe : nothing}
+        @touchend=${slider ? stopSwipe : nothing}
+        @mousedown=${slider ? stopSwipe : nothing}
+        @mousemove=${slider ? stopSwipe : nothing}
+        @mouseup=${slider ? stopSwipe : nothing}
       >
         ${slider ? html`<div class="fill ${this._press?.dragging ? "dragging" : ""}" style=${`width: ${pct}%;`}></div>` : nothing}
         <div class="tile-header">
