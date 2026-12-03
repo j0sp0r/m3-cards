@@ -328,6 +328,7 @@ const uk: CustomTranslations = {
   editor_printer_l_bed_temp_entity: "Температура ліжка",
   editor_printer_l_bed_target_entity: "Ліжко ціль",
   editor_printer_l_chamber_temp_entity: "Температура камери",
+  editor_printer_l_chamber_target_entity: "Камера ціль",
   editor_printer_l_speed_entity: "Швидкість для встановлення (вибір)",
   editor_printer_l_speed_state_entity: "Швидкість читання (сенсор)",
   editor_printer_l_start_time_entity: "Датчик часу запуску",

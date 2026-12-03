@@ -6,6 +6,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- **Printer card, settable target temperatures:** `nozzle_target_entity`,
+  `bed_target_entity` and `chamber_target_entity` accept a `number.*` entity,
+  not only `sensor.*`. Where the integration lets the target be set rather
+  than only read back, the tile becomes tappable and opens that entity's own
+  detail view to change it. Discovery finds a number entity on its own, with
+  Klipper's own `extruder_target` naming included.
+
 ## [2.14.0] – 2026-12-01
 
 ### Added

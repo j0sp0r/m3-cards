@@ -97,6 +97,7 @@ import {
   type PrinterState,
 } from "./shared/printer";
 import { openEntityDetail } from "./shared/entity-detail";
+import { activateOnKey } from "./shared/a11y";
 
 /**
  * A 3D printer as one card instead of sixteen tiles.
@@ -300,6 +301,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       this._entity("bed_temp_entity", "bedTemp"),
       this._entity("bed_target_entity", "bedTarget"),
       this._entity("chamber_temp_entity", "chamberTemp"),
+      this._entity("chamber_target_entity", "chamberTarget"),
       this._entity("speed_entity", "speed"),
       this._entity("speed_state_entity", "speedState"),
       this._entity("camera_entity", "camera"),
@@ -763,27 +765,33 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
 
   private _renderTemps() {
     if (this._config?.show_temps === false) return nothing;
+    const nozzleTarget = this._entity("nozzle_target_entity", "nozzleTarget");
+    const bedTarget = this._entity("bed_target_entity", "bedTarget");
+    const chamberTarget = this._entity("chamber_target_entity", "chamberTarget");
     const tiles = [
       {
         key: "printer_nozzle" as TranslationKey,
         icon: "mdi:thermometer",
         color: "#e57368",
         value: this._numeric(this._entity("nozzle_temp_entity", "nozzleTemp")),
-        target: this._numeric(this._entity("nozzle_target_entity", "nozzleTarget")),
+        target: this._numeric(nozzleTarget),
+        targetEntity: nozzleTarget,
       },
       {
         key: "printer_bed" as TranslationKey,
         icon: "mdi:grill",
         color: "#f0a24a",
         value: this._numeric(this._entity("bed_temp_entity", "bedTemp")),
-        target: this._numeric(this._entity("bed_target_entity", "bedTarget")),
+        target: this._numeric(bedTarget),
+        targetEntity: bedTarget,
       },
       {
         key: "printer_chamber" as TranslationKey,
         icon: "mdi:cube-outline",
         color: "#5dcaa5",
         value: this._numeric(this._entity("chamber_temp_entity", "chamberTemp")),
-        target: undefined,
+        target: this._numeric(chamberTarget),
+        targetEntity: chamberTarget,
       },
     ].filter((t) => t.value !== undefined);
     if (!tiles.length) return nothing;
@@ -795,10 +803,20 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
           // appearing, because the number is already the thing being watched.
           const heating =
             tile.target !== undefined && tile.target > 0 && tile.value! < tile.target - PRINTER_HEATING_DELTA;
+          // A `number.*` target can be set, not only read — tapping the tile
+          // opens its more-info dialog rather than growing a stepper onto a
+          // tile this small.
+          const settable = tile.targetEntity?.startsWith("number.") === true;
+          const open = () => this._fireMoreInfo(tile.targetEntity);
           return html`
             <div
-              class="temp"
+              class="temp ${settable ? "settable" : ""}"
               style=${`background: color-mix(in srgb, ${tile.color} ${PRINTER_TEMP_TINT}%, transparent);`}
+              role=${settable ? "button" : nothing}
+              tabindex=${settable ? "0" : nothing}
+              aria-label=${settable ? this._t(tile.key) : nothing}
+              @click=${settable ? open : nothing}
+              @keydown=${settable ? activateOnKey(open) : nothing}
             >
               <ha-icon style=${`color: ${tile.color};`} icon=${tile.icon}></ha-icon>
               <div class="temp-value ${heating ? "heating" : ""}" style=${`color: ${tile.color};`}>
@@ -1730,6 +1748,10 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         border-radius: ${unsafeCSS(PRINTER_TEMP_RADIUS)}px;
         text-align: center;
         --mdc-icon-size: 14px;
+      }
+
+      .temp.settable {
+        cursor: pointer;
       }
 
       .temp-value {

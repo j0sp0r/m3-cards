@@ -311,6 +311,7 @@ const nlBe: CustomTranslations = {
   editor_printer_l_bed_temp_entity: "Bedtemperatuur",
   editor_printer_l_bed_target_entity: "Doeltemperatuur bed",
   editor_printer_l_chamber_temp_entity: "Kamertemperatuur",
+  editor_printer_l_chamber_target_entity: "Doeltemperatuur kamer",
   editor_printer_l_speed_entity: "Snelheid instellen (select)",
   editor_printer_l_speed_state_entity: "Snelheid uitlezen (sensor)",
   editor_printer_l_start_time_entity: "Starttijd-sensor",

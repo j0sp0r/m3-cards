@@ -1155,6 +1155,13 @@ Zeichenkette, über die sich vier Integrationen nicht einig sind. Beides prüfen
 - [ ] Ein kleiner Button ohne Aktion wird nicht gezeichnet. `secondary_actions`
       auf `[stop, files, filament]` setzen, ohne `files_action` und
       `filament_action`: nur Stop erscheint
+- [ ] `bed_target_entity` auf eine `number.*`-Entität setzen: die Kachel wird
+      antippbar (Mauszeiger ändert sich) und öffnet beim Antippen deren
+      Detailansicht. Mit einer `sensor.*`-Entität bleibt sie wie bisher reine
+      Anzeige, ohne Antippen. Mit der Tastatur: Kachel per Tab fokussieren,
+      Eingabetaste oder Leertaste öffnet dieselbe Detailansicht
+- [ ] Dasselbe für `chamber_target_entity` an einem geschlossenen Drucker mit
+      beheiztem Bauraum
 
 ## M3 Appliance Card
 

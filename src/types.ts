@@ -1443,10 +1443,16 @@ export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig,
   job_name_entity?: string;
   stage_entity?: string;
   nozzle_temp_entity?: string;
+  /** A `sensor.*` mirrors the printer's own target; a `number.*` can set it
+   *  too, and tapping the tile then opens its more-info dialog. */
   nozzle_target_entity?: string;
   bed_temp_entity?: string;
+  /** Same choice as {@link nozzle_target_entity}. */
   bed_target_entity?: string;
   chamber_temp_entity?: string;
+  /** Same choice as {@link nozzle_target_entity}, for an enclosed printer
+   *  that heats its chamber to a set point. */
+  chamber_target_entity?: string;
   speed_entity?: string;
   /** Read-only profile, used when `speed_entity` is unavailable. */
   speed_state_entity?: string;

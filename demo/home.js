@@ -285,6 +285,14 @@ function devices() {
       ["sensor.printer_total_layers", "280", { friendly_name: "Total Layers" }],
       sensor("sensor.printer_nozzle_temperature", T(219), "Nozzle"),
       sensor("sensor.printer_bed_temperature", T(60), "Bed"),
+      // A `number.*` entity, the one that actually sets the target: the
+      // nozzle's tile becomes tappable because of it. The bed's target stays
+      // a plain read-only sensor, to show the two side by side.
+      ["number.printer_nozzle_target_temperature", "220", { friendly_name: "Nozzle Target", min: 0, max: 300, step: 1, mode: "slider", unit_of_measurement: "°C" }],
+      sensor("sensor.printer_bed_target_temperature", T(60), "Bed Target"),
+      // An enclosed printer's heated chamber, also settable.
+      sensor("sensor.printer_chamber_temperature", T(38), "Chamber"),
+      ["number.printer_chamber_target_temperature", "40", { friendly_name: "Chamber Target", min: 0, max: 60, step: 1, mode: "slider", unit_of_measurement: "°C" }],
     ]],
 
     // The aquarium in Leo's room

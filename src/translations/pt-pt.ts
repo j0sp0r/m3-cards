@@ -323,6 +323,7 @@ const ptPt: CustomTranslations = {
   editor_printer_l_bed_temp_entity: "Temperatura da mesa de impressão",
   editor_printer_l_bed_target_entity: "Temperatura pretendida da mesa de impressão",
   editor_printer_l_chamber_temp_entity: "Temperatura da câmara",
+  editor_printer_l_chamber_target_entity: "Temperatura pretendida da câmara",
   editor_printer_l_speed_entity: "Velocidade a definir (selecionar)",
   editor_printer_l_speed_state_entity: "Velocidade de leitura (sensor)",
   editor_printer_l_start_time_entity: "Sensor de hora de início",
