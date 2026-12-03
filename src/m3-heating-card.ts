@@ -745,12 +745,21 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         margin-left: 1px;
       }
 
+      /* Up to two lines: with the humidity, "Reached · Now 19,6 °C · 59 %" is
+         more than a narrow tile holds on one. Alone in a room card's two-row
+         cell there is room for one. */
       .status {
         font-size: 12px;
+        line-height: 1.3;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
-        white-space: nowrap;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
         overflow: hidden;
-        text-overflow: ellipsis;
+      }
+
+      ha-card.single .status {
+        -webkit-line-clamp: 1;
       }
 
       .room.heating .status {
