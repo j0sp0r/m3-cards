@@ -5,6 +5,7 @@ import {
   CLIMATE_OVERVIEW_COLOR_HOT,
   CLIMATE_OVERVIEW_COLOR_WARM,
   DEFAULT_CLIMATE_OVERVIEW_TEMP_THRESHOLDS,
+  HEATING_TEMP_SCALE,
   WEATHER_TEMP_SCALE,
 } from "../const";
 
@@ -45,8 +46,19 @@ function mixHex(a: string, b: string, f: number): string {
  * a forecast bar runs from one value to another and should not jump.
  */
 export function outdoorTemperatureColor(value: number, unit?: string): string {
-  const c = toCelsius(value, unit);
-  const scale = WEATHER_TEMP_SCALE;
+  return scaleColor(WEATHER_TEMP_SCALE, toCelsius(value, unit));
+}
+
+/**
+ * A thermostat setpoint's colour (heating card, `color_by_temperature`):
+ * blue for a cool 11 °C, through amber, to red-orange for a hot 25 °C —
+ * blended, so a drag moves through the colours rather than jumping.
+ */
+export function setpointColor(value: number, unit?: string): string {
+  return scaleColor(HEATING_TEMP_SCALE, toCelsius(value, unit));
+}
+
+function scaleColor(scale: readonly (readonly [number, string])[], c: number): string {
   if (!Number.isFinite(c) || c <= scale[0][0]) return scale[0][1];
   for (let i = 1; i < scale.length; i++) {
     const [t1, c1] = scale[i];

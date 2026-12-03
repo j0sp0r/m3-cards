@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { outdoorTemperatureColor, outdoorTemperatureGradient, temperatureColor } from "./temperature-color";
+import { outdoorTemperatureColor, outdoorTemperatureGradient, setpointColor, temperatureColor } from "./temperature-color";
 import {
   CLIMATE_OVERVIEW_COLOR_COLD,
   CLIMATE_OVERVIEW_COLOR_COMFORTABLE,
@@ -52,5 +52,17 @@ describe("outdoorTemperatureGradient", () => {
 
   it("is a flat colour for a day without a spread", () => {
     expect(outdoorTemperatureGradient(10, 10)).toBe(WEATHER_TEMP_SCALE[1][1]);
+  });
+});
+
+describe("setpointColor", () => {
+  it("is blue when cool and red-orange when hot, blended between", () => {
+    expect(setpointColor(11)).toBe("#6ba7dc");
+    expect(setpointColor(25)).toBe("#e5634d");
+    expect(setpointColor(8)).toBe("#6ba7dc");
+    expect(setpointColor(30)).toBe("#e5634d");
+    const mid = setpointColor(20.5);
+    expect(mid).not.toBe("#f6c77b");
+    expect(mid).not.toBe("#ef8a5a");
   });
 });

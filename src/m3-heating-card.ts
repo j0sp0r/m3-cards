@@ -27,6 +27,7 @@ import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { runHaAction, navigateTo } from "./shared/actions";
 import { stopSwipe } from "./shared/swipe";
+import { setpointColor } from "./shared/temperature-color";
 import { localize, type TranslationKey } from "./localize";
 
 // The heating at a glance, one tile per thermostat (a design the author had
@@ -60,6 +61,7 @@ interface Room {
   step: number;
   target?: number;
   current?: number;
+  humidity?: number;
   range?: [number, number];
   off: boolean;
   missing: boolean;
@@ -146,7 +148,12 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
-    return hassChangeMatters(changed, this.hass, this._entityIds());
+    const cfg = this._config;
+    const humidity = [
+      cfg?.humidity_entity,
+      ...(cfg?.entities ?? []).map((e) => (typeof e === "string" ? undefined : e.humidity_entity)),
+    ];
+    return hassChangeMatters(changed, this.hass, [...this._entityIds(), ...humidity]);
   }
 
   protected updated(changed: PropertyValues): void {
@@ -169,7 +176,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
 
   private _rooms(): Room[] {
     const cfg = this._config!;
-    const byId = new Map<string, { name?: string; icon?: string }>();
+    const byId = new Map<string, { name?: string; icon?: string; humidity_entity?: string }>();
     for (const e of cfg.entities ?? []) if (typeof e !== "string") byId.set(e.entity, e);
     return this._entityIds().map((entity) => {
       const st = this.hass?.states[entity];
@@ -187,7 +194,9 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       const action = a.hvac_action as string | undefined;
       const reached = target !== undefined && current !== undefined && current >= target - HEATING_REACHED_K;
       const heating = !missing && !off && (action ? action === "heating" : target !== undefined && current !== undefined && !reached);
-      const own = cfg.entity ? { name: cfg.name, icon: cfg.icon } : byId.get(entity);
+      const own = cfg.entity ? { name: cfg.name, icon: cfg.icon, humidity_entity: cfg.humidity_entity } : byId.get(entity);
+      const humSt = own?.humidity_entity ? this.hass?.states[own.humidity_entity] : undefined;
+      const humidity = humSt ? num(parseFloat(humSt.state)) : num(a.current_humidity);
       return {
         entity,
         name: own?.name ?? (a.friendly_name as string | undefined) ?? entity,
@@ -198,6 +207,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         step,
         target,
         current,
+        humidity,
         range: target === undefined && low !== undefined && high !== undefined ? [low, high] : undefined,
         off,
         missing,
@@ -414,6 +424,12 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     const active = !room.missing && !room.off;
     const fill = active && shown !== undefined ? level(shown) : 0;
     const now = this._config?.show_now_line && active && room.current !== undefined ? level(room.current) : undefined;
+    // color_by_temperature: the tile's colour follows its setpoint, so a cool
+    // room reads blue and a warm one red-orange; the fill and the well blend
+    // over (CSS transitions) as the value changes.
+    if (this._config?.color_by_temperature && active && shown !== undefined) {
+      heat = setpointColor(shown, room.st?.attributes?.temperature_unit as string | undefined);
+    }
     const fillColor = tintOn(this, heat, undefined, room.heating ? HEATING_FILL_ACTIVE : HEATING_FILL_IDLE);
     const wellBg = room.heating ? heat : active ? tintOn(this, heat, undefined, 20) : undefined;
     const vars = buildCssVars({
@@ -430,7 +446,12 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
           : room.reached
             ? this._t("heating_reached")
             : this._t("heating_ready");
-    const nowText = room.current !== undefined ? `${this._t("heating_now")} ${this._fmt(room.current)} °C` : "";
+    const nowText = [
+      room.current !== undefined ? `${this._t("heating_now")} ${this._fmt(room.current)} °C` : "",
+      this._config?.show_humidity && room.humidity !== undefined ? `${Math.round(room.humidity)} %` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     const big = room.missing
       ? html`<span class="big off">–</span>`
       : room.off
@@ -603,11 +624,11 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         inset: auto 0 0 0;
         z-index: -1;
         background: var(--m3h-fill);
-        transition: height 0.35s ${unsafeCSS(STANDARD_EASING)}, background 0.3s ease;
+        transition: height 0.35s ${unsafeCSS(STANDARD_EASING)}, background 0.6s ease;
       }
 
       .room.dragging .fill {
-        transition: background 0.3s ease;
+        transition: background 0.4s ease;
       }
 
       /* The room's temperature now, against the target's fill. */
@@ -643,8 +664,8 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         --mdc-icon-size: 18px;
         --ha-icon-display: flex;
         transition:
-          background 0.25s ease,
-          color 0.25s ease,
+          background 0.6s ease,
+          color 0.6s ease,
           border-radius 0.3s ${unsafeCSS(STANDARD_EASING)};
       }
 

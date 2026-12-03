@@ -3618,5 +3618,13 @@ export const DEFAULT_HEATING_COLOR = "#ef8a5a";
 /** Fill strength: a room heating vs. one at its target. */
 export const HEATING_FILL_ACTIVE = 62;
 export const HEATING_FILL_IDLE = 22;
+/** color_by_temperature: setpoint → colour, blended between the stops (°C). */
+export const HEATING_TEMP_SCALE: readonly (readonly [number, string])[] = [
+  [11, "#6ba7dc"],
+  [16, "#7fc3b0"],
+  [19, "#f6c77b"],
+  [22, "#ef8a5a"],
+  [25, "#e5634d"],
+];
 /** Within this of the target, a room counts as reached. */
 export const HEATING_REACHED_K = 0.2;

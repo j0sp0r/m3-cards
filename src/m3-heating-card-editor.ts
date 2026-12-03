@@ -28,6 +28,11 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
       { name: "color", selector: { text: {} } },
+      { name: "color_by_temperature", selector: { boolean: {} } },
+      { name: "show_humidity", selector: { boolean: {} } },
+      ...(this._config?.entity && this._config?.show_humidity
+        ? [{ name: "humidity_entity", selector: { entity: { domain: "sensor", device_class: "humidity" } } }]
+        : []),
       { name: "columns", selector: { number: { min: 1, max: 4, mode: "box" } } },
       { name: "step", selector: { number: { min: 0.1, max: 2, step: 0.1, mode: "box", unit_of_measurement: "°" } } },
       { name: "show_header", selector: { boolean: {} } },
@@ -45,6 +50,9 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       name: "editor_name",
       icon: "editor_icon",
       color: "editor_heating_color",
+      color_by_temperature: "editor_heating_color_by_temperature",
+      show_humidity: "editor_heating_show_humidity",
+      humidity_entity: "editor_heating_humidity_entity",
       columns: "editor_heating_columns",
       step: "editor_heating_step",
       show_header: "editor_heating_show_header",
@@ -71,7 +79,8 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
     for (const key of ["name", "icon", "color", "entity"] as const) if (!next[key]) delete next[key];
     if (next.show_header === true) delete next.show_header;
     if (next.shape_by_state === true) delete next.shape_by_state;
-    for (const key of ["show_arrows", "show_now_line"] as const) if (!next[key]) delete next[key];
+    for (const key of ["show_arrows", "show_now_line", "color_by_temperature", "show_humidity"] as const) if (!next[key]) delete next[key];
+    if (!next.humidity_entity) delete next.humidity_entity;
     if (next.columns === undefined || next.columns === 2) delete next.columns;
     if (!next.step) delete next.step;
     this._config = next;
@@ -87,6 +96,8 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       columns: c.columns ?? 2,
       show_header: c.show_header ?? true,
       show_arrows: c.show_arrows ?? false,
+      color_by_temperature: c.color_by_temperature ?? false,
+      show_humidity: c.show_humidity ?? false,
       show_now_line: c.show_now_line ?? false,
       shape_by_state: c.shape_by_state ?? true,
       glass_background: c.glass_background ?? true,

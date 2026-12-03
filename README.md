@@ -9991,6 +9991,13 @@ still warming. Both are off by default: the drag is the way to change it,
 and the tile reads cleaner without them. A thermostat holding a heat/cool band shows
 the band and has no level to drag.
 
+`color_by_temperature` gives each tile the colour of its setpoint: blue for
+a cool 11 °C, through amber around 19 °C, to red-orange at 25 °C. The colour
+blends as the value changes, so a drag moves smoothly through it.
+`show_humidity` puts the room's humidity beside the temperature now — the
+thermostat's own, or a sensor's given as `humidity_entity` on that room (or
+on the card, with `entity`).
+
 `chips` puts action buttons under the tiles — everything to eco, a window
 open — each with a `name`, an `icon` and a `tap_action`.
 
@@ -9999,11 +10006,14 @@ open — each with a `name`, an `icon` and a `tap_action`.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `entities` | list | every climate entity | The thermostats: an id, or `{ entity, name, icon }` |
+| `entities` | list | every climate entity | The thermostats: an id, or `{ entity, name, icon, humidity_entity }` |
 | `entity` | string | – | One thermostat's tile alone, with nothing round it |
 | `name` | string | `Heating` | The header's name |
 | `icon` | string | `mdi:fire` | The header's icon |
 | `color` | string | `#ef8a5a` | The heating colour: the fill, and the icon while heating |
+| `color_by_temperature` | boolean | `false` | Each tile coloured by its setpoint, blue (cool) to red-orange (hot), blending |
+| `show_humidity` | boolean | `false` | The humidity beside the temperature now |
+| `humidity_entity` | string | – | With `entity`: a humidity sensor for the tile (per room: in `entities`) |
 | `columns` | number | `2` | Tiles per row |
 | `step` | number | the thermostat's | The setpoint step |
 | `show_header` | boolean | `true` | The header with the summary |

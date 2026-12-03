@@ -5019,6 +5019,8 @@ export interface M3HeatingRoomConfig {
   entity: string;
   name?: string;
   icon?: string;
+  /** A humidity sensor for `show_humidity`, where the thermostat reports none. */
+  humidity_entity?: string;
 }
 
 /** A chip under the heating card's tiles: an action, such as "everything to eco". */
@@ -5044,6 +5046,15 @@ export interface M3HeatingCardConfig extends DetailModeConfig {
   icon?: string;
   /** The heating colour. @default #ef8a5a */
   color?: string;
+  /**
+   * Each tile takes its colour from its setpoint: blue for a cool 11 °C,
+   * through amber, to red-orange at 25 °C, blending as it changes. @default false
+   */
+  color_by_temperature?: boolean;
+  /** The humidity beside the temperature now: the thermostat's, or `humidity_entity`'s. @default false */
+  show_humidity?: boolean;
+  /** With `entity`: a humidity sensor for that tile. */
+  humidity_entity?: string;
   /** The card's corner radius, as on every card. @default 28 */
   radius?: number;
   corners?: CornerRadiusConfig;

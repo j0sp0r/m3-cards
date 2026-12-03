@@ -17,6 +17,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   switches it on and off. Action chips (e.g. everything to eco) go under
   the tiles. With `entity` instead of `entities` it is one thermostat's
   tile alone, with nothing round it, to sit in a room card or a grid.
+  `color_by_temperature` colours each tile by its setpoint (blue when cool,
+  red-orange when hot, blending as it changes); `show_humidity` adds the
+  room's humidity beside the temperature now.
 
 - **Lights overview, `hide_device_name`:** in the entities view a light's
   name can leave out its device's name in front ("KitchenSwitch Kitchen
