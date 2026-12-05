@@ -46,7 +46,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   tile alone, with nothing round it, to sit in a room card or a grid.
   `color_by_temperature` colours each tile by its setpoint (blue when cool,
   red-orange when hot, blending as it changes); `show_humidity` adds the
-  room's humidity beside the temperature now.
+  room's humidity beside the temperature now. `collapsible` folds the card to
+  its header and summary, as the appliance, vacuum and printer cards do. A
+  switched-off thermostat's tile is grey.
 
 - **Lights overview, `hide_device_name`:** in the entities view a light's
   name can leave out its device's name in front ("KitchenSwitch Kitchen

@@ -39,7 +39,35 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       { name: "show_arrows", selector: { boolean: {} } },
       { name: "show_now_line", selector: { boolean: {} } },
       { name: "shape_by_state", selector: { boolean: {} } },
+      ...this._foldSchema(),
       { name: "glass_background", selector: { boolean: {} } },
+    ];
+  }
+
+  /** Folding needs the header and a card round the tiles, so not with `entity`. */
+  private _foldSchema(): SchemaEntry[] {
+    const c = this._config;
+    if (c?.entity || c?.show_header === false) return [];
+    return [
+      { name: "collapsible", selector: { boolean: {} } },
+      ...(c?.collapsible
+        ? [
+            { name: "default_collapsed", selector: { boolean: {} } },
+            {
+              name: "collapse_memory",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "device", label: this._t("editor_vacuum_collapse_device") },
+                    { value: "session", label: this._t("editor_vacuum_collapse_session") },
+                  ],
+                },
+              },
+            },
+            { name: "collapse_state_entity", selector: { entity: { domain: "input_boolean" } } },
+          ]
+        : []),
     ];
   }
 
@@ -60,6 +88,10 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       show_now_line: "editor_heating_show_now_line",
       shape_by_state: "editor_heating_shape_by_state",
       glass_background: "editor_glass_background",
+      collapsible: "editor_vacuum_collapsible",
+      default_collapsed: "editor_vacuum_default_collapsed",
+      collapse_memory: "editor_vacuum_collapse_memory",
+      collapse_state_entity: "editor_appliance_collapse_state_entity",
     };
     const key = labels[schema.name];
     return key ? this._t(key) : schema.name;
@@ -81,6 +113,15 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
     if (next.shape_by_state === true) delete next.shape_by_state;
     for (const key of ["show_arrows", "show_now_line", "color_by_temperature", "show_humidity"] as const) if (!next[key]) delete next[key];
     if (!next.humidity_entity) delete next.humidity_entity;
+    if (!next.collapsible) {
+      delete next.collapsible;
+      delete next.default_collapsed;
+      delete next.collapse_memory;
+      delete next.collapse_state_entity;
+    }
+    if (!next.default_collapsed) delete next.default_collapsed;
+    if (!next.collapse_state_entity) delete next.collapse_state_entity;
+    if (!next.collapse_memory || next.collapse_memory === "device") delete next.collapse_memory;
     if (next.columns === undefined || next.columns === 2) delete next.columns;
     if (!next.step) delete next.step;
     this._config = next;
@@ -100,6 +141,9 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       show_humidity: c.show_humidity ?? false,
       show_now_line: c.show_now_line ?? false,
       shape_by_state: c.shape_by_state ?? true,
+      collapsible: c.collapsible ?? false,
+      default_collapsed: c.default_collapsed ?? false,
+      collapse_memory: c.collapse_memory ?? "device",
       glass_background: c.glass_background ?? true,
     };
     return html`

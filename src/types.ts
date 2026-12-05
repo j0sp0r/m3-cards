@@ -5096,6 +5096,20 @@ export interface M3HeatingCardConfig extends DetailModeConfig {
   /** The icon well is round while off and squares up while on. @default true */
   shape_by_state?: boolean;
   chips?: M3HeatingChipConfig[];
+  /**
+   * A fold arrow in the header: folded, the card is its header with the
+   * summary ("2 of 5 heating"), the tiles and chips folded away. Needs the
+   * header; not with `entity`. @default false
+   */
+  collapsible?: boolean;
+  default_collapsed?: boolean;
+  /** An `input_boolean` holding the fold, so it is the same on every device. */
+  collapse_state_entity?: string;
+  collapse_memory?: CollapseMemory;
+  /** Scroll the card into view when it unfolds. @default false */
+  scroll_on_expand?: boolean;
+  scroll_duration?: number;
+  animation?: "auto" | "on" | "off";
   glass_background?: boolean;
   card_background?: string;
   text_color?: string;

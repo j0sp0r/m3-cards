@@ -80,6 +80,25 @@ on the card, with `entity`).
 `chips` puts action buttons under the tiles — everything to eco, a window
 open — each with a `name`, an `icon` and a `tap_action`.
 
+A switched-off thermostat's tile is grey, so the rooms that are off stand
+apart from the warm ones at a glance.
+
+### Folding
+
+`collapsible: true` puts a fold arrow in the header, as on the appliance,
+vacuum and printer cards. Folded, the card is just its header with the
+summary ("2 of 5 heating"), and the tiles and chips fold away. It remembers
+the fold per device, per session with `collapse_memory: session`, or in an
+`input_boolean` given as `collapse_state_entity`, so it is the same on every
+screen. `default_collapsed` decides how it starts. Folding needs the header,
+so it does nothing with `show_header: false` or `entity`.
+
+```yaml
+type: custom:m3-heating-card
+collapsible: true
+default_collapsed: true
+```
+
 <details>
 <summary>Configuration, examples & options</summary>
 
@@ -100,6 +119,11 @@ open — each with a `name`, an `icon` and a `tap_action`.
 | `show_now_line` | boolean | `false` | A dashed line at the temperature now |
 | `shape_by_state` | boolean | `true` | Icon well round while off, squared while on |
 | `chips` | list | – | Action chips: `name`, `icon`, `tap_action` |
+| `collapsible` | boolean | `false` | A fold arrow in the header; folded, only the header and its summary show |
+| `default_collapsed` | boolean | `false` | Start folded |
+| `collapse_memory` | `device` \| `session` | `device` | Where the fold is remembered |
+| `collapse_state_entity` | string | – | An `input_boolean` holding the fold, the same on every device |
+| `scroll_on_expand` | boolean | `false` | Scroll the card into view when it unfolds |
 | `glass_background` | boolean | `true` | Frosted glass |
 | `radius` | number | `28` | The card's corner radius |
 

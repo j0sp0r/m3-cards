@@ -20,7 +20,10 @@ import {
 import { resolveThemeColor, buildCssVars, tintOn, foregroundOn, inkOn, resolveCommonColors } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, glassBackground } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
-import { STANDARD_EASING } from "./shared/animation";
+import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
+import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
+import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { fadeInNewBlocks, foldArrowStyles, foldBlocks, renderFoldArrow } from "./shared/fold-arrow";
 import { formatNumber } from "./shared/formatting";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -109,7 +112,51 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
 
   public setConfig(config: M3HeatingCardConfig): void {
     this._config = { glass_background: true, ...config };
+    this._folded = this._foldable ? readCollapsed(this.hass, this._foldTarget) : false;
   }
+
+  // ---- folding ----------------------------------------------------------------
+
+  /** Folded, the card is its header: the tiles and chips go, the summary stays. */
+  @state() private _folded = false;
+
+  private _reveal = new ScrollReveal(this);
+
+  /** Only a card with a header can fold — the arrow lives there. */
+  private get _foldable(): boolean {
+    const cfg = this._config;
+    return !!cfg?.collapsible && !cfg.entity && cfg.show_header !== false;
+  }
+
+  /** The same storage the other folding cards use, keyed by view and card. */
+  private get _foldTarget(): CollapseTarget {
+    const cfg = this._config;
+    return {
+      entity: cfg?.collapse_state_entity,
+      storageKey: `m3-heating-folded:${location.pathname}:${cfg?.name ?? ""}:${this._entityIds().join(",")}`,
+      defaultCollapsed: cfg?.default_collapsed,
+      memory: cfg?.collapse_memory,
+    };
+  }
+
+  private _toggleFold = (e: Event): void => {
+    e.stopPropagation();
+    const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
+    const before = inner?.offsetHeight ?? 0;
+    const blocks = foldBlocks(inner);
+    this._folded = !this._folded;
+    writeCollapsed(this.hass, this._foldTarget, this._folded);
+    const opening = !this._folded;
+    const animate = shouldAnimate(this._config?.animation);
+    void this.updateComplete.then(() => {
+      easeAndReveal(this._reveal, inner, before, opening, {
+        animate,
+        scroll: this._config?.scroll_on_expand === true,
+        duration: this._config?.scroll_duration,
+      });
+      if (opening) fadeInNewBlocks(inner, blocks, animate);
+    });
+  };
 
   public getCardSize(): number {
     return 4;
@@ -153,11 +200,16 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       cfg?.humidity_entity,
       ...(cfg?.entities ?? []).map((e) => (typeof e === "string" ? undefined : e.humidity_entity)),
     ];
-    return hassChangeMatters(changed, this.hass, [...this._entityIds(), ...humidity]);
+    return hassChangeMatters(changed, this.hass, [...this._entityIds(), ...humidity, cfg?.collapse_state_entity]);
   }
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    // A fold held in a helper can change elsewhere, so it is re-read.
+    if (this._foldable && this._config?.collapse_state_entity) {
+      const wanted = readCollapsed(this.hass, this._foldTarget);
+      if (wanted !== this._folded) this._folded = wanted;
+    }
     // A pending value stays until the thermostat reports it (or a few seconds
     // pass): otherwise the number would flick back to the old setpoint for
     // the moment between the call and the state change.
@@ -399,6 +451,8 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     // The frame is .card-inner's rim: without the radius on both, ha-card's own
     // corner clipped the rim away at the corners, unlike every other card.
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_HEATING_RADIUS, cfg.corners);
+    const foldable = this._foldable;
+    const folded = foldable && this._folded;
     return html`
       <ha-card style=${`${vars} border-radius: ${radius};`}>
         <div
@@ -407,11 +461,20 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         >
           ${cfg.show_header === false
             ? nothing
-            : renderCardHeader({ icon: cfg.icon ?? "mdi:fire", name: cfg.name ?? this._t("heating_default_name"), subtitle })}
-          ${rooms.length
-            ? html`<div class="grid">${rooms.map((r) => this._renderRoom(r, heat))}</div>`
-            : html`<div class="empty">${this._t("heating_empty")}</div>`}
-          ${cfg.chips?.length ? this._renderChips() : nothing}
+            : renderCardHeader({
+                icon: cfg.icon ?? "mdi:fire",
+                name: cfg.name ?? this._t("heating_default_name"),
+                subtitle,
+                right: foldable
+                  ? renderFoldArrow({ folded, accent: heat, host: this, label: cfg.name ?? this._t("heating_default_name"), onToggle: this._toggleFold })
+                  : undefined,
+              })}
+          ${folded
+            ? nothing
+            : rooms.length
+              ? html`<div class="grid">${rooms.map((r) => this._renderRoom(r, heat))}</div>`
+              : html`<div class="empty">${this._t("heating_empty")}</div>`}
+          ${!folded && cfg.chips?.length ? this._renderChips() : nothing}
         </div>
       </ha-card>
     `;
@@ -556,6 +619,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
   static styles = [
     glassCardStyles,
     cardHeaderStyles,
+    foldArrowStyles,
     css`
       ha-card {
         color: var(--m3p-text, var(--primary-text-color));
@@ -610,8 +674,11 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
       }
 
+      /* Off: a neutral grey instead of the heating's warm tint, so a
+         switched-off room reads as off at a glance. */
       .room.inactive {
         cursor: pointer;
+        background: color-mix(in srgb, var(--m3p-secondary-text, var(--secondary-text-color)) 14%, ${glassBackground});
       }
 
       /* Picked up: the tile lifts a little, as a held object does. */
