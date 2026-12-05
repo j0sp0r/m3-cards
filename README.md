@@ -5847,6 +5847,11 @@ Lovelace card built from `popup.card`, with `[[area_id]]`, `[[entity_id]]`,
 | `hide_device_name` | boolean | `false` | In `entities` view, a light's name without its device's in front ("KitchenSwitch Kitchen Light" becomes "Kitchen Light"), as Home Assistant's own cards show it. Handy for a switch shown as a light |
 | `brightness_slider` | boolean | `false` | In `entities` view (and so in the room popups), a dimmable light's tile is its own brightness slider, as in Google Home: it fills from the left to the brightness, a sideways drag dims, a tap still toggles and a hold still opens the details |
 | `update_on_release` | boolean | `false` | With `brightness_slider`: change the light once, on letting go, instead of while dragging |
+| `slider_direction` | `horizontal` \| `vertical` | `horizontal` | With `brightness_slider`: fill from the left and drag sideways, or fill from the bottom and drag up/down after holding the tile for a moment (a quick swipe still scrolls; a mouse drags at once) |
+| `collapsible` | boolean | `false` | A fold arrow in the header; folded, only the header and its summary show (needs the header) |
+| `default_collapsed` | boolean | `false` | Start folded |
+| `collapse_memory` | `device` \| `session` | `device` | Where the fold is remembered |
+| `collapse_state_entity` | string | – | An `input_boolean` holding the fold, the same on every device |
 | `hide_empty_rooms` | boolean | `false` | Drop rooms with no matching lights |
 | `toggle_filter` | object (same fields as the display filter) | – | Narrower filter for what a tap actually switches |
 | `exclude_toggle_entities` | list\<string\> | – | Shorthand: show these, but never toggle them |

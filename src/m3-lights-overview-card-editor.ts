@@ -169,12 +169,47 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
         },
       },
       { name: "show_header", selector: { boolean: {} } },
+      ...(this._config?.show_header === false ? [] : [{ name: "collapsible", selector: { boolean: {} } }]),
+      ...(this._config?.collapsible && this._config?.show_header !== false
+        ? [
+            { name: "default_collapsed", selector: { boolean: {} } },
+            {
+              name: "collapse_memory",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "device", label: this._t("editor_vacuum_collapse_device") },
+                    { value: "session", label: this._t("editor_vacuum_collapse_session") },
+                  ],
+                },
+              },
+            },
+            { name: "collapse_state_entity", selector: { entity: { domain: "input_boolean" } } },
+          ]
+        : []),
       { name: "show_count", selector: { boolean: {} } },
       { name: "shape_by_state", selector: { boolean: {} } },
       { name: "show_area", selector: { boolean: {} } },
       { name: "hide_device_name", selector: { boolean: {} } },
       { name: "brightness_slider", selector: { boolean: {} } },
-      ...(this._config?.brightness_slider ? [{ name: "update_on_release", selector: { boolean: {} } }] : []),
+      ...(this._config?.brightness_slider
+        ? [
+            {
+              name: "slider_direction",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "horizontal", label: this._t("editor_lights_slider_horizontal") },
+                    { value: "vertical", label: this._t("editor_lights_slider_vertical") },
+                  ],
+                },
+              },
+            },
+            { name: "update_on_release", selector: { boolean: {} } },
+          ]
+        : []),
       { name: "hide_empty_rooms", selector: { boolean: {} } },
     ];
   }
@@ -259,11 +294,16 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       view: "editor_lights_view",
       sort: "editor_lights_sort",
       show_header: "editor_show_header",
+      collapsible: "editor_vacuum_collapsible",
+      default_collapsed: "editor_vacuum_default_collapsed",
+      collapse_memory: "editor_vacuum_collapse_memory",
+      collapse_state_entity: "editor_appliance_collapse_state_entity",
       show_count: "editor_lights_show_count",
       show_area: "editor_lights_show_area",
       hide_device_name: "editor_lights_hide_device_name",
       brightness_slider: "editor_lights_brightness_slider",
       update_on_release: "editor_light_update_on_release",
+      slider_direction: "editor_lights_slider_direction",
       hide_empty_rooms: "editor_lights_hide_empty_rooms",
       exclude_toggle_entities: "editor_lights_exclude_toggle",
       toggle_inherit_filters: "editor_lights_toggle_inherit",
@@ -453,12 +493,16 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       view: cfg.view ?? "rooms",
       sort: cfg.sort ?? "name",
       show_header: cfg.show_header ?? true,
+      collapsible: cfg.collapsible ?? false,
+      default_collapsed: cfg.default_collapsed ?? false,
+      collapse_memory: cfg.collapse_memory ?? "device",
       show_count: cfg.show_count ?? true,
       shape_by_state: cfg.shape_by_state ?? false,
       show_area: cfg.show_area ?? true,
       hide_device_name: cfg.hide_device_name ?? false,
       brightness_slider: cfg.brightness_slider ?? false,
       update_on_release: cfg.update_on_release ?? false,
+      slider_direction: cfg.slider_direction ?? "horizontal",
       hide_empty_rooms: cfg.hide_empty_rooms ?? false,
     };
 

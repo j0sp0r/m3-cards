@@ -24,11 +24,15 @@ import {
   BUTTON_SHAPE_MS,
   LIGHT_THROTTLE_MS,
   LIGHT_DRAG_SETTLE_MS,
+  LIGHTS_SLIDER_HOLD_MS,
 } from "./const";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
+import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
+import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { fadeInNewBlocks, foldArrowStyles, foldBlocks, renderFoldArrow } from "./shared/fold-arrow";
 import { discoverLightRooms, entityShortName, type DiscoveredLightRoom } from "./shared/ha-registry";
 import {
   buildStatePredicate,
@@ -121,7 +125,28 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
   private _gestures = new TapHoldGesture();
   /** A brightness drag on a tile, and the value shown until the light reports it (#88). */
   @state() private _drag?: { key: string; pct: number };
-  private _press?: { key: string; x: number; y: number; width: number; start: number; dragging: boolean; id: number };
+  private _press?: {
+    key: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    start: number;
+    dragging: boolean;
+    id: number;
+    /** Vertical, by touch: held long enough that up/down now dims instead of scrolling. */
+    armed?: boolean;
+    timer?: number;
+    mouse: boolean;
+  };
+  /** Vertical slider tiles: once a held tile is armed, the page must not scroll under the finger. */
+  private readonly _sliderTouchMove = {
+    handleEvent: (e: TouchEvent): void => {
+      stopSwipe(e);
+      if (this._press?.armed || this._press?.dragging) e.preventDefault();
+    },
+    passive: false,
+  };
   private _dragSettle?: number;
   private readonly _briThrottle = new DragThrottle<{ entity: string; pct: number }>(
     ({ entity, pct }) => this._setBrightness(entity, pct),
@@ -155,7 +180,49 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       ...config,
     };
     this._lastDiscoverKey = undefined;
+    this._folded = this._foldable ? readCollapsed(this.hass, this._foldTarget) : false;
   }
+
+  // ---- folding ----------------------------------------------------------------
+
+  /** Folded, the card is its header with the summary; the tiles fold away. */
+  @state() private _folded = false;
+
+  private _reveal = new ScrollReveal(this);
+
+  /** Only with a header — the arrow lives there. */
+  private get _foldable(): boolean {
+    return !!this._config?.collapsible && this._config.show_header !== false;
+  }
+
+  private get _foldTarget(): CollapseTarget {
+    const cfg = this._config;
+    return {
+      entity: cfg?.collapse_state_entity,
+      storageKey: `m3-lights-overview-folded:${location.pathname}:${cfg?.name ?? ""}:${cfg?.view ?? "rooms"}`,
+      defaultCollapsed: cfg?.default_collapsed,
+      memory: cfg?.collapse_memory,
+    };
+  }
+
+  private _toggleFold = (e: Event): void => {
+    e.stopPropagation();
+    const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
+    const before = inner?.offsetHeight ?? 0;
+    const blocks = foldBlocks(inner);
+    this._folded = !this._folded;
+    writeCollapsed(this.hass, this._foldTarget, this._folded);
+    const opening = !this._folded;
+    const animate = shouldAnimate(this._config?.animation);
+    void this.updateComplete.then(() => {
+      easeAndReveal(this._reveal, inner, before, opening, {
+        animate,
+        scroll: this._config?.scroll_on_expand === true,
+        duration: this._config?.scroll_duration,
+      });
+      if (opening) fadeInNewBlocks(inner, blocks, animate);
+    });
+  };
 
   public getCardSize(): number {
     return 3;
@@ -478,6 +545,8 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       hold_action: { action: "more-info" },
       double_tap_action: undefined,
       popup: undefined,
+      // The room's popup is always open: folding belongs to the card on the dashboard.
+      collapsible: false,
       glass_background: false,
       type: "custom:m3-lights-overview-card",
     };
@@ -519,9 +588,9 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     const cfg = this._config;
     if (!cfg) return [];
     if (cfg.rooms?.length) {
-      return cfg.rooms.flatMap((r) => [...(r.entities ?? []), ...(r.toggle_entities ?? r.entities ?? [])]);
+      return [...cfg.rooms.flatMap((r) => [...(r.entities ?? []), ...(r.toggle_entities ?? r.entities ?? [])]), cfg.collapse_state_entity];
     }
-    return this._discovered.flatMap((r) => [...r.entities, ...r.toggleEntities]);
+    return [...this._discovered.flatMap((r) => [...r.entities, ...r.toggleEntities]), cfg.collapse_state_entity];
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
@@ -530,6 +599,11 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    // A fold held in a helper can change elsewhere, so it is re-read.
+    if (this._foldable && this._config?.collapse_state_entity) {
+      const wanted = readCollapsed(this.hass, this._foldTarget);
+      if (wanted !== this._folded) this._folded = wanted;
+    }
     this._maybeDiscover();
     if (this._popupCardEl && this.hass) this._popupCardEl.hass = this.hass;
     this._maybeSyncDetailCard();
@@ -577,15 +651,29 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       "m3p-secondary-text": secondaryTextColorCss,
     });
 
+    const foldable = this._foldable;
+    const folded = foldable && this._folded;
+
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
         <div
           class="card-inner ${glassCardClass(this._config.glass_background)} ${animClass}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          ${this._config.show_header === false ? nothing : renderCardHeader({ icon, name, subtitle })}
+          ${this._config.show_header === false
+            ? nothing
+            : renderCardHeader({
+                icon,
+                name,
+                subtitle,
+                right: foldable
+                  ? renderFoldArrow({ folded, accent: accentColor, host: this, label: name, onToggle: this._toggleFold })
+                  : undefined,
+              })}
 
-          ${tiles.length === 0
+          ${folded
+            ? nothing
+            : tiles.length === 0
             ? html`<div class="empty-state">${this._t(emptyKey)}</div>`
             : html`
                 <div class="room-grid ${view === "entities" ? "entity-grid" : ""}">
@@ -606,15 +694,25 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
   /**
    * `brightness_slider`: the tile is its own slider, as in Google Home (#88).
-   * A sideways drag dims, relative to where it started; a tap still toggles
-   * and a hold still opens the details, because the drag only takes over once
-   * the finger has clearly moved sideways, and a vertical move stays a scroll.
+   * A tap still toggles and a hold still opens the details.
+   *
+   * Horizontal (the default): a sideways drag dims, relative to where it
+   * started; the drag only takes over once the finger has clearly moved
+   * sideways, and a vertical move stays a scroll.
+   *
+   * Vertical: up and down is also how a page scrolls, so — as on the heating
+   * card — a finger has to rest on the tile for a moment (a tick of haptics)
+   * before up/down dims; a quick swipe still scrolls. A mouse drags at once.
    */
   private _sliderListeners(tile: LightsOverviewTile, base: ReturnType<TapHoldGesture["listeners"]>) {
     const entity = tile.entities[0];
     const live = this._config?.update_on_release !== true;
-    const pctAt = (e: PointerEvent, p: NonNullable<M3LightsOverviewCard["_press"]>): number =>
-      Math.min(100, Math.max(0, Math.round(p.start + ((e.clientX - p.x) / Math.max(1, p.width)) * 100)));
+    const vertical = this._config?.slider_direction === "vertical";
+    type Press = NonNullable<M3LightsOverviewCard["_press"]>;
+    const pctAt = (e: PointerEvent, p: Press): number => {
+      const delta = vertical ? (p.y - e.clientY) / Math.max(1, p.height) : (e.clientX - p.x) / Math.max(1, p.width);
+      return Math.min(100, Math.max(0, Math.round(p.start + delta * 100)));
+    };
     const settle = (): void => {
       if (this._dragSettle !== undefined) window.clearTimeout(this._dragSettle);
       this._dragSettle = window.setTimeout(() => {
@@ -622,18 +720,44 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         this._dragSettle = undefined;
       }, LIGHT_DRAG_SETTLE_MS * 4);
     };
+    const drop = (): void => {
+      if (this._press?.timer !== undefined) window.clearTimeout(this._press.timer);
+      this._press = undefined;
+    };
+    const startDrag = (e: PointerEvent, p: Press): void => {
+      p.dragging = true;
+      if (p.timer !== undefined) window.clearTimeout(p.timer);
+      p.timer = undefined;
+      this._gestures.cancel();
+      this._pressedKey = undefined;
+      capturePointer(e.currentTarget as Element, e);
+    };
     return {
       "@pointerdown": (e: PointerEvent) => {
+        drop();
         const el = e.currentTarget as HTMLElement;
-        this._press = {
+        const box = el.getBoundingClientRect();
+        const mouse = e.pointerType === "mouse";
+        const press: Press = {
           key: tile.key,
           x: e.clientX,
           y: e.clientY,
-          width: el.getBoundingClientRect().width,
+          width: box.width,
+          height: box.height,
           start: this._drag?.key === tile.key ? this._drag.pct : (tile.brightness ?? 0),
           dragging: false,
           id: e.pointerId,
+          mouse,
         };
+        this._press = press;
+        if (vertical && !mouse) {
+          press.timer = window.setTimeout(() => {
+            if (this._press !== press) return;
+            press.armed = true;
+            press.timer = undefined;
+            this.dispatchEvent(new CustomEvent("haptic", { detail: "selection", bubbles: true, composed: true }));
+          }, LIGHTS_SLIDER_HOLD_MS);
+        }
         base["@pointerdown"](e);
       },
       "@pointermove": (e: PointerEvent) => {
@@ -643,14 +767,13 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
           const dx = Math.abs(e.clientX - p.x);
           const dy = Math.abs(e.clientY - p.y);
           if (Math.max(dx, dy) < INTENT_SLOP_PX) return base["@pointermove"](e);
-          if (dy >= dx) {
-            this._press = undefined;
+          const along = vertical ? dy > dx : dx > dy;
+          // Vertical by touch: a move before the hold was a scroll.
+          if (!along || (vertical && !p.mouse && !p.armed)) {
+            drop();
             return base["@pointermove"](e);
           }
-          p.dragging = true;
-          this._gestures.cancel();
-          this._pressedKey = undefined;
-          capturePointer(e.currentTarget as Element, e);
+          startDrag(e, p);
         }
         const pct = pctAt(e, p);
         this._drag = { key: tile.key, pct };
@@ -658,7 +781,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       },
       "@pointerup": (e: PointerEvent) => {
         const p = this._press;
-        this._press = undefined;
+        drop();
         if (!p?.dragging) return base["@pointerup"](e);
         const pct = pctAt(e, p);
         this._drag = { key: tile.key, pct };
@@ -667,7 +790,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       },
       "@pointercancel": (e: PointerEvent) => {
         const p = this._press;
-        this._press = undefined;
+        drop();
         if (!p?.dragging) return base["@pointercancel"](e);
         if (this._drag) this._briThrottle.flush({ entity, pct: this._drag.pct });
         settle();
@@ -711,7 +834,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
           ? "not-switchable"
           : ""} ${on ? "is-on" : ""} ${this._pressedKey === tile.key ? "pressed" : ""} ${this._config?.shape_by_state === true
           ? "shaped"
-          : ""} ${slider ? `slider-tile ${SWIPE_PLUGIN_SKIP}` : ""}"
+          : ""} ${slider ? `slider-tile ${SWIPE_PLUGIN_SKIP}` : ""} ${slider && this._config?.slider_direction === "vertical" ? "vertical" : ""}"
         style=${`--tile-color: ${color}; background: ${tintOn(this, color, this._config?.tile_tint_opacity, on && !slider ? 20 : 10)};${
           slider ? ` --fill: ${tintOn(this, color, undefined, 34)};` : ""
         }`}
@@ -726,19 +849,26 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         @contextmenu=${listeners["@contextmenu"]}
         @keydown=${listeners["@keydown"]}
         @touchstart=${slider ? stopSwipe : nothing}
-        @touchmove=${slider ? stopSwipe : nothing}
+        @touchmove=${slider ? this._sliderTouchMove : nothing}
         @touchend=${slider ? stopSwipe : nothing}
         @mousedown=${slider ? stopSwipe : nothing}
         @mousemove=${slider ? stopSwipe : nothing}
         @mouseup=${slider ? stopSwipe : nothing}
       >
-        ${slider ? html`<div class="fill ${this._press?.dragging ? "dragging" : ""}" style=${`width: ${pct}%;`}></div>` : nothing}
+        ${slider
+          ? html`<div
+              class="fill ${this._press?.dragging ? "dragging" : ""}"
+              style=${this._config?.slider_direction === "vertical" ? `height: ${pct}%;` : `width: ${pct}%;`}
+            ></div>`
+          : nothing}
         <div class="tile-header">
           <ha-icon icon=${tile.icon}></ha-icon>
           <span class="tile-name">${tile.name}</span>
         </div>
         <div class="tile-state">
-          <ha-icon class="bulb" icon=${on ? "mdi:lightbulb-on" : "mdi:lightbulb-outline"}></ha-icon>
+          ${slider
+            ? nothing
+            : html`<ha-icon class="bulb" icon=${on ? "mdi:lightbulb-on" : "mdi:lightbulb-outline"}></ha-icon>`}
           <span class="state-text">${stateLabel}</span>
         </div>
         ${tile.secondary
@@ -759,6 +889,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
   static styles = [
     glassCardStyles,
     cardHeaderStyles,
+    foldArrowStyles,
     popupCardStyles,
     css`
       .room-grid {
@@ -786,6 +917,14 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         transition: width 200ms ease-out;
       }
       .slider-tile .fill.dragging {
+        transition: none;
+      }
+      /* slider_direction: vertical — the fill rises from the bottom. */
+      .slider-tile.vertical .fill {
+        inset: auto 0 0 0;
+        transition: height 200ms ease-out;
+      }
+      .slider-tile.vertical .fill.dragging {
         transition: none;
       }
 

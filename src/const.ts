@@ -3616,6 +3616,8 @@ export const HEATING_WELL_RADIUS = RADIUS.squircle32;
 export const HEATING_HOLD_MS = 320;
 /** Movement that cancels a pending hold (it was a scroll). */
 export const HEATING_HOLD_SLOP_PX = 8;
+/** Lights overview, `slider_direction: vertical`: the same hold that picks a heating tile's level up. */
+export const LIGHTS_SLIDER_HOLD_MS = HEATING_HOLD_MS;
 /** The heating colour, as the design's warm orange. */
 export const DEFAULT_HEATING_COLOR = "#ef8a5a";
 /** Fill strength: a room heating vs. one at its target. */

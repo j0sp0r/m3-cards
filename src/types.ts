@@ -3957,6 +3957,24 @@ export interface M3LightsOverviewCardConfig extends EntityFilterConfig, DetailMo
   brightness_slider?: boolean;
   /** With `brightness_slider`: change the light once, on letting go. @default false */
   update_on_release?: boolean;
+  /**
+   * With `brightness_slider`: `horizontal` fills from the left and dims with a
+   * sideways drag; `vertical` fills from the bottom and, as on the heating
+   * card, dims with an up/down drag after holding the tile for a moment (a
+   * quick swipe still scrolls). @default horizontal
+   */
+  slider_direction?: "horizontal" | "vertical";
+  /**
+   * A fold arrow in the header: folded, the card is its header with the
+   * summary, the tiles folded away. Needs the header. @default false
+   */
+  collapsible?: boolean;
+  default_collapsed?: boolean;
+  /** An `input_boolean` holding the fold, so it is the same on every device. */
+  collapse_state_entity?: string;
+  collapse_memory?: CollapseMemory;
+  scroll_on_expand?: boolean;
+  scroll_duration?: number;
   hide_empty_rooms?: boolean;
   group_handling?: LightGroupHandling;
   /** What a tap actually switches — defaults to the display filter above.
