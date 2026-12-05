@@ -34,7 +34,7 @@ export const WHATS_NEW = {
       { type: "custom:m3-badge", entity: "lock.front_door", variant: "lock" },
     ]],
     [t("Brightness by finger", "Helligkeit mit dem Finger"), [
-      { type: "custom:m3-lights-overview-card", auto_discover: true, view: "entities", brightness_slider: true, variant: t("brightness_slider · drag sideways", "brightness_slider · seitlich ziehen") },
+      { type: "custom:m3-lights-overview-card", auto_discover: true, view: "entities", brightness_slider: true, variant: t("brightness_slider · tap or drag", "brightness_slider · tippen oder ziehen") },
       { type: "custom:m3-lights-overview-card", auto_discover: true, view: "entities", brightness_slider: true, slider_direction: "vertical", collapsible: true, include_area: ["living_room", "kitchen"], variant: t("slider_direction: vertical · hold, then drag · collapsible", "slider_direction: vertical · halten, dann ziehen · collapsible") },
       { type: "custom:m3-light-card", entity: "light.floor_lamp", update_on_release: true, variant: "update_on_release" },
     ]],

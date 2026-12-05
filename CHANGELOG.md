@@ -66,13 +66,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   when let go, instead of while dragging (#88).
 - **Lights overview, `brightness_slider`:** in the entities view, and so in
   the room popups, a dimmable light's tile is its own brightness slider, as
-  in Google Home: it fills from the left to the brightness, a sideways drag
-  dims, a tap still toggles, a hold still opens the details and a vertical
-  swipe still scrolls. `update_on_release` works here too, and
+  in Google Home: it fills from the left to the brightness, and the tile is
+  the track — a tap sets the brightness under the finger and a sideways
+  drag follows it. A tap on the icon or name toggles, a hold still opens the
+  details and a vertical swipe still scrolls. `update_on_release` works here too, and
   `slider_direction: vertical` fills the tile from the bottom instead: hold
   it for a moment, as on the heating card, then drag up or down (the
-  tile then takes the heating card's size and layout, two to a row); let go
-  without dragging and the details open (#88).
+  tile then takes the heating card's size and layout, two to a row, and
+  only its icon toggles); let go without dragging and the details open
+  (#88).
 - **Lights overview, `collapsible`:** a fold arrow in the header, as on the
   appliance, vacuum, printer and heating cards; folded, the card is its
   header with the summary. A slider tile drops the bulb beside its

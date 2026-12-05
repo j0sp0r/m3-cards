@@ -74,6 +74,15 @@ console.info(
 
 type ActionKind = "tap" | "hold" | "double_tap";
 
+/**
+ * A slider tile's level under the finger: from the left edge sideways, from
+ * the bottom edge upright — the tile is the track, as on a plain slider.
+ */
+function sliderPct(box: { left: number; top: number; width: number; height: number }, x: number, y: number, vertical: boolean): number {
+  const frac = vertical ? (box.top + box.height - y) / Math.max(1, box.height) : (x - box.left) / Math.max(1, box.width);
+  return Math.min(100, Math.max(0, Math.round(frac * 100)));
+}
+
 interface LightsOverviewTile {
   key: string;
   name: string;
@@ -134,9 +143,13 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     key: string;
     x: number;
     y: number;
+    /** The tile's box, for the brightness under the finger. */
+    left: number;
+    top: number;
+    /** Pressed on the tile's head (the icon; sideways also the name), which toggles instead of setting a level. */
+    onHead: boolean;
     width: number;
     height: number;
-    start: number;
     dragging: boolean;
     id: number;
     /** Vertical, by touch: held long enough that up/down now dims instead of scrolling. */
@@ -169,7 +182,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         this._gestures.cancel();
         this._pressedKey = undefined;
       }
-      const pct = Math.min(100, Math.max(0, Math.round(p.start + ((p.y - y) / Math.max(1, p.height)) * 100)));
+      const pct = sliderPct(p, p.x, y, true);
       this._drag = { key: p.key, pct };
       if (p.live) this._briThrottle.call({ entity: p.entity, pct });
     },
@@ -190,6 +203,19 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     }, LIGHT_DRAG_SETTLE_MS * 4);
   };
   private _dragSettle?: number;
+  /** Slider tiles: where the last tap landed, read by onTap once the gesture is sure it was one. */
+  private _tapAt?: { key: string; pct: number };
+
+  /** A tap on a slider tile: the level under the finger, shown at once. */
+  private _setBrightnessAt(tile: LightsOverviewTile, pct: number): void {
+    this._drag = { key: tile.key, pct };
+    this._briThrottle.flush({ entity: tile.entities[0], pct });
+    if (this._dragSettle !== undefined) window.clearTimeout(this._dragSettle);
+    this._dragSettle = window.setTimeout(() => {
+      this._drag = undefined;
+      this._dragSettle = undefined;
+    }, LIGHT_DRAG_SETTLE_MS * 4);
+  }
   private readonly _briThrottle = new DragThrottle<{ entity: string; pct: number }>(
     ({ entity, pct }) => this._setBrightness(entity, pct),
     LIGHT_THROTTLE_MS,
@@ -743,10 +769,12 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
   /**
    * `brightness_slider`: the tile is its own slider, as in Google Home (#88).
-   * A tap still toggles and a hold still opens the details.
+   * The tile is the track: a tap sets the level under the finger and a drag
+   * follows it. A tap on the head toggles — icon and name sideways, only the
+   * icon upright, where the head sits at the top of the track — and a hold
+   * still opens the details.
    *
-   * Horizontal (the default): a sideways drag dims, relative to where it
-   * started; the drag only takes over once the finger has clearly moved
+   * Horizontal (the default): a sideways drag dims; the drag only takes over once the finger has clearly moved
    * sideways, and a vertical move stays a scroll.
    *
    * Vertical: up and down is also how a page scrolls, so — as on the heating
@@ -758,10 +786,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     const live = this._config?.update_on_release !== true;
     const vertical = this._config?.slider_direction === "vertical";
     type Press = NonNullable<M3LightsOverviewCard["_press"]>;
-    const pctAt = (e: PointerEvent, p: Press): number => {
-      const delta = vertical ? (p.y - e.clientY) / Math.max(1, p.height) : (e.clientX - p.x) / Math.max(1, p.width);
-      return Math.min(100, Math.max(0, Math.round(p.start + delta * 100)));
-    };
+    const pctAt = (e: PointerEvent, p: Press): number => sliderPct(p, e.clientX, e.clientY, vertical);
     const settle = (): void => {
       if (this._dragSettle !== undefined) window.clearTimeout(this._dragSettle);
       this._dragSettle = window.setTimeout(() => {
@@ -791,9 +816,11 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
           key: tile.key,
           x: e.clientX,
           y: e.clientY,
+          left: box.left,
+          top: box.top,
+          onHead: e.composedPath().some((n) => n instanceof Element && n.classList.contains("slider-head")),
           width: box.width,
           height: box.height,
-          start: this._drag?.key === tile.key ? this._drag.pct : (tile.brightness ?? 0),
           dragging: false,
           id: e.pointerId,
           mouse,
@@ -846,7 +873,11 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
           if (this._resolveAction("hold").action !== "none") this._runAction(tile, "hold");
           return;
         }
-        if (!p?.dragging) return base["@pointerup"](e);
+        if (!p?.dragging) {
+          // A tap below the head sets the level under the finger (see onTap).
+          this._tapAt = p && !p.onHead ? { key: tile.key, pct: pctAt(e, p) } : undefined;
+          return base["@pointerup"](e);
+        }
         const pct = pctAt(e, p);
         this._drag = { key: tile.key, pct };
         this._briThrottle.flush({ entity, pct });
@@ -879,7 +910,20 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     const hasDoubleTap = (this._config?.double_tap_action?.action ?? "none") !== "none";
     const holdAction = this._resolveAction("hold");
     const tapHold = this._gestures.listeners({
-      onTap: () => this._runAction(tile, "tap"),
+      onTap: () => {
+        const at = this._tapAt;
+        this._tapAt = undefined;
+        if (at?.key === tile.key && tile.brightness !== undefined) this._setBrightnessAt(tile, at.pct);
+        else {
+          // A toggle: the level a tap or drag just set must not hold the tile.
+          if (this._drag?.key === tile.key) {
+            if (this._dragSettle !== undefined) window.clearTimeout(this._dragSettle);
+            this._drag = undefined;
+            this._dragSettle = undefined;
+          }
+          this._runAction(tile, "tap");
+        }
+      },
       onHold: holdAction.action === "none" ? undefined : () => this._runAction(tile, "hold"),
       onDoubleTap: hasDoubleTap ? () => this._runAction(tile, "double_tap") : undefined,
       onPressChange: (pressed) => {
@@ -947,7 +991,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         : undefined);
     return html`
       <div class="v-top">
-        <span class="v-well ${shaped ? (on ? "shape-on" : "shape-off") : ""}"><ha-icon icon=${tile.icon}></ha-icon></span>
+        <span class="v-well slider-head ${shaped ? (on ? "shape-on" : "shape-off") : ""}"><ha-icon icon=${tile.icon}></ha-icon></span>
         <span class="v-name">${tile.name}</span>
       </div>
       <div class="v-bottom">
@@ -961,7 +1005,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
   private _renderTileBody(tile: LightsOverviewTile, on: boolean, slider: boolean, stateLabel: string) {
     return html`
-        <div class="tile-header">
+        <div class="tile-header ${slider ? "slider-head" : ""}">
           <ha-icon icon=${tile.icon}></ha-icon>
           <span class="tile-name">${tile.name}</span>
         </div>
