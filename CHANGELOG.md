@@ -13,9 +13,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   year and side, and two reels that wind from one side to the other at a
   real tape's speeds while the track plays (the full reel slow, the empty one
   fast, swapping over the track). The label yellows with the record's age,
-  the same way every time for the same album. The year comes from `year`, the
-  player, or — only when switched on — `year_lookup` (MusicBrainz or iTunes,
-  remembered in the browser). Only the hubs and reels move per frame, and
+  the same way every time for the same album. The year comes from `year` or the
+  player; nothing is looked up anywhere. Only the hubs and reels move per frame, and
   only while playing and on screen. Idea from @Anonyzer0's rolling-tape
   player (#97), itself based on brick-tapedeck.
 

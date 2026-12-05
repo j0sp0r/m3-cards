@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { hubSpeed, livePosition, progressOf, reelRadii, REEL_R0, REEL_R1 } from "./geometry";
 import { ageOf, coverFilter, inkOpacity, paperPath, seedOf, stains } from "./label-aging";
-import { cacheKey, localYear, lookupUrl, lookupYear, parseYear, resetLookupSession, yearFromResponse } from "./year-source";
+import { localYear, parseYear } from "./year-source";
 
 describe("reels", () => {
   it("start full on the left and end full on the right", () => {
@@ -59,20 +59,7 @@ describe("aging", () => {
   });
 });
 
-// The suite runs in node, which has no localStorage: a small map stands in.
-const store = new Map<string, string>();
-vi.stubGlobal("localStorage", {
-  getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
-  setItem: (k: string, v: string) => void store.set(k, String(v)),
-  removeItem: (k: string) => void store.delete(k),
-  clear: () => store.clear(),
-});
-
 describe("year", () => {
-  afterEach(() => {
-    resetLookupSession();
-    localStorage.clear();
-  });
   it("reads plausible years only", () => {
     expect(parseYear("1990-03-19")).toBe(1990);
     expect(parseYear(1979)).toBe(1979);
@@ -87,29 +74,5 @@ describe("year", () => {
     expect(localYear("sensor.year", {}, hass)).toBe(1984);
     expect(localYear(undefined, { media_album_release_date: "1997-05-21" }, hass)).toBe(1997);
     expect(localYear(undefined, {}, hass)).toBeUndefined();
-  });
-  it("builds the lookups and reads their answers", () => {
-    expect(lookupUrl("itunes", "Air", "Moon Safari")).toContain("itunes.apple.com/search?term=Air%20Moon%20Safari");
-    expect(lookupUrl("musicbrainz", "Air", "Moon Safari")).toContain("musicbrainz.org/ws/2/release-group/");
-    expect(lookupUrl("none", "a", "b")).toBeUndefined();
-    expect(yearFromResponse("itunes", { results: [{ releaseDate: "1998-01-16T08:00:00Z" }] })).toBe(1998);
-    expect(yearFromResponse("musicbrainz", { "release-groups": [{ "first-release-date": "1998-01-16" }] })).toBe(1998);
-  });
-  it("asks nobody when off, and once per album when on", async () => {
-    const fetcher = vi.fn(async () => new Response(JSON.stringify({ results: [{ releaseDate: "1998-01-16" }] })));
-    expect(await lookupYear("none", "Air", "Moon Safari", fetcher as never)).toBeUndefined();
-    expect(fetcher).not.toHaveBeenCalled();
-    expect(await lookupYear("itunes", "Air", "Moon Safari", fetcher as never)).toBe(1998);
-    expect(await lookupYear("itunes", "Air", "Moon Safari", fetcher as never)).toBe(1998);
-    expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(localStorage.getItem(cacheKey("itunes", "Air", "Moon Safari"))).toBe("1998");
-  });
-  it("stays quiet when the lookup fails", async () => {
-    const fetcher = vi.fn(async () => {
-      throw new Error("offline");
-    });
-    expect(await lookupYear("musicbrainz", "A", "B", fetcher as never)).toBeUndefined();
-    expect(await lookupYear("musicbrainz", "A", "B", fetcher as never)).toBeUndefined();
-    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });

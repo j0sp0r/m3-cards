@@ -2680,20 +2680,15 @@ false` keeps every label new.
 The year comes from `year` (a number, a template, an entity whose state is
 the year, or `attribute:<name>` for one of the player's attributes), else from
 the player's own attributes where the integration reports one. Music
-Assistant does not report the release year, so for it either set `year`
-or switch on a lookup:
+Assistant does not report the release year; without one the label is simply
+new. Nothing is looked up anywhere.
 
 ```yaml
 type: custom:m3-media-card
-entity: media_player.living_room   # a Music Assistant player
+entity: media_player.living_room
 style: cassette
-year_lookup: musicbrainz           # or itunes; off by default
+year: "{{ state_attr('sensor.now_playing_album', 'year') }}"   # optional
 ```
-
-> **Privacy:** with `year_lookup` on, the browser sends the artist and album
-> to MusicBrainz or Apple (iTunes Search) to find the year. Nothing is sent
-> while it is off, the default. Each answer is remembered in the browser, so
-> an album is asked for once.
 
 The cassette is drawn by the card itself; the idea comes from the "rolling
 tape" player shared in #97, which in turn builds on
@@ -2746,7 +2741,6 @@ artwork_action: output
 | `show_browser` | boolean | `true` | The library/queue section (only ever shown for players reporting `BROWSE_MEDIA`) |
 | `style` | `default` \| `cassette` | `default` | `cassette`: what is playing as a winding cassette (full layout) |
 | `year` | number \| string | – | Cassette: the release year, a template, an entity id or `attribute:<name>`; left out, the player's own |
-| `year_lookup` | `none` \| `itunes` \| `musicbrainz` | `none` | Cassette: look the year up when the player has none — sends the artist and album to that service |
 | `aging` | boolean | `true` | Cassette: the label yellows and spots with the record's age |
 | `side_label` | string | `A` | Cassette: the letter on the label |
 | `output_players` | list | – | Other players a speaker button sends the sound to; ids or `{entity, name, icon}` |

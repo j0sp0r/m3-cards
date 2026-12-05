@@ -1763,12 +1763,6 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
    * of the player's attributes. Left out, the player's own year if it has one.
    */
   year?: string | number;
-  /**
-   * Cassette: ask a service for the year when the player has none. Off by
-   * default — the artist and album then go to Apple or MusicBrainz. Each
-   * answer is remembered in the browser. @default none
-   */
-  year_lookup?: "none" | "itunes" | "musicbrainz";
   /** Cassette: the label yellows and spots with the record's age. @default true */
   aging?: boolean;
   /** Cassette: the letter on the label. @default A */

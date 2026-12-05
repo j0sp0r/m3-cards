@@ -101,7 +101,7 @@ import { openEntityDetail } from "./shared/entity-detail";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { normaliseOutputPlayers, outputCall, outputItems, resolveOutputMode } from "./shared/media-output";
 import "./shared/cassette/cassette";
-import { cachedYear, cacheKey, localYear, lookupYear } from "./shared/cassette/year-source";
+import { localYear } from "./shared/cassette/year-source";
 import { compactDeviceLabel, isCompactPlayingLayout, resolveCompactExtras } from "./shared/media-compact";
 
 console.info(
@@ -938,31 +938,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   // ---- style: cassette (#97) ------------------------------------------------
 
-  /** Lookups started from this card, so a render does not start the same one twice. */
-  private _yearAsked = new Set<string>();
-
-  /**
-   * The label's year: the setting or the player's own attribute, else a
-   * remembered lookup, else — only with `year_lookup` on — one lookup, after
-   * which the card draws again.
-   */
-  private _cassetteYear(attrs: Record<string, unknown>, artist: string, album: string): number | undefined {
-    const cfg = this._config;
-    if (!cfg) return undefined;
-    const local = localYear(cfg.year, attrs, this.hass);
-    if (local) return local;
-    const provider = cfg.year_lookup ?? "none";
-    if (provider === "none" || !artist || !album) return undefined;
-    const remembered = cachedYear(provider, artist, album);
-    if (remembered) return remembered;
-    const key = cacheKey(provider, artist, album);
-    if (!this._yearAsked.has(key)) {
-      this._yearAsked.add(key);
-      void lookupYear(provider, artist, album).then((y) => {
-        if (y) this.requestUpdate();
-      });
-    }
-    return undefined;
+  /** The label's year: the setting, else the player's own attribute. */
+  private _cassetteYear(attrs: Record<string, unknown>): number | undefined {
+    return localYear(this._config?.year, attrs, this.hass);
   }
 
   /** What a tap on the cassette does: the speaker list with artwork_action: output, else the details. */
@@ -1040,7 +1018,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         .trackTitle=${p.title}
         .artist=${p.artist}
         .album=${p.album}
-        .year=${this._cassetteYear(attrs, p.artist, p.album)}
+        .year=${this._cassetteYear(attrs)}
         .side=${cfg.side_label ?? "A"}
         .picture=${picture}
         .aging=${cfg.aging !== false}
