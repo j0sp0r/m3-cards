@@ -66,6 +66,8 @@ import {
   MEDIA_COMPACT_PLAY_SIZE,
   MEDIA_COMPACT_PLAY_RADIUS_PLAYING,
   MEDIA_COMPACT_BAR_HEIGHT,
+  MEDIA_COMPACT_VOLUME_HEIGHT,
+  MEDIA_COMPACT_MUTE_RADIUS_ACTIVE,
   DEFAULT_MEDIA_COMPACT_BUTTONS,
   DEFAULT_MEDIA_MINI_BUTTONS,
   MEDIA_BROWSE_TOGGLE_RADIUS,
@@ -96,6 +98,7 @@ import { navigateTo, runHaAction } from "./shared/actions";
 import "./shared/media-sheet";
 import type { M3MediaSheet } from "./shared/media-sheet";
 import { openEntityDetail } from "./shared/entity-detail";
+import { compactDeviceLabel, isCompactPlayingLayout, resolveCompactExtras } from "./shared/media-compact";
 
 console.info(
   `%c M3-MEDIA-CARD %c v${CARD_VERSION} `,
@@ -469,9 +472,16 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _pendingVolume?: number;
   private _lastVolumeCallTs = 0;
   private _volumeResizeObserver?: ResizeObserver;
+  private _volumeObserved?: HTMLElement;
   private _progressResizeObserver?: ResizeObserver;
   private _progressObserved?: HTMLElement;
   private _waveRafId?: number;
+
+  private get _volumeHeight(): number {
+    if (this._config?.volume_only) return MEDIA_VOLUME_WAVE_HEIGHT;
+    const layout = this._fold.folded ? "mini" : (this._config?.playing_layout ?? "full");
+    return isCompactPlayingLayout(layout) ? MEDIA_COMPACT_VOLUME_HEIGHT : MEDIA_VOLUME_WAVE_HEIGHT;
+  }
 
   private get _duration(): number {
     return (this._entity?.attributes.media_duration as number | undefined) ?? 0;
@@ -506,7 +516,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
               MEDIA_VOLUME_AMPLITUDE,
               MEDIA_VOLUME_WAVELENGTH,
               this._wavePhase,
-              MEDIA_VOLUME_WAVE_HEIGHT / 2,
+              this._volumeHeight / 2,
             ),
           );
         }
@@ -596,8 +606,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (this._volumeThrottleTimer !== undefined) clearTimeout(this._volumeThrottleTimer);
     this._volumeResizeObserver?.disconnect();
     this._volumeResizeObserver = undefined;
+    this._volumeObserved = undefined;
     this._progressResizeObserver?.disconnect();
     this._progressResizeObserver = undefined;
+    this._progressObserved = undefined;
     this._syncWaveAnimation(false);
     this._stopProgressAnimation();
     this._visibilityObserver?.disconnect();
@@ -639,9 +651,14 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (!el) {
       this._volumeResizeObserver?.disconnect();
       this._volumeResizeObserver = undefined;
+      this._volumeObserved = undefined;
       return;
     }
-    if (this._volumeResizeObserver) return;
+    // The slider is a new element after a switch between the full and the
+    // compact layout: follow the current element rather than the detached one.
+    if (this._volumeResizeObserver && this._volumeObserved === el) return;
+    this._volumeResizeObserver?.disconnect();
+    this._volumeObserved = el;
     this._volumeResizeObserver = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width;
       if (width && Math.abs(width - this._volumeWidth) > 0.5) {
@@ -1228,6 +1245,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     pauseIcon: string;
     playAction: string;
     playLabel: TranslationKey;
+    volume: number;
+    muted: boolean;
+    showDevice: boolean;
+    showVolume: boolean;
   }) {
     const cfg = this._config!;
     const wanted: readonly MediaCompactButton[] =
@@ -1241,6 +1262,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const duration = p.duration ?? 0;
     const fraction = duration > 0 ? Math.min(1, Math.max(0, p.position / duration)) : 0;
     const openDetail = () => this._fireMoreInfo();
+    const deviceLabel = compactDeviceLabel(p.name, p.title, p.showDevice);
 
     const browseBtn = showBrowse
       ? html`<button
@@ -1268,6 +1290,11 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
             ${p.picture ? nothing : html`<ha-icon icon=${p.album ? "mdi:album" : "mdi:music-note"}></ha-icon>`}
           </div>
           <div class="cp-text" @click=${openDetail}>
+            ${deviceLabel
+              ? html`<div class="cp-device">
+                  <ha-icon icon=${cfg.icon ?? "mdi:speaker"}></ha-icon><span>${deviceLabel}</span>
+                </div>`
+              : nothing}
             <div class="cp-title">${p.title}</div>
             ${p.artist && p.artist !== p.title ? html`<div class="cp-artist">${p.artist}</div>` : nothing}
             ${p.mini && duration > 0
@@ -1324,6 +1351,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
                 : html`<span class="live-chip">${this._t("media_live")}</span>`}
               ${browseBtn}
             </div>`}
+        ${p.showVolume ? this._renderVolumeRow(p.volume, p.muted, p.features) : nothing}
         ${showBrowse
           ? html`<m3-media-sheet
               .heading=${p.name}
@@ -1405,7 +1433,15 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     // Folded (collapsible): the mini row, with the chevron to open it again.
     const layout = this._fold.folded ? "mini" : (this._config?.playing_layout ?? "full");
     if (layout !== "full") {
-      this._syncWaveAnimation(false);
+      const extras = resolveCompactExtras(this._config, this._fold.folded);
+      const hasVolumeWave =
+        extras.showVolume &&
+        !this._config?.volume_down_action &&
+        !this._config?.volume_up_action &&
+        (features & FEATURE.VOLUME_SET) !== 0;
+      this._syncWaveAnimation(
+        hasVolumeWave && isPlaying && !muted && displayVolume > 0 && !this._reducedMotion,
+      );
       return this._renderPlayingCompact({
         mini: layout === "mini",
         name,
@@ -1421,6 +1457,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         pauseIcon,
         playAction,
         playLabel,
+        volume: displayVolume,
+        muted,
+        showDevice: extras.showDevice,
+        showVolume: extras.showVolume,
       });
     }
 
@@ -1960,7 +2000,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     // wave for the active portion, a gap, a straight track, and a round dot at
     // the end. Drawn at the measured pixel width so the dot stays circular.
     const width = this._volumeWidth;
-    const midY = MEDIA_VOLUME_WAVE_HEIGHT / 2;
+    const waveHeight = this._volumeHeight;
+    const midY = waveHeight / 2;
     const trackEndX = width - MEDIA_VOLUME_DOT_RADIUS;
     // Muted collapses the bar to empty (just track + end dot).
     const activeWidth = this._volumeActiveWidth();
@@ -1991,7 +2032,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           @mousemove=${stopSwipe}
           @mouseup=${stopSwipe}
         >
-          <svg class="volume-svg" viewBox="0 0 ${width} ${MEDIA_VOLUME_WAVE_HEIGHT}" preserveAspectRatio="none">
+          <svg class="volume-svg" viewBox="0 0 ${width} ${waveHeight}" preserveAspectRatio="none">
             ${hasActive
               ? svg`<path class="volume-active" d=${activePath} fill="none"></path>`
               : nothing}
@@ -2297,6 +2338,28 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         cursor: pointer;
       }
 
+      .cp-device {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        color: var(--mc-accent-fg, var(--mc-accent));
+      }
+
+      .cp-device ha-icon {
+        flex-shrink: 0;
+        --mdc-icon-size: 12px;
+      }
+
+      .cp-device span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
       .cp-title,
       .cp-artist {
         white-space: nowrap;
@@ -2419,6 +2482,39 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .cp-time.end {
         text-align: right;
+      }
+
+      .cp .volume-row {
+        gap: 6px;
+      }
+
+      .cp .mute-btn {
+        width: ${MEDIA_COMPACT_VOLUME_HEIGHT}px;
+        height: ${MEDIA_COMPACT_VOLUME_HEIGHT}px;
+        border-radius: ${MEDIA_COMPACT_VOLUME_HEIGHT / 2}px;
+      }
+
+      .cp .mute-btn.active {
+        border-radius: ${MEDIA_COMPACT_MUTE_RADIUS_ACTIVE}px;
+      }
+
+      .cp .mute-btn ha-icon,
+      .cp .volume-step ha-icon {
+        --mdc-icon-size: 18px;
+      }
+
+      .cp .volume-step {
+        height: ${MEDIA_COMPACT_VOLUME_HEIGHT}px;
+        border-radius: ${MEDIA_COMPACT_VOLUME_HEIGHT / 2}px;
+      }
+
+      .cp .volume-slider {
+        height: ${MEDIA_COMPACT_VOLUME_HEIGHT}px;
+      }
+
+      .cp .volume-active,
+      .cp .volume-track {
+        stroke-width: ${MEDIA_PROGRESS_STROKE}px;
       }
 
       /* In the sheet the list is as long as the sheet lets it be; the sheet

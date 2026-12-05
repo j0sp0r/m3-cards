@@ -979,6 +979,11 @@ export const MEDIA_COMPACT_ARTWORK_RADIUS = 18;
 export const MEDIA_COMPACT_PLAY_SIZE = 48;
 export const MEDIA_COMPACT_PLAY_RADIUS_PLAYING = 17;
 export const MEDIA_COMPACT_BAR_HEIGHT = 4;
+// Slimmer volume row inside compact/mini layouts so opting into `show_volume`
+// keeps the card roughly half the height of `full`, while keeping viewBox ===
+// CSS height so the slider end-dot stays circular.
+export const MEDIA_COMPACT_VOLUME_HEIGHT = 32;
+export const MEDIA_COMPACT_MUTE_RADIUS_ACTIVE = RADIUS.squircle32;
 export const DEFAULT_MEDIA_COMPACT_BUTTONS = ["previous", "play", "next", "browse"] as const;
 export const DEFAULT_MEDIA_MINI_BUTTONS = ["play", "next", "browse"] as const;
 export const MEDIA_BROWSE_ROW_RADIUS = 15;

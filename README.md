@@ -2625,12 +2625,21 @@ what is playing to a row:
 each still appears only when the player supports it. Tapping the cover or the
 title opens the player's detail. The queue and library open in a sheet from
 below instead of growing the card; picking a track plays it and closes the
-sheet. Volume, chips and source selection belong to the full layout.
+sheet.
+
+Both the player name and the volume row stay off by default in `compact` and
+`mini` so single-room cards keep their height. On a view with several players,
+`show_device_chip: true` adds a compact player label above the title (hidden
+when the title already fell back to the player's name) and `show_volume: true`
+adds a slim mute button and volume wave (or step buttons) at the bottom.
+Source selection and extra metadata chips belong to the full layout.
 
 ```yaml
 type: custom:m3-media-card
 entity: media_player.living_room
 playing_layout: compact
+show_device_chip: true
+show_volume: true
 ```
 
 ### Volume only
@@ -2661,11 +2670,11 @@ icon: mdi:audio-video
 | `show_shuffle_repeat` | boolean | `false` | Shuffle/repeat buttons (if supported); repeat cycles off → all → one |
 | `strip_track_number` | boolean | `true` | Drop a leading track number from the title (`07 - Enjoy the Silence` → `Enjoy the Silence`). Bounded to one or two digits, so `1979` and `365 Dreams` survive |
 | `time_display` | `remaining` \| `total` | `remaining` | Right-hand time: remaining with a minus sign, or the total length |
-| `show_device_chip` / `show_source_chip` | boolean | `true` | The chip naming the player and the one naming its source or app, each hideable |
+| `show_device_chip` / `show_source_chip` | boolean | `true` (`false` in `compact`/`mini` for `show_device_chip`) | The chip/label naming the player (shown as a compact label above the title in `compact`/`mini`) and the chip naming its source or app (`full` only) |
 | `meta_chips` | list | `[]` | Extra chips beside device and source: `track`, `year`, `bitrate`. Each is rendered only when the player actually reports the attribute — note that HA has no standard bitrate attribute, so most integrations never fill that one |
-| `show_volume` | boolean | `true` | The volume row |
+| `show_volume` | boolean | `true` (`false` in `compact`/`mini`) | The volume row; rendered in a slimmer form when opted into on `compact` or `mini` |
 | `volume_only` | boolean | `false` | Only the name, the volume and the slider — for an AV receiver whose source is a PC or a console |
-| `icon` | string | `mdi:speaker` | The icon of the `volume_only` row |
+| `icon` | string | `mdi:speaker` | The icon of the `volume_only` row and the compact player label |
 | `volume_down_action` / `volume_up_action` | action | – | Replace the slider with two step buttons running these actions, e.g. scripts sending IR codes to a soundbar. A player that can only step its volume gets the buttons without them, calling `volume_down` / `volume_up` |
 | `show_browser` | boolean | `true` | The library/queue section (only ever shown for players reporting `BROWSE_MEDIA`) |
 | `default_tab` | `queue` \| `library` | `library` | Which tab opens first, where both exist |

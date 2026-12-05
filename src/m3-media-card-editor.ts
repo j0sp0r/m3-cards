@@ -9,6 +9,7 @@ import {
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { isCompactPlayingLayout, mergeMediaEditorPatch } from "./shared/media-compact";
 import { radiusLabelMap } from "./shared/radius-editor";
 import {
   initAppearanceState,
@@ -43,6 +44,9 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
   }
 
   private _contentSchema(): SchemaEntry[] {
+    const layout = this._config?.playing_layout ?? "full";
+    const isCompact = isCompactPlayingLayout(layout);
+    const isMini = layout === "mini";
     return [
       { name: "name", selector: { text: {} } },
       {
@@ -58,7 +62,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           },
         },
       },
-      ...(this._config?.playing_layout === "compact" || this._config?.playing_layout === "mini"
+      ...(isCompact
         ? [
             {
               name: "compact_buttons",
@@ -76,43 +80,54 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
               },
             },
           ]
-        : []),
-      { name: "show_source_select", selector: { boolean: {} } },
-      { name: "show_shuffle_repeat", selector: { boolean: {} } },
+        : [
+            { name: "show_source_select", selector: { boolean: {} } },
+            { name: "show_shuffle_repeat", selector: { boolean: {} } },
+          ]),
       { name: "show_volume", selector: { boolean: {} } },
       { name: "volume_only", selector: { boolean: {} } },
-      ...(this._config?.volume_only ? [{ name: "icon", selector: { icon: {} } }] : []),
+      ...(this._config?.volume_only || (isCompact && this._config?.show_device_chip === true)
+        ? [{ name: "icon", selector: { icon: {} } }]
+        : []),
       { name: "volume_down_action", selector: { ui_action: {} } },
       { name: "volume_up_action", selector: { ui_action: {} } },
       { name: "strip_track_number", selector: { boolean: {} } },
-      {
-        name: "time_display",
-        selector: {
-          select: {
-            mode: "dropdown",
-            options: [
-              { value: "remaining", label: localize("editor_media_time_remaining", this._language) },
-              { value: "total", label: localize("editor_media_time_total", this._language) },
-            ],
-          },
-        },
-      },
+      ...(!isMini
+        ? [
+            {
+              name: "time_display",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "remaining", label: localize("editor_media_time_remaining", this._language) },
+                    { value: "total", label: localize("editor_media_time_total", this._language) },
+                  ],
+                },
+              },
+            },
+          ]
+        : []),
       { name: "show_device_chip", selector: { boolean: {} } },
-      { name: "show_source_chip", selector: { boolean: {} } },
-      {
-        name: "meta_chips",
-        selector: {
-          select: {
-            multiple: true,
-            mode: "list",
-            options: [
-              { value: "track", label: localize("editor_media_chip_track", this._language) },
-              { value: "year", label: localize("editor_media_chip_year", this._language) },
-              { value: "bitrate", label: localize("editor_media_chip_bitrate", this._language) },
-            ],
-          },
-        },
-      },
+      ...(!isCompact
+        ? [
+            { name: "show_source_chip", selector: { boolean: {} } },
+            {
+              name: "meta_chips",
+              selector: {
+                select: {
+                  multiple: true,
+                  mode: "list",
+                  options: [
+                    { value: "track", label: localize("editor_media_chip_track", this._language) },
+                    { value: "year", label: localize("editor_media_chip_year", this._language) },
+                    { value: "bitrate", label: localize("editor_media_chip_bitrate", this._language) },
+                  ],
+                },
+              },
+            },
+          ]
+        : []),
       { name: "show_browser", selector: { boolean: {} } },
       {
         name: "default_tab",
@@ -126,10 +141,14 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           },
         },
       },
-      {
-        name: "browse_height",
-        selector: { number: { mode: "box", min: 80, max: 600, step: 10, unit_of_measurement: "px" } },
-      },
+      ...(!isCompact
+        ? [
+            {
+              name: "browse_height",
+              selector: { number: { mode: "box", min: 80, max: 600, step: 10, unit_of_measurement: "px" } },
+            },
+          ]
+        : []),
     ];
   }
 
@@ -189,7 +208,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
 
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
-    this._config = { ...this._config, ...ev.detail.value };
+    this._config = mergeMediaEditorPatch(this._config, ev.detail.value as Record<string, unknown>);
     fireEvent(this, "config-changed", { config: this._config });
   }
 
@@ -263,21 +282,23 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
   protected render() {
     if (!this.hass || !this._config) return nothing;
 
+    const layout = this._config.playing_layout ?? "full";
+    const isCompact = isCompactPlayingLayout(layout);
     const entityData = { entity: this._config.entity };
     const contentData = {
       name: this._config.name,
-      playing_layout: this._config.playing_layout ?? "full",
+      playing_layout: layout,
       compact_buttons:
         this._config.compact_buttons ??
-        (this._config.playing_layout === "mini" ? [...DEFAULT_MEDIA_MINI_BUTTONS] : [...DEFAULT_MEDIA_COMPACT_BUTTONS]),
+        (layout === "mini" ? [...DEFAULT_MEDIA_MINI_BUTTONS] : [...DEFAULT_MEDIA_COMPACT_BUTTONS]),
       show_source_select: this._config.show_source_select ?? false,
       show_shuffle_repeat: this._config.show_shuffle_repeat ?? false,
-      show_volume: this._config.show_volume ?? true,
+      show_volume: this._config.show_volume ?? !isCompact,
       volume_only: this._config.volume_only ?? false,
       icon: this._config.icon,
       volume_down_action: this._config.volume_down_action,
       volume_up_action: this._config.volume_up_action,
-      show_device_chip: this._config.show_device_chip ?? true,
+      show_device_chip: this._config.show_device_chip ?? !isCompact,
       show_source_chip: this._config.show_source_chip ?? true,
       strip_track_number: this._config.strip_track_number ?? true,
       time_display: this._config.time_display ?? "remaining",
