@@ -5170,6 +5170,11 @@ export interface M3HeatingCardConfig extends DetailModeConfig {
   show_now_line?: boolean;
   /** The icon well is round while off and squares up while on. @default true */
   shape_by_state?: boolean;
+  /**
+   * A switched-off tile: `grey` sets it apart from the warm ones, `plain`
+   * leaves it on the bare glass, as an off button card is. @default grey
+   */
+  off_style?: "grey" | "plain";
   chips?: M3HeatingChipConfig[];
   /**
    * A fold arrow in the header: folded, the card is its header with the

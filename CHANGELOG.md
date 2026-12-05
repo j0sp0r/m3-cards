@@ -8,6 +8,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Heating card, `off_style: plain`:** a switched-off tile on the bare glass,
+  like a switched-off button card beside it, instead of grey.
 - **Media card, `style: cassette`:** what is playing as a compact cassette —
   the cover as its label under a paper strip with the title, artist, album,
   year and side, and two reels that wind from one side to the other at a

@@ -82,6 +82,8 @@ open — each with a `name`, an `icon` and a `tap_action`.
 
 A switched-off thermostat's tile is grey, so the rooms that are off stand
 apart from the warm ones at a glance.
+`off_style: plain` leaves it on the bare glass instead, as a switched-off
+button card is — for a lone tile in a room card among the plugs.
 
 ### Folding
 
@@ -120,6 +122,7 @@ default_collapsed: true
 | `show_arrows` | boolean | `false` | Up/down arrows for single steps |
 | `show_now_line` | boolean | `false` | A dashed line at the temperature now |
 | `shape_by_state` | boolean | `true` | Icon well round while off, squared while on |
+| `off_style` | `grey` \| `plain` | `grey` | A switched-off tile: grey, or the bare glass of an off button card |
 | `chips` | list | – | Action chips: `name`, `icon`, `tap_action` |
 | `collapsible` | boolean | `false` | A fold arrow in the header; folded, only the header and its summary show |
 | `default_collapsed` | boolean | `false` | Start folded |

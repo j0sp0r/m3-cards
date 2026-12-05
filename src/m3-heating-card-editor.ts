@@ -41,6 +41,18 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       { name: "show_arrows", selector: { boolean: {} } },
       { name: "show_now_line", selector: { boolean: {} } },
       { name: "shape_by_state", selector: { boolean: {} } },
+      {
+        name: "off_style",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "grey", label: this._t("editor_heating_off_grey") },
+              { value: "plain", label: this._t("editor_heating_off_plain") },
+            ],
+          },
+        },
+      },
       ...this._foldSchema(),
       { name: "glass_background", selector: { boolean: {} } },
     ];
@@ -91,6 +103,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       show_arrows: "editor_heating_show_arrows",
       show_now_line: "editor_heating_show_now_line",
       shape_by_state: "editor_heating_shape_by_state",
+      off_style: "editor_heating_off_style",
       glass_background: "editor_glass_background",
       collapsible: "editor_vacuum_collapsible",
       default_collapsed: "editor_vacuum_default_collapsed",
@@ -130,6 +143,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
     if (!next.tile_size) delete next.tile_size;
     if (!next.tile_height) delete next.tile_height;
     if (!next.step) delete next.step;
+    if (!next.off_style || next.off_style === "grey") delete next.off_style;
     this._config = next;
     fireEvent(this, "config-changed", { config: next });
   }
@@ -146,6 +160,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       show_humidity: c.show_humidity ?? false,
       show_now_line: c.show_now_line ?? false,
       shape_by_state: c.shape_by_state ?? true,
+      off_style: c.off_style ?? "grey",
       collapsible: c.collapsible ?? false,
       default_collapsed: c.default_collapsed ?? false,
       collapse_memory: c.collapse_memory ?? "device",

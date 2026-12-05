@@ -534,7 +534,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
 
     return html`
       <div
-        class="room swiper ${room.heating ? "heating" : ""} ${active ? "" : "inactive"} ${dragging ? "dragging" : ""}"
+        class="room swiper ${room.heating ? "heating" : ""} ${active ? "" : `inactive${this._config?.off_style === "plain" ? " off-plain" : ""}`} ${dragging ? "dragging" : ""}"
         style=${vars}
         role="group"
         aria-label=${label}
@@ -690,6 +690,11 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       .room.inactive {
         cursor: pointer;
         background: color-mix(in srgb, var(--m3p-secondary-text, var(--secondary-text-color)) 14%, ${glassBackground});
+      }
+
+      /* off_style: plain — the bare glass of an off button card beside it. */
+      .room.inactive.off-plain {
+        background: ${glassBackground};
       }
 
       /* Picked up: the tile lifts a little, as a held object does. */
