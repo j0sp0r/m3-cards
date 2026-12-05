@@ -70,7 +70,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   dims, a tap still toggles, a hold still opens the details and a vertical
   swipe still scrolls. `update_on_release` works here too, and
   `slider_direction: vertical` fills the tile from the bottom instead: hold
-  it for a moment, as on the heating card, then drag up or down; let go
+  it for a moment, as on the heating card, then drag up or down (the
+  tile is square, as the heating card's); let go
   without dragging and the details open (#88).
 - **Lights overview, `collapsible`:** a fold arrow in the header, as on the
   appliance, vacuum, printer and heating cards; folded, the card is its

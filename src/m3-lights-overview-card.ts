@@ -714,7 +714,11 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
             ? html`<div class="empty-state">${this._t(emptyKey)}</div>`
             : html`
                 <div
-                  class="room-grid ${view === "entities" ? "entity-grid" : ""} ${this._config.columns ? "fixed-columns" : ""}"
+                  class="room-grid ${view === "entities" ? "entity-grid" : ""} ${this._config.columns
+                    ? "fixed-columns"
+                    : this._config.brightness_slider && this._config.slider_direction === "vertical"
+                      ? "square-grid"
+                      : ""}"
                   style=${this._config.columns ? `--m3lo-columns: ${Math.max(1, Math.min(6, Math.round(this._config.columns)))};` : ""}
                 >
                   ${tiles.map((t) => this._renderTile(t, onColor, offColor))}
@@ -961,6 +965,13 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
       /* columns: a fixed number of tiles per row, so one light is not a
          full-width bar — a vertical slider wants to be narrow. */
+      /* Vertical sliders without columns: square tiles of about the heating
+         card's size, as many as fit — auto-fill, so a lone light keeps its
+         size instead of growing into a full-width square. */
+      .room-grid.square-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      }
+
       .room-grid.fixed-columns {
         grid-template-columns: repeat(var(--m3lo-columns), minmax(0, 1fr));
       }
@@ -983,9 +994,11 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         transition: none;
       }
       /* slider_direction: vertical — the fill rises from the bottom, on a
-         tile tall enough for a finger to travel. */
+         square tile as the heating card's, tall enough for a finger to
+         travel. */
       .room-tile.slider-tile.vertical {
-        min-height: 132px;
+        aspect-ratio: 1 / 1;
+        height: auto;
         justify-content: space-between;
       }
       .slider-tile.vertical .fill {
