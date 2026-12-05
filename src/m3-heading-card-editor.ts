@@ -57,6 +57,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
               { value: "simple", label: this._t("editor_heading_style_simple") },
               { value: "status", label: this._t("editor_heading_style_status") },
               { value: "divider", label: this._t("editor_heading_style_divider") },
+              { value: "card", label: this._t("editor_heading_style_card") },
               {
                 value: "collapsible",
                 label: this._t("editor_heading_style_collapsible"),
@@ -94,6 +95,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
 
   private _statusSchema(): SchemaEntry[] {
     return [
+      ...(this._style === "card" ? [{ name: "subtitle", selector: { text: {} } }] : []),
       { name: "badge", selector: { text: {} } },
       {
         name: "count_entities",
@@ -124,7 +126,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
     if (!this._config) return;
     const patch = ev.detail.value as Record<string, unknown>;
     const next: Record<string, unknown> = { ...this._config, ...patch };
-    for (const key of ["title", "label", "icon", "badge", "collapse_state_entity"]) {
+    for (const key of ["title", "label", "icon", "badge", "subtitle", "collapse_state_entity"]) {
       if (next[key] === "") delete next[key];
     }
     if (Array.isArray(next.count_entities) && next.count_entities.length === 0) {
@@ -168,6 +170,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
       title_size: "editor_heading_title_size",
       tap_action: "editor_tap_action",
       badge: "editor_heading_badge",
+      subtitle: "editor_heading_subtitle",
       count_entities: "editor_heading_count_entities",
       name: "editor_heading_action_name",
       default_collapsed: "editor_heading_default_collapsed",
@@ -228,14 +231,14 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </ha-expansion-panel>
 
-        ${style === "status"
+        ${style === "status" || style === "card"
           ? html`
               <ha-expansion-panel outlined .header=${this._t("editor_heading_status")}>
                 <ha-icon slot="leading-icon" icon="mdi:counter"></ha-icon>
                 <div class="panel-content">
                   <ha-form
                     .hass=${this.hass}
-                    .data=${{ badge: cfg.badge ?? "", count_entities: cfg.count_entities ?? [] }}
+                    .data=${{ subtitle: cfg.subtitle ?? "", badge: cfg.badge ?? "", count_entities: cfg.count_entities ?? [] }}
                     .schema=${this._statusSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${this._valueChanged}

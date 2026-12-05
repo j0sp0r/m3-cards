@@ -26,7 +26,7 @@ icon: mdi:lightbulb
 color: "#f0c46e"
 ```
 
-### The four variants
+### The five variants
 
 | Variant | What it is |
 | --- | --- |
@@ -34,6 +34,28 @@ color: "#f0c46e"
 | `status` | Plus a count chip and an action button on the right |
 | `divider` | No icon and no title: a rule, a small-caps label, a longer rule |
 | `collapsible` | Plus an arrow that folds away the cards below it |
+| `card` | The other cards' own header: the 44px icon well, the title over a subtitle, and the action at the right — for the top of a group card |
+
+### Like a card's header
+
+`style: card` draws the heading exactly as the battery, gauge or media card
+draws its header, with no padding of its own, so at the top of a group card it
+lines up with the cards under it. The line under the title is `subtitle`
+(templates welcome); without one it shows the badge's text, so `badge` and
+`count_entities` work here too. `action` puts its button at the right.
+
+```yaml
+type: custom:m3-heading-card
+style: card
+title: Batteries
+icon: mdi:battery-heart-variant
+subtitle: "{{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery') | list | count }} devices"
+action:
+  icon: mdi:refresh
+  tap_action:
+    action: perform-action
+    perform_action: homeassistant.update_entity
+```
 
 ### Status
 
@@ -101,7 +123,8 @@ collapse_state_entity: input_boolean.media_section_collapsed
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `style` | string | `simple` | `simple`, `status`, `divider`, `collapsible` |
+| `style` | string | `simple` | `simple`, `status`, `divider`, `collapsible`, `card` |
+| `subtitle` | string | – | `card` only: the line under the title (templates welcome); left out, the badge's text |
 | `title` | string | – | Required by every variant but `divider` |
 | `label` | string | – | `divider` only: the small-caps text between the rules. Without it the rule runs unbroken |
 | `icon` | string | `mdi:format-title` | |

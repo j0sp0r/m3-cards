@@ -8,6 +8,19 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Media card, `output_players`:** a speaker button opens a list of other
+  players; picking one moves the playback there (Music Assistant's
+  `transfer_queue`) or groups it with this player (`media_player.join`,
+  picked again to leave). `output_mode` chooses, `auto` groups where the
+  player can. `artwork_action: output` opens the list from the cover.
+- **Media card, `volume_only`:** `volume_only_title: source` shows the source
+  playing as the title, and `icon_toggle` makes the icon the power switch in
+  place of the power button (#86).
+- **Heading card, `style: card`:** the heading drawn as the other cards' own
+  header — the 44px icon well, the title over a `subtitle` (templates
+  welcome), the action at the right — with no padding of its own, so at the
+  top of a group card it lines up with the cards below (#99).
+
 - **Media card, player name and volume in `compact` / `mini`:** previously
   `show_device_chip` and `show_volume` were ignored while playing in the
   `compact` and `mini` layouts (even though both toggles remained visible in

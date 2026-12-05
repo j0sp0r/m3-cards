@@ -98,6 +98,8 @@ import { navigateTo, runHaAction } from "./shared/actions";
 import "./shared/media-sheet";
 import type { M3MediaSheet } from "./shared/media-sheet";
 import { openEntityDetail } from "./shared/entity-detail";
+import { openDropdownMenu } from "./shared/dropdown-menu";
+import { normaliseOutputPlayers, outputCall, outputItems, resolveOutputMode } from "./shared/media-output";
 import { compactDeviceLabel, isCompactPlayingLayout, resolveCompactExtras } from "./shared/media-compact";
 
 console.info(
@@ -893,6 +895,51 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     openEntityDetail(this, this._config?.entity);
   }
 
+  /** The output picker's mode, or undefined when the card has no speakers to offer or no way to use them. */
+  private get _outputMode(): "transfer" | "join" | undefined {
+    const cfg = this._config;
+    if (!cfg || !this.hass || normaliseOutputPlayers(cfg.output_players).length === 0) return undefined;
+    const features = (this.hass.states[cfg.entity]?.attributes.supported_features as number | undefined) ?? 0;
+    const transfer = !!(this.hass.services as Record<string, Record<string, unknown>> | undefined)?.music_assistant?.transfer_queue;
+    return resolveOutputMode(cfg.output_mode, features, transfer);
+  }
+
+  /** `output_players`: the speaker list under the tapped button or cover. */
+  private _openOutputMenu = (e: Event): void => {
+    e.stopPropagation();
+    const mode = this._outputMode;
+    const cfg = this._config;
+    if (!mode || !cfg || !this.hass) return;
+    const states = this.hass.states;
+    openDropdownMenu({
+      anchor: e.currentTarget as HTMLElement,
+      label: this._t("media_output"),
+      items: outputItems(cfg.entity, normaliseOutputPlayers(cfg.output_players), states, mode),
+      onSelect: (target) => {
+        const call = outputCall(cfg.entity, target, mode, states);
+        if (call) void this.hass?.callService(call.domain, call.service, call.data);
+      },
+    });
+  };
+
+  private _renderOutputButton() {
+    if (!this._outputMode) return nothing;
+    return html`<button
+      class="pill-toggle output-btn"
+      aria-label=${this._t("media_output")}
+      aria-haspopup="menu"
+      @click=${this._openOutputMenu}
+    >
+      <ha-icon icon="mdi:speaker-multiple"></ha-icon>
+    </button>`;
+  }
+
+  /** A tap on the cover: the details, or with `artwork_action: output` the speaker list. */
+  private _onArtworkTap = (e: Event): void => {
+    if (this._config?.artwork_action === "output" && this._outputMode) this._openOutputMenu(e);
+    else this._fireMoreInfo();
+  };
+
   private _handleVolumePointerDown = (e: PointerEvent): void => {
     if (!this._volumeSliderEl) return;
     e.preventDefault();
@@ -1037,6 +1084,13 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const displayVolume = this._dragging ? (this._dragVolume ?? volume) : volume;
     const muted = !!attrs.is_volume_muted;
     const canTurnOn = features & (FEATURE.TURN_ON | FEATURE.TURN_OFF);
+    const iconToggle = !!canTurnOn && this._config?.icon_toggle === true;
+    const source = typeof attrs.source === "string" && attrs.source.trim() ? attrs.source : undefined;
+    const title = this._config?.volume_only_title === "source" && !off && source ? source : name;
+    const toggle = (e: Event): void => {
+      e.stopPropagation();
+      if (entity.state !== "unavailable") this._callService(off ? "turn_on" : "turn_off");
+    };
     this._syncWaveAnimation(!off && !muted && displayVolume > 0 && !this._reducedMotion);
     const status =
       entity.state === "unavailable"
@@ -1056,23 +1110,31 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           @click=${() => this._fireMoreInfo()}
           @keydown=${activateOnKey(() => this._fireMoreInfo())}
         >
-          <div class="icon-swatch">
-            <ha-icon icon=${this._config?.icon ?? "mdi:speaker"}></ha-icon>
-          </div>
+          ${iconToggle
+            ? html`<button
+                class="icon-swatch icon-toggle ${off ? "is-off" : ""}"
+                ?disabled=${entity.state === "unavailable"}
+                aria-label=${this._t("media_power")}
+                aria-pressed=${off ? "false" : "true"}
+                @click=${toggle}
+                @keydown=${(e: KeyboardEvent) => e.stopPropagation()}
+              >
+                <ha-icon icon=${this._config?.icon ?? "mdi:speaker"}></ha-icon>
+              </button>`
+            : html`<div class="icon-swatch">
+                <ha-icon icon=${this._config?.icon ?? "mdi:speaker"}></ha-icon>
+              </div>`}
           <div class="compact-text">
-            <div class="compact-name">${name}</div>
+            <div class="compact-name">${title}</div>
             <div class="compact-status">${status}</div>
           </div>
-          ${canTurnOn
+          ${canTurnOn && !iconToggle
             ? html`
                 <button
                   class="power-btn"
                   ?disabled=${entity.state === "unavailable"}
                   aria-label=${this._t("media_power")}
-                  @click=${(e: Event) => {
-                    e.stopPropagation();
-                    this._callService(off ? "turn_on" : "turn_off");
-                  }}
+                  @click=${toggle}
                 >
                   <ha-icon icon="mdi:power"></ha-icon>
                 </button>
@@ -1284,8 +1346,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
             role="button"
             tabindex="0"
             aria-label=${p.name}
-            @click=${openDetail}
-            @keydown=${activateOnKey(openDetail)}
+            @click=${this._onArtworkTap}
+            @keydown=${activateOnKey(this._onArtworkTap)}
           >
             ${p.picture ? nothing : html`<ha-icon icon=${p.album ? "mdi:album" : "mdi:music-note"}></ha-icon>`}
           </div>
@@ -1349,7 +1411,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
                       : `-${this._formatTime(Math.max(0, duration - p.position))}`}</span
                   >`
                 : html`<span class="live-chip">${this._t("media_live")}</span>`}
-              ${browseBtn}
+              ${this._renderOutputButton()} ${browseBtn}
             </div>`}
         ${p.showVolume ? this._renderVolumeRow(p.volume, p.muted, p.features) : nothing}
         ${showBrowse
@@ -1469,12 +1531,20 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       isPlaying && !muted && displayVolume > 0 && !this._reducedMotion,
     );
 
+    // artwork_action: output — the cover opens the speaker list.
+    const artOutput = this._config?.artwork_action === "output" && !!this._outputMode;
+
     return html`
       <div class="playback">
         <div class="playback-top">
           <div
-            class="artwork ${picture ? "" : "fallback"}"
+            class="artwork ${picture ? "" : "fallback"} ${artOutput ? "tappable" : ""}"
             style=${picture ? `background-image: ${picture};` : ""}
+            role=${artOutput ? "button" : nothing}
+            tabindex=${artOutput ? "0" : nothing}
+            aria-label=${artOutput ? this._t("media_output") : nothing}
+            @click=${artOutput ? this._openOutputMenu : nothing}
+            @keydown=${artOutput ? activateOnKey(this._openOutputMenu) : nothing}
           >
             ${!picture
               ? html`<ha-icon icon=${album ? "mdi:album" : "mdi:music-note"}></ha-icon>`
@@ -1586,6 +1656,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
                 </button>
               `
             : nothing}
+          ${this._renderOutputButton()}
         </div>
 
         ${this._renderVolumeRow(displayVolume, muted, features)}
@@ -2117,6 +2188,23 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         color: var(--m3p-icon-color-fg, var(--m3p-icon-color));
       }
 
+      /* icon_toggle: the icon is the power switch — a button, squared while
+         on, round and quiet while off, as the light card's compact icon. */
+      button.icon-swatch.icon-toggle {
+        border: none;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+        transition: border-radius 0.25s ease, opacity 0.25s ease;
+      }
+      button.icon-swatch.icon-toggle.is-off {
+        border-radius: 22px;
+        opacity: 0.6;
+      }
+      button.icon-swatch.icon-toggle:disabled {
+        cursor: default;
+      }
+
       .compact-text {
         flex: 1;
         min-width: 0;
@@ -2161,6 +2249,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         gap: 12px;
         align-items: center;
+      }
+
+      .artwork.tappable {
+        cursor: pointer;
       }
 
       .artwork {

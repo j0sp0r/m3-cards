@@ -1727,9 +1727,30 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
   volume_only?: boolean;
   /** The icon of the `volume_only` row. @default mdi:speaker */
   icon?: string;
+  /**
+   * With `volume_only`: the source playing (an input such as "PC" or "Game")
+   * as the title, with the player's name as the fallback while off (#86).
+   * @default name
+   */
+  volume_only_title?: "name" | "source";
+  /**
+   * With `volume_only`: the icon switches the player on and off and the
+   * power button goes, as the light card's `compact` (#86). @default false
+   */
+  icon_toggle?: boolean;
   show_source_select?: boolean;
   show_shuffle_repeat?: boolean;
   show_browser?: boolean;
+  /**
+   * Other speakers to send the sound to: a speaker button opens the list.
+   * Picking one moves the playback there (Music Assistant's transfer_queue) or
+   * groups it with this player (media_player.join), see `output_mode`.
+   */
+  output_players?: (string | { entity: string; name?: string; icon?: string })[];
+  /** `transfer` moves the playback, `join` groups speakers; `auto` groups where the player can. @default auto */
+  output_mode?: "auto" | "transfer" | "join";
+  /** What a tap on the cover does: the details, or the speaker list. @default details */
+  artwork_action?: "details" | "output";
   strip_track_number?: boolean;
   time_display?: "remaining" | "total";
   // Optional extra chips beside device + source. Only render when the player
@@ -3079,7 +3100,14 @@ export interface M3HeadingActionConfig {
 
 export interface M3HeadingCardConfig {
   type: string;
-  style?: "simple" | "status" | "divider" | "collapsible";
+  /**
+   * `card` (#99) draws the heading as the other cards' own header: the 44px
+   * icon well, the title over a `subtitle`, and the action at the right — for
+   * the top of a group card, where it then lines up with the cards below.
+   */
+  style?: "simple" | "status" | "divider" | "collapsible" | "card";
+  /** Card only: the line under the title (templates welcome); left out, the badge's text. */
+  subtitle?: string;
   /** Required by every style but `divider`, which uses `label`. */
   title?: string;
   /** Divider only: the small caps text sitting between the two rules. */

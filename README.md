@@ -2658,6 +2658,37 @@ volume_only: true
 icon: mdi:audio-video
 ```
 
+`volume_only_title: source` puts the source playing ("PC", "Game") in the
+title instead of the player's name, which comes back while the receiver is
+off. `icon_toggle: true` makes the icon the power switch and drops the power
+button, as the light card's `compact` does.
+
+### Other speakers
+
+`output_players` lists other players, and a speaker button (in the controls,
+or beside the progress in the compact layouts) opens them as a menu. What a
+pick does is `output_mode`:
+
+- `join` groups the speaker with this player, so both play the same; picking a
+  grouped one again takes it out (`media_player.join` / `unjoin`, for players
+  that support grouping: Sonos, Music Assistant, Squeezebox, Cast and more).
+- `transfer` moves the playback over with Music Assistant's
+  `music_assistant.transfer_queue`; this card's own player then stops.
+- `auto` (the default) groups where the player can and otherwise transfers.
+
+`artwork_action: output` lets a tap on the cover open the same list.
+
+```yaml
+type: custom:m3-media-card
+entity: media_player.kitchen
+output_players:
+  - media_player.living_room
+  - entity: media_player.bedroom_speaker
+    name: Bedroom
+output_mode: transfer
+artwork_action: output
+```
+
 ### Configuration options
 
 | Option | Type | Default | Description |
@@ -2677,6 +2708,11 @@ icon: mdi:audio-video
 | `icon` | string | `mdi:speaker` | The icon of the `volume_only` row and the compact player label |
 | `volume_down_action` / `volume_up_action` | action | – | Replace the slider with two step buttons running these actions, e.g. scripts sending IR codes to a soundbar. A player that can only step its volume gets the buttons without them, calling `volume_down` / `volume_up` |
 | `show_browser` | boolean | `true` | The library/queue section (only ever shown for players reporting `BROWSE_MEDIA`) |
+| `output_players` | list | – | Other players a speaker button sends the sound to; ids or `{entity, name, icon}` |
+| `output_mode` | `auto` \| `transfer` \| `join` | `auto` | Move the playback (Music Assistant) or group the speakers; `auto` groups where the player can |
+| `artwork_action` | `details` \| `output` | `details` | What a tap on the cover does |
+| `volume_only_title` | `name` \| `source` | `name` | With `volume_only`: the source playing as the title |
+| `icon_toggle` | boolean | `false` | With `volume_only`: the icon switches the player on and off, without the power button |
 | `default_tab` | `queue` \| `library` | `library` | Which tab opens first, where both exist |
 | `browse_height` | number | `190` | Max height of the browse list in px |
 | `use_artwork_color` | boolean | `true` | Extract the accent color from the artwork instead of `accent_color` |
@@ -4099,7 +4135,7 @@ icon: mdi:lightbulb
 color: "#f0c46e"
 ```
 
-### The four variants
+### The five variants
 
 | Variant | What it is |
 | --- | --- |
@@ -4107,6 +4143,28 @@ color: "#f0c46e"
 | `status` | Plus a count chip and an action button on the right |
 | `divider` | No icon and no title: a rule, a small-caps label, a longer rule |
 | `collapsible` | Plus an arrow that folds away the cards below it |
+| `card` | The other cards' own header: the 44px icon well, the title over a subtitle, and the action at the right — for the top of a group card |
+
+### Like a card's header
+
+`style: card` draws the heading exactly as the battery, gauge or media card
+draws its header, with no padding of its own, so at the top of a group card it
+lines up with the cards under it. The line under the title is `subtitle`
+(templates welcome); without one it shows the badge's text, so `badge` and
+`count_entities` work here too. `action` puts its button at the right.
+
+```yaml
+type: custom:m3-heading-card
+style: card
+title: Batteries
+icon: mdi:battery-heart-variant
+subtitle: "{{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery') | list | count }} devices"
+action:
+  icon: mdi:refresh
+  tap_action:
+    action: perform-action
+    perform_action: homeassistant.update_entity
+```
 
 ### Status
 
@@ -4174,7 +4232,8 @@ collapse_state_entity: input_boolean.media_section_collapsed
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `style` | string | `simple` | `simple`, `status`, `divider`, `collapsible` |
+| `style` | string | `simple` | `simple`, `status`, `divider`, `collapsible`, `card` |
+| `subtitle` | string | – | `card` only: the line under the title (templates welcome); left out, the badge's text |
 | `title` | string | – | Required by every variant but `divider` |
 | `label` | string | – | `divider` only: the small-caps text between the rules. Without it the rule runs unbroken |
 | `icon` | string | `mdi:format-title` | |

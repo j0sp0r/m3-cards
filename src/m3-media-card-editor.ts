@@ -89,6 +89,23 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       ...(this._config?.volume_only || (isCompact && this._config?.show_device_chip === true)
         ? [{ name: "icon", selector: { icon: {} } }]
         : []),
+      ...(this._config?.volume_only
+        ? [
+            {
+              name: "volume_only_title",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "name", label: localize("editor_media_title_name", this._language) },
+                    { value: "source", label: localize("editor_media_title_source", this._language) },
+                  ],
+                },
+              },
+            },
+            { name: "icon_toggle", selector: { boolean: {} } },
+          ]
+        : []),
       { name: "volume_down_action", selector: { ui_action: {} } },
       { name: "volume_up_action", selector: { ui_action: {} } },
       { name: "strip_track_number", selector: { boolean: {} } },
@@ -129,6 +146,36 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           ]
         : []),
       { name: "show_browser", selector: { boolean: {} } },
+      { name: "output_players", selector: { entity: { domain: "media_player", multiple: true } } },
+      ...(this._config?.output_players?.length
+        ? [
+            {
+              name: "output_mode",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "auto", label: localize("editor_media_output_auto", this._language) },
+                    { value: "transfer", label: localize("editor_media_output_transfer", this._language) },
+                    { value: "join", label: localize("editor_media_output_join", this._language) },
+                  ],
+                },
+              },
+            },
+            {
+              name: "artwork_action",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "details", label: localize("editor_media_artwork_details", this._language) },
+                    { value: "output", label: localize("editor_media_artwork_output", this._language) },
+                  ],
+                },
+              },
+            },
+          ]
+        : []),
       {
         name: "default_tab",
         selector: {
@@ -180,12 +227,17 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       time_display: "editor_media_time_display",
       meta_chips: "editor_media_meta_chips",
       show_browser: "editor_media_show_browser",
+      output_players: "editor_media_output_players",
+      output_mode: "editor_media_output_mode",
+      artwork_action: "editor_media_artwork_action",
       playing_layout: "editor_media_playing_layout",
       compact_buttons: "editor_media_compact_buttons",
       show_device_chip: "editor_media_show_device_chip",
       show_source_chip: "editor_media_show_source_chip",
       show_volume: "editor_media_show_volume",
       volume_only: "editor_media_volume_only",
+      volume_only_title: "editor_media_volume_only_title",
+      icon_toggle: "editor_media_icon_toggle",
       icon: "editor_icon",
       volume_down_action: "editor_media_volume_down_action",
       volume_up_action: "editor_media_volume_up_action",
@@ -208,7 +260,15 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
 
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
-    this._config = mergeMediaEditorPatch(this._config, ev.detail.value as Record<string, unknown>);
+    const prevOutputs = this._config.output_players ?? [];
+    const next = mergeMediaEditorPatch(this._config, ev.detail.value as Record<string, unknown>);
+    // The picker hands back plain ids: keep a speaker's own name or icon from YAML.
+    if (Array.isArray(next.output_players)) {
+      const own = new Map(prevOutputs.filter((e) => typeof e !== "string").map((e) => [(e as { entity: string }).entity, e]));
+      next.output_players = next.output_players.map((e) => (typeof e === "string" ? (own.get(e) ?? e) : e));
+      if (next.output_players.length === 0) delete next.output_players;
+    }
+    this._config = next;
     fireEvent(this, "config-changed", { config: this._config });
   }
 
@@ -295,6 +355,13 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       show_shuffle_repeat: this._config.show_shuffle_repeat ?? false,
       show_volume: this._config.show_volume ?? !isCompact,
       volume_only: this._config.volume_only ?? false,
+      volume_only_title: this._config.volume_only_title ?? "name",
+      icon_toggle: this._config.icon_toggle ?? false,
+      output_players: this._config.output_players?.length
+        ? this._config.output_players.map((e) => (typeof e === "string" ? e : e.entity))
+        : undefined,
+      output_mode: this._config.output_mode ?? "auto",
+      artwork_action: this._config.artwork_action ?? "details",
       icon: this._config.icon,
       volume_down_action: this._config.volume_down_action,
       volume_up_action: this._config.volume_up_action,

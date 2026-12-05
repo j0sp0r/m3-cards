@@ -51,6 +51,7 @@ import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/col
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { iconWell } from "./shared/icon-well";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 
 const EASING = unsafeCSS(STANDARD_EASING);
 
@@ -164,7 +165,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     return localize(key, this._language);
   }
 
-  private get _style(): "simple" | "status" | "divider" | "collapsible" {
+  private get _style(): "simple" | "status" | "divider" | "collapsible" | "card" {
     const style = this._config?.style ?? "simple";
     if (style === "collapsible" && this._collapseUnavailable) return "simple";
     return style;
@@ -439,6 +440,35 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     `;
   }
 
+  /**
+   * `style: card` (#99): the suite's own card header — the same 44px well,
+   * name and subtitle as the battery or gauge card — with no padding of its
+   * own, so at the top of a group card it lines up with the cards under it.
+   */
+  private _renderCardStyle(): TemplateResult {
+    const cfg = this._config!;
+    const color = this._color;
+    const well = tintOn(this, color, undefined, HEADING_ICON_TINT);
+    const vars = buildCssVars({
+      "m3p-icon-bg": iconWell(well),
+      "m3p-icon-color": foregroundOn(color, well, 3, this),
+      "m3p-text": "var(--primary-text-color)",
+      "m3p-secondary-text": "var(--primary-text-color)",
+    });
+    const tappable = isActionable(cfg.tap_action) && !!cfg.tap_action;
+    const action = this._renderAction();
+    const header = renderCardHeader({
+      icon: cfg.icon ?? DEFAULT_HEADING_ICON,
+      name: cfg.title ?? this._t("heading_default_title"),
+      subtitle: cfg.subtitle ?? this._badgeText() ?? "",
+      onClick: tappable ? this._onHeadingTap : undefined,
+      right: action === nothing ? undefined : action,
+    });
+    return html`<div class="root card-style ${shouldAnimate(cfg.animation) ? "" : "no-animations"}" style=${vars}>
+      ${header}
+    </div>`;
+  }
+
   protected render(): TemplateResult | typeof nothing {
     const cfg = this._config;
     if (!cfg) return nothing;
@@ -461,6 +491,8 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     if (style === "divider") {
       return html`<div class="root" style=${cssVars}>${this._renderDivider()}</div>`;
     }
+
+    if (style === "card") return this._renderCardStyle();
 
     const collapsible = style === "collapsible";
     const tappable = collapsible || isActionable(cfg.tap_action);
@@ -488,7 +520,18 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     `;
   }
 
-  static styles = css`
+  static styles = [
+    cardHeaderStyles,
+    css`
+    /* style: card — no padding of its own: the group card's frame is the
+       padding, as it is for the cards under the heading. */
+    .root.card-style {
+      padding: 0;
+    }
+    .root.card-style .m3-header:not([role]) {
+      cursor: default;
+    }
+
     /* No ha-card, no background, no border, no shadow: the heading floats
        between the cards rather than sitting on one of its own. */
     :host {
@@ -656,7 +699,8 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     .no-animations .arrow ha-icon {
       transition: none;
     }
-  `;
+  `,
+  ];
 }
 
 declare global {
