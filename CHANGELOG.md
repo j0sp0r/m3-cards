@@ -70,11 +70,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   dims, a tap still toggles, a hold still opens the details and a vertical
   swipe still scrolls. `update_on_release` works here too, and
   `slider_direction: vertical` fills the tile from the bottom instead: hold
-  it for a moment, as on the heating card, then drag up or down (#88).
+  it for a moment, as on the heating card, then drag up or down; let go
+  without dragging and the details open (#88).
 - **Lights overview, `collapsible`:** a fold arrow in the header, as on the
   appliance, vacuum, printer and heating cards; folded, the card is its
   header with the summary. A slider tile drops the bulb beside its
-  percentage, which repeated the icon above it.
+  percentage, which repeated the icon above it. `columns` sets the tiles per
+  row, so a single light need not be a full-width bar.
 - **Popup card, `return_to_origin`:** popups can live on a view of their
   own. A button on another view navigates there with the hash, and closing
   the popup goes back to the view the button was on, as Bubble Card's

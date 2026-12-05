@@ -3965,6 +3965,11 @@ export interface M3LightsOverviewCardConfig extends EntityFilterConfig, DetailMo
    */
   slider_direction?: "horizontal" | "vertical";
   /**
+   * Tiles per row (1–6). Left out, as many as fit, and a lone tile takes the
+   * whole width. @default auto
+   */
+  columns?: number;
+  /**
    * A fold arrow in the header: folded, the card is its header with the
    * summary, the tiles folded away. Needs the header. @default false
    */

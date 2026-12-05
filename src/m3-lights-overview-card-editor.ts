@@ -188,6 +188,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
             { name: "collapse_state_entity", selector: { entity: { domain: "input_boolean" } } },
           ]
         : []),
+      { name: "columns", selector: { number: { min: 1, max: 6, mode: "box" } } },
       { name: "show_count", selector: { boolean: {} } },
       { name: "shape_by_state", selector: { boolean: {} } },
       { name: "show_area", selector: { boolean: {} } },
@@ -294,6 +295,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       view: "editor_lights_view",
       sort: "editor_lights_sort",
       show_header: "editor_show_header",
+      columns: "editor_lights_columns",
       collapsible: "editor_vacuum_collapsible",
       default_collapsed: "editor_vacuum_default_collapsed",
       collapse_memory: "editor_vacuum_collapse_memory",

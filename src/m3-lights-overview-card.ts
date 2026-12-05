@@ -676,7 +676,10 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
             : tiles.length === 0
             ? html`<div class="empty-state">${this._t(emptyKey)}</div>`
             : html`
-                <div class="room-grid ${view === "entities" ? "entity-grid" : ""}">
+                <div
+                  class="room-grid ${view === "entities" ? "entity-grid" : ""} ${this._config.columns ? "fixed-columns" : ""}"
+                  style=${this._config.columns ? `--m3lo-columns: ${Math.max(1, Math.min(6, Math.round(this._config.columns)))};` : ""}
+                >
                   ${tiles.map((t) => this._renderTile(t, onColor, offColor))}
                 </div>
               `}
@@ -755,6 +758,13 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
             if (this._press !== press) return;
             press.armed = true;
             press.timer = undefined;
+            // Armed, the long press is the slider's now: on a phone the first
+            // moves arrive late (the browser holds them back until it knows
+            // the finger is going somewhere), and the details would open under
+            // a drag that had already begun. Let go without moving and the
+            // details still open — see pointerup.
+            this._gestures.cancel();
+            this._pressedKey = undefined;
             this.dispatchEvent(new CustomEvent("haptic", { detail: "selection", bubbles: true, composed: true }));
           }, LIGHTS_SLIDER_HOLD_MS);
         }
@@ -782,6 +792,10 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       "@pointerup": (e: PointerEvent) => {
         const p = this._press;
         drop();
+        if (p?.armed && !p.dragging) {
+          if (this._resolveAction("hold").action !== "none") this._runAction(tile, "hold");
+          return;
+        }
         if (!p?.dragging) return base["@pointerup"](e);
         const pct = pctAt(e, p);
         this._drag = { key: tile.key, pct };
@@ -902,6 +916,12 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         grid-template-columns: repeat(auto-fit, minmax(${LIGHTS_OVERVIEW_ENTITY_GRID_MIN_COL}px, 1fr));
       }
 
+      /* columns: a fixed number of tiles per row, so one light is not a
+         full-width bar — a vertical slider wants to be narrow. */
+      .room-grid.fixed-columns {
+        grid-template-columns: repeat(var(--m3lo-columns), minmax(0, 1fr));
+      }
+
       /* brightness_slider: the tile fills from the left to the brightness. */
       .room-tile.slider-tile {
         position: relative;
@@ -919,7 +939,12 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       .slider-tile .fill.dragging {
         transition: none;
       }
-      /* slider_direction: vertical — the fill rises from the bottom. */
+      /* slider_direction: vertical — the fill rises from the bottom, on a
+         tile tall enough for a finger to travel. */
+      .room-tile.slider-tile.vertical {
+        min-height: 132px;
+        justify-content: space-between;
+      }
       .slider-tile.vertical .fill {
         inset: auto 0 0 0;
         transition: height 200ms ease-out;
