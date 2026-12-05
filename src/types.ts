@@ -1744,11 +1744,11 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
   playing_layout?: "full" | "compact" | "mini";
   /** The buttons of the compact layouts, from previous, play, next, browse. */
   compact_buttons?: MediaCompactButton[];
-  /** The chip naming the player (#49). Default true. */
+  /** The chip/label naming the player (#49). Defaults true in `full`, false in `compact`/`mini`. */
   show_device_chip?: boolean;
-  /** The chip naming the source or app (#49). Default true. */
+  /** The chip naming the source or app (#49). Default true (`full` only). */
   show_source_chip?: boolean;
-  /** The volume row (#49). Default true. */
+  /** The volume row (#49). Defaults true in `full`, false in `compact`/`mini`. */
   show_volume?: boolean;
   /**
    * Volume down / up as actions of their own (#49), e.g. a script sending IR

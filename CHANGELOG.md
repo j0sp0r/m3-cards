@@ -6,6 +6,28 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- **Media card, player name and volume in `compact` / `mini`:** previously
+  `show_device_chip` and `show_volume` were ignored while playing in the
+  `compact` and `mini` layouts (even though both toggles remained visible in
+  the editor), leaving multi-player views without a way to identify which
+  player was playing or adjust its volume without switching to the full layout.
+  Both remain off by default in `compact` and `mini` so existing cards keep
+  their height; setting `show_device_chip: true` adds a compact player label
+  above the title (suppressed when the title already falls back to the player's
+  name), and `show_volume: true` renders a slimmer volume row (mute button +
+  animated wave slider or step buttons/actions) below the progress bar.
+
+### Fixed
+
+- **Media card, editor and volume observer for layout switches:** the editor
+  now defaults `show_device_chip` and `show_volume` to off in `compact`/`mini`
+  without locking in unset defaults across `full` ↔ `compact` switches, and
+  hides options that only apply to the `full` layout. The volume slider's
+  `ResizeObserver` now tracks its observed element when switching between
+  layouts, matching the progress observer.
+
 ## [2.15.0] – 2026-12-05
 
 ### Added
