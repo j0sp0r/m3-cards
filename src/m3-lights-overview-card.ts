@@ -17,6 +17,11 @@ import {
   LIGHTS_OVERVIEW_GRID_MIN_COL,
   LIGHTS_OVERVIEW_ENTITY_GRID_MIN_COL,
   LIGHTS_OVERVIEW_TILE_RADIUS,
+  HEATING_TILE_HEIGHT,
+  HEATING_TILE_RADIUS,
+  HEATING_GRID_GAP,
+  HEATING_WELL,
+  HEATING_WELL_RADIUS,
   LIGHTS_OVERVIEW_COLOR_ON,
   LIGHTS_OVERVIEW_COLOR_OFF,
   resolveCornerRadius,
@@ -882,6 +887,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       },
     });
     const slider = tile.brightness !== undefined;
+    const vertical = slider && this._config?.slider_direction === "vertical";
     const listeners = slider ? this._sliderListeners(tile, tapHold) : tapHold;
     const pct = slider ? (this._drag?.key === tile.key ? this._drag.pct : tile.brightness!) : undefined;
     const on = slider ? pct! > 0 : tile.onCount > 0;
@@ -922,6 +928,39 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
               style=${this._config?.slider_direction === "vertical" ? `height: ${pct}%;` : `width: ${pct}%;`}
             ></div>`
           : nothing}
+        ${vertical ? this._renderVerticalBody(tile, on, pct!) : this._renderTileBody(tile, on, slider, stateLabel)}
+      </div>
+    `;
+  }
+
+  /**
+   * A vertical slider tile is drawn as the heating card's tile: the icon in a
+   * well beside the name at the top, the brightness large at the bottom with
+   * the room under it — the two cards side by side read as one family.
+   */
+  private _renderVerticalBody(tile: LightsOverviewTile, on: boolean, pct: number) {
+    const shaped = this._config?.shape_by_state !== false;
+    const secondary =
+      tile.secondary ??
+      (this._config?.show_count !== false && tile.total > 1
+        ? this._t("lights_overview_count").replace("{on}", String(tile.onCount)).replace("{total}", String(tile.total))
+        : undefined);
+    return html`
+      <div class="v-top">
+        <span class="v-well ${shaped ? (on ? "shape-on" : "shape-off") : ""}"><ha-icon icon=${tile.icon}></ha-icon></span>
+        <span class="v-name">${tile.name}</span>
+      </div>
+      <div class="v-bottom">
+        ${on
+          ? html`<span class="v-big">${pct}<span class="v-unit">%</span></span>`
+          : html`<span class="v-big off">${this._t("lights_overview_off")}</span>`}
+        ${secondary ? html`<span class="v-status">${secondary}</span>` : nothing}
+      </div>
+    `;
+  }
+
+  private _renderTileBody(tile: LightsOverviewTile, on: boolean, slider: boolean, stateLabel: string) {
+    return html`
         <div class="tile-header">
           <ha-icon icon=${tile.icon}></ha-icon>
           <span class="tile-name">${tile.name}</span>
@@ -943,7 +982,6 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
                 </div>
               `
             : nothing}
-      </div>
     `;
   }
 
@@ -969,7 +1007,8 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
          card's size, as many as fit — auto-fill, so a lone light keeps its
          size instead of growing into a full-width square. */
       .room-grid.square-grid {
-        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: ${HEATING_GRID_GAP}px;
       }
 
       .room-grid.fixed-columns {
@@ -997,9 +1036,79 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
          square tile as the heating card's, tall enough for a finger to
          travel. */
       .room-tile.slider-tile.vertical {
-        aspect-ratio: 1 / 1;
-        height: auto;
+        height: ${HEATING_TILE_HEIGHT}px;
+        border-radius: ${HEATING_TILE_RADIUS}px;
+        padding: 12px 14px 14px;
         justify-content: space-between;
+        gap: 0;
+      }
+      .v-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .v-well {
+        flex: none;
+        width: ${HEATING_WELL}px;
+        height: ${HEATING_WELL}px;
+        border-radius: ${HEATING_WELL_RADIUS}px;
+        display: grid;
+        place-items: center;
+        background: color-mix(in srgb, var(--tile-color) 22%, transparent);
+        color: var(--tile-color);
+        --mdc-icon-size: 18px;
+        transition: border-radius 0.3s ${unsafeCSS(STANDARD_EASING)}, background 0.6s ease;
+      }
+      .v-well.shape-off {
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--m3p-secondary-text, var(--secondary-text-color)) 12%, transparent);
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+      }
+      .v-well ha-icon {
+        display: flex;
+        width: 18px;
+        height: 18px;
+      }
+      .v-name {
+        min-width: 0;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--m3p-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .v-bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .v-big {
+        font-size: 40px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -1px;
+        font-variant-numeric: tabular-nums;
+        color: var(--m3p-text);
+      }
+      .v-big.off {
+        opacity: 0.55;
+      }
+      .v-unit {
+        font-size: 22px;
+        font-weight: 600;
+        vertical-align: super;
+        margin-left: 2px;
+      }
+      .v-status {
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .slider-tile.vertical .fill {
         inset: auto 0 0 0;

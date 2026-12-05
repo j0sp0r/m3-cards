@@ -71,7 +71,7 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   swipe still scrolls. `update_on_release` works here too, and
   `slider_direction: vertical` fills the tile from the bottom instead: hold
   it for a moment, as on the heating card, then drag up or down (the
-  tile is square, as the heating card's); let go
+  tile then takes the heating card's size and layout, two to a row); let go
   without dragging and the details open (#88).
 - **Lights overview, `collapsible`:** a fold arrow in the header, as on the
   appliance, vacuum, printer and heating cards; folded, the card is its
