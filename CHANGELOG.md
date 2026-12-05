@@ -6,6 +6,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [2.15.0] – 2026-12-05
+
 ### Added
 
 - **Printer card, `finished_picture`:** once a job has finished, a shot

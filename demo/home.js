@@ -85,6 +85,8 @@ function devices() {
     // Kitchen
     kitchen_light: ["Kitchen Light", "kitchen", "Ceiling panel", [["light.kitchen", "on", { friendly_name: "Kitchen", brightness: 230, color_temp_kelvin: 4000, ...ct }]]],
     counter_light: ["Counter Light", "kitchen", "LED strip", [["light.kitchen_counter", "off", { friendly_name: "Counter", ...dim }]]],
+    // A voice speaker with timers: a timer_list entity counts the running ones (HA 2026.12).
+    kitchen_speaker: ["Kitchen Speaker", "kitchen", "Voice satellite", [["timer_list.kitchen", "1", { friendly_name: "Kitchen Timers" }]]],
     kitchen_climate: ["Kitchen Sensor", "kitchen", "Temperature & humidity sensor", [
       sensor("sensor.kitchen_temperature", T(21.9), "Kitchen Temperature"),
       sensor("sensor.kitchen_humidity", H(51), "Kitchen Humidity"),
@@ -211,7 +213,7 @@ function devices() {
     water_valve: ["Main Water Valve", "utility", "Motorised valve", [["valve.main_water", "open", { friendly_name: "Main water", device_class: "water", supported_features: 3 }]]],
     robo: ["Robo", "utility", "Robot vacuum", [["vacuum.robo", "docked", {
       friendly_name: "Robo", battery_level: 100, fan_speed: "balanced", fan_speed_list: ["quiet", "balanced", "turbo", "max"], status: "Charging", supported_features: 14204,
-    }]]],
+    }], sensor("sensor.robo_cleaning_area", ["area", "m²", 0], "Robo Cleaning Area")]],
 
     // Garden and garage
     garden_light: ["Garden Lights", "garden", "Outdoor spots", [["light.garden", "off", { friendly_name: "Garden", ...dim }]]],
@@ -409,7 +411,7 @@ export const NAMES_DE = {
     "light.kids_room": "Leos Zimmer", "climate.kids_room": "Leos Zimmer", "sensor.kids_room_temperature": "Temperatur Leos Zimmer",
     "sensor.kids_room_humidity": "Luftfeuchte Leos Zimmer", "light.desk": "Schreibtischlampe", "climate.office": "Büro",
     "sensor.office_temperature": "Temperatur Büro", "sensor.office_humidity": "Luftfeuchte Büro", "switch.desk_plug": "Schreibtisch-Steckdose",
-    "sensor.desk_plug_power": "Schreibtisch", "light.bathroom": "Bad", "humidifier.bathroom": "Entfeuchter", "button.driveway_gate": "Einfahrtstor", "sensor.bathroom_temperature": "Temperatur Bad",
+    "sensor.desk_plug_power": "Schreibtisch", "light.bathroom": "Bad", "humidifier.bathroom": "Entfeuchter", "timer_list.kitchen": "Küchen-Timer", "sensor.robo_cleaning_area": "Robo Reinigungsfläche", "button.driveway_gate": "Einfahrtstor", "sensor.bathroom_temperature": "Temperatur Bad",
     "sensor.bathroom_humidity": "Luftfeuchte Bad", "fan.bathroom": "Lüfter Bad", "binary_sensor.bathroom_leak": "Hinter dem Waschbecken",
     "light.hallway": "Flur", "lock.front_door": "Haustür", "lock.patio_door": "Terrassentür", "sensor.patio_door_battery": "Terrassentür", "lock.garden_gate": "Gartentor", "camera.front_door": "Haustür", "camera.garden": "Garten", "camera.driveway": "Einfahrt", "binary_sensor.front_door": "Haustür", "alarm_control_panel.home": "Haus",
     "binary_sensor.smoke_hallway": "Rauchmelder", "sensor.smoke_hallway_battery": "Rauchmelder", "sensor.washer_state": "Waschmaschine",

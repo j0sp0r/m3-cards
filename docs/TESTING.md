@@ -54,7 +54,7 @@ Beide Fehler ließen die Seite besser aussehen, als sie war.
 - Ein Handy oder ein per DevTools emuliertes Touch-Gerät für alle Drag-Interaktionen
   (Wave-Slider, Wischen) — Maus-Events allein decken `touch-action`-Konflikte nicht ab.
 
-## Cross-Cutting-Checkliste (für jede der 63 Karten)
+## Cross-Cutting-Checkliste (für jede der 65 Karten)
 
 Diese Punkte gelten kartenübergreifend, weil sie über gemeinsame `shared/*`-Module
 implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichzeitig.
@@ -1491,6 +1491,40 @@ Haus) und in der Demo (Terrassentür mit Code, Gartentor mit Öffnen).
 | Blockiert | Zustand `jammed` | Pill „Blockiert“, Knöpfe in Fehlerfarbe, erneut versuchen möglich |
 | Hell / dunkel | Theme umschalten | Alle Zustände lesbar |
 
+## M3 Heating Card
+
+Getestet auf der Testansicht mit den echten Thermostaten und in der Demo
+(Ansicht „Neu“).
+
+| Test | Schritte | Erwartung |
+|---|---|---|
+| Alle Thermostate | ohne `entities` | Eine Kachel je `climate`-Entität, zwei pro Zeile; Füllung von unten bis zum Ziel zwischen `min_temp` und `max_temp` |
+| Ziel ändern | Kachel kurz halten, dann hoch/runter ziehen | Ziel folgt dem Finger in Schritten; ein normales Wischen scrollt weiter; die Swipe-Navigation wechselt nicht die Ansicht |
+| Pfeile / Tippen / Symbol | Pfeil, Kachel, Symbol tippen | Ziel ±1 Schritt; Details öffnen; Thermostat an/aus |
+| Status | Heizt / erreicht / aus | „Heizt“, „Erreicht“, „Aus“ neben der Ist-Temperatur, kein doppeltes „Aus“ |
+| Eine Kachel | `entity` statt `entities` | Nur die Kachel, ohne Kopf und Rahmen |
+| Farben | `color_by_temperature`, `show_humidity` | Kühl blau, warm rotorange; Luftfeuchte neben der Ist-Temperatur |
+
+## M3 Timer Card
+
+Getestet nur mit simulierten Daten (Demo, Ansicht „Neu“): auf dem eigenen
+Home Assistant gibt es noch keine `timer_list`-Entität.
+
+| Test | Schritte | Erwartung |
+|---|---|---|
+| Laufende Timer | `entity: timer_list.…` mit aktiven Timern | Je Timer eine Zeile, Restzeit zählt sekundengenau herunter, Wellenlinie wandert |
+| Steuerung | Pause, Fortsetzen, +1 Min., Abbrechen | `timer_list.pause_timer` / `unpause_timer` / `add_time` / `cancel_timer`; Liste aktualisiert sich |
+| Fertig | Timer läuft ab | Zeile rückt nach oben, „Fertig“, Knopf „Entfernen“; nach 5 Minuten weg |
+| Älteres HA | Home Assistant vor 2026.12 | Hinweis, dass 2026.12 nötig ist, kein Fehler |
+
+## M3 Badge
+
+| Test | Schritte | Erwartung |
+|---|---|---|
+| Sensor | `entity: sensor.…` in der Badge-Leiste | Pille mit Symbol in der Mulde, Name über dem Wert |
+| An / aus | Licht als Badge, `tap_action: toggle` | An: Mulde wird eckig und gefüllt; aus: rund |
+| Halten | lange drücken | Details öffnen |
+
 ## Bekannte Einschränkungen
 
 Beide Punkte, die hier bis 2.0 standen — die Akzentfarben im hellen Theme und
@@ -1510,7 +1544,7 @@ kleiner konfigurierte Kachel angehoben und nicht abgeschnitten wird.
 1. Alle Cross-Cutting-Punkte (C1–C15) auf mindestens 3 unterschiedlichen Karten
    durchgehen (eine einfache, eine mit Editor-Unterinhalten wie Battery/Power-List,
    eine mit Animation wie Progress/Light).
-2. Jede der 63 Karten mindestens einmal mit einer Minimal-Config und einmal mit
+2. Jede der 65 Karten mindestens einmal mit einer Minimal-Config und einmal mit
    einer voll ausgereizten Config (alle Farben/Optionen gesetzt) rendern.
 3. `CHANGELOG.md` gegen die tatsächlich getesteten Änderungen abgleichen.
 4. Die Kartenzahl abgleichen. Zwei der vier Stellen zählen sich seit der

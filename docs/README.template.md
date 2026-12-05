@@ -126,7 +126,7 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.14.0"><img src="docs/images/release-2.14.jpg" alt="What's new in 2.14: a compact cover card, two doors on one camera, weather icons in the colour of the weather, how long each state lasted, and cards that go quieter when off" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.15.0"><img src="docs/images/release-2.15.jpg" alt="What's new in 2.15: a heating card, a timer card for Home Assistant 2026.12, an M3 badge, a light tile that is its own brightness slider, a vacuum progress bar and zoom in the camera's full screen" width="880"></a>
 </p>
 
 <p align="center"><sub>

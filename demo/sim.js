@@ -109,6 +109,18 @@ export class Sim {
       { uid: "5", summary: "Bread", status: "completed" },
     ];
     this._templateSubs = new Set();
+    // The kitchen speaker's timers (a timer_list entity, HA 2026.12): the pasta
+    // on its way, the oven waiting, and tea that is ready.
+    const at = (s) => new Date(Date.now() + s * 1000).toISOString();
+    const timer = (id, name, duration, extra) => ({
+      timer_id: id, name, status: "active", created_duration: duration, total_duration: duration,
+      created_at: at(-60), finishes_at: null, paused_remaining: null, ended_at: null, remaining: duration, ...extra,
+    });
+    this.timerList = [
+      timer("pasta", this.language === "de" ? "Nudeln" : "Pasta", 600, { finishes_at: at(437), remaining: 437 }),
+      timer("oven", this.language === "de" ? "Ofen" : "Oven", 1800, { status: "paused", paused_remaining: 1260, remaining: 1260 }),
+      timer("tea", null, 240, { status: "finished", remaining: 0, ended_at: at(-50), created_at: at(-290) }),
+    ];
     this._timers = [];
     this.tick(true);
     this._timers.push(setInterval(() => this.tick(), 3000));
@@ -302,6 +314,11 @@ export class Sim {
 
     // The vacuum makes its round and comes home.
     const vac = this.get("vacuum.robo");
+    if (vac.state === "cleaning") {
+      // The area cleaned so far, for the card's progress bar against its 64 m².
+      const area = Number(this.get("sensor.robo_cleaning_area")?.state) || 0;
+      this.set("sensor.robo_cleaning_area", Math.min(64, round(area + 1.8, 1)));
+    }
     if (this._reel) {
       // The show reel drives the vacuum.
     } else if (vac.state === "cleaning") {
@@ -436,7 +453,9 @@ export class Sim {
       }
       case "vacuum":
         switch (service) {
-          case "start": return this.set(id, "cleaning", { status: "Cleaning" });
+          case "start":
+            if (this.states[id].state !== "paused") this.set("sensor.robo_cleaning_area", 0);
+            return this.set(id, "cleaning", { status: "Cleaning" });
           case "pause": return this.set(id, "paused", { status: "Paused" });
           case "stop": return this.set(id, "idle", { status: "Idle" });
           case "return_to_base": return this.set(id, "returning", { status: "Returning" });
@@ -455,6 +474,8 @@ export class Sim {
       }
       case "todo":
         return this._todo(service, data);
+      case "timer_list":
+        return this._timerListService(service, data);
       case "update":
         if (service === "install") return this.set(id, "off", { installed_version: s.attributes.latest_version });
         return;
@@ -509,6 +530,39 @@ export class Sim {
       this._service("media_player", "media_pause", {}, "media_player.living_room");
     }
     this.set(id, new Date().toISOString());
+  }
+
+  /** The timers as get_timers answers: remaining worked out now, ended ones marked finished. */
+  _timerListNow() {
+    const now = Date.now();
+    for (const t of this.timerList) {
+      if (t.status === "active" && Date.parse(t.finishes_at) <= now) {
+        Object.assign(t, { status: "finished", remaining: 0, finishes_at: null, ended_at: new Date().toISOString() });
+      }
+    }
+    // A finished timer is gone after five minutes, as Home Assistant drops it.
+    this.timerList = this.timerList.filter((t) => t.status !== "cancelled" && !(t.ended_at && now - Date.parse(t.ended_at) > 5 * 60e3));
+    return this.timerList.map((t) => ({
+      ...t,
+      remaining: t.status === "active" ? Math.max(0, Math.round((Date.parse(t.finishes_at) - now) / 1000)) : t.status === "paused" ? t.paused_remaining : 0,
+    }));
+  }
+
+  _timerListService(service, data) {
+    const t = this.timerList.find((x) => x.timer_id === data.timer_id);
+    const now = Date.now();
+    if (t) {
+      const left = t.status === "active" ? Math.max(0, (Date.parse(t.finishes_at) - now) / 1000) : t.paused_remaining ?? 0;
+      if (service === "pause_timer" && t.status === "active") Object.assign(t, { status: "paused", paused_remaining: Math.round(left), finishes_at: null });
+      else if (service === "unpause_timer" && t.status === "paused") Object.assign(t, { status: "active", finishes_at: new Date(now + left * 1000).toISOString(), paused_remaining: null });
+      else if (service === "add_time" && (t.status === "active" || t.status === "paused")) {
+        const add = Number(data.duration) || 60;
+        if (t.status === "active") t.finishes_at = new Date(Date.parse(t.finishes_at) + add * 1000).toISOString();
+        else t.paused_remaining += add;
+        t.total_duration = Math.max(t.total_duration, Math.round(left + add));
+      } else if (service === "cancel_timer" || service === "remove_timer") t.status = "cancelled";
+    }
+    this.set("timer_list.kitchen", this._timerListNow().filter((x) => x.status === "active").length);
   }
 
   _todo(service, data) {
@@ -594,6 +648,9 @@ export class Sim {
     }
     if (msg.domain === "calendar" && msg.service === "get_events") {
       return { response: { [id]: { events: calendarEvents(id) } } };
+    }
+    if (msg.domain === "timer_list" && msg.service === "get_timers") {
+      return { response: { [id]: { timers: this._timerListNow() } } };
     }
     if (msg.domain === "todo" && msg.service === "get_items") {
       const want = msg.service_data?.status;
@@ -994,6 +1051,7 @@ const SERVICES = Object.fromEntries(
     ["lock", ["lock", "unlock", "open"]],
     ["vacuum", ["start", "pause", "stop", "return_to_base", "set_fan_speed"]],
     ["notify", ["mobile_app_alex", "mobile_app_mia"]],
+    ["timer_list", ["get_timers", "pause_timer", "unpause_timer", "add_time", "cancel_timer", "remove_timer"]],
     ["todo", ["add_item", "update_item", "remove_item", "get_items"]],
   ].map(([d, list]) => [d, Object.fromEntries(list.map((s) => [s, {}]))]),
 );

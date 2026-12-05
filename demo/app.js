@@ -176,6 +176,7 @@ function views() {
     climate: [
       [t("Outside", "Draußen"), [
         { type: "custom:m3-weather-card", entity: "weather.home", show_clock: true, variant: "show_clock" },
+        { type: "custom:m3-weather-card", entity: "weather.home", condition_colors: true, variant: "condition_colors" },
       ]],
       [t("Living room", "Wohnzimmer"), [
         { type: "custom:m3-climate-card", entity: "climate.living_room", temperature_sensor: "sensor.living_room_temperature", humidity_sensor: "sensor.living_room_humidity", show_presets: true },
@@ -326,6 +327,10 @@ function views() {
           { type: "custom:m3-climate-card", entity: "climate.office", style: "expressive", collapsible: true, variant: "collapsible" },
           { type: "custom:m3-vacuum-card", entity: "vacuum.robo", collapsible: true, fold_when_idle: true, variant: "fold_when_idle" },
         ]],
+        [t("Quieter when off", "Ruhiger, wenn aus"), [
+          { type: "custom:m3-light-card", entity: "light.hallway", hide_handle_when_off: true, variant: "hide_handle_when_off" },
+          { type: "custom:m3-humidifier-card", entity: "humidifier.bathroom", variant: t("no modes: Off and On", "ohne Modi: Aus und An") },
+        ]],
         [t("Switches", "Schalter"), ["segmented", "status", "swipe"].map((style) => ({ ...checkin, style, variant: `style: ${style}` }))],
         [t("People and status", "Personen und Status"), [
           { type: "custom:m3-presence-card", auto_discover: true, layout: "compact", variant: "layout: compact" },
@@ -377,6 +382,13 @@ function views() {
           door_action: { style: "slide", tap_action: { action: "perform-action", perform_action: "lock.unlock", target: { entity_id: "lock.front_door" } }, feedback_entity: "lock.front_door" },
           talk_action: { tap_action: { action: "none" } },
         }] },
+        { type: "custom:m3-camera-card", variant: t("door_action as a list", "door_action als Liste"), cameras: [{
+          camera: "camera.driveway", name: t("Driveway", "Einfahrt"), icon: "mdi:car-outline", motion: "binary_sensor.driveway_motion",
+          door_action: [
+            { name: t("Gate", "Tor"), icon: "mdi:gate", tap_action: { action: "perform-action", perform_action: "button.press", target: { entity_id: "button.driveway_gate" } } },
+            { name: t("Wicket gate", "Gartentür"), icon: "mdi:gate-open", confirmation: false, feedback_entity: "lock.garden_gate", tap_action: { action: "perform-action", perform_action: "lock.open", target: { entity_id: "lock.garden_gate" } } },
+          ],
+        }] },
       ]],
       [t("Alarm", "Alarm"), [
         { type: "custom:m3-alarm-card", entity: "alarm_control_panel.home" },
@@ -391,6 +403,7 @@ function views() {
       ]],
       [t("Doors and windows", "Türen und Fenster"), [
         { type: "custom:m3-openings-card", outdoor_temperature: "sensor.outdoor_temperature" },
+        { type: "custom:m3-detail-card", entity: "binary_sensor.front_door", show_related: false, variant: t("hover or tap the bar", "über den Balken fahren oder tippen") },
         { type: "custom:m3-leak-card", auto_discover: true, valve_entity: "valve.main_water" },
       ]],
       [t("Devices", "Geräte"), [
