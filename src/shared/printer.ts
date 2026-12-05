@@ -231,6 +231,7 @@ export interface DiscoveredPrinter {
   bedTemp?: string;
   bedTarget?: string;
   chamberTemp?: string;
+  chamberTarget?: string;
   speed?: string;
   /** Read-only profile, for when the select exists but is unavailable. */
   speedState?: string;
@@ -318,6 +319,11 @@ const SENSOR_KEYS: Record<string, SensorSpec> = {
       "nozzle_target_temperature",
       "nozzle_target",
       "tool0_target",
+      // Klipper's own naming for the hotend, mirroring `extruder_temperature`
+      // in `nozzleTemp` above — a generic Klipper MQTT setup (no vendor
+      // integration) has nothing else to call it.
+      "extruder_target_temperature",
+      "extruder_target",
     ],
   },
   bedTemp: {
@@ -328,6 +334,9 @@ const SENSOR_KEYS: Record<string, SensorSpec> = {
     keys: ["target_bed_temp", "target_bed_temperature", "bed_target_temperature", "bed_target"],
   },
   chamberTemp: { keys: ["chamber_temperature", "chamber_temp"], reject: NOT_A_TARGET },
+  chamberTarget: {
+    keys: ["target_chamber_temp", "target_chamber_temperature", "chamber_target_temperature", "chamber_target"],
+  },
   startTime: { keys: ["start_time", "print_start_time"] },
   endTime: { keys: ["end_time", "estimated_end_time", "finish_time", "print_end_time"] },
   power: { keys: ["power", "current_power"] },
@@ -392,6 +401,16 @@ export function discoverPrinter(hass: HomeAssistant, entityId: string): Discover
     const hit = pick("sensor", spec.keys, spec.reject);
     if (hit) (found as unknown as Record<string, unknown>)[field] = hit;
   }
+
+  // The target temperatures are also worth a number-domain pass: that is the
+  // entity an integration publishes when the target can be *set*, not only
+  // read back, and a printer that has one rarely also has the matching
+  // sensor. Only a fallback, so a sensor found above — the printer's own
+  // readback, which some integrations keep even once a number exists — is
+  // left alone.
+  found.nozzleTarget ??= pick("number", SENSOR_KEYS.nozzleTarget.keys);
+  found.bedTarget ??= pick("number", SENSOR_KEYS.bedTarget.keys);
+  found.chamberTarget ??= pick("number", SENSOR_KEYS.chamberTarget.keys);
 
   // Temperatures are worth a second pass on device class: OctoPrint names them
   // nothing recognisable, but it does declare what they are.

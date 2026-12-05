@@ -6704,6 +6704,21 @@ So the value comes from whichever of the two has one, and only the *changing*
 needs the select. Without it the row still shows what the printer is doing,
 with the other pills stepped back so it does not invite a tap it cannot honour.
 
+## A target temperature can be set, not only read
+
+`nozzle_target_entity`, `bed_target_entity` and `chamber_target_entity` accept
+a `number.*` entity as well as the usual `sensor.*` — the last one for an
+enclosed printer that heats its chamber to a set point, not only measures it.
+Where the integration publishes one — the entity it actually honours a new
+target through, rather than only reporting it back — the temperature tile
+becomes tappable, and opens that entity's own more-info dialog to change it.
+A `sensor.*` target stays read-only, exactly as before.
+
+Nothing needs choosing explicitly: discovery looks for a number entity too,
+and only when no sensor already answered the same key, since an integration
+that reports the target on a sensor keeps doing so even where it also lets it
+be set elsewhere.
+
 ## AMS trays
 
 Bambu does not publish a tray as three entities. It publishes **one sensor per
@@ -6748,7 +6763,7 @@ number their slots 1–4, and merging them would quietly hide half the filament.
 | `accessories` | list | — | Switches beside the printer: `entity`, `name`, `icon`, `color`, `power_entity`. |
 | `chips` | list | — | Further readings as pills or tiles, with `heading` entries as dividers — see below. Same keys as the appliance card's `chips`. |
 | `chip_style` | string | `pill` | `pill` or `tile` |
-| `nozzle_temp_entity`, `nozzle_target_entity`, `bed_temp_entity`, `bed_target_entity`, `chamber_temp_entity`, `speed_entity`, `speed_state_entity`, `start_time_entity`, `end_time_entity`, `power_entity`, `camera_entity`, `light_entity` | string | discovered | Override any lookup that got it wrong. |
+| `nozzle_temp_entity`, `nozzle_target_entity`, `bed_temp_entity`, `bed_target_entity`, `chamber_temp_entity`, `chamber_target_entity`, `speed_entity`, `speed_state_entity`, `start_time_entity`, `end_time_entity`, `power_entity`, `camera_entity`, `light_entity` | string | discovered | Override any lookup that got it wrong. |
 | `accent_color`, `text_color`, `card_background`, `glass_background`, `radius`, `corners`, `card_version` | — | — | The usual shared appearance options. |
 | `shape_by_state` | boolean | `false` | While it prints, the corners tighten to the button cards' active radius; off, the card keeps its own |
 | `active_fill` | boolean | `false` | While it prints, the card takes a wash of its colour, like a lamp's brightness fill on a button card |

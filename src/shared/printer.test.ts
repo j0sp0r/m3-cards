@@ -233,6 +233,52 @@ describe("discoverPrinter", () => {
     expect(found.remaining).toBe("sensor.p1s_verbleibende_zeit");
   });
 
+  it("finds a number entity for the target when no sensor mirrors it", () => {
+    // An integration that lets the target be *set* often has nothing else
+    // reporting it back — the number is the only place it lives.
+    const hass = fakeHass({
+      "sensor.p1s_stage": { device_id: "dev" },
+      "sensor.p1s_nozzle_temperature": { device_id: "dev" },
+      "number.p1s_nozzle_target_temperature": { device_id: "dev" },
+      "number.p1s_bed_target_temperature": { device_id: "dev" },
+      "number.p1s_chamber_target_temperature": { device_id: "dev" },
+    });
+    const found = discoverPrinter(hass, "sensor.p1s_stage");
+    expect(found.nozzleTarget).toBe("number.p1s_nozzle_target_temperature");
+    expect(found.bedTarget).toBe("number.p1s_bed_target_temperature");
+    expect(found.chamberTarget).toBe("number.p1s_chamber_target_temperature");
+  });
+
+  it("finds a bare Klipper setup's target by its own naming", () => {
+    // No vendor integration: a generic MQTT/Klipper rig calls the hotend
+    // "extruder", not "nozzle", on both the current and the target entity.
+    const hass = fakeHass({
+      "sensor.voron_printer_state": { device_id: "dev" },
+      "sensor.voron_extruder_temperature": { device_id: "dev" },
+      "number.voron_extruder_target": { device_id: "dev" },
+      "number.voron_bed_target": { device_id: "dev" },
+      "number.voron_chamber_target": { device_id: "dev" },
+    });
+    const found = discoverPrinter(hass, "sensor.voron_printer_state");
+    expect(found.nozzleTemp).toBe("sensor.voron_extruder_temperature");
+    expect(found.nozzleTarget).toBe("number.voron_extruder_target");
+    expect(found.bedTarget).toBe("number.voron_bed_target");
+    expect(found.chamberTarget).toBe("number.voron_chamber_target");
+  });
+
+  it("prefers a sensor's own readback over a number entity for the target", () => {
+    // Where an integration exposes both, the sensor already won every other
+    // field in this table; the number pass is a fallback, not a second vote.
+    const hass = fakeHass({
+      "sensor.p1s_stage": { device_id: "dev" },
+      "sensor.p1s_target_nozzle_temperature": { device_id: "dev" },
+      "number.p1s_nozzle_target_temperature": { device_id: "dev" },
+    });
+    expect(discoverPrinter(hass, "sensor.p1s_stage").nozzleTarget).toBe(
+      "sensor.p1s_target_nozzle_temperature",
+    );
+  });
+
   it("falls back to the device class when nothing is named recognisably", () => {
     // OctoPrint sets no translation keys, but it does declare temperatures.
     const hass = fakeHass({

@@ -330,6 +330,7 @@ const pl: CustomTranslations = {
   editor_printer_l_bed_temp_entity: "Temperatura stołu",
   editor_printer_l_bed_target_entity: "Docelowa temperatura stołu",
   editor_printer_l_chamber_temp_entity: "Temperatura komory",
+  editor_printer_l_chamber_target_entity: "Docelowa temperatura komory",
   editor_printer_l_speed_entity: "Ustawienie prędkości (wybór)",
   editor_printer_l_speed_state_entity: "Odczyt prędkości (czujnik)",
   editor_printer_l_start_time_entity: "Czujnik czasu rozpoczęcia",

@@ -8,6 +8,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Printer card, settable target temperatures:** `nozzle_target_entity`,
+  `bed_target_entity` and `chamber_target_entity` accept a `number.*` entity,
+  not only `sensor.*`. Where the integration lets the target be set rather
+  than only read back, the tile becomes tappable and opens that entity's own
+  detail view to change it. Discovery finds a number entity on its own, with
+  Klipper's own `extruder_target` naming included.
 - **New card: M3 Heating Card (`custom:m3-heating-card`).** Every
   thermostat as a tile that fills from the bottom to its target, between
   the thermostat's minimum and maximum, with a dashed line at the room's
