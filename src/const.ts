@@ -3605,8 +3605,13 @@ export const CAMERA_MOTION_COLOR = PALETTE.fan;
 
 // ---- m3-heating-card ------------------------------------------------------
 export const DEFAULT_HEATING_RADIUS = RADIUS.card;
-/** A room tile: tall enough for the fill to read as a level. */
-export const HEATING_TILE_HEIGHT = 156;
+/**
+ * A room tile is square by default, at least this wide: as many share a row
+ * as fit (two on a phone), so a wide card shows more tiles, not wider ones.
+ */
+export const HEATING_TILE_SIZE = 150;
+/** Never shorter than this, so the name, value and status always fit. */
+export const HEATING_TILE_MIN_HEIGHT = 120;
 export const HEATING_TILE_RADIUS = RADIUS.cardHero - 8;
 export const HEATING_GRID_GAP = 10;
 /** Each tile's icon well. */

@@ -5847,7 +5847,9 @@ Lovelace card built from `popup.card`, with `[[area_id]]`, `[[entity_id]]`,
 | `hide_device_name` | boolean | `false` | In `entities` view, a light's name without its device's in front ("KitchenSwitch Kitchen Light" becomes "Kitchen Light"), as Home Assistant's own cards show it. Handy for a switch shown as a light |
 | `brightness_slider` | boolean | `false` | In `entities` view (and so in the room popups), a dimmable light's tile is its own brightness slider, as in Google Home: it fills from the left to the brightness and the tile is the track: a tap sets the brightness under the finger, a sideways drag follows the finger, a tap on the icon or name toggles and a hold still opens the details |
 | `update_on_release` | boolean | `false` | With `brightness_slider`: change the light once, on letting go, instead of while dragging |
-| `slider_direction` | `horizontal` \| `vertical` | `horizontal` | With `brightness_slider`: fill from the left and drag sideways, or fill from the bottom and drag up/down after holding the tile for a moment (a quick swipe still scrolls; a mouse drags at once); vertical tiles look like the heating card's — same size, two to a row, the icon in a well beside the name and the brightness large at the bottom; there only the icon toggles — and `columns` sets how many share a row |
+| `slider_direction` | `horizontal` \| `vertical` | `horizontal` | With `brightness_slider`: fill from the left and drag sideways, or fill from the bottom and drag up/down after holding the tile for a moment (a quick swipe still scrolls; a mouse drags at once); vertical tiles look like the heating card's — square, as many to a row as fit `tile_size`, the icon in a well beside the name and the brightness large at the bottom; there only the icon toggles — and `columns` sets how many share a row |
+| `tile_size` | number | `150` | Vertical slider tiles: a tile's least width in px (90–400); square unless `tile_height` is set |
+| `tile_height` | number | — | Vertical slider tiles: a fixed height in px instead of square |
 | `columns` | number | auto | Tiles per row (1–6); left out, as many as fit, and a lone tile takes the whole width |
 | `collapsible` | boolean | `false` | A fold arrow in the header; folded, only the header and its summary show (needs the header) |
 | `default_collapsed` | boolean | `false` | Start folded |
@@ -10110,7 +10112,9 @@ default_collapsed: true
 | `color_by_temperature` | boolean | `false` | Each tile coloured by its setpoint, blue (cool) to red-orange (hot), blending |
 | `show_humidity` | boolean | `false` | The humidity beside the temperature now |
 | `humidity_entity` | string | – | With `entity`: a humidity sensor for the tile (per room: in `entities`) |
-| `columns` | number | `2` | Tiles per row |
+| `columns` | number | auto | Tiles per row (1–6); left out, as many square tiles as fit `tile_size` — two on a phone |
+| `tile_size` | number | `150` | A tile's least width in px (90–400); the tiles are square, so this is roughly their size |
+| `tile_height` | number | — | A fixed tile height in px instead of square tiles |
 | `step` | number | the thermostat's | The setpoint step |
 | `show_header` | boolean | `true` | The header with the summary |
 | `show_arrows` | boolean | `false` | Up/down arrows for single steps |

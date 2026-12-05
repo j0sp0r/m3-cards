@@ -12,7 +12,8 @@ import {
   HEATING_HOLD_MS,
   HEATING_HOLD_SLOP_PX,
   HEATING_REACHED_K,
-  HEATING_TILE_HEIGHT,
+  HEATING_TILE_MIN_HEIGHT,
+  HEATING_TILE_SIZE,
   HEATING_TILE_RADIUS,
   HEATING_WELL,
   HEATING_WELL_RADIUS,
@@ -28,6 +29,7 @@ import { formatNumber } from "./shared/formatting";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
+import { tileSizeVars } from "./shared/tile-size";
 import { runHaAction, navigateTo } from "./shared/actions";
 import { stopSwipe } from "./shared/swipe";
 import { setpointColor } from "./shared/temperature-color";
@@ -440,7 +442,8 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "m3h-heat": heat,
-      "m3h-columns": String(cfg.columns ?? 2),
+      "m3h-columns": cfg.columns ? String(Math.max(1, Math.min(6, Math.round(cfg.columns)))) : undefined,
+      ...tileSizeVars("m3h", cfg.tile_size, cfg.tile_height),
     });
 
     if (this._single) {
@@ -472,7 +475,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
           ${folded
             ? nothing
             : rooms.length
-              ? html`<div class="grid">${rooms.map((r) => this._renderRoom(r, heat))}</div>`
+              ? html`<div class="grid ${cfg.columns ? "fixed-columns" : ""}">${rooms.map((r) => this._renderRoom(r, heat))}</div>`
               : html`<div class="empty">${this._t("heating_empty")}</div>`}
           ${!folded && cfg.chips?.length ? this._renderChips() : nothing}
         </div>
@@ -634,6 +637,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       ha-card.single .room {
+        aspect-ratio: auto;
         height: 100%;
         min-height: 120px;
         /* Alone, it carries the rim the tiles beside it draw. */
@@ -647,17 +651,24 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         padding: var(--m3-group-padding, 12px);
       }
 
+      /* As many square tiles as fit tile_size; auto-fill, so a lone room
+         keeps a tile's size instead of growing into a card-wide square. */
       .grid {
         display: grid;
-        grid-template-columns: repeat(var(--m3h-columns, 2), minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--m3h-size, ${HEATING_TILE_SIZE}px)), 1fr));
         gap: ${HEATING_GRID_GAP}px;
+      }
+      .grid.fixed-columns {
+        grid-template-columns: repeat(var(--m3h-columns), minmax(0, 1fr));
       }
 
       .room {
         position: relative;
         overflow: hidden;
         isolation: isolate;
-        height: ${HEATING_TILE_HEIGHT}px;
+        aspect-ratio: var(--m3h-ratio, 1);
+        height: var(--m3h-height, auto);
+        min-height: ${HEATING_TILE_MIN_HEIGHT}px;
         border-radius: ${HEATING_TILE_RADIUS}px;
         background: color-mix(in srgb, var(--m3h-heat) 6%, ${glassBackground});
         display: flex;

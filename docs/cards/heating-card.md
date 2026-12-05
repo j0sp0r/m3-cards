@@ -112,7 +112,9 @@ default_collapsed: true
 | `color_by_temperature` | boolean | `false` | Each tile coloured by its setpoint, blue (cool) to red-orange (hot), blending |
 | `show_humidity` | boolean | `false` | The humidity beside the temperature now |
 | `humidity_entity` | string | – | With `entity`: a humidity sensor for the tile (per room: in `entities`) |
-| `columns` | number | `2` | Tiles per row |
+| `columns` | number | auto | Tiles per row (1–6); left out, as many square tiles as fit `tile_size` — two on a phone |
+| `tile_size` | number | `150` | A tile's least width in px (90–400); the tiles are square, so this is roughly their size |
+| `tile_height` | number | — | A fixed tile height in px instead of square tiles |
 | `step` | number | the thermostat's | The setpoint step |
 | `show_header` | boolean | `true` | The header with the summary |
 | `show_arrows` | boolean | `false` | Up/down arrows for single steps |

@@ -33,7 +33,9 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       ...(this._config?.entity && this._config?.show_humidity
         ? [{ name: "humidity_entity", selector: { entity: { domain: "sensor", device_class: "humidity" } } }]
         : []),
-      { name: "columns", selector: { number: { min: 1, max: 4, mode: "box" } } },
+      { name: "columns", selector: { number: { min: 1, max: 6, mode: "box" } } },
+      { name: "tile_size", selector: { number: { min: 90, max: 400, step: 10, mode: "box", unit_of_measurement: "px" } } },
+      { name: "tile_height", selector: { number: { min: 90, max: 400, step: 10, mode: "box", unit_of_measurement: "px" } } },
       { name: "step", selector: { number: { min: 0.1, max: 2, step: 0.1, mode: "box", unit_of_measurement: "°" } } },
       { name: "show_header", selector: { boolean: {} } },
       { name: "show_arrows", selector: { boolean: {} } },
@@ -82,6 +84,8 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       show_humidity: "editor_heating_show_humidity",
       humidity_entity: "editor_heating_humidity_entity",
       columns: "editor_heating_columns",
+      tile_size: "editor_tile_size",
+      tile_height: "editor_tile_height",
       step: "editor_heating_step",
       show_header: "editor_heating_show_header",
       show_arrows: "editor_heating_show_arrows",
@@ -122,7 +126,9 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
     if (!next.default_collapsed) delete next.default_collapsed;
     if (!next.collapse_state_entity) delete next.collapse_state_entity;
     if (!next.collapse_memory || next.collapse_memory === "device") delete next.collapse_memory;
-    if (next.columns === undefined || next.columns === 2) delete next.columns;
+    if (!next.columns) delete next.columns;
+    if (!next.tile_size) delete next.tile_size;
+    if (!next.tile_height) delete next.tile_height;
     if (!next.step) delete next.step;
     this._config = next;
     fireEvent(this, "config-changed", { config: next });
@@ -134,7 +140,6 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
     const data = {
       ...c,
       entities: (c.entities ?? []).map((e) => (typeof e === "string" ? e : e.entity)),
-      columns: c.columns ?? 2,
       show_header: c.show_header ?? true,
       show_arrows: c.show_arrows ?? false,
       color_by_temperature: c.color_by_temperature ?? false,

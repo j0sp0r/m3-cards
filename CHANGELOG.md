@@ -48,7 +48,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   red-orange when hot, blending as it changes); `show_humidity` adds the
   room's humidity beside the temperature now. `collapsible` folds the card to
   its header and summary, as the appliance, vacuum and printer cards do. A
-  switched-off thermostat's tile is grey.
+  switched-off thermostat's tile is grey. The tiles are square and as many
+  share a row as fit (two on a phone); `tile_size` sets their least width,
+  `tile_height` a fixed height instead, and `columns` a fixed count.
 
 - **Lights overview, `hide_device_name`:** in the entities view a light's
   name can leave out its device's name in front ("KitchenSwitch Kitchen
@@ -72,7 +74,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   details and a vertical swipe still scrolls. `update_on_release` works here too, and
   `slider_direction: vertical` fills the tile from the bottom instead: hold
   it for a moment, as on the heating card, then drag up or down (the
-  tile then takes the heating card's size and layout, two to a row, and
+  tile then takes the heating card's square tile and layout, `tile_size`
+  and `tile_height` included, and
   only its icon toggles); let go without dragging and the details open
   (#88).
 - **Lights overview, `collapsible`:** a fold arrow in the header, as on the

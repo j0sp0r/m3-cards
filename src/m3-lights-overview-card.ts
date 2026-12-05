@@ -17,7 +17,8 @@ import {
   LIGHTS_OVERVIEW_GRID_MIN_COL,
   LIGHTS_OVERVIEW_ENTITY_GRID_MIN_COL,
   LIGHTS_OVERVIEW_TILE_RADIUS,
-  HEATING_TILE_HEIGHT,
+  HEATING_TILE_MIN_HEIGHT,
+  HEATING_TILE_SIZE,
   HEATING_TILE_RADIUS,
   HEATING_GRID_GAP,
   HEATING_WELL,
@@ -32,6 +33,7 @@ import {
   LIGHTS_SLIDER_HOLD_MS,
 } from "./const";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn } from "./shared/color-config";
+import { tileSizeVars } from "./shared/tile-size";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
@@ -750,7 +752,10 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
                     : this._config.brightness_slider && this._config.slider_direction === "vertical"
                       ? "square-grid"
                       : ""}"
-                  style=${this._config.columns ? `--m3lo-columns: ${Math.max(1, Math.min(6, Math.round(this._config.columns)))};` : ""}
+                  style=${buildCssVars({
+                    "m3lo-columns": this._config.columns ? String(Math.max(1, Math.min(6, Math.round(this._config.columns)))) : undefined,
+                    ...tileSizeVars("m3lo", this._config.tile_size, this._config.tile_height),
+                  })}
                 >
                   ${tiles.map((t) => this._renderTile(t, onColor, offColor))}
                 </div>
@@ -1047,11 +1052,11 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
       /* columns: a fixed number of tiles per row, so one light is not a
          full-width bar — a vertical slider wants to be narrow. */
-      /* Vertical sliders without columns: square tiles of about the heating
-         card's size, as many as fit — auto-fill, so a lone light keeps its
-         size instead of growing into a full-width square. */
+      /* Vertical sliders without columns: as many square tiles as fit
+         tile_size, as on the heating card — auto-fill, so a lone light keeps
+         its size instead of growing into a full-width square. */
       .room-grid.square-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--m3lo-size, ${HEATING_TILE_SIZE}px)), 1fr));
         gap: ${HEATING_GRID_GAP}px;
       }
 
@@ -1080,7 +1085,9 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
          square tile as the heating card's, tall enough for a finger to
          travel. */
       .room-tile.slider-tile.vertical {
-        height: ${HEATING_TILE_HEIGHT}px;
+        aspect-ratio: var(--m3lo-ratio, 1);
+        height: var(--m3lo-height, auto);
+        min-height: ${HEATING_TILE_MIN_HEIGHT}px;
         border-radius: ${HEATING_TILE_RADIUS}px;
         padding: 12px 14px 14px;
         justify-content: space-between;

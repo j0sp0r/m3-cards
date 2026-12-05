@@ -3964,6 +3964,10 @@ export interface M3LightsOverviewCardConfig extends EntityFilterConfig, DetailMo
    * quick swipe still scrolls). @default horizontal
    */
   slider_direction?: "horizontal" | "vertical";
+  /** Vertical slider tiles: a tile's least width in px; square unless `tile_height` is set. @default 150 */
+  tile_size?: number;
+  /** Vertical slider tiles: a fixed height in px instead of square. */
+  tile_height?: number;
   /**
    * Tiles per row (1–6). Left out, as many as fit, and a lone tile takes the
    * whole width. @default auto
@@ -5107,8 +5111,12 @@ export interface M3HeatingCardConfig extends DetailModeConfig {
   /** The card's corner radius, as on every card. @default 28 */
   radius?: number;
   corners?: CornerRadiusConfig;
-  /** Tiles per row. @default 2 */
+  /** Tiles per row. Left out, as many square tiles as fit `tile_size`. @default auto */
   columns?: number;
+  /** A tile's least width in px; the tiles are square unless `tile_height` is set. @default 150 */
+  tile_size?: number;
+  /** A fixed tile height in px instead of square tiles. */
+  tile_height?: number;
   /** The setpoint step; left out, the thermostat's own (or 0.5). */
   step?: number;
   show_header?: boolean;

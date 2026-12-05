@@ -208,6 +208,12 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
                 },
               },
             },
+            ...(this._config?.slider_direction === "vertical"
+              ? [
+                  { name: "tile_size", selector: { number: { min: 90, max: 400, step: 10, mode: "box", unit_of_measurement: "px" } } },
+                  { name: "tile_height", selector: { number: { min: 90, max: 400, step: 10, mode: "box", unit_of_measurement: "px" } } },
+                ]
+              : []),
             { name: "update_on_release", selector: { boolean: {} } },
           ]
         : []),
@@ -296,6 +302,8 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       sort: "editor_lights_sort",
       show_header: "editor_show_header",
       columns: "editor_lights_columns",
+      tile_size: "editor_tile_size",
+      tile_height: "editor_tile_height",
       collapsible: "editor_vacuum_collapsible",
       default_collapsed: "editor_vacuum_default_collapsed",
       collapse_memory: "editor_vacuum_collapse_memory",
