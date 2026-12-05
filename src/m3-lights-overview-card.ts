@@ -138,14 +138,51 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     armed?: boolean;
     timer?: number;
     mouse: boolean;
+    /** The light, and whether to send while dragging — for the touch path below. */
+    entity: string;
+    live: boolean;
   };
   /** Vertical slider tiles: once a held tile is armed, the page must not scroll under the finger. */
+  //
+  // The drag itself is read from the touch events here, not only from the
+  // pointer events: on a phone the browser holds pointer moves back while it
+  // decides whether the finger is scrolling, and after a hold they came too
+  // late or not at all — the tile then saw a hold with no drag and opened
+  // the details. Touch moves reach this listener either way.
   private readonly _sliderTouchMove = {
     handleEvent: (e: TouchEvent): void => {
       stopSwipe(e);
-      if (this._press?.armed || this._press?.dragging) e.preventDefault();
+      const p = this._press;
+      if (!p || !(p.armed || p.dragging)) return;
+      e.preventDefault();
+      if (this._config?.slider_direction !== "vertical") return;
+      const y = e.touches[0]?.clientY;
+      if (y === undefined) return;
+      if (!p.dragging) {
+        if (Math.abs(y - p.y) < INTENT_SLOP_PX) return;
+        p.dragging = true;
+        this._gestures.cancel();
+        this._pressedKey = undefined;
+      }
+      const pct = Math.min(100, Math.max(0, Math.round(p.start + ((p.y - y) / Math.max(1, p.height)) * 100)));
+      this._drag = { key: p.key, pct };
+      if (p.live) this._briThrottle.call({ entity: p.entity, pct });
     },
     passive: false,
+  };
+
+  /** Vertical, by touch: a drag that ends with the finger, whatever the pointer events did. */
+  private readonly _sliderTouchEnd = (e: TouchEvent): void => {
+    stopSwipe(e);
+    const p = this._press;
+    if (!p?.dragging || this._config?.slider_direction !== "vertical" || p.mouse) return;
+    this._press = undefined;
+    if (this._drag) this._briThrottle.flush({ entity: p.entity, pct: this._drag.pct });
+    if (this._dragSettle !== undefined) window.clearTimeout(this._dragSettle);
+    this._dragSettle = window.setTimeout(() => {
+      this._drag = undefined;
+      this._dragSettle = undefined;
+    }, LIGHT_DRAG_SETTLE_MS * 4);
   };
   private _dragSettle?: number;
   private readonly _briThrottle = new DragThrottle<{ entity: string; pct: number }>(
@@ -751,6 +788,8 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
           dragging: false,
           id: e.pointerId,
           mouse,
+          entity,
+          live,
         };
         this._press = press;
         if (vertical && !mouse) {
@@ -791,6 +830,8 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       },
       "@pointerup": (e: PointerEvent) => {
         const p = this._press;
+        // The touch path has already finished this drag.
+        if (!p && vertical && this._drag?.key === tile.key) return;
         drop();
         if (p?.armed && !p.dragging) {
           if (this._resolveAction("hold").action !== "none") this._runAction(tile, "hold");
@@ -804,6 +845,8 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       },
       "@pointercancel": (e: PointerEvent) => {
         const p = this._press;
+        // Vertical by touch, held: the touch events carry the drag on to its end.
+        if (vertical && p && !p.mouse && (p.armed || p.dragging)) return;
         drop();
         if (!p?.dragging) return base["@pointercancel"](e);
         if (this._drag) this._briThrottle.flush({ entity, pct: this._drag.pct });
@@ -864,7 +907,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         @keydown=${listeners["@keydown"]}
         @touchstart=${slider ? stopSwipe : nothing}
         @touchmove=${slider ? this._sliderTouchMove : nothing}
-        @touchend=${slider ? stopSwipe : nothing}
+        @touchend=${slider ? this._sliderTouchEnd : nothing}
         @mousedown=${slider ? stopSwipe : nothing}
         @mousemove=${slider ? stopSwipe : nothing}
         @mouseup=${slider ? stopSwipe : nothing}
