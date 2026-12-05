@@ -109,6 +109,42 @@ title instead of the player's name, which comes back while the receiver is
 off. `icon_toggle: true` makes the icon the power switch and drops the power
 button, as the light card's `compact` does.
 
+### Cassette
+
+`style: cassette` shows what is playing as a compact cassette. The cover is
+its label, under a paper strip with the title, "artist · album · year" and a
+large red side letter. The two reels wind from one side to the other as the
+track plays: the full one turns slowly, the nearly empty one fast, and over a
+track the two swap. A shuffle, repeat and queue button sit above the
+cassette, the usual controls under it. Idle or off, the cassette is blank;
+a tap opens the details.
+
+The label ages with the record: white for this year's, yellowed and spotted
+for one sixty years old. Each album always gets the same stains. `aging:
+false` keeps every label new.
+
+The year comes from `year` (a number, a template, an entity whose state is
+the year, or `attribute:<name>` for one of the player's attributes), else from
+the player's own attributes where the integration reports one. Music
+Assistant does not report the release year, so for it either set `year`
+or switch on a lookup:
+
+```yaml
+type: custom:m3-media-card
+entity: media_player.living_room   # a Music Assistant player
+style: cassette
+year_lookup: musicbrainz           # or itunes; off by default
+```
+
+> **Privacy:** with `year_lookup` on, the browser sends the artist and album
+> to MusicBrainz or Apple (iTunes Search) to find the year. Nothing is sent
+> while it is off, the default. Each answer is remembered in the browser, so
+> an album is asked for once.
+
+The cassette is drawn by the card itself; the idea comes from the "rolling
+tape" player shared in #97, which in turn builds on
+[brick-tapedeck](https://github.com/Clinteastman/brick-tapedeck).
+
 ### Other speakers
 
 `output_players` lists other players, and a speaker button (in the controls,
@@ -154,6 +190,11 @@ artwork_action: output
 | `icon` | string | `mdi:speaker` | The icon of the `volume_only` row and the compact player label |
 | `volume_down_action` / `volume_up_action` | action | – | Replace the slider with two step buttons running these actions, e.g. scripts sending IR codes to a soundbar. A player that can only step its volume gets the buttons without them, calling `volume_down` / `volume_up` |
 | `show_browser` | boolean | `true` | The library/queue section (only ever shown for players reporting `BROWSE_MEDIA`) |
+| `style` | `default` \| `cassette` | `default` | `cassette`: what is playing as a winding cassette (full layout) |
+| `year` | number \| string | – | Cassette: the release year, a template, an entity id or `attribute:<name>`; left out, the player's own |
+| `year_lookup` | `none` \| `itunes` \| `musicbrainz` | `none` | Cassette: look the year up when the player has none — sends the artist and album to that service |
+| `aging` | boolean | `true` | Cassette: the label yellows and spots with the record's age |
+| `side_label` | string | `A` | Cassette: the letter on the label |
 | `output_players` | list | – | Other players a speaker button sends the sound to; ids or `{entity, name, icon}` |
 | `output_mode` | `auto` \| `transfer` \| `join` | `auto` | Move the playback (Music Assistant) or group the speakers; `auto` groups where the player can |
 | `artwork_action` | `details` \| `output` | `details` | What a tap on the cover does |

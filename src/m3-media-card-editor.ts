@@ -62,6 +62,42 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           },
         },
       },
+      ...(!isCompact
+        ? [
+            {
+              name: "style",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "default", label: localize("editor_media_style_default", this._language) },
+                    { value: "cassette", label: localize("editor_media_style_cassette", this._language) },
+                  ],
+                },
+              },
+            },
+          ]
+        : []),
+      ...(!isCompact && this._config?.style === "cassette"
+        ? [
+            { name: "year", selector: { text: {} } },
+            {
+              name: "year_lookup",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "none", label: localize("editor_media_year_lookup_none", this._language) },
+                    { value: "itunes", label: "iTunes (Apple)" },
+                    { value: "musicbrainz", label: "MusicBrainz" },
+                  ],
+                },
+              },
+            },
+            { name: "aging", selector: { boolean: {} } },
+            { name: "side_label", selector: { text: {} } },
+          ]
+        : []),
       ...(isCompact
         ? [
             {
@@ -231,6 +267,11 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       output_mode: "editor_media_output_mode",
       artwork_action: "editor_media_artwork_action",
       playing_layout: "editor_media_playing_layout",
+      style: "editor_media_style",
+      year: "editor_media_year",
+      year_lookup: "editor_media_year_lookup",
+      aging: "editor_media_aging",
+      side_label: "editor_media_side_label",
       compact_buttons: "editor_media_compact_buttons",
       show_device_chip: "editor_media_show_device_chip",
       show_source_chip: "editor_media_show_source_chip",
@@ -361,6 +402,11 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
         ? this._config.output_players.map((e) => (typeof e === "string" ? e : e.entity))
         : undefined,
       output_mode: this._config.output_mode ?? "auto",
+      style: this._config.style ?? "default",
+      year: this._config.year === undefined ? undefined : String(this._config.year),
+      year_lookup: this._config.year_lookup ?? "none",
+      aging: this._config.aging ?? true,
+      side_label: this._config.side_label ?? "A",
       artwork_action: this._config.artwork_action ?? "details",
       icon: this._config.icon,
       volume_down_action: this._config.volume_down_action,

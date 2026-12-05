@@ -1751,6 +1751,28 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
   output_mode?: "auto" | "transfer" | "join";
   /** What a tap on the cover does: the details, or the speaker list. @default details */
   artwork_action?: "details" | "output";
+  /**
+   * `cassette` (#97): what is playing as a compact cassette — the cover as its
+   * label under a paper strip with the title, the reels winding from one side
+   * to the other as the track plays. Full layout only. @default default
+   */
+  style?: "default" | "cassette";
+  /**
+   * Cassette: the release year on the label, which also ages it — a number, a
+   * template, an entity whose state is the year, or "attribute:<name>" for one
+   * of the player's attributes. Left out, the player's own year if it has one.
+   */
+  year?: string | number;
+  /**
+   * Cassette: ask a service for the year when the player has none. Off by
+   * default — the artist and album then go to Apple or MusicBrainz. Each
+   * answer is remembered in the browser. @default none
+   */
+  year_lookup?: "none" | "itunes" | "musicbrainz";
+  /** Cassette: the label yellows and spots with the record's age. @default true */
+  aging?: boolean;
+  /** Cassette: the letter on the label. @default A */
+  side_label?: string;
   strip_track_number?: boolean;
   time_display?: "remaining" | "total";
   // Optional extra chips beside device + source. Only render when the player

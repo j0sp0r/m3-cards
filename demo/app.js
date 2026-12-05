@@ -169,6 +169,7 @@ function views() {
       [t("Living room", "Wohnzimmer"), [
         { type: "custom:m3-light-card", entity: "light.floor_lamp" },
         { type: "custom:m3-media-card", entity: "media_player.living_room" },
+        { type: "custom:m3-media-card", entity: "media_player.living_room", style: "cassette", year: 1994, variant: t("style: cassette · year: 1994", "style: cassette · year: 1994") },
         { type: "custom:m3-cover-card", entity: "cover.living_room" },
         { type: "custom:m3-cover-card-mini", entity: "cover.living_room" },
       ]],

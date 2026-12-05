@@ -100,6 +100,8 @@ import type { M3MediaSheet } from "./shared/media-sheet";
 import { openEntityDetail } from "./shared/entity-detail";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { normaliseOutputPlayers, outputCall, outputItems, resolveOutputMode } from "./shared/media-output";
+import "./shared/cassette/cassette";
+import { cachedYear, cacheKey, localYear, lookupYear } from "./shared/cassette/year-source";
 import { compactDeviceLabel, isCompactPlayingLayout, resolveCompactExtras } from "./shared/media-compact";
 
 console.info(
@@ -934,6 +936,163 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     </button>`;
   }
 
+  // ---- style: cassette (#97) ------------------------------------------------
+
+  /** Lookups started from this card, so a render does not start the same one twice. */
+  private _yearAsked = new Set<string>();
+
+  /**
+   * The label's year: the setting or the player's own attribute, else a
+   * remembered lookup, else — only with `year_lookup` on — one lookup, after
+   * which the card draws again.
+   */
+  private _cassetteYear(attrs: Record<string, unknown>, artist: string, album: string): number | undefined {
+    const cfg = this._config;
+    if (!cfg) return undefined;
+    const local = localYear(cfg.year, attrs, this.hass);
+    if (local) return local;
+    const provider = cfg.year_lookup ?? "none";
+    if (provider === "none" || !artist || !album) return undefined;
+    const remembered = cachedYear(provider, artist, album);
+    if (remembered) return remembered;
+    const key = cacheKey(provider, artist, album);
+    if (!this._yearAsked.has(key)) {
+      this._yearAsked.add(key);
+      void lookupYear(provider, artist, album).then((y) => {
+        if (y) this.requestUpdate();
+      });
+    }
+    return undefined;
+  }
+
+  /** What a tap on the cassette does: the speaker list with artwork_action: output, else the details. */
+  private _onCassetteTap = (e: Event): void => {
+    if (this._config?.artwork_action === "output" && this._outputMode) this._openOutputMenu(e);
+    else this._fireMoreInfo();
+  };
+
+  /** Above the cassette: the room or source as a pill, shuffle, repeat and the queue at the right. */
+  private _renderCassetteHead(attrs: Record<string, unknown>, name: string, features: number, playing: boolean) {
+    const cfg = this._config!;
+    const source = typeof attrs.source === "string" && attrs.source ? attrs.source : undefined;
+    const label = cfg.show_source_chip === false ? name : (source ?? name);
+    const shuffle = playing && cfg.show_shuffle_repeat !== false && (features & FEATURE.SHUFFLE_SET) !== 0;
+    const repeat = playing && cfg.show_shuffle_repeat !== false && (features & FEATURE.REPEAT_SET) !== 0;
+    const queue = playing && cfg.show_browser !== false && (features & FEATURE.BROWSE_MEDIA) !== 0;
+    const repeatOn = !!attrs.repeat && attrs.repeat !== "off";
+    return html`
+      <div class="cassette-head">
+        <span class="cassette-pill"><ha-icon icon=${cfg.icon ?? "mdi:speaker"}></ha-icon><span>${label}</span></span>
+        <span class="cassette-head-actions">
+          ${shuffle
+            ? html`<button
+                class="round-btn ${attrs.shuffle ? "active" : ""}"
+                aria-label=${this._t("media_shuffle")}
+                aria-pressed=${attrs.shuffle ? "true" : "false"}
+                @click=${(e: Event) => { this._pressMorph(e); this._callService("shuffle_set", { shuffle: !attrs.shuffle }); }}
+              >
+                <ha-icon icon="mdi:shuffle-variant"></ha-icon>
+              </button>`
+            : nothing}
+          ${repeat
+            ? html`<button
+                class="round-btn ${repeatOn ? "active" : ""}"
+                aria-label=${this._t("media_repeat")}
+                aria-pressed=${repeatOn ? "true" : "false"}
+                @click=${(e: Event) => {
+                  this._pressMorph(e);
+                  const next = attrs.repeat === "off" || !attrs.repeat ? "all" : attrs.repeat === "all" ? "one" : "off";
+                  this._callService("repeat_set", { repeat: next });
+                }}
+              >
+                <ha-icon icon=${attrs.repeat === "one" ? "mdi:repeat-once" : "mdi:repeat"}></ha-icon>
+              </button>`
+            : nothing}
+          ${queue
+            ? html`<button
+                class="round-btn ${this._browseOpen ? "active" : ""}"
+                aria-label=${this._t("media_browse_toggle")}
+                aria-haspopup="dialog"
+                @click=${this._openBrowseSheet}
+              >
+                <ha-icon icon="mdi:playlist-music"></ha-icon>
+              </button>`
+            : nothing}
+        </span>
+      </div>
+    `;
+  }
+
+  private _renderCassetteTop(
+    entity: { state: string },
+    attrs: Record<string, unknown>,
+    name: string,
+    p: { title: string; artist: string; album: string; features: number },
+  ) {
+    const cfg = this._config!;
+    const picture = cssUrl(mediaPicture(attrs)) ? mediaPicture(attrs) : undefined;
+    return html`
+      ${this._renderCassetteHead(attrs, name, p.features, true)}
+      <m3-cassette
+        class="cassette"
+        role="button"
+        tabindex="0"
+        .trackTitle=${p.title}
+        .artist=${p.artist}
+        .album=${p.album}
+        .year=${this._cassetteYear(attrs, p.artist, p.album)}
+        .side=${cfg.side_label ?? "A"}
+        .picture=${picture}
+        .aging=${cfg.aging !== false}
+        .state=${entity.state}
+        .position=${attrs.media_position as number | undefined}
+        .duration=${attrs.media_duration as number | undefined}
+        .updatedAt=${attrs.media_position_updated_at as string | undefined}
+        .spinning=${shouldAnimate(cfg.animation) && !this._reducedMotion}
+        @click=${this._onCassetteTap}
+        @keydown=${activateOnKey(this._onCassetteTap)}
+      ></m3-cassette>
+    `;
+  }
+
+  /** Idle, off or unavailable: a cassette with a blank label over the usual row; a tap opens the details. */
+  private _renderCassetteIdle(entity: { state: string }, attrs: Record<string, unknown>, name: string) {
+    const unavailable = entity.state === "unavailable";
+    return html`
+      <div class="cassette-idle ${unavailable ? "unavailable" : ""}">
+        ${this._renderCassetteHead(attrs, name, 0, false)}
+        <m3-cassette
+          class="cassette"
+          role="button"
+          tabindex="0"
+          .state=${entity.state}
+          .notice=${unavailable ? this._t("unavailable") : ""}
+          .spinning=${false}
+          @click=${() => this._fireMoreInfo()}
+          @keydown=${activateOnKey(() => this._fireMoreInfo())}
+        ></m3-cassette>
+        ${this._renderCompact(entity, attrs, name)}
+      </div>
+    `;
+  }
+
+  /** The queue and library as a sheet from below, as in the compact layouts. */
+  private _renderBrowseSheet(name: string, title: string, artist: string | undefined, picture: string | undefined, features: number) {
+    const cfg = this._config!;
+    if (cfg.show_browser === false || !(features & FEATURE.BROWSE_MEDIA)) return nothing;
+    return html`<m3-media-sheet
+      .heading=${name}
+      .subheading=${[title, artist].filter(Boolean).join(" · ")}
+      .picture=${picture}
+      .closeLabel=${this._t("detail_close")}
+      .glass=${cfg.glass_background !== false}
+      .animated=${shouldAnimate(cfg.animation)}
+      .onClosed=${this._onSheetClosed}
+    >
+      ${this._browseOpen ? this._renderBrowsePanel() : nothing}
+    </m3-media-sheet>`;
+  }
+
   /** A tap on the cover: the details, or with `artwork_action: output` the speaker list. */
   private _onArtworkTap = (e: Event): void => {
     if (this._config?.artwork_action === "output" && this._outputMode) this._openOutputMenu(e);
@@ -1061,7 +1220,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
             ? this._renderVolumeOnly(entity, attrs, name)
             : isPlaybackState
               ? this._renderPlayback(entity, attrs, name)
-              : this._renderCompact(entity, attrs, name)}
+              : this._config.style === "cassette"
+                ? this._renderCassetteIdle(entity, attrs, name)
+                : this._renderCompact(entity, attrs, name)}
           ${isPlaybackState && !this._config.volume_only && this._fold.enabled && !this._fold.folded && (this._config.playing_layout ?? "full") === "full"
             ? html`<div class="fold-corner">${this._fold.arrow(accentColor, name)}</div>`
             : nothing}
@@ -1533,10 +1694,14 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
     // artwork_action: output — the cover opens the speaker list.
     const artOutput = this._config?.artwork_action === "output" && !!this._outputMode;
+    // style: cassette (#97): the cassette takes the cover's and the titles' place.
+    const cassette = this._config?.style === "cassette";
 
     return html`
-      <div class="playback">
-        <div class="playback-top">
+      <div class="playback ${cassette ? "cassette-mode" : ""}">
+        ${cassette
+          ? this._renderCassetteTop(entity, attrs, name, { title, artist: artist ?? "", album: album ?? "", features })
+          : html`<div class="playback-top">
           <div
             class="artwork ${picture ? "" : "fallback"} ${artOutput ? "tappable" : ""}"
             style=${picture ? `background-image: ${picture};` : ""}
@@ -1565,7 +1730,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
               : nothing}
             ${this._renderMetaChips(attrs, name, !!album && !!year)}
           </div>
-        </div>
+        </div>`}
 
         <div class="progress">
           ${this._renderProgress(duration ?? 0, features)}
@@ -1582,7 +1747,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         </div>
 
         <div class="transport-row">
-          ${this._config?.show_shuffle_repeat && features & FEATURE.SHUFFLE_SET
+          ${!cassette && this._config?.show_shuffle_repeat && features & FEATURE.SHUFFLE_SET
             ? html`
                 <button
                   class="pill-toggle ${attrs.shuffle ? "active" : ""}"
@@ -1634,7 +1799,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
                 </button>
               `
             : nothing}
-          ${this._config?.show_shuffle_repeat && features & FEATURE.REPEAT_SET
+          ${!cassette && this._config?.show_shuffle_repeat && features & FEATURE.REPEAT_SET
             ? html`
                 <button
                   class="pill-toggle ${repeatOn ? "active" : ""}"
@@ -1665,7 +1830,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           ? this._renderSourceSelect(attrs.source_list as string[], attrs.source as string | undefined)
           : nothing}
 
-        ${this._renderBrowser(features)}
+        ${cassette ? this._renderBrowseSheet(name, title, artist, picture, features) : this._renderBrowser(features)}
       </div>
     `;
   }
@@ -2798,6 +2963,100 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .card-inner.no-animations .play-btn {
         transition: none;
+      }
+
+      /* style: cassette (#97) ------------------------------------------- */
+      .cassette-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+      }
+      .cassette-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        height: 32px;
+        padding: 0 14px 0 10px;
+        border-radius: 16px;
+        background: var(--m3p-pill-active-bg);
+        color: var(--m3p-text);
+        font-size: 13px;
+        font-weight: 600;
+        transition: background-color 0.5s ease;
+      }
+      .cassette-pill ha-icon {
+        --mdc-icon-size: 18px;
+        color: var(--mc-accent-fg, var(--mc-accent));
+        flex-shrink: 0;
+      }
+      .cassette-pill span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .cassette-head-actions {
+        display: inline-flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .round-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        border: 1px solid color-mix(in srgb, var(--m3p-text) 18%, transparent);
+        background: transparent;
+        color: color-mix(in srgb, var(--m3p-text) 80%, transparent);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-radius 0.25s ease, background-color 0.25s ease;
+      }
+      .round-btn ha-icon {
+        --mdc-icon-size: 20px;
+      }
+      .round-btn.active {
+        background: var(--mc-accent);
+        border-color: transparent;
+        border-radius: 12px;
+        color: #1c1c1c;
+      }
+      .round-btn:focus-visible,
+      m3-cassette:focus-visible {
+        outline: 2px solid var(--mc-accent);
+        outline-offset: 2px;
+      }
+      m3-cassette {
+        cursor: pointer;
+        border-radius: 20px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .cassette-mode {
+        gap: var(--m3-card-gap, 12px);
+      }
+      /* Previous and next lean into the play button: round outside, tight
+         inside, as the Expressive media controls draw them. */
+      .cassette-mode .transport-row > .transport-btn:first-child {
+        width: 64px;
+        border-radius: 28px 12px 12px 28px;
+      }
+      .cassette-mode .play-btn + .transport-btn {
+        width: 64px;
+        border-radius: 12px 28px 28px 12px;
+      }
+      .cassette-idle {
+        display: flex;
+        flex-direction: column;
+        gap: var(--m3-card-gap, 12px);
+      }
+      .cassette-idle m3-cassette {
+        opacity: 0.72;
+      }
+      .cassette-idle.unavailable m3-cassette {
+        filter: grayscale(1);
       }
 
       .pill-toggle {
