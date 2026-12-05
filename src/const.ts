@@ -2555,6 +2555,9 @@ export const VACUUM_WAVE_AMPLITUDE = 2.4;
 export const VACUUM_WAVE_WAVELENGTH = 20;
 export const VACUUM_WAVE_GAP = 8;
 export const VACUUM_WAVE_SVG_HEIGHT = 16;
+export const VACUUM_WAVE_PHASE_SPEED = WAVE_PHASE_SPEED;
+/** How fast the wave flattens on a pause and rises again. */
+export const VACUUM_WAVE_AMPLITUDE_LERP = HUMIDIFIER_WAVE_AMPLITUDE_LERP;
 
 // ---- m3-vacuum-maintenance-card ---------------------------------------------
 // The list half of the vacuum pair. Its rows are the suite's list rows, so the
@@ -3628,3 +3631,15 @@ export const HEATING_TEMP_SCALE: readonly (readonly [number, string])[] = [
 ];
 /** Within this of the target, a room counts as reached. */
 export const HEATING_REACHED_K = 0.2;
+
+// ---- m3-timer-card --------------------------------------------------------
+export const DEFAULT_TIMER_RADIUS = RADIUS.card;
+/** A running timer's colour: the progress card's teal. */
+export const DEFAULT_TIMER_COLOR = "#5dcaa5";
+/** A finished timer's colour: it wants attention. */
+export const TIMER_FINISHED_COLOR = PALETTE.solar;
+/** How often the list is asked again while the card is on screen: adding time
+ *  elsewhere (by voice) changes no state, so nothing else would say so. */
+export const TIMER_REFRESH_MS = 15_000;
+/** "+1 min". */
+export const TIMER_ADD_SECONDS = 60;

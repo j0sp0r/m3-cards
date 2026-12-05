@@ -144,3 +144,46 @@ export function easeFoldHeight(inner: HTMLElement | null, before: number, allowe
     { duration: FOLD_EASE_MS, easing: STANDARD_EASING },
   );
 }
+
+/**
+ * The blocks of a card's column before a fold changes it, so the ones an
+ * unfold adds can be told from the ones that stayed.
+ */
+export function foldBlocks(inner: HTMLElement | null): Set<Element> {
+  return new Set(inner ? Array.from(inner.children) : []);
+}
+
+/**
+ * Lets the blocks an unfold has just added come in, rather than stand there
+ * finished while the growing edge uncovers them: each fades in from a few
+ * pixels up, one shortly after the other, over the same time the height
+ * eases. Same conditions as `easeFoldHeight`.
+ */
+export function fadeInNewBlocks(inner: HTMLElement | null, before: Set<Element>, allowed: boolean): void {
+  if (!inner || !allowed || !before.size) return;
+  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  let index = 0;
+  for (const child of Array.from(inner.children)) {
+    if (before.has(child) || !(child instanceof HTMLElement) || typeof child.animate !== "function") continue;
+    child.animate(
+      [
+        { opacity: 0, transform: `translateY(-${FOLD_FADE_RISE}px)` },
+        { opacity: 1, transform: "none" },
+      ],
+      {
+        duration: FOLD_EASE_MS,
+        delay: Math.min(index, FOLD_FADE_MAX_STEPS) * FOLD_FADE_STAGGER_MS,
+        easing: STANDARD_EASING,
+        fill: "backwards",
+      },
+    );
+    index++;
+  }
+}
+
+/** How far a block that an unfold adds drops in from. */
+const FOLD_FADE_RISE = 8;
+/** The pause between one added block and the next. */
+const FOLD_FADE_STAGGER_MS = 35;
+/** After this many, the rest come in together, so a long card is not slow to settle. */
+const FOLD_FADE_MAX_STEPS = 5;

@@ -29,7 +29,7 @@ import {
   triggerStatePrelude,
 } from "./shared/notify-editor";
 
-const VACUUM_FOLD_BLOCKS = ["controls", "map", "rooms", "fan_speed", "cleaning_mode", "mop", "buttons", "chips"] as const;
+const VACUUM_FOLD_BLOCKS = ["controls", "progress", "map", "rooms", "fan_speed", "cleaning_mode", "mop", "buttons", "chips"] as const;
 
 @customElement("m3-vacuum-card-editor")
 export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor {
@@ -194,6 +194,11 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
         },
       },
       { name: "map_tap_action", selector: { ui_action: {} } },
+      { name: "show_progress", selector: { boolean: {} } },
+      {
+        name: "progress_area",
+        selector: { number: { min: 1, max: 1000, step: 0.5, mode: "box", unit_of_measurement: "m²" } },
+      },
       { name: "show_fan_speed", selector: { boolean: {} } },
       { name: "show_cleaning_mode", selector: { boolean: {} } },
       { name: "show_mop_intensity", selector: { boolean: {} } },
@@ -232,6 +237,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
             mode: "list",
             options: [
               { value: "controls", label: this._t("editor_vacuum_controls") },
+              { value: "progress", label: this._t("editor_printer_show_progress") },
               { value: "map", label: this._t("editor_vacuum_show_map") },
               { value: "rooms", label: this._t("vacuum_rooms") },
               { value: "fan_speed", label: this._t("vacuum_fan_speed") },
@@ -285,6 +291,8 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
       map_zoom: "editor_vacuum_map_zoom",
       map_tap_action: "editor_vacuum_map_tap_action",
       map_fit: "editor_vacuum_map_fit",
+      show_progress: "editor_vacuum_show_progress",
+      progress_area: "editor_vacuum_progress_area",
       show_fan_speed: "editor_vacuum_show_fan_speed",
       show_cleaning_mode: "editor_vacuum_show_cleaning_mode",
       show_mop_intensity: "editor_vacuum_show_mop_intensity",
@@ -401,6 +409,8 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
       map_zoom: cfg.map_zoom ?? true,
       map_tap_action: cfg.map_tap_action,
       map_fit: cfg.map_fit ?? "plan",
+      show_progress: cfg.show_progress ?? false,
+      progress_area: cfg.progress_area,
       show_fan_speed: cfg.show_fan_speed ?? true,
       show_cleaning_mode: cfg.show_cleaning_mode ?? true,
       show_mop_intensity: cfg.show_mop_intensity ?? true,

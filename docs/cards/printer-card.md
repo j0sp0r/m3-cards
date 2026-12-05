@@ -163,6 +163,7 @@ number their slots 1–4, and merging them would quietly hide half the filament.
 | `stage_entity`, `progress_entity`, `remaining_entity`, `layer_entity`, `total_layers_entity`, `job_name_entity`, `online_entity`, `error_entity` | string | discovered | Override any entity the automatic lookup got wrong. |
 | `optimistic_timeout` | number | `35000` | How long a tapped state is shown before the card stops waiting for confirmation. |
 | `show_camera`, `camera_entity`, `camera_live`, `camera_refresh`, `light_entity` | — | — | The chamber view. A still by default — see below. |
+| `finished_picture` | string | — | Shown instead of the camera once a job has finished: an image or camera entity, or a URL. See below. |
 | `show_progress`, `show_temps`, `show_speed`, `show_ams`, `show_details` | boolean | `true` | The blocks. Each also disappears on its own when its entities are missing. |
 | `wave_style` | string | `wavy` | `wavy` or `flat`: the progress as a wave or a plain line, as on the appliance card. |
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message`, `notify_on_start`, `notify_start_message` | — | — | Set in the editor's Notifications panel — see below. |
@@ -318,6 +319,43 @@ then refetches exactly when there is something new and never otherwise.
 
 While the printer is offline the camera is left out: the still would be the
 last frame from before the power went off.
+
+## What came of the job
+
+When a print ends, most printers lower the bed, and the camera then looks at
+an empty chamber. `finished_picture` puts a picture of the job in its place
+while the printer reports *finished*, badged *RESULT*. The card cannot take
+that picture itself — it only runs while someone is looking — so an
+automation does, overwriting one file at every layer of the last few percent:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id:
+      - sensor.printer_progress
+      - sensor.printer_current_layer
+conditions:
+  - condition: state
+    entity_id: sensor.printer_status
+    state: running
+  - condition: numeric_state
+    entity_id: sensor.printer_progress
+    above: 96
+    below: 100
+actions:
+  - action: camera.snapshot
+    target:
+      entity_id: camera.printer_camera
+    data:
+      filename: /config/www/printer-last-print.jpg
+```
+
+```yaml
+finished_picture: /local/printer-last-print.jpg
+```
+
+A URL is fetched afresh each time the printer finishes. An `image` or
+`camera` entity works too, for a setup that keeps the shot in one.
 
 ## Accessories, and why they outlive "offline"
 

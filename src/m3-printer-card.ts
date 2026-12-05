@@ -80,7 +80,7 @@ import { OptimisticState } from "./shared/optimistic-state";
 import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from "./shared/confirm-dialog";
 import { syncDialogOpenState } from "./shared/popup-card";
 import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget, foldOnIdle } from "./shared/collapse-state";
-import { foldArrowStyles, renderFoldArrow } from "./shared/fold-arrow";
+import { foldArrowStyles, renderFoldArrow, fadeInNewBlocks, foldBlocks } from "./shared/fold-arrow";
 import { hassChangeMatters } from "./shared/should-update";
 import { infoChipStyles, renderInfoChips } from "./shared/info-chips";
 import { TemplatedCard } from "./shared/templated-card";
@@ -259,16 +259,19 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     // folded or opened layout has rendered.
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
+    const blocks = foldBlocks(inner);
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
     const opening = !this._folded;
-    void this.updateComplete.then(() =>
+    const animate = shouldAnimate(this._config?.animation);
+    void this.updateComplete.then(() => {
       easeAndReveal(this._reveal, inner, before, opening, {
-        animate: shouldAnimate(this._config?.animation),
+        animate,
         scroll: this._config?.scroll_on_expand === true,
         duration: this._config?.scroll_duration,
-      }),
-    );
+      });
+      if (opening) fadeInNewBlocks(inner, blocks, animate);
+    });
   };
 
   private _reveal = new ScrollReveal(this);
@@ -537,7 +540,17 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     if (!entityId) return nothing;
     const cameraState = this.hass?.states[entityId];
     const picture = cameraState?.attributes.entity_picture as string | undefined;
-    if (!picture) return nothing;
+    // Finished, the bed has gone down out of the picture; the shot taken just
+    // before the end shows what came of the job instead.
+    // Asked of the job's own status as well as the stage: a Bambu printer's
+    // stage drops to idle the moment the job ends while its status says
+    // finish, and the card, which reads the stage first, would never see it.
+    const finished =
+      state === "finished" ||
+      (state === "idle" &&
+        resolvePrinterState(this.hass?.states[this._config!.entity]?.state, this._config?.state_map) === "finished");
+    const result = finished ? this._resultPicture() : undefined;
+    if (!picture && !result) return nothing;
 
     const live = this._config?.camera_live === true && entityId.startsWith("camera.");
     const refresh = (this._config?.camera_refresh ?? PRINTER_CAMERA_REFRESH_S) * 1000;
@@ -546,8 +559,9 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     // something new. A camera entity has no such state, hence the bucket.
     const bucket =
       entityId.startsWith("image.")
-        ? (cameraState!.state ?? "")
+        ? (cameraState?.state ?? "")
         : String(Math.floor((this._cameraTick * 1000) / Math.max(1000, refresh)));
+    const src = result ?? `${picture}${picture!.includes("?") ? "&" : "?"}m3=${bucket}`;
 
     const lightEntity = this._entity("light_entity", "light");
     const lightOn = lightEntity ? this.hass?.states[lightEntity]?.state === "on" : false;
@@ -555,17 +569,13 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
 
     return html`
       <div class="camera">
-        <img
-          class=${lightEntity && !lightOn ? "dim" : ""}
-          src=${`${picture}${picture.includes("?") ? "&" : "?"}m3=${bucket}`}
-          alt=""
-        />
+        <img class=${!result && lightEntity && !lightOn ? "dim" : ""} src=${src} alt="" />
         <!-- The badge says which of the two this is. Labelling a ten-second
              still "LIVE" is how a stopped print looks like a working one: the
              picture simply does not change, and the badge insists it should. -->
         <div class="cam-badge">
-          <span class="dot ${running && live ? "live" : ""}"></span>
-          ${this._t(live ? "printer_live" : "printer_still")}
+          <span class="dot ${!result && running && live ? "live" : ""}"></span>
+          ${this._t(result ? "printer_result" : live ? "printer_live" : "printer_still")}
         </div>
         <div class="cam-actions">
           ${lightEntity
@@ -595,6 +605,25 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         </div>
       </div>
     `;
+  }
+
+  /**
+   * `finished_picture`: an image or camera entity, or a URL, holding a shot of
+   * the job taken shortly before it ended — the card cannot take one itself,
+   * as it only runs while someone is looking. A URL is keyed to the moment
+   * the printer finished, so each finished job fetches the new file.
+   */
+  private _resultPicture(): string | undefined {
+    const source = this._config?.finished_picture?.trim();
+    if (!source) return undefined;
+    if (/^(camera|image)\.[a-z0-9_]+$/.test(source)) {
+      const st = this.hass?.states[source];
+      const pic = st?.attributes.entity_picture as string | undefined;
+      if (!pic) return undefined;
+      return `${pic}${pic.includes("?") ? "&" : "?"}m3=${encodeURIComponent(st!.last_updated ?? st!.state ?? "")}`;
+    }
+    const since = this.hass?.states[this._config!.entity]?.last_changed ?? "";
+    return `${source}${source.includes("?") ? "&" : "?"}m3=${encodeURIComponent(since)}`;
   }
 
   // ---- progress ---------------------------------------------------------------
@@ -1612,6 +1641,11 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       .camera {
         position: relative;
         aspect-ratio: ${unsafeCSS(PRINTER_CAMERA_ASPECT)};
+        /* Never squeezed by the column. While the card eases open its height
+           is held below the content's, and a flex item with overflow hidden
+           may then shrink to nothing: the picture went to zero and grew back
+           down from the top, though nothing about it had changed. */
+        flex-shrink: 0;
         border-radius: ${unsafeCSS(PRINTER_CAMERA_RADIUS)}px;
         overflow: hidden;
         background: color-mix(in srgb, var(--m3p-text, currentColor) 6%, transparent);

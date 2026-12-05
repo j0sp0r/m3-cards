@@ -8,6 +8,25 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Printer card, `finished_picture`:** once a job has finished, a shot
+  taken just before the end takes the camera's place, badged "Result" — by
+  then the bed has gone down and the camera sees an empty chamber. An image
+  or camera entity, or a URL; the docs carry the automation that takes it.
+- **Printer card, unfolding:** the blocks that come in fade down into place
+  while the card grows, instead of standing there finished.
+- **Vacuum card, progress bar:** `show_progress` puts the printer card's
+  wave under the header while the vacuum is out, flat while it is paused.
+  It reads the vacuum's own percentage where there is one, and otherwise
+  the area cleaned so far against `progress_area`, the area of a whole run
+  — Roborock reports no percentage. Off by default; both are in the editor.
+- **New card: M3 Timer Card (`custom:m3-timer-card`)** (#96). The timers
+  of a `timer_list` entity, new in Home Assistant 2026.12 — a voice
+  satellite's "ten minutes for the pasta" — each as a row with the time left
+  counting down, the progress card's wavy line, and pause / resume, +1 min
+  and cancel. A finished timer moves to the top and stays five minutes with a
+  button to clear it. The entity only counts the running timers, so the card
+  asks for the list itself (`timer_list.get_timers`). On an older Home
+  Assistant it says that it needs 2026.12 instead of breaking.
 - **Printer card, settable target temperatures:** `nozzle_target_entity`,
   `bed_target_entity` and `chamber_target_entity` accept a `number.*` entity,
   not only `sensor.*`. Where the integration lets the target be set rather
@@ -63,8 +82,30 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   `icon`; a tile chip without an icon shows the entity's own, as Home
   Assistant resolves it (#94).
 
+- **Camera card, zoom in full screen:** two fingers pinch into the picture
+  or the live video, one finger moves around a zoomed picture, a double tap
+  goes in at that spot (2.5×) and out again, and the mouse wheel zooms on a
+  desktop — up to 5×, never past the picture's edges. Leaving full screen or
+  switching cameras starts at the whole picture again.
+
 ### Fixed
 
+- **Printer card, unfolding:** the camera picture no longer shrinks to
+  nothing and grows back down from the top while the card opens; it stays
+  as it is and only the blocks below it come in.
+- **Camera card, full screen in portrait:** above and below the picture the
+  screen is black, instead of a blown-up copy of the last picture filling
+  it.
+- **Camera card, saved positions:** each position is as wide as its name,
+  so "Terrace" or "Rain barrels" no longer shrink to "Ter…". When the
+  longest name does not fit beside the arrows, the positions go below them.
+- **Camera card, still:** the label on the picture is a small time instead
+  of "Still · 14:12", so it hides less of the picture (the full wording
+  stays as its tooltip and for screen readers).
+- **Camera card, times:** "Motion detected" older than an hour reads
+  "3 h ago" or "2 d ago" instead of "1427 min ago", and the timeline says
+  "Today" only while every event in it is from today — with yesterday's
+  in the row it names the hours it covers.
 - **Nav card, bar at the top:** a `header` (or any bar at the top edge) now
   docks below Home Assistant's own header instead of over it. Over it, the
   bar hid the menu button and the three-dot menu, which on a phone left no

@@ -9,7 +9,7 @@
 Material 3–inspired, native Lovelace cards for Home Assistant — built with
 TypeScript + [Lit](https://lit.dev), **without** any dependency on
 `button-card`, `card-mod`, `mod-card`, or `stack-in-card`. A single bundle
-(`m3-cards.js`) registers **64 cards**, all sharing one design language.
+(`m3-cards.js`) registers **65 cards**, all sharing one design language.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
 simulated values, scenarios and a phone view, in the browser. Nothing to install,
@@ -221,6 +221,7 @@ card links to its full documentation further down.
 | [3D printer](#m3-printer-card) | `m3-printer-card` | A 3D printer as one card instead of sixteen tiles — state, job and controls, with the layout following what the machine is doing |
 | [Remote](#m3-remote-card) | `m3-remote-card` | A remote control for a TV or streaming box — a directional ring instead of a 3×3 grid, with per-brand key profiles |
 | [Vehicle](#m3-vehicle-card) | `m3-vehicle-card` | One car — charge or tank, range, lock, location, alerts and actions — for any integration, electric, combustion or hybrid |
+| [Timer](#m3-timer-card) | `m3-timer-card` | The timers of a timer list, such as a voice assistant's, with the time left, a wavy progress line, pause, +1 min and cancel |
 
 ### 🛠️ System & maintenance
 
@@ -6227,6 +6228,21 @@ stroke running *along* an axis fills its own row or column and is kept.
 without `object-view-box` (Firefox, at the time of writing) also show the whole
 picture — the declaration is simply ignored, and nothing else changes.
 
+## Progress
+
+`show_progress: true` puts the printer card's wave under the header while
+the vacuum is cleaning; paused, it lies flat. A vacuum that reports its own
+percentage (Dreame, and others with a `cleaning_progress` sensor, or any
+sensor given as `progress_entity`) fills it from that. Roborock reports none,
+so there the bar is the area cleaned so far against `progress_area`, the
+area of a whole run, and says so: the figure reads "~40 %", with "12 / 36 m²"
+beside it. A run of a few rooms fills it only part way.
+
+```yaml
+show_progress: true
+progress_area: 36
+```
+
 ## Zooming the map
 
 Rather than crop the picture to fill the box — which would hide rooms — the map
@@ -6387,11 +6403,13 @@ something.
 | `collapsible` | boolean | `false` | Folds the blocks below the primary buttons. State, battery and Start/Pause stay in view. |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
 | `fold_when_idle` | boolean | `false` | Fold by itself when the robot is back at its dock, once; a card opened while idle stays open |
-| `collapse_blocks` | list | all | Which blocks the fold hides: `map`, `rooms`, `fan_speed`, `mop`, `buttons`, `chips`. Left out, it hides all of them. |
+| `collapse_blocks` | list | all | Which blocks the fold hides: `progress`, `map`, `rooms`, `fan_speed`, `mop`, `buttons`, `chips`. Left out, it hides all of them. |
 | `default_collapsed` | boolean | `false` | Whether it starts folded. |
 | `collapse_state_entity` | string | — | An `input_boolean` holding the fold, so it survives a different browser and an automation can fold it. |
 | `collapse_memory` | `device` \| `session` | `device` | Where the fold is remembered without a helper entity. |
 | `states` | list | — | Custom status texts. First match wins; each rule takes `value`/`regex`/`above`/`below` plus `label`, `icon`, `color`. |
+| `show_progress` | boolean | `false` | A wave under the header while the vacuum is out, as on the printer card. See below. |
+| `progress_area` | number | — | The area of a whole run in m², for a vacuum that reports no percentage. |
 | `show_map` | boolean | `true` | The live map preview. |
 | `map_height` | number | `360` | Height of the map preview in px. |
 | `show_rooms` | boolean | `true` | The room chips. |
@@ -6750,6 +6768,7 @@ number their slots 1–4, and merging them would quietly hide half the filament.
 | `stage_entity`, `progress_entity`, `remaining_entity`, `layer_entity`, `total_layers_entity`, `job_name_entity`, `online_entity`, `error_entity` | string | discovered | Override any entity the automatic lookup got wrong. |
 | `optimistic_timeout` | number | `35000` | How long a tapped state is shown before the card stops waiting for confirmation. |
 | `show_camera`, `camera_entity`, `camera_live`, `camera_refresh`, `light_entity` | — | — | The chamber view. A still by default — see below. |
+| `finished_picture` | string | — | Shown instead of the camera once a job has finished: an image or camera entity, or a URL. See below. |
 | `show_progress`, `show_temps`, `show_speed`, `show_ams`, `show_details` | boolean | `true` | The blocks. Each also disappears on its own when its entities are missing. |
 | `wave_style` | string | `wavy` | `wavy` or `flat`: the progress as a wave or a plain line, as on the appliance card. |
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message`, `notify_on_start`, `notify_start_message` | — | — | Set in the editor's Notifications panel — see below. |
@@ -6905,6 +6924,43 @@ then refetches exactly when there is something new and never otherwise.
 
 While the printer is offline the camera is left out: the still would be the
 last frame from before the power went off.
+
+## What came of the job
+
+When a print ends, most printers lower the bed, and the camera then looks at
+an empty chamber. `finished_picture` puts a picture of the job in its place
+while the printer reports *finished*, badged *RESULT*. The card cannot take
+that picture itself — it only runs while someone is looking — so an
+automation does, overwriting one file at every layer of the last few percent:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id:
+      - sensor.printer_progress
+      - sensor.printer_current_layer
+conditions:
+  - condition: state
+    entity_id: sensor.printer_status
+    state: running
+  - condition: numeric_state
+    entity_id: sensor.printer_progress
+    above: 96
+    below: 100
+actions:
+  - action: camera.snapshot
+    target:
+      entity_id: camera.printer_camera
+    data:
+      filename: /config/www/printer-last-print.jpg
+```
+
+```yaml
+finished_picture: /local/printer-last-print.jpg
+```
+
+A URL is fetched afresh each time the printer finishes. An `image` or
+`camera` entity works too, for a setup that keeps the shot in one.
 
 ## Accessories, and why they outlive "offline"
 
@@ -10038,6 +10094,62 @@ open — each with a `name`, an `icon` and a `tap_action`.
 | `chips` | list | – | Action chips: `name`, `icon`, `tap_action` |
 | `glass_background` | boolean | `true` | Frosted glass |
 | `radius` | number | `28` | The card's corner radius |
+
+</details>
+
+## M3 Timer Card
+
+The timers you set by voice — "ten minutes for the pasta" — as the rest of
+the dashboard shows things. Each timer is a row with its name, the time
+left counting down, and the progress card's wavy line filling up as it
+runs. Under it: pause or resume, one more minute, and cancel. A finished
+timer moves to the top in a warm colour and stays a few minutes, with a
+button to clear it.
+
+It needs Home Assistant 2026.12 or later: that release brought the
+`timer_list` entity, which a voice satellite (such as the Voice PE)
+provides with all of its timers in it. On an older Home Assistant the card
+says so instead of breaking.
+
+```yaml
+type: custom:m3-timer-card
+entity: timer_list.kitchen
+```
+
+Left out, `entity` is the first timer list there is. A tap on the header
+opens Home Assistant's own dialog for the list.
+
+The entity itself only counts the running timers, so the card fetches the
+list on its own: when that count changes, after each of its buttons, when
+a timer reaches zero, and every 15 seconds while it is on screen — time
+added by voice changes nothing else Home Assistant would announce. In
+between, the countdown runs in the card.
+
+<details>
+<summary>Configuration, examples & options</summary>
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `entity` | string | the first `timer_list` | The timer list |
+| `name` | string | the entity's name | The header's name |
+| `icon` | string | `mdi:timer-outline` | The header's icon |
+| `color` | string | `#5dcaa5` | The colour of a running timer |
+| `show_controls` | boolean | `true` | Pause / resume, +1 min and cancel under each timer |
+| `show_finished` | boolean | `true` | A finished timer stays five minutes, with a button to clear it |
+| `hide_when_empty` | boolean | `false` | No timers, no card |
+| `show_header` | boolean | `true` | The header with the number running |
+| `wave_style` | string | `wavy` | `flat` draws a plain line instead of the travelling wave |
+| `animation` | string | `auto` | `off` holds the wave still; reduced motion always does |
+| `glass_background` | boolean | `true` | Frosted glass |
+| `radius` | number | `28` | The card's corner radius |
+
+```yaml
+type: custom:m3-timer-card
+entity: timer_list.kitchen
+name: Kitchen timers
+hide_when_empty: true
+show_finished: false
+```
 
 </details>
 

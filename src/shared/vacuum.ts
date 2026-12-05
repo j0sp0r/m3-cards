@@ -561,3 +561,31 @@ export function findDockDevice(hass: HomeAssistant, vacuumDeviceId: string): str
   }
   return undefined;
 }
+
+/** How far a run has got, and whether that is a reading or a guess. */
+export interface VacuumProgress {
+  /** 0–1. */
+  value: number;
+  /** Worked out from the area cleaned, not read from the vacuum. */
+  estimated: boolean;
+}
+
+/**
+ * The run's progress: the vacuum's own percentage when it reports one (Dreame
+ * and some others do), else the area cleaned so far against the area of a
+ * whole run, which the user gives. Roborock reports no percentage, and the
+ * cleaned area is the one figure that grows with the job. Neither, no bar.
+ */
+export function vacuumProgress(
+  percent: number | undefined,
+  area: number | undefined,
+  fullArea: number | undefined,
+): VacuumProgress | undefined {
+  if (percent !== undefined && Number.isFinite(percent)) {
+    return { value: Math.min(1, Math.max(0, percent / 100)), estimated: false };
+  }
+  if (area !== undefined && Number.isFinite(area) && fullArea !== undefined && fullArea > 0) {
+    return { value: Math.min(1, Math.max(0, area / fullArea)), estimated: true };
+  }
+  return undefined;
+}

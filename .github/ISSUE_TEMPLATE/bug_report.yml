@@ -64,6 +64,7 @@ body:
         - System (m3-system-card)
         - Tariff (m3-tariff-card)
         - Time (m3-time-card)
+        - Timer (m3-timer-card)
         - Todo (m3-todo-card)
         - Top Consumers (m3-top-consumers-card)
         - Updates (m3-updates-card)

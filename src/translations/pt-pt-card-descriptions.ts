@@ -30,6 +30,7 @@ export const portuguesePtCardDescriptions = new Map([
   ["m3-leak-card", "Resumo dos sensores de fuga de água, com indicação discreta em repouso e alarme quando há uma fuga."],
   ["m3-light-card", "Controlo de iluminação com ajuste de brilho, temperatura de cor e roda de cores."],
   ["m3-heating-card", "Todos os termóstatos como mosaicos que enchem até à temperatura alvo; mantenha premido e arraste, ou use as setas, para a alterar."],
+  ["m3-timer-card", "Os temporizadores de uma lista de temporizadores (Home Assistant 2026.12), como os de um assistente de voz: tempo restante, linha de progresso ondulada, pausa, +1 min e cancelar."],
   ["m3-lights-overview-card", "Luzes agrupadas por área, com filtros separados para apresentação e controlo."],
   ["m3-media-card", "Leitor multimédia com cores da capa, controlos de progresso e volume e navegação na biblioteca."],
   ["m3-multi-graph-card", "Vários sensores do mesmo tipo num gráfico interativo, com destaque para a série selecionada."],

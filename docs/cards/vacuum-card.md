@@ -90,6 +90,21 @@ stroke running *along* an axis fills its own row or column and is kept.
 without `object-view-box` (Firefox, at the time of writing) also show the whole
 picture — the declaration is simply ignored, and nothing else changes.
 
+## Progress
+
+`show_progress: true` puts the printer card's wave under the header while
+the vacuum is cleaning; paused, it lies flat. A vacuum that reports its own
+percentage (Dreame, and others with a `cleaning_progress` sensor, or any
+sensor given as `progress_entity`) fills it from that. Roborock reports none,
+so there the bar is the area cleaned so far against `progress_area`, the
+area of a whole run, and says so: the figure reads "~40 %", with "12 / 36 m²"
+beside it. A run of a few rooms fills it only part way.
+
+```yaml
+show_progress: true
+progress_area: 36
+```
+
 ## Zooming the map
 
 Rather than crop the picture to fill the box — which would hide rooms — the map
@@ -250,11 +265,13 @@ something.
 | `collapsible` | boolean | `false` | Folds the blocks below the primary buttons. State, battery and Start/Pause stay in view. |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
 | `fold_when_idle` | boolean | `false` | Fold by itself when the robot is back at its dock, once; a card opened while idle stays open |
-| `collapse_blocks` | list | all | Which blocks the fold hides: `map`, `rooms`, `fan_speed`, `mop`, `buttons`, `chips`. Left out, it hides all of them. |
+| `collapse_blocks` | list | all | Which blocks the fold hides: `progress`, `map`, `rooms`, `fan_speed`, `mop`, `buttons`, `chips`. Left out, it hides all of them. |
 | `default_collapsed` | boolean | `false` | Whether it starts folded. |
 | `collapse_state_entity` | string | — | An `input_boolean` holding the fold, so it survives a different browser and an automation can fold it. |
 | `collapse_memory` | `device` \| `session` | `device` | Where the fold is remembered without a helper entity. |
 | `states` | list | — | Custom status texts. First match wins; each rule takes `value`/`regex`/`above`/`below` plus `label`, `icon`, `color`. |
+| `show_progress` | boolean | `false` | A wave under the header while the vacuum is out, as on the printer card. See below. |
+| `progress_area` | number | — | The area of a whole run in m², for a vacuum that reports no percentage. |
 | `show_map` | boolean | `true` | The live map preview. |
 | `map_height` | number | `360` | Height of the map preview in px. |
 | `show_rooms` | boolean | `true` | The room chips. |

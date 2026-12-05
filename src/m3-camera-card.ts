@@ -99,6 +99,7 @@ import {
   type HistoryRow,
 } from "./shared/camera-events";
 import { LiveController, imageRetryDelay, liveMode, playerShowsPicture, snapshotUrl } from "./shared/camera-stream";
+import { panBy, toggleZoomAt, zoomAt, ZOOM_NONE, type ZoomState } from "./shared/zoom-pan";
 
 console.info(
   `%c M3-CAMERA-CARD %c v${CARD_VERSION} `,
@@ -593,6 +594,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._endLinger();
     this._frozen = undefined;
     this._selected = camera;
+    this._resetZoom();
     this._everLoaded = false;
     this._slowFail = false;
     this._stillAskedAt = Date.now();
@@ -947,6 +949,105 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
   private _onFullscreenChange = (): void => {
     this._inFullscreen = !!this.shadowRoot?.fullscreenElement;
+    if (!this._inFullscreen) this._resetZoom();
+  };
+
+  // ---- zoom in full screen ----------------------------------------------
+  // Two fingers pinch, one finger drags a zoomed picture, a double tap goes
+  // in at that point and out again, the mouse wheel zooms on a desktop. The
+  // picture is moved with a transform from a custom property on the host,
+  // so a frame of the live video is never re-rendered for it.
+
+  private _zoom: ZoomState = ZOOM_NONE;
+  private _pointers = new Map<number, { x: number; y: number; downX: number; downY: number }>();
+  private _pinch?: { d: number; mx: number; my: number };
+  private _lastTap?: { at: number; x: number; y: number };
+
+  private _applyZoom(): void {
+    const z = this._zoom;
+    if (z.s === 1) this.style.removeProperty("--m3-cam-zoom");
+    else this.style.setProperty("--m3-cam-zoom", `translate(${z.x}px, ${z.y}px) scale(${z.s})`);
+  }
+
+  private _resetZoom(): void {
+    this._zoom = ZOOM_NONE;
+    this._pointers.clear();
+    this._pinch = undefined;
+    this._lastTap = undefined;
+    this._applyZoom();
+  }
+
+  private _pinchOf(rect: DOMRect): { d: number; mx: number; my: number } {
+    const [a, b] = [...this._pointers.values()];
+    return {
+      d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+      mx: (a.x + b.x) / 2 - rect.left,
+      my: (a.y + b.y) / 2 - rect.top,
+    };
+  }
+
+  private _zoomDown = (e: PointerEvent): void => {
+    if (!this._inFullscreen || (e.target as Element | null)?.closest?.("button")) return;
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    } catch {
+      // A pointer that is already gone cannot be captured; the zoom works without.
+    }
+    this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, downX: e.clientX, downY: e.clientY });
+    if (this._pointers.size === 2) this._pinch = this._pinchOf((e.currentTarget as HTMLElement).getBoundingClientRect());
+  };
+
+  private _zoomMove = (e: PointerEvent): void => {
+    const p = this._pointers.get(e.pointerId);
+    if (!this._inFullscreen || !p) return;
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    if (this._pointers.size >= 2 && this._pinch) {
+      const now = this._pinchOf(rect);
+      let z = zoomAt(this._zoom, now.d / this._pinch.d, now.mx, now.my, rect.width, rect.height);
+      z = panBy(z, now.mx - this._pinch.mx, now.my - this._pinch.my, rect.width, rect.height);
+      this._pinch = now;
+      this._zoom = z;
+    } else if (this._zoom.s > 1) {
+      this._zoom = panBy(this._zoom, dx, dy, rect.width, rect.height);
+    } else {
+      return;
+    }
+    e.preventDefault();
+    this._applyZoom();
+  };
+
+  private _zoomUp = (e: PointerEvent): void => {
+    const p = this._pointers.get(e.pointerId);
+    if (!p) return;
+    const wasSingle = this._pointers.size === 1;
+    this._pointers.delete(e.pointerId);
+    if (this._pointers.size < 2) this._pinch = undefined;
+    if (!wasSingle || e.type === "pointercancel") return;
+    // A tap that did not move: two of them close together toggle the zoom.
+    if (Math.hypot(e.clientX - p.downX, e.clientY - p.downY) > 10) return;
+    const now = Date.now();
+    const last = this._lastTap;
+    if (last && now - last.at < 320 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40) {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      this._zoom = toggleZoomAt(this._zoom, e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
+      this._applyZoom();
+      this._lastTap = undefined;
+    } else {
+      this._lastTap = { at: now, x: e.clientX, y: e.clientY };
+    }
+  };
+
+  private _zoomWheel = (e: WheelEvent): void => {
+    this._touch();
+    if (!this._inFullscreen) return;
+    e.preventDefault();
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    this._zoom = zoomAt(this._zoom, Math.exp(-e.deltaY * 0.0015), e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
+    this._applyZoom();
   };
 
   /**
@@ -1158,7 +1259,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
   private _ago(ms: number): string {
     const minutes = Math.floor((this._now - ms) / 60_000);
-    return minutes < 1 ? this._t("camera_just_now") : this._t("camera_minutes_ago", { n: minutes });
+    if (minutes < 1) return this._t("camera_just_now");
+    if (minutes < 60) return this._t("camera_minutes_ago", { n: minutes });
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return this._t("camera_hours_ago", { n: hours });
+    return this._t("camera_days_ago", { n: Math.floor(hours / 24) });
   }
 
   private _defaultIcon(cam: CameraEntry): string {
@@ -1596,9 +1701,17 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       <div
         class="swiper stage"
         style=${`border-radius: ${CAMERA_STAGE_RADIUS}px;`}
-        @pointerdown=${this._touch}
-        @pointermove=${this._touch}
-        @wheel=${this._touch}
+        @pointerdown=${(e: PointerEvent) => {
+          this._touch();
+          this._zoomDown(e);
+        }}
+        @pointermove=${(e: PointerEvent) => {
+          this._touch();
+          this._zoomMove(e);
+        }}
+        @pointerup=${this._zoomUp}
+        @pointercancel=${this._zoomUp}
+        @wheel=${this._zoomWheel}
         @keydown=${this._touch}
         @touchstart=${stopSwipe}
         @touchmove=${stopSwipe}
@@ -1614,7 +1727,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             : stale
               ? html`<span class="pill"><ha-icon icon="mdi:image-off-outline"></ha-icon>${this._t("camera_no_current_picture")}</span>`
               : !unavailable && this._stillAt
-                ? html`<span class="pill"><ha-icon icon="mdi:image-outline"></ha-icon>${this._t("camera_still", { time: this._time(this._stillAt) })}</span>`
+                ? html`<span
+                    class="pill compact"
+                    title=${this._t("camera_still", { time: this._time(this._stillAt) })}
+                    aria-label=${this._t("camera_still", { time: this._time(this._stillAt) })}
+                    ><ha-icon icon="mdi:image-outline"></ha-icon>${this._time(this._stillAt)}</span
+                  >`
                 : nothing}
         </div>
         <div class="pills top-right">
@@ -1703,7 +1821,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             </div>`
           : nothing}
         ${options.length
-          ? html`<div class="presets" role="group" aria-label=${prefix ?? this._t("camera_presets")}>
+          ? html`<div
+              class="presets"
+              role="group"
+              aria-label=${prefix ?? this._t("camera_presets")}
+              style=${`--m3-camera-presets-min: calc(${Math.max(...labels.map((l) => l.trim().length))}ch + 30px);`}
+            >
               <span class="presets-label">${prefix ?? this._t("camera_presets")}</span>
               <div class="preset-grid">
                 ${options.map(
@@ -1967,9 +2090,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const max = this._config?.max_events ?? DEFAULT_CAMERA_MAX_EVENTS;
     const midnight = new Date(this._now);
     midnight.setHours(0, 0, 0, 0);
+    // "Today" only while every event shown is from today; once yesterday's
+    // evening is in the row too, the heading names the hours it covers.
+    const today = events.filter((e) => e.at >= midnight.getTime()).length;
     const heading =
-      hours <= 24
-        ? this._t("camera_events_today", { n: events.filter((e) => e.at >= midnight.getTime()).length })
+      hours <= 24 && today === events.length
+        ? this._t("camera_events_today", { n: today })
         : this._t("camera_events_hours", { h: hours, n: events.length });
     if (!events.length) return html``;
     const all = this._config?.events_all_action;
@@ -2117,6 +2243,17 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       .stage:fullscreen {
         border-radius: 0 !important;
         background: #000;
+        /* The fingers zoom the picture, not the page. */
+        touch-action: none;
+      }
+      /* In full screen every layer shows the whole picture, black around it
+         (not a blown-up copy behind it), and they zoom and move together. */
+      .stage:fullscreen .still,
+      .stage:fullscreen .last-picture,
+      .stage:fullscreen .live {
+        object-fit: contain;
+        transform: var(--m3-cam-zoom, none);
+        transform-origin: 0 0;
       }
       .still,
       .live {
@@ -2239,6 +2376,20 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .pill ha-icon {
         --mdc-icon-size: 16px;
+      }
+      /* The still's time: small, so it hides as little of the picture as it can. */
+      .pill.compact {
+        gap: 4px;
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 11px;
+        font-size: 11px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        background: color-mix(in srgb, #000 45%, transparent);
+      }
+      .pill.compact ha-icon {
+        --mdc-icon-size: 13px;
       }
       .pill.kind {
         color: #1c1c1c;
@@ -2372,9 +2523,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         background: ${unsafeCSS(CAMERA_PERSON_COLOR)};
         color: #1c1c1c;
       }
-      /* Pan and tilt on the left as a cross, the saved positions beside it. */
+      /* Pan and tilt on the left as a cross, the saved positions beside it;
+         when their names need more room than is left there, they go below. */
       .controls {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 16px;
         padding: 4px 0;
@@ -2422,8 +2575,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         background: color-mix(in srgb, var(--primary-text-color) 14%, transparent);
       }
       .presets {
-        flex: 1;
-        min-width: 0;
+        flex: 1 1 0;
+        min-width: min(100%, var(--m3-camera-presets-min, 120px));
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -2433,14 +2586,19 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         font-weight: 600;
         color: var(--cam-secondary);
       }
+      /* Each position as wide as its name: short ones stay round, long ones
+         become pills, and a row shares out what is left over. */
       .preset-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+        display: flex;
+        flex-wrap: wrap;
         gap: 8px;
       }
       .preset {
+        flex: 1 0 auto;
+        min-width: 44px;
+        max-width: 100%;
         height: 44px;
-        padding: 0 8px;
+        padding: 0 14px;
         border-radius: 22px;
         border: none;
         font: inherit;

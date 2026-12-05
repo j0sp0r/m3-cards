@@ -12,6 +12,7 @@ export * from "./m3-climate-card";
 export * from "./m3-badge";
 export * from "./m3-climate-card-mini";
 export * from "./m3-heating-card";
+export * from "./m3-timer-card";
 export * from "./m3-button-card";
 export * from "./m3-progress-card";
 export * from "./m3-energy-card";

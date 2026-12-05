@@ -252,6 +252,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       { name: "light_entity", selector: { entity: { domain: ["light", "switch"] } } },
       { name: "show_camera", selector: { boolean: {} } },
       { name: "camera_live", selector: { boolean: {} } },
+      { name: "finished_picture", selector: { text: {} } },
       {
         name: "camera_refresh",
         selector: { number: { min: 2, max: 120, mode: "box", unit_of_measurement: "s" } },
@@ -473,6 +474,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       notify_service: "editor_notify_service",
       show_camera: "editor_printer_show_camera",
       camera_live: "editor_printer_camera_live",
+      finished_picture: "editor_printer_finished_picture",
       camera_refresh: "editor_printer_camera_refresh",
       show_progress: "editor_printer_show_progress",
       show_temps: "editor_printer_show_temps",
@@ -581,6 +583,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       light_entity: cfg.light_entity ?? "",
       show_camera: cfg.show_camera ?? true,
       camera_live: cfg.camera_live ?? false,
+      finished_picture: cfg.finished_picture ?? "",
       camera_refresh: cfg.camera_refresh ?? PRINTER_CAMERA_REFRESH_S,
     };
     const foldData = {

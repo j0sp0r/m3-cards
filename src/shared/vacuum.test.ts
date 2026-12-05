@@ -10,6 +10,7 @@ import {
   pickMapCamera,
   optimisticActivity,
   primaryIntent,
+  vacuumProgress,
   resolveActivity,
   supportsFeature,
 } from "./vacuum";
@@ -487,5 +488,23 @@ describe("activityIcon", () => {
   it("keeps a mark for the two states worth noticing from across the room", () => {
     expect(activityIcon("error")).toBe("mdi:robot-vacuum-alert");
     expect(activityIcon("unavailable")).toBe("mdi:robot-vacuum-off");
+  });
+});
+
+describe("vacuumProgress", () => {
+  it("takes the vacuum's own percentage first", () => {
+    expect(vacuumProgress(40, 10, 36)).toEqual({ value: 0.4, estimated: false });
+    expect(vacuumProgress(140, undefined, undefined)).toEqual({ value: 1, estimated: false });
+  });
+
+  it("estimates from the area when there is no percentage", () => {
+    expect(vacuumProgress(undefined, 9, 36)).toEqual({ value: 0.25, estimated: true });
+    expect(vacuumProgress(undefined, 50, 36)).toEqual({ value: 1, estimated: true });
+  });
+
+  it("draws nothing without either", () => {
+    expect(vacuumProgress(undefined, 9, undefined)).toBeUndefined();
+    expect(vacuumProgress(undefined, 9, 0)).toBeUndefined();
+    expect(vacuumProgress(undefined, undefined, 36)).toBeUndefined();
   });
 });

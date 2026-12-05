@@ -1049,7 +1049,19 @@ export interface M3VacuumCardConfig extends VacuumEntityOverrides, NotifyConfigB
    * margin and all.
    */
   map_fit?: VacuumMapFit;
+  /**
+   * A wave under the header while the vacuum is out, as on the printer card.
+   * Off by default. Fed by the vacuum's own percentage (`progress_entity`,
+   * found on the device when it has one), else by the area cleaned so far
+   * against `progress_area`.
+   */
   show_progress?: boolean;
+  /**
+   * The area of a whole run in m², for a vacuum that reports no percentage
+   * (Roborock): the bar is the area cleaned so far against this. A run of a
+   * few rooms fills it only part way.
+   */
+  progress_area?: number;
   show_rooms?: boolean;
   /**
    * The areas the vacuum can be sent to, as Home Assistant area ids, in the
@@ -1219,6 +1231,7 @@ export type VacuumBlock =
   /** Start/Pause and its neighbours. Folds only when named: a list left out
    *  keeps them, as before the block existed. */
   | "controls"
+  | "progress"
   | "map"
   | "rooms"
   | "fan_speed"
@@ -1487,6 +1500,13 @@ export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig,
   show_camera?: boolean;
   camera_refresh?: number;
   camera_live?: boolean;
+  /**
+   * Shown in place of the camera once a job has finished: an image or camera
+   * entity, or a URL such as `/local/printer/last-print.jpg`, holding a shot
+   * taken shortly before the end — by then the bed has gone down out of view.
+   * An automation takes it; the card only shows it.
+   */
+  finished_picture?: string;
   show_progress?: boolean;
   show_temps?: boolean;
   show_speed?: boolean;
@@ -5077,6 +5097,34 @@ export interface M3HeatingCardConfig extends DetailModeConfig {
   shape_by_state?: boolean;
   chips?: M3HeatingChipConfig[];
   glass_background?: boolean;
+  card_background?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_version?: string;
+}
+
+/** custom:m3-timer-card — the timers of a `timer_list` entity (HA 2026.12). */
+export interface M3TimerCardConfig extends DetailModeConfig {
+  type: string;
+  /** The `timer_list` entity; left out, the first one there is. */
+  entity?: string;
+  name?: string;
+  icon?: string;
+  /** The running timers' colour. */
+  color?: string;
+  /** Pause / resume, +1 min and cancel under each timer. Default true. */
+  show_controls?: boolean;
+  /** A finished timer stays a few minutes, with a button to clear it. Default true. */
+  show_finished?: boolean;
+  /** No timers, no card. Default false. */
+  hide_when_empty?: boolean;
+  show_header?: boolean;
+  /** The wave of a running timer: travelling (`wavy`) or a plain line (`flat`). */
+  wave_style?: "wavy" | "flat";
+  animation?: "auto" | "off";
+  glass_background?: boolean;
+  radius?: number;
+  corners?: CornerRadiusConfig;
   card_background?: string;
   text_color?: string;
   secondary_text_color?: string;

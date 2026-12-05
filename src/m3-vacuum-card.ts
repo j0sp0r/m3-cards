@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues } from "lit";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
@@ -50,7 +50,16 @@ import {
   CARD_VERSION,
   VACUUM_CAMERA_MAP_ACTIVE_MS,
   VACUUM_CAMERA_MAP_IDLE_MS,
+  VACUUM_WAVE_AMPLITUDE,
+  VACUUM_WAVE_AMPLITUDE_LERP,
+  VACUUM_WAVE_GAP,
+  VACUUM_WAVE_PHASE_SPEED,
+  VACUUM_WAVE_STROKE,
+  VACUUM_WAVE_SVG_HEIGHT,
+  VACUUM_WAVE_WAVELENGTH,
 } from "./const";
+import { buildWavePath } from "./shared/wave";
+import { VisibleTicker } from "./shared/visible-ticker";
 import { localize, type TranslationKey } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { PanZoom, type PanZoomState, PAN_ZOOM_IDENTITY } from "./shared/pan-zoom";
@@ -58,7 +67,7 @@ import { contentInset, insetCss } from "./shared/image-crop";
 import { acknowledgeReminder, reminderStates } from "./shared/vacuum-reminders";
 import { stopSwipe } from "./shared/swipe";
 import { activateOnKey } from "./shared/a11y";
-import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
+import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
 import {
   renderLevelSlider,
   levelSliderStyles,
@@ -101,6 +110,7 @@ import {
   resolveActivity,
   type DiscoveredVacuum,
   type VacuumActivity,
+  vacuumProgress,
 } from "./shared/vacuum";
 import { openEntityDetail } from "./shared/entity-detail";
 
@@ -133,6 +143,22 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   /** Bumped when the optimistic state expires, to force one more render. */
   @state() private _tick = 0;
   @state() private _fanPressed = false;
+
+  // ---- the progress wave, as on the printer card -----------------------------
+  // Out of Lit's reactive state on purpose: the frame loop writes one path
+  // attribute rather than rendering the whole card, map and all, sixty times
+  // a second. Only the measured width renders.
+  @state() private _waveWidth = 0;
+  private _waveObserver?: ResizeObserver;
+  private _waveObserved?: Element;
+  private _wavePhase = 0;
+  private _waveAmplitude = VACUUM_WAVE_AMPLITUDE;
+  /** Full height while cleaning, flat while paused. */
+  private _waveTarget = VACUUM_WAVE_AMPLITUDE;
+  private _waveDrawn = false;
+  private _waveGeom?: { end: number; mid: number };
+  private _waveTicker = new VisibleTicker(this, () => this._tickWave());
+  private _waveTicking = false;
   /**
    * What the card last asked for, shown until the 30-second poll catches up.
    * Without it a drag snaps back to the old value a moment after releasing.
@@ -221,6 +247,9 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     this._popupCard.reset();
     if (this._fanSettle) clearTimeout(this._fanSettle);
     this._stopMapTimer();
+    this._setWaveTicking(false);
+    this._waveObserver?.disconnect();
+    this._waveObserved = undefined;
     for (const t of Object.values(this._selectTimers)) clearTimeout(t);
     this._selectTimers = {};
   }
@@ -303,6 +332,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
 
   protected updated(): void {
     this._chipRow.sync(this.renderRoot);
+    this._syncWave();
     this._syncMapTimer();
     this._maybeSyncPopupCard();
     if (this._popupCardEl && this.hass) this._popupCardEl.hass = this.hass;
@@ -542,6 +572,9 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     const folded = !!this._config.collapsible && this._folded;
     const foldable = this._config.collapse_blocks;
     const hidden = (block: VacuumBlock): boolean => foldHides(block, folded, foldable);
+    // Cleared before the block draws, so a folded or finished bar leaves no
+    // geometry behind for the frame loop to keep moving.
+    this._waveGeom = undefined;
 
     return html`
       <ha-card
@@ -564,6 +597,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
           }`}
         >
           ${this._renderHeader(activity, pending)}
+          ${hidden("progress") ? nothing : this._renderProgress(activity)}
           ${folded && foldable?.includes("controls") ? nothing : this._renderPrimaryRow(activity, pending)}
           ${hidden("map") ? nothing : this._renderMap()}
           ${hidden("rooms") ? nothing : this._renderRooms(unavailable)}
@@ -866,6 +900,142 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         </div>
       </div>
     `;
+  }
+
+  // ---- progress -------------------------------------------------------------
+
+  /**
+   * Only while a run is on — cleaning or paused in the middle of one. Docked,
+   * there is no job to measure, and a bar at zero says nothing.
+   */
+  private _renderProgress(activity: VacuumActivity) {
+    const cfg = this._config!;
+    if (cfg.show_progress !== true) return nothing;
+    if (activity !== "cleaning" && activity !== "paused") return nothing;
+    const area = this._numeric(this._entity("area_entity", "area"));
+    const progress = vacuumProgress(
+      this._numeric(this._entity("progress_entity", "progress")),
+      area,
+      cfg.progress_area,
+    );
+    if (!progress) return nothing;
+
+    // Flat while paused: the shape says "stopped" before the words do.
+    this._waveTarget = activity === "paused" ? 0 : VACUUM_WAVE_AMPLITUDE;
+    if (!this._waveDrawn || isReducedMotion()) this._waveAmplitude = this._waveTarget;
+
+    const width = this._waveWidth;
+    const height = VACUUM_WAVE_SVG_HEIGHT;
+    const mid = height / 2;
+    const gapHalf = VACUUM_WAVE_GAP / 2;
+    const filledX = progress.value * width;
+    const end = Math.max(0, filledX - gapHalf);
+    const trackStart = Math.min(width, filledX + gapHalf);
+    const drawWave = width > 0 && end > 1;
+    this._waveGeom = drawWave ? { end, mid } : undefined;
+    if (width > 0) this._waveDrawn = true;
+
+    const percent = `${progress.estimated ? "~" : ""}${Math.round(progress.value * 100)} %`;
+    // Estimated, the figures it comes from are said too, so a run of two
+    // rooms that stops at a third of the bar is not a mystery.
+    const basis =
+      progress.estimated && area !== undefined
+        ? `${formatNumber(this._language, area, { maximumFractionDigits: 1 })} / ${formatNumber(
+            this._language,
+            cfg.progress_area!,
+            { maximumFractionDigits: 1 },
+          )} m²`
+        : "";
+
+    return html`
+      <div class="progress">
+        <div class="wave-box">
+          ${width > 0
+            ? html`<svg class="wave" viewBox=${`0 0 ${width} ${height}`} width=${width} height=${height} aria-hidden="true">
+                ${trackStart < width - 1
+                  ? svg`<line class="wave-rest" x1=${trackStart} y1=${mid} x2=${width} y2=${mid}></line>`
+                  : nothing}
+                ${drawWave
+                  ? svg`<path class="wave-fill" d=${buildWavePath(0, end, this._waveAmplitude, VACUUM_WAVE_WAVELENGTH, this._wavePhase, mid)}></path>`
+                  : nothing}
+              </svg>`
+            : nothing}
+        </div>
+        <div class="progress-caption">
+          <span>${basis}</span>
+          <span class="progress-value">${percent}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  /** Starts the frame loop while there is something to move, and stops it after. */
+  private _syncWave(): void {
+    const box = this.renderRoot.querySelector(".wave-box");
+    if (box && box !== this._waveObserved) {
+      this._waveObserver ??= new ResizeObserver((entries) => {
+        const w = entries[0]?.contentRect.width ?? 0;
+        if (w && Math.abs(w - this._waveWidth) > 0.5) this._waveWidth = w;
+      });
+      if (this._waveObserved) this._waveObserver.unobserve(this._waveObserved);
+      this._waveObserver.observe(box);
+      this._waveObserved = box;
+      const w = box.getBoundingClientRect().width;
+      if (w && Math.abs(w - this._waveWidth) > 0.5) this._waveWidth = w;
+    } else if (!box && this._waveObserved) {
+      this._waveObserver?.unobserve(this._waveObserved);
+      this._waveObserved = undefined;
+      this._waveDrawn = false;
+    }
+    const easing = Math.abs(this._waveAmplitude - this._waveTarget) > 0.01;
+    this._setWaveTicking(
+      !!this._waveGeom &&
+        shouldAnimate(this._config?.animation) &&
+        !isReducedMotion() &&
+        (this._waveTarget > 0 || easing),
+    );
+  }
+
+  private _setWaveTicking(on: boolean): void {
+    if (on === this._waveTicking) return;
+    this._waveTicking = on;
+    if (on) {
+      this._waveTicker.setCadence("frame");
+      this._waveTicker.connect();
+    } else {
+      this._waveTicker.disconnect();
+    }
+  }
+
+  private _tickWave(): void {
+    const geom = this._waveGeom;
+    if (!geom) {
+      this._setWaveTicking(false);
+      return;
+    }
+    let changed = false;
+    const delta = this._waveTarget - this._waveAmplitude;
+    if (Math.abs(delta) > 0.01) {
+      this._waveAmplitude += delta * VACUUM_WAVE_AMPLITUDE_LERP;
+      changed = true;
+    } else if (this._waveAmplitude !== this._waveTarget) {
+      this._waveAmplitude = this._waveTarget;
+      changed = true;
+    }
+    if (this._waveTarget > 0) {
+      this._wavePhase -= VACUUM_WAVE_PHASE_SPEED;
+      changed = true;
+    }
+    if (!changed) {
+      this._setWaveTicking(false);
+      return;
+    }
+    this.renderRoot
+      .querySelector(".wave-fill")
+      ?.setAttribute(
+        "d",
+        buildWavePath(0, geom.end, this._waveAmplitude, VACUUM_WAVE_WAVELENGTH, this._wavePhase, geom.mid),
+      );
   }
 
   // ---- map ------------------------------------------------------------------
@@ -1684,6 +1854,51 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       ha-card.errored {
         outline: 2px solid var(--m3v-accent);
         outline-offset: -2px;
+      }
+
+      .progress {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      /* Measured, not stretched: the SVG is drawn at this box's real width. */
+      .wave-box {
+        height: ${unsafeCSS(VACUUM_WAVE_SVG_HEIGHT)}px;
+      }
+
+      .wave {
+        display: block;
+        overflow: visible;
+      }
+
+      .wave-fill,
+      .wave-rest {
+        fill: none;
+        stroke-width: ${unsafeCSS(VACUUM_WAVE_STROKE)};
+        stroke-linecap: round;
+        vector-effect: non-scaling-stroke;
+      }
+
+      .wave-fill {
+        stroke: var(--m3v-accent);
+      }
+
+      .wave-rest {
+        stroke: color-mix(in srgb, var(--m3p-text, currentColor) 12%, transparent);
+      }
+
+      .progress-caption {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+      }
+
+      .progress-value {
+        white-space: nowrap;
       }
 
       .card-inner {
