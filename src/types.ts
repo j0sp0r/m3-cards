@@ -1930,21 +1930,88 @@ export interface AquariumDeviceConfig {
   name?: string;
   icon?: string;
   color?: string;
+  /**
+   * What a tap does: `toggle` switches, `confirm` asks first, `readonly` only
+   * shows the state. Default: `readonly` for heater, pump and filter (by slot
+   * or name), `toggle` otherwise.
+   */
+  mode?: "toggle" | "confirm" | "readonly";
 }
 
+/**
+ * A lighting phase. The old spelling `{device, start, end}` and the new
+ * `{type, from, to}` both read; `from`/`to` may be an input_datetime.
+ */
 export interface AquariumScheduleEntry {
-  device: "day" | "night";
-  start: string;
-  end: string;
+  device?: "day" | "night";
+  start?: string;
+  end?: string;
+  /** `day` light on, `night` night light, `pause` a break in the day, `co2` the CO₂ time. */
+  type?: "day" | "night" | "pause" | "co2";
+  from?: string;
+  to?: string;
   color?: string;
+}
+
+/** A care task: when it was last done, and how often it is due. */
+export interface AquariumTaskConfig {
+  name?: string;
+  icon?: string;
+  /** An input_datetime (or input_button) holding the last time. */
+  last?: string;
+  /** Same as `last`. */
+  entity?: string;
+  /** Due every this many days. */
+  interval_days?: number;
+  /** Due every day; the default without `interval_days`. */
+  daily?: boolean;
+  /** Daily: counts as overdue from this time on. */
+  due_time?: string;
+  /** The button's text, e.g. "Gefüttert". */
+  button_label?: string;
+  /** Instead of stamping `last` with now. No undo then. */
+  action?: HaActionConfig;
 }
 
 export type AquariumCameraStyle = "none" | "thumbnail" | "banner" | "live";
 
 export interface M3AquariumCardConfig extends NotifyConfigBase, DetailModeConfig {
   type: string;
+  /**
+   * `full` (default): the redesigned card. `compact`: one row. `classic`:
+   * the layout before 2.16, unchanged.
+   */
+  variant?: "full" | "compact" | "classic";
   name?: string;
   icon?: string;
+  /** The line under the name, e.g. "60 l · Shrimp". */
+  subtitle?: string;
+  /** The equipment; left out, the old slots and `extra_devices`. */
+  devices?: AquariumDeviceConfig[];
+  /** Equipment buttons per row before wrapping. @default 5 */
+  max_devices_per_row?: number;
+  /** The target water temperature; the band is ± `tolerance`. */
+  target?: number;
+  /** A number, input_number or climate entity holding the target. */
+  target_entity?: string;
+  /** @default 1 */
+  tolerance?: number;
+  /** The temperature band's ends. @default 18 / 30 */
+  scale_min?: number;
+  scale_max?: number;
+  /** Care tasks beyond feeding and cleaning. */
+  tasks?: AquariumTaskConfig[];
+  /** `button` a round button opening the live view, `banner` a strip behind the header. */
+  camera_mode?: "button" | "banner" | "none";
+  /** Compact variant: what a tap does. @default more-info */
+  tap_action?: HaActionConfig;
+  /** A fold arrow in the header; folded, the card is its compact row. */
+  collapsible?: boolean;
+  default_collapsed?: boolean;
+  collapse_state_entity?: string;
+  collapse_memory?: CollapseMemory;
+  scroll_on_expand?: boolean;
+  scroll_duration?: number;
   water_temperature_entity?: string;
   target_range?: [number, number];
   light_day?: AquariumDeviceConfig;

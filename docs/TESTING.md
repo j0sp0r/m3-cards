@@ -384,6 +384,15 @@ implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichze
 | Füttern: Erinnerung anlegen | Editor → Wartung → Füttern → Dienst wählen, Erinnerung einschalten | Eine Automation entsteht (Zeit, Benachrichtigungs-Aktion, Helferwechsel); ausschalten entfernt sie wieder |
 | Füttern: Benachrichtigung | Uhrzeit kurz in die Zukunft, nicht füttern | Benachrichtigung mit Knopf „Gefüttert ✓" kommt; Knopf tippen setzt den Helfer und die Benachrichtigung verschwindet. Bereits gefüttert: keine Benachrichtigung |
 | Füttern: Taster | Helfer anders setzen (Kachel, Taster), während die Benachrichtigung offen ist | Benachrichtigung verschwindet auf allen Handys (per `tag`) |
+| Neues Layout: alte Konfiguration | Eine Karte von vor 2.16 ohne Änderung laden | Neues Layout, alle Geräte, Füttern und Säubern da; Heizer und Pumpe schalten nicht, ein Tipp öffnet die Details |
+| Neues Layout: Temperatur | Wasser unter den Sollbereich (z. B. Soll höher stellen) | Zahl und Punkt koralle, Pill „X K unter Soll“, bei laufendem Heizer „· Heizer läuft“; Heizer an mit 0 W: Zeile „zieht keinen Strom“ |
+| Neues Layout: Lichtplan | Plan mit Pause und Phase über Mitternacht | „Tag“/„Pause“/„Nachtruhe“ und „Licht bis/ab“ stimmen; Balken teilt die Mitternachtsphase richtig |
+| Neues Layout: Pflege | Bei fälligem Füttern „Gefüttert“ tippen, dann „Rückgängig“ | Helfer steht auf jetzt, Zeile „Heute erledigt“; Rückgängig setzt den alten Zeitpunkt zurück |
+| Neues Layout: Rückfrage | Ein Gerät mit `mode: confirm` tippen | Dialog fragt; Abbrechen schaltet nicht, Bestätigen schaltet |
+| Neues Layout: nicht erreichbar | Ein Gerät auf `unavailable` | Gedimmt mit Warn-Badge, Tippen tut nichts |
+| Kompakt / eingeklappt | `variant: compact`; bzw. `collapsible: true` und einklappen | Eine Zeile: Phase, offene Aufgaben, Temperatur; Tippen öffnet die Details bzw. `tap_action` |
+| Kamera | `camera_mode: button` bzw. `banner` | Knopf öffnet das Livebild im Sheet; Banner zeigt das Standbild hinter dem Kopf, ohne Bild wieder der Knopf |
+| Klassisch | `variant: classic` | Exakt das alte Layout |
 
 ## M3 Updates Card
 

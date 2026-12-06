@@ -480,6 +480,10 @@ export class Sim {
         if (service === "install") return this.set(id, "off", { installed_version: s.attributes.latest_version });
         return;
       case "input_datetime":
+        // A helper with date and time: the care list's "last fed" and undo.
+        if (service === "set_datetime" && (data.datetime || data.date)) {
+          return this.set(id, data.datetime ?? `${data.date} ${data.time ?? "00:00:00"}`);
+        }
         if (service === "set_datetime" && data.time) {
           const [hh, mm] = String(data.time).split(":").map(Number);
           return this.set(id, `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:00`, { hour: hh, minute: mm });

@@ -426,10 +426,14 @@ function views() {
         { type: "custom:m3-printer-card", entity: "sensor.printer_status", progress_entity: "sensor.printer_progress", remaining_entity: "sensor.printer_remaining",
           layer_entity: "sensor.printer_layer", total_layers_entity: "sensor.printer_total_layers", job_name_entity: "sensor.printer_job",
           show_camera: false, show_ams: false },
-        { type: "custom:m3-aquarium-card", name: "Aquarium", water_temperature_entity: "sensor.aquarium_temperature", target_range: [24.5, 26],
+        { type: "custom:m3-aquarium-card", name: "Aquarium", subtitle: t("120 l · Guppies", "120 l · Guppys"),
+          water_temperature_entity: "sensor.aquarium_temperature", target: 25.5, tolerance: 0.8,
           light_day: { entity: "switch.aquarium_light" }, light_night: { entity: "switch.aquarium_moonlight" },
-          pump: { entity: "switch.aquarium_pump" }, heater: { entity: "switch.aquarium_heater" },
-          heater_power_entity: "sensor.aquarium_heater_power", ph_entity: "sensor.aquarium_ph" },
+          pump: { entity: "switch.aquarium_pump" }, heater: { entity: "switch.aquarium_heater" }, co2: { entity: "switch.aquarium_co2" },
+          heater_power_entity: "sensor.aquarium_heater_power", ph_entity: "sensor.aquarium_ph",
+          schedule: [{ type: "day", from: "09:00", to: "20:30" }, { type: "night", from: "20:30", to: "23:00" }, { type: "co2", from: "08:00", to: "19:30" }],
+          feeding_entity: "input_datetime.aquarium_fed", feeding_due_time: "09:00:00",
+          cleaning_entity: "input_datetime.aquarium_cleaned", cleaning_interval: 7, collapsible: true },
         // The author's own Google TV card: SmartTube, Netflix and Prime as
         // app buttons, started through the remote, lit while running.
         { type: "custom:m3-remote-card", entity: "remote.living_room_tv", name: "Google TV", detail_mode: "sheet",

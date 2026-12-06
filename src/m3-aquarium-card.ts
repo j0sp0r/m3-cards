@@ -71,6 +71,7 @@ import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { feedingStatus, type FeedingStatus } from "./shared/aquarium-feeding";
 import { iconWell } from "./shared/icon-well";
+import "./aquarium/aquarium-view";
 
 console.info(
   `%c M3-AQUARIUM-CARD %c v${CARD_VERSION} `,
@@ -143,6 +144,8 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3AquariumCardConfig;
+  /** The config as written: the new layout reads it without the classic defaults. */
+  @state() private _raw?: M3AquariumCardConfig;
   @state() private _cameraLoaded = false;
   @state() private _cameraError = false;
   @state() private _cameraExpanded = false;
@@ -205,7 +208,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
     const refreshS = this._config?.camera_refresh ?? DEFAULT_AQUARIUM_CAMERA_REFRESH_S;
     const entityId = this._config?.camera_entity;
     const style = this._config?.camera_style;
-    const key = `${entityId ?? ""}:${refreshS}:${style ?? ""}`;
+    const key = `${entityId ?? ""}:${refreshS}:${style ?? ""}:${this._config?.variant ?? ""}`;
     if (key === this._cameraRefreshKey) return;
     this._cameraRefreshKey = key;
     if (this._cameraRefreshTimer !== undefined) {
@@ -214,7 +217,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
     }
     // "live" embeds an actual video stream (see _renderCameraLive) — there's
     // no still image to periodically refresh in that mode.
-    if (!entityId || refreshS <= 0 || style === "live") return;
+    if (!entityId || refreshS <= 0 || style === "live" || !this._classic) return;
     this._cameraRefreshTimer = window.setInterval(() => {
       if (!this._cardVisible || document.hidden) return;
       this._cameraLoaded = false;
@@ -277,6 +280,8 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
+    // The new layout filters hass ticks itself, in m3-aquarium-view.
+    if (!this._classic) return true;
     return hassChangeMatters(changed, this.hass, [
       this._config?.water_temperature_entity,
       this._config?.heater_power_entity,
@@ -293,6 +298,8 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public setConfig(config: M3AquariumCardConfig): void {
+    if (!config) throw new Error("Invalid configuration");
+    this._raw = config;
     this._config = {
       glass_background: true,
       animation: "auto",
@@ -306,11 +313,16 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
     };
   }
 
+  private get _classic(): boolean {
+    return this._config?.variant === "classic";
+  }
+
   public getCardSize(): number {
-    return 3;
+    return this._config?.variant === "compact" ? 1 : 3;
   }
 
   public getGridOptions(): LovelaceGridOptions {
+    if (this._config?.variant === "compact") return { columns: 12, rows: "auto", min_columns: 6, min_rows: 1 };
     return {
       columns: 12,
       rows: "auto",
@@ -880,10 +892,12 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
     const phases: AquariumPhase[] = [];
     if (cfg.schedule?.length) {
       for (const entry of cfg.schedule) {
-        const start = this._parseTimeToMin(entry.start);
-        const end = this._parseTimeToMin(entry.end);
+        // The new spelling ({type, from, to}) reads here too.
+        const start = this._parseTimeToMin(entry.start ?? entry.from);
+        const end = this._parseTimeToMin(entry.end ?? entry.to);
         if (start === undefined || end === undefined) continue;
-        this._pushPhase(phases, entry.device, start, end, this._phaseColorFor(entry.device, entry.color));
+        const device = entry.device ?? entry.type ?? "day";
+        this._pushPhase(phases, device, start, end, this._phaseColorFor(device, entry.color));
       }
     } else if (cfg.schedule_entity && this.hass) {
       const entity = this.hass.states[cfg.schedule_entity];
@@ -1008,7 +1022,13 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
 
   protected render() {
     if (!this._config || !this.hass) return nothing;
+    if (!this._classic) return html`<m3-aquarium-view .hass=${this.hass} .config=${this._raw}></m3-aquarium-view>`;
+    return this._renderClassic();
+  }
 
+  /** `variant: classic`: the layout before 2.16, unchanged. */
+  private _renderClassic() {
+    if (!this._config || !this.hass) return nothing;
     const tiles = this._buildTiles();
     const phases = this._config.show_schedule !== false ? this._buildPhases() : [];
     const statusLine = this._scheduleStatusLine(phases) ?? this._deviceStatusLine(tiles);

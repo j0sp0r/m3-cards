@@ -6,6 +6,33 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Upgrading
+
+- **The aquarium card has a new layout.** An existing card shows in it
+  without any change to its config, and nothing is lost: the device slots
+  become the equipment group, feeding and cleaning become the care list, the
+  chips' facts move into the temperature pill and the list. The heater and the
+  pump no longer switch on a tap — set `mode: toggle` on them to keep that —
+  and `camera_style: thumbnail` / `live` become a camera button. The old
+  layout stays as `variant: classic`.
+
+### Changed
+
+- **Aquarium card, redesigned:** one accent colour, and every fact once. The
+  water temperature large, in the accent or coral outside its band, with a
+  pill ("2.4 K below target"), the target and "heater on", over a band with
+  the target range. The lighting day as a tonal panel with "Light until
+  18:00" and a 24-hour bar that knows pauses, CO₂ time and midnight. The
+  equipment as a connected button group, each device `toggle`, `confirm` or
+  `readonly`; unavailable ones dimmed with a badge. Care as a list group
+  ("Care · 1 open") with a button on what is due and an undo after it. The
+  camera as a round button opening the live view in a sheet, or a narrow
+  banner. New options: `variant` (`full`, `compact` — one row — or
+  `classic`), `subtitle`, `devices`, `max_devices_per_row`, `target`,
+  `target_entity`, `tolerance`, `scale_min`/`scale_max`, `tasks`,
+  `camera_mode`, `tap_action` and `collapsible` (folded, the compact row).
+  The old options all still read; the editor has the new ones.
+
 ### Added
 
 - **Heating card, `off_style: plain`:** a switched-off tile on the bare glass,

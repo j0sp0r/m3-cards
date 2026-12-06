@@ -28,6 +28,12 @@ const B = (v) => ["battery", "%", v];
 function devices() {
   const now = Date.now();
   const ago = (m) => new Date(now - m * 60e3).toISOString();
+  // An input_datetime's state, "YYYY-MM-DD HH:MM:SS" in local time, `days` from today.
+  const stamp = (days, h, m) => {
+    const d = new Date(now + days * 864e5);
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(h)}:${p(m)}:00`;
+  };
   const sensor = (id, [dc, unit, v], name, extra = {}) => [
     id,
     String(v),
@@ -306,6 +312,10 @@ function devices() {
       ["switch.aquarium_heater", "off", { friendly_name: "Aquarium Heater" }],
       sensor("sensor.aquarium_heater_power", W(0), "Heater Power"),
       ["sensor.aquarium_ph", "7.1", { friendly_name: "pH", state_class: "measurement" }],
+      ["switch.aquarium_co2", "on", { friendly_name: "CO2" }],
+      // Fed yesterday evening, cleaned three days ago: the care list's two states.
+      ["input_datetime.aquarium_fed", stamp(-1, 18, 10), { friendly_name: "Fed", has_date: true, has_time: true }],
+      ["input_datetime.aquarium_cleaned", stamp(-3, 17, 40), { friendly_name: "Cleaned", has_date: true, has_time: true }],
     ]],
 
     // The TV remote

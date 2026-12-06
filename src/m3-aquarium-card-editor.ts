@@ -68,16 +68,56 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
 
   // ---- schemas --------------------------------------------------------
 
+  private get _classic(): boolean {
+    return this._config?.variant === "classic";
+  }
+
   private _generalSchema(): SchemaEntry[] {
+    const variant = this._config?.variant ?? "full";
     return [
+      {
+        name: "variant",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "full", label: this._t("editor_aq_variant_full") },
+              { value: "compact", label: this._t("editor_aq_variant_compact") },
+              { value: "classic", label: this._t("editor_aq_variant_classic") },
+            ],
+          },
+        },
+      },
       { name: "name", selector: { text: {} } },
+      ...(variant === "classic" ? [] : [{ name: "subtitle", selector: { text: {} } }]),
       { name: "icon", selector: { icon: {} } },
+      ...(variant === "compact" ? [{ name: "tap_action", selector: { ui_action: {} } }] : []),
+      ...(variant === "full"
+        ? [
+            { name: "collapsible", selector: { boolean: {} } },
+            ...(this._config?.collapsible
+              ? [
+                  { name: "default_collapsed", selector: { boolean: {} } },
+                  { name: "collapse_state_entity", selector: { entity: { domain: "input_boolean" } } },
+                ]
+              : []),
+          ]
+        : []),
     ];
   }
 
   private _waterSchema(): SchemaEntry[] {
     return [
       { name: "water_temperature_entity", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
+      ...(this._classic
+        ? []
+        : [
+            { name: "target", selector: { number: { mode: "box", step: 0.1, unit_of_measurement: "°" } } },
+            { name: "target_entity", selector: { entity: { domain: ["number", "input_number", "climate"] } } },
+            { name: "tolerance", selector: { number: { mode: "box", min: 0, step: 0.1, unit_of_measurement: "K" } } },
+            { name: "scale_min", selector: { number: { mode: "box", step: 1, unit_of_measurement: "°" } } },
+            { name: "scale_max", selector: { number: { mode: "box", step: 1, unit_of_measurement: "°" } } },
+          ]),
       { name: "target_min", selector: { number: { mode: "box", step: 0.5, unit_of_measurement: "°" } } },
       { name: "target_max", selector: { number: { mode: "box", step: 0.5, unit_of_measurement: "°" } } },
       { name: "ph_entity", selector: { entity: { domain: "sensor" } } },
@@ -87,11 +127,32 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
     ];
   }
 
+  private _modeSchema(): SchemaEntry[] {
+    if (this._classic) return [];
+    return [
+      {
+        name: "mode",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "", label: this._t("editor_aq_mode_default") },
+              { value: "toggle", label: this._t("editor_aq_mode_toggle") },
+              { value: "confirm", label: this._t("editor_aq_mode_confirm") },
+              { value: "readonly", label: this._t("editor_aq_mode_readonly") },
+            ],
+          },
+        },
+      },
+    ];
+  }
+
   private _deviceSlotSchema(): SchemaEntry[] {
     return [
       { name: "entity", selector: { entity: { domain: ["light", "switch"] } } },
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
+      ...this._modeSchema(),
     ];
   }
 
@@ -104,10 +165,35 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
       { name: "entity", required: true, selector: { entity: { domain: ["light", "switch"] } } },
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
+      ...this._modeSchema(),
     ];
   }
 
   private _cameraSchema(): SchemaEntry[] {
+    return [
+      { name: "camera_entity", selector: { entity: { domain: "camera" } } },
+      ...(this._classic
+        ? []
+        : [
+            {
+              name: "camera_mode",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "button", label: this._t("editor_aq_camera_button") },
+                    { value: "banner", label: this._t("editor_aq_camera_banner") },
+                    { value: "none", label: this._t("editor_aquarium_camera_style_none") },
+                  ],
+                },
+              },
+            },
+            { name: "camera_refresh", selector: { number: { mode: "box", min: 0, step: 1, unit_of_measurement: "s" } } },
+          ]),
+    ];
+  }
+
+  private _classicCameraSchema(): SchemaEntry[] {
     return [
       { name: "camera_entity", selector: { entity: { domain: "camera" } } },
       {
@@ -147,12 +233,29 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
             options: [
               { value: "day", label: this._t("editor_aquarium_phase_day") },
               { value: "night", label: this._t("editor_aquarium_phase_night") },
+              ...(this._classic
+                ? []
+                : [
+                    { value: "pause", label: this._t("editor_aq_phase_pause") },
+                    { value: "co2", label: this._t("editor_aq_phase_co2") },
+                  ]),
             ],
           },
         },
       },
       { name: "start", required: true, selector: { time: {} } },
       { name: "end", required: true, selector: { time: {} } },
+    ];
+  }
+
+  private _taskSchema(): SchemaEntry[] {
+    return [
+      { name: "name", required: true, selector: { text: {} } },
+      { name: "icon", selector: { icon: {} } },
+      { name: "last", required: true, selector: { entity: { domain: ["input_datetime", "input_button"] } } },
+      { name: "interval_days", selector: { number: { mode: "box", min: 1, step: 1, unit_of_measurement: "d" } } },
+      { name: "due_time", selector: { time: {} } },
+      { name: "button_label", selector: { text: {} } },
     ];
   }
 
@@ -202,6 +305,24 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       cleaning_notify_title: "editor_notify_title",
+      variant: "editor_aq_variant",
+      subtitle: "editor_aq_subtitle",
+      tap_action: "editor_tap_action",
+      collapsible: "editor_vacuum_collapsible",
+      default_collapsed: "editor_vacuum_default_collapsed",
+      collapse_state_entity: "editor_appliance_collapse_state_entity",
+      target: "editor_aq_target",
+      target_entity: "editor_aq_target_entity",
+      tolerance: "editor_aq_tolerance",
+      scale_min: "editor_aq_scale_min",
+      scale_max: "editor_aq_scale_max",
+      mode: "editor_aq_mode",
+      camera_mode: "editor_aq_camera_mode",
+      max_devices_per_row: "editor_aq_per_row",
+      last: "editor_aq_task_last",
+      interval_days: "editor_aq_task_interval",
+      due_time: "editor_aq_task_due_time",
+      button_label: "editor_aq_task_button",
       cleaning_notify_message: "editor_notify_message",
       name: "editor_name",
       icon: "editor_icon",
@@ -248,8 +369,14 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
 
   private _targetRangeChanged(ev: CustomEvent): void {
     if (!this._config) return;
-    const v = ev.detail.value as { target_min: number; target_max: number };
-    this._config = { ...this._config, target_range: [v.target_min, v.target_max] };
+    // The water form carries more than the range: every field goes through,
+    // the two range ends folded into target_range.
+    const { target_min, target_max, ...rest } = ev.detail.value as Record<string, unknown> & { target_min: number; target_max: number };
+    const next: Record<string, unknown> = { ...this._config, ...rest, target_range: [target_min, target_max] };
+    for (const key of ["target", "target_entity", "tolerance", "scale_min", "scale_max"]) {
+      if (next[key] === "" || next[key] === undefined || next[key] === null) delete next[key];
+    }
+    this._config = next as unknown as M3AquariumCardConfig;
     fireEvent(this, "config-changed", { config: this._config });
   }
 
@@ -482,7 +609,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
     } else {
       this._config = {
         ...this._config,
-        [slot]: { entity: value.entity, name: value.name || undefined, icon: value.icon || undefined },
+        [slot]: { entity: value.entity, name: value.name || undefined, icon: value.icon || undefined, mode: value.mode || undefined },
       };
     }
     fireEvent(this, "config-changed", { config: this._config });
@@ -499,7 +626,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
     if (!this._config) return;
     const extra = [...(this._config.extra_devices ?? [])];
     const value = ev.detail.value as AquariumDeviceConfig;
-    extra[index] = { entity: value.entity ?? "", name: value.name || undefined, icon: value.icon || undefined, color: extra[index]?.color };
+    extra[index] = { entity: value.entity ?? "", name: value.name || undefined, icon: value.icon || undefined, mode: value.mode || undefined, color: extra[index]?.color };
     this._config = { ...this._config, extra_devices: extra };
     fireEvent(this, "config-changed", { config: this._config });
   }
@@ -531,7 +658,15 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
     if (!this._config) return;
     const phases = [...(this._config.schedule ?? [])];
     const value = ev.detail.value as AquariumScheduleEntry;
-    phases[index] = { device: value.device ?? "day", start: value.start ?? "", end: value.end ?? "", color: phases[index]?.color };
+    const kind = (value.device ?? "day") as string;
+    const start = value.start ?? "";
+    const end = value.end ?? "";
+    // Day and night keep the old spelling, which the classic layout reads too;
+    // a pause or the CO₂ time only exist in the new one.
+    phases[index] =
+      kind === "pause" || kind === "co2"
+        ? { type: kind, from: start, to: end, color: phases[index]?.color }
+        : { device: kind as "day" | "night", start, end, color: phases[index]?.color };
     this._config = { ...this._config, schedule: phases };
     fireEvent(this, "config-changed", { config: this._config });
   }
@@ -609,7 +744,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
         <div class="slot-label">${this._t(labelKey)}</div>
         <ha-form
           .hass=${this.hass}
-          .data=${{ entity: cfg?.entity ?? "", name: cfg?.name ?? "", icon: cfg?.icon ?? "" }}
+          .data=${{ entity: cfg?.entity ?? "", name: cfg?.name ?? "", icon: cfg?.icon ?? "", mode: cfg?.mode ?? "" }}
           .schema=${this._deviceSlotSchema()}
           .computeLabel=${this._computeLabel}
           @value-changed=${(ev: CustomEvent) => this._deviceSlotChanged(slot, ev)}
@@ -629,13 +764,85 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
     `;
   }
 
+  private _renderTasks() {
+    const tasks = this._config?.tasks ?? [];
+    return html`
+      <div class="sub-header">${this._t("editor_aq_tasks")}</div>
+      <div class="hint">${this._t("editor_aq_tasks_hint")}</div>
+      ${tasks.map(
+        (t, i) => html`
+          <div class="override-row">
+            <div class="override-form">
+              <ha-form
+                .hass=${this.hass}
+                .data=${{ name: t.name ?? "", icon: t.icon ?? "", last: t.last ?? t.entity ?? "", interval_days: t.interval_days, due_time: t.due_time, button_label: t.button_label ?? "" }}
+                .schema=${this._taskSchema()}
+                .computeLabel=${this._computeLabel}
+                @value-changed=${(ev: CustomEvent) => this._taskChanged(i, ev)}
+              ></ha-form>
+            </div>
+            <button class="remove-btn" aria-label=${this._t("editor_camera_remove")} @click=${() => this._removeTask(i)}>
+              <ha-icon icon="mdi:close"></ha-icon>
+            </button>
+          </div>
+        `,
+      )}
+      <button class="add-btn" @click=${() => this._addTask()}>
+        <ha-icon icon="mdi:plus"></ha-icon>
+        ${this._t("editor_aq_add_task")}
+      </button>
+    `;
+  }
+
+  private _taskChanged(index: number, ev: CustomEvent): void {
+    if (!this._config) return;
+    const tasks = [...(this._config.tasks ?? [])];
+    const v = ev.detail.value as Record<string, unknown>;
+    const next: Record<string, unknown> = { ...tasks[index], ...v };
+    delete next.entity;
+    for (const [k, val] of Object.entries(next)) if (val === "" || val === undefined || val === null) delete next[k];
+    tasks[index] = next;
+    this._config = { ...this._config, tasks };
+    fireEvent(this, "config-changed", { config: this._config });
+  }
+
+  private _addTask(): void {
+    if (!this._config) return;
+    this._config = { ...this._config, tasks: [...(this._config.tasks ?? []), { name: "" }] };
+    fireEvent(this, "config-changed", { config: this._config });
+  }
+
+  private _removeTask(index: number): void {
+    if (!this._config) return;
+    const tasks = [...(this._config.tasks ?? [])];
+    tasks.splice(index, 1);
+    const next: M3AquariumCardConfig = { ...this._config, tasks };
+    if (!tasks.length) delete next.tasks;
+    this._config = next;
+    fireEvent(this, "config-changed", { config: this._config });
+  }
+
   protected render() {
     if (!this.hass || !this._config) return nothing;
 
-    const generalData = { name: this._config.name, icon: this._config.icon };
+    const generalData = {
+      variant: this._config.variant ?? "full",
+      name: this._config.name,
+      subtitle: this._config.subtitle,
+      icon: this._config.icon,
+      tap_action: this._config.tap_action,
+      collapsible: this._config.collapsible ?? false,
+      default_collapsed: this._config.default_collapsed ?? false,
+      collapse_state_entity: this._config.collapse_state_entity,
+    };
     const [targetMin, targetMax] = this._config.target_range ?? DEFAULT_AQUARIUM_TARGET_RANGE;
     const waterData = {
       water_temperature_entity: this._config.water_temperature_entity,
+      target: this._config.target,
+      target_entity: this._config.target_entity,
+      tolerance: this._config.tolerance,
+      scale_min: this._config.scale_min,
+      scale_max: this._config.scale_max,
       target_min: targetMin,
       target_max: targetMax,
       ph_entity: this._config.ph_entity,
@@ -645,6 +852,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
     };
     const cameraData = {
       camera_entity: this._config.camera_entity,
+      camera_mode: this._config.camera_mode ?? (this._config.camera_style === "banner" ? "banner" : this._config.camera_style === "none" ? "none" : "button"),
       camera_style: this._config.camera_style ?? "none",
       camera_refresh: this._config.camera_refresh ?? DEFAULT_AQUARIUM_CAMERA_REFRESH_S,
       camera_live_on_tap: this._config.camera_live_on_tap ?? true,
@@ -713,6 +921,16 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
         <ha-expansion-panel outlined .header=${this._t("editor_aquarium_devices")}>
           <ha-icon slot="leading-icon" icon="mdi:pump"></ha-icon>
           <div class="panel-content">
+            ${this._classic
+              ? nothing
+              : html`<div class="hint">${this._t("editor_aq_mode_hint")}</div>
+                  <ha-form
+                    .hass=${this.hass}
+                    .data=${{ max_devices_per_row: this._config.max_devices_per_row ?? 5 }}
+                    .schema=${[{ name: "max_devices_per_row", selector: { number: { mode: "box", min: 1, max: 8, step: 1 } } }]}
+                    .computeLabel=${this._computeLabel}
+                    @value-changed=${this._valueChanged}
+                  ></ha-form>`}
             ${this._renderDeviceSlot("light_day", "editor_aquarium_light_day")}
             ${this._renderDeviceSlot("light_night", "editor_aquarium_light_night")}
             ${this._renderDeviceSlot("pump", "editor_aquarium_pump")}
@@ -726,7 +944,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
                   <div class="override-form">
                     <ha-form
                       .hass=${this.hass}
-                      .data=${{ entity: d.entity, name: d.name ?? "", icon: d.icon ?? "" }}
+                      .data=${{ entity: d.entity, name: d.name ?? "", icon: d.icon ?? "", mode: d.mode ?? "" }}
                       .schema=${this._extraDeviceSchema()}
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._extraDeviceChanged(i, ev)}
@@ -752,7 +970,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
             <ha-form
               .hass=${this.hass}
               .data=${cameraData}
-              .schema=${this._cameraSchema()}
+              .schema=${this._classic ? this._classicCameraSchema() : this._cameraSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
             ></ha-form>
@@ -776,7 +994,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
                   <div class="override-form">
                     <ha-form
                       .hass=${this.hass}
-                      .data=${{ device: p.device, start: p.start, end: p.end }}
+                      .data=${{ device: p.device ?? p.type ?? "day", start: p.start ?? p.from, end: p.end ?? p.to }}
                       .schema=${this._phaseSchema()}
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._phaseChanged(i, ev)}
@@ -863,6 +1081,8 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
               onToggle: (on) => this._toggleFeedReminder(on),
               onSetup: () => this._setupFeedReminder(),
             })}
+
+            ${this._classic ? nothing : this._renderTasks()}
           </div>
         </ha-expansion-panel>
 

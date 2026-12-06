@@ -241,7 +241,7 @@ card links to its full documentation further down.
 
 | Card | Type | What it does |
 | --- | --- | --- |
-| [Aquarium](#m3-aquarium-card) | `m3-aquarium-card` | Per-aquarium devices, lighting arc, camera and maintenance |
+| [Aquarium](#m3-aquarium-card) | `m3-aquarium-card` | Water against its target, the lighting day, equipment and care tasks — one accent, every fact once |
 
 *All cards at a glance:*
 
@@ -2943,86 +2943,189 @@ it outright.
 
 ## M3 Aquarium Card
 
-A per-aquarium overview: water temperature against a target range, a fixed
-device grid (daylight, night light, pump, heater, CO2), a day-arc lighting
-schedule, an optional camera, and status chips for anything that needs
-attention.
+A per-aquarium card in the Material 3 Expressive style: the water temperature
+against its target, the lighting day, the equipment as a connected button
+group and the care tasks as a list. One accent colour; amber only for a task
+that is due, coral only for water outside its range. Every fact appears once.
 
-<img src="docs/images/aquarium-card.png" alt="M3 Aquarium Card" width="440">
+<img src="docs/images/aquarium-card.png" alt="M3 Aquarium Card" width="440"> <img src="docs/images/aquarium-card-classic.png" alt="The layout before 2.16 (variant: classic)" width="440">
+
+*Left: the card since 2.16, full and compact. Right: the layout before,
+still there as `variant: classic`.*
 
 <details>
 <summary>Configuration, examples & options</summary>
 
 ```yaml
 type: custom:m3-aquarium-card
+name: Aquarium
+subtitle: 60 l · Shrimp
 water_temperature_entity: sensor.aquarium_water_temperature
+target: 25
 light_day:
   entity: switch.aquarium_light_day
 pump:
   entity: switch.aquarium_pump
 heater:
   entity: switch.aquarium_heater
+heater_power_entity: sensor.aquarium_heater_power
+schedule:
+  - { type: day, from: "10:00", to: "18:00" }
+  - { type: night, from: "18:00", to: "22:00" }
+feeding_entity: input_datetime.aquarium_fed
+cleaning_entity: input_datetime.aquarium_cleaned
+cleaning_interval: 14
+camera_entity: camera.aquarium
+collapsible: true
 ```
 
-### Device grid
+### Temperature
 
-Five fixed slots (`light_day`, `light_night`, `pump`, `heater`, `co2`), each
-an `entity` + optional `name`/`icon`/`color` — omit a slot's `entity` to
-hide that tile. `extra_devices` adds any number of further tiles (same
-shape) for anything else worth a toggle (UV sterilizer, dosing pump, ...).
-Tapping a tile toggles `light`/`switch` entities via
-`homeassistant.toggle`; momentary domains (`button`, `input_button`,
-`scene`, `script`) fire their respective "activate" service instead, and
-`input_datetime` entities are stamped with the current date/time (used by
-the maintenance chip, see below). `heater_power_entity` (a power sensor)
-shows live wattage under the heater tile and feeds the "heater has no
-power" warning chip.
+The water temperature is the large number: in the accent colour while it is
+inside the target band, coral outside it. Beside it a pill says "In range" or
+"2.4 K below target", and under that the target, with "heater on" when the
+heater runs because the water is too cold. A heater that is on but draws no
+power (`heater_power_entity` at 0 W) gets a line of its own in coral.
 
-### Day-arc lighting schedule
+The band below runs from `scale_min` to `scale_max` (18–30 °C), with the
+target band lit and a dot for the water now. The target comes from
+`target_entity` (a `number`, `input_number` or a thermostat's setpoint) or
+`target`, each ± `tolerance` (1 K); without either, the old `target_range`
+still works. `ph_entity` and `tds_entity` add a quiet line of their values.
+A tap opens the temperature's details.
 
-`show_schedule` (default on) draws a 24h arc under the device grid, colored
-by phase, with a marker for the current time and a status line ("Day phase
-· 3h left" / "Night · lights on at 08:00"). Feed it either way:
+### Lighting day
 
-- **`schedule`**: a manual list of `{ device: "day" | "night", start,
-  end, color? }` entries (`start`/`end` as `"HH:MM"`) — the simple,
-  recommended option for a fixed daily cycle.
-- **`schedule_entity`**: a `schedule` domain helper — reads today's
-  `[{from, to}]` ranges as a single generic "on" phase (less granular than
-  a manual list, but stays in sync with an existing HA schedule helper
-  automatically).
+A tonal panel with the phase — *Day*, *Night* or *Break* — and when the light
+changes next ("Light until 18:00", "Light from 10:00"), over a 24-hour bar
+with a marker for now. `schedule` lists the phases:
 
-A manual `schedule` takes priority over `schedule_entity` when both are set.
+```yaml
+schedule:
+  - { type: day, from: "10:00", to: "18:00" }
+  - { type: pause, from: "13:00", to: "14:00" }   # light off at noon
+  - { type: co2, from: "09:00", to: "17:00" }     # a thin line under the bar
+  - { type: night, from: input_datetime.night_on, to: "23:00" }
+```
+
+`from` and `to` take a time or an `input_datetime` holding one; a phase may
+run over midnight. The old spelling `{device: day, start, end}` reads as well,
+and `schedule_entity` (a `schedule` helper) gives today's ranges as day.
+
+### Equipment
+
+A connected button group: icon over name, the ones that are on as full pills
+in the accent colour. More than `max_devices_per_row` (5) wrap into a second
+row, balanced (seven as four and three). A device that is unavailable is
+dimmed with a small warning badge and does nothing.
+
+What a tap does is the device's `mode`:
+
+- `toggle` switches it (a `button`, `script` or `scene` is pressed instead);
+- `confirm` asks first;
+- `readonly` only shows it, and a tap opens its details.
+
+Left out, the heater and the pump are `readonly` — no stray tap switches off
+what keeps the fish alive — and everything else is `toggle`; in a `devices`
+list, a name or entity containing heater, pump or filter counts the same. A
+long press opens the details of any of them.
+
+The five slots (`light_day`, `light_night`, `pump`, `heater`, `co2`) and
+`extra_devices` still work; `devices` replaces them all with one list:
+
+```yaml
+devices:
+  - { entity: switch.aquarium_light, name: Light, icon: mdi:white-balance-sunny }
+  - { entity: switch.uv_sterilizer, name: UV, mode: confirm }
+  - { entity: switch.filter }               # read-only by its name
+power_entity: sensor.aquarium_power         # beside the heading
+```
+
+### Care
+
+A list group headed "Care · 1 open". Each task says where it stands — "Not
+yet · last yesterday 18:10", "Due for 3 days", "In 4 days", "Done today".
+A task that is due sits on amber with a button ("Fed", "Cleaned"); the others
+end in a tick. The button stamps the helper with now, and a snackbar offers
+**Undo**, which puts the previous time back.
+
+- `feeding_entity` (+ `feeding_due_time`, 19:00) is the daily *Feed* task,
+  due once the time has passed;
+- `cleaning_entity` (+ `cleaning_interval` or `cleaning_interval_entity`) is
+  *Clean*, due every so many days;
+- `tasks` adds more:
+
+```yaml
+tasks:
+  - name: Filter
+    icon: mdi:air-filter
+    last: input_datetime.aquarium_filter
+    interval_days: 30
+    button_label: Rinsed
+  - name: Fertiliser
+    last: input_datetime.aquarium_fertiliser   # daily without interval_days
+    due_time: "09:00"
+```
+
+A `water_level_entity` (a `binary_sensor`, on = low) that reports low adds a
+"Top up the water" row. An `input_button` as the helper works too, without
+the undo; an `action` on a task runs that instead of stamping the time.
 
 ### Camera
 
-`camera_entity` + `camera_style` picks how the card shows the tank
-camera: `none` (default), `thumbnail` (small corner thumbnail, tap to
-expand), `banner` (full-width image header), or `live` (embeds
-`<ha-camera-stream>` for an actual video feed — falls back to a still
-image automatically if the camera integration doesn't support streaming).
-`camera_refresh` (seconds, `0` = off) controls how often the still-image
-variants re-fetch a frame; `camera_live_on_tap` (default on) opens the
-live stream dialog on tap for the non-`live` styles.
+`camera_mode: button` (the default with a `camera_entity`) puts a round
+button in the header that opens the live stream in a sheet. `banner` lays a
+narrow still behind the header instead, refreshed every `camera_refresh`
+seconds; without a picture it falls back to the button. There is never a
+large placeholder.
 
-### Chips, maintenance, and colors
+### Compact and folded
 
-Status chips appear in a fixed priority order and only when relevant:
-temperature deviation from `target_range`, heater switched on but drawing
-no power (needs `heater_power_entity`), maintenance due (see below),
-water level (from a `binary_sensor`, "on" = low), pH/TDS out of range, and
-current power draw. Up to `AQUARIUM_CHIP_MAX` chips show directly, the
-rest collapse into a "+N" overflow chip.
+`variant: compact` is one row: the name, "Day · 1 task open" (or "all
+done"), the temperature in its state colour and a chevron. `tap_action`
+decides what a tap does, by default the temperature's details — or, say,
+navigating to a page with the full card:
 
-`cleaning_entity` (an `input_datetime` helper) + `cleaning_interval` (days)
-power the maintenance chip: tapping the "Aquarium säubern"-style tile
-stamps the helper with now, and the chip counts up from that timestamp
-("Reinigung fällig", "vor 3 T.", ...) — no Telegram/notification detour
-needed, just a plain helper you can also see in the entity's history.
+```yaml
+type: custom:m3-aquarium-card
+variant: compact
+name: Aquarium
+water_temperature_entity: sensor.aquarium_water_temperature
+target: 25
+feeding_entity: input_datetime.aquarium_fed
+schedule:
+  - { type: day, from: "10:00", to: "18:00" }
+tap_action:
+  action: navigate
+  navigation_path: /lovelace/aquarium
+```
+
+`collapsible: true` gives the full card a fold arrow; folded, it is the same
+row. It remembers the fold per device, or in `collapse_state_entity`, and
+`default_collapsed` decides how it starts — two tanks fit above each other.
+
+### Coming from 2.15
+
+Nothing has to change: an existing card renders in the new layout, with
+nothing lost.
+
+| Before | Now |
+|---|---|
+| `light_day` … `co2`, `extra_devices` | The equipment group, in that order; heater and pump `readonly` unless `mode: toggle` |
+| `target_range: [25, 27]` | The target band; "target" is its middle |
+| `schedule: [{device, start, end}]` | Read as is; `{type, from, to}` adds pauses and CO₂ |
+| `feeding_*`, `cleaning_*` | The *Feed* and *Clean* tasks; their reminders unchanged |
+| `camera_style: thumbnail` / `live` | `camera_mode: button` |
+| `camera_style: banner` / `none` | `banner` / `none` |
+| The chips under the card | Their facts moved into the temperature pill and the care list |
+| `accent_opacity` | The tint of the icon wells and pills |
+| `tile_tint_opacity`, `camera_live_on_tap` | Only `variant: classic` |
+
+`variant: classic` keeps the old layout exactly.
 
 ### Cleaning reminder
 
-The chip only appears while you're looking at the dashboard, so the editor's
+The care list only shows while you're looking at the dashboard, so the editor's
 **Wartung → Erinnerung** section can create a real Home Assistant automation
 that notifies you even when nothing is open. Pick one or more notify targets
 (the dropdown is built from your own `notify.*` services) and a daily check
@@ -3038,66 +3141,59 @@ time, then press "Erinnerung einrichten". The card then:
 The automation id is derived from `cleaning_entity`, so pressing the button
 again updates the same automation instead of creating duplicates. It's a
 completely normal automation — visible and editable under Settings →
-Automations. Because both the chip and the automation read the same
+Automations. Because both the care list and the automation read the same
 `cleaning_interval_entity` helper, changing the interval there updates both
 at once.
 
-### Feeding
+### Feeding reminder
 
-`feeding_entity` (an `input_datetime` helper with date and time, or an
-`input_button`) answers one question for the day: have the fish been fed?
-A **Feed** tile stamps the helper with now and lights up for the rest of the
-day; a chip reads "Fed at 08:12", or "Not fed yet" — as a warning once the
-day passes `feeding_due_time`. "Today" is the calendar day, not the last 24
-hours. Anything else that stamps the helper counts too, such as a Zigbee
-button in an automation.
+Feeding is counted by the calendar day, not the last 24 hours, and anything
+else that stamps the helper counts too, such as a Zigbee button in an
+automation.
 
 The editor's **Maintenance → Feeding** section creates the reminder, as it
 does for cleaning: at `feeding_due_time` it notifies the chosen targets if
 the fish have not been fed today. The notification carries a **Fed ✓**
-button that stamps the helper, and any feeding — tile, button or
+button that stamps the helper, and any feeding — the card, a button or the
 notification — clears the notification from the phones again.
-
-`accent_color` (header icon) and the temperature-derived tile colors both
-have a paired `_opacity` option (`accent_opacity`, `tile_tint_opacity`,
-0–100) controlling how strongly that color tints its background — the
-same "color strength" sliders every card's color picker now exposes (see
-Changelog).
 
 ### Configuration options
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `name` / `icon` | string | entity name / `mdi:fishbowl-outline` | Header |
+| `variant` | `full` \| `compact` \| `classic` | `full` | The card, one row, or the layout before 2.16 |
+| `name` / `icon` / `subtitle` | string | `Aquarium` / `mdi:fish` / – | Header |
 | `water_temperature_entity` | string | – | `sensor` with `device_class: temperature` |
-| `target_range` | `[number, number]` | `[24, 26]` | Comfortable water-temperature band |
-| `light_day` / `light_night` / `pump` / `heater` / `co2` | object (`entity`, `name`, `icon`, `color`) | – | Fixed device slots; omit `entity` to hide |
-| `extra_devices` | list of the same shape | – | Additional device tiles |
-| `heater_power_entity` | string | – | Power sensor shown under the heater tile |
-| `ph_entity` / `tds_entity` / `power_entity` | string | – | Optional water-quality/power sensors for their chips |
-| `water_level_entity` | string | – | `binary_sensor`, "on" = low water level |
-| `cleaning_entity` | string | – | `input_datetime` helper stamped on tap |
-| `cleaning_interval` | number | `14` | Days before the maintenance chip warns |
-| `cleaning_interval_entity` | string | – | `input_number` helper; takes priority over `cleaning_interval` and is shared with the reminder automation |
-| `cleaning_notify_service` | list\<string\> | – | Notify targets for the reminder (without the `notify.` prefix) |
-| `cleaning_notify_time` | string | `18:00:00` | Daily time at which the reminder checks whether cleaning is due |
-| `feeding_entity` | string | – | `input_datetime` (date and time) or `input_button` holding the last feeding; adds the Feed tile and chip |
-| `feeding_due_time` | string | `19:00:00` | Not fed by then counts as overdue; also when the feeding reminder goes out |
-| `feeding_notify_service` | list\<string\> | – | Notify targets for the feeding reminder (without the `notify.` prefix) |
-| `camera_entity` | string | – | `camera` entity |
-| `camera_style` | `none` \| `thumbnail` \| `banner` \| `live` | `none` | How the camera is shown |
-| `camera_refresh` | number | `10` | Still-image refresh interval in seconds (`0` = off) |
-| `camera_live_on_tap` | boolean | `true` | Tap opens the live-stream dialog |
-| `schedule` | list of `{device, start, end, color?}` | – | Manual lighting phases |
-| `schedule_entity` | string | – | `schedule` domain helper as fallback source |
-| `show_schedule` | boolean | `true` | Day-arc schedule bar |
-| `accent_color` / `accent_opacity` | string / number | theme default / `12` | Header icon color + tint strength |
-| `tile_tint_opacity` | number | `12` | Tint strength for device/room tile backgrounds |
-| `text_color` / `secondary_text_color` | string | theme default | Name/value vs. secondary text |
-| `card_background` | string | glass/solid background | Card background |
-| `animation` | `auto` \| `on` \| `off` | `auto` | Schedule-marker/tile animations |
+| `target` / `target_entity` | number / string | – | The target temperature, or an entity holding it (`number`, `input_number`, `climate`) |
+| `tolerance` | number | `1` | The target band, ± K |
+| `target_range` | `[number, number]` | `[24, 26]` | The band without `target` |
+| `scale_min` / `scale_max` | number | `18` / `30` | The temperature band's ends |
+| `heater_power_entity` | string | – | Power sensor; 0 W with the heater on is flagged |
+| `ph_entity` / `tds_entity` | string | – | A line of water values under the band |
+| `devices` | list of `{entity, name, icon, mode}` | – | The equipment; replaces the slots |
+| `light_day` / `light_night` / `pump` / `heater` / `co2` / `extra_devices` | object / list | – | The old slots, still read |
+| `mode` (per device) | `toggle` \| `confirm` \| `readonly` | heater/pump/filter `readonly`, else `toggle` | What a tap does |
+| `max_devices_per_row` | number | `5` | Buttons per row before wrapping |
+| `power_entity` | string | – | Beside the equipment heading |
+| `schedule` | list of `{type, from, to, color}` | – | Lighting phases: `day`, `night`, `pause`, `co2`; `{device, start, end}` reads too |
+| `schedule_entity` | string | – | A `schedule` helper as the day |
+| `show_schedule` | boolean | `true` | The lighting day |
+| `feeding_entity` / `feeding_due_time` | string | – / `19:00:00` | The daily feeding task |
+| `cleaning_entity` / `cleaning_interval` / `cleaning_interval_entity` | string / number / string | – / `14` / – | The cleaning task |
+| `tasks` | list of `{name, icon, last, interval_days, daily, due_time, button_label, action}` | – | More care tasks |
+| `water_level_entity` | string | – | `binary_sensor`, on = low: a care row |
+| `camera_entity` / `camera_mode` | string / `button` \| `banner` \| `none` | – / `button` | The camera |
+| `camera_refresh` | number | `10` | Banner refresh in seconds (`0` = off) |
+| `tap_action` | action | `more-info` | Compact: what a tap does |
+| `collapsible` | boolean | `false` | Fold arrow; folded, the compact row |
+| `default_collapsed`, `collapse_state_entity`, `collapse_memory` | | – | As on the room card |
+| `cleaning_notify_*`, `feeding_notify_*` | | – | The reminders, set up from the editor |
+| `accent_color` / `accent_opacity` | string / number | aqua / `18` | The one accent, and its tint |
+| `text_color` / `secondary_text_color` / `card_background` | string | theme | Colours |
+| `animation` | `auto` \| `on` \| `off` | `auto` | The fish's swim, the morphs; off with reduced motion |
 | `glass_background` | boolean | `true` | Frosted glass background |
-| `radius` / `corners` | number / object | `20` | Corner radius, optional per corner |
+| `radius` / `corners` | number / object | `28` | Corner radius |
+| `camera_style`, `camera_live_on_tap`, `tile_tint_opacity` | | | `variant: classic` only |
 
 </details>
 
