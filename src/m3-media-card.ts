@@ -1057,7 +1057,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           @keydown=${activateOnKey(() => this._fireMoreInfo())}
         >
           <div class="icon-swatch">
-            <ha-icon icon=${this._config?.icon ?? "mdi:speaker"}></ha-icon>
+            <ha-icon icon=${this._config?.icon || "mdi:speaker"}></ha-icon>
           </div>
           <div class="compact-text">
             <div class="compact-name">${name}</div>
@@ -1099,7 +1099,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         @keydown=${activateOnKey(() => this._fireMoreInfo())}
       >
         <div class="icon-swatch">
-          <ha-icon icon="mdi:speaker"></ha-icon>
+          <ha-icon icon=${this._config?.icon || "mdi:speaker"}></ha-icon>
         </div>
         <div class="compact-text">
           <div class="compact-name">${name}</div>
@@ -1292,7 +1292,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           <div class="cp-text" @click=${openDetail}>
             ${deviceLabel
               ? html`<div class="cp-device">
-                  <ha-icon icon=${cfg.icon ?? "mdi:speaker"}></ha-icon><span>${deviceLabel}</span>
+                  <ha-icon icon=${cfg.icon || "mdi:speaker"}></ha-icon><span>${deviceLabel}</span>
                 </div>`
               : nothing}
             <div class="cp-title">${p.title}</div>
@@ -1621,7 +1621,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const extras = this._config?.meta_chips ?? [];
     const chips: { text: string; icon: string; accent?: boolean }[] = [];
 
-    if (this._config?.show_device_chip !== false) chips.push({ text: name, icon: "mdi:speaker", accent: true });
+    if (this._config?.show_device_chip !== false) {
+      chips.push({ text: name, icon: this._config?.icon || "mdi:speaker", accent: true });
+    }
     if (source && this._config?.show_source_chip !== false) chips.push({ text: source, icon: "mdi:music-box-outline" });
 
     if (extras.includes("track")) {

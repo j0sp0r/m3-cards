@@ -1725,7 +1725,7 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
    * source is a PC or a console. @default false
    */
   volume_only?: boolean;
-  /** The icon of the `volume_only` row. @default mdi:speaker */
+  /** Custom player icon used in off/idle, `volume_only`, the `full` device chip, and the compact player label. @default mdi:speaker */
   icon?: string;
   show_source_select?: boolean;
   show_shuffle_repeat?: boolean;

@@ -21,12 +21,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
-- **Media card, editor and volume observer for layout switches:** the editor
-  now defaults `show_device_chip` and `show_volume` to off in `compact`/`mini`
-  without locking in unset defaults across `full` ↔ `compact` switches, and
-  hides options that only apply to the `full` layout. The volume slider's
-  `ResizeObserver` now tracks its observed element when switching between
-  layouts, matching the progress observer.
+- **Media card, editor, custom icon and volume observer:** the configured `icon`
+  now applies consistently across off/idle cards, the `full` layout's device
+  chip, the compact player label, and `volume_only` (previously off/idle and the
+  `full` device chip hardcoded `mdi:speaker`), and is always available in the
+  editor. The editor also defaults `show_device_chip` and `show_volume` to off
+  in `compact`/`mini` without locking in unset defaults across `full` ↔
+  `compact` switches, and hides options that only apply to the `full` layout.
+  The volume slider's `ResizeObserver` now tracks its observed element when
+  switching between layouts, matching the progress observer.
 
 ## [2.15.0] – 2026-12-05
 
