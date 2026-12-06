@@ -1,12 +1,14 @@
 import { expect, it, vi } from "vitest";
 import { dutchBeCardDescriptions } from "./translations/nl-be-card-descriptions";
 import { polishCardDescriptions } from "./translations/pl-card-descriptions";
-import { ukrainianCardDescriptions } from "./translations/uk-card-descriptions";
+import { ukrainianBadgeDescriptions, ukrainianCardDescriptions } from "./translations/uk-card-descriptions";
 
-it("registers Ukrainian, Belgian Dutch and Polish picker descriptions for every M3 card", { timeout: 20_000 }, async () => {
+it("registers localized picker descriptions for M3 cards and badges", { timeout: 20_000 }, async () => {
   const otherCard = { type: "other-card", description: "Another custom card" };
+  const otherBadge = { type: "other-badge", description: "Another custom badge" };
   const cards = [otherCard];
-  vi.stubGlobal("window", Object.assign(new EventTarget(), { customCards: cards }));
+  const badges = [otherBadge];
+  vi.stubGlobal("window", Object.assign(new EventTarget(), { customCards: cards, customBadges: badges }));
   vi.stubGlobal("customElements", { define: vi.fn(), get: () => undefined });
   const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
 
@@ -24,12 +26,17 @@ it("registers Ukrainian, Belgian Dutch and Polish picker descriptions for every 
     const weather = m3Cards.find(({ type }) => type === "m3-weather-card")!;
     const original = weather.description;
     expect(original).toContain("Wetterkarte");
+    const badge = badges.find(({ type }) => type === "m3-badge")!;
+    const originalBadge = badge.description;
+    expect(originalBadge).toContain("Material 3 Expressive badge");
 
     root.hass = { locale: { language: "uk-UA" }, language: "en" };
     for (const card of m3Cards) {
       expect(card.description, card.type).toBe(ukrainianCardDescriptions.get(card.type));
     }
     expect(otherCard.description).toBe("Another custom card");
+    expect(badge.description).toBe(ukrainianBadgeDescriptions.get(badge.type));
+    expect(otherBadge.description).toBe("Another custom badge");
 
     root.hass = { locale: { language: "nl-BE" }, language: "en" };
     for (const card of m3Cards) {
@@ -45,6 +52,7 @@ it("registers Ukrainian, Belgian Dutch and Polish picker descriptions for every 
 
     root.hass = { locale: { language: "de" }, language: "uk" };
     expect(weather.description).toBe(original);
+    expect(badge.description).toBe(originalBadge);
     root.hass = { language: "uk" };
     expect(weather.description).toBe(ukrainianCardDescriptions.get(weather.type));
     root.hass = { language: "nl-BE" };

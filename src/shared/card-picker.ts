@@ -2,7 +2,7 @@ import { resolveLang } from "../localize";
 import { dutchBeCardDescriptions } from "../translations/nl-be-card-descriptions";
 import { polishCardDescriptions } from "../translations/pl-card-descriptions";
 import { portuguesePtCardDescriptions } from "../translations/pt-pt-card-descriptions";
-import { ukrainianCardDescriptions } from "../translations/uk-card-descriptions";
+import { ukrainianBadgeDescriptions, ukrainianCardDescriptions } from "../translations/uk-card-descriptions";
 import type { HomeAssistant } from "../types";
 
 interface CardPickerEntry {
@@ -13,19 +13,22 @@ interface CardPickerEntry {
 type HomeAssistantRoot = HTMLElement & { hass?: Pick<HomeAssistant, "locale" | "language"> };
 
 export function localizeCardPickerDescriptions(): void {
-  const { customCards } = window as Window & { customCards?: CardPickerEntry[] };
-  for (const card of customCards ?? []) {
-    const ukrainian = ukrainianCardDescriptions.get(card.type);
-    const dutchBe = dutchBeCardDescriptions.get(card.type);
-    const polish = polishCardDescriptions.get(card.type);
-    const portuguesePt = portuguesePtCardDescriptions.get(card.type);
+  const { customCards, customBadges } = window as Window & {
+    customCards?: CardPickerEntry[];
+    customBadges?: CardPickerEntry[];
+  };
+  for (const entry of [...(customCards ?? []), ...(customBadges ?? [])]) {
+    const ukrainian = ukrainianCardDescriptions.get(entry.type) ?? ukrainianBadgeDescriptions.get(entry.type);
+    const dutchBe = dutchBeCardDescriptions.get(entry.type);
+    const polish = polishCardDescriptions.get(entry.type);
+    const portuguesePt = portuguesePtCardDescriptions.get(entry.type);
     if (!ukrainian && !dutchBe && !polish && !portuguesePt) continue;
-    const original = Object.getOwnPropertyDescriptor(card, "description");
+    const original = Object.getOwnPropertyDescriptor(entry, "description");
     if (!original?.configurable || typeof original.value !== "string") continue;
 
     // The picker reads the registry when it opens, after the profile is ready.
-    const fallback = card.description;
-    Object.defineProperty(card, "description", {
+    const fallback = entry.description;
+    Object.defineProperty(entry, "description", {
       configurable: true,
       enumerable: original.enumerable,
       get() {
@@ -38,7 +41,7 @@ export function localizeCardPickerDescriptions(): void {
         return fallback;
       },
       set(value: string | undefined) {
-        Object.defineProperty(card, "description", { ...original, value });
+        Object.defineProperty(entry, "description", { ...original, value });
       },
     });
   }
