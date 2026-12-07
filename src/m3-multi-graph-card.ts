@@ -392,8 +392,13 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
     return { rows: sortEntries(listed, this._config?.sort, this._language), unit, shown };
   }
 
-  private _summary(rows: Row[]): { value?: number; label: string } {
+  private _summary(rows: Row[], focus = 0): { value?: number; label: string; unit?: string } {
     const cfg = this._config!;
+    // "focus" (#105): the chip in focus, its value large and its name under it.
+    if (cfg.summary === "focus") {
+      const row = rows[focus] ?? rows[0];
+      return { value: row && !row.foreign ? (row.live ?? undefined) : undefined, label: row?.name ?? "", unit: row?.unit };
+    }
     const lives = rows.filter((r) => !r.foreign && r.live !== null).map((r) => r.live as number);
     if (cfg.summary === "entity" && cfg.summary_entity) {
       const st = this.hass?.states[cfg.summary_entity];
@@ -604,17 +609,18 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_MULTI_GRAPH_RADIUS, cfg.corners);
     const animate = shouldAnimate(cfg.animation);
 
-    const summary = this._summary(rows);
+    const summary = this._summary(rows, focus);
     const highest = highestIndex(rows.map((r) => (r.foreign ? null : r.live)));
-    const subtitle =
-      rows.length === 0
+    const subtitle = cfg.show_subtitle === false
+      ? ""
+      : rows.length === 0
         ? this._t("multigraph_no_entities")
         : highest >= 0
           ? this._classText("highest").replace("{name}", rows[highest].name)
           : this._t("multigraph_no_data");
     const heroUnit = cfg.summary === "entity" && cfg.summary_entity
       ? ((this.hass.states[cfg.summary_entity]?.attributes?.unit_of_measurement as string | undefined) ?? unit)
-      : unit;
+      : (summary.unit ?? unit);
 
     return html`
       <ha-card style=${`${vars} border-radius: ${radius};`}>
@@ -668,7 +674,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
             @click=${() => this._pickFocus(row.entry.entity)}
             @keydown=${(e: KeyboardEvent) => this._onChipKey(e, i, rows)}
           >
-            <span class="chip-dot"></span><span class="chip-name">${row.name}</span><span class="chip-value">${text}</span>
+            <span class="chip-dot"></span><span class="chip-name">${row.name}</span>${this._config?.show_chip_values === false ? nothing : html`<span class="chip-value">${text}</span>`}
           </button>`;
         })}
       </div>

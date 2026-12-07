@@ -4452,7 +4452,7 @@ export interface M3OpeningsCardConfig extends DetailModeConfig {
 // ---- m3-multi-graph-card -----------------------------------------------
 
 export type MultiGraphRange = "6h" | "12h" | "24h" | "48h" | "7d" | "30d";
-export type MultiGraphSummary = "mean" | "median" | "sum" | "entity";
+export type MultiGraphSummary = "mean" | "median" | "sum" | "entity" | "focus";
 /** How the curves are coloured. Only "tonal" for now; "by_value" is planned. */
 export type MultiGraphPalette = "tonal";
 
@@ -4527,6 +4527,10 @@ export interface M3MultiGraphCardConfig extends EntityFilterConfig {
   decimals?: number;
   /** The lowest and highest value as pills at the left edge. Default true. */
   show_extremes?: boolean;
+  /** The "… warmest" line under the title. Default true (#105). */
+  show_subtitle?: boolean;
+  /** The value in each chip; false leaves the name alone. Default true (#105). */
+  show_chip_values?: boolean;
   /** The chips (legend and focus picker). Default true. */
   show_chips?: boolean;
   /** The time labels below the graph. Default true. */

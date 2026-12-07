@@ -190,12 +190,14 @@ in Home Assistant, else the device class (none for %, ppm, lx, W).
 | `sort` | `area` | Chip and curve order: `area`, `value_desc`, `value_asc`, `name` (`temp_desc` / `temp_asc` are read too) |
 | `ranges` | `[24h, 7d]` | Ranges offered: `6h`, `12h`, `24h`, `48h`, `7d`, `30d` |
 | `default_range` | first of `ranges` | Range shown when the card opens |
-| `summary` | `mean` (`sum` for power) | The large value: `mean`, `median`, `sum` or `entity` |
+| `summary` | `mean` (`sum` for power) | The large value: `mean`, `median`, `sum`, `entity` or `focus` — the chip in focus, its value large and its name under it |
 | `summary_entity` | — | The sensor shown large with `summary: entity` |
 | `summary_name` | the sensor's name | The label under that sensor's value |
 | `default_focus` | first sensor | Curve in focus at first: its sensor, or its position |
 | `decimals` | display precision, else by class | Decimal places |
+| `show_subtitle` | `true` | The "… warmest" line under the title |
 | `show_chips` | `true` | Chips (legend and focus picker) |
+| `show_chip_values` | `true` | The value in each chip; `false` leaves the name ("Outdoor" instead of "Outdoor 5.0") |
 | `show_extremes` | `true` | Lowest and highest value as pills at the left edge |
 | `show_axis` | `true` | Time labels below the graph |
 | `grid_lines` | `horizontal` | `horizontal`, `vertical` (at the time marks), `both` or `none` |

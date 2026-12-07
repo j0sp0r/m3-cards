@@ -37,6 +37,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Multi graph card:** `summary: focus` puts the chip in focus large in the
+  header, its name under the value; `show_subtitle: false` hides the "…
+  warmest" line; `show_chip_values: false` leaves the chips with their names
+  only (#105).
+
 - **Camera card:** `show_header: false` leaves the header out, the picture
   alone; `show_still_time: false` hides the time chip on the still picture;
   `live_button_color` colours the Watch live button (#105).
