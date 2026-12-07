@@ -41,8 +41,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   (one line, battery, one large round button), `tile` (half width, with the
   battery pill) and `medium` (header, small map, two buttons). The button is
   the one action that matters now: start at the dock, pause while cleaning,
-  stop on the way home; a wide soft oval when idle, a squarer tile while
-  busy, as on the aquarium card.
+  stop on the way home; a wide pill with round ends when idle, a squarer tile
+  while busy.
 
 - **Calendar card, filter chips and new events (#109):** with
   `show_calendar_filter`, a chip per calendar switches it off and on, and each

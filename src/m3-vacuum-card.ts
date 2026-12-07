@@ -2080,14 +2080,14 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
 
       /* ---- compact layouts --------------------------------------------- */
 
-      /* The aquarium card's button shapes: idle a wide soft oval, its
-         corners sized from the height; busy a squarer tile. */
+      /* Idle: a wide pill whose ends are true half circles (radius = half
+         the height) — elliptical corners read as an egg. Busy: a squarer tile. */
       .round-primary {
         flex: 0 0 auto;
         width: 68px;
         height: 56px;
         border: none;
-        border-radius: 23px / 28px;
+        border-radius: 28px;
         display: grid;
         place-items: center;
         cursor: pointer;
@@ -2215,7 +2215,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       .medium-actions .secondary {
         width: 68px;
         height: 56px;
-        border-radius: 23px / 28px;
+        border-radius: 28px;
       }
 
       @container (max-width: 340px) {
