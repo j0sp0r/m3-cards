@@ -303,6 +303,16 @@ export function conditionEntities(when: VehicleCondition | VehicleCondition[] | 
   return (Array.isArray(when) ? when : [when]).flatMap((c) => (c.entity ? [c.entity] : []));
 }
 
+/** A condition simple enough for the visual editor: one entity, and at most a value, a threshold and a duration. */
+export function simpleCondition(when: VehicleCondition | VehicleCondition[] | undefined): VehicleCondition | undefined | false {
+  if (when === undefined) return undefined;
+  if (Array.isArray(when)) return when.length === 1 ? simpleCondition(when[0]) : false;
+  if (when.template !== undefined || when.regex !== undefined || when.attribute !== undefined || Array.isArray(when.value)) {
+    return false;
+  }
+  return when;
+}
+
 /** The car's state, for the subtitle and the energy block's shape. */
 export type VehicleMode = "charging" | "plugged" | "parked" | "unknown";
 

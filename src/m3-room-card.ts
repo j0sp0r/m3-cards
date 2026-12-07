@@ -89,6 +89,7 @@ import { cssUrl } from "./shared/css-safe";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { hassChangeMatters } from "./shared/should-update";
 import { createCards, updateCardsHass } from "./shared/card-helpers";
+import { roomCardConditionEntities, roomCardVisible } from "./shared/room-cards";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { pillChevronStyles, renderPillChevron } from "./shared/fold-arrow";
@@ -464,6 +465,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         ...(cfg.window_entities ?? []),
         ...(cfg.door_entities ?? []),
         ...(cfg.power_entities ?? []),
+        ...roomCardConditionEntities(cfg.cards),
         ...(this._manual ? this._manualEntities() : []),
       );
     }
@@ -1532,18 +1534,23 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
                 : categories.length
                   ? html`<div class="grid">${categories.map((c) => this._renderTile(c))}</div>`
                   : html`<div class="empty">${this._t("room_empty")}</div>`}
-              ${this._cards.length
-                ? html`<div
-                    class="cards"
-                    style=${`--room-card-columns: ${
-                      cfg.cards_columns ?? DEFAULT_ROOM_CARD_COLUMNS
-                    };`}
-                  >
-                    ${this._cards}
-                  </div>`
-                : manual && !cfg.cards?.length
-                  ? html`<div class="empty">${this._t("room_manual_empty")}</div>`
-                  : nothing}
+              ${(() => {
+                const visibleCards = this._cards.filter((_, i) =>
+                  roomCardVisible(this.hass, cfg.cards?.[i]),
+                );
+                return visibleCards.length
+                  ? html`<div
+                      class="cards"
+                      style=${`--room-card-columns: ${
+                        cfg.cards_columns ?? DEFAULT_ROOM_CARD_COLUMNS
+                      };`}
+                    >
+                      ${visibleCards}
+                    </div>`
+                  : manual && !cfg.cards?.length
+                    ? html`<div class="empty">${this._t("room_manual_empty")}</div>`
+                    : nothing;
+              })()}
             </div>
           </div>
           ${this._sheet ? this._renderSheet(categories) : nothing}
