@@ -110,6 +110,8 @@ entities:
 | `hide_past_today` | `false` | Hide today's finished events instead of fading them |
 | `show_adjacent_days` | `true` | Draw the neighbouring months' days in the grid |
 | `show_next_chip` | `false` | Header chip with the next event and how far off it is |
+| `show_calendar_filter` | `false` | A chip per calendar under the header that switches it off and on; each device remembers its choice |
+| `show_add_event` | `false` | A + button in the header for a new event — title, calendar, day, all-day or a time — through `calendar.create_event`. Shown only where a calendar takes new events (Local Calendar, CalDAV, Google and others) |
 | `show_calendar_name` | `false` | The event's calendar after its location (agenda) or before its time (the month's day list) |
 | `font_scale` | `1` | Size of the event text, 0.75–2 — times, titles, day headings, the day list. `1.4` suits a wall panel; the header stays as it is |
 | `tap_action` | `detail` | `detail`, `more-info`, `navigate`, `none` |

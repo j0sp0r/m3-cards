@@ -3565,6 +3565,10 @@ export interface M3CalendarCardConfig extends DetailModeConfig {
   /** Month grid: draw the days either side of the month. */
   show_adjacent_days?: boolean;
   /** Header chip with the next event and how far off it is. */
+  /** Chips under the header to switch single calendars off and on, remembered per device (#109). */
+  show_calendar_filter?: boolean;
+  /** A + button for a new event, on calendars that take one (#109). */
+  show_add_event?: boolean;
   show_next_chip?: boolean;
   /**
    * The size of the event text (#48) — agenda, the month's day list — as a

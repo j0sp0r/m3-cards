@@ -37,6 +37,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Calendar card, filter chips and new events (#109):** with
+  `show_calendar_filter`, a chip per calendar switches it off and on, and each
+  device remembers the choice; with `show_add_event`, a + button opens a short
+  form for a new event, on the calendars that take one.
+
 - **Energy cards (#111):** the tariff card takes `collection_key` and then
   follows a date selection, its history showing the selected period by hour,
   day or month as the energy usage graph does. The top consumers card takes

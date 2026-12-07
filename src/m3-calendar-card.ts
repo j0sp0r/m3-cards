@@ -69,6 +69,7 @@ import {
 } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
+import { stopSwipe } from "./shared/swipe";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { VisibleTicker } from "./shared/visible-ticker";
@@ -109,10 +110,47 @@ interface ResolvedCalendar {
   source: CalendarSourceConfig;
 }
 
+/** The new-event form (#109). */
+interface EventDraft {
+  summary: string;
+  calendar: string;
+  allDay: boolean;
+  date: string;
+  start: string;
+  end: string;
+  saving?: boolean;
+  error?: string;
+}
+
+/** Home Assistant's CalendarEntityFeature.CREATE_EVENT. */
+const CALENDAR_CREATE_EVENT = 1;
+
 /** One day's worth of the agenda. */
 interface DayGroup {
   day: Date;
   events: CalendarEvent[];
+}
+
+function hiddenKey(config: M3CalendarCardConfig): string {
+  const ids = (config.entities ?? []).map((e) => (typeof e === "string" ? e : e.entity));
+  return `m3-calendar-hidden:${ids.join(",")}`;
+}
+
+function readHidden(config: M3CalendarCardConfig): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(hiddenKey(config)) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+function isoDate(d: Date): string {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 }
 
 @customElement("m3-calendar-card")
@@ -129,6 +167,10 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
   @state() private _selectedDay?: Date;
   @state() private _dialogEvent?: CalendarEvent;
   @state() private _dialogClosing = false;
+  /** Calendars switched off with the filter chips (#109), remembered per device. */
+  @state() private _hidden = new Set<string>();
+  /** The new-event form (#109), while it is open. */
+  @state() private _draft?: EventDraft;
   /** Advanced by the minute ticker, so "now" is never stale on screen. */
   @state() private _now = Date.now();
 
@@ -153,6 +195,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
   public setConfig(config: M3CalendarCardConfig): void {
     if (!config?.entities?.length) throw new Error("entities is required");
     this._config = { glass_background: true, animation: "auto", ...config };
+    this._hidden = new Set(config.show_calendar_filter ? readHidden(config) : []);
     this._view = config.view ?? "agenda";
     this._monthAnchor = this._firstOfMonth(new Date());
   }
@@ -258,6 +301,75 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
   private _calendarOf(calendarId: string): ResolvedCalendar | undefined {
     return this._calendars().find((c) => c.entity === calendarId);
+  }
+
+  /** The events of the calendars not switched off with the filter chips. */
+  private get _shown(): CalendarEvent[] {
+    return this._hidden.size ? this._events.filter((e) => !this._hidden.has(e.calendarId)) : this._events;
+  }
+
+  private _toggleCalendar(entity: string): void {
+    const next = new Set(this._hidden);
+    if (next.has(entity)) next.delete(entity);
+    else next.add(entity);
+    this._hidden = next;
+    try {
+      localStorage.setItem(hiddenKey(this._config!), JSON.stringify([...next]));
+    } catch {
+      // Private mode: the choice lasts until the page reloads.
+    }
+  }
+
+  /** Calendars that take new events: the integration supports it and the calendar is shown. */
+  private _writable(): ResolvedCalendar[] {
+    return this._calendars().filter((c) => {
+      const features = Number(this.hass?.states[c.entity]?.attributes?.supported_features ?? 0);
+      return c.available && (features & CALENDAR_CREATE_EVENT) !== 0;
+    });
+  }
+
+  private _openDraft(day?: Date): void {
+    const writable = this._writable();
+    if (!writable.length) return;
+    const now = new Date(this._now);
+    const base = day ?? now;
+    const startHour = day && !sameDay(day, now) ? 9 : Math.min(22, now.getHours() + 1);
+    this._draft = {
+      summary: "",
+      calendar: writable.find((c) => !this._hidden.has(c.entity))?.entity ?? writable[0].entity,
+      allDay: false,
+      date: isoDate(base),
+      start: `${pad2(startHour)}:00`,
+      end: `${pad2(startHour + 1)}:00`,
+    };
+  }
+
+  private async _saveDraft(): Promise<void> {
+    const d = this._draft;
+    if (!d || !this.hass || !d.summary.trim() || d.saving) return;
+    const data: Record<string, unknown> = { summary: d.summary.trim() };
+    if (d.allDay) {
+      const next = new Date(`${d.date}T12:00`);
+      next.setDate(next.getDate() + 1);
+      data.start_date = d.date;
+      data.end_date = isoDate(next);
+    } else {
+      if (d.end <= d.start) {
+        this._draft = { ...d, error: this._t("calendar_add_error_time") };
+        return;
+      }
+      data.start_date_time = `${d.date} ${d.start}:00`;
+      data.end_date_time = `${d.date} ${d.end}:00`;
+    }
+    this._draft = { ...d, saving: true, error: undefined };
+    try {
+      await this.hass.callService("calendar", "create_event", data, { entity_id: d.calendar });
+      this._draft = undefined;
+      this._lastFetch = 0;
+      void this._load();
+    } catch (e) {
+      this._draft = { ...d, saving: false, error: (e as { message?: string })?.message ?? String(e) };
+    }
   }
 
   private _colorOf(calendarId: string): string {
@@ -395,7 +507,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     const groups: DayGroup[] = [];
 
     for (let day = new Date(start); day < end; day = addDays(day, 1)) {
-      const events = this._events
+      const events = this._shown
         .filter((e) => occursOn(e, day) && !this._allDayOver(e, day, now))
         .filter((e) => {
           if (!cfg?.hide_past_today) return true;
@@ -439,7 +551,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
   private _eventsOn(day: Date): CalendarEvent[] {
     const now = new Date(this._now);
-    return this._events
+    return this._shown
       .filter((e) => occursOn(e, day) && !this._allDayOver(e, day, now))
       .sort((a, b) => {
         if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
@@ -448,7 +560,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   private _nextEvent(): CalendarEvent | undefined {
-    return this._events.find((e) => e.start.getTime() > this._now);
+    return this._shown.find((e) => e.start.getTime() > this._now);
   }
 
   // ---- Interaction ----------------------------------------------------------
@@ -538,8 +650,9 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
             right: this._renderHeaderRight(),
           })}
           ${this._failed.length ? html`<div class="warn">${this._failedText()}</div>` : nothing}
+          ${this._renderFilter()}
           ${this._view === "month" ? this._renderMonth() : this._renderAgenda()}
-          ${this._renderDialog()}
+          ${this._renderDialog()} ${this._renderDraft()}
         </div>
       </ha-card>
     `;
@@ -569,10 +682,17 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     if (!cfg) return undefined;
     const chip = cfg.show_next_chip ? this._nextEvent() : undefined;
     const showSwitch = cfg.show_view_switch ?? true;
-    if (!chip && !showSwitch) return undefined;
+    const add = cfg.show_add_event && this._writable().length > 0;
+    if (!chip && !showSwitch && !add) return undefined;
 
     return html`
       <div class="header-right">
+        ${add
+          ? html`<button class="add-btn" aria-label=${this._t("calendar_add")} title=${this._t("calendar_add")}
+              @click=${() => this._openDraft(this._view === "month" ? this._selectedDay : undefined)}>
+              <ha-icon icon="mdi:plus"></ha-icon>
+            </button>`
+          : nothing}
         ${chip
           ? html`
               <span class="next-chip">
@@ -601,6 +721,76 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
               </div>
             `
           : nothing}
+      </div>
+    `;
+  }
+
+  /** One chip per calendar, to switch it off and on (#109). */
+  private _renderFilter(): TemplateResult | typeof nothing {
+    if (!this._config?.show_calendar_filter) return nothing;
+    const calendars = this._calendars();
+    if (calendars.length < 2) return nothing;
+    return html`
+      <div class="cal-filter swiper" role="group" aria-label=${this._t("calendar_filter")} @touchstart=${stopSwipe} @touchmove=${stopSwipe} @touchend=${stopSwipe}>
+        ${calendars.map((c) => {
+          const on = !this._hidden.has(c.entity);
+          return html`<button class="cal-chip ${on ? "on" : ""}" aria-pressed=${on ? "true" : "false"} style=${`--chip-color: ${c.color};`}
+            @click=${() => this._toggleCalendar(c.entity)}>
+            <span class="dot"></span><span>${c.name}</span>
+          </button>`;
+        })}
+      </div>
+    `;
+  }
+
+  /** The new-event form (#109): title, calendar, day, all-day or a time. */
+  private _renderDraft(): TemplateResult | typeof nothing {
+    const d = this._draft;
+    if (!d) return nothing;
+    const writable = this._writable();
+    const set = (patch: Partial<EventDraft>): void => {
+      this._draft = { ...this._draft!, ...patch, error: undefined };
+    };
+    const val = (e: Event): string => (e.target as HTMLInputElement).value;
+    return html`
+      <div class="scrim" @click=${() => (this._draft = undefined)}>
+        <div class="sheet" role="dialog" aria-label=${this._t("calendar_add")} @click=${(e: Event) => e.stopPropagation()}>
+          <div class="sheet-head">
+            <span class="sheet-title">${this._t("calendar_add")}</span>
+            <button class="sheet-close" aria-label=${this._t("calendar_close")} @click=${() => (this._draft = undefined)}>
+              <ha-icon icon="mdi:close"></ha-icon>
+            </button>
+          </div>
+          <input class="field" type="text" .value=${d.summary} placeholder=${this._t("calendar_add_title")} aria-label=${this._t("calendar_add_title")}
+            @input=${(e: Event) => set({ summary: val(e) })}
+            @keydown=${(e: KeyboardEvent) => e.key === "Enter" && void this._saveDraft()} />
+          ${writable.length > 1
+            ? html`<select class="field" aria-label=${this._t("calendar_add_calendar")} @change=${(e: Event) => set({ calendar: val(e) })}>
+                ${writable.map((c) => html`<option value=${c.entity} ?selected=${c.entity === d.calendar}>${c.name}</option>`)}
+              </select>`
+            : nothing}
+          <div class="field-row">
+            <input class="field" type="date" .value=${d.date} aria-label=${this._t("calendar_add_date")} @change=${(e: Event) => set({ date: val(e) })} />
+            <label class="all-day">
+              <input type="checkbox" .checked=${d.allDay} @change=${(e: Event) => set({ allDay: (e.target as HTMLInputElement).checked })} />
+              ${this._t("calendar_add_all_day")}
+            </label>
+          </div>
+          ${d.allDay
+            ? nothing
+            : html`<div class="field-row">
+                <input class="field" type="time" .value=${d.start} aria-label=${this._t("calendar_add_start")} @change=${(e: Event) => set({ start: val(e) })} />
+                <span class="dash">–</span>
+                <input class="field" type="time" .value=${d.end} aria-label=${this._t("calendar_add_end")} @change=${(e: Event) => set({ end: val(e) })} />
+              </div>`}
+          ${d.error ? html`<div class="field-error" role="alert">${d.error}</div>` : nothing}
+          <div class="sheet-actions">
+            <button class="sheet-btn primary" ?disabled=${!d.summary.trim() || d.saving} @click=${() => void this._saveDraft()}>
+              ${this._t("calendar_add_save")}
+            </button>
+            <button class="sheet-btn" @click=${() => (this._draft = undefined)}>${this._t("calendar_close")}</button>
+          </div>
+        </div>
       </div>
     `;
   }
@@ -1458,6 +1648,111 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     .sheet-btn.primary {
       background: var(--m3c-accent);
       color: var(--m3c-ink);
+    }
+
+    .sheet-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .add-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      /* Solid, like the selected view: a pale tint loses its glyph on a light theme. */
+      color: var(--m3c-ink);
+      background: var(--m3c-accent);
+      --mdc-icon-size: 20px;
+      flex: none;
+    }
+
+    .cal-filter {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .cal-filter::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cal-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 14px;
+      border: 1px solid color-mix(in srgb, var(--m3c-secondary) 30%, transparent);
+      background: transparent;
+      color: var(--m3c-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex: none;
+    }
+
+    .cal-chip .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--chip-color);
+      box-sizing: border-box;
+    }
+
+    .cal-chip.on {
+      border-color: transparent;
+      color: var(--m3c-text);
+      background: color-mix(in srgb, var(--chip-color) 18%, transparent);
+    }
+
+    .cal-chip.on .dot {
+      background: var(--chip-color);
+    }
+
+    .field {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--m3c-secondary) 30%, transparent);
+      background: color-mix(in srgb, var(--m3c-secondary) 6%, transparent);
+      color: var(--m3c-text);
+      font-family: inherit;
+      font-size: 14px;
+      color-scheme: light dark;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .all-day {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      white-space: nowrap;
+      color: var(--m3c-text);
+    }
+
+    .dash {
+      color: var(--m3c-secondary);
+    }
+
+    .field-error {
+      font-size: 12px;
+      color: var(--error-color, #e57373);
     }
 
     @keyframes fade-in {
