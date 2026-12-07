@@ -4357,7 +4357,7 @@ area_picture: banner
 | --- | --- | --- | --- |
 | `area` | string | – | The HA area id. Required |
 | `mode` | `auto` \| `manual` | `auto` | `auto` discovers the area's devices and draws a tile per category; `manual` draws none of that and shows only `cards` |
-| `cards` | list | – | Lovelace cards drawn inside the folding body — below the tiles in `auto`, on their own in `manual`. Written as in a view |
+| `cards` | list | – | Lovelace cards drawn inside the folding body — below the tiles in `auto`, on their own in `manual`. Written as in a view; each entry also accepts `visible` (`{ entity, value? }` or `{ template }`) and `hidden` to show or hide it dynamically |
 | `cards_columns` | number | `2` | How many of those cards sit side by side ; a card with `grid_options: { columns: full }` (or 12) takes the whole row, and `rows: 2` (up to 4) makes it as tall as that many rows, with the others beside it |
 | `name` / `icon` | string | the area's own | The icon falls back to a guess from the room name |
 | `area_picture` | `icon` \| `banner` | – | The area's picture in the icon well, or as a band across the top |
@@ -4385,7 +4385,7 @@ area_picture: banner
 | `collapse_state_entity` | string | – | An `input_boolean` holding the folded state |
 | `strip_area_name` | boolean | `false` | Remove the room's name from a single device's name. Off because it assumes a convention |
 
-The editor builds tiles from an entity picker — as a button, light, cover, media or compact climate card — and each row opens that card's own editor, so a nested card is as configurable as it is anywhere else. Any other Lovelace card can be added by hand and gets its own editor too.
+The editor builds tiles from an entity picker — as a button, light, cover, media, compact climate or status card — and each row opens that card's own editor plus a visibility section (entity/state or Jinja2 template), so a nested card is as configurable as it is anywhere else. Any other Lovelace card can be added by hand and gets its own editor too.
 
 </details>
 
