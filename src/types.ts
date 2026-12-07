@@ -2520,6 +2520,12 @@ export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase, 
   accent_color?: string;
   /** Folds the card to its header; the pill (or a chevron) opens it again. */
   collapsible?: boolean;
+  /** false: no header, the picture alone (#105). Kept while ringing, folding or with a power pill. */
+  show_header?: boolean;
+  /** The Watch live button's colour (#105). */
+  live_button_color?: string;
+  /** false: no time chip on the still picture (#105). */
+  show_still_time?: boolean;
   /** Scroll the page so an unfolded card is in view, as the room card does. */
   scroll_on_expand?: boolean;
   /** Milliseconds for that scroll. @default 240 */

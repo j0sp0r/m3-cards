@@ -37,6 +37,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Camera card:** `show_header: false` leaves the header out, the picture
+  alone; `show_still_time: false` hides the time chip on the still picture;
+  `live_button_color` colours the Watch live button (#105).
+
 - **Vacuum card at half width, and `show_battery`:** two vacuums side by side
   (grid columns 6) now fit — below about 340px the side buttons narrow and
   the battery pill drops its icon, below 250px Start shows only its icon.

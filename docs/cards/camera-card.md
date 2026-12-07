@@ -369,6 +369,9 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `actions` / `door_action` / `talk_action` | | – | For every camera that has none of its own |
 | `default_camera` | entity | the first | The camera shown first |
 | `power_entity` | entity | – | A switch or group that powers the cameras: an On/Off pill in the header |
+| `show_header` | boolean | `true` | `false` leaves the header out, the picture alone (its name is in the chips). It comes back while ringing, with `collapsible` or with a power pill |
+| `show_still_time` | boolean | `true` | `false` hides the time chip on the still picture |
+| `live_button_color` | colour | green | The Watch live button's colour; its ink is picked to match |
 | `collapsible` | boolean | `false` | Folds the card to its header. With `power_entity` the pill is the fold and the card folds by itself when the power goes off |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an unfolding card scrolls itself into view, clear of a docked navbar |
 | `default_collapsed`, `collapse_state_entity`, `collapse_memory` | | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |

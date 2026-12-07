@@ -53,7 +53,7 @@ import {
   STATUS_PILL_TINT,
   resolveCornerRadius,
 } from "./const";
-import { buildCssVars, foregroundOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
+import { buildCssVars, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { FOLD_EASE_MS, easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
 import { ScrollReveal } from "./shared/scroll-reveal";
@@ -1464,6 +1464,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         ? `color-mix(in srgb, ${stateColor} 26%, transparent)`
         : "color-mix(in srgb, var(--primary-text-color) 9%, transparent)",
       "m3p-icon-color": stateColor ?? textColorCss,
+      // live_button_color (#105): the Watch live button's fill and its ink.
+      "cam-live": cfg.live_button_color ? resolveThemeColor(cfg.live_button_color) : undefined,
+      "cam-live-ink": cfg.live_button_color ? inkOn(resolveThemeColor(cfg.live_button_color), this) : undefined,
     });
 
     const latest = events[0];
@@ -1492,8 +1495,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const power = this._renderPower(folded, headerName);
     const pills = this._renderHeaderPills(cam);
     const right = power ? html`<div class="header-pills">${folded ? nothing : (pills ?? nothing)}${power}</div>` : pills;
+    // show_header: false (#105) — the picture alone, its name already in the
+    // chips. A ring, a fold or the power pill still need the header.
+    const headerless = cfg.show_header === false && !ringing && !cfg.collapsible && !power;
     const body = (inOverlay: boolean) => html`
-      ${renderCardHeader({
+      ${headerless ? nothing : renderCardHeader({
         icon: ringing ? "mdi:bell-ring-outline" : cam.icon ?? this._defaultIcon(cam),
         name: ringing ? this._t("camera_ringing") : headerName,
         subtitle: folded ? (this._powerSince() ?? "") : subtitle,
@@ -1726,7 +1732,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             ? html`<span class="pill live-pill"><span class="dot"></span>${this._streamPlaying ? this._t("camera_live") : this._t("camera_loading_live")}</span>`
             : stale
               ? html`<span class="pill"><ha-icon icon="mdi:image-off-outline"></ha-icon>${this._t("camera_no_current_picture")}</span>`
-              : !unavailable && this._stillAt
+              : !unavailable && this._stillAt && this._config?.show_still_time !== false
                 ? html`<span
                     class="pill compact"
                     title=${this._t("camera_still", { time: this._time(this._stillAt) })}
@@ -1966,7 +1972,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       <div class="actions">
         ${wide.map((d) => this._renderDoorButton(d, "primary"))}
         ${mode !== "image"
-          ? html`<button class="primary ${this._live ? "on" : ""}" ?disabled=${unavailable || working} @click=${this._toggleLive}>
+          ? html`<button class="primary live ${this._live ? "on" : ""}" ?disabled=${unavailable || working} @click=${this._toggleLive}>
               <ha-icon icon=${this._live ? "mdi:stop" : "mdi:play"}></ha-icon>
               <span>${this._live ? this._t("camera_stop_live") : this._t("camera_watch_live")}</span>
             </button>`
@@ -2492,6 +2498,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       .primary {
         background: ${unsafeCSS(CAMERA_PERSON_COLOR)};
         color: #1c1c1c;
+      }
+      .primary.live:not(.on) {
+        background: var(--cam-live, ${unsafeCSS(CAMERA_PERSON_COLOR)});
+        color: var(--cam-live-ink, #1c1c1c);
       }
       .primary.on {
         background: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
