@@ -6,6 +6,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [2.16.0] – 2026-12-07
+
 ### Upgrading
 
 - **The aquarium card has a new layout.** An existing card shows in it
@@ -37,6 +39,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Room card, nested cards (#110):** each card in `cards` takes `visible`
+  (`{ entity, value? }` or `{ template }`) and `hidden`, to show it only when
+  it matters, and the editor's tile picker offers a status card too. Thanks
+  to @eikw!
+
 - **Room card, `icon_tap_action` (#113):** the room icon can have an action
   of its own — open the room's view from the icon while a tap on the rest of
   the header still folds the card.
@@ -51,8 +58,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 - **Vacuum card, `layout`:** three smaller sizes from the same config — `row`
   (one line, battery, one large round button), `tile` (half width, with the
-  battery pill) `medium` (header, small map, two buttons) and `compact` (half width, short:
-  the header, then start, stop and home as a connected button group). The button is
+  battery pill), `medium` (header, small map, two buttons) and `compact`
+  (half width, short: the header, then start, stop and home as a connected
+  button group). The button is
   the one action that matters now: start at the dock, pause while cleaning,
   stop on the way home; a wide pill with round ends when idle, a squarer tile
   while busy.

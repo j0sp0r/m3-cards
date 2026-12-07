@@ -54,7 +54,7 @@ Beide Fehler ließen die Seite besser aussehen, als sie war.
 - Ein Handy oder ein per DevTools emuliertes Touch-Gerät für alle Drag-Interaktionen
   (Wave-Slider, Wischen) — Maus-Events allein decken `touch-action`-Konflikte nicht ab.
 
-## Cross-Cutting-Checkliste (für jede der 65 Karten)
+## Cross-Cutting-Checkliste (für jede der 66 Karten)
 
 Diese Punkte gelten kartenübergreifend, weil sie über gemeinsame `shared/*`-Module
 implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichzeitig.
@@ -295,6 +295,8 @@ implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichze
 | `max_visible` + Erweitern-Button | Mehr Entitäten als `max_visible` | „N weitere anzeigen“/„Einklappen“ toggelt kompakte Zusatzzeilen mit FLIP-Animation |
 | Manuelle Ausschlüsse | `exclude_entities` mit einer Entity-ID aus der Auto-Discovery | Diese Entität erscheint nirgends, auch nicht hinter dem Erweitern-Button |
 | Ausschluss bei fester Liste | `auto_discover: false`, eine Entität in `entities` **und** in `exclude_entities` | Die Entität erscheint trotzdem: `exclude_entities` wirkt nur auf die Auto-Discovery. Aus einer festen Liste wird sie entfernt, indem man sie aus `entities` nimmt |
+| Ladezustand (#112) | `show_charging: true`, Handy mit Companion-App am Ladegerät | Prozentwert wird zum grünen Chip mit pulsierendem Blitz, Icon zum Lade-Akku; Icon und Balken behalten die Stufenfarbe. iOS „Not Charging“ und Android „discharging“ zählen als nicht ladend |
+| `charging_entity` / `charging_color` | Gerät ohne eigenen Ladesensor, `charging_entity` am Eintrag setzen; `charging_color: blue` | Blitz-Chip erscheint nach dem gesetzten Sensor; Chip in der gesetzten Farbe |
 
 ## M3 Media Card
 
@@ -711,6 +713,7 @@ gefunden.
       nicht zusätzlich auf oder zu
 - [ ] Mit Tab auf einen Chip, Enter: Fokusrahmen sichtbar, gleicher Dialog
 - [ ] Bereichsbild (#43): `area_picture: icon` füllt das Icon-Feld (Karte gleich hoch, Punkt bleibt); `banner` zeigt einen Streifen oben über die volle Breite; ohne Option oder ohne Bild wie vorher
+| `icon_tap_action` (#113) | `collapsible: true`, `icon_tap_action: navigate` | Tipp aufs Raum-Icon navigiert und klappt nicht; Tipp auf den restlichen Kopf klappt weiter auf und zu. Ohne die Option gehört das Icon zum Kopf |
 
 ## M3 Climate Overview — Thermostat-Tap
 
@@ -832,6 +835,9 @@ dritten Kalender.
 | Raumkarte: eigene Karten | `cards:` mit zwei `custom:m3-button-card` füllen | Beide erscheinen im aufklappbaren Bereich, zeigen echte Zustände und lassen sich bedienen — das beweist, dass `hass` bei ihnen ankommt |
 | Raumkarte: manueller Modus | `mode: manual` | Keine automatisch erkannten Kacheln mehr, nur die eigenen Karten. Ohne `cards` steht dort ein Hinweis statt einer leeren Fläche |
 | Raumkarte: beides zusammen | `mode: auto` **und** `cards:` | Erkannte Kacheln oben, eigene Karten darunter |
+| Filterchips (#109) | `show_calendar_filter: true`, zwei Kalender | Chip antippen blendet den Kalender aus und wieder ein; der Zustand bleibt nach Neuladen |
+| Termin anlegen (#109) | `show_add_event: true`, beschreibbarer Kalender | +-Knopf öffnet das Formular; ganztägig und mit Uhrzeit landen richtig im Kalender. Ohne beschreibbaren Kalender kein +-Knopf |
+| Ansicht-Umschalter | Agenda/Monat wechseln | Die gewählte Taste folgt der Rundung der Leiste (konzentrisch) |
 
 ## M3 Lights Overview Card
 
@@ -1059,6 +1065,9 @@ sieht aus wie ein Feature, das es nicht gibt.
       keine Kante. Das ist hier der Standard, und der Grund, warum die Kanten
       an einer gewöhnlichen Config nie zu sehen sind
 - [ ] Ganz ohne `buttons:` wird keine Reihe gezeichnet, auch keine leere
+| `layout: row` / `tile` / `medium` | Jede Variante, angedockt und reinigend | Ein großer Knopf: Start an der Station (breite Pille mit runden Enden), Pause beim Reinigen (eckigere Kachel), Stopp auf der Rückfahrt; Kachel mit Akku-Pill |
+| `layout: compact` | Zwei Karten nebeneinander in halber Breite | Kopf mit Icon, Akku vorn in der Statuszeile; Start/Pause, Stopp, Station als verbundene Gruppe, alle drei gleich groß; gesperrte Knöpfe behalten ihre Fläche, nur das Symbol ist blass |
+| Halbe Breite, `layout: full` | Volle Karte in 6 Spalten | Name und Status lesbar, Modus-Wert umbricht auf zwei Zeilen, Karte nicht höher als breit |
 
 ## M3 Vacuum Maintenance Card
 
@@ -1475,6 +1484,7 @@ Türöffner und der Demo-Ansicht „Sicherheit“ (gemalte Standbilder).
 
 | Steuerung | `ptz`, `presets`, `power` | Pfeilkreuz und Positionsknöpfe nur, solange die Kamera erreichbar ist; gehaltener Pfeil dreht weiter; am Anschlag ein Hinweis im Bild statt eines Fehler-Toasts |
 | Ein/Aus | `power_entity`, `collapsible`, `busy`, `busy_off` | Pill schaltet und klappt; beim Ein- und Ausschalten Ladeanimation mit Text, alle Knöpfe ausgegraut, bis die Kameras fertig sind |
+| `show_header: false` / `live_button_color` (#105) | Beide setzen, Karte auf- und zuklappen | Ohne Kopf nur das Bild; „Live ansehen“ in der gesetzten Farbe und in der Knopfzeile, nie über dem Kopf |
 
 ## M3 Doorbell Card
 
@@ -1581,7 +1591,7 @@ kleiner konfigurierte Kachel angehoben und nicht abgeschnitten wird.
 1. Alle Cross-Cutting-Punkte (C1–C15) auf mindestens 3 unterschiedlichen Karten
    durchgehen (eine einfache, eine mit Editor-Unterinhalten wie Battery/Power-List,
    eine mit Animation wie Progress/Light).
-2. Jede der 65 Karten mindestens einmal mit einer Minimal-Config und einmal mit
+2. Jede der 66 Karten mindestens einmal mit einer Minimal-Config und einmal mit
    einer voll ausgereizten Config (alle Farben/Optionen gesetzt) rendern.
 3. `CHANGELOG.md` gegen die tatsächlich getesteten Änderungen abgleichen.
 4. Die Kartenzahl abgleichen. Zwei der vier Stellen zählen sich seit der
