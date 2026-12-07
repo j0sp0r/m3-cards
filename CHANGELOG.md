@@ -77,6 +77,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Waste card:** Afvalbeheer states such as "Vrijdag, 05-12-2026" were
+  handed to the browser's date parser, which read them in US order, put the
+  collection months in the past and showed it as today. A word before the
+  date is now dropped, and an integration's own day count (`Days_until`,
+  `days_until`, `days`) is preferred over the state (#105).
+
 - **Badge:** with `show_name` and `show_state` both off, the empty text
   block no longer leaves a gap beside the icon; the badge is a round 44px
   button (#104).

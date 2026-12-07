@@ -36,7 +36,7 @@ import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { iconWell } from "./shared/icon-well";
 import { openDropdownMenu } from "./shared/dropdown-menu";
-import { wasteDaysFromState, withoutDeviceName } from "./shared/waste";
+import { wasteDays, withoutDeviceName } from "./shared/waste";
 import { parseCalendarDate } from "./shared/ha-calendar";
 
 console.info(
@@ -281,7 +281,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         const st = hass.states[c.entity];
         const rawName = c.name || (st?.attributes?.friendly_name as string) || c.entity;
         const name = c.name ? rawName : this._stripName(withoutDeviceName(rawName, this._deviceName(c.entity)));
-        let daysTo = wasteDaysFromState(st?.state);
+        let daysTo = wasteDays(st?.state, st?.attributes);
         // A negative value (appointment already past) reads as "today".
         if (daysTo !== undefined && daysTo < 0) daysTo = 0;
         const date = daysTo !== undefined ? new Date(startOfToday.getTime() + daysTo * 86400_000) : undefined;

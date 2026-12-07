@@ -10,7 +10,12 @@
  */
 export function wasteDaysFromState(state: string | undefined, now: Date = new Date()): number | undefined {
   if (!state) return undefined;
-  const s = state.trim();
+  let s = state.trim();
+  // A word before the date — Afvalbeheer's "Vandaag, 07-12-2026" or
+  // "Donderdag, 10-12-2026". Left on, the browser's own parser read the
+  // day-first date in US order and put the collection months in the past.
+  const prefixed = /^[^\d,]+,\s*(\d.*)$/.exec(s);
+  if (prefixed) s = prefixed[1];
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const days = (y: number, m: number, d: number): number | undefined => {
     if (m < 1 || m > 12 || d < 1 || d > 31) return undefined;
@@ -46,6 +51,25 @@ export function wasteDaysFromState(state: string | undefined, now: Date = new Da
     return days(at.getFullYear(), at.getMonth() + 1, at.getDate());
   }
   return undefined;
+}
+
+/**
+ * Days until the collection, from the integration's own count where it gives
+ * one (Afvalbeheer's `Days_until`, the `days`/`days_until` of others), else
+ * from the state. The count also covers states that carry no date at all,
+ * such as a bare weekday.
+ */
+export function wasteDays(
+  state: string | undefined,
+  attributes: Record<string, unknown> | undefined,
+  now: Date = new Date(),
+): number | undefined {
+  for (const key of ["Days_until", "days_until", "daysTo", "days"]) {
+    const v = attributes?.[key];
+    const n = typeof v === "number" ? v : typeof v === "string" && /^-?\d+$/.test(v.trim()) ? Number(v) : NaN;
+    if (Number.isFinite(n)) return n;
+  }
+  return wasteDaysFromState(state, now);
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { wasteDaysFromState, withoutDeviceName } from "./waste";
+import { wasteDays, wasteDaysFromState, withoutDeviceName } from "./waste";
 
 const now = new Date(2026, 10, 26, 21, 30); // 26 Nov 2026, evening
 
@@ -59,5 +59,21 @@ describe("withoutDeviceName", () => {
     expect(withoutDeviceName("Restmüll", "Abfall")).toBe("Restmüll");
     expect(withoutDeviceName("Abfall", "Abfall")).toBe("Abfall");
     expect(withoutDeviceName("Restmüll", undefined)).toBe("Restmüll");
+  });
+
+  it("reads a day-first date behind a word (Afvalbeheer)", () => {
+    const now = new Date(2026, 11, 7, 10);
+    expect(wasteDaysFromState("Vandaag, 07-12-2026", now)).toBe(0);
+    expect(wasteDaysFromState("Vrijdag, 05-12-2026", now)).toBe(-2);
+    expect(wasteDaysFromState("Donderdag, 10-12-2026", now)).toBe(3);
+  });
+});
+
+describe("wasteDays", () => {
+  it("prefers the integration's own count", () => {
+    const now = new Date(2026, 11, 7, 10);
+    expect(wasteDays("Donderdag", { Days_until: 3 }, now)).toBe(3);
+    expect(wasteDays("3", { days: "5" }, now)).toBe(5);
+    expect(wasteDays("2026-12-09", {}, now)).toBe(2);
   });
 });
