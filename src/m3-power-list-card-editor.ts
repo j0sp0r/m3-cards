@@ -220,6 +220,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       },
       { name: "max_visible", selector: { number: { min: 0, step: 1, mode: "box" } } },
       { name: "show_idle_toggle", selector: { boolean: {} } },
+      { name: "show_idle", selector: { boolean: {} } },
     ];
   }
 
@@ -280,6 +281,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       sort: "editor_power_list_sort",
       max_visible: "editor_power_list_max_visible",
       show_idle_toggle: "editor_power_list_show_idle_toggle",
+      show_idle: "editor_power_list_show_idle",
       notify_service: "editor_notify_service",
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
@@ -394,6 +396,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       sort: this._config.sort ?? "power_desc",
       max_visible: this._config.max_visible ?? 3,
       show_idle_toggle: this._config.show_idle_toggle ?? true,
+      show_idle: this._config.show_idle ?? false,
     };
     const animationData = { animation: this._config.animation ?? "auto" };
     const notifyData = {

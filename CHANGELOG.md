@@ -37,6 +37,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Power list card, `show_idle`:** every device listed at all times, the
+  idle ones below the active ones, with no toggle to open first (#105).
+
 - **Network card, `router.latency`:** a ping sensor as a tile beside
   download, upload and signal, rated good, fair or weak against
   `latency_thresholds` (30 / 80 ms by default, lower is better). Four tiles

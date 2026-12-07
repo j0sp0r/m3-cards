@@ -288,7 +288,11 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
       }),
     });
 
-    const showIdleToggle = this._config.show_idle_toggle ?? true;
+    // show_idle (#105): every device in the list at all times, idle ones
+    // included, with no toggle to open first.
+    const showIdle = this._config.show_idle === true;
+    const showIdleToggle = !showIdle && (this._config.show_idle_toggle ?? true);
+    const expanded = showIdle || this._expanded;
 
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
@@ -342,7 +346,11 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
                         >
                         <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
                       </button>
-                      ${this._expanded
+                    `
+                  : nothing}
+                ${(showIdle || showIdleToggle) && hiddenCount > 0
+                  ? html`
+                      ${expanded
                         ? html`
                             ${overflowActive.length > 0
                               ? html`

@@ -659,6 +659,8 @@ export interface M3PowerListCardConfig extends NotifyConfigBase, DetailModeConfi
   sort?: PowerListSort;
   max_visible?: number;
   show_idle_toggle?: boolean;
+  /** Every device always listed, idle ones included, without a toggle (#105). */
+  show_idle?: boolean;
   name?: string;
   icon?: string;
   subtitle?: string;

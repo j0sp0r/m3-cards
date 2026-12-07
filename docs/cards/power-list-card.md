@@ -60,6 +60,7 @@ name: Smart Plugs
 | `sort` | `power_desc` \| `power_asc` \| `name` \| `config` | `power_desc` | Sorting of active consumers |
 | `max_visible` | number | `0` | Max. visible active rows (`0` = all) |
 | `show_idle_toggle` | boolean | `true` | Show the collapsible section for inactive/overflow devices |
+| `show_idle` | boolean | `false` | List every device at all times, idle ones below the active ones, with no toggle |
 | `name` | string | "Smart Plugs" | Displayed name |
 | `icon` | string | `mdi:power-socket-de` | Icon in the icon tile |
 | `subtitle` | string | "{active} of {total} active" | Subtitle override |
