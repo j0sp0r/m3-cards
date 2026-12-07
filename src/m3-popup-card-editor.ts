@@ -185,6 +185,7 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
               removeLabel: this._t("editor_group_remove_card"),
               moveUpLabel: this._t("editor_group_move_up"),
               moveDownLabel: this._t("editor_group_move_down"),
+              duplicateLabel: this._t("editor_group_duplicate"),
               emptyLabel: this._t("editor_group_empty"),
               noVisualEditorLabel: this._t("editor_group_no_visual_editor"),
               addOtherHint: this._t("editor_group_add_other_hint"),

@@ -379,6 +379,16 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
     this._writeCameras([...this._cameras, { camera: free }]);
   };
 
+  /** Drag and drop through Home Assistant's own sortable list (#105). */
+  private _cameraMoved(ev: CustomEvent<{ oldIndex: number; newIndex: number }>): void {
+    ev.stopPropagation();
+    const { oldIndex, newIndex } = ev.detail;
+    if (oldIndex === newIndex) return;
+    const cameras = [...this._cameras];
+    cameras.splice(newIndex, 0, cameras.splice(oldIndex, 1)[0]);
+    this._writeCameras(cameras);
+  }
+
   private _removeCamera(index: number): void {
     const cameras = this._cameras.filter((_, i) => i !== index);
     if (!cameras.length) return;
@@ -447,9 +457,13 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
           this._t("editor_camera_cameras"),
           "mdi:cctv",
           html`
-            ${cameras.map(
+            ${(() => {
+              // Drag by the handle where Home Assistant has its sortable list loaded (#105).
+              const sortable = cameras.length > 1 && !!customElements.get("ha-sortable");
+              const rows = cameras.map(
               (cam, i) => html`
                 <ha-expansion-panel outlined .header=${cam.name ?? (this.hass!.states[cam.camera ?? cam.doorbell ?? ""]?.attributes.friendly_name as string | undefined) ?? cam.camera ?? cam.doorbell ?? "?"} ?expanded=${cameras.length === 1}>
+                  ${sortable ? html`<ha-icon slot="leading-icon" class="drag-handle" icon="mdi:drag"></ha-icon>` : nothing}
                   <div class="panel-content">
                     ${form(this._cameraData(cam), this._cameraSchema(doorList(cam).length > 0), (e) => this._cameraChanged(i, e))}
                     ${cameras.length > 1
@@ -458,7 +472,13 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
                   </div>
                 </ha-expansion-panel>
               `,
-            )}
+              );
+              return sortable
+                ? html`<ha-sortable handle-selector=".drag-handle" @item-moved=${(e: CustomEvent<{ oldIndex: number; newIndex: number }>) => this._cameraMoved(e)}>
+                    <div class="camera-rows">${rows}</div>
+                  </ha-sortable>`
+                : rows;
+            })()}
             <button class="add" @click=${this._addCamera}>+ ${this._t("editor_camera_add")}</button>
             <p class="hint">${this._t("editor_camera_actions_hint")}</p>
           `,
@@ -605,6 +625,14 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
     notifyStyles,
     css`
       .add,
+      .camera-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .drag-handle {
+        cursor: grab;
+      }
       .remove {
         margin-top: 8px;
         border: none;

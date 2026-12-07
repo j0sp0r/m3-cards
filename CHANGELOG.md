@@ -37,6 +37,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Editors, drag and drop and duplicate:** the cards in the group and popup
+  card editors are dragged into place by their handle, and a copy button
+  duplicates one right below with the same options; the camera card's
+  editor drags its cameras the same way. Through Home Assistant's own
+  sortable list; the arrows stay (#105).
+
 - **Multi graph card:** `summary: focus` puts the chip in focus large in the
   header, its name under the value; `show_subtitle: false` hides the "…
   warmest" line; `show_chip_values: false` leaves the chips with their names

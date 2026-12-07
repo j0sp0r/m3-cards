@@ -1,4 +1,5 @@
 import { html, css, nothing, type TemplateResult } from "lit";
+import { repeat } from "lit/directives/repeat.js";
 import type { HomeAssistant, LovelaceCardConfig } from "../types";
 
 // The nested-cards list for m3-group-card-editor.ts — the same two
@@ -36,6 +37,17 @@ import type { HomeAssistant, LovelaceCardConfig } from "../types";
 // valid, harmless input, not a placeholder that needs real data.
 const EMPTY_LOVELACE_CONFIG = { views: [] };
 
+// A stable key per card object, so a row keeps its editor when the list is
+// reordered by dragging (#105): the index would hand row 2's editor to the
+// card that just moved there.
+const cardKeys = new WeakMap<object, number>();
+let nextCardKey = 0;
+function cardKey(card: LovelaceCardConfig): number {
+  let key = cardKeys.get(card);
+  if (key === undefined) cardKeys.set(card, (key = nextCardKey++));
+  return key;
+}
+
 export interface GroupCardsListEditorParams {
   hass?: HomeAssistant;
   cards: LovelaceCardConfig[];
@@ -47,6 +59,8 @@ export interface GroupCardsListEditorParams {
   removeLabel: string;
   moveUpLabel: string;
   moveDownLabel: string;
+  /** The duplicate button's label (#105); English if the editor gives none. */
+  duplicateLabel?: string;
   emptyLabel: string;
   noVisualEditorLabel: string;
   addOtherHint: string;
@@ -64,6 +78,7 @@ export function renderGroupCardsListEditor(params: GroupCardsListEditorParams): 
     removeLabel,
     moveUpLabel,
     moveDownLabel,
+    duplicateLabel = "Duplicate",
     emptyLabel,
     noVisualEditorLabel,
     addOtherHint,
@@ -83,6 +98,23 @@ export function renderGroupCardsListEditor(params: GroupCardsListEditorParams): 
     onCardsChange(next);
   };
 
+  /** Drag and drop through Home Assistant's own sortable list (#105). */
+  const moved = (ev: CustomEvent<{ oldIndex: number; newIndex: number }>): void => {
+    ev.stopPropagation();
+    const { oldIndex, newIndex } = ev.detail;
+    if (oldIndex === newIndex) return;
+    const next = [...cards];
+    next.splice(newIndex, 0, next.splice(oldIndex, 1)[0]);
+    onCardsChange(next);
+  };
+
+  /** A copy right below, with the same style and options (#105). */
+  const duplicate = (index: number): void => {
+    const next = [...cards];
+    next.splice(index + 1, 0, structuredClone(cards[index]));
+    onCardsChange(next);
+  };
+
   const remove = (index: number): void => {
     onCardsChange(cards.filter((_, i) => i !== index));
   };
@@ -92,11 +124,15 @@ export function renderGroupCardsListEditor(params: GroupCardsListEditorParams): 
     onCardsChange([...cards, config]);
   };
 
+  // Only where Home Assistant has loaded its sortable list; the arrows
+  // stay either way.
+  const sortable = !!customElements.get("ha-sortable");
+
   const renderRow = (card: LovelaceCardConfig, index: number): TemplateResult => {
     const hasElementEditor = !!customElements.get("hui-card-element-editor");
     return html`
       <ha-expansion-panel outlined .header=${itemLabel(card, index)}>
-        <ha-icon slot="leading-icon" icon="mdi:card-outline"></ha-icon>
+        <ha-icon slot="leading-icon" class=${sortable ? "drag-handle" : ""} icon=${sortable ? "mdi:drag" : "mdi:card-outline"}></ha-icon>
         <div class="panel-content">
           ${hasElementEditor
             ? html`
@@ -134,6 +170,9 @@ export function renderGroupCardsListEditor(params: GroupCardsListEditorParams): 
               @click=${() => move(index, 1)}
             >
               <ha-icon icon="mdi:arrow-down"></ha-icon>
+            </ha-icon-button>
+            <ha-icon-button .label=${duplicateLabel} @click=${() => duplicate(index)}>
+              <ha-icon icon="mdi:content-copy"></ha-icon>
             </ha-icon-button>
             <ha-button class="remove" @click=${() => remove(index)}>${removeLabel}</ha-button>
           </div>
@@ -174,7 +213,11 @@ export function renderGroupCardsListEditor(params: GroupCardsListEditorParams): 
   return html`
     <div class="group-cards-list">
       ${cards.length === 0 ? html`<div class="hint">${emptyLabel}</div>` : nothing}
-      ${cards.map(renderRow)}
+      ${sortable
+        ? html`<ha-sortable handle-selector=".drag-handle" @item-moved=${moved}>
+            <div class="group-cards-rows">${repeat(cards, cardKey, renderRow)}</div>
+          </ha-sortable>`
+        : repeat(cards, cardKey, renderRow)}
       ${showPicker
         ? renderPicker()
         : html`<ha-button raised @click=${() => onShowPickerChange(true)}>${addLabel}</ha-button>`}
@@ -187,6 +230,16 @@ export const groupCardsListStyles = css`
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+
+  .group-cards-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .drag-handle {
+    cursor: grab;
   }
 
   .group-row-actions {

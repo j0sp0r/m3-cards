@@ -6230,7 +6230,10 @@ edge to edge.
 
 Cards are added, edited and reordered through the same visual pickers Home
 Assistant's own `vertical-stack` editor uses — including search, favorites
-and paste-from-clipboard when adding a card.
+and paste-from-clipboard when adding a card. A card is dragged into place by
+its handle (or moved with the arrows), and the copy button puts a duplicate
+right below it, with the same style and options — five switches alike in one
+go.
 
 <img src="docs/images/group-card.png" alt="Group Card" width="500">
 
