@@ -2752,7 +2752,7 @@ artwork_action: output
 | `meta_chips` | list | `[]` | Extra chips beside device and source: `track`, `year`, `bitrate`. Each is rendered only when the player actually reports the attribute — note that HA has no standard bitrate attribute, so most integrations never fill that one |
 | `show_volume` | boolean | `true` (`false` in `compact`/`mini`) | The volume row; rendered in a slimmer form when opted into on `compact` or `mini` |
 | `volume_only` | boolean | `false` | Only the name, the volume and the slider — for an AV receiver whose source is a PC or a console |
-| `icon` | string | `mdi:speaker` | The icon of the `volume_only` row and the compact player label |
+| `icon` | string | `mdi:speaker` | Custom player icon used in off/idle state, `volume_only`, `cassette`, the `full` device chip, and the compact player label |
 | `volume_down_action` / `volume_up_action` | action | – | Replace the slider with two step buttons running these actions, e.g. scripts sending IR codes to a soundbar. A player that can only step its volume gets the buttons without them, calling `volume_down` / `volume_up` |
 | `show_browser` | boolean | `true` | The library/queue section (only ever shown for players reporting `BROWSE_MEDIA`) |
 | `style` | `default` \| `cassette` | `default` | `cassette`: what is playing as a winding cassette (full layout) |

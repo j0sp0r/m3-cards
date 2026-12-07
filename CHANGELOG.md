@@ -6,6 +6,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Media card, custom `icon` across all states:** off/idle cards and the `full`
+  layout's device chip previously hardcoded `mdi:speaker` even when `icon` was
+  configured, and clearing the icon field to an empty string bypassed the `??`
+  fallback in `volume_only`, `cassette`, and the compact player label. Now
+  `icon || "mdi:speaker"` is applied consistently across every state and the
+  `icon` picker stays visible right below `name` in the editor.
+
 ## [2.16.0] – 2026-12-07
 
 ### Upgrading
