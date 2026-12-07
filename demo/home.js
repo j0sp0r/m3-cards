@@ -375,6 +375,9 @@ function loose() {
     ["sensor.waste_organic", "5", { friendly_name: "Organic", icon: "mdi:leaf", unit_of_measurement: "d" }],
     ["sensor.waste_residual", "9", { friendly_name: "Residual", icon: "mdi:trash-can-outline", unit_of_measurement: "d" }],
     ["sensor.waste_recycling", "1", { friendly_name: "Recycling", icon: "mdi:recycle", unit_of_measurement: "d" }],
+    // A stop's live departures, shaped like the Berlin Transport integration's; the sim keeps them moving.
+    ["sensor.market_square", "", { friendly_name: "Market Square", icon: "mdi:bus", departures: [] }],
+    ["sensor.central_station", "", { friendly_name: "Central Station", icon: "mdi:train", next_departures: [] }],
     ["input_boolean.guest_mode", "off", { friendly_name: "Guest mode", icon: "mdi:account-multiple" }],
     ["input_boolean.vacation", "off", { friendly_name: "Vacation", icon: "mdi:airplane" }],
     ["scene.movie_night", "2026-01-01T00:00:00", { friendly_name: "Movie night", icon: "mdi:movie-open" }],
@@ -434,7 +437,7 @@ export const NAMES_DE = {
     "sensor.living_thermostat_battery": "Thermostat Wohnzimmer", "sensor.living_sensor_battery": "Sensor Wohnzimmer",
     "sensor.terrace_door_battery": "Terrassentür", "sensor.kitchen_leak_battery": "Wassersensor Küche", "sensor.bathroom_leak_battery": "Wassersensor Bad",
     "sensor.utility_leak_battery": "Wassersensor HWR", "todo.shopping": "Einkaufsliste", "sensor.waste_paper": "Papier",
-    "sensor.waste_organic": "Bio", "sensor.waste_residual": "Restmüll", "sensor.waste_recycling": "Gelber Sack",
+    "sensor.waste_organic": "Bio", "sensor.waste_residual": "Restmüll", "sensor.waste_recycling": "Gelber Sack", "sensor.market_square": "Marktplatz", "sensor.central_station": "Hauptbahnhof",
     "input_boolean.guest_mode": "Gäste", "input_boolean.vacation": "Urlaub", "scene.movie_night": "Filmabend", "scene.good_night": "Gute Nacht",
     "counter.coffee_capsules": "Kaffeekapseln", "input_datetime.alarm_clock": "Wecker", "weather.home": "Zuhause",
     "sensor.car_battery": "Akku Auto", "sensor.car_range": "Reichweite", "lock.car": "Autotüren", "device_tracker.car": "Standort Auto",

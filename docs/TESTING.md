@@ -1529,6 +1529,31 @@ Home Assistant gibt es noch keine `timer_list`-Entität.
 | Fertig | Timer läuft ab | Zeile rückt nach oben, „Fertig“, Knopf „Entfernen“; nach 5 Minuten weg |
 | Älteres HA | Home Assistant vor 2026.12 | Hinweis, dass 2026.12 nötig ist, kein Fehler |
 
+## M3 Departures Card
+
+Getestet in Home Assistant 2026.12 mit Sensoren in der Form von Berlin
+Transport, DB Infoscreen und Wiener Linien (Attribute wie die Integrationen
+sie schreiben, Zeiten gesetzt), mit der Datenform einer echten
+Berlin-Transport-Installation, und im Demo (Ansicht „Haushalt“, Abschnitt
+„Abfahrten“).
+
+| Test | Schritte | Erwartung |
+|---|---|---|
+| Automatisch erkennen | `entity: sensor.…` einer Abfahrts-Integration, ohne `source` | Zeilen mit Linie in Linienfarbe, Ziel, Gleis, Minuten und Uhrzeit |
+| Verspätung | Abfahrt mit Verspätung | Minuten rot, darunter „+N · geplant HH:MM“; pünktlich: „pünktlich“ grün |
+| Ausfall | Abfahrt `cancelled: true` | Ziel und Minuten durchgestrichen, „fällt aus“ |
+| Gleiswechsel | `platform` ≠ `planned_platform` | Gleis-Chip „Gl. 12 → 13“ rot |
+| Fußweg | `walking_time: 4` | Hero „jetzt losgehen“ / „in N min losgehen“; Abfahrten unter 4 min ausgegraut, „nicht mehr erreichbar“; Hero zeigt die nächste erreichbare |
+| Nicht erreichbare ausblenden | `hide_unreachable: true` | Ausgegraute Zeilen verschwinden |
+| Gruppiert | `layout: grouped` | Eine Zeile je Linie + Ziel, „dann 9 · 19 min“ |
+| Eine Zeile | `layout: row` | Nur die nächste erreichbare Abfahrt, ohne Hero |
+| Mehrere Haltestellen | `entities: [a, b]` | Eine Liste nach Zeit, doppelte Abfahrten einmal |
+| Filter | `lines`, `types`, `exclude_destinations` | Nur passende Abfahrten |
+| Eigene Zuordnung | `fields:` mit Punktpfaden | Felder werden aus den genannten Schlüsseln gelesen |
+| Countdown | Karte eine Minute offen lassen | Minuten zählen herunter ohne neues Sensor-Update; Abgefahrene verschwinden nach 30 s |
+| Nicht verfügbar | Sensor `unavailable` | „Abfahrten nicht verfügbar“, kein Fehler |
+| Tippen | Zeile oder Hero tippen / Enter | Mehr-Infos des Sensors |
+
 ## M3 Badge
 
 | Test | Schritte | Erwartung |

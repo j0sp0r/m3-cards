@@ -37,6 +37,20 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **New card: M3 Departures Card (`custom:m3-departures-card`).** Live
+  public-transport departures, from whichever transit integration provides
+  them: Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS and RMV
+  are recognised by their attributes, integrations with one entity per
+  departure (Entur, GTFS…) read from the entity's state, and `fields` maps
+  any other one by key or dotted path. Each departure is a row with the line
+  in its colour, destination, platform (marked when it changed), minutes left
+  and clock time, the delay against the timetable, and a struck-through row
+  when it is cancelled. With a walking time the hero shows the next departure
+  you can still make and when to leave, and greys out the ones you cannot.
+  Layouts `list`, `grouped` (per line: "then 9 · 19 min") and `row`; filters
+  by line, vehicle type and destination; several stops merge into one list. Thanks to
+  @chochb (#106)!
+
 - **Ukrainian:** complete again for every 2.15.0 string, and the M3 Badge
   description in the badge picker is translated too (#103). Thanks to
   @rodion981!

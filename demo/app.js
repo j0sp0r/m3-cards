@@ -254,6 +254,11 @@ function views() {
           { type: "custom:m3-waste-card", entities: bins, layout: "pill", variant: "layout: pill" },
         ];
       })()],
+      [t("Departures", "Abfahrten"), [
+        { type: "custom:m3-departures-card", entity: "sensor.market_square", max: 5 },
+        { type: "custom:m3-departures-card", entity: "sensor.central_station", layout: "grouped", variant: "layout: grouped" },
+        { type: "custom:m3-departures-card", entity: "sensor.market_square", layout: "row", lines: ["U2"], variant: "layout: row" },
+      ]],
       [t("Appliances", "Geräte"), [
         { type: "custom:m3-appliance-card", entity: "sensor.washer_state", name: t("Washing machine", "Waschmaschine"), icon: "mdi:washing-machine",
           progress: { percentage_entity: "sensor.washer_progress", remaining_entity: "sensor.washer_remaining" },
