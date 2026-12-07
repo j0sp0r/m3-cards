@@ -1729,6 +1729,7 @@ name: Smart Plugs
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `entities` | list | – | Manual sensor list (ignored if `auto_discover: true`) |
+| `source` | `energy` | – | The power sensors the Energy dashboard has for its individual devices, named as there; `exclude_entities` still applies |
 | `auto_discover` | boolean | `false` | Automatically pick up all sensors with `device_class: power` |
 | `include_area` / `include_label` | string[] | – | Only for `auto_discover` — restrict to areas/labels |
 | `exclude_entities` | string[] | – | Only for `auto_discover` — exclude specific entities |
@@ -1930,6 +1931,7 @@ overflow row appear in `currency`.
 | `source` | `energy` \| `entities` | `energy` | Data source |
 | `entities` | list | – | Only for `source: entities` — `entity`, optionally `name`/`icon`/`color` |
 | `period` | `today` \| `yesterday` \| `week` \| `month` | `today` | Time range |
+| `collection_key` | string | – | Follow a date selection instead of `period`: an M3 energy usage card with the same key, or Home Assistant's energy date picker (`energy` for its default collection, else its own `collection_key`) |
 | `top_count` | number | `7` | Number of full rows before the overflow row |
 | `rest_mode` | `collapse` \| `hide` \| `show_all` | `collapse` | Behavior for devices beyond `top_count` |
 | `name_strip` | string[] | see above | Regex/text patterns removed from entity names |

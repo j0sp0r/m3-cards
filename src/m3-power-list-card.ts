@@ -38,6 +38,7 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { discoverPowerEntities } from "./shared/ha-registry";
 import { renderListRow, captureRowRects, flipRows, listRowStyles } from "./shared/list-row";
+import { getEnergyDevices } from "./shared/ha-energy";
 import { localize, type TranslationKey } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { discoveryChangeMatters } from "./shared/should-update";
@@ -142,7 +143,32 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
     }
   }
 
+  /** source: energy (#111) — the power sensors of the Energy dashboard's devices, with their names there. */
+  private _energyList?: PowerListEntity[];
+  private _energyFetched = false;
+
+  private async _loadEnergyList(): Promise<void> {
+    if (!this.hass || this._energyFetched) return;
+    this._energyFetched = true;
+    const devices = await getEnergyDevices(this.hass);
+    this._energyList = (devices ?? []).flatMap((d) => (d.power ? [{ entity: d.power, ...(d.name ? { name: d.name } : {}) }] : []));
+    this.requestUpdate();
+  }
+
+  private _sourceList(): PowerListEntity[] {
+    const cfg = this._config!;
+    if (cfg.source === "energy") {
+      const excl = new Set(cfg.exclude_entities ?? []);
+      return (this._energyList ?? []).filter((e) => !excl.has(e.entity));
+    }
+    return cfg.auto_discover ? this._discovered.map((entity) => ({ entity })) : (cfg.entities ?? []);
+  }
+
   private _maybeDiscover(): void {
+    if (this.hass && this._config?.source === "energy") {
+      void this._loadEnergyList();
+      return;
+    }
     if (!this.hass || !this._config?.auto_discover) return;
     const key = JSON.stringify({
       areas: this._config.include_area ?? [],
@@ -174,9 +200,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
     if (!this.hass || !this._config) return [];
     const threshold = this._config.threshold ?? DEFAULT_POWER_LIST_THRESHOLD;
 
-    const sourceEntities: PowerListEntity[] = this._config.auto_discover
-      ? this._discovered.map((entity) => ({ entity }))
-      : (this._config.entities ?? []);
+    const sourceEntities = this._sourceList();
 
     return sourceEntities.map((entry): PowerRow => {
       const state = this.hass!.states[entry.entity];
@@ -209,9 +233,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
 
   private _watchedEntities(): string[] {
     if (!this._config) return [];
-    return this._config.auto_discover
-      ? this._discovered
-      : (this._config.entities ?? []).map((e) => e.entity);
+    return this._sourceList().map((e) => e.entity);
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {

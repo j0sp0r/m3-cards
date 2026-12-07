@@ -141,7 +141,10 @@ interface HaEnergyCollection {
 /** Home Assistant's energy collection for `key`, if a native card created one. */
 export function haEnergyCollection(connection: unknown, key?: string): HaEnergyCollection | undefined {
   if (!connection || typeof connection !== "object") return undefined;
-  const c = (connection as Record<string, unknown>)[key ? `_energy_${key}` : "_energy"];
+  // Home Assistant's own keys are written "energy_…" (its default collection
+  // is plain "energy"); either spelling reaches the same collection.
+  const own = key === "energy" ? undefined : key?.replace(/^energy_/, "");
+  const c = (connection as Record<string, unknown>)[own ? `_energy_${own}` : "_energy"];
   return c && typeof c === "object" ? (c as HaEnergyCollection) : undefined;
 }
 

@@ -37,6 +37,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Energy cards (#111):** the top consumers card takes `collection_key` and
+  then follows a date selection — an M3 energy usage card with the same key,
+  or Home Assistant's own energy date picker — instead of its fixed
+  `period`; with `source: energy` it shows the display names set in the
+  Energy dashboard. The power list card takes `source: energy`: the power
+  sensors the Energy dashboard has for its devices, named as there.
+
 - **Editors, drag and drop and duplicate:** the cards in the group and popup
   card editors are dragged into place by their handle, and a copy button
   duplicates one right below with the same options; the camera card's

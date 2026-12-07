@@ -643,6 +643,8 @@ export type PowerListSort = "power_desc" | "power_asc" | "name" | "config";
 export interface M3PowerListCardConfig extends NotifyConfigBase, DetailModeConfig {
   type: string;
   entities?: PowerListEntity[];
+  /** "energy": the power sensors of the Energy dashboard's devices, named as there (#111). */
+  source?: "energy";
   auto_discover?: boolean;
   include_area?: string[];
   include_label?: string[];
@@ -750,6 +752,12 @@ export interface M3TopConsumersCardConfig extends PricingConfig, NotifyConfigBas
   type: string;
   source?: TopConsumersSource;
   entities?: TopConsumerEntityConfig[];
+  /**
+   * Follow a date selection (#111): an M3 energy usage card with the same
+   * key, or Home Assistant's energy date picker ("energy" for its default
+   * collection, otherwise its collection_key). `period` is the fallback.
+   */
+  collection_key?: string;
   period?: TopConsumersPeriod;
   top_count?: number;
   rest_mode?: TopConsumersRestMode;

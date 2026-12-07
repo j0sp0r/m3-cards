@@ -60,6 +60,8 @@ describe("energy periods", () => {
     const c = { start: new Date() };
     expect(haEnergyCollection({ _energy: c })).toBe(c);
     expect(haEnergyCollection({ _energy_x: c }, "x")).toBe(c);
+    expect(haEnergyCollection({ _energy_x: c }, "energy_x")).toBe(c);
+    expect(haEnergyCollection({ _energy: c }, "energy")).toBe(c);
     expect(kindFromRange(new Date(2026, 10, 1), new Date(2026, 10, 30, 23, 59))).toBe("month");
   });
 });

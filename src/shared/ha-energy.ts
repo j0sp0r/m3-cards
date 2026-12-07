@@ -21,7 +21,31 @@ interface BatterySource {
 
 interface DeviceConsumption {
   stat_consumption: string;
+  /** The display name set in the Energy dashboard. */
   name?: string;
+  /** The device's power sensor, where the Energy dashboard has one. */
+  stat_rate?: string;
+}
+
+/** The Energy dashboard's individual devices: statistic, display name, power sensor (#111). */
+export interface EnergyDevice {
+  stat: string;
+  name?: string;
+  power?: string;
+}
+
+export async function getEnergyDevices(hass: HomeAssistant): Promise<EnergyDevice[] | undefined> {
+  try {
+    const prefs = await hass.callWS<EnergyPrefs>({ type: "energy/get_prefs" });
+    const devices = prefs.device_consumption ?? [];
+    if (devices.length === 0) return undefined;
+    return devices
+      .filter((d) => !!d.stat_consumption)
+      .map((d) => ({ stat: d.stat_consumption, name: d.name || undefined, power: d.stat_rate || undefined }));
+  } catch (e) {
+    console.warn("m3 cards: failed to load energy preferences", e);
+    return undefined;
+  }
 }
 
 interface EnergyPrefs {

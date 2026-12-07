@@ -53,6 +53,7 @@ name: Smart Plugs
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `entities` | list | – | Manual sensor list (ignored if `auto_discover: true`) |
+| `source` | `energy` | – | The power sensors the Energy dashboard has for its individual devices, named as there; `exclude_entities` still applies |
 | `auto_discover` | boolean | `false` | Automatically pick up all sensors with `device_class: power` |
 | `include_area` / `include_label` | string[] | – | Only for `auto_discover` — restrict to areas/labels |
 | `exclude_entities` | string[] | – | Only for `auto_discover` — exclude specific entities |

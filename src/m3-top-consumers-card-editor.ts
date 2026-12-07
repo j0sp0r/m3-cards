@@ -261,6 +261,7 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
         },
       },
     });
+    schema.push({ name: "collection_key", selector: { text: {} } });
     return schema;
   }
 
@@ -374,6 +375,7 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
       source: "editor_top_consumers_source",
       entities_flat: "editor_top_consumers_entities",
       period: "editor_top_consumers_period",
+      collection_key: "editor_top_consumers_collection_key",
       name: "editor_name",
       icon: "editor_icon",
       subtitle: "editor_energy_subtitle",
@@ -442,6 +444,10 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
       this._config = { ...this._config, ...rest, entities };
     } else {
       this._config = { ...this._config, ...value };
+    }
+    if (!this._config!.collection_key) {
+      const { collection_key: _ck, ...rest } = this._config!;
+      this._config = rest as typeof this._config;
     }
     fireEvent(this, "config-changed", { config: this._config });
   }
@@ -512,6 +518,7 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
       source: this._config.source ?? "energy",
       entities_flat: (this._config.entities ?? []).map((e) => e.entity),
       period: this._config.period ?? "today",
+      collection_key: this._config.collection_key ?? "",
     };
     const contentData = {
       name: this._config.name,

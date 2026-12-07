@@ -174,9 +174,15 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
   }
 
   private _entitiesSchema(): SchemaEntry[] {
-    const schema: SchemaEntry[] = [
-      { name: "auto_discover", selector: { boolean: {} } },
-    ];
+    const schema: SchemaEntry[] = [{ name: "source_energy", selector: { boolean: {} } }];
+    if (this._config?.source === "energy") {
+      schema.push({
+        name: "exclude_entities",
+        selector: { entity: { domain: "sensor", device_class: "power", multiple: true } },
+      });
+      return schema;
+    }
+    schema.push({ name: "auto_discover", selector: { boolean: {} } });
     if (this._config?.auto_discover) {
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
@@ -270,6 +276,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       auto_discover: "editor_power_list_auto_discover",
+      source_energy: "editor_power_list_source_energy",
       include_area: "editor_power_list_include_area",
       include_label: "editor_power_list_include_label",
       exclude_entities: "editor_power_list_exclude_entities",
@@ -328,6 +335,11 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
     } else {
       this._config = { ...this._config, ...value };
     }
+    // The form's switch for source: energy (#111).
+    if ("source_energy" in value) {
+      const { source_energy: on, source: _s, ...rest } = this._config as typeof this._config & { source_energy?: boolean };
+      this._config = on ? { ...rest, source: "energy" } : rest;
+    }
     fireEvent(this, "config-changed", { config: this._config });
   }
 
@@ -382,6 +394,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
     if (!this.hass || !this._config) return nothing;
 
     const entitiesData = {
+      source_energy: this._config.source === "energy",
       auto_discover: this._config.auto_discover ?? false,
       include_area: this._config.include_area ?? [],
       include_label: this._config.include_label ?? [],

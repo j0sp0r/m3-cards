@@ -41,8 +41,18 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { captureRowRects, flipRows } from "./shared/list-row";
 import { activateOnKey } from "./shared/a11y";
-import { getEnergyDeviceEntities } from "./shared/ha-energy";
+import { getEnergyDevices } from "./shared/ha-energy";
 import { fetchPeriodChangeByEntity } from "./shared/ha-statistics";
+import {
+  getSharedPeriod,
+  haEnergyCollection,
+  kindFromRange,
+  periodFor,
+  periodLabel as energyPeriodLabel,
+  setSharedPeriod,
+  subscribeSharedPeriod,
+  type EnergyPeriod,
+} from "./shared/energy-period";
 import { resolveEffectivePrice, formatCurrency } from "./shared/pricing";
 import { localize, type TranslationKey } from "./localize";
 import { formatNumber } from "./shared/formatting";
@@ -90,6 +100,19 @@ function periodWindow(period: TopConsumersPeriod): { start: Date; end: Date; gra
   return { start: midnight, end: now, granularity: "hour" };
 }
 
+/** A period taken from a date selection (#111): up to now at most. */
+function linkedWindow(p: EnergyPeriod): { start: Date; end: Date; granularity: "hour" | "day" } {
+  const now = new Date();
+  return { start: p.start, end: p.end < now ? p.end : now, granularity: p.kind === "day" ? "hour" : "day" };
+}
+
+/** The card's own period as a shared one, for a key no other card has set yet. */
+function fallbackPeriod(period: TopConsumersPeriod | undefined): EnergyPeriod {
+  const now = new Date();
+  if (period === "yesterday") return periodFor("day", new Date(now.getTime() - 86_400_000));
+  return periodFor(period === "week" ? "week" : period === "month" ? "month" : "day", now);
+}
+
 function cleanName(raw: string, patterns: string[]): string {
   let result = raw;
   for (const pattern of patterns) {
@@ -122,6 +145,12 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
 
   private _refreshTimer?: number;
   private _lastFetchKey?: string;
+  /** The period from a date selection, with `collection_key` (#111). */
+  @state() private _linked?: EnergyPeriod;
+  private _unsubShared?: () => void;
+  private _unsubHa?: () => void;
+  /** Display names from the Energy dashboard, by statistic (#111). */
+  private _energyNames = new Map<string, string>();
   private _fetchInFlight = false;
   private _rowRects = new Map<string, DOMRect>();
 
@@ -194,10 +223,53 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
       window.clearInterval(this._refreshTimer);
       this._refreshTimer = undefined;
     }
+    this._detach();
+  }
+
+  /**
+   * collection_key (#111): the period follows a date selection — an M3 energy
+   * usage card with the same key, or Home Assistant's own energy date picker
+   * for that collection — instead of `period`.
+   */
+  private _attach(): void {
+    const key = this._config?.collection_key;
+    if (!key || this._unsubShared || !this.hass) return;
+    const fallback = () => fallbackPeriod(this._config?.period);
+    this._linked = getSharedPeriod(key, fallback);
+    this._unsubShared = subscribeSharedPeriod(key, fallback, (p) => {
+      this._linked = p;
+      this._maybeFetch();
+    });
+    const coll = haEnergyCollection((this.hass as unknown as { connection?: unknown }).connection, key);
+    if (coll?.start && coll.subscribe) {
+      const adopt = () => {
+        if (!coll.start) return;
+        const p = periodFor(kindFromRange(coll.start, coll.end), coll.start);
+        if (this._linked && p.start.getTime() === this._linked.start.getTime() && p.kind === this._linked.kind) return;
+        setSharedPeriod(key, p);
+      };
+      adopt();
+      try {
+        this._unsubHa = coll.subscribe(() => adopt());
+      } catch {
+        // The collection changed shape: the shared period still works.
+      }
+    }
+  }
+
+  private _detach(): void {
+    this._unsubShared?.();
+    this._unsubHa?.();
+    this._unsubShared = this._unsubHa = undefined;
   }
 
   protected willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
+    if (changed.has("_config")) {
+      this._detach();
+      this._linked = undefined;
+    }
+    this._attach();
     if (changed.has("hass") || changed.has("_config")) {
       this._maybeFetch();
     }
@@ -219,6 +291,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
       period: this._config.period,
       unitMode: this._config.unit_mode,
       priceSource: this._config.price_source,
+      linked: this._linked ? [this._linked.kind, this._linked.start.getTime()] : undefined,
       priceEntity: this._config.price_entity,
       price: this._config.price,
     });
@@ -236,16 +309,20 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
         entityIds = (this._config!.entities ?? []).map((e) => e.entity);
         this._noDeviceSection = false;
       } else {
-        const devices = await getEnergyDeviceEntities(this.hass);
+        const devices = await getEnergyDevices(this.hass);
         if (!devices) {
           this._noDeviceSection = true;
           this._consumption = new Map();
           return;
         }
         this._noDeviceSection = false;
-        entityIds = devices;
+        entityIds = devices.map((d) => d.stat);
+        // The names set in the Energy dashboard win over the entities' own (#111).
+        this._energyNames = new Map(devices.flatMap((d) => (d.name ? [[d.stat, d.name] as [string, string]] : [])));
       }
-      const { start, end, granularity } = periodWindow(this._config!.period ?? "today");
+      const { start, end, granularity } = this._linked
+        ? linkedWindow(this._linked)
+        : periodWindow(this._config!.period ?? "today");
       this._consumption = await fetchPeriodChangeByEntity(this.hass, entityIds, start, end, granularity);
 
       if (this._config!.unit_mode === "cost") {
@@ -278,8 +355,9 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
         const kwh = this._consumption.get(entry.entity) ?? 0;
         if (kwh <= 0) return undefined;
         const state = this.hass!.states[entry.entity];
-        const rawName = entry.name || state?.attributes.friendly_name || entry.entity;
-        const name = entry.name ? rawName : cleanName(rawName, nameStrip);
+        const dashName = this._energyNames.get(entry.entity);
+        const rawName = entry.name || dashName || state?.attributes.friendly_name || entry.entity;
+        const name = entry.name || dashName ? rawName : cleanName(rawName, nameStrip);
         const color = entry.color
           ? resolveThemeColor(entry.color)
           : palette[index % palette.length];
@@ -331,7 +409,9 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
 
     const name = this._config.name || this._t("top_consumers_default_name");
     const icon = this._config.icon || DEFAULT_TOP_CONSUMERS_ICON;
-    const periodLabel = this._t(`top_consumers_period_${this._config.period ?? "today"}` as TranslationKey);
+    const periodLabel = this._linked
+      ? energyPeriodLabel(this._linked, this._language, new Date(), { today: this._t("top_consumers_period_today"), yesterday: this._t("top_consumers_period_yesterday") })
+      : this._t(`top_consumers_period_${this._config.period ?? "today"}` as TranslationKey);
     const costMode = this._config.unit_mode === "cost";
     const currency = this._config.currency || DEFAULT_COST_CURRENCY;
 
