@@ -453,7 +453,7 @@ function views() {
       ]],
       [t("Network", "Netzwerk"), [
         { type: "custom:m3-network-card", router: { name: "Router", status: "binary_sensor.router_online", uptime: "sensor.router_online_since",
-            connection_type: "sensor.router_connection", download: "sensor.router_download", upload: "sensor.router_upload" },
+            connection_type: "sensor.router_connection", download: "sensor.router_download", upload: "sensor.router_upload", latency: "sensor.router_ping" },
           device_trackers: ["device_tracker.alex_phone", "device_tracker.mia_phone", "device_tracker.leo_tablet", "device_tracker.living_tv", "device_tracker.printer_wifi", "device_tracker.robo_wifi"] },
       ]],
       [t("Server", "Server"), [

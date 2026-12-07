@@ -330,6 +330,7 @@ function devices() {
       ["binary_sensor.router_online", "on", { friendly_name: "Internet", device_class: "connectivity" }],
       ["sensor.router_online_since", new Date(Date.now() - 9 * 86400e3).toISOString(), { friendly_name: "Online since", device_class: "timestamp" }],
       ["sensor.router_connection", "Fibre", { friendly_name: "Connection" }],
+      ["sensor.router_ping", "18", { friendly_name: "Ping", unit_of_measurement: "ms", device_class: "duration", state_class: "measurement" }],
       ["sensor.router_download", "412000000", { friendly_name: "Download", unit_of_measurement: "bit/s", state_class: "measurement" }],
       ["sensor.router_upload", "98000000", { friendly_name: "Upload", unit_of_measurement: "bit/s", state_class: "measurement" }],
     ]],

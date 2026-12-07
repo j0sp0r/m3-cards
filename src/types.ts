@@ -2326,6 +2326,10 @@ export interface NetworkRouterConfig {
   signal?: string;
   /** Good at or above `good`, fair at or above `fair`. @default {good: -90, fair: -105} */
   signal_thresholds?: { good?: number; fair?: number };
+  /** Latency in ms (a ping sensor) as a tile (#102). */
+  latency?: string;
+  /** Good at or below `good` ms, fair at or below `fair`. @default {good: 30, fair: 80} */
+  latency_thresholds?: { good?: number; fair?: number };
   /** Data used, as a chip. */
   data_used?: string;
 }

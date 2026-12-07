@@ -37,6 +37,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Network card, `router.latency`:** a ping sensor as a tile beside
+  download, upload and signal, rated good, fair or weak against
+  `latency_thresholds` (30 / 80 ms by default, lower is better). Four tiles
+  stand two by two (#102).
+
 - **Calendar card, per calendar:** `label` sets a marker before each title —
   an emoji, an `mdi:` icon or a person's picture (#108); `include` and
   `exclude` filter a calendar's events by title, and `all_day_until` takes

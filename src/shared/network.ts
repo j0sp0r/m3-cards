@@ -283,6 +283,19 @@ export function routerQuality(value: number | undefined, t: { good: number; fair
   return value >= t.good ? "good" : value >= t.fair ? "fair" : "weak";
 }
 
+/** A latency in ms against its thresholds — lower is better. */
+export function latencyQuality(ms: number | undefined, t: { good: number; fair: number }): Quality | undefined {
+  if (ms === undefined) return undefined;
+  return ms <= t.good ? "good" : ms <= t.fair ? "fair" : "weak";
+}
+
+/** A latency sensor's value in ms, whatever unit it reports (s, ms, µs). */
+export function toMs(value: number | undefined, unit: string | undefined): number | undefined {
+  if (value === undefined || !Number.isFinite(value)) return undefined;
+  const u = (unit ?? "ms").trim().toLowerCase();
+  return u === "s" ? value * 1000 : u === "µs" || u === "us" ? value / 1000 : value;
+}
+
 /** A throughput in Mbit/s from a value and its unit; undefined for other units. */
 export function toMbit(value: number | undefined, unit: string | undefined): number | undefined {
   if (value === undefined) return undefined;

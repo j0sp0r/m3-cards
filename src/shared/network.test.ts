@@ -160,3 +160,17 @@ describe("known devices", () => {
     expect(parseKnown({ a: { first: 1, known: true, name: "x" }, b: { first: "x" }, c: 3 })).toEqual({ a: { first: 1, last: undefined, known: true, name: "x", icon: undefined, ignored: undefined, notified: undefined, ip: undefined, host: undefined } });
   });
 });
+
+describe("latency", () => {
+  it("rates lower as better and reads the sensor's unit", async () => {
+    const { latencyQuality, toMs } = await import("./network");
+    expect(latencyQuality(12, { good: 30, fair: 80 })).toBe("good");
+    expect(latencyQuality(50, { good: 30, fair: 80 })).toBe("fair");
+    expect(latencyQuality(120, { good: 30, fair: 80 })).toBe("weak");
+    expect(toMs(0.025, "s")).toBe(25);
+    expect(toMs(25, "ms")).toBe(25);
+    expect(toMs(25000, "µs")).toBe(25);
+    expect(toMs(NaN, "ms")).toBeUndefined();
+  });
+});
+

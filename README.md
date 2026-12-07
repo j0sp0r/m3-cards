@@ -9621,7 +9621,7 @@ The MAC address shows in full only in the detail sheet, never in the list.
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `router` | object | – | `name`, `status`, `uptime` (timestamp or seconds), `connection_type`, `download`, `upload`, `signal` (dBm), `signal_thresholds` (`good` −90, `fair` −105), `data_used`. Every entity is optional; tiles not mapped leave no gap |
+| `router` | object | – | `name`, `status`, `uptime` (timestamp or seconds), `connection_type`, `download`, `upload`, `signal` (dBm), `signal_thresholds` (`good` −90, `fair` −105), `latency` (a ping sensor, ms; s and µs are converted), `latency_thresholds` (`good` 30, `fair` 80 — lower is better), `data_used`. Four tiles stand two by two. Every entity is optional; tiles not mapped leave no gap |
 | `device_trackers` | list | – | `device_tracker` entities |
 | `integrations` | list | – | Every `device_tracker` of these integrations |
 | `clients_entity` | entity or list | – | Entities listing the devices in an attribute, in order of trust; an item may be `{entity, attribute, connection}` (`wired`/`wireless` for devices that do not say) |

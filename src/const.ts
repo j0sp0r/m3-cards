@@ -3510,6 +3510,9 @@ export const DEFAULT_NETWORK_WEAK_SIGNAL = -75;
 export const DEFAULT_NETWORK_RECONNECTS = 10;
 export const DEFAULT_NETWORK_SIGNAL_GOOD = -90;
 export const DEFAULT_NETWORK_SIGNAL_FAIR = -105;
+/** Latency in ms: good at or below, fair at or below (#102). */
+export const DEFAULT_NETWORK_LATENCY_GOOD = 30;
+export const DEFAULT_NETWORK_LATENCY_FAIR = 80;
 export const NETWORK_ROW_HEIGHT = 60;
 export const NETWORK_ICON_SIZE = 40;
 export const NETWORK_ICON_RADIUS = 14;

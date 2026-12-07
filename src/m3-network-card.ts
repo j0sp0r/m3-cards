@@ -16,6 +16,8 @@ import {
   DEFAULT_NETWORK_RADIUS,
   DEFAULT_NETWORK_RECONNECTS,
   DEFAULT_NETWORK_SIGNAL_FAIR,
+  DEFAULT_NETWORK_LATENCY_GOOD,
+  DEFAULT_NETWORK_LATENCY_FAIR,
   DEFAULT_NETWORK_SIGNAL_GOOD,
   DEFAULT_NETWORK_WEAK_SIGNAL,
   NETWORK_BAD_COLOR,
@@ -60,6 +62,8 @@ import {
   mergeDevices,
   problemsOf,
   routerQuality,
+  latencyQuality,
+  toMs,
   signalBars,
   sortRows,
   toMbit,
@@ -88,6 +92,7 @@ interface RouterView {
   down?: { value: string; unit: string };
   up?: { value: string; unit: string };
   signal?: { value: number; quality?: "good" | "fair" | "weak" };
+  latency?: { value: number; quality?: "good" | "fair" | "weak" };
   dataUsed?: string;
 }
 
@@ -203,7 +208,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
     for (const src of this._listSources()) parts.push(`${src.entity}:${hass.states[src.entity]?.last_updated}`);
     for (const o of cfg.overrides ?? []) if (o.signal) parts.push(`${o.signal}:${hass.states[o.signal]?.state}`);
     const r = cfg.router ?? {};
-    for (const id of [r.status, r.uptime, r.connection_type, r.download, r.upload, r.signal, r.data_used]) if (id) parts.push(`${id}:${hass.states[id]?.state}`);
+    for (const id of [r.status, r.uptime, r.connection_type, r.download, r.upload, r.signal, r.latency, r.data_used]) if (id) parts.push(`${id}:${hass.states[id]?.state}`);
     return parts.join("|");
   }
 
@@ -484,6 +489,19 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
           quality: routerQuality(v, {
             good: r.signal_thresholds?.good ?? DEFAULT_NETWORK_SIGNAL_GOOD,
             fair: r.signal_thresholds?.fair ?? DEFAULT_NETWORK_SIGNAL_FAIR,
+          }),
+        };
+      }
+    }
+    const lat = st(r.latency);
+    if (usable(lat)) {
+      const ms = toMs(parseFloat(lat!.state), lat!.attributes.unit_of_measurement as string | undefined);
+      if (ms !== undefined) {
+        view.latency = {
+          value: ms,
+          quality: latencyQuality(ms, {
+            good: r.latency_thresholds?.good ?? DEFAULT_NETWORK_LATENCY_GOOD,
+            fair: r.latency_thresholds?.fair ?? DEFAULT_NETWORK_LATENCY_FAIR,
           }),
         };
       }
@@ -771,6 +789,9 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
     if (router?.signal)
       tiles.push(html`<div class="tile"><div class="tlabel"><ha-icon icon="mdi:signal"></ha-icon>${this._t("net_signal")}</div><div class="tvalue q-${router.signal.quality}">${router.signal.quality ? this._t(`net_q_${router.signal.quality}` as TranslationKey) : ""}<span class="tunit"> ${formatNumber(this._language, router.signal.value, { maximumFractionDigits: 0 })} dBm</span></div></div>`);
 
+    if (router?.latency)
+      tiles.push(html`<div class="tile"><div class="tlabel"><ha-icon icon="mdi:timer-outline"></ha-icon>${this._t("net_latency")}</div><div class="tvalue q-${router.latency.quality}">${router.latency.quality ? this._t(`net_q_${router.latency.quality}` as TranslationKey) : ""}<span class="tunit"> ${formatNumber(this._language, router.latency.value, { maximumFractionDigits: router.latency.value < 10 ? 1 : 0 })} ms</span></div></div>`);
+
     const hint =
       newCount > 0
         ? { kind: "new", icon: "mdi:creation-outline", title: newCount === 1 ? this._t("net_new_title_one") : this._t("net_new_title_many").replace("{n}", String(newCount)), sub: this._t("net_new_sub"), filter: "new" as Filter }
@@ -798,7 +819,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
                 </div>`}
           </div>
 
-          ${tiles.length ? html`<div class="tiles" style=${`grid-template-columns: repeat(${tiles.length}, minmax(0, 1fr));`}>${tiles}</div>` : nothing}
+          ${tiles.length ? html`<div class="tiles" style=${`grid-template-columns: repeat(${tiles.length === 4 ? 2 : tiles.length}, minmax(0, 1fr));`}>${tiles}</div>` : nothing}
           ${router?.dataUsed ? html`<div class="chips-row"><span class="info-chip"><ha-icon icon="mdi:chart-donut"></ha-icon>${this._t("net_data_used")} ${router.dataUsed}</span></div>` : nothing}
 
           <div class="hint-slot" aria-live="polite">

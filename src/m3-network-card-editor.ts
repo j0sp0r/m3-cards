@@ -21,7 +21,7 @@ import {
   type AppearanceState,
 } from "./shared/appearance-editor";
 
-const ROUTER_FIELDS = ["name", "status", "uptime", "connection_type", "download", "upload", "signal", "data_used"] as const;
+const ROUTER_FIELDS = ["name", "status", "uptime", "connection_type", "download", "upload", "signal", "latency", "data_used"] as const;
 
 @customElement("m3-network-card-editor")
 export class M3NetworkCardEditor extends LitElement implements LovelaceCardEditor {
@@ -68,6 +68,7 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
       { name: "router_download", selector: { entity: { domain: ["sensor"] } } },
       { name: "router_upload", selector: { entity: { domain: ["sensor"] } } },
       { name: "router_signal", selector: { entity: { domain: ["sensor"] } } },
+      { name: "router_latency", selector: { entity: { domain: ["sensor"] } } },
       { name: "router_signal_good", selector: { number: { min: -140, max: 0, mode: "box", unit_of_measurement: "dBm" } } },
       { name: "router_signal_fair", selector: { number: { min: -140, max: 0, mode: "box", unit_of_measurement: "dBm" } } },
       { name: "router_data_used", selector: { entity: { domain: ["sensor"] } } },
@@ -133,6 +134,7 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
       router_download: "editor_net_download",
       router_upload: "editor_net_upload",
       router_signal: "editor_net_signal",
+      router_latency: "editor_net_latency",
       router_signal_good: "editor_net_signal_good",
       router_signal_fair: "editor_net_signal_fair",
       router_data_used: "editor_net_data_used",
