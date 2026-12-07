@@ -149,9 +149,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
-- **Multi graph and detail cards:** the selected range in the 24 h / 7 days
-  switch had squarer corners than the round track around it; it now follows
-  the track's curve.
+- **Multi graph, detail and calendar cards:** the selected option in the
+  24 h / 7 days and the agenda / month switches had squarer corners than the
+  round track around it; it now follows the track's curve.
 
 - **Vacuum card at half width:** the name and the status lost their words to
   the battery ("Dob…", "Wird …"), the cleaning mode's value ran out of the

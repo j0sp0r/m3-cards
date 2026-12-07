@@ -1970,8 +1970,10 @@ export const CALENDAR_SWITCH_RADIUS = 16;
 export const CALENDAR_SWITCH_PAD = 3;
 export const CALENDAR_SWITCH_TINT = 6;
 export const CALENDAR_SWITCH_BTN = 28;
-export const CALENDAR_SWITCH_BTN_RADIUS = 13;
-export const CALENDAR_SWITCH_BTN_RADIUS_ACTIVE = 10;
+/** A button sits PAD inside the track, so its corners are the track's less
+ *  PAD: concentric, selected or not. */
+export const CALENDAR_SWITCH_BTN_RADIUS = CALENDAR_SWITCH_RADIUS - CALENDAR_SWITCH_PAD;
+export const CALENDAR_SWITCH_BTN_RADIUS_ACTIVE = CALENDAR_SWITCH_BTN_RADIUS;
 
 // Agenda.
 export const CALENDAR_DAY_LABEL_SIZE = 12;
