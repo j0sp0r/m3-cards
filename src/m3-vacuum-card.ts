@@ -1958,6 +1958,31 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         .primary-row .primary span {
           display: none;
         }
+        /* The header's well goes, so the name and the status keep their
+           words beside the battery instead of "Dob…" and "Wird …". */
+        .card-inner .m3-header .m3-icon-swatch {
+          display: none;
+        }
+        .card-inner .battery {
+          padding: 0 8px;
+        }
+        /* The value says what it is; the label would push it off the row. */
+        .card-inner .mode-row .mode-label {
+          display: none;
+        }
+        .card-inner .mode-row .mode-value {
+          flex: 1;
+          text-align: left;
+          white-space: normal;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          line-height: 1.25;
+          margin: 6px 0;
+        }
+        .card-inner .mode-row .mode-chevron {
+          display: none;
+        }
       }
 
       .primary-row {
@@ -2084,7 +2109,9 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       .map img {
         display: block;
         width: 100%;
-        height: var(--m3v-map-height, ${unsafeCSS(VACUUM_MAP_HEIGHT)}px);
+        /* Never taller than the card is wide: at half a row a fixed height
+           made a narrow, towering frame round a wide floor plan. */
+        height: min(var(--m3v-map-height, ${unsafeCSS(VACUUM_MAP_HEIGHT)}px), 100cqw);
         /* contain, never cover: cropping a floor plan hides rooms, and the
            whole point of the picture is where the vacuum has been. A Roborock
            map brings wide transparent margins of its own, which is what the
@@ -2145,13 +2172,22 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .mode-label {
         flex: 1;
+        min-width: 0;
         text-align: left;
         opacity: 0.7;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .mode-value {
+        min-width: 0;
+        text-align: right;
         font-weight: 700;
         color: var(--m3v-accent);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .mode-chevron {

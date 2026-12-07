@@ -142,6 +142,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Vacuum card at half width:** the name and the status lost their words to
+  the battery ("Dob…", "Wird …"), the cleaning mode's value ran out of the
+  card, and the map stood in a narrow, towering frame. Under 250px the header
+  drops its icon, the cleaning mode shows only its value, on up to two lines,
+  and the map is never taller than the card is wide.
+
 - **Tariff card:** on a day under 1 kWh, a bar in the history and the split
   bar stayed partly empty, the bar floating above its base.
 
