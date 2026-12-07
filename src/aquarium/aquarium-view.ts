@@ -1134,7 +1134,9 @@ export class M3AquariumView extends LitElement {
         justify-content: center;
         gap: 4px;
         border: none;
-        border-radius: 50%;
+        /* Off: flat top and bottom, the sides fully rounded — a long soft oval
+           at any width: the side curve is capped, so a wide button is no egg. */
+        border-radius: min(36px, 30%) / 50%;
         background: var(--aq-neutral);
         color: var(--m3p-text, var(--primary-text-color));
         font: inherit;
@@ -1150,7 +1152,7 @@ export class M3AquariumView extends LitElement {
           background-color 300ms ${EASING},
           color 300ms ${EASING};
       }
-      /* Off: a soft ellipse. On: a lighter, squarer tile — the shape says
+      /* Off: a long soft oval. On: a lighter, squarer tile — the shape says
          the state as plainly as the colour does. */
       .dev.on {
         border-radius: 18px;
