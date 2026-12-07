@@ -23,7 +23,7 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   pill ("2.4 K below target"), the target and "heater on", over a band with
   the target range. The lighting day as a tonal panel with "Light until
   18:00" and a 24-hour bar that knows pauses, CO₂ time and midnight. The
-  equipment as a row of buttons — off a soft ellipse, on a squarer tile in
+  equipment as a row of buttons — off a pill with round ends, on a squarer tile in
   the accent — each device `toggle`, `confirm` or
   `readonly`; unavailable ones dimmed with a badge. Care as a list group
   ("Care · 1 open") with a button on what is due and an undo after it; amber

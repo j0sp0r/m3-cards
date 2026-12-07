@@ -79,7 +79,7 @@ and `schedule_entity` (a `schedule` helper) gives today's ranges as day.
 
 ### Equipment
 
-A row of buttons, icon over name. A device that is off is a soft ellipse on
+A row of buttons, icon over name. A device that is off is a pill with round ends on
 the neutral tone; one that is on is a squarer tile in the accent colour, so
 the shape says the state as well as the colour. More than `max_devices_per_row` (5) wrap into a second
 row, balanced (seven as four and three). A device that is unavailable is

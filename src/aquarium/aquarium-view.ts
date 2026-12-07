@@ -1134,10 +1134,10 @@ export class M3AquariumView extends LitElement {
         justify-content: center;
         gap: 4px;
         border: none;
-        /* Off: a soft oval, wider than tall — flat top and bottom, the sides
-           one curve. The corners are sized from the height (27px), not the
-           width, so a wide button is no egg and a narrow one no circle. */
-        border-radius: 22px / 27px;
+        /* Off: a pill whose ends are true half circles — the radius is half
+           the height (54px) in both directions. Elliptical corners read as
+           an egg; sized from the height, a narrow button is still no circle. */
+        border-radius: 27px;
         background: var(--aq-neutral);
         color: var(--m3p-text, var(--primary-text-color));
         font: inherit;
