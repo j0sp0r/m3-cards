@@ -37,6 +37,17 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Room card, `icon_tap_action` (#113):** the room icon can have an action
+  of its own — open the room's view from the icon while a tap on the rest of
+  the header still folds the card.
+
+- **Battery card, `show_charging` (#112):** a bolt beside the level, and the
+  charging battery icon, while a device charges. The card finds the device's
+  own charging sensor — a `battery_charging` binary sensor such as the
+  companion app's `is_charging`, or a `battery_state` sensor — or takes
+  `charging_entity` per entry; `charging_color` colours the row while it
+  charges. Off by default.
+
 - **Vacuum card, `layout`:** three smaller sizes from the same config — `row`
   (one line, battery, one large round button), `tile` (half width, with the
   battery pill) and `medium` (header, small map, two buttons). The button is

@@ -280,6 +280,15 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     handleAction(this, this.hass, action);
   };
 
+  /** The icon's own action (#113). It keeps the tap from reaching the header. */
+  private _onIconTap = (e: Event): void => {
+    const action = this._config?.icon_tap_action;
+    if (!action) return;
+    e.stopPropagation();
+    if (!isActionable(action)) return;
+    handleAction(this, this.hass, action);
+  };
+
   public getCardSize(): number {
     return 3;
   }
@@ -1463,6 +1472,8 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     // is bound to the header that stops being true, so the chevron goes rather
     // than sitting there pointing at something that no longer happens.
     const showFoldArrow = !!cfg.collapsible && !headerAction;
+    // An icon action that does nothing leaves the icon part of the header.
+    const iconAction = !!cfg.icon_tap_action && isActionable(cfg.icon_tap_action);
     const peek = this._renderPeek(chips);
     const chipsOutside = this._chipsOutsideFold;
     // A block with nothing in it would still take the gap.
@@ -1495,7 +1506,12 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
             @keydown=${headerTappable ? activateOnKey(this._onHeaderTap) : nothing}
           >
             <div
-              class="room-icon ${pictureInIcon ? "picture" : ""}"
+              class="room-icon ${pictureInIcon ? "picture" : ""} ${iconAction ? "tappable" : ""}"
+              role=${iconAction ? "button" : nothing}
+              tabindex=${iconAction ? "0" : nothing}
+              aria-label=${iconAction ? name : nothing}
+              @click=${iconAction ? this._onIconTap : nothing}
+              @keydown=${iconAction ? activateOnKey(this._onIconTap) : nothing}
               style=${pictureInIcon
                 ? `background-image: ${picture};`
                 : `background: ${iconWell(headerBackground)}; color: ${foregroundOn(occupied && showPresence ? presenceColor : accent, headerBackground, 3, this)};`}
@@ -1606,6 +1622,10 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         align-items: center;
         gap: 12px;
         min-width: 0;
+      }
+
+      .room-icon.tappable {
+        cursor: pointer;
       }
 
       .room-icon {

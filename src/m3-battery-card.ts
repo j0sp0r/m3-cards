@@ -68,7 +68,18 @@ interface BatteryRow {
   value: number;
   unavailable: boolean;
   stage: BatteryStage;
+  /** The entity that says whether it charges, when `show_charging` found one. */
+  chargingEntity?: string;
+  charging: boolean;
 }
+
+/** The fields of `hass.entities` the charging lookup reads. */
+interface RegistryEntry {
+  device_id?: string | null;
+}
+
+/** States that mean "charging" on a sensor such as the companion app's battery_state. */
+const CHARGING_STATES = new Set(["charging", "fast_charging", "wireless_charging"]);
 
 const CRITICAL_COLOR_CSS = unsafeCSS(BATTERY_COLOR_CRITICAL);
 const EASING = unsafeCSS(STANDARD_EASING);
@@ -263,6 +274,8 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       }
       const rawName = entry.name || st?.attributes.friendly_name || entry.entity;
       const stage = this._stageFor(value, unavailable);
+      const chargingEntity = this._config!.show_charging ? this._chargingEntityFor(entry) : undefined;
+      const charging = !unavailable && !!chargingEntity && this._isCharging(chargingEntity);
       return {
         key: entry.entity,
         entity: entry.entity,
@@ -271,8 +284,54 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         value,
         unavailable,
         stage,
+        chargingEntity,
+        charging,
       };
     });
+  }
+
+  /** Charging lookups by battery entity; the registry only changes on reload. */
+  private _chargingCache = new Map<string, string | undefined>();
+
+  /**
+   * The entity that says whether `entry` charges: its `charging_entity`, else
+   * a sibling on the same device — a binary sensor of class battery_charging
+   * (the companion app's `is_charging`), or a `…battery_state` sensor.
+   */
+  private _chargingEntityFor(entry: BatteryEntityConfig): string | undefined {
+    if (entry.charging_entity) return entry.charging_entity;
+    if (this._chargingCache.has(entry.entity)) return this._chargingCache.get(entry.entity);
+    const registry = this.hass!.entities as unknown as Record<string, RegistryEntry> | undefined;
+    const device = registry?.[entry.entity]?.device_id;
+    let found: string | undefined;
+    if (registry && device) {
+      const siblings = Object.keys(registry).filter((id) => id !== entry.entity && registry[id]?.device_id === device);
+      found =
+        siblings.find((id) => id.startsWith("binary_sensor.") && this.hass!.states[id]?.attributes.device_class === "battery_charging") ??
+        siblings.find((id) => id.startsWith("sensor.") && /battery_state$/.test(id));
+    }
+    this._chargingCache.set(entry.entity, found);
+    return found;
+  }
+
+  private _isCharging(entityId: string): boolean {
+    const state = this.hass!.states[entityId]?.state;
+    if (state === undefined) return false;
+    return entityId.startsWith("binary_sensor.") ? state === "on" : CHARGING_STATES.has(state.toLowerCase());
+  }
+
+  /** The row's colour: the charging colour while charging, if one is set. */
+  private _rowColor(row: BatteryRow): string {
+    if (row.charging && this._config?.charging_color) return resolveThemeColor(this._config.charging_color);
+    return this._stageColor(row.stage);
+  }
+
+  /** The level, with a bolt in front while charging. */
+  private _valueContent(row: BatteryRow) {
+    if (row.unavailable) return this._t("battery_value_unavailable");
+    return html`${row.charging
+      ? html`<ha-icon class="charging" icon="mdi:lightning-bolt" aria-label=${this._t("battery_charging")}></ha-icon>`
+      : nothing}${Math.round(row.value)} %`;
   }
 
   private _sortRows(rows: BatteryRow[]): BatteryRow[] {
@@ -287,13 +346,13 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   private _renderRow(row: BatteryRow) {
-    const color = this._stageColor(row.stage);
+    const color = this._rowColor(row);
     const barPct = row.unavailable ? 0 : Math.max(0, Math.min(100, row.value));
     return renderListRow({
       host: this,
       key: row.key,
       label: row.name,
-      icon: row.icon,
+      icon: row.charging && !this._config?.entities?.some((e) => e.entity === row.entity && e.icon) ? "mdi:battery-charging" : row.icon,
       iconColor: color,
       iconBackground: tintOn(this, color, this._config?.stage_tint_opacity, 18),
       // The row itself fills to the charge, as the plug list fills to the
@@ -303,7 +362,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       middle: html`<div class="battery-name">${row.name}</div>`,
       right: html`
         <div class="battery-value" style=${`color: ${foregroundOn(color, listRowSurface(this), 4.5)};`}>
-          ${row.unavailable ? this._t("battery_value_unavailable") : `${Math.round(row.value)} %`}
+          ${this._valueContent(row)}
         </div>
       `,
       onClick: this._moreInfo(row.entity),
@@ -311,7 +370,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   private _renderCompactRow(row: BatteryRow) {
-    const color = this._stageColor(row.stage);
+    const color = this._rowColor(row);
     const barPct = row.unavailable ? 0 : Math.max(0, Math.min(100, row.value));
     return html`
       <div
@@ -328,7 +387,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
           : nothing}
         <div class="compact-name">${row.name}</div>
         <div class="compact-value" style=${`color: ${color};`}>
-          ${row.unavailable ? this._t("battery_value_unavailable") : `${Math.round(row.value)} %`}
+          ${this._valueContent(row)}
         </div>
       </div>
     `;
@@ -339,9 +398,16 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
   // lets a change in the entity count through for exactly that reason.
   private _watchedEntities(): string[] {
     if (!this._config) return [];
-    return this._config.auto_discover
+    const batteries = this._config.auto_discover
       ? this._discovered
       : (this._config.entities ?? []).map((e) => e.entity);
+    if (!this._config.show_charging || !this.hass) return batteries;
+    // The charging sensors change on their own, so they are watched too.
+    const overrides = new Map((this._config.entities ?? []).map((e) => [e.entity, e] as const));
+    const charging = batteries
+      .map((id) => this._chargingEntityFor(overrides.get(id) ?? { entity: id }))
+      .filter((id): id is string => !!id);
+    return [...batteries, ...charging];
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
@@ -499,10 +565,23 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .battery-value {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 2px;
         min-width: 42px;
         text-align: right;
         font-size: 14px;
         font-weight: 700;
+      }
+
+      ha-icon.charging {
+        --mdc-icon-size: 16px;
+        display: inline-flex;
+      }
+
+      .compact-value ha-icon.charging {
+        --mdc-icon-size: 14px;
       }
 
       .empty-state {
@@ -599,6 +678,10 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .compact-value {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 2px;
         flex-shrink: 0;
         min-width: 34px;
         text-align: right;

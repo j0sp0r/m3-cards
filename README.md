@@ -2182,6 +2182,13 @@ Rows are always `unavailable` first, then sorted ascending by charge level
 `max_visible` + `show_healthy_toggle` hide healthy devices behind a "show
 N more" button, similar to the Power List Card.
 
+With `show_charging`, a charging device gets a bolt beside its level and the
+charging battery icon. The card looks for the charging sensor on the
+battery's own device — a binary sensor of class `battery_charging` (the
+companion app's `binary_sensor.<phone>_is_charging`), or a `…battery_state`
+sensor reading `charging`. Where there is none, set `charging_entity` on the
+entry in `entities`.
+
 ### Low-battery notification
 
 The card only warns while you're looking at it, so the editor's
@@ -2216,6 +2223,9 @@ from the card — useful for sensors permanently reporting 1 %.
 | `thresholds` | object (`critical`/`low`/`medium`) | `10`/`20`/`50` | Percentage thresholds for coloring |
 | `max_visible` | number | – | Number of directly visible rows, rest behind "show more" |
 | `show_healthy_toggle` | boolean | `true` | Collapsible section for devices above the `medium` threshold |
+| `show_charging` | boolean | `false` | Bolt and charging icon while a device charges (#112) |
+| `charging_color` | string | level colour | The row's colour while charging |
+| `entities[].charging_entity` | string | found on the device | Binary sensor (on = charging) or sensor reading `charging` |
 | `notify_service` | list\<string\> | – | Notify targets for the low-battery reminder (without the `notify.` prefix) |
 | `notify_threshold` | number | `1` | Percentage at or below which a battery counts as weak |
 | `notify_mode` | `daily` \| `weekly` \| `on_change` | `daily` | Digest at a fixed time, weekly, or immediately on crossing |
@@ -4539,6 +4549,19 @@ too. `show_active_names: true` names what is on under the room's name —
 "Kaffeemaschine, Radio" — instead of counting it, using the names the nested
 cards give them.
 
+To keep the fold on the header and still reach the room's view in one tap,
+give the icon its own action with `icon_tap_action` (#113). A tap on the icon
+runs it; a tap anywhere else on the header still folds the card.
+
+```yaml
+type: custom:m3-room-card
+area: living_room
+collapsible: true
+icon_tap_action:
+  action: navigate
+  navigation_path: /lovelace/living-room
+```
+
 Note this is card-level and separate from `categories[].tap_action`, which
 governs a tap on one category tile inside the body, and from `detail_path`,
 which opens on a hold of a tile.
@@ -4569,6 +4592,7 @@ area_picture: banner
 | `cards_columns` | number | `2` | How many of those cards sit side by side ; a card with `grid_options: { columns: full }` (or 12) takes the whole row, and `rows: 2` (up to 4) makes it as tall as that many rows, with the others beside it |
 | `name` / `icon` | string | the area's own | The icon falls back to a guess from the room name |
 | `area_picture` | `icon` \| `banner` | – | The area's picture in the icon well, or as a band across the top |
+| `icon_tap_action` | action | – | What a tap on the room icon does (#113). Unset, the icon belongs to the header |
 | `tap_action` | action | – | What a tap on the header does. Unset, it folds the card when `collapsible` is on. Set, it takes the header over from the fold; the pill still folds the card. |
 | `detail_path` | string | – | Opened on hold |
 | `extra_domains` | list | – | Domains beyond the built-in nine |

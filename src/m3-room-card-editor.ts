@@ -352,6 +352,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
         },
       },
       { name: "tap_action", selector: { ui_action: {} } },
+      { name: "icon_tap_action", selector: { ui_action: {} } },
       { name: "detail_path", selector: { text: {} } },
       {
         name: "cards_columns",
@@ -511,6 +512,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
     // back out — the card reads the presence of `tap_action` to decide whether
     // the header still folds.
     if (next.tap_action === undefined) delete next.tap_action;
+    if (next.icon_tap_action === undefined) delete next.icon_tap_action;
     this._emit(next as unknown as M3RoomCardConfig);
   }
 
@@ -568,6 +570,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
   private _computeHelper = (schema: SchemaEntry): string | undefined => {
     if (schema.name === "mode") return this._t("editor_room_mode_helper");
     if (schema.name === "tap_action") return this._t("editor_room_tap_action_helper");
+    if (schema.name === "icon_tap_action") return this._t("editor_room_icon_tap_action_helper");
     if (schema.name === "visible_template")
       return this._t("editor_room_card_visible_template_helper");
     return undefined;
@@ -581,6 +584,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       name: "editor_name",
       icon: "editor_icon",
       tap_action: "editor_tap_action",
+      icon_tap_action: "editor_icon_tap_action",
       only_entities: "editor_room_only_entities",
       detail_path: "editor_room_detail_path",
       mode: "editor_room_mode",
@@ -645,6 +649,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                 icon: cfg.icon ?? "",
                 area_picture: cfg.area_picture ?? "none",
                 tap_action: cfg.tap_action,
+                icon_tap_action: cfg.icon_tap_action,
                 detail_path: cfg.detail_path ?? "",
                 cards_columns: cfg.cards_columns ?? 2,
               }}

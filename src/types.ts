@@ -926,6 +926,12 @@ export interface BatteryEntityConfig {
   entity: string;
   name?: string;
   icon?: string;
+  /**
+   * With `show_charging`: the entity that says this battery is charging — a
+   * binary sensor (on = charging) or a sensor reading `charging`. Without it
+   * the card looks on the battery's own device (#112).
+   */
+  charging_entity?: string;
 }
 
 export interface BatteryThresholds {
@@ -948,6 +954,14 @@ export interface M3BatteryCardConfig extends NotifyConfigBase, DetailModeConfig 
   max_visible?: number;
   show_healthy_toggle?: boolean;
   show_trend?: boolean;
+  /**
+   * Show a bolt beside the level while a battery charges (#112). The state
+   * comes from `charging_entity`, else from the device's own charging sensor
+   * (a `battery_charging` binary sensor, or a `battery_state` sensor).
+   */
+  show_charging?: boolean;
+  /** The row's colour while charging; unset keeps the level's colour. */
+  charging_color?: string;
   // notify_service / notify_mode / notify_time / notify_weekday /
   // notify_automation_id come from NotifyConfigBase — see shared/notify-editor.
   notify_mode?: BatteryNotifyMode;
@@ -3312,6 +3326,12 @@ export interface M3RoomCardConfig extends DetailModeConfig {
    * goes away because the header no longer folds anything.
    */
   tap_action?: HaActionConfig;
+  /**
+   * Tap on the room's icon (#113): its own action, so a collapsible header can
+   * keep folding while the icon opens the room's view. Unset, the icon is part
+   * of the header and does what the header does.
+   */
+  icon_tap_action?: HaActionConfig;
   /** Opened on hold; falls back to more-info of the category's first entity. */
   detail_path?: string;
   /** Domains beyond the built-in nine, e.g. ["water_heater"]. */

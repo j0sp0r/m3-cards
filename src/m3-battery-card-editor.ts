@@ -276,6 +276,9 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       },
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
+      ...(this._config?.show_charging
+        ? [{ name: "charging_entity", selector: { entity: { domain: ["binary_sensor", "sensor"] } } }]
+        : []),
     ];
   }
 
@@ -331,6 +334,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       { name: "icon", selector: { icon: {} } },
       { name: "max_visible", selector: { number: { min: 0, step: 1, mode: "box" } } },
       { name: "show_healthy_toggle", selector: { boolean: {} } },
+      { name: "show_charging", selector: { boolean: {} } },
     ];
   }
 
@@ -355,7 +359,11 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
   /** The explanation belongs on the field, not in a paragraph under the
    *  form: what people miss is that the rest stays reachable. */
   private _computeHelper = (schema: SchemaEntry): string | undefined =>
-    schema.name === "max_visible" ? this._t("editor_max_visible_helper") : undefined;
+    schema.name === "max_visible"
+      ? this._t("editor_max_visible_helper")
+      : schema.name === "show_charging"
+        ? this._t("editor_battery_show_charging_helper")
+        : undefined;
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
@@ -371,6 +379,8 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       medium: "editor_battery_threshold_medium",
       max_visible: "editor_battery_max_visible",
       show_healthy_toggle: "editor_battery_show_healthy_toggle",
+      show_charging: "editor_battery_show_charging",
+      charging_entity: "editor_battery_charging_entity",
       notify_service: "editor_battery_notify_service",
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
@@ -394,6 +404,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       | "medium_color"
       | "ok_color"
       | "unavailable_color"
+      | "charging_color"
       | "text_color"
       | "secondary_text_color"
       | "card_background",
@@ -442,6 +453,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       entity: value.entity,
       ...(value.name ? { name: value.name } : {}),
       ...(value.icon ? { icon: value.icon } : {}),
+      ...(value.charging_entity ? { charging_entity: value.charging_entity } : {}),
     };
     this._config = { ...this._config, entities };
     fireEvent(this, "config-changed", { config: this._config });
@@ -523,6 +535,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       icon: this._config.icon,
       max_visible: this._config.max_visible ?? 3,
       show_healthy_toggle: this._config.show_healthy_toggle ?? true,
+      show_charging: this._config.show_charging ?? false,
     };
     const animationData = { animation: this._config.animation ?? "auto" };
     const notifyData = {
@@ -570,7 +583,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
                 <div class="override-row">
                   <ha-form
                     .hass=${this.hass}
-                    .data=${{ entity: o.entity, name: o.name ?? "", icon: o.icon ?? "" }}
+                    .data=${{ entity: o.entity, name: o.name ?? "", icon: o.icon ?? "", charging_entity: o.charging_entity ?? "" }}
                     .schema=${this._overrideSchema()}
                     .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
@@ -663,6 +676,9 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
             ${colorRow(this._t("editor_battery_medium_color"), this._config.medium_color, (v) => this._colorChanged("medium_color", v))}
             ${colorRow(this._t("editor_battery_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v))}
             ${colorRow(this._t("editor_battery_unavailable_color"), this._config.unavailable_color, (v) => this._colorChanged("unavailable_color", v))}
+            ${this._config.show_charging
+              ? colorRow(this._t("editor_battery_charging_color"), this._config.charging_color, (v) => this._colorChanged("charging_color", v))
+              : nothing}
             ${opacityRow(this._t("editor_battery_stage_tint_opacity"), this._config.stage_tint_opacity, 18, (v) => this._opacityChanged("stage_tint_opacity", v))}
             ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
