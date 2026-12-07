@@ -1126,7 +1126,7 @@ export class M3AquariumView extends LitElement {
         position: relative;
         flex: 1 1 0;
         min-width: 0;
-        height: 64px;
+        height: 54px;
         padding: 0 4px;
         display: flex;
         flex-direction: column;
@@ -1134,9 +1134,10 @@ export class M3AquariumView extends LitElement {
         justify-content: center;
         gap: 4px;
         border: none;
-        /* Off: flat top and bottom, the sides fully rounded — a long soft oval
-           at any width: the side curve is capped, so a wide button is no egg. */
-        border-radius: min(36px, 30%) / 50%;
+        /* Off: a soft oval, wider than tall — flat top and bottom, the sides
+           one curve. The corners are sized from the height (27px), not the
+           width, so a wide button is no egg and a narrow one no circle. */
+        border-radius: 22px / 27px;
         background: var(--aq-neutral);
         color: var(--m3p-text, var(--primary-text-color));
         font: inherit;
