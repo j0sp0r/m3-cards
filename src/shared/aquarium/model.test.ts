@@ -147,6 +147,15 @@ describe("care", () => {
     expect(taskStatus({ ...daily, dueTime: undefined }, "unknown", at("2026-12-06T06:00:00")).state).toBe("due");
   });
 
+  it("turns a missed feeding amber after a whole day, red after more than two", () => {
+    expect(taskStatus(daily, "2026-12-05 18:10:00", at("2026-12-06T12:00:00")).level).toBeUndefined();
+    expect(taskStatus(daily, "2026-12-05 18:10:00", at("2026-12-06T20:00:00")).level).toBe("warn");
+    expect(taskStatus(daily, "2026-12-04 18:10:00", at("2026-12-06T08:00:00"))).toMatchObject({ state: "due", level: "warn" });
+    expect(taskStatus(daily, "2026-12-03 18:10:00", at("2026-12-06T08:00:00"))).toMatchObject({ state: "due", level: "alert" });
+    expect(taskStatus(every, "2026-11-28 09:00:00", at("2026-12-06T20:00:00"))).toMatchObject({ level: "warn" });
+    expect(taskStatus(every, "2026-11-26 09:00:00", at("2026-12-06T20:00:00"))).toMatchObject({ level: "alert" });
+  });
+
   it("counts an interval task in days", () => {
     expect(taskStatus(every, "2026-12-06 09:00:00", at("2026-12-06T20:00:00")).state).toBe("done");
     expect(taskStatus(every, "2026-12-02 09:00:00", at("2026-12-06T20:00:00"))).toMatchObject({ state: "ok", days: 3 });

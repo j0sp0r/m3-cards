@@ -247,7 +247,12 @@ export interface TaskStatus {
   last?: Date;
   /** ok: days until due. due (interval): days overdue. */
   days?: number;
+  /** How loud a due task is: warn (amber) or alert (red). */
+  level?: "warn" | "alert";
 }
+
+/** Overdue by more than this many days and a task turns from amber to red. */
+const ALERT_AFTER_DAYS = 2;
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 /** Calendar days between two moments, local time. */
@@ -263,14 +268,21 @@ export function taskStatus(task: AquariumTask, state: string | undefined, now: D
   const last = parseFeedingState(state);
   if (last && dayDiff(last, now) <= 0) return { state: "done", last };
   if (task.daily) {
+    // Days since the last time: 1 is only today still open; 2 is a whole day
+    // missed (amber, whatever the hour); more than 2 is red.
+    const since = last ? dayDiff(last, now) : undefined;
+    if (since !== undefined && since > ALERT_AFTER_DAYS) return { state: "due", last, level: "alert" };
+    if (since !== undefined && since > 1) return { state: "due", last, level: "warn" };
     const due = minutesOfDay(task.dueTime);
     const nowMin = now.getHours() * 60 + now.getMinutes();
-    return { state: due === undefined || nowMin >= due ? "due" : "pending", last };
+    return due === undefined || nowMin >= due ? { state: "due", last, level: "warn" } : { state: "pending", last };
   }
-  if (!last) return { state: "due" };
+  if (!last) return { state: "due", level: "warn" };
   const interval = intervalDays ?? task.intervalDays ?? 14;
   const left = interval - dayDiff(last, now);
-  return left > 0 ? { state: "ok", last, days: left } : { state: "due", last, days: Math.max(0, -left) };
+  if (left > 0) return { state: "ok", last, days: left };
+  const over = Math.max(0, -left);
+  return { state: "due", last, days: over, level: over > ALERT_AFTER_DAYS ? "alert" : "warn" };
 }
 
 /**

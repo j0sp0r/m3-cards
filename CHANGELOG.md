@@ -23,9 +23,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   pill ("2.4 K below target"), the target and "heater on", over a band with
   the target range. The lighting day as a tonal panel with "Light until
   18:00" and a 24-hour bar that knows pauses, CO₂ time and midnight. The
-  equipment as a connected button group, each device `toggle`, `confirm` or
+  equipment as a row of buttons — off a soft ellipse, on a squarer tile in
+  the accent — each device `toggle`, `confirm` or
   `readonly`; unavailable ones dimmed with a badge. Care as a list group
-  ("Care · 1 open") with a button on what is due and an undo after it. The
+  ("Care · 1 open") with a button on what is due and an undo after it; amber
+  when due, red more than two days late (a feeding missed for three days). The
   camera as a round button opening the live view in a sheet, or a narrow
   banner. New options: `variant` (`full`, `compact` — one row — or
   `classic`), `subtitle`, `devices`, `max_devices_per_row`, `target`,

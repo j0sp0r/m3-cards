@@ -59,9 +59,8 @@ const DAY = PALETTE.light;
 const NIGHT = PALETTE.grid;
 const CO2 = PALETTE.ok;
 const HOLD_MS = 500;
-const GROUP_OUTER = 22;
-const GROUP_INNER = 8;
 const GROUP_GAP = 3;
+const DEV_GAP = 6;
 const LIST_OUTER = 20;
 const LIST_INNER = 6;
 
@@ -88,6 +87,8 @@ interface CareRow {
   name: string;
   status: string;
   due: boolean;
+  /** A due row more than two days late is red rather than amber. */
+  alert?: boolean;
   /** The button's text when the row can be logged from here. */
   button?: string;
   task?: AquariumTask;
@@ -262,6 +263,7 @@ export class M3AquariumView extends LitElement {
         name,
         status: this._statusText(s, now),
         due: s.state === "due",
+        alert: s.level === "alert",
         button: s.state === "due" || s.state === "pending" ? button : undefined,
         task,
         entity: task.entity,
@@ -425,6 +427,7 @@ export class M3AquariumView extends LitElement {
     const coralTint = tintOn(this, CORAL, undefined, 20);
     const warnTint = tintOn(this, WARN, undefined, 16);
     const warnWell = tintOn(this, WARN, undefined, 30);
+    const coralWell = tintOn(this, CORAL, undefined, 30);
     const neutral = tintOn(this, "var(--primary-text-color)", undefined, 7);
     // Ink measured against what it sits on, so a light theme stays readable:
     // the plain hues are only used as fills.
@@ -435,6 +438,7 @@ export class M3AquariumView extends LitElement {
       "aq-coral-on-tint": foregroundOn(CORAL, coralTint, 4.5, this),
       "aq-warn-on-tint": foregroundOn(WARN, warnTint, 4.5, this),
       "aq-warn-on-well": foregroundOn(WARN, warnWell, 3, this),
+      "aq-coral-on-well": foregroundOn(CORAL, coralWell, 3, this),
       "aq-accent-on-neutral": foregroundOn(accent, neutral, 3, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -445,6 +449,8 @@ export class M3AquariumView extends LitElement {
       "aq-accent-fg": foregroundOn(accent, accentTint, 3, this),
       "aq-coral": CORAL,
       "aq-coral-tint": coralTint,
+      "aq-coral-well": coralWell,
+      "aq-coral-ink": inkOn(CORAL, this),
       "aq-warn": WARN,
       "aq-warn-tint": warnTint,
       "aq-warn-well": warnWell,
@@ -707,12 +713,12 @@ export class M3AquariumView extends LitElement {
     if (!rows.length) return nothing;
     return html`<div class="section">
       <div class="section-head">
-        <span>${this._t("aq_care")}${open ? html` · <span class="warn-text">${this._t("aq_care_open").replace("{n}", String(open))}</span>` : nothing}</span>
+        <span>${this._t("aq_care")}${open ? html` · <span class=${rows.some((r) => r.alert) ? "alert-text" : "warn-text"}>${this._t("aq_care_open").replace("{n}", String(open))}</span>` : nothing}</span>
       </div>
       <div class="list">
         ${rows.map((r) => {
           const tap = () => this._details(r.entity);
-          return html`<div class="item ${r.due ? "due" : ""}" role="button" tabindex="0" aria-label=${`${r.name}: ${r.status}`} @click=${tap} @keydown=${activateOnKey(tap)}>
+          return html`<div class="item ${r.due ? "due" : ""} ${r.alert ? "alert" : ""}" role="button" tabindex="0" aria-label=${`${r.name}: ${r.status}`} @click=${tap} @keydown=${activateOnKey(tap)}>
             <span class="item-icon" style=${`background: ${iconWell(r.due ? "var(--aq-warn-well)" : "var(--aq-accent-tint)")};`}>
               <ha-icon icon=${r.icon}></ha-icon>
             </span>
@@ -826,6 +832,9 @@ export class M3AquariumView extends LitElement {
       }
       .warn-text {
         color: var(--aq-warn-text);
+      }
+      .alert-text {
+        color: var(--aq-coral-text);
       }
       /* The header's subtitle is dimmed by opacity, which would dim the warning
          with it: the dimming goes into the colour instead. */
@@ -1106,10 +1115,10 @@ export class M3AquariumView extends LitElement {
         font-variant-numeric: tabular-nums;
       }
 
-      /* ---- equipment: a connected button group ---- */
+      /* ---- equipment: a row of buttons ---- */
       .group {
         display: flex;
-        gap: ${GROUP_GAP}px;
+        gap: ${DEV_GAP}px;
       }
       .dev {
         position: relative;
@@ -1123,7 +1132,7 @@ export class M3AquariumView extends LitElement {
         justify-content: center;
         gap: 4px;
         border: none;
-        border-radius: ${GROUP_INNER}px;
+        border-radius: 50%;
         background: var(--aq-neutral);
         color: var(--m3p-text, var(--primary-text-color));
         font: inherit;
@@ -1139,21 +1148,18 @@ export class M3AquariumView extends LitElement {
           background-color 300ms ${EASING},
           color 300ms ${EASING};
       }
-      .dev:first-child {
-        border-top-left-radius: ${GROUP_OUTER}px;
-        border-bottom-left-radius: ${GROUP_OUTER}px;
-      }
-      .dev:last-child {
-        border-top-right-radius: ${GROUP_OUTER}px;
-        border-bottom-right-radius: ${GROUP_OUTER}px;
-      }
+      /* Off: a soft ellipse. On: a lighter, squarer tile — the shape says
+         the state as plainly as the colour does. */
       .dev.on {
-        border-radius: 32px;
+        border-radius: 18px;
         background: var(--aq-accent-fill);
         color: var(--aq-accent-ink);
       }
       .dev:active:not(.unavailable) {
-        border-radius: ${GROUP_OUTER}px;
+        border-radius: 24px;
+      }
+      .dev.on:active:not(.unavailable) {
+        border-radius: 12px;
       }
       .dev.readonly {
         cursor: default;
@@ -1209,6 +1215,17 @@ export class M3AquariumView extends LitElement {
       }
       .item.due {
         background: var(--aq-warn-tint);
+      }
+      /* More than two days late: the same row in red. The warn variables are
+         swapped, so icon, text and button follow without rules of their own. */
+      .item.alert {
+        --aq-warn: var(--aq-coral);
+        --aq-warn-tint: var(--aq-coral-tint);
+        --aq-warn-well: var(--aq-coral-well);
+        --aq-warn-on-tint: var(--aq-coral-on-tint);
+        --aq-warn-on-well: var(--aq-coral-on-well);
+        --aq-warn-ink: var(--aq-coral-ink);
+        background: var(--aq-coral-tint);
       }
       .item-icon {
         flex: none;

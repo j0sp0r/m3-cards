@@ -9,8 +9,8 @@ section_order: 18
 ---
 
 A per-aquarium card in the Material 3 Expressive style: the water temperature
-against its target, the lighting day, the equipment as a connected button
-group and the care tasks as a list. One accent colour; amber only for a task
+against its target, the lighting day, the equipment as a row of buttons
+and the care tasks as a list. One accent colour; amber or red only for a task
 that is due, coral only for water outside its range. Every fact appears once.
 
 <img src="docs/images/aquarium-card.png" alt="M3 Aquarium Card" width="440"> <img src="docs/images/aquarium-card-classic.png" alt="The layout before 2.16 (variant: classic)" width="440">
@@ -79,8 +79,9 @@ and `schedule_entity` (a `schedule` helper) gives today's ranges as day.
 
 ### Equipment
 
-A connected button group: icon over name, the ones that are on as full pills
-in the accent colour. More than `max_devices_per_row` (5) wrap into a second
+A row of buttons, icon over name. A device that is off is a soft ellipse on
+the neutral tone; one that is on is a squarer tile in the accent colour, so
+the shape says the state as well as the colour. More than `max_devices_per_row` (5) wrap into a second
 row, balanced (seven as four and three). A device that is unavailable is
 dimmed with a small warning badge and does nothing.
 
@@ -111,7 +112,9 @@ power_entity: sensor.aquarium_power         # beside the heading
 A list group headed "Care · 1 open". Each task says where it stands — "Not
 yet · last yesterday 18:10", "Due for 3 days", "In 4 days", "Done today".
 A task that is due sits on amber with a button ("Fed", "Cleaned"); the others
-end in a tick. The button stamps the helper with now, and a snackbar offers
+end in a tick. More than two days late it turns red. For feeding that means:
+not yet today is amber from the due time on, a whole day missed is amber
+all day, three days without food are red. The button stamps the helper with now, and a snackbar offers
 **Undo**, which puts the previous time back.
 
 - `feeding_entity` (+ `feeding_due_time`, 19:00) is the daily *Feed* task,
