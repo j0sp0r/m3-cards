@@ -96,7 +96,7 @@ import { TapHoldGesture } from "./shared/gestures";
 import { findStateRule } from "./shared/state-rules";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
-import { foregroundColor, foregroundOn, resolveCommonColors, resolveThemeColor, tintOn, inkOn } from "./shared/color-config";
+import { foregroundOn, resolveCommonColors, resolveThemeColor, tintOn, inkOn } from "./shared/color-config";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import {
@@ -542,12 +542,6 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
    * pills beside it; from the warning colour once it runs low, because then
    * the colour is the message.
    */
-  /** The battery ring's colour: the state while charged, amber and red when low. */
-  private _batteryRingStyle(level: number): string {
-    const base = level > VACUUM_BATTERY_OK ? this._accent(this._activity().activity) : this._batteryColor(level);
-    return `color: ${foregroundColor(this, base)};`;
-  }
-
   private _batteryPillStyle(level: number): string {
     const base = level > VACUUM_BATTERY_OK ? this._accent(this._activity().activity) : this._batteryColor(level);
     const bg = tintOn(this, base, undefined, STATUS_PILL_TINT);
@@ -752,22 +746,11 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   private _renderTileLayout(activity: VacuumActivity, pending: boolean) {
-    const { level } = this._shownBattery();
-    const r = 18;
-    const c = 2 * Math.PI * r;
     return html`
       <div class="tile" role="button" tabindex="0" @click=${() => this._headerTap()} @keydown=${activateOnKey(() => this._headerTap())}>
         <div class="tile-top">
           <div class="tile-well"><ha-icon icon=${this._icon(activity)}></ha-icon></div>
-          ${level !== undefined
-            ? html`<div class="ring" style=${this._batteryRingStyle(level)} aria-label=${`${this._t("vacuum_battery")} ${Math.round(level)} %`}>
-                <svg viewBox="0 0 44 44" aria-hidden="true">
-                  <circle class="ring-track" cx="22" cy="22" r=${r}></circle>
-                  <circle class="ring-fill" cx="22" cy="22" r=${r} stroke-dasharray=${`${(c * Math.max(0, Math.min(100, level))) / 100} ${c}`}></circle>
-                </svg>
-                <span>${Math.round(level)}</span>
-              </div>`
-            : nothing}
+          ${this._batteryPill()}
         </div>
         <div class="tile-bottom">
           <div class="tile-text">
@@ -2097,12 +2080,14 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
 
       /* ---- compact layouts --------------------------------------------- */
 
+      /* The aquarium card's button shapes: idle a wide soft oval, its
+         corners sized from the height; busy a squarer tile. */
       .round-primary {
         flex: 0 0 auto;
-        width: 56px;
+        width: 68px;
         height: 56px;
         border: none;
-        border-radius: 28px;
+        border-radius: 23px / 28px;
         display: grid;
         place-items: center;
         cursor: pointer;
@@ -2182,35 +2167,10 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         color: var(--m3v-accent);
         --mdc-icon-size: 24px;
       }
-      .ring {
-        position: relative;
-        width: 44px;
-        height: 44px;
-        display: grid;
-        place-items: center;
-        font-size: 12px;
-        font-weight: 700;
-        --mdc-icon-size: 16px;
-      }
-      .ring svg {
-        position: absolute;
-        inset: 0;
-        transform: rotate(-90deg);
-      }
-      .ring circle {
-        fill: none;
-        stroke-width: 4;
-      }
-      .ring-track {
-        stroke: color-mix(in srgb, currentColor 18%, transparent);
-      }
-      .ring-fill {
-        stroke: currentColor;
-        stroke-linecap: round;
-      }
-      .ring span {
-        position: relative;
-        color: var(--m3p-text, var(--primary-text-color));
+      /* The tile has room beside its well for the whole pill, icon included,
+         which the narrow full card drops. */
+      .layout-tile .card-inner .battery ha-icon {
+        display: inline-flex;
       }
       .tile-text {
         min-width: 0;
@@ -2218,9 +2178,12 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       .tile-name {
         font-size: 16px;
         font-weight: 600;
+        line-height: 1.2;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow-wrap: anywhere;
       }
       .tile-status {
         font-size: 13px;
@@ -2250,9 +2213,9 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         gap: 12px;
       }
       .medium-actions .secondary {
-        width: 56px;
+        width: 68px;
         height: 56px;
-        border-radius: 18px;
+        border-radius: 23px / 28px;
       }
 
       @container (max-width: 340px) {

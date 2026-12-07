@@ -3570,7 +3570,7 @@ window.m3CardsTranslations = {
     editor_vacuum_layout_full: "Full (every control)",
     editor_vacuum_layout_medium: "Medium (header, small map, two buttons)",
     editor_vacuum_layout_row: "Row (one button)",
-    editor_vacuum_layout_tile: "Tile (half width, battery ring)",
+    editor_vacuum_layout_tile: "Tile (half width)",
     editor_vacuum_battery_always: "Always",
     editor_vacuum_battery_not_full: "Only when not full",
     editor_vacuum_battery_never: "Never",
