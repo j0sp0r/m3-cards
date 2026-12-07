@@ -1029,6 +1029,12 @@ export interface M3VacuumCardConfig extends VacuumEntityOverrides, NotifyConfigB
   collapse_memory?: CollapseMemory;
 
   /** The battery pill: always, only below 100 % ("not_full"), or never (#105). */
+  /**
+   * A smaller card (#105 follow-up): `row` one line with the battery and one
+   * round button, `tile` a half-width tile with a battery ring, `medium` the
+   * header, a small map and two buttons. Unset: the full card.
+   */
+  layout?: "full" | "row" | "tile" | "medium";
   show_battery?: "always" | "not_full" | "never";
 
   /**

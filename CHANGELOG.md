@@ -37,6 +37,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Vacuum card, `layout`:** three smaller sizes from the same config — `row`
+  (one line, battery, one large round button), `tile` (half width, with a
+  battery ring) and `medium` (header, small map, two buttons). The button is
+  the one action that matters now: start at the dock, pause while cleaning,
+  stop on the way home; round when idle, a rounded square while busy.
+
 - **Calendar card, filter chips and new events (#109):** with
   `show_calendar_filter`, a chip per calendar switches it off and on, and each
   device remembers the choice; with `show_add_event`, a + button opens a short

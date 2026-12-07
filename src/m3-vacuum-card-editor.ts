@@ -229,6 +229,20 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
         selector: { number: { min: 5000, max: 300000, step: 5000, mode: "box", unit_of_measurement: "ms" } },
       },
       {
+        name: "layout",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "full", label: this._t("editor_vacuum_layout_full") },
+              { value: "medium", label: this._t("editor_vacuum_layout_medium") },
+              { value: "row", label: this._t("editor_vacuum_layout_row") },
+              { value: "tile", label: this._t("editor_vacuum_layout_tile") },
+            ],
+          },
+        },
+      },
+      {
         name: "show_battery",
         selector: {
           select: {
@@ -316,6 +330,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
       optimistic_timeout: "editor_vacuum_optimistic",
       collapsible: "editor_vacuum_collapsible",
       show_battery: "editor_vacuum_show_battery",
+      layout: "editor_vacuum_layout",
       collapse_keep: "editor_fold_keep",
       default_collapsed: "editor_vacuum_default_collapsed",
       collapse_state_entity: "editor_appliance_collapse_state_entity",

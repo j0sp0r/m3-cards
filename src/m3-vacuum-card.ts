@@ -20,6 +20,7 @@ import {
   VACUUM_CHIP_RADIUS,
   VACUUM_MAP_CHIP_RADIUS,
   VACUUM_MAP_HEIGHT,
+  VACUUM_MEDIUM_MAP_HEIGHT,
   VACUUM_MAP_MAX_ZOOM,
   VACUUM_MAP_RADIUS,
   VACUUM_MAP_SAMPLE_PX,
@@ -67,6 +68,7 @@ import { contentInset, insetCss } from "./shared/image-crop";
 import { acknowledgeReminder, reminderStates } from "./shared/vacuum-reminders";
 import { stopSwipe } from "./shared/swipe";
 import { activateOnKey } from "./shared/a11y";
+import { RADIUS } from "./shared/tokens";
 import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
 import {
   renderLevelSlider,
@@ -94,7 +96,7 @@ import { TapHoldGesture } from "./shared/gestures";
 import { findStateRule } from "./shared/state-rules";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
-import { foregroundOn, resolveCommonColors, resolveThemeColor, tintOn, inkOn } from "./shared/color-config";
+import { foregroundColor, foregroundOn, resolveCommonColors, resolveThemeColor, tintOn, inkOn } from "./shared/color-config";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import {
@@ -237,6 +239,10 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public getGridOptions(): LovelaceGridOptions {
+    const layout = this._config?.layout;
+    if (layout === "tile") return { columns: 6, rows: 3, min_columns: 4, min_rows: 2 };
+    if (layout === "row") return { columns: 12, rows: "auto", min_columns: 6 };
+    if (layout === "medium") return { columns: 12, rows: "auto", min_columns: 6 };
     return { columns: 12, min_columns: 6, min_rows: 4 };
   }
 
@@ -536,6 +542,12 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
    * pills beside it; from the warning colour once it runs low, because then
    * the colour is the message.
    */
+  /** The battery ring's colour: the state while charged, amber and red when low. */
+  private _batteryRingStyle(level: number): string {
+    const base = level > VACUUM_BATTERY_OK ? this._accent(this._activity().activity) : this._batteryColor(level);
+    return `color: ${foregroundColor(this, base)};`;
+  }
+
   private _batteryPillStyle(level: number): string {
     const base = level > VACUUM_BATTERY_OK ? this._accent(this._activity().activity) : this._batteryColor(level);
     const bg = tintOn(this, base, undefined, STATUS_PILL_TINT);
@@ -575,6 +587,33 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     // Cleared before the block draws, so a folded or finished bar leaves no
     // geometry behind for the frame loop to keep moving.
     this._waveGeom = undefined;
+
+    const cardStyle = (() => {
+      const iconBg = tintOn(this, accent, this._config!.accent_opacity, VACUUM_ICON_TINT);
+      return (
+        `--m3v-accent: ${accent}; --m3v-icon-bg: ${iconBg}; ` +
+        `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${accent}; ` +
+        `--m3v-ink: ${inkOn(accent, this)}; border-radius: ${radius};`
+      );
+    })();
+    const innerStyle = `border-radius: ${radius};${
+      fill || (colors.cardBackgroundCss ? ` background: ${colors.cardBackgroundCss};` : "")
+    }`;
+    const layout = this._config.layout;
+    if (layout === "row" || layout === "tile" || layout === "medium") {
+      return html`
+        <ha-card class="layout-${layout} ${unavailable ? "unavailable" : activity === "error" ? "errored" : ""}" style=${cardStyle}>
+          <div class="card-inner ${glassCardClass(this._config.glass_background)}" style=${innerStyle}>
+            ${layout === "row"
+              ? this._renderRowLayout(activity, pending)
+              : layout === "tile"
+                ? this._renderTileLayout(activity, pending)
+                : this._renderMediumLayout(activity, pending)}
+          </div>
+        </ha-card>
+        ${this._renderPopup()} ${this._renderMapDialog()}
+      `;
+    }
 
     return html`
       <ha-card
@@ -640,6 +679,120 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       ${this._renderPopup()}
       ${this._renderMapDialog()}
       ${this._renderPickerDialog()}
+    `;
+  }
+
+  // ---- compact layouts (#105 follow-up) ------------------------------------
+  //
+  // Three sizes from one card, as the waste card has: a row, a half-width
+  // tile and a medium card with a small map. Each keeps the one action that
+  // matters now in a large round button — start at the dock, pause while
+  // cleaning, stop on the way home — and leaves the rest to the details.
+
+  /** The battery level to show, or undefined where show_battery hides it. */
+  private _shownBattery(): { level?: number; charging: boolean } {
+    const battery = this._battery();
+    const show = this._config!.show_battery ?? "always";
+    const hide = show === "never" || (show === "not_full" && (battery.level ?? 0) >= 100 && !battery.charging);
+    return { level: hide ? undefined : battery.level, charging: battery.charging };
+  }
+
+  private _batteryPill() {
+    const { level, charging } = this._shownBattery();
+    if (level === undefined) return nothing;
+    return html`<div class="battery" style=${this._batteryPillStyle(level)} aria-label=${`${this._t("vacuum_battery")} ${Math.round(level)} %`}>
+      <ha-icon icon=${this._batteryIcon(level, charging)}></ha-icon><span>${Math.round(level)} %</span>
+    </div>`;
+  }
+
+  /** Start, pause, stop or resume as one round button; rounded square while busy. */
+  private _roundPrimary(activity: VacuumActivity, pending: boolean) {
+    const supported = this.hass!.states[this._config!.entity]?.attributes?.supported_features as number | undefined;
+    // On the way home the one button stops it: a compact card has no second
+    // row to put "Stop" in, and a dead button would leave nothing to press.
+    const intent = activity === "returning" && supportsFeature(supported, "STOP") ? "stop" : primaryIntent(activity, supported);
+    const label =
+      intent === "pause" ? this._t("vacuum_pause") : intent === "stop" ? this._t("vacuum_stop") : intent === "resume" ? this._t("vacuum_resume") : this._t("vacuum_start");
+    const icon = intent === "pause" ? "mdi:pause" : intent === "stop" ? "mdi:stop" : "mdi:play";
+    const busy = activity === "cleaning" || activity === "returning";
+    return html`<button
+      class="round-primary ${busy ? "busy" : ""} ${pending ? "pending" : ""}"
+      aria-label=${label}
+      title=${label}
+      ?disabled=${activity === "unavailable" || intent === "none"}
+      @click=${(e: Event) => {
+        e.stopPropagation();
+        if (intent === "pause") this._command("pause");
+        else if (intent === "stop") this._command("stop");
+        else if (intent === "resume") this._command("resume");
+        else this._command("start");
+      }}
+    >
+      <ha-icon icon=${icon}></ha-icon>
+    </button>`;
+  }
+
+  private _icon(activity: VacuumActivity): string {
+    return this._config!.icon ?? this._stateRule()?.icon ?? activityIcon(activity) ?? DEFAULT_VACUUM_ICON;
+  }
+
+  private _name(): string {
+    const cfg = this._config!;
+    return cfg.name ?? (this.hass!.states[cfg.entity]?.attributes.friendly_name as string | undefined) ?? cfg.entity;
+  }
+
+  private _renderRowLayout(activity: VacuumActivity, pending: boolean) {
+    return renderCardHeader({
+      icon: this._icon(activity),
+      name: this._name(),
+      subtitle: this._statusText(activity, pending),
+      onClick: () => this._headerTap(),
+      right: html`<div class="row-trailing">${this._batteryPill()}${this._roundPrimary(activity, pending)}</div>`,
+    });
+  }
+
+  private _renderTileLayout(activity: VacuumActivity, pending: boolean) {
+    const { level } = this._shownBattery();
+    const r = 18;
+    const c = 2 * Math.PI * r;
+    return html`
+      <div class="tile" role="button" tabindex="0" @click=${() => this._headerTap()} @keydown=${activateOnKey(() => this._headerTap())}>
+        <div class="tile-top">
+          <div class="tile-well"><ha-icon icon=${this._icon(activity)}></ha-icon></div>
+          ${level !== undefined
+            ? html`<div class="ring" style=${this._batteryRingStyle(level)} aria-label=${`${this._t("vacuum_battery")} ${Math.round(level)} %`}>
+                <svg viewBox="0 0 44 44" aria-hidden="true">
+                  <circle class="ring-track" cx="22" cy="22" r=${r}></circle>
+                  <circle class="ring-fill" cx="22" cy="22" r=${r} stroke-dasharray=${`${(c * Math.max(0, Math.min(100, level))) / 100} ${c}`}></circle>
+                </svg>
+                <span>${Math.round(level)}</span>
+              </div>`
+            : nothing}
+        </div>
+        <div class="tile-bottom">
+          <div class="tile-text">
+            <div class="tile-name">${this._name()}</div>
+            <div class="tile-status">${this._statusText(activity, pending)}</div>
+          </div>
+          ${this._roundPrimary(activity, pending)}
+        </div>
+      </div>
+    `;
+  }
+
+  private _renderMediumLayout(activity: VacuumActivity, pending: boolean) {
+    const supported = this.hass!.states[this._config!.entity]?.attributes?.supported_features as number | undefined;
+    const home = activity !== "docked" && this._secondarySupported("return_to_base", supported);
+    const map = this._renderMap(VACUUM_MEDIUM_MAP_HEIGHT);
+    return html`
+      ${this._renderHeader(activity, pending)}
+      <div class="medium-body ${map === nothing ? "no-map" : ""}">
+        ${map}
+        <div class="medium-actions">
+          ${this._roundPrimary(activity, pending)}
+          ${home ? this._renderSecondary("return_to_base", activity === "unavailable") : nothing}
+        </div>
+      </div>
     `;
   }
 
@@ -1052,7 +1205,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
    * that opens the version you can work. Nothing here takes a gesture — see
    * `_renderMapDialog` for why.
    */
-  private _renderMap() {
+  private _renderMap(height?: number) {
     if (this._config?.show_map === false) return nothing;
     const source = this._mapSource();
     if (!source) return nothing;
@@ -1073,7 +1226,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     return html`
       <div
         class="map ${tappable ? "tappable" : ""}"
-        style=${`--m3v-map-height: ${this._config?.map_height ?? VACUUM_MAP_HEIGHT}px;`}
+        style=${`--m3v-map-height: ${height ?? this._config?.map_height ?? VACUUM_MAP_HEIGHT}px;`}
         role=${tappable ? "button" : "img"}
         tabindex=${tappable ? 0 : -1}
         aria-label=${this._t("vacuum_map")}
@@ -1940,6 +2093,166 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         font-size: 12px;
         font-weight: 700;
         --mdc-icon-size: 15px;
+      }
+
+      /* ---- compact layouts --------------------------------------------- */
+
+      .round-primary {
+        flex: 0 0 auto;
+        width: 56px;
+        height: 56px;
+        border: none;
+        border-radius: 28px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        color: var(--m3v-ink);
+        background: var(--m3v-accent);
+        --mdc-icon-size: 26px;
+        transition:
+          border-radius 0.35s ${unsafeCSS(STANDARD_EASING)},
+          background 0.25s ${unsafeCSS(STANDARD_EASING)},
+          opacity 0.2s linear;
+      }
+      /* Busy: a rounded square, so "running" reads at a glance. */
+      .round-primary.busy {
+        border-radius: 18px;
+      }
+      .round-primary.pending {
+        opacity: ${unsafeCSS(VACUUM_PENDING_OPACITY)};
+      }
+      .round-primary:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      .row-trailing {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .layout-row .m3-header {
+        min-height: 56px;
+      }
+      @container (max-width: 300px) {
+        .layout-row .battery ha-icon {
+          display: none;
+        }
+      }
+      @container (max-width: 240px) {
+        .layout-row .battery {
+          display: none;
+        }
+      }
+
+      .tile {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        height: 100%;
+        min-height: 140px;
+        cursor: pointer;
+        outline: none;
+      }
+      .tile:focus-visible {
+        outline: 2px solid var(--m3v-accent);
+        outline-offset: 4px;
+        border-radius: 16px;
+      }
+      .tile-top,
+      .tile-bottom {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .tile-top {
+        align-items: flex-start;
+      }
+      .tile-bottom {
+        align-items: flex-end;
+      }
+      .tile-well {
+        width: 44px;
+        height: 44px;
+        border-radius: ${unsafeCSS(RADIUS.squircle44)}px;
+        display: grid;
+        place-items: center;
+        background: var(--m3v-icon-bg);
+        color: var(--m3v-accent);
+        --mdc-icon-size: 24px;
+      }
+      .ring {
+        position: relative;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        --mdc-icon-size: 16px;
+      }
+      .ring svg {
+        position: absolute;
+        inset: 0;
+        transform: rotate(-90deg);
+      }
+      .ring circle {
+        fill: none;
+        stroke-width: 4;
+      }
+      .ring-track {
+        stroke: color-mix(in srgb, currentColor 18%, transparent);
+      }
+      .ring-fill {
+        stroke: currentColor;
+        stroke-linecap: round;
+      }
+      .ring span {
+        position: relative;
+        color: var(--m3p-text, var(--primary-text-color));
+      }
+      .tile-text {
+        min-width: 0;
+      }
+      .tile-name {
+        font-size: 16px;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .tile-status {
+        font-size: 13px;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .medium-body {
+        display: flex;
+        gap: 12px;
+        align-items: stretch;
+      }
+      .medium-body .map {
+        flex: 1;
+        min-width: 0;
+      }
+      .medium-body.no-map {
+        justify-content: flex-end;
+      }
+      .medium-actions {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 12px;
+      }
+      .medium-actions .secondary {
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
       }
 
       @container (max-width: 340px) {

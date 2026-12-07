@@ -2546,6 +2546,8 @@ export const VACUUM_MAP_RADIUS = 20;
  * nothing; `map_height` tunes it per card.
  */
 export const VACUUM_MAP_HEIGHT = 360;
+/** The small map beside the buttons in `layout: medium`. */
+export const VACUUM_MEDIUM_MAP_HEIGHT = 150;
 /** How far a pinch may go before it stops being a map and starts being pixels. */
 export const VACUUM_MAP_MAX_ZOOM = 4;
 export const VACUUM_MAP_CHIP_RADIUS = 9;
