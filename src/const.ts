@@ -3213,7 +3213,8 @@ export const DETAIL_SEGMENT_PADDING = 4;
 export const DETAIL_PILL_HEIGHT = 32;
 // The active pill is the squarer one: the selection reads as a shape, not
 // only as a colour.
-export const DETAIL_PILL_RADIUS_ACTIVE = RADIUS.rowActive;
+/** Concentric with the track (its radius less its padding), not squarer. */
+export const DETAIL_PILL_RADIUS_ACTIVE = DETAIL_SEGMENT_RADIUS - DETAIL_SEGMENT_PADDING;
 export const DETAIL_PILL_RADIUS = DETAIL_PILL_HEIGHT / 2;
 export const DETAIL_TILE_RADIUS = 16;
 export const DETAIL_TILE_PADDING = 10;

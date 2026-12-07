@@ -1217,8 +1217,10 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
           background-color ${MULTI_GRAPH_MOTION_MS}ms ${EASING},
           opacity ${MULTI_GRAPH_MOTION_MS}ms ${EASING};
       }
+      /* Concentric with the track: the track's radius less its padding. A
+         squarer pill inside a round track read as a misfit. */
       .segment.active {
-        border-radius: ${MULTI_GRAPH_CHIP_RADIUS_FOCUS}px;
+        border-radius: ${MULTI_GRAPH_SEGMENT_HEIGHT / 2}px;
         background: var(--tg-seg-fill);
         color: var(--tg-seg-ink);
         opacity: 1;
