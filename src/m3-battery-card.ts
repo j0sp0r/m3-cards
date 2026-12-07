@@ -40,7 +40,7 @@ import {
   DEFAULT_BATTERY_NAME_STRIP,
   resolveCornerRadius,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, fillColor, inkOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
@@ -320,17 +320,22 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
     return entityId.startsWith("binary_sensor.") ? state === "on" : CHARGING_STATES.has(state.toLowerCase());
   }
 
-  /** The row's colour: the charging colour while charging, if one is set. */
+  /** The level's colour; charging does not change what the level says. */
   private _rowColor(row: BatteryRow): string {
-    if (row.charging && this._config?.charging_color) return resolveThemeColor(this._config.charging_color);
     return this._stageColor(row.stage);
+  }
+
+  /** The charging accent: `charging_color`, else the healthy green. */
+  private _chargeColor(): string {
+    const c = this._config?.charging_color;
+    return c ? resolveThemeColor(c) : BATTERY_COLOR_OK;
   }
 
   /** The level, with a bolt in front while charging. */
   private _valueContent(row: BatteryRow) {
     if (row.unavailable) return this._t("battery_value_unavailable");
     return html`${row.charging
-      ? html`<ha-icon class="charging" icon="mdi:lightning-bolt" aria-label=${this._t("battery_charging")}></ha-icon>`
+      ? html`<ha-icon class="bolt" icon="mdi:lightning-bolt" aria-label=${this._t("battery_charging")}></ha-icon>`
       : nothing}${Math.round(row.value)} %`;
   }
 
@@ -348,23 +353,35 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
   private _renderRow(row: BatteryRow) {
     const color = this._rowColor(row);
     const barPct = row.unavailable ? 0 : Math.max(0, Math.min(100, row.value));
+    // Charging is the one state worth the loud treatment: the well turns a
+    // solid accent and rounds to a circle, and the level becomes a chip with
+    // a pulsing bolt. The bar keeps the level's colour, so a low battery on
+    // the charger still reads as low.
+    const charge = row.charging ? this._chargeColor() : undefined;
+    const chargeFill = charge ? fillColor(this, charge) : undefined;
+    const chipBg = charge ? tintOn(this, charge, undefined, 22) : undefined;
     return renderListRow({
       host: this,
       key: row.key,
       label: row.name,
+      extraClass: row.charging ? "charging" : undefined,
       icon: row.charging && !this._config?.entities?.some((e) => e.entity === row.entity && e.icon) ? "mdi:battery-charging" : row.icon,
-      iconColor: color,
-      iconBackground: tintOn(this, color, this._config?.stage_tint_opacity, 18),
+      iconColor: chargeFill ? inkOn(chargeFill, this) : color,
+      iconBackground: chargeFill ?? tintOn(this, color, this._config?.stage_tint_opacity, 18),
       // The row itself fills to the charge, as the plug list fills to the
       // draw: a bar the width of the row reads at a glance, a thin one did not
       barFraction: barPct / 100,
       barColor: color,
       middle: html`<div class="battery-name">${row.name}</div>`,
-      right: html`
-        <div class="battery-value" style=${`color: ${foregroundOn(color, listRowSurface(this), 4.5)};`}>
-          ${this._valueContent(row)}
-        </div>
-      `,
+      right: charge
+        ? html`<div class="charge-chip" style=${`background: ${chipBg}; color: ${foregroundOn(charge, chipBg!, 4.5, this)};`}>
+            ${this._valueContent(row)}
+          </div>`
+        : html`
+            <div class="battery-value" style=${`color: ${foregroundOn(color, listRowSurface(this), 4.5)};`}>
+              ${this._valueContent(row)}
+            </div>
+          `,
       onClick: this._moreInfo(row.entity),
     });
   }
@@ -386,7 +403,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
           ? html`<div class="compact-fill" style=${`width: ${barPct}%; background: ${tintOn(this, color, undefined, BATTERY_FILL_TINT)};`}></div>`
           : nothing}
         <div class="compact-name">${row.name}</div>
-        <div class="compact-value" style=${`color: ${color};`}>
+        <div class="compact-value" style=${`color: ${row.charging ? foregroundOn(this._chargeColor(), listRowSurface(this), 4.5, this) : color};`}>
           ${this._valueContent(row)}
         </div>
       </div>
@@ -575,13 +592,60 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         font-weight: 700;
       }
 
-      ha-icon.charging {
-        --mdc-icon-size: 16px;
-        display: inline-flex;
+      /* Charging: a circle instead of the squircle, a chip instead of bare
+         figures, a bolt that breathes. */
+      .lr-icon {
+        transition:
+          border-radius 0.35s ${EASING},
+          background 0.35s ${EASING};
       }
 
-      .compact-value ha-icon.charging {
+      .lr-row.charging .lr-icon {
+        border-radius: 50%;
+      }
+
+      .charge-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        height: 28px;
+        padding: 0 10px 0 6px;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      ha-icon.bolt {
+        --mdc-icon-size: 16px;
+        display: inline-flex;
+        animation: m3-bat-bolt 1.6s ease-in-out infinite;
+      }
+
+      .compact-value ha-icon.bolt {
         --mdc-icon-size: 14px;
+      }
+
+      @keyframes m3-bat-bolt {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.55;
+          transform: scale(0.85);
+        }
+      }
+
+      .card-inner.no-animations ha-icon.bolt {
+        animation: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        ha-icon.bolt {
+          animation: none;
+        }
       }
 
       .empty-state {
