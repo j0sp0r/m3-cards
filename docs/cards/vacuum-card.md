@@ -262,6 +262,7 @@ something.
 | `entity` | string | — | **Required.** The `vacuum` entity. |
 | `name` | string | entity name | Header title. |
 | `icon` | string | `mdi:robot-vacuum` | Overrides the header icon. By default it stays a robot vacuum — the colour carries the state — and changes only to `robot-vacuum-alert` on an error and `robot-vacuum-off` when the vacuum cannot be reached. |
+| `show_battery` | string | `always` | The battery pill: `always`, `not_full` (hidden at 100 %) or `never` |
 | `collapsible` | boolean | `false` | Folds the blocks below the primary buttons. State, battery and Start/Pause stay in view. |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
 | `fold_when_idle` | boolean | `false` | Fold by itself when the robot is back at its dock, once; a card opened while idle stays open |

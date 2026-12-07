@@ -656,7 +656,14 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     const cfg = this._config!;
     const state = this.hass!.states[cfg.entity];
     const name = cfg.name ?? state.attributes.friendly_name ?? cfg.entity;
-    const { level, charging } = this._battery();
+    const battery = this._battery();
+    const { charging } = battery;
+    // show_battery (#105): "never", or "not_full" — hidden at 100 %.
+    const showBattery = cfg.show_battery ?? "always";
+    const level =
+      showBattery === "never" || (showBattery === "not_full" && (battery.level ?? 0) >= 100 && !charging)
+        ? undefined
+        : battery.level;
 
     const trailing = html`
       ${level !== undefined
@@ -1902,6 +1909,9 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .card-inner {
+        /* Half a row wide (two vacuums side by side, #105) the controls
+           step down instead of squeezing Start into a sliver. */
+        container-type: inline-size;
         display: flex;
         flex-direction: column;
         gap: var(--m3-card-gap, 12px);
@@ -1930,6 +1940,24 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         font-size: 12px;
         font-weight: 700;
         --mdc-icon-size: 15px;
+      }
+
+      @container (max-width: 340px) {
+        .primary-row .secondary {
+          width: 44px;
+        }
+        .card-inner .primary-row {
+          gap: 6px;
+        }
+        .card-inner .battery ha-icon {
+          display: none;
+        }
+      }
+      @container (max-width: 250px) {
+        /* Only the icon: a word in 60 pixels would be cut anyway. */
+        .primary-row .primary span {
+          display: none;
+        }
       }
 
       .primary-row {

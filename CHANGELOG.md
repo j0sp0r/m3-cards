@@ -37,6 +37,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Vacuum card at half width, and `show_battery`:** two vacuums side by side
+  (grid columns 6) now fit — below about 340px the side buttons narrow and
+  the battery pill drops its icon, below 250px Start shows only its icon.
+  `show_battery: not_full` hides the battery pill at 100 %, `never` always
+  (#105).
+
 - **Power list card, `show_idle`:** every device listed at all times, the
   idle ones below the active ones, with no toggle to open first (#105).
 

@@ -1020,6 +1020,9 @@ export interface M3VacuumCardConfig extends VacuumEntityOverrides, NotifyConfigB
   collapse_state_entity?: string;
   collapse_memory?: CollapseMemory;
 
+  /** The battery pill: always, only below 100 % ("not_full"), or never (#105). */
+  show_battery?: "always" | "not_full" | "never";
+
   /**
    * Custom status texts, first match wins, matched against the vacuum's own
    * state. The way a brand whose vocabulary this card does not know gets a
