@@ -545,6 +545,8 @@ export class M3AquariumView extends LitElement {
     const cfg = this._config!;
     const name = cfg.name ?? this._t("aq_default_name");
     const tap = () => handleAction(this, this.hass, cfg.tap_action ?? { action: "more-info" }, cfg.water_temperature_entity);
+    // The arrow promises another page; it is shown only when the tap leads to one.
+    const leads = cfg.tap_action?.action === "navigate" || cfg.tap_action?.action === "url";
     return html`<div
       class="compact ${light?.on ? "swim" : ""}"
       role="button"
@@ -555,7 +557,7 @@ export class M3AquariumView extends LitElement {
     >
       ${renderCardHeader({ icon: cfg.icon ?? "mdi:fish", name, subtitle: this._rowSummary(light, open) })}
       ${this._tempTemplate()}
-      <ha-icon class="chev" icon="mdi:chevron-right"></ha-icon>
+      ${leads ? html`<ha-icon class="chev" icon="mdi:chevron-right"></ha-icon>` : nothing}
     </div>`;
   }
 

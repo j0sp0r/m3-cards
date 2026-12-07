@@ -150,9 +150,11 @@ large placeholder.
 ### Compact and folded
 
 `variant: compact` is one row: the name, "Day · 1 task open" (or "all
-done"), the temperature in its state colour and a chevron. `tap_action`
-decides what a tap does, by default the temperature's details — or, say,
-navigating to a page with the full card:
+done") and the temperature in its state colour. It does not unfold — for
+that, use the full card with `collapsible`, which folded looks the same.
+`tap_action` decides what a tap does, by default the temperature's details —
+or, say, navigating to a page with the full card, and then a chevron shows
+that the row leads somewhere:
 
 ```yaml
 type: custom:m3-aquarium-card
