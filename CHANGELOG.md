@@ -35,6 +35,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Ukrainian:** complete again for every 2.15.0 string, and the M3 Badge
+  description in the badge picker is translated too (#103). Thanks to
+  @rodion981!
+
 - **Heating card, `off_style: plain`:** a switched-off tile on the bare glass,
   like a switched-off button card beside it, instead of grey.
 - **Media card, `style: cassette`:** what is playing as a compact cassette —
