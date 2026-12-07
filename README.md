@@ -2182,9 +2182,9 @@ Rows are always `unavailable` first, then sorted ascending by charge level
 `max_visible` + `show_healthy_toggle` hide healthy devices behind a "show
 N more" button, similar to the Power List Card.
 
-With `show_charging`, a charging device stands out: its icon becomes a solid
-circle with the charging battery, and its level a chip with a breathing bolt.
-The bar behind keeps the level's colour, so a low battery on the charger
+With `show_charging`, a charging device stands out: its level becomes a chip
+with a breathing bolt, and its icon the charging battery. The icon and the bar
+keep the level's colour, so a low battery on the charger
 still reads as low. The card looks for the charging sensor on the
 battery's own device — a binary sensor of class `battery_charging` (the
 companion app's `binary_sensor.<phone>_is_charging`), or a `…battery_state`
@@ -2226,7 +2226,7 @@ from the card — useful for sensors permanently reporting 1 %.
 | `max_visible` | number | – | Number of directly visible rows, rest behind "show more" |
 | `show_healthy_toggle` | boolean | `true` | Collapsible section for devices above the `medium` threshold |
 | `show_charging` | boolean | `false` | Bolt and charging icon while a device charges (#112) |
-| `charging_color` | string | healthy green | The charging accent: icon circle and chip |
+| `charging_color` | string | healthy green | The charging chip's colour |
 | `entities[].charging_entity` | string | found on the device | Binary sensor (on = charging) or sensor reading `charging` |
 | `notify_service` | list\<string\> | – | Notify targets for the low-battery reminder (without the `notify.` prefix) |
 | `notify_threshold` | number | `1` | Percentage at or below which a battery counts as weak |
@@ -6672,7 +6672,7 @@ something.
 | `name` | string | entity name | Header title. |
 | `icon` | string | `mdi:robot-vacuum` | Overrides the header icon. By default it stays a robot vacuum — the colour carries the state — and changes only to `robot-vacuum-alert` on an error and `robot-vacuum-off` when the vacuum cannot be reached. |
 | `show_battery` | string | `always` | The battery pill: `always`, `not_full` (hidden at 100 %) or `never` |
-| `layout` | `full` \| `medium` \| `row` \| `tile` | `full` | A smaller card from the same config. `row`: one line with the battery and one large round button — start at the dock, pause while cleaning, stop on the way home. `tile`: a half-width tile with the battery pill, the name and that button. `medium`: the header, a small map and the button with *return home* beside it. The full card's sliders, rooms and chips stay in `full` |
+| `layout` | `full` \| `medium` \| `row` \| `tile` \| `compact` | `full` | A smaller card from the same config. `row`: one line with the battery and one large round button — start at the dock, pause while cleaning, stop on the way home. `tile`: a half-width tile with the battery pill, the name and that button. `medium`: the header, a small map and the button with *return home* beside it. `compact`: half width and short — the header with the battery in the status line, then start/pause, stop and home as a connected button group. The full card's sliders, rooms and chips stay in `full` |
 | `collapsible` | boolean | `false` | Folds the blocks below the primary buttons. State, battery and Start/Pause stay in view. |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
 | `fold_when_idle` | boolean | `false` | Fold by itself when the robot is back at its dock, once; a card opened while idle stays open |

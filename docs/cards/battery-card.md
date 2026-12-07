@@ -44,9 +44,9 @@ Rows are always `unavailable` first, then sorted ascending by charge level
 `max_visible` + `show_healthy_toggle` hide healthy devices behind a "show
 N more" button, similar to the Power List Card.
 
-With `show_charging`, a charging device stands out: its icon becomes a solid
-circle with the charging battery, and its level a chip with a breathing bolt.
-The bar behind keeps the level's colour, so a low battery on the charger
+With `show_charging`, a charging device stands out: its level becomes a chip
+with a breathing bolt, and its icon the charging battery. The icon and the bar
+keep the level's colour, so a low battery on the charger
 still reads as low. The card looks for the charging sensor on the
 battery's own device — a binary sensor of class `battery_charging` (the
 companion app's `binary_sensor.<phone>_is_charging`), or a `…battery_state`
@@ -88,7 +88,7 @@ from the card — useful for sensors permanently reporting 1 %.
 | `max_visible` | number | – | Number of directly visible rows, rest behind "show more" |
 | `show_healthy_toggle` | boolean | `true` | Collapsible section for devices above the `medium` threshold |
 | `show_charging` | boolean | `false` | Bolt and charging icon while a device charges (#112) |
-| `charging_color` | string | healthy green | The charging accent: icon circle and chip |
+| `charging_color` | string | healthy green | The charging chip's colour |
 | `entities[].charging_entity` | string | found on the device | Binary sensor (on = charging) or sensor reading `charging` |
 | `notify_service` | list\<string\> | – | Notify targets for the low-battery reminder (without the `notify.` prefix) |
 | `notify_threshold` | number | `1` | Percentage at or below which a battery counts as weak |

@@ -40,7 +40,7 @@ import {
   DEFAULT_BATTERY_NAME_STRIP,
   resolveCornerRadius,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, fillColor, inkOn } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
@@ -353,21 +353,18 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
   private _renderRow(row: BatteryRow) {
     const color = this._rowColor(row);
     const barPct = row.unavailable ? 0 : Math.max(0, Math.min(100, row.value));
-    // Charging is the one state worth the loud treatment: the well turns a
-    // solid accent and rounds to a circle, and the level becomes a chip with
-    // a pulsing bolt. The bar keeps the level's colour, so a low battery on
-    // the charger still reads as low.
+    // Charging turns the level into a chip with a breathing bolt. The well
+    // and the bar keep the level's colour, so a low battery on the charger
+    // still reads as low.
     const charge = row.charging ? this._chargeColor() : undefined;
-    const chargeFill = charge ? fillColor(this, charge) : undefined;
     const chipBg = charge ? tintOn(this, charge, undefined, 22) : undefined;
     return renderListRow({
       host: this,
       key: row.key,
       label: row.name,
-      extraClass: row.charging ? "charging" : undefined,
       icon: row.charging && !this._config?.entities?.some((e) => e.entity === row.entity && e.icon) ? "mdi:battery-charging" : row.icon,
-      iconColor: chargeFill ? inkOn(chargeFill, this) : color,
-      iconBackground: chargeFill ?? tintOn(this, color, this._config?.stage_tint_opacity, 18),
+      iconColor: color,
+      iconBackground: tintOn(this, color, this._config?.stage_tint_opacity, 18),
       // The row itself fills to the charge, as the plug list fills to the
       // draw: a bar the width of the row reads at a glance, a thin one did not
       barFraction: barPct / 100,
@@ -592,18 +589,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         font-weight: 700;
       }
 
-      /* Charging: a circle instead of the squircle, a chip instead of bare
-         figures, a bolt that breathes. */
-      .lr-icon {
-        transition:
-          border-radius 0.35s ${EASING},
-          background 0.35s ${EASING};
-      }
-
-      .lr-row.charging .lr-icon {
-        border-radius: 50%;
-      }
-
+      /* Charging: a chip instead of bare figures, a bolt that breathes. */
       .charge-chip {
         display: inline-flex;
         align-items: center;

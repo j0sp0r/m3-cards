@@ -41,17 +41,18 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   of its own — open the room's view from the icon while a tap on the rest of
   the header still folds the card.
 
-- **Battery card, `show_charging` (#112):** while a device charges, its icon
-  becomes a solid circle with the charging battery, and the level a chip with
-  a breathing bolt; the bar keeps the level's colour. The card finds the device's
+- **Battery card, `show_charging` (#112):** while a device charges, its level
+  becomes a chip with a breathing bolt and its icon the charging battery; the
+  icon and the bar keep the level's colour. The card finds the device's
   own charging sensor — a `battery_charging` binary sensor such as the
   companion app's `is_charging`, or a `battery_state` sensor — or takes
-  `charging_entity` per entry; `charging_color` sets the accent (default the
-  healthy green). Off by default.
+  `charging_entity` per entry; `charging_color` sets the chip's colour (default
+  the healthy green). Off by default.
 
 - **Vacuum card, `layout`:** three smaller sizes from the same config — `row`
   (one line, battery, one large round button), `tile` (half width, with the
-  battery pill) and `medium` (header, small map, two buttons). The button is
+  battery pill) `medium` (header, small map, two buttons) and `compact` (half width, short:
+  the header, then start, stop and home as a connected button group). The button is
   the one action that matters now: start at the dock, pause while cleaning,
   stop on the way home; a wide pill with round ends when idle, a squarer tile
   while busy.
