@@ -803,7 +803,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         onClick: () => this._headerTap(),
       })}
       <div class="button-group ${pending ? "pending" : ""}" role="group">
-        ${button(`primary ${busy ? "busy" : ""}`, primaryIcon, primaryLabel, unavailable || intent === "none", () => {
+        ${button(`main ${busy ? "busy" : ""}`, primaryIcon, primaryLabel, unavailable || intent === "none", () => {
           if (intent === "pause") this._command("pause");
           else if (intent === "resume") this._command("resume");
           else this._command("start");
@@ -2285,14 +2285,15 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       .group-btn:only-child {
         border-radius: 24px;
       }
-      .group-btn.primary {
-        flex-grow: 1.6;
+      /* Not ".primary": that is the full card's large button, and its size
+         would come along. */
+      .group-btn.main {
         background: var(--m3v-accent);
         color: var(--m3v-ink);
       }
       /* Busy: the primary squares off all round, so "running" reads at a
          glance, as the large button does. */
-      .group-btn.primary.busy {
+      .group-btn.main.busy {
         border-radius: 12px;
       }
       .group-btn:not(:disabled):active {
@@ -2307,7 +2308,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       .group-btn:disabled ha-icon {
         opacity: 0.38;
       }
-      .group-btn.primary:disabled {
+      .group-btn.main:disabled {
         opacity: 0.5;
       }
       /* Half width is what this layout is for, so the header keeps its well
