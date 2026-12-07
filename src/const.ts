@@ -1722,8 +1722,8 @@ export const ROOM_NESTED_CARD_TYPES = [
     label: "editor_room_card_type_climate_mini",
   },
   {
-    type: "custom:m3-detail-card",
-    label: "editor_room_card_type_detail",
+    type: "custom:m3-status-card",
+    label: "editor_room_card_type_status",
   },
 ] as const;
 /**

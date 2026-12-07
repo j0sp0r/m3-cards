@@ -87,6 +87,30 @@ describe("roomCardVisible", () => {
     ).toBe(false);
   });
 
+  it("evaluates template-based visible conditions", () => {
+    expect(
+      roomCardVisible(
+        hass,
+        { type: "custom:m3-status-card", visible: { template: "true" } },
+        NOW,
+      ),
+    ).toBe(true);
+    expect(
+      roomCardVisible(
+        hass,
+        { type: "custom:m3-status-card", visible: { template: "false" } },
+        NOW,
+      ),
+    ).toBe(false);
+    expect(
+      roomCardVisible(
+        hass,
+        { type: "custom:m3-status-card", visible: { template: "{{ is_state('switch.washer', 'on') }}" } },
+        NOW,
+      ),
+    ).toBe(false);
+  });
+
   it("requires all conditions in an array to hold", () => {
     expect(
       roomCardVisible(

@@ -25,7 +25,6 @@ import {
   type SchemaEntry,
 } from "./shared/editor-helpers";
 import { areaEntityIds, listAreas } from "./shared/ha-registry";
-import { simpleCondition } from "./shared/vehicle";
 import {
   initAppearanceState,
   radiusPresetPatch,
@@ -82,24 +81,27 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
    */
   @state() private _addType: string = "custom:m3-button-card";
 
-  private _cardEditors = new Map<number, HTMLElement>();
+  private _cardEditors = new Map<number, { type: string; el: HTMLElement }>();
   private _editorPending = new Set<number>();
+  private _visibleModes = new Map<number, "simple" | "template">();
 
   private _nestedEditor(
     card: Record<string, unknown>,
     index: number,
   ): HTMLElement | undefined {
+    const tag = String(card.type ?? "").replace("custom:", "");
     const existing = this._cardEditors.get(index);
-    if (existing) {
-      (existing as { hass?: unknown }).hass = this.hass;
+    if (existing && existing.type === tag) {
+      (existing.el as { hass?: unknown }).hass = this.hass;
       const key = JSON.stringify(card);
-      const holder = existing as { _lastKey?: string; setConfig?: (c: unknown) => void };
+      const holder = existing.el as { _lastKey?: string; setConfig?: (c: unknown) => void };
       if (holder._lastKey !== key) {
         holder._lastKey = key;
         holder.setConfig?.(card);
       }
-      return existing;
+      return existing.el;
     }
+    if (existing) this._cardEditors.delete(index);
     if (this._editorPending.has(index)) return undefined;
     this._editorPending.add(index);
     void this._buildEditor(card, index);
@@ -121,7 +123,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       el = undefined;
     }
     this._editorPending.delete(index);
-    if (!el) {
+    if (!el || String(this._cards[index]?.type ?? "").replace("custom:", "") !== tag) {
       this.requestUpdate();
       return;
     }
@@ -139,7 +141,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       (el as { _lastKey?: string })._lastKey = JSON.stringify(merged);
       this._setCards(cards);
     });
-    this._cardEditors.set(index, el);
+    this._cardEditors.set(index, { type: tag, el });
     this.requestUpdate();
   }
 
@@ -160,6 +162,9 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
     const target = index + delta;
     if (target < 0 || target >= cards.length) return;
     cards.splice(target, 0, cards.splice(index, 1)[0]);
+    this._cardEditors.clear();
+    this._editorPending.clear();
+    this._visibleModes.clear();
     this._setCards(cards);
   }
 
@@ -563,6 +568,8 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
   private _computeHelper = (schema: SchemaEntry): string | undefined => {
     if (schema.name === "mode") return this._t("editor_room_mode_helper");
     if (schema.name === "tap_action") return this._t("editor_room_tap_action_helper");
+    if (schema.name === "visible_template")
+      return this._t("editor_room_card_visible_template_helper");
     return undefined;
   };
 
@@ -580,8 +587,10 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       cards_columns: "editor_room_cards_columns",
       add_type: "editor_room_add_type",
       add_entities: "editor_room_add_cards",
+      visible_mode: "editor_room_card_visible_mode",
       visible_entity: "editor_vehicle_visible_entity",
       visible_value: "editor_vehicle_visible_value",
+      visible_template: "editor_room_card_visible_template",
       show_sensors: "editor_room_show_sensors",
       show_windows: "editor_room_show_windows",
       temperature_entity: "editor_room_temperature",
@@ -681,48 +690,138 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                         ${this._t("editor_room_card_yaml_only")}
                       </div>`}
                       ${(() => {
-                        const cond = simpleCondition(
-                          card.visible as VehicleCondition | VehicleCondition[] | undefined,
-                        );
-                        if (cond === false) return nothing;
-                        return html`<ha-form
-                          .hass=${this.hass}
-                          .data=${{
-                            visible_entity: cond?.entity ?? "",
-                            visible_value:
-                              cond && typeof cond.value === "string" ? cond.value : "",
-                          }}
-                          .schema=${[
-                            { name: "visible_entity", selector: { entity: {} } },
-                            { name: "visible_value", selector: { text: {} } },
-                          ]}
-                          .computeLabel=${this._computeLabel}
-                          @value-changed=${(ev: CustomEvent) => {
-                            const { visible_entity, visible_value } = ev.detail.value as {
-                              visible_entity?: string;
-                              visible_value?: string;
-                            };
-                            const nextCard = { ...card };
-                            const ent = visible_entity?.trim() || undefined;
-                            const val = visible_value?.trim() || undefined;
-                            if (ent || (val && typeof card.entity === "string")) {
-                              const nextCond: Record<string, unknown> = {};
-                              if (ent) nextCond.entity = ent;
-                              if (val) nextCond.value = val;
-                              nextCard.visible = nextCond;
-                            } else {
-                              delete nextCard.visible;
-                            }
-                            const cards = [...this._cards];
-                            cards[index] = nextCard;
-                            this._setCards(cards);
-                          }}
-                        ></ha-form>`;
+                        const raw = card.visible as VehicleCondition | VehicleCondition[] | undefined;
+                        const single = Array.isArray(raw)
+                          ? raw.length === 1
+                            ? raw[0]
+                            : undefined
+                          : raw;
+                        const editable =
+                          raw === undefined ||
+                          (single !== undefined &&
+                            single.regex === undefined &&
+                            single.attribute === undefined &&
+                            single.above === undefined &&
+                            single.below === undefined &&
+                            !Array.isArray(single.value));
+                        const mode: "simple" | "template" =
+                          this._visibleModes.get(index) ??
+                          (single?.template !== undefined ? "template" : "simple");
+                        const modeSelector: SchemaEntry = {
+                          name: "visible_mode",
+                          selector: {
+                            select: {
+                              mode: "dropdown",
+                              options: [
+                                {
+                                  value: "simple",
+                                  label: this._t("editor_room_card_visible_mode_simple"),
+                                },
+                                {
+                                  value: "template",
+                                  label: this._t("editor_room_card_visible_mode_template"),
+                                },
+                              ],
+                            },
+                          },
+                        };
+                        return html`<ha-expansion-panel
+                          outlined
+                          .header=${this._t("editor_nav_visibility")}
+                        >
+                          <ha-icon slot="leading-icon" icon="mdi:eye-outline"></ha-icon>
+                          <div class="panel-content">
+                            ${editable
+                              ? html`<ha-form
+                                  .hass=${this.hass}
+                                  .data=${{
+                                    visible_mode: mode,
+                                    visible_entity: single?.entity ?? "",
+                                    visible_value:
+                                      single && typeof single.value === "string"
+                                        ? single.value
+                                        : "",
+                                    visible_template: single?.template ?? "",
+                                  }}
+                                  .schema=${mode === "template"
+                                    ? [
+                                        modeSelector,
+                                        {
+                                          name: "visible_template",
+                                          selector: { template: {} },
+                                        },
+                                      ]
+                                    : [
+                                        modeSelector,
+                                        {
+                                          name: "visible_entity",
+                                          selector: { entity: {} },
+                                        },
+                                        {
+                                          name: "visible_value",
+                                          selector: { text: {} },
+                                        },
+                                      ]}
+                                  .computeLabel=${this._computeLabel}
+                                  .computeHelper=${this._computeHelper}
+                                  @value-changed=${(ev: CustomEvent) => {
+                                    const {
+                                      visible_mode,
+                                      visible_entity,
+                                      visible_value,
+                                      visible_template,
+                                    } = ev.detail.value as {
+                                      visible_mode?: "simple" | "template";
+                                      visible_entity?: string;
+                                      visible_value?: string;
+                                      visible_template?: string;
+                                    };
+                                    const nextMode = visible_mode ?? mode;
+                                    if (nextMode !== mode) {
+                                      this._visibleModes.set(index, nextMode);
+                                      const nextCard = { ...card };
+                                      delete nextCard.visible;
+                                      const cards = [...this._cards];
+                                      cards[index] = nextCard;
+                                      this._setCards(cards);
+                                      return;
+                                    }
+                                    const nextCard = { ...card };
+                                    if (nextMode === "template") {
+                                      const tpl = visible_template?.trim() || undefined;
+                                      if (tpl) nextCard.visible = { template: tpl };
+                                      else delete nextCard.visible;
+                                    } else {
+                                      const ent = visible_entity?.trim() || undefined;
+                                      const val = visible_value?.trim() || undefined;
+                                      if (ent || (val && typeof card.entity === "string")) {
+                                        const nextCond: Record<string, unknown> = {};
+                                        if (ent) nextCond.entity = ent;
+                                        if (val) nextCond.value = val;
+                                        nextCard.visible = nextCond;
+                                      } else {
+                                        delete nextCard.visible;
+                                      }
+                                    }
+                                    const cards = [...this._cards];
+                                    cards[index] = nextCard;
+                                    this._setCards(cards);
+                                  }}
+                                ></ha-form>`
+                              : html`<div class="hint">
+                                  ${this._t("editor_room_card_yaml_only")}
+                                </div>`}
+                          </div>
+                        </ha-expansion-panel>`;
                       })()}
                       <ha-button
                         class="remove"
-                        @click=${() =>
-                          this._setCards(this._cards.filter((_, i) => i !== index))}
+                        @click=${() => {
+                          this._cardEditors.clear();
+                          this._editorPending.clear();
+                          this._visibleModes.clear();
+                          this._setCards(this._cards.filter((_, i) => i !== index));
+                        }}
                         >${this._t("editor_room_remove_card")}</ha-button
                       >
                     </div>
@@ -771,7 +870,11 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                   // hand, and gets its own editor once it is there.
                   this._setCards([
                     ...this._cards,
-                    ...picked.map((entity) => ({ type: this._addType, entity })),
+                    ...picked.map((entity) =>
+                      this._addType === "custom:m3-status-card"
+                        ? { type: this._addType, items: [{ entity }] }
+                        : { type: this._addType, entity },
+                    ),
                   ]);
                 }}
               ></ha-form>
