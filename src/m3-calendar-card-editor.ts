@@ -116,11 +116,24 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
   private _sourceChanged(index: number, ev: CustomEvent): void {
     const list = [...this._sources];
     const value = ev.detail.value as CalendarSourceConfig;
+    const prev = list[index];
+    // A list written in YAML stays a list until the field is edited.
+    const text = (v: unknown): string | undefined => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+    const keepList = (field: "include" | "exclude"): string | string[] | undefined =>
+      Array.isArray(prev?.[field]) && value[field] === (prev?.[field] as string[]).join(", ") ? prev?.[field] : text(value[field]);
+    const include = keepList("include");
+    const exclude = keepList("exclude");
+    const label = text(value.label);
+    const until = text(value.all_day_until);
     list[index] = {
       entity: value.entity,
       ...(value.name ? { name: value.name } : {}),
-      ...(list[index]?.color ? { color: list[index].color } : {}),
-      ...(list[index]?.text_color ? { text_color: list[index].text_color } : {}),
+      ...(prev?.color ? { color: prev.color } : {}),
+      ...(prev?.text_color ? { text_color: prev.text_color } : {}),
+      ...(label ? { label } : {}),
+      ...(include ? { include } : {}),
+      ...(exclude ? { exclude } : {}),
+      ...(until ? { all_day_until: until.replace(/^(\d{1,2}:\d{2}):00$/, "$1") } : {}),
     };
     this._writeSources(list);
   }
@@ -151,6 +164,10 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
     return [
       { name: "entity", selector: { entity: { domain: "calendar" } }, required: true },
       { name: "name", selector: { text: {} } },
+      { name: "label", selector: { text: {} } },
+      { name: "include", selector: { text: {} } },
+      { name: "exclude", selector: { text: {} } },
+      { name: "all_day_until", selector: { time: {} } },
     ];
   }
 
@@ -225,6 +242,10 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
       animation: "editor_progress_animation",
       entity: "editor_calendar_entity",
       name: "editor_calendar_name",
+      label: "editor_calendar_label",
+      include: "editor_calendar_include",
+      exclude: "editor_calendar_exclude",
+      all_day_until: "editor_calendar_all_day_until",
       icon: "editor_humidifier_icon",
       view: "editor_calendar_view",
       show_view_switch: "editor_calendar_show_switch",
@@ -259,7 +280,14 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
                 <div class="source-row">
                   <ha-form
                     .hass=${this.hass}
-                    .data=${{ entity: source.entity, name: source.name ?? "" }}
+                    .data=${{
+                      entity: source.entity,
+                      name: source.name ?? "",
+                      label: source.label ?? "",
+                      include: Array.isArray(source.include) ? source.include.join(", ") : (source.include ?? ""),
+                      exclude: Array.isArray(source.exclude) ? source.exclude.join(", ") : (source.exclude ?? ""),
+                      all_day_until: source.all_day_until ?? "",
+                    }}
                     .schema=${this._sourceSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${(e: CustomEvent) => this._sourceChanged(index, e)}

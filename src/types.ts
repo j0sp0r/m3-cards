@@ -3498,6 +3498,17 @@ export interface CalendarSourceConfig {
   color?: string;
   /** The titles of this calendar's events (#48); the card's text colour otherwise. */
   text_color?: string;
+  /**
+   * A marker before each event's title (#108): an emoji or short text, an
+   * `mdi:` icon, or an entity id whose picture is shown (a person).
+   */
+  label?: string;
+  /** Only events whose title contains one of these (#109), case-insensitive. */
+  include?: string | string[];
+  /** Leave out events whose title contains one of these (#109). */
+  exclude?: string | string[];
+  /** Today's all-day events disappear after this time, "HH:MM" (#109). */
+  all_day_until?: string;
 }
 
 export type CalendarView = "agenda" | "month";

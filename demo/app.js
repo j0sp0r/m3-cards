@@ -276,7 +276,7 @@ function views() {
         { type: "custom:m3-counter-card", entity: "counter.coffee_capsules" },
       ]],
       [t("Plans", "Planung"), [
-        { type: "custom:m3-calendar-card", entities: ["calendar.family", "calendar.school"] },
+        { type: "custom:m3-calendar-card", entities: [{ entity: "calendar.family", label: "mdi:home-heart" }, { entity: "calendar.school", label: "🎒" }] },
         { type: "custom:m3-time-card", entity: "input_datetime.alarm_clock", name: t("Alarm clock", "Wecker") },
         { type: "custom:m3-status-card", items: [
           { entity: "input_boolean.plants_watered", name: t("Plants", "Pflanzen"), preset: "yes_no", tap_action: { action: "toggle" } },

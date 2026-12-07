@@ -37,6 +37,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Calendar card, per calendar:** `label` sets a marker before each title —
+  an emoji, an `mdi:` icon or a person's picture (#108); `include` and
+  `exclude` filter a calendar's events by title, and `all_day_until` takes
+  today's all-day events off the list from a time on (#109). All in the
+  editor.
+
 - **New card: M3 Departures Card (`custom:m3-departures-card`).** Live
   public-transport departures, from whichever transit integration provides
   them: Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS and RMV

@@ -74,11 +74,35 @@ An all-day event shows **all day** in its calendar's colour instead of a time.
 It never carries the *now* badge: "running right now" needs a time, and under a
 heading that already says Today the badge would say nothing.
 
+### Per calendar: marker, title filter, all-day expiry
+
+With many calendars the colour bar alone is hard to tell apart. `label` puts a
+marker in front of each of a calendar's titles: an emoji or a short tag, an
+`mdi:` icon, or an entity id — a person's profile picture, their initial when
+there is none. `include` keeps only the events whose title contains one of its
+words, `exclude` leaves out those that do (both case-insensitive, a
+comma-separated string or a list) — a team calendar narrowed to your own
+events. `all_day_until` takes today's all-day events off the list from that
+time on: the bin collection that is done by midday. All four are in the editor
+under each calendar.
+
+```yaml
+type: custom:m3-calendar-card
+entities:
+  - entity: calendar.family_anna
+    label: person.anna
+  - entity: calendar.bins
+    label: "🗑️"
+    all_day_until: "12:00"
+  - entity: calendar.work_team
+    include: Müller
+```
+
 ### Options
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `entities` | — | Required. Entity ids or `{entity, name, color, text_color}`; `text_color` colours the titles of that calendar's events |
+| `entities` | — | Required. Entity ids or `{entity, name, color, text_color, label, include, exclude, all_day_until}`; `text_color` colours the titles of that calendar's events, the rest as described above |
 | `view` | `agenda` | `agenda` or `month` |
 | `show_view_switch` | `true` | The Agenda / Month control in the header |
 | `days_ahead` | `7` | Agenda window, 1–30 |

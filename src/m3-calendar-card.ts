@@ -89,6 +89,7 @@ import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
+import { allDayOver, resolveLabel, titlePasses } from "./shared/calendar-source";
 
 console.info(
   `%c M3-CALENDAR-CARD %c v${CARD_VERSION} `,
@@ -105,6 +106,7 @@ interface ResolvedCalendar {
   color: string;
   textColor: string | undefined;
   available: boolean;
+  source: CalendarSourceConfig;
 }
 
 /** One day's worth of the agenda. */
@@ -169,7 +171,10 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
-    return hassChangeMatters(changed, this.hass, listEntities(this._config?.entities));
+    const labels = (this._config?.entities ?? []).flatMap((e) =>
+      typeof e !== "string" && e.label && /^[a-z_]+\.[a-z0-9_]+$/.test(e.label) ? [e.label] : [],
+    );
+    return hassChangeMatters(changed, this.hass, [...listEntities(this._config?.entities), ...labels]);
   }
 
   // ---- Lifecycle ------------------------------------------------------------
@@ -240,6 +245,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
         color: resolveThemeColor(cfg.color ?? CALENDAR_PALETTE[index % CALENDAR_PALETTE.length]),
         textColor: cfg.text_color ? resolveThemeColor(cfg.text_color) : undefined,
         available: !!st && st.state !== "unavailable",
+        source: cfg,
       };
     });
   }
@@ -290,7 +296,12 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       end,
     );
     if (token !== this._fetchToken) return;
-    this._events = result.events;
+    // A calendar's title filter (#109) applies once, at the source.
+    const sources = new Map(calendars.map((c) => [c.entity, c.source]));
+    this._events = result.events.filter((e) => {
+      const src = sources.get(e.calendarId);
+      return !src || titlePasses(e.summary, src.include, src.exclude);
+    });
     this._failed = result.failed;
     this._loading = false;
   }
@@ -385,7 +396,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
     for (let day = new Date(start); day < end; day = addDays(day, 1)) {
       const events = this._events
-        .filter((e) => occursOn(e, day))
+        .filter((e) => occursOn(e, day) && !this._allDayOver(e, day, now))
         .filter((e) => {
           if (!cfg?.hide_past_today) return true;
           return !(sameDay(day, now) && isPast(e, now));
@@ -412,9 +423,24 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     return { groups: trimmed, hidden: Math.max(0, total - kept) };
   }
 
+  /** Today's all-day event past its calendar's `all_day_until` (#109). */
+  private _allDayOver(event: CalendarEvent, day: Date, now: Date): boolean {
+    return allDayOver(event, day, now, this._calendarOf(event.calendarId)?.source.all_day_until);
+  }
+
+  /** The calendar's marker before a title (#108), or nothing. */
+  private _label(calendar: ResolvedCalendar | undefined): TemplateResult | typeof nothing {
+    const label = resolveLabel(calendar?.source.label, this.hass?.states);
+    if (!label) return nothing;
+    if (label.kind === "icon") return html`<ha-icon class="label" icon=${label.icon}></ha-icon>`;
+    if (label.kind === "picture") return html`<img class="label pic" src=${label.url} alt=${label.alt} />`;
+    return html`<span class="label">${label.text}</span>`;
+  }
+
   private _eventsOn(day: Date): CalendarEvent[] {
+    const now = new Date(this._now);
     return this._events
-      .filter((e) => occursOn(e, day))
+      .filter((e) => occursOn(e, day) && !this._allDayOver(e, day, now))
       .sort((a, b) => {
         if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
         return a.start.getTime() - b.start.getTime();
@@ -654,7 +680,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
         </div>
         <span class="bar"></span>
         <div class="body">
-          <div class="title">${event.summary}</div>
+          <div class="title">${this._label(calendar)}${event.summary}</div>
           ${subParts.length ? html`<div class="sub">${subParts.join(" · ")}</div>` : nothing}
         </div>
         ${running ? html`<span class="now-badge">${this._t("calendar_now")}</span>` : nothing}
@@ -784,7 +810,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
               @keydown=${activateOnKey(onTap)}
             >
               <span class="bar"></span>
-              <span class="day-row-title">${event.summary}</span>
+              <span class="day-row-title">${this._label(calendar)}${event.summary}</span>
               <span class="day-row-time">
                 ${this._config?.show_calendar_name && calendar ? `${calendar.name} · ${time}` : time}
               </span>
@@ -1257,6 +1283,29 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     .day-row .bar {
       height: 20px;
       align-self: center;
+    }
+
+    /* The calendar's marker before a title (#108): emoji, icon or picture,
+       as tall as the title's text. */
+    .label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-inline-end: 6px;
+      vertical-align: -0.15em;
+      --mdc-icon-size: 1.2em;
+      font-size: 1em;
+      line-height: 1;
+    }
+    ha-icon.label {
+      color: var(--m3c-bar);
+    }
+    img.label.pic {
+      width: 1.25em;
+      height: 1.25em;
+      border-radius: 50%;
+      object-fit: cover;
+      vertical-align: -0.3em;
     }
 
     .day-row-title {
