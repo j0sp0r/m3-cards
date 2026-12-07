@@ -1721,6 +1721,10 @@ export const ROOM_NESTED_CARD_TYPES = [
     type: "custom:m3-climate-card-mini",
     label: "editor_room_card_type_climate_mini",
   },
+  {
+    type: "custom:m3-detail-card",
+    label: "editor_room_card_type_detail",
+  },
 ] as const;
 /**
  * A room is not a kind of data with a colour of its own — it is a place, and

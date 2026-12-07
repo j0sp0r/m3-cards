@@ -5,6 +5,7 @@ import type {
   LovelaceCardEditor,
   M3RoomCardConfig,
   RoomCategoryConfig,
+  VehicleCondition,
 } from "./types";
 import {
   DEFAULT_ROOM_RADIUS,
@@ -24,6 +25,7 @@ import {
   type SchemaEntry,
 } from "./shared/editor-helpers";
 import { areaEntityIds, listAreas } from "./shared/ha-registry";
+import { simpleCondition } from "./shared/vehicle";
 import {
   initAppearanceState,
   radiusPresetPatch,
@@ -129,8 +131,12 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       ev.stopPropagation();
       const next = (ev as CustomEvent).detail.config as Record<string, unknown>;
       const cards = [...this._cards];
-      cards[index] = next;
-      (el as { _lastKey?: string })._lastKey = JSON.stringify(next);
+      const prev = cards[index];
+      const merged = { ...next };
+      if (prev?.visible !== undefined && merged.visible === undefined) merged.visible = prev.visible;
+      if (prev?.hidden !== undefined && merged.hidden === undefined) merged.hidden = prev.hidden;
+      cards[index] = merged;
+      (el as { _lastKey?: string })._lastKey = JSON.stringify(merged);
       this._setCards(cards);
     });
     this._cardEditors.set(index, el);
@@ -574,6 +580,8 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       cards_columns: "editor_room_cards_columns",
       add_type: "editor_room_add_type",
       add_entities: "editor_room_add_cards",
+      visible_entity: "editor_vehicle_visible_entity",
+      visible_value: "editor_vehicle_visible_value",
       show_sensors: "editor_room_show_sensors",
       show_windows: "editor_room_show_windows",
       temperature_entity: "editor_room_temperature",
@@ -672,6 +680,45 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                       html`<div class="hint">
                         ${this._t("editor_room_card_yaml_only")}
                       </div>`}
+                      ${(() => {
+                        const cond = simpleCondition(
+                          card.visible as VehicleCondition | VehicleCondition[] | undefined,
+                        );
+                        if (cond === false) return nothing;
+                        return html`<ha-form
+                          .hass=${this.hass}
+                          .data=${{
+                            visible_entity: cond?.entity ?? "",
+                            visible_value:
+                              cond && typeof cond.value === "string" ? cond.value : "",
+                          }}
+                          .schema=${[
+                            { name: "visible_entity", selector: { entity: {} } },
+                            { name: "visible_value", selector: { text: {} } },
+                          ]}
+                          .computeLabel=${this._computeLabel}
+                          @value-changed=${(ev: CustomEvent) => {
+                            const { visible_entity, visible_value } = ev.detail.value as {
+                              visible_entity?: string;
+                              visible_value?: string;
+                            };
+                            const nextCard = { ...card };
+                            const ent = visible_entity?.trim() || undefined;
+                            const val = visible_value?.trim() || undefined;
+                            if (ent || (val && typeof card.entity === "string")) {
+                              const nextCond: Record<string, unknown> = {};
+                              if (ent) nextCond.entity = ent;
+                              if (val) nextCond.value = val;
+                              nextCard.visible = nextCond;
+                            } else {
+                              delete nextCard.visible;
+                            }
+                            const cards = [...this._cards];
+                            cards[index] = nextCard;
+                            this._setCards(cards);
+                          }}
+                        ></ha-form>`;
+                      })()}
                       <ha-button
                         class="remove"
                         @click=${() =>

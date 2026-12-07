@@ -2170,6 +2170,7 @@ const nlBe: CustomTranslations = {
   editor_room_card_type_cover: "Zonwering",
   editor_room_card_type_media: "Media",
   editor_room_card_type_climate_mini: "Klimaat (compact)",
+  editor_room_card_type_detail: "Detail",
   editor_room_visible: "Tonen",
   editor_room_sensors: "Sensoren",
   editor_room_temperature: "Temperatuursensor",

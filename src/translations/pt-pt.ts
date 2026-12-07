@@ -2290,6 +2290,7 @@ const ptPt: CustomTranslations = {
   editor_room_card_type_cover: "Estores e persianas",
   editor_room_card_type_media: "Mídia",
   editor_room_card_type_climate_mini: "Clima (compacto)",
+  editor_room_card_type_detail: "Detalhe",
   editor_room_visible: "Mostrar",
   editor_room_sensors: "Sensores",
   editor_room_temperature: "Sensor de temperatura",

@@ -2152,6 +2152,7 @@ const uk: CustomTranslations = {
   editor_room_card_type_cover: "Жалюзі",
   editor_room_card_type_media: "ЗМІ",
   editor_room_card_type_climate_mini: "Клімат (компактний)",
+  editor_room_card_type_detail: "Деталі",
   editor_room_visible: "Показати",
   editor_room_sensors: "Датчики",
   editor_room_temperature: "Датчик температури",

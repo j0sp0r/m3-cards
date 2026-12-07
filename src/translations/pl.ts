@@ -2323,6 +2323,7 @@ const pl: CustomTranslations = {
   editor_room_card_type_cover: "Rolety/zasłony",
   editor_room_card_type_media: "Media",
   editor_room_card_type_climate_mini: "Klimat (wersja kompaktowa)",
+  editor_room_card_type_detail: "Szczegóły",
   editor_room_visible: "Pokaż",
   editor_room_sensors: "Czujniki",
   editor_room_temperature: "Czujnik temperatury",

@@ -8,7 +8,6 @@ import type {
   VehicleActionConfig,
   VehicleAlertConfig,
   VehicleBlock,
-  VehicleCondition,
   VehicleEnergyConfig,
   VehicleSlot,
 } from "./types";
@@ -27,7 +26,7 @@ import {
   setAutomationEnabled,
 } from "./shared/notify-editor";
 import { buildVehicleNotifyAutomation, vehicleNotifyReasons } from "./shared/vehicle-notify";
-import { VEHICLE_BLOCKS, VEHICLE_DEFAULT_FOLD } from "./shared/vehicle";
+import { simpleCondition, VEHICLE_BLOCKS, VEHICLE_DEFAULT_FOLD } from "./shared/vehicle";
 import { radiusLabelMap } from "./shared/radius-editor";
 import {
   initAppearanceState,
@@ -118,16 +117,6 @@ function prune<T extends object>(value: T): T {
     if (v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0)) delete out[k];
   }
   return out as T;
-}
-
-/** A condition simple enough for the form: one entity, and at most a value, a threshold and a duration. */
-function simpleCondition(when: VehicleCondition | VehicleCondition[] | undefined): VehicleCondition | undefined | false {
-  if (when === undefined) return undefined;
-  if (Array.isArray(when)) return when.length === 1 ? simpleCondition(when[0]) : false;
-  if (when.template !== undefined || when.regex !== undefined || when.attribute !== undefined || Array.isArray(when.value)) {
-    return false;
-  }
-  return when;
 }
 
 @customElement("m3-vehicle-card-editor")
