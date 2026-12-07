@@ -24,7 +24,8 @@ entity: sensor.living_room_temperature
 ```
 
 `layout: inline` puts the name and the value on one line. `show_name`,
-`show_state` and `show_icon` leave a part out. `color` sets the well's
+`show_state` and `show_icon` leave a part out; with both name and value
+off, the badge is a round button around the icon. `color` sets the well's
 colour (a theme name or a hex value). `states` gives a state its own label,
 icon or colour, as the status rules of the cards do.
 

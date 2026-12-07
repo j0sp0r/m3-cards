@@ -73,6 +73,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Badge:** with `show_name` and `show_state` both off, the empty text
+  block no longer leaves a gap beside the icon; the badge is a round 44px
+  button (#104).
+
 - **Media card, editor and volume observer for layout switches:** the editor
   now defaults `show_device_chip` and `show_volume` to off in `compact`/`mini`
   without locking in unset defaults across `full` ↔ `compact` switches, and

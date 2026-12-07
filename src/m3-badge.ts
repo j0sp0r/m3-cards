@@ -118,12 +118,14 @@ export class M3Badge extends LitElement {
     });
     const label = [showName ? name : "", showState ? value : ""].filter(Boolean).join(": ") || name;
     const stacked = (cfg.layout ?? "stacked") === "stacked" && showName && showState;
+    // Icon alone: no text block, so no gap beside it — a round 44px button.
+    const iconOnly = showIcon && !showName && !showState;
 
     return html`
       <div
         class="badge ${on ? "on" : ""} ${missing ? "missing" : ""} ${this._pressed ? "pressed" : ""} ${stacked
           ? "stacked"
-          : "inline"} ${showIcon ? "" : "no-icon"}"
+          : "inline"} ${showIcon ? "" : "no-icon"} ${iconOnly ? "icon-only" : ""}"
         style=${vars}
         role="button"
         tabindex="0"
@@ -143,7 +145,9 @@ export class M3Badge extends LitElement {
                 : html`<ha-state-icon .hass=${this.hass} .stateObj=${st}></ha-state-icon>`}</span
             >`
           : nothing}
-        ${stacked
+        ${iconOnly
+          ? nothing
+          : stacked
           ? html`<span class="text">
               <span class="name">${name}</span>
               <span class="value">${value}</span>
@@ -189,6 +193,10 @@ export class M3Badge extends LitElement {
 
     .badge.no-icon {
       padding-left: 16px;
+    }
+
+    .badge.icon-only {
+      padding: 0 5px;
     }
 
     /* On: the whole pill squares a little, its well squares more — the
