@@ -37,8 +37,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
-- **Energy cards (#111):** the top consumers card takes `collection_key` and
-  then follows a date selection — an M3 energy usage card with the same key,
+- **Energy cards (#111):** the tariff card takes `collection_key` and then
+  follows a date selection, its history showing the selected period by hour,
+  day or month as the energy usage graph does. The top consumers card takes
+  `collection_key` too and then follows a date selection — an M3 energy usage card with the same key,
   or Home Assistant's own energy date picker — instead of its fixed
   `period`; with `source: energy` it shows the display names set in the
   Energy dashboard. The power list card takes `source: energy`: the power
@@ -134,6 +136,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   animated wave slider or step buttons/actions) below the progress bar.
 
 ### Fixed
+
+- **Tariff card:** on a day under 1 kWh, a bar in the history and the split
+  bar stayed partly empty, the bar floating above its base.
 
 - **Waste card:** Afvalbeheer states such as "Vrijdag, 05-12-2026" were
   handed to the browser's date parser, which read them in US order, put the

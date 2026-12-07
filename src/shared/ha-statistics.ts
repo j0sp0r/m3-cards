@@ -773,3 +773,51 @@ export async function fetchRunningDaySeries(
   const previous = byDay.filter(([k]) => k < firstKey).pop()?.[1];
   return runningDayUse(previous, byDay.filter(([k]) => k >= firstKey));
 }
+
+/**
+ * One value per bucket of `starts` (hour, day or month starts, ascending),
+ * summed over the entities: the energy usage graph's resolution, for any
+ * period (#111). A row falls into the last bucket that began at or before
+ * it, so a server whose day boundaries differ slightly still lands rows in
+ * the right place. `mean` averages over the entities instead of summing.
+ */
+export async function fetchBucketSeries(
+  hass: HomeAssistant,
+  entityIds: string[],
+  starts: Date[],
+  end: Date,
+  unit: "hour" | "day" | "month",
+  statisticType: StatisticType | "mean",
+  applyEnergyUnits = true,
+): Promise<(number | undefined)[]> {
+  const out: (number | undefined)[] = starts.map(() => undefined);
+  if (entityIds.length === 0 || starts.length === 0 || end <= starts[0]) return out;
+  try {
+    const response = await cachedStatsCall<Record<string, (StatisticRow & { mean?: number })[]>>(hass, {
+      type: "recorder/statistics_during_period",
+      start_time: starts[0].toISOString(),
+      end_time: end.toISOString(),
+      statistic_ids: entityIds,
+      period: unit,
+      types: [statisticType],
+      ...(applyEnergyUnits ? { units: statisticsUnitsFor(hass, entityIds) } : {}),
+    });
+    const counts = starts.map(() => 0);
+    for (const id of entityIds) {
+      for (const row of response[id] ?? []) {
+        const val = statisticType === "mean" ? (typeof row.mean === "number" ? row.mean : undefined) : statValue(row, statisticType);
+        if (val === undefined) continue;
+        const t = new Date(row.start).getTime();
+        let i = starts.length - 1;
+        while (i >= 0 && starts[i].getTime() > t) i--;
+        if (i < 0) continue;
+        out[i] = (out[i] ?? 0) + val;
+        counts[i]++;
+      }
+    }
+    if (statisticType === "mean") out.forEach((v, i) => (out[i] = v === undefined ? v : v / counts[i]));
+  } catch (e) {
+    console.warn("m3 cards: failed to load bucket series", e);
+  }
+  return out;
+}

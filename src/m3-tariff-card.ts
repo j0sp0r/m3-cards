@@ -25,7 +25,16 @@ import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { formatNumber } from "./shared/formatting";
 import { formatCurrencyParts } from "./shared/pricing";
-import { cachedStatsCall, fetchDaySeries, localDayKey } from "./shared/ha-statistics";
+import { cachedStatsCall, fetchBucketSeries, fetchDaySeries, localDayKey } from "./shared/ha-statistics";
+import {
+  bucketLabel,
+  bucketOf,
+  bucketsOf,
+  followEnergyPeriod,
+  periodFor,
+  periodLabel as energyPeriodLabel,
+  type EnergyPeriod,
+} from "./shared/energy-period";
 import { activeFromSchedule, savingsPercent, sharesOf, tariffFromState, tariffTones } from "./shared/tariff";
 
 console.info(
@@ -43,6 +52,17 @@ interface DayCell {
 interface Loaded {
   /** day key → per-tariff cells. */
   days: Map<string, DayCell[]>;
+  /** With collection_key (#111): the selected period at the usage graph's resolution. */
+  buckets?: { period: EnergyPeriod; starts: Date[]; cells: DayCell[][] };
+}
+
+/** One bar of the history. */
+interface Column {
+  label: string;
+  /** The bar's name for the tooltip and screen readers. */
+  name: string;
+  cells: DayCell[];
+  current: boolean;
 }
 
 const DAY_MS = 86_400_000;
@@ -77,10 +97,18 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
   @state() private _now = Date.now();
   private _fetchKey?: string;
   private _timer?: number;
+  /** The period from a date selection, with `collection_key` (#111). */
+  @state() private _linked?: EnergyPeriod;
+  private _follow?: { stop: () => void };
 
   public setConfig(config: M3TariffCardConfig): void {
     if (!config || !Array.isArray(config.tariffs) || config.tariffs.length < 1) {
       throw new Error("tariffs: at least one tariff with an energy meter is required");
+    }
+    if (this._config?.collection_key !== config.collection_key) {
+      this._follow?.stop();
+      this._follow = undefined;
+      this._linked = undefined;
     }
     this._config = config;
     this._fetchKey = undefined;
@@ -121,6 +149,34 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     if (this._timer) window.clearInterval(this._timer);
+    this._follow?.stop();
+    this._follow = undefined;
+  }
+
+  /**
+   * collection_key (#111): the period follows a date selection — an M3 energy
+   * usage card with the same key, or Home Assistant's own energy date picker
+   * for that collection — instead of `period`.
+   */
+  private _attach(): void {
+    const key = this._config?.collection_key;
+    if (!key || this._follow || !this.hass) return;
+    const follow = followEnergyPeriod(
+      (this.hass as unknown as { connection?: unknown }).connection,
+      key,
+      () => periodFor(this._config?.period ?? "day", new Date()),
+      (p) => {
+        this._linked = p;
+        this._tip = undefined;
+      },
+    );
+    this._follow = follow;
+    this._linked = follow.period;
+  }
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate?.(changed);
+    this._attach();
   }
 
   private get _language(): string {
@@ -166,7 +222,8 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
    */
   private _maybeFetch(): void {
     if (!this.hass || !this._config) return;
-    const key = JSON.stringify([this._config.tariffs, this._config.period, this._config.history_days, localDayKey(new Date(this._now)), this._now]);
+    const linked = this._linked ? [this._linked.kind, this._linked.start.getTime()] : undefined;
+    const key = JSON.stringify([this._config.tariffs, this._config.period, this._config.history_days, localDayKey(new Date(this._now)), this._now, linked]);
     if (key === this._fetchKey) return;
     this._fetchKey = key;
     void this._fetch();
@@ -196,6 +253,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
     const hass = this.hass;
     const cfg = this._config;
     if (!hass || !cfg) return;
+    if (this._linked) return this._fetchLinked(this._linked);
     const now = new Date();
     const historyDays = cfg.history_days ?? DEFAULT_TARIFF_HISTORY_DAYS;
     const histStart = startOfDay(new Date(now.getTime() - (historyDays - 1) * DAY_MS));
@@ -225,6 +283,37 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       );
     }
     this._data = { days };
+  }
+
+  /** The selected period, bucket by bucket (#111): hours of a day, days of a week or month, months of a year. */
+  private async _fetchLinked(p: EnergyPeriod): Promise<void> {
+    const hass = this.hass!;
+    const unit = bucketOf(p.kind);
+    const starts = bucketsOf(p);
+    const now = new Date();
+    const end = p.end < now ? p.end : now;
+    const perTariff = await Promise.all(
+      this._tariffs.map(async (t) => {
+        const [energy, cost, price] = await Promise.all([
+          t.energy ? fetchBucketSeries(hass, [t.energy], starts, end, unit, "change", true) : Promise.resolve(starts.map(() => undefined)),
+          t.cost ? fetchBucketSeries(hass, [t.cost], starts, end, unit, "change", false) : Promise.resolve(undefined),
+          typeof t.price === "string" ? fetchBucketSeries(hass, [t.price], starts, end, unit, "mean", false) : Promise.resolve(undefined),
+        ]);
+        return { energy, cost, price };
+      }),
+    );
+    // A newer selection may have come in while this one loaded.
+    if (this._linked !== p) return;
+    const cells = starts.map((_s, b) =>
+      this._tariffs.map((t, i): DayCell => {
+        const kwh = perTariff[i].energy[b];
+        const costStat = perTariff[i].cost?.[b];
+        if (costStat !== undefined) return { kwh, cost: costStat };
+        const price = perTariff[i].price?.[b] ?? this._currentPrice(t);
+        return { kwh, cost: kwh !== undefined && price !== undefined ? kwh * price : undefined };
+      }),
+    );
+    this._data = { days: new Map(), buckets: { period: p, starts, cells } };
   }
 
   private _currentPrice(t: TariffEntryConfig): number | undefined {
@@ -268,9 +357,9 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
     return `${p.number} ${p.symbol}`;
   }
 
-  private _kwh(v: number | undefined): string {
+  private _kwh(v: number | undefined, digits = 1): string {
     if (v === undefined || !Number.isFinite(v)) return "–";
-    return `${formatNumber(this._language, v, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} kWh`;
+    return `${formatNumber(this._language, v, { maximumFractionDigits: digits, minimumFractionDigits: digits })} kWh`;
   }
 
   private _price(v: number | undefined): string {
@@ -289,8 +378,10 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
     const cfg = this._config!;
     const from = localDayKey(periodStart(cfg.period ?? "day", new Date(this._now)));
     const sums: DayCell[] = this._tariffs.map(() => ({}));
-    for (const [key, cells] of this._data?.days ?? []) {
-      if (key < from) continue;
+    const rows: DayCell[][] = this._data?.buckets
+      ? this._data.buckets.cells
+      : Array.from(this._data?.days ?? []).flatMap(([key, cells]) => (key < from ? [] : [cells]));
+    for (const cells of rows) {
       cells.forEach((c, i) => {
         if (c.kwh !== undefined) sums[i].kwh = (sums[i].kwh ?? 0) + c.kwh;
         if (c.cost !== undefined) sums[i].cost = (sums[i].cost ?? 0) + c.cost;
@@ -299,13 +390,54 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
     return sums;
   }
 
+  /** The history's bars: the last `history_days` days, or the selected period's buckets (#111). */
+  private _columns(): { title: string; columns: Column[] } {
+    const cfg = this._config!;
+    const today = new Date(this._now);
+    const b = this._data!.buckets;
+    if (b) {
+      const lang = this._language;
+      const unit = bucketOf(b.period.kind);
+      const fmt = new Intl.DateTimeFormat(
+        lang,
+        unit === "hour" ? { hour: "2-digit", minute: "2-digit" } : unit === "day" ? { weekday: "short", day: "numeric", month: "short" } : { month: "long", year: "numeric" },
+      );
+      const next = (d: Date): Date => {
+        const x = new Date(d);
+        if (unit === "hour") x.setHours(x.getHours() + 1);
+        else if (unit === "day") x.setDate(x.getDate() + 1);
+        else x.setMonth(x.getMonth() + 1);
+        return x;
+      };
+      return {
+        title: energyPeriodLabel(b.period, lang, today, { today: this._t("tariff_today_short"), yesterday: this._t("tariff_yesterday") }),
+        columns: b.starts.map((d, i) => ({
+          label: bucketLabel(b.period, d, i, lang),
+          name: fmt.format(d),
+          cells: b.cells[i],
+          current: d <= today && today < next(d),
+        })),
+      };
+    }
+    const n = cfg.history_days ?? DEFAULT_TARIFF_HISTORY_DAYS;
+    const weekday = new Intl.DateTimeFormat(this._language, { weekday: "short" });
+    return {
+      title: this._t("tariff_history").replace("{n}", String(n)),
+      columns: Array.from({ length: n }, (_, i) => {
+        const k = localDayKey(new Date(startOfDay(today).getTime() - (n - 1 - i) * DAY_MS));
+        const isToday = i === n - 1;
+        const label = isToday ? this._t("tariff_today_short") : weekday.format(new Date(k + "T12:00"));
+        return { label, name: label, cells: this._data!.days.get(k) ?? [], current: isToday };
+      }),
+    };
+  }
+
   private _renderHistory(tones: string[], strong: string[]): TemplateResult | typeof nothing {
     const cfg = this._config!;
     if (cfg.show_history === false || !this._data) return nothing;
-    const n = cfg.history_days ?? DEFAULT_TARIFF_HISTORY_DAYS;
-    const today = new Date(this._now);
-    const keys = Array.from({ length: n }, (_, i) => localDayKey(new Date(startOfDay(today).getTime() - (n - 1 - i) * DAY_MS)));
-    const totals = keys.map((k) => (this._data!.days.get(k) ?? []).reduce((a, c) => a + (c.kwh ?? 0), 0));
+    const { title, columns } = this._columns();
+    const n = columns.length;
+    const totals = columns.map((c) => c.cells.reduce((a, x) => a + (x.kwh ?? 0), 0));
     const max = Math.max(0.0001, ...totals);
     // Dearest on top, cheapest at the bottom; tariffs without a price keep
     // their place in the list after the priced ones.
@@ -313,41 +445,43 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
     const order = this._tariffs
       .map((_, i) => i)
       .sort((a, b) => (prices[b] ?? -Infinity) - (prices[a] ?? -Infinity) || a - b);
-    const weekday = new Intl.DateTimeFormat(this._language, { weekday: "short" });
+    const linked = !!this._data.buckets;
+    // An hour's use is often a fraction of a kWh: one more digit there.
+    const hourly = this._data.buckets?.period.kind === "day";
     return html`
       <div class="hist">
-        <div class="hist-title">${this._t("tariff_history").replace("{n}", String(n))}</div>
-        <div class="hist-bars" style=${`grid-template-columns: repeat(${n}, minmax(0, 1fr));`}>
-          ${keys.map((k, di) => {
-            const cells = this._data!.days.get(k) ?? [];
-            const isToday = di === n - 1;
+        <div class="hist-title">${title}</div>
+        <div class="hist-bars ${n > 12 ? "dense" : ""}" style=${`grid-template-columns: repeat(${n}, minmax(0, 1fr));`}>
+          ${columns.map((col, di) => {
+            const cells = col.cells;
             const open = this._tip === di;
             const total = totals[di];
             return html`
-              <div class="hist-col ${isToday ? "today" : ""}">
+              <div class="hist-col ${col.current ? "today" : ""}">
                 <button
                   class="hist-bar"
                   style=${`height: ${Math.max(4, (total / max) * 100)}%;`}
-                  aria-label=${`${isToday ? this._t("tariff_today_short") : weekday.format(new Date(k + "T12:00"))}: ${this._tariffs
-                    .map((t, i) => `${t.short || t.name} ${this._kwh(cells[i]?.kwh)}`)
-                    .join(", ")}`}
+                  aria-label=${`${col.name}: ${this._tariffs.map((t, i) => `${t.short || t.name} ${this._kwh(cells[i]?.kwh)}`).join(", ")}`}
                   aria-expanded=${open ? "true" : "false"}
                   @click=${() => (this._tip = open ? undefined : di)}
                 >
                   ${order.map((i) => {
                     const v = cells[i]?.kwh ?? 0;
                     if (!(v > 0) || !(total > 0)) return nothing;
-                    return html`<span class="seg" style=${`flex: ${v} 1 0; background: ${isToday ? strong[i] : tones[i]};`}></span>`;
+                    // Shares, not kWh: grow factors summing below 1 would
+                    // leave the bar partly empty, floating above its base.
+                    return html`<span class="seg" style=${`flex: ${v / total} 1 0; background: ${col.current ? strong[i] : tones[i]};`}></span>`;
                   })}
                 </button>
-                <div class="hist-label">${isToday ? this._t("tariff_today_short") : weekday.format(new Date(k + "T12:00"))}</div>
+                <div class="hist-label">${col.label || "\u00a0"}</div>
                 ${open
                   ? html`<div class="tip ${di > n / 2 ? "left" : ""}" role="status">
+                      ${linked ? html`<div class="tip-head">${col.name}</div>` : nothing}
                       ${this._tariffs.map(
                         (t, i) => html`<div class="tip-row">
                           <span class="dot" style=${`background: ${strong[i]};`}></span>
                           <span>${t.short || t.name}</span>
-                          <b>${this._kwh(cells[i]?.kwh)}</b>
+                          <b>${this._kwh(cells[i]?.kwh, hourly ? 2 : 1)}</b>
                           <span class="tip-cost">${this._money(cells[i]?.cost)}</span>
                         </div>`,
                       )}
@@ -398,7 +532,9 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       "tf-pill-bg": tintOn(this, base, undefined, 24),
     });
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_TARIFF_RADIUS, cfg.corners);
-    const periodLabel = this._t(cfg.period === "week" ? "tariff_week" : cfg.period === "month" ? "tariff_month" : "tariff_today");
+    const periodLabel = this._linked
+      ? energyPeriodLabel(this._linked, this._language, new Date(this._now), { today: this._t("tariff_today_short"), yesterday: this._t("tariff_yesterday") })
+      : this._t(cfg.period === "week" ? "tariff_week" : cfg.period === "month" ? "tariff_month" : "tariff_today");
     const hero = totalCost !== undefined ? formatCurrencyParts(totalCost, this._currency, this._language) : undefined;
     const activeIcon = activeTariff?.icon || (active.index === cheapest && tariffs.length > 1 ? "mdi:weather-night" : "mdi:white-balance-sunny");
 
@@ -443,7 +579,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
 
           <div class="split" role="img" aria-label=${tariffs.map((t, i) => `${t.short || t.name} ${shares[i]} %`).join(", ")}>
             ${tariffs.map((_t, i) =>
-              kwhs[i] > 0 ? html`<span class="split-seg" style=${`flex: ${kwhs[i]} 1 0; background: ${strong[i]};`}></span>` : nothing,
+              kwhs[i] > 0 ? html`<span class="split-seg" style=${`flex: ${kwhs[i] / totalKwh} 1 0; background: ${strong[i]};`}></span>` : nothing,
             )}
             ${totalKwh > 0 ? nothing : html`<span class="split-seg empty"></span>`}
           </div>
@@ -650,6 +786,25 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       .seg {
         min-height: 3px;
         border-radius: 10px;
+      }
+      /* 24 hours or 31 days (#111): thin bars, close together. */
+      .hist-bars.dense {
+        gap: 2px;
+      }
+      .hist-bars.dense .hist-bar {
+        gap: 1px;
+      }
+      .hist-bars.dense .seg {
+        min-height: 2px;
+        border-radius: 3px;
+      }
+      .hist-bars.dense .hist-label {
+        overflow: visible;
+        white-space: nowrap;
+      }
+      .tip-head {
+        font-weight: 600;
+        margin-bottom: 4px;
       }
       .hist-label {
         text-align: center;

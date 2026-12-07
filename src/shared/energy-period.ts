@@ -168,3 +168,45 @@ export function daysBegun(start: Date, end: Date, now: Date): number {
   for (const d = new Date(start); d < end && d <= now; d.setDate(d.getDate() + 1)) n++;
   return n;
 }
+
+/**
+ * Follows the date selection for `key` (#111): the shared period of M3 energy
+ * cards with that key, and Home Assistant's own energy collection of that
+ * name where a native date picker or energy card made one. `onChange` gets
+ * every new period; `stop` lets go of both.
+ */
+export function followEnergyPeriod(
+  connection: unknown,
+  key: string,
+  fallback: () => EnergyPeriod,
+  onChange: (p: EnergyPeriod) => void,
+): { period: EnergyPeriod; stop: () => void } {
+  let current = getSharedPeriod(key, fallback);
+  const unsubShared = subscribeSharedPeriod(key, fallback, (p) => {
+    current = p;
+    onChange(p);
+  });
+  let unsubHa: (() => void) | undefined;
+  const coll = haEnergyCollection(connection, key);
+  if (coll?.start && coll.subscribe) {
+    const adopt = () => {
+      if (!coll.start) return;
+      const p = periodFor(kindFromRange(coll.start, coll.end), coll.start);
+      if (p.start.getTime() === current.start.getTime() && p.kind === current.kind) return;
+      setSharedPeriod(key, p);
+    };
+    adopt();
+    try {
+      unsubHa = coll.subscribe(() => adopt());
+    } catch {
+      // The collection changed shape: the shared period still works.
+    }
+  }
+  return {
+    period: current,
+    stop: () => {
+      unsubShared();
+      unsubHa?.();
+    },
+  };
+}

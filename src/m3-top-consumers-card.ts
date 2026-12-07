@@ -43,16 +43,7 @@ import { captureRowRects, flipRows } from "./shared/list-row";
 import { activateOnKey } from "./shared/a11y";
 import { getEnergyDevices } from "./shared/ha-energy";
 import { fetchPeriodChangeByEntity } from "./shared/ha-statistics";
-import {
-  getSharedPeriod,
-  haEnergyCollection,
-  kindFromRange,
-  periodFor,
-  periodLabel as energyPeriodLabel,
-  setSharedPeriod,
-  subscribeSharedPeriod,
-  type EnergyPeriod,
-} from "./shared/energy-period";
+import { followEnergyPeriod, periodFor, periodLabel as energyPeriodLabel, type EnergyPeriod } from "./shared/energy-period";
 import { resolveEffectivePrice, formatCurrency } from "./shared/pricing";
 import { localize, type TranslationKey } from "./localize";
 import { formatNumber } from "./shared/formatting";
@@ -147,8 +138,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
   private _lastFetchKey?: string;
   /** The period from a date selection, with `collection_key` (#111). */
   @state() private _linked?: EnergyPeriod;
-  private _unsubShared?: () => void;
-  private _unsubHa?: () => void;
+  private _follow?: { stop: () => void };
   /** Display names from the Energy dashboard, by statistic (#111). */
   private _energyNames = new Map<string, string>();
   private _fetchInFlight = false;
@@ -233,34 +223,23 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
    */
   private _attach(): void {
     const key = this._config?.collection_key;
-    if (!key || this._unsubShared || !this.hass) return;
-    const fallback = () => fallbackPeriod(this._config?.period);
-    this._linked = getSharedPeriod(key, fallback);
-    this._unsubShared = subscribeSharedPeriod(key, fallback, (p) => {
-      this._linked = p;
-      this._maybeFetch();
-    });
-    const coll = haEnergyCollection((this.hass as unknown as { connection?: unknown }).connection, key);
-    if (coll?.start && coll.subscribe) {
-      const adopt = () => {
-        if (!coll.start) return;
-        const p = periodFor(kindFromRange(coll.start, coll.end), coll.start);
-        if (this._linked && p.start.getTime() === this._linked.start.getTime() && p.kind === this._linked.kind) return;
-        setSharedPeriod(key, p);
-      };
-      adopt();
-      try {
-        this._unsubHa = coll.subscribe(() => adopt());
-      } catch {
-        // The collection changed shape: the shared period still works.
-      }
-    }
+    if (!key || this._follow || !this.hass) return;
+    const follow = followEnergyPeriod(
+      (this.hass as unknown as { connection?: unknown }).connection,
+      key,
+      () => fallbackPeriod(this._config?.period),
+      (p) => {
+        this._linked = p;
+        this._maybeFetch();
+      },
+    );
+    this._follow = follow;
+    this._linked = follow.period;
   }
 
   private _detach(): void {
-    this._unsubShared?.();
-    this._unsubHa?.();
-    this._unsubShared = this._unsubHa = undefined;
+    this._follow?.stop();
+    this._follow = undefined;
   }
 
   protected willUpdate(changed: PropertyValues): void {

@@ -9389,6 +9389,7 @@ to some tariffs, say only the cheap one. The message can be your own, with
 | `active_until` | string | – | Timestamp sensor for "until" |
 | `period` | `day` \| `week` \| `month` | `day` | What the header, split and tiles sum |
 | `history_days` | number | `7` | Days in the history bars |
+| `collection_key` | string | – | Follow a date selection instead of `period`: an M3 energy usage card with the same key, or Home Assistant's energy date picker (`energy` for its default collection). The history then shows the selected period as the energy usage graph does — by hour for a day, by day for a week or month, by month for a year — and `history_days` does not apply |
 | `show_history` | boolean | `true` | The history bars |
 | `notify_enabled` | boolean | `false` | The notification, set up from the editor. See [Notification](#notification) |
 | `notify_tariffs` | list | all | The tariffs to announce, by name |

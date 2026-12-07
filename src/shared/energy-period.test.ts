@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { daysBegun,
+  followEnergyPeriod,
   bucketOf,
   bucketsOf,
   getSharedPeriod,
@@ -80,5 +81,25 @@ describe("daysBegun", () => {
     expect(daysBegun(dec.start, dec.end, at("2026-11-27T10:00:00"))).toBe(0);
     const day = periodFor("day", at("2026-11-20T12:00:00"));
     expect(daysBegun(day.start, day.end, at("2026-11-27T10:00:00"))).toBe(1);
+  });
+});
+
+describe("followEnergyPeriod", () => {
+  it("follows the shared period and lets go", () => {
+    const seen: string[] = [];
+    const f = followEnergyPeriod(undefined, "follow-test", () => periodFor("day", new Date(2026, 11, 7)), (p) => seen.push(p.kind));
+    expect(f.period.kind).toBe("day");
+    setSharedPeriod("follow-test", periodFor("week", new Date(2026, 11, 7)));
+    f.stop();
+    setSharedPeriod("follow-test", periodFor("month", new Date(2026, 11, 7)));
+    expect(seen).toEqual(["week"]);
+  });
+
+  it("adopts Home Assistant's selection where its collection exists", () => {
+    const coll = { start: new Date(2026, 10, 1), end: new Date(2026, 10, 30, 23, 59), subscribe: () => () => undefined };
+    const f = followEnergyPeriod({ _energy: coll }, "energy", () => periodFor("day", new Date(2026, 11, 7)), () => undefined);
+    expect(f.period.kind).toBe("month");
+    expect(f.period.start.getMonth()).toBe(10);
+    f.stop();
   });
 });

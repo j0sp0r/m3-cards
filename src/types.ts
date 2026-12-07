@@ -2711,6 +2711,12 @@ export interface M3TariffCardConfig extends DetailModeConfig, NotifyConfigBase {
   /** A timestamp sensor for "until HH:MM". */
   active_until?: string;
   /** @default "day" */
+  /**
+   * Follow a date selection (#111): an M3 energy usage card with the same
+   * key, or Home Assistant's energy date picker ("energy" for its default
+   * collection). The history then shows that period by hour, day or month.
+   */
+  collection_key?: string;
   period?: "day" | "week" | "month";
   /** @default 7 */
   history_days?: number;

@@ -70,6 +70,7 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
       active_until: "editor_tariff_active_until",
       period: "editor_tariff_period",
       history_days: "editor_tariff_history_days",
+      collection_key: "editor_tariff_collection_key",
       show_history: "editor_tariff_show_history",
       notify_tariffs: "editor_tariff_notify_tariffs",
       notify_advance: "editor_tariff_notify_advance",
@@ -99,8 +100,10 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
           },
         },
       },
+      { name: "collection_key", selector: { text: {} } },
       { name: "show_history", selector: { boolean: {} } },
-      { name: "history_days", selector: { number: { min: 3, max: 31, mode: "box" } } },
+      // With a date selection the history shows that period instead.
+      ...(this._config?.collection_key ? [] : [{ name: "history_days", selector: { number: { min: 3, max: 31, mode: "box" } } }]),
       { name: "active_tariff", selector: { entity: { domain: ["select", "sensor", "input_select"] } } },
       { name: "active_until", selector: { entity: { domain: "sensor" } } },
     ];
@@ -323,6 +326,7 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
       title: c.title ?? "",
       icon: c.icon ?? "",
       period: c.period ?? "day",
+      collection_key: c.collection_key ?? "",
       show_history: c.show_history !== false,
       history_days: c.history_days ?? DEFAULT_TARIFF_HISTORY_DAYS,
       active_tariff: c.active_tariff,

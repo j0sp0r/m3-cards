@@ -3,6 +3,7 @@ import type { HomeAssistant } from "../types";
 import {
   currentPeriodStart,
   detectCounterKind,
+  fetchBucketSeries,
   fetchCurrentPeriodChangeSum,
   looksCumulative,
   runningDayUse,
@@ -163,5 +164,40 @@ describe("detectCounterKind (#55)", () => {
   it("calls a counter that resets daily daily", async () => {
     const { hass, now } = hassWith([2.4, 1.9, 2.8, 2.1], 12);
     expect(await detectCounterKind(hass, "sensor.meter", false, now)).toBe("daily");
+  });
+});
+
+describe("fetchBucketSeries", () => {
+  const hassWith = (rows: Record<string, unknown[]>) =>
+    ({ callWS: vi.fn().mockResolvedValue(rows), states: {} }) as unknown as HomeAssistant;
+  const starts = [new Date(2026, 11, 7, 0), new Date(2026, 11, 7, 1), new Date(2026, 11, 7, 2)];
+
+  it("puts each row into the bucket it began in, summed over entities", async () => {
+    const hass = hassWith({
+      "sensor.a": [
+        { start: starts[0].getTime(), change: 1 },
+        { start: starts[2].getTime(), change: 2 },
+      ],
+      "sensor.b": [{ start: starts[2].getTime() + 60_000, change: 0.5 }],
+    });
+    const out = await fetchBucketSeries(hass, ["sensor.a", "sensor.b"], starts, new Date(2026, 11, 7, 3), "hour", "change", false);
+    expect(out).toEqual([1, undefined, 2.5]);
+  });
+
+  it("averages a mean over the entities", async () => {
+    const hass = hassWith({
+      "sensor.p": [{ start: starts[1].getTime(), mean: 0.2 }],
+      "sensor.q": [{ start: starts[1].getTime(), mean: 0.4 }],
+    });
+    const out = await fetchBucketSeries(hass, ["sensor.p", "sensor.q"], starts, new Date(2026, 11, 7, 3, 30), "hour", "mean", false);
+    expect(out[1]).toBeCloseTo(0.3);
+    expect(out[0]).toBeUndefined();
+  });
+
+  it("asks nothing for a period that has not begun", async () => {
+    const hass = hassWith({});
+    const out = await fetchBucketSeries(hass, ["sensor.a"], starts, starts[0], "hour", "change", false);
+    expect(out).toEqual([undefined, undefined, undefined]);
+    expect((hass.callWS as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(0);
   });
 });
