@@ -241,6 +241,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   public getGridOptions(): LovelaceGridOptions {
     const layout = this._config?.layout;
     if (layout === "tile") return { columns: 6, rows: 3, min_columns: 4, min_rows: 2 };
+    if (layout === "compact") return { columns: 6, rows: "auto", min_columns: 4 };
     if (layout === "row") return { columns: 12, rows: "auto", min_columns: 6 };
     if (layout === "medium") return { columns: 12, rows: "auto", min_columns: 6 };
     return { columns: 12, min_columns: 6, min_rows: 4 };
@@ -594,7 +595,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       fill || (colors.cardBackgroundCss ? ` background: ${colors.cardBackgroundCss};` : "")
     }`;
     const layout = this._config.layout;
-    if (layout === "row" || layout === "tile" || layout === "medium") {
+    if (layout === "row" || layout === "tile" || layout === "medium" || layout === "compact") {
       return html`
         <ha-card class="layout-${layout} ${unavailable ? "unavailable" : activity === "error" ? "errored" : ""}" style=${cardStyle}>
           <div class="card-inner ${glassCardClass(this._config.glass_background)}" style=${innerStyle}>
@@ -602,7 +603,9 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
               ? this._renderRowLayout(activity, pending)
               : layout === "tile"
                 ? this._renderTileLayout(activity, pending)
-                : this._renderMediumLayout(activity, pending)}
+                : layout === "compact"
+                  ? this._renderCompactLayout(activity, pending)
+                  : this._renderMediumLayout(activity, pending)}
           </div>
         </ha-card>
         ${this._renderPopup()} ${this._renderMapDialog()}
@@ -759,6 +762,58 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
           </div>
           ${this._roundPrimary(activity, pending)}
         </div>
+      </div>
+    `;
+  }
+
+  /**
+   * Half width and short: the header, then start/pause, stop and home as a
+   * connected button group (M3 Expressive) — outer corners round, inner ones
+   * tight, the pressed button widening and rounding out. The battery rides in
+   * the status line, where it fits beside a half-width name.
+   */
+  private _renderCompactLayout(activity: VacuumActivity, pending: boolean) {
+    const supported = this.hass!.states[this._config!.entity]?.attributes?.supported_features as number | undefined;
+    const unavailable = activity === "unavailable";
+    const intent = primaryIntent(activity, supported);
+    const primaryLabel =
+      intent === "pause" ? this._t("vacuum_pause") : intent === "resume" ? this._t("vacuum_resume") : this._t("vacuum_start");
+    const primaryIcon = intent === "pause" ? "mdi:pause" : "mdi:play";
+    const docked = activity === "docked";
+    const { level } = this._shownBattery();
+    const status = this._statusText(activity, pending);
+    const busy = activity === "cleaning" || activity === "returning";
+    const button = (cls: string, icon: string, label: string, disabled: boolean, run: () => void) => html`<button
+      class="group-btn ${cls}"
+      aria-label=${label}
+      title=${label}
+      ?disabled=${disabled}
+      @click=${(e: Event) => {
+        e.stopPropagation();
+        run();
+      }}
+    >
+      <ha-icon icon=${icon}></ha-icon>
+    </button>`;
+    return html`
+      ${renderCardHeader({
+        icon: this._icon(activity),
+        name: this._name(),
+        subtitle: level === undefined ? status : `${status} · ${Math.round(level)} %`,
+        onClick: () => this._headerTap(),
+      })}
+      <div class="button-group ${pending ? "pending" : ""}" role="group">
+        ${button(`primary ${busy ? "busy" : ""}`, primaryIcon, primaryLabel, unavailable || intent === "none", () => {
+          if (intent === "pause") this._command("pause");
+          else if (intent === "resume") this._command("resume");
+          else this._command("start");
+        })}
+        ${supportsFeature(supported, "STOP")
+          ? button("", "mdi:stop", this._t("vacuum_stop"), unavailable || docked, () => this._command("stop"))
+          : nothing}
+        ${supportsFeature(supported, "RETURN_HOME")
+          ? button("", "mdi:home-import-outline", this._t("vacuum_return"), unavailable || docked || activity === "returning", () => this._command("return"))
+          : nothing}
       </div>
     `;
   }
@@ -2192,6 +2247,76 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
+      }
+
+      /* The compact layout's connected button group: 2px apart, the group's
+         outer corners full, the inner ones tight; a press widens the button
+         and rounds it out, as M3 Expressive's button groups do. */
+      .button-group {
+        display: flex;
+        gap: 2px;
+      }
+      .button-group.pending {
+        opacity: ${unsafeCSS(VACUUM_PENDING_OPACITY)};
+      }
+      .group-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 48px;
+        border: none;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        background: color-mix(in srgb, var(--m3v-accent) ${unsafeCSS(VACUUM_SECONDARY_TINT)}%, transparent);
+        color: var(--m3v-accent);
+        cursor: pointer;
+        --mdc-icon-size: 22px;
+        transition:
+          flex-grow 0.3s ${unsafeCSS(STANDARD_EASING)},
+          border-radius 0.3s ${unsafeCSS(STANDARD_EASING)},
+          background 0.3s ${unsafeCSS(STANDARD_EASING)};
+      }
+      .group-btn:first-child {
+        border-radius: 24px 8px 8px 24px;
+      }
+      .group-btn:last-child {
+        border-radius: 8px 24px 24px 8px;
+      }
+      .group-btn:only-child {
+        border-radius: 24px;
+      }
+      .group-btn.primary {
+        flex-grow: 1.6;
+        background: var(--m3v-accent);
+        color: var(--m3v-ink);
+      }
+      /* Busy: the primary squares off all round, so "running" reads at a
+         glance, as the large button does. */
+      .group-btn.primary.busy {
+        border-radius: 12px;
+      }
+      .group-btn:not(:disabled):active {
+        flex-grow: 2.2;
+        border-radius: 24px;
+      }
+      /* Disabled as M3 has it: the container stays, the icon fades — a
+         group with holes in it reads as broken, not as "not now". */
+      .group-btn:disabled {
+        cursor: default;
+      }
+      .group-btn:disabled ha-icon {
+        opacity: 0.38;
+      }
+      .group-btn.primary:disabled {
+        opacity: 0.5;
+      }
+      /* Half width is what this layout is for, so the header keeps its well
+         where the narrow full card gives it up. */
+      .layout-compact .card-inner .m3-header .m3-icon-swatch {
+        display: flex;
+      }
+      .card-inner.no-animations .group-btn {
+        transition: none;
       }
 
       .medium-body {

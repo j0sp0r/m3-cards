@@ -238,6 +238,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
               { value: "medium", label: this._t("editor_vacuum_layout_medium") },
               { value: "row", label: this._t("editor_vacuum_layout_row") },
               { value: "tile", label: this._t("editor_vacuum_layout_tile") },
+              { value: "compact", label: this._t("editor_vacuum_layout_compact") },
             ],
           },
         },

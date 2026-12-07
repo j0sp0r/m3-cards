@@ -1046,9 +1046,10 @@ export interface M3VacuumCardConfig extends VacuumEntityOverrides, NotifyConfigB
   /**
    * A smaller card (#105 follow-up): `row` one line with the battery and one
    * round button, `tile` a half-width tile with the battery pill, `medium` the
-   * header, a small map and two buttons. Unset: the full card.
+   * header, a small map and two buttons, `compact` half width with the header
+   * and start, stop and home as a connected button group. Unset: the full card.
    */
-  layout?: "full" | "row" | "tile" | "medium";
+  layout?: "full" | "row" | "tile" | "medium" | "compact";
   show_battery?: "always" | "not_full" | "never";
 
   /**
