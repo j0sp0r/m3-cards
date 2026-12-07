@@ -769,7 +769,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   /**
    * Half width and short: the header, then start/pause, stop and home as a
    * connected button group (M3 Expressive) — outer corners round, inner ones
-   * tight, the pressed button widening and rounding out. The battery rides in
+   * tight, the pressed button widening and rounding out. The battery leads
    * the status line, where it fits beside a half-width name.
    */
   private _renderCompactLayout(activity: VacuumActivity, pending: boolean) {
@@ -799,7 +799,9 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       ${renderCardHeader({
         icon: this._icon(activity),
         name: this._name(),
-        subtitle: level === undefined ? status : `${status} · ${Math.round(level)} %`,
+        // The level first: it is short and always fits, where a long status
+        // ("Wird geladen") would push it out of a half-width line as "10…".
+        subtitle: level === undefined ? status : `${Math.round(level)} % · ${status}`,
         onClick: () => this._headerTap(),
       })}
       <div class="button-group ${pending ? "pending" : ""}" role="group">
