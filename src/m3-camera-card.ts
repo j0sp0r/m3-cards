@@ -1972,7 +1972,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       <div class="actions">
         ${wide.map((d) => this._renderDoorButton(d, "primary"))}
         ${mode !== "image"
-          ? html`<button class="primary live ${this._live ? "on" : ""}" ?disabled=${unavailable || working} @click=${this._toggleLive}>
+          ? html`<button class="primary watch-live ${this._live ? "on" : ""}" ?disabled=${unavailable || working} @click=${this._toggleLive}>
               <ha-icon icon=${this._live ? "mdi:stop" : "mdi:play"}></ha-icon>
               <span>${this._live ? this._t("camera_stop_live") : this._t("camera_watch_live")}</span>
             </button>`
@@ -2499,7 +2499,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         background: ${unsafeCSS(CAMERA_PERSON_COLOR)};
         color: #1c1c1c;
       }
-      .primary.live:not(.on) {
+      /* Not ".live": that is the player, positioned over the stage. */
+      .primary.watch-live:not(.on) {
         background: var(--cam-live, ${unsafeCSS(CAMERA_PERSON_COLOR)});
         color: var(--cam-live-ink, #1c1c1c);
       }
