@@ -1,5 +1,6 @@
 export const portuguesePtCardDescriptions = new Map([
   ["m3-alarm-card", "Painel de alarme para Alarmo e outras integrações, com botões de modo, teclado numérico e contagem decrescente do tempo de entrada."],
+  ["m3-departures-card", "Partidas de transportes públicos em tempo real de qualquer integração: cores das linhas, minutos até à partida, atrasos, plataformas, cancelamentos e quando sair."],
   ["m3-lock-card", "Fechaduras, uma ou várias, com o estado nas cores do tema, botões para trancar, destrancar e abrir, e teclado para fechaduras com código."],
   ["m3-appliance-card", "Estado e controlo de um eletrodoméstico num só cartão, com progresso, seletores de programa, controlos deslizantes e botões de ação."],
   ["m3-aquarium-card", "Leituras da água, iluminação, câmara, manutenção e controlo do equipamento do aquário."],

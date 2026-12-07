@@ -6,6 +6,7 @@ import type { CollapseMemory } from "./shared/collapse-state";
 import type { StateShapeConfig } from "./shared/state-shape";
 import type { CardFoldConfig } from "./shared/card-fold";
 import type { AlarmMode, AlarmModeConfig } from "./shared/alarm";
+import type { TransitFields, TransitSource, TransitType } from "./shared/transit";
 
 export interface HomeAssistant {
   states: Record<string, HassEntity>;
@@ -5167,6 +5168,60 @@ export interface M3TimerCardConfig extends DetailModeConfig {
   /** The wave of a running timer: travelling (`wavy`) or a plain line (`flat`). */
   wave_style?: "wavy" | "flat";
   animation?: "auto" | "off";
+  glass_background?: boolean;
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_background?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_version?: string;
+}
+
+export interface M3DeparturesStopConfig {
+  entity: string;
+  /** The stop's name in the header, when the card shows only this stop. */
+  name?: string;
+  /** Minutes to walk to this stop: a departure you can no longer reach is greyed out. */
+  walking_time?: number;
+  source?: TransitSource;
+  fields?: TransitFields;
+}
+
+export interface M3DeparturesCardConfig extends DetailModeConfig {
+  type: string;
+  /** One departures sensor; `entities` takes several, merged by time. */
+  entity?: string;
+  entities?: (string | M3DeparturesStopConfig)[];
+  /** Which integration the sensors come from; `auto` tells by their attributes. */
+  source?: TransitSource;
+  /** Where to find each field, for an integration without a preset. */
+  fields?: TransitFields;
+  /** Minutes to walk to the stop(s); per stop in `entities` wins. */
+  walking_time?: number;
+  name?: string;
+  icon?: string;
+  /** `list`: one row each; `grouped`: one row per line and destination; `row`: just the next one. */
+  layout?: "list" | "grouped" | "row";
+  /** How many rows. Default 6. */
+  max?: number;
+  /** `countdown`: "4 min"; `clock`: "12:54"; `both` (default): the minutes large, the clock under them. */
+  time_format?: "countdown" | "clock" | "both";
+  /** The next departure large on top. Default true (not in the `row` layout). */
+  show_hero?: boolean;
+  show_header?: boolean;
+  show_platform?: boolean;
+  show_delay?: boolean;
+  show_notes?: boolean;
+  /** Leave out departures you can no longer walk to, rather than greying them. */
+  hide_unreachable?: boolean;
+  /** Only these lines. */
+  lines?: string[];
+  /** Only these kinds of vehicle. */
+  types?: TransitType[];
+  /** Leave out departures whose destination contains one of these. */
+  exclude_destinations?: string[];
+  /** Below this many minutes the countdown says "now". Default 0. */
+  now_threshold?: number;
   glass_background?: boolean;
   radius?: number;
   corners?: CornerRadiusConfig;

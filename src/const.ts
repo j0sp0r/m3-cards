@@ -3650,3 +3650,32 @@ export const TIMER_FINISHED_COLOR = PALETTE.solar;
 export const TIMER_REFRESH_MS = 15_000;
 /** "+1 min". */
 export const TIMER_ADD_SECONDS = 60;
+
+// ---- m3-departures-card ---------------------------------------------------
+export const DEFAULT_DEPARTURES_RADIUS = RADIUS.card;
+export const DEFAULT_DEPARTURES_MAX = 6;
+/** A departure that has just left stays this long, so it does not vanish while you look. */
+export const DEPARTURES_GRACE_MS = 30_000;
+/** Line colours where the integration gives none — the usual signage hue per mode. */
+export const TRANSIT_TYPE_COLORS: Record<string, string> = {
+  bus: "#a5027d",
+  tram: "#d7262d",
+  subway: "#2a6ebb",
+  suburban: "#2e8b3d",
+  regional: "#c8102e",
+  train: "#5f6368",
+  ferry: "#0089b8",
+  taxi: "#e0a800",
+  other: "#6b6f73",
+};
+export const TRANSIT_TYPE_ICONS: Record<string, string> = {
+  bus: "mdi:bus",
+  tram: "mdi:tram",
+  subway: "mdi:subway-variant",
+  suburban: "mdi:train-variant",
+  regional: "mdi:train",
+  train: "mdi:train",
+  ferry: "mdi:ferry",
+  taxi: "mdi:taxi",
+  other: "mdi:bus-clock",
+};

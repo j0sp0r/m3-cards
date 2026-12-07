@@ -127,6 +127,69 @@ export class Sim {
     this._hass = this._build();
   }
 
+  /**
+   * Two stops on a made-up timetable that repeats every hour, recomputed each
+   * minute: a Berlin Transport style sensor (seconds of delay, line colours,
+   * walking time) and a DB Infoscreen style one (clock times, minutes late).
+   */
+  _departures(now) {
+    const minute = Math.floor(now.getTime() / 60e3);
+    if (minute === this._depMinute) return;
+    this._depMinute = minute;
+    const de = this.language === "de";
+    const start = now.getTime() - 60e3;
+    const next = (offset, headway, count) => {
+      const out = [];
+      const m = now.getMinutes() + now.getHours() * 60;
+      let first = offset - (m % headway);
+      while (first < -1) first += headway;
+      for (let i = 0; i < count; i++) out.push(first + i * headway);
+      return out;
+    };
+    const at = (mins) => new Date(start + 60e3 + mins * 60e3 - now.getSeconds() * 1e3);
+    const clock = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    const bus = [
+      ["U2", "subway", de ? "Nordpark" : "North Park", "#da421e", "#ffffff", 3, 5, 0, "2"],
+      ["100", "bus", de ? "Zoo" : "Zoo", "#a5027d", null, 1, 10, 120, null],
+      ["M10", "tram", de ? "Ostkreuz" : "East Cross", "#be1414", "#ffffff", 7, 10, 0, null],
+    ];
+    const departures = [];
+    for (const [line, type, dir, color, ink, offset, headway, delay, platform] of bus) {
+      next(offset, headway, 4).forEach((mins, i) => {
+        const when = at(mins + (i === 0 ? delay / 60 : 0));
+        departures.push({
+          line_name: line, line_type: type, time: clock(when), timestamp: when.toISOString(), direction: dir,
+          color, text_color: ink, cancelled: line === "M10" && i === 1, delay: i === 0 ? delay : 0,
+          warnings: line === "U2" && i === 0 ? [de ? "Aufzug außer Betrieb" : "Lift out of order"] : null,
+          walking_time: 4, platform, planned_platform: platform,
+        });
+      });
+    }
+    departures.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+    this.set("sensor.market_square", departures[0] ? `Next ${departures[0].line_name} at ${departures[0].time}` : "", { departures: departures.slice(0, 10) });
+
+    const trains = [
+      ["S1", de ? "Flughafen" : "Airport", 2, 10, 3, "14", "14"],
+      ["RE 7", de ? "Hafenstadt" : "Harbour Town", 9, 30, 0, "13", "12"],
+      ["ICE 572", de ? "Bergheim Hbf" : "Hillside Central", 21, 60, 5, "3", "3"],
+    ];
+    const rows = [];
+    for (const [train, dest, offset, headway, late, platform, planned] of trains) {
+      next(offset, headway, 2).forEach((mins, i) => {
+        const sched = at(mins);
+        const delay = i === 0 ? late : 0;
+        const real = new Date(sched.getTime() + delay * 60e3);
+        rows.push({
+          train, destination: dest, platform, scheduledPlatform: planned, scheduledDeparture: clock(sched),
+          delayDeparture: delay, departure_current: clock(real), departure_timestamp: Math.floor(real.getTime() / 1000),
+          scheduled_timestamp: Math.floor(sched.getTime() / 1000), isCancelled: false,
+        });
+      });
+    }
+    rows.sort((a, b) => a.departure_timestamp - b.departure_timestamp);
+    this.set("sensor.central_station", rows[0] ? rows[0].departure_current : "", { next_departures: rows });
+  }
+
   // ---- state ---------------------------------------------------------------
 
   get(id) {
@@ -199,6 +262,7 @@ export class Sim {
 
   _tick(first) {
     const now = new Date();
+    this._departures(now);
     const h = now.getHours() + now.getMinutes() / 60;
     const n = (id) => Number(this.states[id]?.state) || 0;
     const on = (id) => this.states[id]?.state === "on";
