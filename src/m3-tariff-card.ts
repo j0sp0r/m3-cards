@@ -282,6 +282,8 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         }),
       );
     }
+    // A date selection may have come in while this loaded: it wins.
+    if (this._linked) return;
     this._data = { days };
   }
 

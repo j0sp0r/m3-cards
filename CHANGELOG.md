@@ -32,6 +32,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Energy usage, tariff and top consumers cards:** `collection_key` takes
+  effect without reloading the page. A changed key on the energy usage card
+  kept following the old one, a Home Assistant date picker added after the
+  card was never followed, and a date change that came in while the top
+  consumers card was loading was dropped (#111, thanks @mistic100).
 - **Calendar card:** the event and new-event dialogs open in the middle of the
   part of the card that is on screen, and stay there while the page scrolls.
   On a tall agenda they used to open in the middle of the card, off screen

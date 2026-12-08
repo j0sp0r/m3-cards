@@ -142,6 +142,8 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
   /** Display names from the Energy dashboard, by statistic (#111). */
   private _energyNames = new Map<string, string>();
   private _fetchInFlight = false;
+  /** A fetch asked for while one ran: its inputs changed, so run again after. */
+  private _fetchAgain = false;
   private _rowRects = new Map<string, DOMRect>();
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
@@ -280,7 +282,11 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
   }
 
   private async _fetchData(): Promise<void> {
-    if (!this.hass || this._fetchInFlight) return;
+    if (!this.hass) return;
+    if (this._fetchInFlight) {
+      this._fetchAgain = true;
+      return;
+    }
     this._fetchInFlight = true;
     try {
       let entityIds: string[];
@@ -314,6 +320,10 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
       console.error("m3-top-consumers-card: failed to load consumption data", e);
     } finally {
       this._fetchInFlight = false;
+      if (this._fetchAgain) {
+        this._fetchAgain = false;
+        void this._fetchData();
+      }
     }
   }
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { daysBegun,
   followEnergyPeriod,
   bucketOf,
@@ -101,5 +101,37 @@ describe("followEnergyPeriod", () => {
     expect(f.period.kind).toBe("month");
     expect(f.period.start.getMonth()).toBe(10);
     f.stop();
+  });
+});
+
+describe("followEnergyPeriod with a late collection", () => {
+  it("joins Home Assistant's collection once it appears", () => {
+    vi.useFakeTimers();
+    try {
+      const conn: Record<string, unknown> = {};
+      const seen: string[] = [];
+      const f = followEnergyPeriod(conn, "late-test", () => periodFor("day", new Date(2026, 11, 7)), (p) => seen.push(p.kind), "energy");
+      expect(f.period.kind).toBe("day");
+      let notify: (() => void) | undefined;
+      const coll = {
+        start: new Date(2026, 10, 1),
+        end: new Date(2026, 10, 30, 23, 59),
+        subscribe: (cb: () => void) => {
+          notify = cb;
+          return () => (notify = undefined);
+        },
+      };
+      conn._energy = coll;
+      vi.advanceTimersByTime(1000);
+      expect(seen).toEqual(["month"]);
+      coll.start = new Date(2026, 9, 5);
+      coll.end = new Date(2026, 9, 5, 23, 59);
+      notify?.();
+      expect(seen).toEqual(["month", "day"]);
+      f.stop();
+      expect(notify).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

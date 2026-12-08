@@ -42,16 +42,14 @@ import {
   bucketLabel,
   bucketOf,
   bucketsOf,
-  getSharedPeriod,
   haEnergyCollection,
   daysBegun,
+  followEnergyPeriod,
   isFuture,
-  kindFromRange,
   periodFor,
   periodLabel,
   setSharedPeriod,
   shiftPeriod,
-  subscribeSharedPeriod,
   type EnergyPeriod,
 } from "./shared/energy-period";
 import { NO_FLOWS, addFlows, axisTicks, scaleEnergy, selfSufficiency, splitUsage, sumUsage, type EnergyFlows, type Usage } from "./shared/energy-usage";
@@ -99,12 +97,13 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
   private _heroFrame?: number;
 
   private _sources?: Sources;
-  private _unsubShared?: () => void;
-  private _unsubHa?: () => void;
+  private _follow?: { stop: () => void };
   private _timer?: number;
   private _fetchKey?: string;
 
   public setConfig(config: M3EnergyUsageCardConfig): void {
+    // A new key is a different date selection: join that one (#111).
+    if (this._config && this._config.collection_key !== config.collection_key) this._detach();
     this._config = config;
     this._sources = undefined;
     this._fetchKey = undefined;
@@ -148,10 +147,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
     super.disconnectedCallback();
     if (this._timer) window.clearInterval(this._timer);
     if (this._heroFrame) cancelAnimationFrame(this._heroFrame);
-    this._unsubShared?.();
-    this._unsubShared = undefined;
-    this._unsubHa?.();
-    this._unsubHa = undefined;
+    this._detach();
   }
 
   private get _language(): string {
@@ -168,32 +164,31 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
 
   // ---- period ----------------------------------------------------------------
 
-  /** Joins the shared period and, where a native energy card made one, HA's collection. */
+  /**
+   * Joins the shared period and, where a native energy card made one — now or
+   * later — HA's collection.
+   */
   private _attach(): void {
-    if (this._unsubShared || !this.hass) return;
-    this._period = getSharedPeriod(this._key, this._fallbackPeriod);
-    this._unsubShared = subscribeSharedPeriod(this._key, this._fallbackPeriod, (p) => {
-      const old = this._period;
-      this._dir = !old || old.kind !== p.kind ? 0 : p.start > old.start ? 1 : p.start < old.start ? -1 : 0;
-      this._period = p;
-      this._tip = undefined;
-    });
-    const coll = haEnergyCollection((this.hass as unknown as { connection?: unknown }).connection, this._config?.collection_key);
-    if (coll?.start && coll.subscribe) {
-      const adopt = () => {
-        if (!coll.start) return;
-        const kind = kindFromRange(coll.start, coll.end);
-        const p = periodFor(kind, coll.start);
-        if (this._period && p.start.getTime() === this._period.start.getTime() && p.kind === this._period.kind) return;
-        setSharedPeriod(this._key, p);
-      };
-      adopt();
-      try {
-        this._unsubHa = coll.subscribe(() => adopt());
-      } catch {
-        // The collection changed shape: the card keeps its own period.
-      }
-    }
+    if (this._follow || !this.hass) return;
+    const follow = followEnergyPeriod(
+      (this.hass as unknown as { connection?: unknown }).connection,
+      this._key,
+      this._fallbackPeriod,
+      (p) => {
+        const old = this._period;
+        this._dir = !old || old.kind !== p.kind ? 0 : p.start > old.start ? 1 : p.start < old.start ? -1 : 0;
+        this._period = p;
+        this._tip = undefined;
+      },
+      this._config?.collection_key,
+    );
+    this._follow = follow;
+    this._period = follow.period;
+  }
+
+  private _detach(): void {
+    this._follow?.stop();
+    this._follow = undefined;
   }
 
   private _setPeriod(p: EnergyPeriod): void {
@@ -222,7 +217,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
 
   protected willUpdate(changed: PropertyValues): void {
     super.willUpdate?.(changed);
-    if (this.hass && !this._unsubShared) this._attach();
+    if (this.hass && !this._follow) this._attach();
   }
 
   protected updated(changed: PropertyValues): void {

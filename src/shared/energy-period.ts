@@ -169,17 +169,24 @@ export function daysBegun(start: Date, end: Date, now: Date): number {
   return n;
 }
 
+/** How often a follower looks again for a native collection made after it. */
+const HA_COLLECTION_RETRY_MS = 1000;
+
 /**
  * Follows the date selection for `key` (#111): the shared period of M3 energy
  * cards with that key, and Home Assistant's own energy collection of that
- * name where a native date picker or energy card made one. `onChange` gets
- * every new period; `stop` lets go of both.
+ * name where a native date picker or energy card made one. `haKey` names the
+ * native collection when it differs from the shared key. A collection made
+ * after the card — a date picker added while editing, or one that rendered
+ * later — is picked up once it appears. `onChange` gets every new period;
+ * `stop` lets go of all of it.
  */
 export function followEnergyPeriod(
   connection: unknown,
   key: string,
   fallback: () => EnergyPeriod,
   onChange: (p: EnergyPeriod) => void,
+  haKey: string | undefined = key,
 ): { period: EnergyPeriod; stop: () => void } {
   let current = getSharedPeriod(key, fallback);
   const unsubShared = subscribeSharedPeriod(key, fallback, (p) => {
@@ -187,8 +194,10 @@ export function followEnergyPeriod(
     onChange(p);
   });
   let unsubHa: (() => void) | undefined;
-  const coll = haEnergyCollection(connection, key);
-  if (coll?.start && coll.subscribe) {
+  let retry: ReturnType<typeof setInterval> | undefined;
+  const joinHa = (): boolean => {
+    const coll = haEnergyCollection(connection, haKey);
+    if (!coll?.start || !coll.subscribe) return false;
     const adopt = () => {
       if (!coll.start) return;
       const p = periodFor(kindFromRange(coll.start, coll.end), coll.start);
@@ -201,10 +210,21 @@ export function followEnergyPeriod(
     } catch {
       // The collection changed shape: the shared period still works.
     }
+    return true;
+  };
+  if (connection && !joinHa()) {
+    retry = setInterval(() => {
+      if (joinHa() && retry !== undefined) {
+        clearInterval(retry);
+        retry = undefined;
+      }
+    }, HA_COLLECTION_RETRY_MS);
   }
   return {
     period: current,
     stop: () => {
+      if (retry !== undefined) clearInterval(retry);
+      retry = undefined;
       unsubShared();
       unsubHa?.();
     },
