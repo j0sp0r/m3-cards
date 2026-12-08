@@ -1557,6 +1557,7 @@ Berlin-Transport-Installation, und im Demo (Ansicht „Haushalt“, Abschnitt
 | Nicht erreichbare ausblenden | `hide_unreachable: true` | Ausgegraute Zeilen verschwinden |
 | Gruppiert | `layout: grouped` | Eine Zeile je Linie + Ziel, „dann 9 · 19 min“ |
 | Eine Zeile | `layout: row` | Nur die nächste erreichbare Abfahrt, ohne Hero |
+| Uhrzeit im Hero | `hero_time_format: both`, dann `clock` | Hero „in N min · HH:MM“, die Uhrzeit schwächer; `clock`: nur „HH:MM“; ohne Option wie bisher nur „in N min“ |
 | Mehrere Haltestellen | `entities: [a, b]` | Eine Liste nach Zeit, doppelte Abfahrten einmal |
 | Filter | `lines`, `types`, `exclude_destinations` | Nur passende Abfahrten |
 | Eigene Zuordnung | `fields:` mit Punktpfaden | Felder werden aus den genannten Schlüsseln gelesen |

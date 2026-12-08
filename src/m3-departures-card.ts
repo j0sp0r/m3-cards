@@ -264,11 +264,15 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     const cfg = this._config!;
     const now = this._now;
     const mins = minutesUntil(d, now);
+    const fmt = cfg.hero_time_format ?? "countdown";
     const big = d.cancelled
       ? this._t("departures_cancelled")
-      : mins <= (cfg.now_threshold ?? 0)
-        ? this._t("departures_now")
-        : this._t("departures_in").replace("{n}", String(mins));
+      : fmt === "clock"
+        ? this._clock(d.expected)
+        : mins <= (cfg.now_threshold ?? 0)
+          ? this._t("departures_now")
+          : this._t("departures_in").replace("{n}", String(mins));
+    const clock = fmt === "both" && !d.cancelled ? this._clock(d.expected) : undefined;
     const sub = [
       `${d.line} → ${d.destination}`,
       cfg.show_delay !== false && (d.delay ?? 0) > 0 && !d.cancelled ? `+${d.delay}` : undefined,
@@ -300,7 +304,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         </div>
         <div class="hero-text">
           <div class="hero-label">${this._stopName(d)} · ${this._t("departures_next")}</div>
-          <div class="hero-main">${big}</div>
+          <div class="hero-main">${big}${clock ? html` <span class="hero-clock">· ${clock}</span>` : nothing}</div>
           <div class="hero-sub">${sub}</div>
           ${leave ? html`<div class="go"><ha-icon icon="mdi:walk"></ha-icon><span>${leave}</span></div>` : nothing}
         </div>
@@ -452,6 +456,14 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         line-height: 1.15;
         color: var(--m3d-accent);
         font-variant-numeric: tabular-nums;
+      }
+
+      /* Second to the countdown, as the clock is under it in a row; wraps as one piece. */
+      .hero-clock {
+        font-size: 0.8em;
+        font-weight: 500;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+        white-space: nowrap;
       }
 
       .hero.cancelled .hero-main {
