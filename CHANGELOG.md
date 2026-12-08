@@ -6,6 +6,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Departures card, 12/24-hour clock:** the clock times followed the
+  language only, so a profile set to 12-hour in German or 24-hour in
+  English still showed the language's default. They now follow the
+  profile's time format, as the alarm and lock cards already do.
+
 ## [2.16.0] – 2026-12-07
 
 ### Upgrading

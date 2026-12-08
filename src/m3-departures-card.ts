@@ -169,7 +169,9 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   private _clock(ms: number): string {
-    return new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
+    const hour12 =
+      this.hass?.locale?.time_format === "12" ? true : this.hass?.locale?.time_format === "24" ? false : undefined;
+    return new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit", hour12 }).format(new Date(ms));
   }
 
   private _lineStyle(d: Departure): string {

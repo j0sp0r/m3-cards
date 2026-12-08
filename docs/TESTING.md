@@ -1560,6 +1560,7 @@ Berlin-Transport-Installation, und im Demo (Ansicht „Haushalt“, Abschnitt
 | Mehrere Haltestellen | `entities: [a, b]` | Eine Liste nach Zeit, doppelte Abfahrten einmal |
 | Filter | `lines`, `types`, `exclude_destinations` | Nur passende Abfahrten |
 | Eigene Zuordnung | `fields:` mit Punktpfaden | Felder werden aus den genannten Schlüsseln gelesen |
+| 12/24 Stunden | Profil → Zeitformat 12 h bzw. 24 h, Sprache unverändert | Uhrzeiten (Zeilen, „geplant HH:MM“) folgen dem Profil, nicht der Sprache |
 | Countdown | Karte eine Minute offen lassen | Minuten zählen herunter ohne neues Sensor-Update; Abgefahrene verschwinden nach 30 s |
 | Nicht verfügbar | Sensor `unavailable` | „Abfahrten nicht verfügbar“, kein Fehler |
 | Tippen | Zeile oder Hero tippen / Enter | Mehr-Infos des Sensors |
