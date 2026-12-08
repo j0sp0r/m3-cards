@@ -13,6 +13,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   emptied icon field falls back to the speaker instead of a blank. The icon
   field sits under the name in the editor, whatever the layout. Thanks,
   @vcdx71 (#114).
+- **Room card:** a template in a nested card's `visible` or `hidden` was never
+  rendered, so the card stayed hidden. It is now resolved by the room card,
+  while the nested card's own templates are still left to it. Thanks, @eikw
+  (#116).
 
 ## [2.16.0] – 2026-12-07
 

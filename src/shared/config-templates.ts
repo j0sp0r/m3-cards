@@ -51,9 +51,17 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 const NON_CARD_TYPES: ReadonlySet<string> = new Set(["consumer", "producer"]);
 
 /** A nested Lovelace card config: it has a `type`, so it is not ours to touch. */
-function isNestedCardConfig(value: unknown): boolean {
+function isNestedCardConfig(value: unknown): value is Record<string, unknown> {
   return isPlainObject(value) && typeof value.type === "string" && !NON_CARD_TYPES.has(value.type);
 }
+
+/**
+ * Fields on a nested card config that are evaluated by the outer card (for
+ * example `m3-room-card`'s `roomCardVisible`) rather than by the inner card.
+ * The inner card's own fields stay untouched, while its visibility templates
+ * are still subscribed and resolved by the outer card.
+ */
+const OUTER_OWNED_CARD_KEYS: readonly string[] = ["visible", "hidden"];
 
 /**
  * Every templated string the card owns, in walk order. Empty — the common case,
@@ -84,8 +92,28 @@ function walk(
       continue;
     }
     if (!isPlainObject(value) && !Array.isArray(value)) continue;
-    if (isNestedCardConfig(value)) continue; // see THE NESTED-CARD RULE above
+    if (isNestedCardConfig(value)) {
+      walkOuterOwnedCardFields(value, [...path, key], found, depth + 1);
+      continue; // see THE NESTED-CARD RULE above
+    }
     walk(value, [...path, key], found, depth + 1);
+  }
+}
+
+function walkOuterOwnedCardFields(
+  card: Record<string, unknown>,
+  path: readonly (string | number)[],
+  found: ConfigTemplateRef[],
+  depth: number,
+): void {
+  if (depth > MAX_DEPTH) return;
+  for (const key of OUTER_OWNED_CARD_KEYS) {
+    const value = card[key];
+    if (typeof value === "string") {
+      if (isTemplate(value)) found.push({ path: [...path, key], template: value });
+    } else if (isPlainObject(value) || Array.isArray(value)) {
+      walk(value, [...path, key], found, depth + 1);
+    }
   }
 }
 

@@ -70,6 +70,31 @@ describe("collectConfigTemplates", () => {
     expect(found).toEqual([{ path: ["title"], template: "{{ mine }}" }]);
   });
 
+  it("collects outer-owned visible and hidden templates on nested cards without touching their own fields", () => {
+    const found = collectConfigTemplates({
+      type: "custom:m3-room-card",
+      area: "living_room",
+      cards: [
+        {
+          type: "custom:mushroom-template-card",
+          primary: "{{ theirs }}",
+          visible: { template: "{{ is_state('switch.washer', 'on') }}" },
+        },
+        {
+          type: "custom:m3-button-card",
+          name: "{{ also_theirs }}",
+          hidden: "{{ is_state('binary_sensor.guest', 'off') }}",
+          visible: [{ template: "{{ a }}" }, { entity: "light.desk" }],
+        },
+      ],
+    });
+    expect(found).toEqual([
+      { path: ["cards", 0, "visible", "template"], template: "{{ is_state('switch.washer', 'on') }}" },
+      { path: ["cards", 1, "visible", 0, "template"], template: "{{ a }}" },
+      { path: ["cards", 1, "hidden"], template: "{{ is_state('binary_sensor.guest', 'off') }}" },
+    ]);
+  });
+
   it("still walks the root config, whose own type is its own", () => {
     const found = collectConfigTemplates({ type: "custom:m3-button-card", icon: "{{ i }}" });
     expect(found).toEqual([{ path: ["icon"], template: "{{ i }}" }]);
@@ -167,6 +192,23 @@ describe("applyConfigTemplates", () => {
   it("returns the same object when there is nothing to substitute", () => {
     const config = { name: "Kitchen" };
     expect(applyConfigTemplates(config, collectConfigTemplates(config), identity)).toBe(config);
+  });
+
+  it("resolves visible.template on a nested card while leaving the card's own templates untouched", () => {
+    const config = {
+      type: "custom:m3-room-card",
+      area: "living_room",
+      cards: [
+        {
+          type: "custom:mushroom-template-card",
+          primary: "{{ theirs }}",
+          visible: { template: "{{ ours }}" },
+        },
+      ],
+    };
+    const resolved = applyConfigTemplates(config, collectConfigTemplates(config), () => "True");
+    expect(resolved.cards[0].visible.template).toBe("True");
+    expect(resolved.cards[0].primary).toBe("{{ theirs }}");
   });
 
   it("ignores a path the config no longer has", () => {
