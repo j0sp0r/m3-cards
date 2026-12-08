@@ -1,6 +1,13 @@
-// Assembles README.md from docs/README.template.md + docs/cards/*.md.
+// Assembles README.md from docs/README.template.md + docs/cards/*.md, and one
+// page per card in cards/ from the same docs.
+//
+// The README once carried every card's full documentation and outgrew what
+// GitHub renders (512 KiB): past 2.16 it was cut off mid-page. It is now the
+// overview — the category tables and one short entry per card under its old
+// heading, so deep links still land — and each card's page in cards/ holds
+// the rest.
 // Pure mechanical merge, no LLM involved — run after editing any card doc.
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 
 const CATEGORY_HEADINGS = {
   energy: '🔌 Energy & power',
@@ -82,6 +89,43 @@ const orderedCards = [...cards].sort((a, b) => Number(a.section_order) - Number(
 const countedCards = cards.filter((c) => c.kind !== 'badge');
 const cardCount = countedCards.length + countedCards.filter((c) => c.also_type).length;
 
+// --- one page per card ---
+// A combined entry (two docs under one title) shares the first doc's page.
+const pageOf = new Map();
+for (const card of [...cards].sort((a, b) => Number(a.section_order) - Number(b.section_order))) {
+  if (!pageOf.has(card.title)) pageOf.set(card.title, card.file);
+}
+const pagePath = (card) => `cards/${pageOf.get(card.title)}`;
+
+const headingsIn = (md) => new Set([...md.matchAll(/^#{2,6} (.+)$/gm)].map((m) => anchor(m[1].trim())));
+const templateHeadings = headingsIn(readFileSync('docs/README.template.md', 'utf8'));
+const cardByAnchor = new Map(cards.map((c) => [anchor(c.title), c]));
+
+/**
+ * A card's body was written to sit inside the README: its pictures and links
+ * are relative to the repository root, and `#anchor` links may point at
+ * another card's section or at the README's own. On its own page in cards/
+ * each has to point where that now lives.
+ */
+function pageBody(card, body) {
+  const own = headingsIn(body);
+  const fixAnchor = (a) => {
+    if (own.has(a)) return `#${a}`;
+    const other = cardByAnchor.get(a);
+    if (other) return pageOf.get(other.title);
+    if (templateHeadings.has(a)) return `../README.md#${a}`;
+    for (const c of cards) if (c.title !== card.title && headingsIn(c.body).has(a)) return `${pageOf.get(c.title)}#${a}`;
+    return `#${a}`;
+  };
+  const fixPath = (u) => (/^(https?:|mailto:|\/|\.\.\/)/.test(u) ? u : `../${u}`);
+  // Paths first: the anchors rewritten after them are already page-relative.
+  return body
+    .replace(/\]\((?!#)([^)\s]+)\)/g, (_, u) => `](${fixPath(u)})`)
+    .replace(/(src|href)="(?!#)([^"]+)"/g, (_, k, u) => `${k}="${fixPath(u)}"`)
+    .replace(/\]\(#([^)\s]+)\)/g, (_, a) => `](${fixAnchor(a)})`)
+    .replace(/href="#([^"]+)"/g, (_, a) => `href="${fixAnchor(a)}"`);
+}
+
 // --- category tables (row order follows each card's own `table_order`) ---
 const categoryTables = CATEGORY_ORDER.map((key) => ({ key, heading: CATEGORY_HEADINGS[key], entries: [] }));
 const tableByKey = new Map(categoryTables.map((t) => [t.key, t]));
@@ -93,12 +137,12 @@ for (const card of cards) {
   }
   tableByKey.get(card.category).entries.push({
     order: Number(card.table_order),
-    row: `| [${card.display}](#${anchor(card.title)}) | \`${card.type}\` | ${card.summary} |`,
+    row: `| [${card.display}](${pagePath(card)}) | \`${card.type}\` | ${card.summary} |`,
   });
   if (card.also_type) {
     tableByKey.get(card.category).entries.push({
       order: Number(card.also_table_order),
-      row: `| [${card.also_display}](#${anchor(card.title)}) | \`${card.also_type}\` | ${card.also_summary} |`,
+      row: `| [${card.also_display}](${pagePath(card)}) | \`${card.also_type}\` | ${card.also_summary} |`,
     });
   }
 }
@@ -113,16 +157,45 @@ const categoryTablesMd = categoryTables
   .join('\n\n');
 
 // --- card sections, in section_order, de-duplicating combined entries ---
+// The README keeps a short entry under each card's old heading, so a link to
+// README#m3-vacuum-card still lands; the documentation is on the card's page.
 const seenSlugs = new Set();
-const sectionsMd = orderedCards
-  .filter((card) => {
-    if (seenSlugs.has(card.title)) return false;
-    seenSlugs.add(card.title);
-    return true;
-  })
-  .map((card) => `## ${card.title}\n\n${card.body}`)
-  .join('\n')
-  .trimEnd();
+const sections = orderedCards.filter((card) => {
+  if (seenSlugs.has(card.title)) return false;
+  seenSlugs.add(card.title);
+  return true;
+});
+const sectionsMd = [
+  '## Card documentation',
+  '',
+  'Every card has its own page with its options, examples and pictures.',
+  '',
+  ...sections.map((card) => {
+    const also = cards.filter((c) => c.title === card.title);
+    const summary = also.map((c) => c.summary).join(' ');
+    return `### ${card.title}\n\n${summary} → [Documentation](${pagePath(card)})\n`;
+  }),
+].join('\n').trimEnd();
+
+rmSync('cards', { recursive: true, force: true });
+mkdirSync('cards');
+for (const card of sections) {
+  const parts = cards
+    .filter((c) => c.title === card.title)
+    .sort((a, b) => Number(a.section_order) - Number(b.section_order));
+  const page = [
+    `<!-- Generated by \`npm run docs\` from docs/cards/${parts.map((p) => p.file).join(', docs/cards/')}; edit those, not this file. -->`,
+    '',
+    `# ${card.title}`,
+    '',
+    `[← All cards](../README.md#the-cards)`,
+    '',
+    parts.map((p) => pageBody(card, p.body)).join('\n').trimEnd(),
+    '',
+  ].join('\n');
+  writeFileSync(`cards/${pageOf.get(card.title)}`, page);
+}
+console.log(`cards/: ${sections.length} card pages.`);
 
 // --- assemble ---
 // Note: replacement must be a function, not a string — a literal "$`"/"$&"/

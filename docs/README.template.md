@@ -139,8 +139,10 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
   <a href="https://github.com/j0sp0r/m3-cards/releases/download/v2.6.0/m3-cards-2.6-phone.mp4">phone</a>
 </sub></p>
 
+## The cards
+
 New here? Start with the category that matches what you want to show — every
-card links to its full documentation further down.
+card links to its own page with the full documentation.
 
 {{CATEGORY_TABLES}}
 
@@ -383,7 +385,7 @@ already here were his finds as well: every auto-discovering card refetched the
 whole entity registry instead of reading the copy the frontend already holds,
 and opening Home Assistant's card picker ran a full-house scan nine times over.
 
-The card and editor sections above for those three cards are largely his prose,
+The card and editor sections for those three cards are largely his prose,
 lightly adapted.
 
 ## License
