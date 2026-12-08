@@ -5,6 +5,8 @@ import {
   DEFAULT_NETWORK_MAX_ITEMS,
   DEFAULT_NETWORK_RADIUS,
   DEFAULT_NETWORK_RECONNECTS,
+  DEFAULT_NETWORK_LATENCY_FAIR,
+  DEFAULT_NETWORK_LATENCY_GOOD,
   DEFAULT_NETWORK_SIGNAL_FAIR,
   DEFAULT_NETWORK_SIGNAL_GOOD,
   DEFAULT_NETWORK_WEAK_SIGNAL,
@@ -68,9 +70,16 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
       { name: "router_download", selector: { entity: { domain: ["sensor"] } } },
       { name: "router_upload", selector: { entity: { domain: ["sensor"] } } },
       { name: "router_signal", selector: { entity: { domain: ["sensor"] } } },
-      { name: "router_latency", selector: { entity: { domain: ["sensor"] } } },
       { name: "router_signal_good", selector: { number: { min: -140, max: 0, mode: "box", unit_of_measurement: "dBm" } } },
       { name: "router_signal_fair", selector: { number: { min: -140, max: 0, mode: "box", unit_of_measurement: "dBm" } } },
+      // Each sensor sits right above its own thresholds (#102).
+      { name: "router_latency", selector: { entity: { domain: ["sensor"] } } },
+      ...(this._config?.router?.latency
+        ? [
+            { name: "router_latency_good", selector: { number: { min: 0, max: 5000, mode: "box", unit_of_measurement: "ms" } } },
+            { name: "router_latency_fair", selector: { number: { min: 0, max: 5000, mode: "box", unit_of_measurement: "ms" } } },
+          ]
+        : []),
       { name: "router_data_used", selector: { entity: { domain: ["sensor"] } } },
     ];
   }
@@ -137,6 +146,8 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
       router_latency: "editor_net_latency",
       router_signal_good: "editor_net_signal_good",
       router_signal_fair: "editor_net_signal_fair",
+      router_latency_good: "editor_net_latency_good",
+      router_latency_fair: "editor_net_latency_fair",
       router_data_used: "editor_net_data_used",
       device_trackers: "editor_net_trackers",
       integrations: "editor_net_integrations",
@@ -198,6 +209,13 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
       if (typeof fair === "number" && fair !== DEFAULT_NETWORK_SIGNAL_FAIR) router.signal_thresholds.fair = fair;
       if (!Object.keys(router.signal_thresholds).length) delete router.signal_thresholds;
     }
+    // Kept even while the fields are hidden, so a YAML value survives an edit.
+    const lGood = v.router_latency_good;
+    const lFair = v.router_latency_fair;
+    const latency: { good?: number; fair?: number } = {};
+    if (typeof lGood === "number" && lGood !== DEFAULT_NETWORK_LATENCY_GOOD) latency.good = lGood;
+    if (typeof lFair === "number" && lFair !== DEFAULT_NETWORK_LATENCY_FAIR) latency.fair = lFair;
+    if (Object.keys(latency).length) router.latency_thresholds = latency;
     const next = { ...this._config };
     if (Object.keys(router).length) next.router = router;
     else delete next.router;
@@ -251,6 +269,8 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
     const routerData: Record<string, unknown> = {
       router_signal_good: r.signal_thresholds?.good ?? DEFAULT_NETWORK_SIGNAL_GOOD,
       router_signal_fair: r.signal_thresholds?.fair ?? DEFAULT_NETWORK_SIGNAL_FAIR,
+      router_latency_good: r.latency_thresholds?.good ?? DEFAULT_NETWORK_LATENCY_GOOD,
+      router_latency_fair: r.latency_thresholds?.fair ?? DEFAULT_NETWORK_LATENCY_FAIR,
     };
     for (const f of ROUTER_FIELDS) routerData[`router_${f}`] = r[f] ?? "";
     return html`

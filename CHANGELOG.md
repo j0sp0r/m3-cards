@@ -6,6 +6,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Network card:** the latency thresholds (`latency_thresholds`, good up to
+  30 ms, fair up to 80 ms) can be set in the editor, right under the latency
+  sensor, which now follows the signal thresholds instead of splitting them
+  from their sensor. The editor also kept dropping thresholds set in YAML.
+  Thanks, @Nuuki9 (#102).
+
 ### Fixed
 
 - **Media card:** a custom `icon` now shows everywhere the player is named —
