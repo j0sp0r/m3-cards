@@ -690,7 +690,10 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   private _shownBattery(): { level?: number; charging: boolean } {
     const battery = this._battery();
     const show = this._config!.show_battery ?? "always";
-    const hide = show === "never" || (show === "not_full" && (battery.level ?? 0) >= 100 && !battery.charging);
+    // "not_full" goes by the number the pill would show, and ignores charging:
+    // most robots keep reporting "charging" on the dock at 100 % (#105).
+    const full = battery.level !== undefined && Math.round(battery.level) >= 100;
+    const hide = show === "never" || (show === "not_full" && full);
     return { level: hide ? undefined : battery.level, charging: battery.charging };
   }
 
@@ -849,14 +852,8 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     const cfg = this._config!;
     const state = this.hass!.states[cfg.entity];
     const name = cfg.name ?? state.attributes.friendly_name ?? cfg.entity;
-    const battery = this._battery();
-    const { charging } = battery;
     // show_battery (#105): "never", or "not_full" — hidden at 100 %.
-    const showBattery = cfg.show_battery ?? "always";
-    const level =
-      showBattery === "never" || (showBattery === "not_full" && (battery.level ?? 0) >= 100 && !charging)
-        ? undefined
-        : battery.level;
+    const { level, charging } = this._shownBattery();
 
     const trailing = html`
       ${level !== undefined

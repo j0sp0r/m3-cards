@@ -17,6 +17,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   rendered, so the card stayed hidden. It is now resolved by the room card,
   while the nested card's own templates are still left to it. Thanks, @eikw
   (#116).
+- **Vacuum card:** `show_battery: not_full` now hides the battery at 100 % on
+  the dock too. A docked robot counts as charging, and that kept the pill on
+  screen. Thanks, @SanderRutten (#105).
 
 ## [2.16.0] – 2026-12-07
 
