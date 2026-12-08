@@ -132,7 +132,9 @@ tasks:
 ```
 
 A `water_level_entity` (a `binary_sensor`, on = low) that reports low adds a
-"Top up the water" row. An `input_button` as the helper works too, without
+"Top up the water" row. `leak_entities` — leak sensors around the tank, `on`
+meaning wet — put a red "Water leak" row naming the sensor at the very top of
+the list while any of them is wet; tapping it opens the sensor. An `input_button` as the helper works too, without
 the undo; an `action` on a task runs that instead of stamping the time.
 
 ### Camera
@@ -248,6 +250,7 @@ notification — clears the notification from the phones again.
 | `cleaning_entity` / `cleaning_interval` / `cleaning_interval_entity` | string / number / string | – / `14` / – | The cleaning task |
 | `tasks` | list of `{name, icon, last, interval_days, daily, due_time, button_label, action}` | – | More care tasks |
 | `water_level_entity` | string | – | `binary_sensor`, on = low: a care row |
+| `leak_entities` | list | – | Leak sensors (`binary_sensor`, on = wet): a red care row at the top while any is wet |
 | `camera_entity` / `camera_mode` | string / `button` \| `banner` \| `none` | – / `button` | The camera |
 | `camera_refresh` | number | `10` | Banner refresh in seconds (`0` = off) |
 | `tap_action` | action | `more-info` | Compact: what a tap does |

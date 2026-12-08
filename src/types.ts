@@ -2060,6 +2060,11 @@ export interface M3AquariumCardConfig extends NotifyConfigBase, DetailModeConfig
   tds_entity?: string;
   power_entity?: string;
   water_level_entity?: string;
+  /**
+   * Leak sensors around the tank (`binary_sensor`, on = wet). Any one that
+   * reports wet puts a red row at the top of the care list (#117).
+   */
+  leak_entities?: string[];
   cleaning_entity?: string;
   cleaning_interval?: number;
   cleaning_interval_entity?: string;

@@ -123,6 +123,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
       { name: "ph_entity", selector: { entity: { domain: "sensor" } } },
       { name: "tds_entity", selector: { entity: { domain: "sensor" } } },
       { name: "water_level_entity", selector: { entity: { domain: "binary_sensor" } } },
+      { name: "leak_entities", selector: { entity: { domain: "binary_sensor", multiple: true } } },
       { name: "power_entity", selector: { entity: { domain: "sensor", device_class: "power" } } },
     ];
   }
@@ -333,6 +334,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
       ph_entity: "editor_aquarium_ph_entity",
       tds_entity: "editor_aquarium_tds_entity",
       water_level_entity: "editor_aquarium_water_level_entity",
+      leak_entities: "editor_aquarium_leak_entities",
       power_entity: "editor_aquarium_power_entity",
       heater_power_entity: "editor_aquarium_heater_power_entity",
       camera_entity: "editor_aquarium_camera_entity",
@@ -376,6 +378,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
     for (const key of ["target", "target_entity", "tolerance", "scale_min", "scale_max"]) {
       if (next[key] === "" || next[key] === undefined || next[key] === null) delete next[key];
     }
+    if (Array.isArray(next.leak_entities) && !next.leak_entities.length) delete next.leak_entities;
     this._config = next as unknown as M3AquariumCardConfig;
     fireEvent(this, "config-changed", { config: this._config });
   }
@@ -848,6 +851,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
       ph_entity: this._config.ph_entity,
       tds_entity: this._config.tds_entity,
       water_level_entity: this._config.water_level_entity,
+      leak_entities: this._config.leak_entities ?? [],
       power_entity: this._config.power_entity,
     };
     const cameraData = {

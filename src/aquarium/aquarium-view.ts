@@ -148,6 +148,7 @@ export class M3AquariumView extends LitElement {
       c.tds_entity,
       c.power_entity,
       c.water_level_entity,
+      ...(c.leak_entities ?? []),
       c.camera_entity,
       c.schedule_entity,
       c.collapse_state_entity,
@@ -246,6 +247,20 @@ export class M3AquariumView extends LitElement {
   private _care(now: Date): CareRow[] {
     const cfg = this._config!;
     const rows: CareRow[] = [];
+    // A leak comes before anything else on the list, in red (#117).
+    for (const id of cfg.leak_entities ?? []) {
+      const st = this._st(id);
+      if (st?.state !== "on") continue;
+      rows.push({
+        key: `leak:${id}`,
+        icon: "mdi:water-alert",
+        name: this._t("aq_leak"),
+        status: (st.attributes.friendly_name as string | undefined) ?? id,
+        due: true,
+        alert: true,
+        entity: id,
+      });
+    }
     for (const task of aquariumTasks(cfg)) {
       const st = this._st(task.entity);
       const interval = this._num(task.intervalEntity);

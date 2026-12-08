@@ -11,6 +11,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Calendar card:** `all_day_style: compact` — all-day events in the agenda
   as a slim row of bar, marker and title, without the "all day" column, about
   half as tall. Thanks, @ilCapitano25 (#115).
+- **Aquarium card:** `leak_entities` — leak sensors around the tank. While one
+  is wet, a red "Water leak" row naming it heads the care list. Thanks,
+  @duylong (#117).
 
 ### Changed
 
