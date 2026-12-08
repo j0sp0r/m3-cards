@@ -18,6 +18,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   the overview cards, so helper switches can be kept off every room card with
   one label instead of a long `excluded_entities` list. Thanks, @commanderf
   (#118).
+- **Openings card:** `show_chips_when_closed` keeps the sensors' chips when
+  everything is closed, so each stays a tap away from its history. Thanks,
+  @duylong (#119).
 
 ### Changed
 

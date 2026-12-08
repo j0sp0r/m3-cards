@@ -33,6 +33,7 @@ const DEFAULTS: Record<string, unknown> = {
   warn_after_minutes: DEFAULT_OPENINGS_WARN_AFTER_MIN,
   cold_below: DEFAULT_OPENINGS_COLD_BELOW,
   max_chips: DEFAULT_OPENINGS_MAX_CHIPS,
+  show_chips_when_closed: false,
   animation: "auto",
 };
 
@@ -192,6 +193,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
       warn_after_minutes: "editor_openings_warn_after_minutes",
       cold_below: "editor_openings_cold_below",
       max_chips: "editor_openings_max_chips",
+      show_chips_when_closed: "editor_openings_show_chips_when_closed",
       tap_action: "editor_tap_action",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
@@ -314,11 +316,20 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
         <ha-expansion-panel outlined .header=${this._t("editor_supply_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            ${this._form({ title: cfg.title, icon: cfg.icon, max_chips: cfg.max_chips ?? DEFAULT_OPENINGS_MAX_CHIPS }, [
-              { name: "title", selector: { text: {} } },
-              { name: "icon", selector: { icon: {} } },
-              { name: "max_chips", selector: { number: { min: 0, max: 20, mode: "box" } } },
-            ])}
+            ${this._form(
+              {
+                title: cfg.title,
+                icon: cfg.icon,
+                max_chips: cfg.max_chips ?? DEFAULT_OPENINGS_MAX_CHIPS,
+                show_chips_when_closed: cfg.show_chips_when_closed ?? false,
+              },
+              [
+                { name: "title", selector: { text: {} } },
+                { name: "icon", selector: { icon: {} } },
+                { name: "max_chips", selector: { number: { min: 0, max: 20, mode: "box" } } },
+                { name: "show_chips_when_closed", selector: { boolean: {} } },
+              ],
+            )}
           </div>
         </ha-expansion-panel>
 

@@ -4496,6 +4496,11 @@ export interface M3OpeningsCardConfig extends DetailModeConfig {
   cold_below?: number;
   /** Closed and missing sensors shown as chips before "+N". Default 4. */
   max_chips?: number;
+  /**
+   * Keep the closed sensors' chips when everything is closed, so each stays
+   * a tap away from its history (#119). Off: the single "all closed" line.
+   */
+  show_chips_when_closed?: boolean;
   /** Default action for every row and chip; an entry's own tap_action wins. */
   tap_action?: HaActionConfig;
   color_open?: string;

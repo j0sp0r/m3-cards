@@ -69,7 +69,8 @@ A list turns discovery off; `auto_discover: true` turns it back on.
   "+N" chip opens the rest. Unreachable ones come first, neutral with a
   warning icon, and the subtitle counts them.
 - **All closed:** one line — a green lock, "Last opened: Kitchen, until
-  14:12", and an "All closed" pill.
+  14:12", and an "All closed" pill. With `show_chips_when_closed: true` the
+  chips stay below it, so every sensor is still a tap away from its history.
 - A tap on a row or chip opens its details, or runs `tap_action` — the
   entry's own, else the card's.
 
@@ -85,6 +86,7 @@ A list turns discovery off; `auto_discover: true` turns it back on.
 | `warn_after_minutes` | `15` | Minutes open before a row warns |
 | `cold_below` | `10` | Outdoor temperature below which it warns |
 | `max_chips` | `4` | Chips before "+N" |
+| `show_chips_when_closed` | `false` | Keep the chips when everything is closed |
 | `tap_action` | `more-info` | For every row and chip |
 | `color_open`, `color_warn`, `color_closed` | amber, red, green | The three states |
 | `card_background`, `text_color`, `secondary_text_color` | — | The card's own colours |

@@ -384,7 +384,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
             subtitle: this._subtitle(summary, rows, closed, missing),
             right: this._headerRight(summary, open.length),
           })}
-          ${this._renderOpen(open, colorOpen)} ${summary === "clear" ? nothing : this._renderChips(missing, closed)}
+          ${this._renderOpen(open, colorOpen)} ${summary === "clear" && !cfg.show_chips_when_closed ? nothing : this._renderChips(missing, closed)}
         </div>
       </ha-card>
     `;
