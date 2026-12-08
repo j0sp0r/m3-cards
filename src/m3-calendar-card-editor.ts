@@ -212,6 +212,18 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
       { name: "show_add_event", selector: { boolean: {} } },
       { name: "show_calendar_name", selector: { boolean: {} } },
       {
+        name: "all_day_style",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "default", label: this._t("editor_calendar_all_day_default") },
+              { value: "compact", label: this._t("editor_calendar_all_day_compact") },
+            ],
+          },
+        },
+      },
+      {
         name: "font_scale",
         selector: { number: { min: 0.75, max: 2, step: 0.05, mode: "slider" } },
       },
@@ -259,6 +271,7 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
       show_calendar_filter: "editor_calendar_filter",
       show_add_event: "editor_calendar_add_event",
       show_calendar_name: "editor_calendar_show_calendar_name",
+      all_day_style: "editor_calendar_all_day_style",
       font_scale: "editor_calendar_font_scale",
       tap_action: "editor_calendar_tap",
       navigation_path: "editor_calendar_path",
@@ -348,6 +361,7 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
                 show_calendar_filter: cfg.show_calendar_filter ?? false,
                 show_add_event: cfg.show_add_event ?? false,
                 show_calendar_name: cfg.show_calendar_name ?? false,
+                all_day_style: cfg.all_day_style ?? "default",
                 font_scale: cfg.font_scale ?? 1,
                 tap_action: cfg.tap_action ?? "detail",
                 navigation_path: cfg.navigation_path ?? "",

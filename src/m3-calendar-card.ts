@@ -239,6 +239,45 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     this._ticker?.disconnect();
     this._ticker = undefined;
     window.clearTimeout(this._dialogTimer);
+    this._unfollowDialog();
+  }
+
+  /**
+   * A dialog sits over the whole card, and centred on it a tall agenda puts
+   * it off screen (#115). `position: fixed` would not help: a glass theme's
+   * backdrop filter or a sections view makes the card the box `fixed` is
+   * measured against. So the scrim keeps covering the card, and its padding
+   * shrinks the area the sheet is centred in to the part of the card that is
+   * on screen — measured again while the page scrolls under the open dialog.
+   */
+  private _dialogFollower?: () => void;
+
+  private _placeDialog = (): void => {
+    const scrim = this.shadowRoot?.querySelector<HTMLElement>(".scrim");
+    if (!scrim) return;
+    const rect = scrim.getBoundingClientRect();
+    const viewport = window.visualViewport?.height ?? window.innerHeight;
+    const top = Math.max(0, -rect.top);
+    const bottom = Math.max(0, rect.bottom - viewport);
+    // Too little of the card on screen to hold a sheet: centre on the card.
+    const fits = rect.height - top - bottom >= 240;
+    scrim.style.paddingTop = fits && top ? `${top + 12}px` : "";
+    scrim.style.paddingBottom = fits && bottom ? `${bottom + 12}px` : "";
+  };
+
+  private _followDialog(): void {
+    this._placeDialog();
+    if (this._dialogFollower) return;
+    this._dialogFollower = () => requestAnimationFrame(this._placeDialog);
+    window.addEventListener("scroll", this._dialogFollower, { capture: true, passive: true });
+    window.addEventListener("resize", this._dialogFollower, { passive: true });
+  }
+
+  private _unfollowDialog(): void {
+    if (!this._dialogFollower) return;
+    window.removeEventListener("scroll", this._dialogFollower, { capture: true });
+    window.removeEventListener("resize", this._dialogFollower);
+    this._dialogFollower = undefined;
   }
 
   private _tick(now: number): void {
@@ -250,6 +289,10 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    if (changed.has("_dialogEvent") || changed.has("_draft")) {
+      if (this._dialogEvent || this._draft) this._followDialog();
+      else this._unfollowDialog();
+    }
     if (changed.has("_config") || changed.has("_view") || changed.has("_monthAnchor")) {
       void this._load();
     }
@@ -845,10 +888,11 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       calendarName,
     ].filter(Boolean);
     const onTap = (): void => this._openEvent(event);
+    const compact = event.allDay && this._config?.all_day_style === "compact";
 
     return html`
       <div
-        class="event ${past ? "past" : ""} ${running ? "running" : ""}"
+        class="event ${past ? "past" : ""} ${running ? "running" : ""} ${compact ? "compact" : ""}"
         style=${buildCssVars({
           "m3c-bar": color,
           "m3c-run-tint": running ? tintOn(this, color, undefined, CALENDAR_RUNNING_TINT) : undefined,
@@ -860,7 +904,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
         @click=${onTap}
         @keydown=${activateOnKey(onTap)}
       >
-        <div class="time">
+        <div class="time" ?hidden=${compact}>
           ${event.allDay
             ? html`<span class="all-day">${this._t("calendar_all_day")}</span>`
             : html`
@@ -871,7 +915,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
         <span class="bar"></span>
         <div class="body">
           <div class="title">${this._label(calendar)}${event.summary}</div>
-          ${subParts.length ? html`<div class="sub">${subParts.join(" · ")}</div>` : nothing}
+          ${subParts.length && !compact ? html`<div class="sub">${subParts.join(" · ")}</div>` : nothing}
         </div>
         ${running ? html`<span class="now-badge">${this._t("calendar_now")}</span>` : nothing}
       </div>
@@ -1229,6 +1273,17 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
     .event.running {
       background: var(--m3c-run-tint);
+    }
+
+    /* all_day_style: compact (#115) — the bar, the marker and the title. The
+       bar keeps the row recognisable as an event; the time column is dropped,
+       so an all-day row is about half as tall as a timed one. */
+    .event.compact {
+      padding-block: 5px;
+    }
+
+    .event .time[hidden] {
+      display: none;
     }
 
     .time {

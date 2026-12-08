@@ -113,6 +113,7 @@ entities:
 | `show_calendar_filter` | `false` | A chip per calendar under the header that switches it off and on; each device remembers its choice |
 | `show_add_event` | `false` | A + button in the header for a new event — title, calendar, day, all-day or a time — through `calendar.create_event`. Shown only where a calendar takes new events (Local Calendar, CalDAV, Google and others) |
 | `show_calendar_name` | `false` | The event's calendar after its location (agenda) or before its time (the month's day list) |
+| `all_day_style` | `default` | All-day events in the agenda: `default` gives them the time column with an "all day" label, `compact` a slim row of only the bar, the marker and the title — for days with several of them |
 | `font_scale` | `1` | Size of the event text, 0.75–2 — times, titles, day headings, the day list. `1.4` suits a wall panel; the header stays as it is |
 | `tap_action` | `detail` | `detail`, `more-info`, `navigate`, `none` |
 | `navigation_path` | `/calendar` | Where `navigate` goes, and the dialog's button |

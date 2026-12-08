@@ -6,6 +6,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- **Calendar card:** `all_day_style: compact` — all-day events in the agenda
+  as a slim row of bar, marker and title, without the "all day" column, about
+  half as tall. Thanks, @ilCapitano25 (#115).
+
 ### Changed
 
 - **Network card:** the latency thresholds (`latency_thresholds`, good up to
@@ -16,6 +22,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Calendar card:** the event and new-event dialogs open in the middle of the
+  part of the card that is on screen, and stay there while the page scrolls.
+  On a tall agenda they used to open in the middle of the card, off screen
+  (#115).
 - **Media card:** a custom `icon` now shows everywhere the player is named —
   also when it is off or idle and on the `full` layout's device chip — and an
   emptied icon field falls back to the speaker instead of a blank. The icon

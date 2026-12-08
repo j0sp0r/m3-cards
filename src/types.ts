@@ -3604,6 +3604,12 @@ export interface M3CalendarCardConfig extends DetailModeConfig {
   font_scale?: number;
   /** The event's calendar beside its location or time (#48). */
   show_calendar_name?: boolean;
+  /**
+   * All-day events in the agenda: `default` gives them the time column with
+   * an "all day" label like any other row; `compact` a slim row of bar,
+   * marker and title, for days with several of them (#115).
+   */
+  all_day_style?: "default" | "compact";
 
   tap_action?: "detail" | "more-info" | "navigate" | "none";
   /** Where `navigate` goes; also the target of the dialog's calendar button. */
