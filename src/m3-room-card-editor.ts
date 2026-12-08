@@ -24,7 +24,7 @@ import {
   listRow,
   type SchemaEntry,
 } from "./shared/editor-helpers";
-import { areaEntityIds, listAreas } from "./shared/ha-registry";
+import { areaEntityIds, labelFilter, listAreas } from "./shared/ha-registry";
 import {
   initAppearanceState,
   radiusPresetPatch,
@@ -237,7 +237,10 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
   private _entitiesOf(domain: string): string[] {
     const cfg = this._config;
     if (!this.hass || !cfg?.area) return [];
-    return areaEntityIds(this.hass, cfg.area).filter((id) => id.startsWith(`${domain}.`));
+    // What the label filter leaves out is not offered either: the list is
+    // the card's, one switch per device it actually shows.
+    const labelled = labelFilter(this.hass, cfg.include_labels, cfg.exclude_labels);
+    return areaEntityIds(this.hass, cfg.area).filter((id) => id.startsWith(`${domain}.`) && labelled(id));
   }
 
   private _entityName(entityId: string): string {
@@ -495,6 +498,9 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
     const next: Record<string, unknown> = { ...this._config, ...patch };
     if (next.area_picture === "none") delete next.area_picture;
     if (Array.isArray(next.folded_sensors) && next.folded_sensors.length === 0) delete next.folded_sensors;
+    for (const key of ["include_labels", "exclude_labels"]) {
+      if (Array.isArray(next[key]) && (next[key] as unknown[]).length === 0) delete next[key];
+    }
     for (const key of [
       "name",
       "icon",
@@ -571,6 +577,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
     if (schema.name === "mode") return this._t("editor_room_mode_helper");
     if (schema.name === "tap_action") return this._t("editor_room_tap_action_helper");
     if (schema.name === "icon_tap_action") return this._t("editor_room_icon_tap_action_helper");
+    if (schema.name === "include_labels") return this._t("editor_room_include_labels_helper");
     if (schema.name === "visible_template")
       return this._t("editor_room_card_visible_template_helper");
     return undefined;
@@ -579,6 +586,8 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       shape_by_state: "editor_shape_by_state",
+      include_labels: "editor_todo_include_labels",
+      exclude_labels: "editor_todo_exclude_labels",
       area: "editor_room_area",
       area_picture: "editor_room_picture",
       name: "editor_name",
@@ -894,6 +903,17 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
           <ha-icon slot="leading-icon" icon="mdi:view-grid-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_room_categories_hint")}</div>
+            <ha-form
+              .hass=${this.hass}
+              .data=${{ include_labels: cfg.include_labels ?? [], exclude_labels: cfg.exclude_labels ?? [] }}
+              .schema=${[
+                { name: "include_labels", selector: { label: { multiple: true } } },
+                { name: "exclude_labels", selector: { label: { multiple: true } } },
+              ]}
+              .computeLabel=${this._computeLabel}
+              .computeHelper=${this._computeHelper}
+              @value-changed=${this._valueChanged}
+            ></ha-form>
             ${detected.map(
               ({ domain, count }, index) => html`
                 <div class="cat">

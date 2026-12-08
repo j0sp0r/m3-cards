@@ -699,6 +699,27 @@ interface AreaCache {
 // version per area no matter how many room cards ask for it.
 const areaCache = new WeakMap<object, AreaCache>();
 
+/**
+ * A label filter over an entity's own labels and its device's, the way the
+ * overview cards read them: an exclusion always wins, and an include list,
+ * when given, keeps only what carries one of its labels.
+ */
+export function labelFilter(
+  hass: HomeAssistant,
+  include: string[] | undefined,
+  exclude: string[] | undefined,
+): (entityId: string) => boolean {
+  if (!include?.length && !exclude?.length) return () => true;
+  const registry = hass.entities as unknown as Record<string, { device_id?: string | null; labels?: string[] }> | undefined;
+  const devices = hass.devices as unknown as Record<string, { labels?: string[] }> | undefined;
+  const filter = buildEntityFilterPredicate({ include_labels: include, exclude_labels: exclude });
+  return (entityId) => {
+    const entry = registry?.[entityId];
+    const device = entry?.device_id ? devices?.[entry.device_id] : undefined;
+    return filter({ entityId, labels: [...(entry?.labels ?? []), ...(device?.labels ?? [])] });
+  };
+}
+
 export function areaEntityIds(hass: HomeAssistant, areaId: string): string[] {
   const registry = hass.entities as unknown as Record<string, RegistryEntity> | undefined;
   const devices = hass.devices as unknown as Record<string, { area_id?: string | null }> | undefined;

@@ -83,7 +83,7 @@ import {
 } from "./shared/color-config";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { formatNumber } from "./shared/formatting";
-import { areaEntityIds, areaInfo } from "./shared/ha-registry";
+import { areaEntityIds, areaInfo, labelFilter } from "./shared/ha-registry";
 import { guessRoomIcon } from "./shared/room-icons";
 import { cssUrl } from "./shared/css-safe";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
@@ -442,8 +442,10 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     for (const c of this._config.categories ?? []) {
       if (c.entities?.length) only.set(c.domain, new Set(c.entities));
     }
+    const labelled = labelFilter(this.hass, this._config.include_labels, this._config.exclude_labels);
     return areaEntityIds(this.hass, this._config.area).filter((id) => {
       if (drop.has(id)) return false;
+      if (!labelled(id)) return false;
       const keep = only.get(id.split(".")[0]);
       return !keep || keep.has(id);
     });

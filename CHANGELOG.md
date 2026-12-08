@@ -14,6 +14,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Aquarium card:** `leak_entities` — leak sensors around the tank. While one
   is wet, a red "Water leak" row naming it heads the care list. Thanks,
   @duylong (#117).
+- **Room card:** `include_labels` and `exclude_labels`, the label filters of
+  the overview cards, so helper switches can be kept off every room card with
+  one label instead of a long `excluded_entities` list. Thanks, @commanderf
+  (#118).
 
 ### Changed
 

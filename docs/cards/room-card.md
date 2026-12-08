@@ -203,6 +203,8 @@ area_picture: banner
 | `category_order` | list | – | Domains in the order you want them; the rest follow behind |
 | `hidden_categories` | list | – | |
 | `excluded_entities` | list | – | Individual devices to leave out, whatever category they fall into |
+| `include_labels` | list | – | Only the area's devices carrying one of these labels — on the entity or on its device — as on the overview cards |
+| `exclude_labels` | list | – | The area's devices carrying any of these labels are left out; an exclusion wins over an include |
 | `category_tap` | `list` \| `toggle` | `list` | What a tap does when a tile holds several devices |
 | `categories` | list | – | Per category: `{ domain, name, icon, color, hidden, badge, tap_action, entities }`. `entities` keeps only the devices named there, for a room where naming two beats excluding thirteen |
 | `show_sensors` | boolean | `true` | |

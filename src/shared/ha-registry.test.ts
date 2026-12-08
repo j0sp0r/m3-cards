@@ -9,6 +9,7 @@ import {
   discoverPersonEntities,
   entityShortName,
   isHiddenEntity,
+  labelFilter,
 } from "./ha-registry";
 import type { HomeAssistant, HassEntity } from "../types";
 
@@ -384,5 +385,30 @@ describe("entityShortName", () => {
     expect(entityShortName(hass, "light.hall")).toBe("HallSwitch");
     expect(entityShortName(hass, "light.loose")).toBe("Porch");
     expect(entityShortName(hass, "light.hallway2")).toBe("Hallway lamp");
+  });
+});
+
+describe("labelFilter (#118)", () => {
+  const hass = {
+    entities: {
+      "switch.crib": { entity_id: "switch.crib", device_id: "plug", labels: [] },
+      "switch.hcl": { entity_id: "switch.hcl", device_id: "hue", labels: ["helper"] },
+      "light.ceiling": { entity_id: "light.ceiling", device_id: "hue", labels: [] },
+    },
+    devices: { plug: { labels: ["room"] }, hue: { labels: [] } },
+  } as unknown as HomeAssistant;
+
+  it("passes everything without labels to filter by", () => {
+    expect(["switch.crib", "switch.hcl"].filter(labelFilter(hass, undefined, []))).toEqual(["switch.crib", "switch.hcl"]);
+  });
+
+  it("drops an entity whose own label is excluded", () => {
+    const keep = labelFilter(hass, undefined, ["helper"]);
+    expect(["switch.crib", "switch.hcl", "light.ceiling"].filter(keep)).toEqual(["switch.crib", "light.ceiling"]);
+  });
+
+  it("keeps only what carries an included label, its device's counting too", () => {
+    const keep = labelFilter(hass, ["room"], undefined);
+    expect(["switch.crib", "switch.hcl", "light.ceiling"].filter(keep)).toEqual(["switch.crib"]);
   });
 });

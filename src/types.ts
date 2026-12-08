@@ -3355,6 +3355,13 @@ export interface M3RoomCardConfig extends DetailModeConfig {
   strip_area_name?: boolean;
   /** Individual entities to leave out, whatever category they fall into. */
   excluded_entities?: string[];
+  /**
+   * Only the area's entities carrying one of these labels (on the entity or
+   * its device), as on the overview cards (#118).
+   */
+  include_labels?: string[];
+  /** The area's entities carrying any of these labels are left out (#118). */
+  exclude_labels?: string[];
   /** What a tap on a category holding several devices does. */
   category_tap?: "list" | "toggle";
   show_sensors?: boolean;
