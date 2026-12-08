@@ -6,6 +6,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Media card:** a custom `icon` now shows everywhere the player is named —
+  also when it is off or idle and on the `full` layout's device chip — and an
+  emptied icon field falls back to the speaker instead of a blank. The icon
+  field sits under the name in the editor, whatever the layout. Thanks,
+  @vcdx71 (#114).
+
 ## [2.16.0] – 2026-12-07
 
 ### Upgrading

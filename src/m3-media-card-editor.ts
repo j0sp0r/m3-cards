@@ -49,6 +49,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
     const isMini = layout === "mini";
     return [
       { name: "name", selector: { text: {} } },
+      { name: "icon", selector: { icon: {} } },
       {
         name: "playing_layout",
         selector: {
@@ -109,9 +110,6 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           ]),
       { name: "show_volume", selector: { boolean: {} } },
       { name: "volume_only", selector: { boolean: {} } },
-      ...(this._config?.volume_only || (isCompact && this._config?.show_device_chip === true)
-        ? [{ name: "icon", selector: { icon: {} } }]
-        : []),
       ...(this._config?.volume_only
         ? [
             {
