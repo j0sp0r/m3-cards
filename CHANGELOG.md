@@ -22,6 +22,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   `collapse_memory` and `collapse_state_entity`, as on the lights overview.
   Folded, the header with its average and the outlier chip stays. Thanks,
   @commanderf (#126).
+- **Media card:** `hide_when_idle` hides the card while there is nothing to
+  resume: it shows while the player plays or is paused, and while it is idle
+  with a queue left where the integration reports one. Hidden, it takes no
+  space, so the conditional card around it can go. Thanks, @ilCapitano25
+  (#125).
 - **Calendar card:** `all_day_style: compact` — all-day events in the agenda
   as a slim row of bar, marker and title, without the "all day" column, about
   half as tall. Thanks, @ilCapitano25 (#115).

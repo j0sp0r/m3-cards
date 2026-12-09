@@ -181,6 +181,7 @@ artwork_action: output
 | `icon` | string | `mdi:speaker` | Custom player icon used in off/idle state, `volume_only`, `cassette`, the `full` device chip, and the compact player label |
 | `volume_down_action` / `volume_up_action` | action | – | Replace the slider with two step buttons running these actions, e.g. scripts sending IR codes to a soundbar. A player that can only step its volume gets the buttons without them, calling `volume_down` / `volume_up` |
 | `show_browser` | boolean | `true` | The library/queue section (only ever shown for players reporting `BROWSE_MEDIA`) |
+| `hide_when_idle` | boolean | `false` | Hide the card while there is nothing to resume: shown while playing, paused or buffering, and while idle with a queue still in it where the integration reports one; hidden when idle, off, in standby or unavailable otherwise. It takes no space then, like a conditional card |
 | `style` | `default` \| `cassette` | `default` | `cassette`: what is playing as a winding cassette (full layout) |
 | `year` | number \| string | – | Cassette: the release year, a template, an entity id or `attribute:<name>`; left out, the player's own |
 | `aging` | boolean | `true` | Cassette: the label yellows and spots with the record's age |

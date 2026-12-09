@@ -622,7 +622,49 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (this._pressTimer !== undefined) clearTimeout(this._pressTimer);
   }
 
+  // ---- hide_when_idle (#125) ---------------------------------------------------
+
+  /** The queue of an idle player, looked up once per stop: true when something is left in it. */
+  private _idleQueue?: boolean;
+  private _idleQueueKey?: string;
+
+  /** Playing, paused or buffering; idle only with a queue left, where the integration reports one. */
+  private _hasSomethingToResume(): boolean {
+    const st = this._config ? this.hass?.states[this._config.entity] : undefined;
+    if (!st) return false;
+    if (st.state === "playing" || st.state === "paused" || st.state === "buffering") return true;
+    if (st.state !== "idle") return false;
+    const key = `${st.entity_id}:${st.last_changed}`;
+    if (this._idleQueueKey !== key) {
+      this._idleQueueKey = key;
+      this._idleQueue = undefined;
+      void this._browseCall("", "queue")
+        .then((res) => (res.children ?? []).some((c) => c.can_play))
+        .catch(() => false)
+        .then((left) => {
+          if (this._idleQueueKey !== key) return;
+          this._idleQueue = left;
+          this._syncHidden();
+        });
+    }
+    // Until the queue has answered, the card stays as it was: no flicker on a stop.
+    return this._idleQueue ?? !this.hidden;
+  }
+
+  /**
+   * Home Assistant's card wrapper hides a card whose element is `hidden` and
+   * listens for this event to look again, as it does for its own conditional
+   * and entity-filter cards.
+   */
+  private _syncHidden(): void {
+    const hide = this._config?.hide_when_idle === true && !this._hasSomethingToResume();
+    if (this.hidden === hide) return;
+    this.hidden = hide;
+    this.dispatchEvent(new Event("card-visibility-changed", { bubbles: true, composed: true }));
+  }
+
   protected updated(changed: PropertyValues): void {
+    this._syncHidden();
     this._fold.sync(this._config ? this.hass?.states[this._config.entity]?.state === "playing" : false);
     super.updated(changed);
     this._syncPositionTimer();

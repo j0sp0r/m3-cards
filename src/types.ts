@@ -1785,6 +1785,14 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
   show_shuffle_repeat?: boolean;
   show_browser?: boolean;
   /**
+   * Hide the card while there is nothing to resume (#125): shown while the
+   * player plays or is paused, and while it is idle with a queue still in it
+   * where the integration reports one; hidden when it is idle, off, in
+   * standby or unavailable otherwise. The card takes no space then, as a
+   * conditional card. @default false
+   */
+  hide_when_idle?: boolean;
+  /**
    * Other speakers to send the sound to: a speaker button opens the list.
    * Picking one moves the playback there (Music Assistant's transfer_queue) or
    * groups it with this player (media_player.join), see `output_mode`.

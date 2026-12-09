@@ -167,6 +167,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           ]
         : []),
       { name: "show_browser", selector: { boolean: {} } },
+      { name: "hide_when_idle", selector: { boolean: {} } },
       { name: "output_players", selector: { entity: { domain: "media_player", multiple: true } } },
       ...(this._config?.output_players?.length
         ? [
@@ -248,6 +249,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       time_display: "editor_media_time_display",
       meta_chips: "editor_media_meta_chips",
       show_browser: "editor_media_show_browser",
+      hide_when_idle: "editor_media_hide_when_idle",
       output_players: "editor_media_output_players",
       output_mode: "editor_media_output_mode",
       artwork_action: "editor_media_artwork_action",
@@ -400,6 +402,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       time_display: this._config.time_display ?? "remaining",
       meta_chips: this._config.meta_chips ?? [],
       show_browser: this._config.show_browser ?? true,
+      hide_when_idle: this._config.hide_when_idle ?? false,
       default_tab: this._config.default_tab ?? "library",
       browse_height: this._config.browse_height ?? DEFAULT_MEDIA_BROWSE_HEIGHT,
     };
