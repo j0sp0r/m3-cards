@@ -32,6 +32,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Departures card, 12/24-hour clock:** the clock times followed the
+  language only, so a profile set to 12-hour in German or 24-hour in
+  English still showed the language's default. They now follow the
+  profile's time format, as the alarm and lock cards already do. Thanks,
+  @mrjrozycki (#121).
 - **Energy usage, tariff and top consumers cards:** `collection_key` takes
   effect without reloading the page. A changed key on the energy usage card
   kept following the old one, a Home Assistant date picker added after the
