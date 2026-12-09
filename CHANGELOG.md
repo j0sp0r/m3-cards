@@ -18,6 +18,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   sensor, such as a smart meter's standing charge, with `daily_fee` as the
   fallback; `currency_position: before` puts the currency symbol in front of
   the amount ("£12.34"). Both in the editor. Thanks, @Nuuki9 (#124).
+- **Climate overview card:** `collapsible`, with `default_collapsed`,
+  `collapse_memory` and `collapse_state_entity`, as on the lights overview.
+  Folded, the header with its average and the outlier chip stays. Thanks,
+  @commanderf (#126).
 - **Calendar card:** `all_day_style: compact` — all-day events in the agenda
   as a slim row of bar, marker and title, without the "all day" column, about
   half as tall. Thanks, @ilCapitano25 (#115).

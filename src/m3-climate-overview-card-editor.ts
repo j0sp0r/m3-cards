@@ -299,6 +299,25 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
       { name: "show_header", selector: { boolean: {} } },
+      ...(this._config?.show_header === false ? [] : [{ name: "collapsible", selector: { boolean: {} } }]),
+      ...(this._config?.collapsible && this._config?.show_header !== false
+        ? [
+            { name: "default_collapsed", selector: { boolean: {} } },
+            {
+              name: "collapse_memory",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "device", label: this._t("editor_vacuum_collapse_device") },
+                    { value: "session", label: this._t("editor_vacuum_collapse_session") },
+                  ],
+                },
+              },
+            },
+            { name: "collapse_state_entity", selector: { entity: { domain: "input_boolean" } } },
+          ]
+        : []),
       {
         name: "sort",
         selector: {
@@ -441,6 +460,10 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       name: "editor_name",
       icon: "editor_icon",
       show_header: "editor_show_header",
+      collapsible: "editor_vacuum_collapsible",
+      default_collapsed: "editor_vacuum_default_collapsed",
+      collapse_memory: "editor_vacuum_collapse_memory",
+      collapse_state_entity: "editor_appliance_collapse_state_entity",
       temperature_entity: "editor_climate_overview_room_temp_entity",
       humidity_entity: "editor_climate_overview_room_humidity_entity",
       climate_entity: "editor_climate_room_climate",
@@ -680,6 +703,9 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       name: this._config.name,
       icon: this._config.icon,
       show_header: this._config.show_header ?? true,
+      collapsible: this._config.collapsible ?? false,
+      default_collapsed: this._config.default_collapsed ?? false,
+      collapse_memory: this._config.collapse_memory ?? "device",
       sort: this._config.sort ?? "area",
       tile_tap_action: this._config.tile_tap_action ?? "history",
       max_visible: this._config.max_visible ?? 0,

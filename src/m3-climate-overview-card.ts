@@ -71,6 +71,8 @@ import { DetailCardController } from "./shared/detail-card";
 import type { CardTemplateTokens } from "./shared/card-template";
 import { localize, type TranslationKey } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
+import { CardFold } from "./shared/card-fold";
+import { foldArrowStyles } from "./shared/fold-arrow";
 import { TemplatedCard } from "./shared/templated-card";
 import { CompareScaleTrack, renderCompareScale, compareScaleStyles } from "./shared/compare-scale";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -188,7 +190,15 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
       show_outlier_chip: true,
       ...config,
     };
+    // The arrow lives in the header, so without one the card does not fold (#126).
+    this._fold.configure(
+      { ...this._config, collapsible: this._config.collapsible === true && this._config.show_header !== false },
+      `${this._config.name ?? ""}`,
+    );
   }
+
+  /** collapsible (#126): folded, the header with its outlier chip is the card. */
+  private _fold = new CardFold(this, "m3-climate-overview-folded");
 
   public getCardSize(): number {
     return 4;
@@ -231,6 +241,8 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    // A fold held in a helper can change elsewhere, so it is re-read.
+    this._fold.sync(false);
     this._maybeDiscover();
     this._maybeFetchTrend();
     if (this._config?.show_scale !== false) {
@@ -862,13 +874,21 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
   private _watchedEntities(): (string | undefined)[] {
     const cfg = this._config;
     if (!cfg) return [];
-    return cfg.rooms?.length
+    const rooms = cfg.rooms?.length
       ? cfg.rooms.flatMap((r) => [r.temperature_entity, r.humidity_entity, r.climate_entity])
       : this._discovered.flatMap((r) => [r.temperatureEntity, r.humidityEntity, r.climateEntity]);
+    return [...rooms, cfg.collapse_state_entity];
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
     return discoveryChangeMatters(changed, this.hass, this._watchedEntities());
+  }
+
+  /** The outlier chip and, on a folding card, the arrow beside it. */
+  private _headerRight(chip: TemplateResult | undefined, accent: string, label: string): TemplateResult | undefined {
+    const arrow = this._fold.arrow(accent, label);
+    if (!arrow) return chip;
+    return chip ? html`<div class="fold-right">${chip}${arrow}</div>` : arrow;
   }
 
   protected render() {
@@ -929,7 +949,8 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
                 icon,
                 name,
                 subtitle,
-                right: outlier
+                right: this._headerRight(
+                  outlier
                   ? html`
                       <div
                         class="outlier-chip"
@@ -945,9 +966,14 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
                       </div>
                     `
                   : undefined,
+                  accentColor,
+                  name,
+                ),
               })}
 
-          ${tiles.length === 0
+          ${this._fold.folded
+            ? nothing
+            : tiles.length === 0
             ? html`<div class="empty-state">${this._t("climate_overview_empty")}</div>`
             : html`
                 <div class="room-grid">${visibleTiles.map((t) => this._renderTile(t))}</div>
@@ -972,7 +998,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
                   : nothing}
               `}
 
-          ${this._config.show_scale !== false ? this._renderCompareScale(tiles) : nothing}
+          ${this._config.show_scale !== false && !this._fold.folded ? this._renderCompareScale(tiles) : nothing}
           ${this._renderThermostatSheet()}
         </div>
         ${this._renderPopup()}
@@ -1115,7 +1141,14 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
     glassCardStyles,
     cardHeaderStyles,
     popupCardStyles,
+    foldArrowStyles,
     css`
+      .fold-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
       .room-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(${CLIMATE_OVERVIEW_GRID_MIN_COL}px, 1fr));

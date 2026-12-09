@@ -1899,7 +1899,7 @@ export interface ClimateOverviewPopupConfig extends EntityFilterConfig {
   card?: Record<string, unknown>;
 }
 
-export interface M3ClimateOverviewCardConfig extends NotifyConfigBase, EntityFilterConfig, DetailModeConfig {
+export interface M3ClimateOverviewCardConfig extends NotifyConfigBase, EntityFilterConfig, DetailModeConfig, Omit<CardFoldConfig, "animation" | "fold_when_idle"> {
   type: string;
   auto_discover?: boolean;
   /** Which entities auto-discovery reports on: dedicated temperature

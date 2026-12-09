@@ -153,6 +153,10 @@ it outright.
 | `name_strip` | list\<string\> | see above | Name suffixes/prefixes to remove from auto-discovered names |
 | `name` / `icon` | string | "Climate" / `mdi:thermometer` | Header |
 | `show_header` | boolean | `true` | Card header |
+| `collapsible` | boolean | `false` | A fold arrow in the header; folded, only the header with its subtitle and outlier chip shows (needs the header) |
+| `default_collapsed` | boolean | `false` | Start folded |
+| `collapse_memory` | `device` \| `session` | `device` | Remember the fold on this device, or only for the session |
+| `collapse_state_entity` | string | – | An `input_boolean` that holds the fold, shared across devices |
 | `tile_tap_action` | `history` \| `thermostat` | `history` | Narrower legacy knob for the default tap — an explicit `tap_action` overrides it |
 | `tap_action` / `hold_action` / `double_tap_action` | action config | more-info / popup / none | Tap/hold/double-tap actions; adds a `popup` action kind |
 | `humidity_tap_action` | action config | `more-info` | What a tap on a tile's humidity strip does, on the humidity's own entity. `none` gives the strip back to the tile. Ignored where the humidity is a thermostat attribute |
