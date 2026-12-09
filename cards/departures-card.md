@@ -101,6 +101,7 @@ one needs naming.
 | `layout` | string | `list` | `list`, `grouped` or `row` |
 | `max` | number | `6` | Rows under the hero |
 | `time_format` | string | `both` | `countdown` ("4 min"), `clock` ("12:54") or `both` |
+| `hero_time_format` | string | `countdown` | The same for the next departure on top: `countdown` ("in 4 min"), `clock` ("12:54") or `both` ("in 4 min · 12:54") |
 | `now_threshold` | number | `0` | Up to this many minutes left reads "now" |
 | `lines` | list | — | Only these lines |
 | `types` | list | — | Only these vehicles: `bus`, `tram`, `subway`, `suburban`, `regional`, `train`, `ferry`, `taxi`, `other` |

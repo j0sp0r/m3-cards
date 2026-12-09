@@ -8,6 +8,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Departures card, `hero_time_format`:** the next departure on top could
+  only say "in 14 min", never when that is: `time_format` only reached the
+  rows. Now it can show the clock time too — `clock` ("19:05") or `both`
+  ("in 14 min · 19:05", the time quieter than the minutes) — formatted like
+  the rows and from the same real-time estimate. Default `countdown`, as
+  before. Thanks, @mrjrozycki (#120).
 - **Calendar card:** `all_day_style: compact` — all-day events in the agenda
   as a slim row of bar, marker and title, without the "all day" column, about
   half as tall. Thanks, @ilCapitano25 (#115).

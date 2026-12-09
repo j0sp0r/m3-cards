@@ -70,6 +70,14 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
           { value: "clock", label: this._t("editor_departures_time_clock") },
         ]),
       },
+      {
+        name: "hero_time_format",
+        selector: select([
+          { value: "countdown", label: this._t("editor_departures_time_countdown") },
+          { value: "clock", label: this._t("editor_departures_time_clock") },
+          { value: "both", label: this._t("editor_departures_time_both") },
+        ]),
+      },
       { name: "walking_time", selector: { number: { min: 0, max: 60, mode: "box", unit_of_measurement: "min" } } },
       { name: "hide_unreachable", selector: { boolean: {} } },
       { name: "lines", selector: { text: {} } },
@@ -102,6 +110,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       layout: "editor_departures_layout",
       max: "editor_departures_max",
       time_format: "editor_departures_time_format",
+      hero_time_format: "editor_departures_hero_time_format",
       walking_time: "editor_departures_walking_time",
       hide_unreachable: "editor_departures_hide_unreachable",
       lines: "editor_departures_lines",
@@ -145,6 +154,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
     if (next.source === "auto") delete next.source;
     if (next.layout === "list") delete next.layout;
     if (next.time_format === "both") delete next.time_format;
+    if (next.hero_time_format === "countdown") delete next.hero_time_format;
     this._config = next;
     fireEvent(this, "config-changed", { config: next });
   }
@@ -159,6 +169,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       layout: c.layout ?? "list",
       max: c.max ?? 6,
       time_format: c.time_format ?? "both",
+      hero_time_format: c.hero_time_format ?? "countdown",
       lines: c.lines?.join(", ") ?? "",
       exclude_destinations: c.exclude_destinations?.join(", ") ?? "",
       types: c.types ?? [],

@@ -5420,6 +5420,8 @@ export interface M3DeparturesCardConfig extends DetailModeConfig {
   max?: number;
   /** `countdown`: "4 min"; `clock`: "12:54"; `both` (default): the minutes large, the clock under them. */
   time_format?: "countdown" | "clock" | "both";
+  /** The same for the next departure on top: `countdown` (default) "in 4 min"; `clock`: "12:54"; `both`: "in 4 min · 12:54". */
+  hero_time_format?: "countdown" | "clock" | "both";
   /** The next departure large on top. Default true (not in the `row` layout). */
   show_hero?: boolean;
   show_header?: boolean;
