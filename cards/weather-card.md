@@ -112,7 +112,7 @@ tap_action:
 | `show_temp_axis` | boolean | `false` | Min/mid/max temperature marks along the curve |
 | `show_clock` | boolean | `false` | A large clock with the date above the current conditions |
 | `condition_colors` | boolean | `false` | The icons in the colour of their weather: sun orange, partly cloudy yellow, clouds light blue, rain blue, thunder violet, snow and hail nearly white, a clear night muted blue. The curve keeps `accent_color` |
-| `time_format` | `auto`\|`12`\|`24` | `auto` | The clock's hours; `auto` follows your Home Assistant profile |
+| `time_format` | `auto`\|`12`\|`24` | `auto` | Hours on the clock and the hourly forecast; `auto` follows your Home Assistant profile |
 | `show_date` | boolean | `true` | The date under the clock |
 | `accent_color` | string | solar yellow; `primary` on a card added from the card picker | Curve color |
 | `precipitation_color` | string | `#6ba7dc` | Precipitation bar color |

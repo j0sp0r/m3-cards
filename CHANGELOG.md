@@ -6,6 +6,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Weather card, 12/24-hour forecast hours:** the hours under the chart
+  ignored the card's `time_format` and showed 12-hour for any English
+  language, en-GB included, so they could disagree with the clock above
+  them. They now resolve like the clock: `time_format` first, then the
+  profile's time format and locale.
+
 ## [2.16.0] – 2026-12-07
 
 ### Upgrading

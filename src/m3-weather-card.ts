@@ -440,11 +440,10 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
     });
   }
 
+  /** 12h or 24h for every time on the card: `time_format`, else the profile. */
   private _use12Hour(): boolean {
-    const fmt = this.hass?.locale?.time_format;
-    if (fmt === "12") return true;
-    if (fmt === "24") return false;
-    return this._language.startsWith("en");
+    const format = this._config?.time_format ?? "auto";
+    return format === "12" || (format === "auto" && uses12Hour(this.hass));
   }
 
   private _formatHour(date: Date): string {
@@ -595,8 +594,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
 
   private _renderClock() {
     const now = new Date(this._clockMinute ? this._clockMinute * 60_000 : Date.now());
-    const format = this._config?.time_format ?? "auto";
-    const hour12 = format === "12" || (format === "auto" && uses12Hour(this.hass));
+    const hour12 = this._use12Hour();
     const zone = this.hass?.config?.time_zone;
     const fmt = (opts: Intl.DateTimeFormatOptions) => {
       try {

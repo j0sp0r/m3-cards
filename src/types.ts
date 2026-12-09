@@ -1625,7 +1625,7 @@ export interface M3WeatherCardConfig extends DetailModeConfig {
   show_clock?: boolean;
   /** Icons in the colour of their weather: sun orange, rain blue, snow white, night a muted blue (#86). Default false. */
   condition_colors?: boolean;
-  /** 12 or 24 hours; "auto" follows the user's Home Assistant profile. */
+  /** 12 or 24 hours on the clock and the hourly forecast; "auto" follows the user's Home Assistant profile. */
   time_format?: "auto" | "12" | "24";
   /** The date under the clock. Default true. */
   show_date?: boolean;
