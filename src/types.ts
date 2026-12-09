@@ -804,6 +804,14 @@ export interface PricingConfig {
 export type CostPeriod = "day" | "month" | "year";
 
 export interface M3CostCardConfig extends PricingConfig, NotifyConfigBase, DetailModeConfig {
+  /**
+   * A sensor with the fixed charge per day (a smart meter's standing charge),
+   * in the card's currency. While it has a number it wins over `daily_fee`
+   * (#124).
+   */
+  daily_fee_entity?: string;
+  /** Where the currency symbol sits: `after` (default) "12.34 £", `before` "£12.34" (#124). */
+  currency_position?: "after" | "before";
   type: string;
   entity?: string;
   /**

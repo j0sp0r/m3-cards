@@ -166,7 +166,10 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
     }
 
     const baseFee = cfg.base_fee ?? 0;
-    const dailyFee = cfg.daily_fee ?? 0;
+    // A standing-charge sensor (#124) is read when the automation runs.
+    const dailyFee = cfg.daily_fee_entity
+      ? `(states('${cfg.daily_fee_entity}') | float(${cfg.daily_fee ?? 0}))`
+      : (cfg.daily_fee ?? 0);
     let expr =
       baseFee === 0
         ? quantityToCost
@@ -295,7 +298,8 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
       const cardName = cfg.name || this._t("cost_default_name");
       const symbol = this._currencySymbol();
       const automationId = resolveAutomationId("cost_notify", cfg.notify_automation_id);
-      const valueText = `{{ m3_cost | float(0) | round(2) }} ${symbol}`;
+      const before = cfg.currency_position === "before";
+      const valueText = before ? `${symbol}{{ m3_cost | float(0) | round(2) }}` : `{{ m3_cost | float(0) | round(2) }} ${symbol}`;
       const base = {
         alias: `${cardName}: ${this._t(
           mode === "budget" ? "editor_cost_notify_alias_budget" : "editor_cost_notify_alias_month_end",
@@ -311,7 +315,7 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
         const threshold = Math.round(budget * percent) / 100;
         const message = this._t("editor_cost_notify_budget_message")
           .replace("{value}", valueText)
-          .replace("{budget}", `${budget} ${symbol}`)
+          .replace("{budget}", before ? `${symbol}${budget}` : `${budget} ${symbol}`)
           .replace("{percent}", `{{ (m3_cost | float(0) / ${budget} * 100) | round(0) }}`);
         spec = {
           id: automationId,
@@ -478,7 +482,20 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
     }
     schema.push({ name: "base_fee", selector: { number: { min: 0, step: 0.5, mode: "box" } } });
     schema.push({ name: "daily_fee", selector: { number: { min: 0, step: 0.01, mode: "box" } } });
+    schema.push({ name: "daily_fee_entity", selector: { entity: { domain: ["sensor", "input_number", "number"] } } });
     schema.push({ name: "currency", selector: { text: {} } });
+    schema.push({
+      name: "currency_position",
+      selector: {
+        select: {
+          mode: "dropdown",
+          options: [
+            { value: "after", label: this._t("editor_cost_currency_after") },
+            { value: "before", label: this._t("editor_cost_currency_before") },
+          ],
+        },
+      },
+    });
     return schema;
   }
 
@@ -536,7 +553,9 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
       statistic_type: "editor_energy_statistic_type",
       base_fee: "editor_cost_base_fee",
       daily_fee: "editor_cost_daily_fee",
+      daily_fee_entity: "editor_cost_daily_fee_entity",
       currency: "editor_cost_currency",
+      currency_position: "editor_cost_currency_position",
       name: "editor_name",
       icon: "editor_icon",
       subtitle: "editor_energy_subtitle",
@@ -581,7 +600,10 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
 
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
-    this._config = { ...this._config, ...ev.detail.value };
+    const next = { ...this._config, ...ev.detail.value };
+    if (!next.daily_fee_entity) delete next.daily_fee_entity;
+    if (next.currency_position === "after") delete next.currency_position;
+    this._config = next;
     fireEvent(this, "config-changed", { config: this._config });
   }
 
@@ -640,7 +662,9 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
       statistic_type: this._config.statistic_type ?? "auto",
       base_fee: this._config.base_fee ?? 0,
       daily_fee: this._config.daily_fee ?? 0,
+      daily_fee_entity: this._config.daily_fee_entity ?? "",
       currency: this._config.currency ?? DEFAULT_COST_CURRENCY,
+      currency_position: this._config.currency_position ?? "after",
     };
     const contentData = {
       name: this._config.name,
@@ -677,7 +701,7 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
             ${this._config.base_fee
               ? html`<div class="hint">${this._t("editor_cost_base_fee_helper")}</div>`
               : nothing}
-            ${this._config.daily_fee
+            ${this._config.daily_fee || this._config.daily_fee_entity
               ? html`<div class="hint">${this._t("editor_cost_daily_fee_helper")}</div>`
               : nothing}
           </div>

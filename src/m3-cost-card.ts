@@ -1,4 +1,4 @@
-import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
+import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import type {
@@ -163,7 +163,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
-    return hassChangeMatters(changed, this.hass, [this._config?.entity, this._config?.price_entity]);
+    return hassChangeMatters(changed, this.hass, [this._config?.entity, this._config?.price_entity, this._config?.daily_fee_entity]);
   }
 
   public setConfig(config: M3CostCardConfig): void {
@@ -224,12 +224,25 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
       statType: this._config.statistic_type,
       priceEntity: this._config.price_entity,
       price: this._config.price,
+      dailyFee: this._dailyFee(),
       period: this._config.period,
       offset: this._periodOffset,
     });
     if (key === this._lastFetchKey) return;
     this._lastFetchKey = key;
     this._fetchCostData();
+  }
+
+  /** The charge per day: the sensor's number where it has one (#124), else `daily_fee`. */
+  private _dailyFee(): number {
+    const id = this._config?.daily_fee_entity;
+    const v = id ? Number.parseFloat(this.hass?.states[id]?.state ?? "") : NaN;
+    return Number.isFinite(v) ? v : (this._config?.daily_fee ?? 0);
+  }
+
+  /** The amount with its currency symbol on the configured side (#124). */
+  private _withSymbol(amount: TemplateResult | string, symbol: TemplateResult | string): TemplateResult {
+    return this._config?.currency_position === "before" ? html`${symbol}${amount}` : html`${amount}${symbol}`;
   }
 
   private async _fetchCostData(): Promise<void> {
@@ -304,9 +317,10 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
         // Prorated by the viewed month's own length, not the current one's.
         total += proratedBaseFee(this._config.base_fee, bucketsElapsed(period, window, now), window.start);
       }
-      if (this._config.daily_fee) {
+      const dailyFee = this._dailyFee();
+      if (dailyFee) {
         // Every period, every day begun: a browsed month counts all its days.
-        total += this._config.daily_fee * daysBegun(window.start, window.complete ? window.end : now, now);
+        total += dailyFee * daysBegun(window.start, window.complete ? window.end : now, now);
       }
       this._totalSoFar = total;
       let previous = Array.from(prevDayMap.values()).reduce((a, b) => a + b, 0);
@@ -314,8 +328,8 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
       if (period === "month" && this._config.base_fee) {
         previous += proratedBaseFee(this._config.base_fee, bucketsTotal(period, prevWindow.start), prevWindow.start);
       }
-      if (this._config.daily_fee) {
-        previous += this._config.daily_fee * daysBegun(prevWindow.start, prevWindow.end, now);
+      if (dailyFee) {
+        previous += dailyFee * daysBegun(prevWindow.start, prevWindow.end, now);
       }
       this._previousPeriodTotal = previous;
     } catch (e) {
@@ -479,7 +493,10 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
             <div class="main-text">
               <div class="main-label">${label}</div>
               <div class="main-value" style=${isCredit ? `color: ${COST_BETTER_COLOR};` : nothing}>
-                ${amountNumber}<span class="main-unit">${currencySymbol}</span>
+                ${this._withSymbol(
+                  amountNumber,
+                  html`<span class="main-unit ${this._config.currency_position === "before" ? "before" : ""}">${currencySymbol}</span>`,
+                )}
               </div>
             </div>
           </div>
@@ -627,7 +644,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
     return html`
       <div class="bar-col">
         ${active
-          ? html`<div class="value-bubble">${number}${symbol}</div>`
+          ? html`<div class="value-bubble">${this._withSymbol(number, symbol)}</div>`
           : nothing}
         <div
           class="bar ${isFuture ? "future" : ""} ${isCurrent ? "current" : ""}"
@@ -742,6 +759,11 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
         font-weight: 500;
         opacity: 0.7;
         margin-left: 2px;
+      }
+
+      .main-unit.before {
+        margin-left: 0;
+        margin-right: 2px;
       }
 
       .chip-row {

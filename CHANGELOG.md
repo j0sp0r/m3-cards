@@ -14,6 +14,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   ("in 14 min · 19:05", the time quieter than the minutes) — formatted like
   the rows and from the same real-time estimate. Default `countdown`, as
   before. Thanks, @mrjrozycki (#120).
+- **Cost card:** `daily_fee_entity` reads the fixed charge per day from a
+  sensor, such as a smart meter's standing charge, with `daily_fee` as the
+  fallback; `currency_position: before` puts the currency symbol in front of
+  the amount ("£12.34"). Both in the editor. Thanks, @Nuuki9 (#124).
 - **Calendar card:** `all_day_style: compact` — all-day events in the agenda
   as a slim row of bar, marker and title, without the "all day" column, about
   half as tall. Thanks, @ilCapitano25 (#115).
