@@ -10,6 +10,7 @@ const sources: Sources = {
   batteryTo: ["sensor.bat_in"],
   gridCost: ["sensor.cost"],
   exportCompensation: [],
+  gridFlows: [{ from: "sensor.in", cost: "sensor.cost" }],
   devices: [],
 };
 const texts = {

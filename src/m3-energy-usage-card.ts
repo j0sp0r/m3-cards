@@ -67,6 +67,8 @@ interface Loaded {
   total: EnergyFlows;
   gridCost?: number;
   compensation?: number;
+  /** Each grid import on its own (#132). */
+  gridFlows: { id: string; kwh: number; money?: number }[];
   devices: { id: string; name: string; kwh: number }[];
 }
 
@@ -242,7 +244,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
     const src = this._sources;
     if (!src) return;
     if (isFuture(p, new Date())) {
-      this._data = { key, period: p, buckets: bucketsOf(p).map(() => ({ ...NO_FLOWS })), total: { ...NO_FLOWS }, devices: [] };
+      this._data = { key, period: p, buckets: bucketsOf(p).map(() => ({ ...NO_FLOWS })), total: { ...NO_FLOWS }, gridFlows: [], devices: [] };
       return;
     }
     this._loading = true;
@@ -322,6 +324,11 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         total: buckets.reduce(addFlows, { ...NO_FLOWS }),
         gridCost: sumIds(src.gridCost, cost),
         compensation: sumIds(src.exportCompensation, cost),
+        gridFlows: src.gridFlows.map((f) => ({
+          id: f.from,
+          kwh: (energy?.[f.from] ?? []).reduce((a, r) => a + Math.max(0, r.change ?? 0), 0),
+          money: f.cost ? sumIds([f.cost], cost) : undefined,
+        })),
         devices,
       };
     } catch (e) {
@@ -456,8 +463,17 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
     const src = this._sources!;
     const d = this._data!;
     // A tap opens the source's meter — the first one, where several feed a row.
-    const rows: { key: string; label: string; kwh: number; money?: number; entity?: string }[] = [];
-    if (src.gridFrom.length) rows.push({ key: "grid", label: this._t("usage_grid"), kwh: d.total.gridIn, money: d.gridCost, entity: src.gridFrom[0] });
+    const rows: { key: string; label: string; kwh: number; money?: number; entity?: string; shade?: number }[] = [];
+    if (this._config?.split_grid && d.gridFlows.length > 1) {
+      // One row per meter, named as the meter is (#132).
+      d.gridFlows.forEach((f, i) => {
+        const name = (this.hass?.states[f.id]?.attributes.friendly_name as string | undefined) ?? f.id;
+        // The grid's colour, a step lighter per meter, so the rows tell apart.
+        rows.push({ key: "grid", label: name, kwh: f.kwh, money: f.money, entity: f.id, shade: Math.max(35, 100 - i * 25) });
+      });
+    } else if (src.gridFrom.length) {
+      rows.push({ key: "grid", label: this._t("usage_grid"), kwh: d.total.gridIn, money: d.gridCost, entity: src.gridFrom[0] });
+    }
     if (src.solar.length) rows.push({ key: "solar", label: this._t("usage_solar"), kwh: u.solar, entity: src.solar[0] });
     if (src.batteryFrom.length) rows.push({ key: "battery", label: this._t("usage_battery"), kwh: u.battery, entity: src.batteryFrom[0] });
     if (src.gridTo.length) rows.push({ key: "export", label: this._t("usage_export"), kwh: u.export, money: d.compensation, entity: src.gridTo[0] });
@@ -476,7 +492,10 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
             @click=${() => r.entity && this.hass?.states[r.entity] && openEntityDetail(this, r.entity)}
             @keydown=${(e: KeyboardEvent) => (e.key === "Enter" || e.key === " ") && r.entity && this.hass?.states[r.entity] && openEntityDetail(this, r.entity)}
           >
-            <span class="dot" style=${`background: ${colors[r.key]};`}></span>
+            <span
+              class="dot"
+              style=${`background: ${r.shade ? `color-mix(in srgb, ${colors[r.key]} ${r.shade}%, transparent)` : colors[r.key]};`}
+            ></span>
             <span class="tname" role="cell">${r.label}</span>
             <span class="tkwh" role="cell">${this._energy(r.kwh)}</span>
             <span class="tcost" role="cell">${this._money(r.money)}</span>

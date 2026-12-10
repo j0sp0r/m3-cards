@@ -2820,6 +2820,12 @@ export interface M3EnergyUsageCardConfig extends DetailModeConfig, NotifyConfigB
   show_devices?: boolean;
   max_devices?: number;
   /**
+   * A row for every grid import of the energy dashboard, with its own kWh
+   * and cost, in place of the one "Grid" row (#132): an apartment and a heat
+   * pump on their own meters apart. @default false
+   */
+  split_grid?: boolean;
+  /**
    * A fixed charge per day (subscription, standing charge), as its own row
    * in the table: the amount times the days of the period begun so far.
    */

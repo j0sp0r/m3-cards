@@ -24,6 +24,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   energy dashboard shows it; a line under the amount gives both ("Import
   12.56 € · Export −7.68 €"), and a day that earned more than it cost has a
   green bar. Off by default, in the editor. Thanks, @joselsegura (#133).
+- **Energy usage card, `split_grid`:** several grid imports, such as an
+  apartment and a heat pump on a two-rate meter of its own, were added up
+  into one "Grid" row. `split_grid: true` gives every import its own row,
+  named after its meter, with its kWh and its cost. The bars keep the grid as
+  one. Off by default, in the editor. Thanks, @shogun160 (#132).
 - **Climate overview card:** `collapsible`, with `default_collapsed`,
   `collapse_memory` and `collapse_state_entity`, as on the lights overview.
   Folded, the header with its average and the outlier chip stays. Thanks,

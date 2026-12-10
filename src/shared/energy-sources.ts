@@ -14,6 +14,8 @@ export interface Sources {
   batteryTo: string[];
   gridCost: string[];
   exportCompensation: string[];
+  /** Each grid import with its own cost statistic, for a row each (#132). */
+  gridFlows: { from: string; cost?: string }[];
   devices: { id: string; name?: string }[];
 }
 
@@ -45,6 +47,7 @@ export async function loadEnergySources(hass: HomeAssistant, over?: EnergyUsageS
     const to: string[] = [];
     const gridCost: string[] = [];
     const comp: string[] = [];
+    const flows: { from: string; cost?: string }[] = [];
     for (const g of grids) {
       // Both the flat format and the older flow_from / flow_to lists.
       const fromList = g.flow_from ?? (g.stat_energy_from ? [{ stat_energy_from: g.stat_energy_from, stat_cost: g.stat_cost }] : []);
@@ -54,6 +57,7 @@ export async function loadEnergySources(hass: HomeAssistant, over?: EnergyUsageS
         from.push(f.stat_energy_from);
         const c = f.stat_cost || costs[f.stat_energy_from];
         if (c) gridCost.push(c);
+        flows.push({ from: f.stat_energy_from, cost: c || undefined });
       }
       for (const t of toList) {
         if (!t.stat_energy_to) continue;
@@ -72,6 +76,7 @@ export async function loadEnergySources(hass: HomeAssistant, over?: EnergyUsageS
       batteryTo: over?.battery_to ?? of("battery", "stat_energy_to"),
       gridCost,
       exportCompensation: comp,
+      gridFlows: over?.grid_from ? over.grid_from.map((id) => ({ from: id })) : flows,
       devices: (prefs.device_consumption ?? []).map((d) => ({ id: d.stat_consumption, name: d.name })),
     };
     const any = sources.gridFrom.length + sources.solar.length + sources.batteryFrom.length;
@@ -88,6 +93,7 @@ export async function loadEnergySources(hass: HomeAssistant, over?: EnergyUsageS
         batteryTo: over.battery_to ?? [],
         gridCost: [],
         exportCompensation: [],
+        gridFlows: (over.grid_from ?? []).map((id) => ({ from: id })),
         devices: [],
         },
       };
