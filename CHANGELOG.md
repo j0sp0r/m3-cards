@@ -60,6 +60,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Weather card, 12/24-hour forecast hours:** the hours under the chart
+  ignored the card's `time_format` and showed 12-hour for any English
+  language, en-GB included, so they could disagree with the clock above
+  them. They now resolve like the clock: `time_format` first, then the
+  profile's time format and locale. Thanks, @mrjrozycki (#128, #129).
 - **Departures card, 12/24-hour clock:** the clock times followed the
   language only, so a profile set to 12-hour in German or 24-hour in
   English still showed the language's default. They now follow the
