@@ -1793,6 +1793,20 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
    */
   hide_when_idle?: boolean;
   /**
+   * More players for the same card (#125): hold the card, or tap the "+N"
+   * beside the player's name, and a menu lists them to switch to. The card
+   * follows whichever plays until one is picked by hand. An entry may carry
+   * its own `name` and `icon`.
+   */
+  players?: (string | { entity: string; name?: string; icon?: string })[];
+  /**
+   * With `players`: a toggle on each row groups that player with the one
+   * shown (`media_player.join`), with a slider for the whole group's volume.
+   * Only where both players can group (Sonos, Music Assistant, Squeezebox and
+   * others; not Google Cast). @default true
+   */
+  player_grouping?: boolean;
+  /**
    * Other speakers to send the sound to: a speaker button opens the list.
    * Picking one moves the playback there (Music Assistant's transfer_queue) or
    * groups it with this player (media_player.join), see `output_mode`.

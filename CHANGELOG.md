@@ -27,6 +27,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   with a queue left where the integration reports one. Hidden, it takes no
   space, so the conditional card around it can go. Thanks, @ilCapitano25
   (#125).
+- **Media card:** `players` — more players in the same card. Holding the card
+  (or tapping the "+N" beside the player's name) opens a Material 3 Expressive
+  menu of them, a sheet on a phone that a swipe down closes; picking one shows
+  it in the card. Until one is picked the card follows whichever plays. Where
+  the players support grouping (Sonos, Music Assistant, Squeezebox and others,
+  not Google Cast), each row has a toggle to group it with the player shown,
+  and a slider sets the whole group's volume, keeping the rooms' balance;
+  `player_grouping: false` leaves that out. Both in the editor. Thanks,
+  @ilCapitano25 (#125).
 - **Calendar card:** `all_day_style: compact` — all-day events in the agenda
   as a slim row of bar, marker and title, without the "all day" column, about
   half as tall. Thanks, @ilCapitano25 (#115).

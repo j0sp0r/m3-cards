@@ -83,13 +83,15 @@ import {
   DEFAULT_MEDIA_BROWSE_HEIGHT,
   resolveCornerRadius,
   NEW_CARD_ACCENT,
+  NAV_DRAG_THRESHOLD_PX,
+  NAV_HOLD_MS,
 } from "./const";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn , foregroundVars} from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { buildWavePath } from "./shared/wave";
-import { stopSwipe } from "./shared/swipe";
+import { SWIPE_PLUGIN_SKIP, stopSwipe } from "./shared/swipe";
 import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -100,6 +102,9 @@ import type { M3MediaSheet } from "./shared/media-sheet";
 import { openEntityDetail } from "./shared/entity-detail";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { normaliseOutputPlayers, outputCall, outputItems, resolveOutputMode } from "./shared/media-output";
+import { activePlayer, playerList, playerRows, releasePick } from "./shared/media-players";
+import "./shared/media-player-menu";
+import type { M3MediaPlayerMenu, PlayerLabel } from "./shared/media-player-menu";
 import "./shared/cassette/cassette";
 import { localYear } from "./shared/cassette/year-source";
 import { compactDeviceLabel, isCompactPlayingLayout, resolveCompactExtras } from "./shared/media-compact";
@@ -558,7 +563,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
-    return hassChangeMatters(changed, this.hass, [this._config?.entity]);
+    return hassChangeMatters(changed, this.hass, this._playerIds);
   }
 
   /** collapsible: while playing, the mini row when folded. */
@@ -582,6 +587,181 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     };
     this._fold.configure(config, config.entity);
   }
+
+  // ---- players (#125): one card, several players ------------------------------
+
+  /** Picked by hand in the menu; let go when it stops while another plays. */
+  @state() private _picked?: string;
+  /** The player the card shows: the card's own entity unless `players` lists more. */
+  private _shown?: string;
+  @query("m3-media-player-menu") private _menuEl?: M3MediaPlayerMenu;
+
+  /** The card's own entity, then `players`. */
+  private get _playerIds(): string[] {
+    return this._config ? playerList(this._config.entity, this._config.players) : [];
+  }
+
+  private get _hasPlayers(): boolean {
+    return this._playerIds.length > 1;
+  }
+
+  /** The entity everything in the card acts on. */
+  private get _eid(): string {
+    return this._shown ?? this._config?.entity ?? "";
+  }
+
+  /** `name` and `icon` of the card's own entity and of each `players` entry that sets them. */
+  private get _playerLabels(): Record<string, PlayerLabel> {
+    const cfg = this._config;
+    if (!cfg) return {};
+    const labels: Record<string, PlayerLabel> = {};
+    for (const p of cfg.players ?? []) {
+      if (typeof p === "object" && p?.entity) labels[p.entity] = { name: p.name, icon: p.icon };
+    }
+    labels[cfg.entity] = { name: cfg.name, icon: cfg.icon };
+    return labels;
+  }
+
+  private get _playerIcon(): string {
+    return this._playerLabels[this._eid]?.icon || "mdi:speaker";
+  }
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (!this._config || !this.hass) return;
+    const states = this.hass.states;
+    if (!this._hasPlayers) {
+      this._picked = undefined;
+      this._shown = undefined;
+      return;
+    }
+    const rows = playerRows(this._playerIds, states);
+    if (releasePick(this._picked, rows, states)) this._picked = undefined;
+    const next = activePlayer(rows, states, this._picked);
+    if (next && next !== this._eid) this._switchTo(next);
+  }
+
+  /** Another player in the card: what belonged to the last one goes. */
+  private _switchTo(id: string): void {
+    this._shown = id;
+    this._browseOpen = false;
+    this._browseCrumbs = [];
+    this._browseItems = [];
+    this._queueItems = undefined;
+    this._queueAvailable = undefined;
+    this._artworkColor = undefined;
+    this._lastArtworkUrl = undefined;
+    this._dragging = false;
+    this._dragVolume = undefined;
+    this._seeking = false;
+    this._seekPosition = undefined;
+  }
+
+  private _onPlayerPicked = (e: CustomEvent<{ id: string }>): void => {
+    this._picked = e.detail.id;
+  };
+
+  /** The "+N" beside the player's name: the way into the menu that needs no hold. */
+  private _renderMorePlayers() {
+    if (!this._hasPlayers || !this.hass) return nothing;
+    const rows = playerRows(this._playerIds, this.hass.states);
+    const shownRow = rows.find((r) => r.id === this._eid);
+    const more = rows.length - 1;
+    if (more < 1 && !shownRow?.members.length) return nothing;
+    return html`<button
+      class="more-players"
+      aria-label=${this._t("media_players_switch")}
+      aria-haspopup="menu"
+      @click=${(e: MouseEvent) => {
+        e.stopPropagation();
+        const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        this._menuEl?.openAt(e.clientX || r.left, e.clientY || r.bottom);
+      }}
+      @keydown=${(e: KeyboardEvent) => e.stopPropagation()}
+    >
+      +${Math.max(more, 0) || shownRow?.members.length}
+    </button>`;
+  }
+
+  // Hold anywhere on the card, away from its buttons and sliders, to open the menu.
+  private _holdTimer?: number;
+  private _holdStart?: { x: number; y: number };
+  /** A hold opened the menu: the click its release produces is no tap on the card. */
+  private _held = false;
+  private _swallowClickUntil = 0;
+
+  /** Buttons, links, sliders and drag zones keep their own gestures. */
+  private _onControl(e: Event): boolean {
+    return e.composedPath().some((n) => {
+      if (n === this || !(n instanceof HTMLElement)) return false;
+      const tag = n.tagName.toLowerCase();
+      // Not role="button": whole rows and the artwork carry it only to open
+      // the details, and the hold drops the click after it anyway.
+      return (
+        tag === "button" ||
+        tag === "input" ||
+        tag === "a" ||
+        tag === "select" ||
+        tag === "ha-slider" ||
+        tag === "ha-icon-button" ||
+        n.getAttribute("role") === "slider" ||
+        n.classList.contains(SWIPE_PLUGIN_SKIP)
+      );
+    });
+  }
+
+  private _holdDown = (e: PointerEvent): void => {
+    if (!this._hasPlayers || this._menuEl?.open || e.button > 0 || this._onControl(e)) return;
+    this._holdStart = { x: e.clientX, y: e.clientY };
+    clearTimeout(this._holdTimer);
+    this._holdTimer = window.setTimeout(() => this._openFromHold(), NAV_HOLD_MS);
+  };
+
+  private _openFromHold(): void {
+    this._holdTimer = undefined;
+    if (!this._holdStart) return;
+    this._held = true;
+    this._menuEl?.openAt(this._holdStart.x, this._holdStart.y);
+  }
+
+  private _holdMove = (e: PointerEvent): void => {
+    if (this._holdTimer === undefined || !this._holdStart) return;
+    if (Math.hypot(e.clientX - this._holdStart.x, e.clientY - this._holdStart.y) > NAV_DRAG_THRESHOLD_PX) this._cancelHold();
+  };
+
+  private _cancelHold = (): void => {
+    clearTimeout(this._holdTimer);
+    this._holdTimer = undefined;
+  };
+
+  /** Some phones send a click after a long press and some none: only one right after the release is dropped. */
+  private _holdUp = (): void => {
+    this._cancelHold();
+    if (this._held) {
+      this._held = false;
+      this._swallowClickUntil = Date.now() + 350;
+    }
+  };
+
+  /** Android fires contextmenu on a long press, sometimes ahead of the timer: open then. */
+  private _holdContextMenu = (e: Event): void => {
+    if (!this._hasPlayers) return;
+    if (this._holdTimer !== undefined) {
+      e.preventDefault();
+      this._cancelHold();
+      this._openFromHold();
+    } else if (this._held || this._menuEl?.open) {
+      e.preventDefault();
+    }
+  };
+
+  /** Capture phase on the card: the release after a hold reaches nothing underneath. */
+  private _holdClick = (e: Event): void => {
+    if (Date.now() >= this._swallowClickUntil) return;
+    this._swallowClickUntil = 0;
+    e.stopPropagation();
+    e.preventDefault();
+  };
 
   public getCardSize(): number {
     return 3;
@@ -630,7 +810,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   /** Playing, paused or buffering; idle only with a queue left, where the integration reports one. */
   private _hasSomethingToResume(): boolean {
-    const st = this._config ? this.hass?.states[this._config.entity] : undefined;
+    const st = this._config ? this.hass?.states[this._eid] : undefined;
     if (!st) return false;
     if (st.state === "playing" || st.state === "paused" || st.state === "buffering") return true;
     if (st.state !== "idle") return false;
@@ -665,7 +845,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   protected updated(changed: PropertyValues): void {
     this._syncHidden();
-    this._fold.sync(this._config ? this.hass?.states[this._config.entity]?.state === "playing" : false);
+    this._fold.sync(this._config ? this.hass?.states[this._eid]?.state === "playing" : false);
     super.updated(changed);
     this._syncPositionTimer();
     this._maybeExtractColor();
@@ -817,7 +997,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   private get _entity() {
     if (!this.hass || !this._config) return undefined;
-    return this.hass.states[this._config.entity];
+    return this.hass.states[this._eid];
   }
 
   private _computeDisplayPosition(): void {
@@ -932,18 +1112,18 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   private _callService(service: string, data?: Record<string, unknown>): void {
     if (!this.hass || !this._config) return;
-    this.hass.callService("media_player", service, { entity_id: this._config.entity, ...data });
+    this.hass.callService("media_player", service, { entity_id: this._eid, ...data });
   }
 
   private _fireMoreInfo(): void {
-    openEntityDetail(this, this._config?.entity);
+    openEntityDetail(this, this._eid);
   }
 
   /** The output picker's mode, or undefined when the card has no speakers to offer or no way to use them. */
   private get _outputMode(): "transfer" | "join" | undefined {
     const cfg = this._config;
     if (!cfg || !this.hass || normaliseOutputPlayers(cfg.output_players).length === 0) return undefined;
-    const features = (this.hass.states[cfg.entity]?.attributes.supported_features as number | undefined) ?? 0;
+    const features = (this.hass.states[this._eid]?.attributes.supported_features as number | undefined) ?? 0;
     const transfer = !!(this.hass.services as Record<string, Record<string, unknown>> | undefined)?.music_assistant?.transfer_queue;
     return resolveOutputMode(cfg.output_mode, features, transfer);
   }
@@ -958,9 +1138,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     openDropdownMenu({
       anchor: e.currentTarget as HTMLElement,
       label: this._t("media_output"),
-      items: outputItems(cfg.entity, normaliseOutputPlayers(cfg.output_players), states, mode),
+      items: outputItems(this._eid, normaliseOutputPlayers(cfg.output_players), states, mode),
       onSelect: (target) => {
-        const call = outputCall(cfg.entity, target, mode, states);
+        const call = outputCall(this._eid, target, mode, states);
         if (call) void this.hass?.callService(call.domain, call.service, call.data);
       },
     });
@@ -1002,7 +1182,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const repeatOn = !!attrs.repeat && attrs.repeat !== "off";
     return html`
       <div class="cassette-head">
-        <span class="cassette-pill"><ha-icon icon=${cfg.icon || "mdi:speaker"}></ha-icon><span>${label}</span></span>
+        <span class="cassette-pill"><ha-icon icon=${this._playerIcon}></ha-icon><span>${label}</span>${this._renderMorePlayers()}</span>
         <span class="cassette-head-actions">
           ${shuffle
             ? html`<button
@@ -1191,12 +1371,12 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   protected render() {
     if (!this._config || !this.hass) return nothing;
 
-    const entity = this.hass.states[this._config.entity];
-    if (!entity) return renderMissingEntity(this._config.entity);
+    const entity = this.hass.states[this._eid];
+    if (!entity) return renderMissingEntity(this._eid);
 
     const state = entity.state;
     const attrs = entity.attributes;
-    const name = this._config.name || attrs.friendly_name || this._config.entity;
+    const name = this._playerLabels[this._eid]?.name || attrs.friendly_name || this._eid;
     const isPlaybackState = !OFF_STATES.has(state) && !IDLE_STATES.has(state);
 
     const configuredAccent = this._config.accent_color ? resolveThemeColor(this._config.accent_color) : undefined;
@@ -1231,7 +1411,16 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     });
 
     return html`
-      <ha-card style=${`${cssVars} border-radius: ${radius};`}>
+      <ha-card
+        style=${`${cssVars} border-radius: ${radius};`}
+        @pointerdown=${this._holdDown}
+        @pointermove=${this._holdMove}
+        @pointerup=${this._holdUp}
+        @pointercancel=${this._cancelHold}
+        @pointerleave=${this._cancelHold}
+        @contextmenu=${this._holdContextMenu}
+        @click=${{ handleEvent: this._holdClick, capture: true }}
+      >
         <div
           class="card-inner ${glassCardClass(this._config.glass_background)} ${animClass}"
           style=${`border-radius: ${radius};${fill || (cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "")}`}
@@ -1248,6 +1437,17 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
             : nothing}
         </div>
       </ha-card>
+      ${this._hasPlayers
+        ? html`<m3-media-player-menu
+            .hass=${this.hass}
+            .players=${this._playerIds}
+            .labels=${this._playerLabels}
+            .active=${this._eid}
+            .grouping=${this._config.player_grouping !== false}
+            .accent=${accentColor}
+            @player-picked=${this._onPlayerPicked}
+          ></m3-media-player-menu>`
+        : nothing}
     `;
   }
 
@@ -1300,13 +1500,13 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
                 @click=${toggle}
                 @keydown=${(e: KeyboardEvent) => e.stopPropagation()}
               >
-                <ha-icon icon=${this._config?.icon || "mdi:speaker"}></ha-icon>
+                <ha-icon icon=${this._playerIcon}></ha-icon>
               </button>`
             : html`<div class="icon-swatch">
-                <ha-icon icon=${this._config?.icon || "mdi:speaker"}></ha-icon>
+                <ha-icon icon=${this._playerIcon}></ha-icon>
               </div>`}
           <div class="compact-text">
-            <div class="compact-name">${title}</div>
+            <div class="compact-name"><span>${title}</span>${this._renderMorePlayers()}</div>
             <div class="compact-status">${status}</div>
           </div>
           ${canTurnOn && !iconToggle
@@ -1342,10 +1542,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         @keydown=${activateOnKey(() => this._fireMoreInfo())}
       >
         <div class="icon-swatch">
-          <ha-icon icon=${this._config?.icon || "mdi:speaker"}></ha-icon>
+          <ha-icon icon=${this._playerIcon}></ha-icon>
         </div>
         <div class="compact-text">
-          <div class="compact-name">${name}</div>
+          <div class="compact-name"><span>${name}</span>${this._renderMorePlayers()}</div>
           <div class="compact-status">${statusText}</div>
         </div>
         ${canTurnOn
@@ -1380,7 +1580,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   private async _browseCall(id?: string, type?: string): Promise<BrowseItem> {
     return this.hass!.callWS<BrowseItem>({
       type: "media_player/browse_media",
-      entity_id: this._config!.entity,
+      entity_id: this._eid,
       ...(id !== undefined ? { media_content_id: id, media_content_type: type ?? "" } : {}),
     });
   }
@@ -1535,7 +1735,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           <div class="cp-text" @click=${openDetail}>
             ${deviceLabel
               ? html`<div class="cp-device">
-                  <ha-icon icon=${cfg.icon || "mdi:speaker"}></ha-icon><span>${deviceLabel}</span>
+                  <ha-icon icon=${this._playerIcon}></ha-icon><span>${deviceLabel}</span>${this._renderMorePlayers()}
                 </div>`
               : nothing}
             <div class="cp-title">${p.title}</div>
@@ -1878,7 +2078,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const chips: { text: string; icon: string; accent?: boolean }[] = [];
 
     if (this._config?.show_device_chip !== false) {
-      chips.push({ text: name, icon: this._config?.icon || "mdi:speaker", accent: true });
+      chips.push({ text: name, icon: this._playerIcon, accent: true });
     }
     if (source && this._config?.show_source_chip !== false) chips.push({ text: source, icon: "mdi:music-box-outline" });
 
@@ -1912,7 +2112,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         ${chips.map(
           (c) => html`
             <span class="meta-chip ${c.accent ? "accent" : ""}">
-              <ha-icon icon=${c.icon}></ha-icon><span>${c.text}</span>
+              <ha-icon icon=${c.icon}></ha-icon><span>${c.text}</span>${c.accent ? this._renderMorePlayers() : nothing}
             </span>
           `,
         )}
@@ -2201,8 +2401,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     }
     runHaAction(this.hass, action, {
       source: this,
-      entityId: this._config.entity,
-      fireMoreInfo: (id) => openEntityDetail(this, id ?? this._config?.entity),
+      entityId: this._eid,
+      fireMoreInfo: (id) => openEntityDetail(this, id ?? this._eid),
       navigate: (path) => navigateTo(this, path),
     });
   }
@@ -2398,12 +2598,50 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .compact-name {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
         font-size: 15px;
         font-weight: 700;
         color: var(--m3p-text);
+      }
+      .compact-name > span {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+      /* players (#125): the way into the switcher that needs no hold */
+      .more-players {
+        flex: none;
+        min-width: 28px;
+        height: 22px;
+        padding: 0 7px;
+        border: 0;
+        border-radius: 11px;
+        background: var(--mc-accent);
+        color: #1c1c1c;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 22px;
+        cursor: pointer;
+      }
+      .meta-chip .more-players,
+      .cp-device .more-players,
+      .cassette-pill .more-players {
+        height: 18px;
+        min-width: 24px;
+        margin-left: 2px;
+        padding: 0 5px;
+        font-size: 11px;
+        line-height: 18px;
+        background: color-mix(in srgb, currentColor 22%, transparent);
+        color: inherit;
+      }
+      .more-players:focus-visible {
+        outline: 2px solid var(--mc-accent);
+        outline-offset: 2px;
       }
 
       .compact-status {

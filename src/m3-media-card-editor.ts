@@ -168,6 +168,8 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
         : []),
       { name: "show_browser", selector: { boolean: {} } },
       { name: "hide_when_idle", selector: { boolean: {} } },
+      { name: "players", selector: { entity: { domain: "media_player", multiple: true } } },
+      ...(this._config?.players?.length ? [{ name: "player_grouping", selector: { boolean: {} } }] : []),
       { name: "output_players", selector: { entity: { domain: "media_player", multiple: true } } },
       ...(this._config?.output_players?.length
         ? [
@@ -250,6 +252,8 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       meta_chips: "editor_media_meta_chips",
       show_browser: "editor_media_show_browser",
       hide_when_idle: "editor_media_hide_when_idle",
+      players: "editor_media_players",
+      player_grouping: "editor_media_player_grouping",
       output_players: "editor_media_output_players",
       output_mode: "editor_media_output_mode",
       artwork_action: "editor_media_artwork_action",
@@ -288,6 +292,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
     const prevOutputs = this._config.output_players ?? [];
+    const prevPlayers = this._config.players ?? [];
     const next = mergeMediaEditorPatch(this._config, ev.detail.value as Record<string, unknown>);
     // The picker hands back plain ids: keep a speaker's own name or icon from YAML.
     if (Array.isArray(next.output_players)) {
@@ -295,6 +300,12 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       next.output_players = next.output_players.map((e) => (typeof e === "string" ? (own.get(e) ?? e) : e));
       if (next.output_players.length === 0) delete next.output_players;
     }
+    if (Array.isArray(next.players)) {
+      const own = new Map(prevPlayers.filter((e) => typeof e !== "string").map((e) => [(e as { entity: string }).entity, e]));
+      next.players = next.players.map((e) => (typeof e === "string" ? (own.get(e) ?? e) : e));
+      if (next.players.length === 0) delete next.players;
+    }
+    if (!next.players?.length || next.player_grouping === true) delete next.player_grouping;
     this._config = next;
     fireEvent(this, "config-changed", { config: this._config });
   }
@@ -403,6 +414,10 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       meta_chips: this._config.meta_chips ?? [],
       show_browser: this._config.show_browser ?? true,
       hide_when_idle: this._config.hide_when_idle ?? false,
+      players: this._config.players?.length
+        ? this._config.players.map((e) => (typeof e === "string" ? e : e.entity))
+        : undefined,
+      player_grouping: this._config.player_grouping ?? true,
       default_tab: this._config.default_tab ?? "library",
       browse_height: this._config.browse_height ?? DEFAULT_MEDIA_BROWSE_HEIGHT,
     };

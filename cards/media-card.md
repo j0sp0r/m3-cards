@@ -136,6 +136,34 @@ The cassette is drawn by the card itself; the idea comes from the "rolling
 tape" player shared in #97, which in turn builds on
 [brick-tapedeck](https://github.com/Clinteastman/brick-tapedeck).
 
+### Several players
+
+`players` puts more players into the same card. Hold the card for half a
+second, away from its buttons and sliders, or tap the "+N" beside the
+player's name, and a menu lists them with what each is doing; on a phone it
+comes up from below as a sheet, which a swipe down closes. Picking one shows
+that player in the card. Until one is picked, the card follows the music: it
+shows whichever plays, else whichever is paused, else its own `entity`; a
+player picked by hand is let go when it stops while another plays.
+
+Where the player shown and another one can both be grouped (Sonos, Music
+Assistant, Squeezebox, LinkPlay and others with the grouping feature; not
+Google Cast), that row carries a toggle: on, the player plays along
+(`media_player.join`), off, it plays on its own again (`unjoin`). The players
+in the group show under the one shown, and a slider sets the whole group's
+volume, keeping the rooms' balance. `player_grouping: false` leaves the
+toggles out.
+
+```yaml
+type: custom:m3-media-card
+entity: media_player.living_room
+players:
+  - media_player.kitchen
+  - entity: media_player.bedroom_speaker
+    name: Bedroom
+    icon: mdi:bed
+```
+
 ### Other speakers
 
 `output_players` lists other players, and a speaker button (in the controls,
@@ -186,6 +214,8 @@ artwork_action: output
 | `year` | number \| string | – | Cassette: the release year, a template, an entity id or `attribute:<name>`; left out, the player's own |
 | `aging` | boolean | `true` | Cassette: the label yellows and spots with the record's age |
 | `side_label` | string | `A` | Cassette: the letter on the label |
+| `players` | list | – | More players for the same card: hold it, or tap the "+N", to switch; ids or `{entity, name, icon}` |
+| `player_grouping` | boolean | `true` | With `players`: a toggle per row groups that player with the one shown, plus a group volume slider; only where both can group |
 | `output_players` | list | – | Other players a speaker button sends the sound to; ids or `{entity, name, icon}` |
 | `output_mode` | `auto` \| `transfer` \| `join` | `auto` | Move the playback (Music Assistant) or group the speakers; `auto` groups where the player can |
 | `artwork_action` | `details` \| `output` | `details` | What a tap on the cover does |
