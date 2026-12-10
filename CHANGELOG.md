@@ -18,6 +18,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   sensor, such as a smart meter's standing charge, with `daily_fee` as the
   fallback; `currency_position: before` puts the currency symbol in front of
   the amount ("£12.34"). Both in the editor. Thanks, @Nuuki9 (#124).
+- **Cost card, `export_compensation`:** with the energy dashboard as the
+  price source, the card counted only what the grid import cost. Turned on,
+  what the export earned comes off it, so the amount is the net, as the
+  energy dashboard shows it; a line under the amount gives both ("Import
+  12.56 € · Export −7.68 €"), and a day that earned more than it cost has a
+  green bar. Off by default, in the editor. Thanks, @joselsegura (#133).
 - **Climate overview card:** `collapsible`, with `default_collapsed`,
   `collapse_memory` and `collapse_state_entity`, as on the lights overview.
   Folded, the header with its average and the outlier chip stays. Thanks,

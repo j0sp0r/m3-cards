@@ -480,6 +480,9 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
         },
       });
     }
+    if ((this._config?.price_source ?? "energy_dashboard") === "energy_dashboard") {
+      schema.push({ name: "export_compensation", selector: { boolean: {} } });
+    }
     schema.push({ name: "base_fee", selector: { number: { min: 0, step: 0.5, mode: "box" } } });
     schema.push({ name: "daily_fee", selector: { number: { min: 0, step: 0.01, mode: "box" } } });
     schema.push({ name: "daily_fee_entity", selector: { entity: { domain: ["sensor", "input_number", "number"] } } });
@@ -554,6 +557,7 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
       base_fee: "editor_cost_base_fee",
       daily_fee: "editor_cost_daily_fee",
       daily_fee_entity: "editor_cost_daily_fee_entity",
+      export_compensation: "editor_cost_export_compensation",
       currency: "editor_cost_currency",
       currency_position: "editor_cost_currency_position",
       name: "editor_name",
@@ -603,6 +607,7 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
     const next = { ...this._config, ...ev.detail.value };
     if (!next.daily_fee_entity) delete next.daily_fee_entity;
     if (next.currency_position === "after") delete next.currency_position;
+    if (next.export_compensation !== true) delete next.export_compensation;
     this._config = next;
     fireEvent(this, "config-changed", { config: this._config });
   }
@@ -665,6 +670,7 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
       daily_fee_entity: this._config.daily_fee_entity ?? "",
       currency: this._config.currency ?? DEFAULT_COST_CURRENCY,
       currency_position: this._config.currency_position ?? "after",
+      export_compensation: this._config.export_compensation ?? false,
     };
     const contentData = {
       name: this._config.name,

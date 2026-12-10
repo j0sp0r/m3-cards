@@ -135,3 +135,9 @@ export async function getGridCostEntities(hass: HomeAssistant): Promise<string[]
   const { sources } = await loadEnergySources(hass);
   return sources?.gridCost.length ? sources.gridCost : undefined;
 }
+
+/** The energy dashboard's export compensation statistics (#133), undefined when it has none. */
+export async function getExportCompensationEntities(hass: HomeAssistant): Promise<string[] | undefined> {
+  const { sources } = await loadEnergySources(hass);
+  return sources?.exportCompensation.length ? sources.exportCompensation : undefined;
+}

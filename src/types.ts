@@ -812,6 +812,12 @@ export interface M3CostCardConfig extends PricingConfig, NotifyConfigBase, Detai
   daily_fee_entity?: string;
   /** Where the currency symbol sits: `after` (default) "12.34 £", `before` "£12.34" (#124). */
   currency_position?: "after" | "before";
+  /**
+   * With `price_source: energy_dashboard`: subtract what the grid export
+   * earned (the energy dashboard's compensation) from the import cost, so
+   * the amount is the net (#133). A line under it shows both. @default false
+   */
+  export_compensation?: boolean;
   type: string;
   entity?: string;
   /**

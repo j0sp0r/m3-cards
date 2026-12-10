@@ -46,6 +46,7 @@ import {
   formatCurrencyParts,
   proratedBaseFee,
   getGridCostEntities,
+  getExportCompensationEntities,
 } from "./shared/pricing";
 import { activateOnKey } from "./shared/a11y";
 import { daysBegun } from "./shared/energy-period";
@@ -131,6 +132,15 @@ function bucketize(dayMap: Map<string, number>, window: PeriodWindow): number[] 
   return values;
 }
 
+const sumValues = (m: Map<string, number>): number => Array.from(m.values()).reduce((a, b) => a + b, 0);
+
+/** Each day's cost less that day's earnings; a day with only earnings goes negative. */
+function subtractDays(cost: Map<string, number>, earned: Map<string, number>): Map<string, number> {
+  const out = new Map(cost);
+  for (const [day, v] of earned) out.set(day, (out.get(day) ?? 0) - v);
+  return out;
+}
+
 @customElement("m3-cost-card")
 export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
@@ -138,6 +148,9 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
   @state() private _config?: M3CostCardConfig;
   @state() private _bucketValues: number[] = [];
   @state() private _totalSoFar = 0;
+  /** export_compensation (#133): the period's import cost and export earnings, for the line under the amount. */
+  @state() private _importSoFar?: number;
+  @state() private _exportSoFar?: number;
   @state() private _previousPeriodTotal?: number;
   @state() private _noPriceConfigured = false;
   @state() private _activeBarIndex?: number;
@@ -225,6 +238,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
       priceEntity: this._config.price_entity,
       price: this._config.price,
       dailyFee: this._dailyFee(),
+      exportComp: this._config.export_compensation === true,
       period: this._config.period,
       offset: this._periodOffset,
     });
@@ -309,6 +323,26 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
           fetchDaySeries(this.hass, costIds, window.start, window.end, "change", false),
           fetchDaySeries(this.hass, costIds, prevWindow.start, prevWindow.end, "change", false),
         ]);
+        // What the export earned comes off each day's cost, as the energy
+        // dashboard's own net figure does (#133).
+        const compIds = this._config.export_compensation ? await getExportCompensationEntities(this.hass) : undefined;
+        if (compIds) {
+          const [comp, prevComp] = await Promise.all([
+            fetchDaySeries(this.hass, compIds, window.start, window.end, "change", false),
+            fetchDaySeries(this.hass, compIds, prevWindow.start, prevWindow.end, "change", false),
+          ]);
+          this._importSoFar = sumValues(currentDayMap);
+          this._exportSoFar = sumValues(comp);
+          currentDayMap = subtractDays(currentDayMap, comp);
+          prevDayMap = subtractDays(prevDayMap, prevComp);
+        } else {
+          this._importSoFar = undefined;
+          this._exportSoFar = undefined;
+        }
+      }
+      if (this._config.price_source === "input_number" || this._config.price_source === "fixed") {
+        this._importSoFar = undefined;
+        this._exportSoFar = undefined;
       }
 
       this._bucketValues = bucketize(currentDayMap, window);
@@ -498,6 +532,13 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
                   html`<span class="main-unit ${this._config.currency_position === "before" ? "before" : ""}">${currencySymbol}</span>`,
                 )}
               </div>
+              ${this._exportSoFar !== undefined && this._importSoFar !== undefined
+                ? html`<div class="main-breakdown">
+                    ${this._t("cost_export_breakdown")
+                      .replace("{import}", formatCurrency(this._importSoFar, currency, this._language))
+                      .replace("{export}", formatCurrency(this._exportSoFar, currency, this._language))}
+                  </div>`
+                : nothing}
             </div>
           </div>
 
@@ -651,7 +692,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
           style=${`height: ${heightPx.toFixed(1)}px; ${
             isFuture
               ? `border-color: ${tintOn(this, accentColor, this._config?.accent_opacity, 55)};`
-              : `background: ${isCurrent ? fillColor(this, accentColor) : tintOn(this, accentColor, this._config?.accent_opacity, 30)};`
+              : `background: ${barValue < 0 ? tintOn(this, COST_BETTER_COLOR, undefined, 55) : isCurrent ? fillColor(this, accentColor) : tintOn(this, accentColor, this._config?.accent_opacity, 30)};`
           }`}
           role="button"
           tabindex="0"
@@ -744,6 +785,14 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
         font-size: 12px;
         opacity: 0.6;
         color: var(--m3p-secondary-text);
+      }
+
+      .main-breakdown {
+        margin-top: 2px;
+        font-size: 12px;
+        opacity: 0.6;
+        color: var(--m3p-secondary-text);
+        font-variant-numeric: tabular-nums;
       }
 
       .main-value {
