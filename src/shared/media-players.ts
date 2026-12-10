@@ -71,13 +71,24 @@ export function activePlayer(rows: PlayerRow[], states: States, picked: string |
   );
 }
 
+/** Playing, paused or buffering. */
+export function isActive(id: string, states: States): boolean {
+  return ACTIVE.has(states[id]?.state ?? "");
+}
+
 /**
- * Whether a hand pick should be let go: it went quiet while another listed
- * player plays, so the card follows the music again.
+ * Whether a hand pick should be let go: it played and then went quiet while
+ * another listed player plays, so the card follows the music again. A player
+ * picked while it was off stays, to be switched on or started.
  */
-export function releasePick(picked: string | undefined, rows: PlayerRow[], states: States): boolean {
-  if (!picked) return false;
-  if (ACTIVE.has(states[picked]?.state ?? "")) return false;
+export function releasePick(
+  picked: string | undefined,
+  pickedPlayed: boolean,
+  rows: PlayerRow[],
+  states: States,
+): boolean {
+  if (!picked || !pickedPlayed) return false;
+  if (isActive(picked, states)) return false;
   return rows.some((r) => r.id !== picked && states[r.id]?.state === "playing");
 }
 

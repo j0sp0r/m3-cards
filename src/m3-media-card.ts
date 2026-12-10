@@ -102,7 +102,7 @@ import type { M3MediaSheet } from "./shared/media-sheet";
 import { openEntityDetail } from "./shared/entity-detail";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { normaliseOutputPlayers, outputCall, outputItems, resolveOutputMode } from "./shared/media-output";
-import { activePlayer, playerList, playerRows, releasePick } from "./shared/media-players";
+import { activePlayer, isActive, playerList, playerRows, releasePick } from "./shared/media-players";
 import "./shared/media-player-menu";
 import type { M3MediaPlayerMenu, PlayerLabel } from "./shared/media-player-menu";
 import "./shared/cassette/cassette";
@@ -592,6 +592,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   /** Picked by hand in the menu; let go when it stops while another plays. */
   @state() private _picked?: string;
+  /** The hand pick has played since it was picked: only then does its stopping hand back. */
+  private _pickedPlayed = false;
   /** The player the card shows: the card's own entity unless `players` lists more. */
   private _shown?: string;
   @query("m3-media-player-menu") private _menuEl?: M3MediaPlayerMenu;
@@ -636,7 +638,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       return;
     }
     const rows = playerRows(this._playerIds, states);
-    if (releasePick(this._picked, rows, states)) this._picked = undefined;
+    if (this._picked && isActive(this._picked, states)) this._pickedPlayed = true;
+    if (releasePick(this._picked, this._pickedPlayed, rows, states)) this._picked = undefined;
     const next = activePlayer(rows, states, this._picked);
     if (next && next !== this._eid) this._switchTo(next);
   }
@@ -659,6 +662,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   private _onPlayerPicked = (e: CustomEvent<{ id: string }>): void => {
     this._picked = e.detail.id;
+    this._pickedPlayed = false;
   };
 
   /** The "+N" beside the player's name: the way into the menu that needs no hold. */
@@ -721,6 +725,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     this._holdTimer = undefined;
     if (!this._holdStart) return;
     this._held = true;
+    // The release may land on the menu that just opened over the card (a
+    // mouse has no implicit capture, a finger has): listen where it lands.
+    window.addEventListener("pointerup", this._holdUp, { capture: true, once: true });
+    window.addEventListener("pointercancel", this._holdUp, { capture: true, once: true });
     this._menuEl?.openAt(this._holdStart.x, this._holdStart.y);
   }
 
@@ -737,10 +745,14 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   /** Some phones send a click after a long press and some none: only one right after the release is dropped. */
   private _holdUp = (): void => {
     this._cancelHold();
-    if (this._held) {
-      this._held = false;
-      this._swallowClickUntil = Date.now() + 350;
-    }
+    if (!this._held) return;
+    this._held = false;
+    window.removeEventListener("pointerup", this._holdUp, { capture: true });
+    window.removeEventListener("pointercancel", this._holdUp, { capture: true });
+    this._swallowClickUntil = Date.now() + 350;
+    window.addEventListener("click", this._holdClick, { capture: true, once: true });
+    // No click came (some phones send none): the next real one must go through.
+    window.setTimeout(() => window.removeEventListener("click", this._holdClick, { capture: true }), 350);
   };
 
   /** Android fires contextmenu on a long press, sometimes ahead of the timer: open then. */
@@ -755,7 +767,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     }
   };
 
-  /** Capture phase on the card: the release after a hold reaches nothing underneath. */
+  /** Capture phase on the window: the release after a hold reaches nothing, card or menu. */
   private _holdClick = (e: Event): void => {
     if (Date.now() >= this._swallowClickUntil) return;
     this._swallowClickUntil = 0;
@@ -800,6 +812,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     this._visibilityObserver = undefined;
     if (this._seekThrottleTimer !== undefined) clearTimeout(this._seekThrottleTimer);
     if (this._pressTimer !== undefined) clearTimeout(this._pressTimer);
+    this._cancelHold();
+    window.removeEventListener("pointerup", this._holdUp, { capture: true });
+    window.removeEventListener("pointercancel", this._holdUp, { capture: true });
+    window.removeEventListener("click", this._holdClick, { capture: true });
   }
 
   // ---- hide_when_idle (#125) ---------------------------------------------------
@@ -1419,7 +1435,6 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         @pointercancel=${this._cancelHold}
         @pointerleave=${this._cancelHold}
         @contextmenu=${this._holdContextMenu}
-        @click=${{ handleEvent: this._holdClick, capture: true }}
       >
         <div
           class="card-inner ${glassCardClass(this._config.glass_background)} ${animClass}"

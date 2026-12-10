@@ -62,12 +62,15 @@ describe("activePlayer", () => {
 
 describe("releasePick", () => {
   const rows = [{ id: "a", members: [] }, { id: "b", members: [] }];
-  it("lets go of a quiet pick when another plays", () => {
-    expect(releasePick("a", rows, { a: st("idle"), b: st("playing") })).toBe(true);
+  it("lets go of a pick that played and stopped while another plays", () => {
+    expect(releasePick("a", true, rows, { a: st("idle"), b: st("playing") })).toBe(true);
   });
   it("holds a pick that plays or is paused, or when nothing else plays", () => {
-    expect(releasePick("a", rows, { a: st("paused"), b: st("playing") })).toBe(false);
-    expect(releasePick("a", rows, { a: st("idle"), b: st("idle") })).toBe(false);
+    expect(releasePick("a", true, rows, { a: st("paused"), b: st("playing") })).toBe(false);
+    expect(releasePick("a", true, rows, { a: st("idle"), b: st("idle") })).toBe(false);
+  });
+  it("holds a pick made while it was off, though another plays", () => {
+    expect(releasePick("a", false, rows, { a: st("off"), b: st("playing") })).toBe(false);
   });
 });
 
