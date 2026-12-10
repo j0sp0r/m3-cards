@@ -437,3 +437,31 @@ describe("discovery label filters (#118)", () => {
     expect(await discoverBatteryEntities(hass, { includeLabels: ["living"], excludeLabels: ["mobile"] })).toEqual(["sensor.remote_battery"]);
   });
 });
+
+describe("leak and occupancy label filters (#118)", () => {
+  const hass = hassFromSnapshots({
+    states: {
+      "binary_sensor.sink_leak": { state: "off", attributes: { device_class: "moisture" } },
+      "binary_sensor.cellar_leak": { state: "off", attributes: { device_class: "moisture" } },
+      "binary_sensor.hall_motion": { state: "off", attributes: { device_class: "motion" } },
+      "binary_sensor.shed_motion": { state: "off", attributes: { device_class: "motion" } },
+    },
+    entities: {
+      "binary_sensor.sink_leak": { labels: [] },
+      "binary_sensor.cellar_leak": { device_id: "cellar", labels: [] },
+      "binary_sensor.hall_motion": { labels: [] },
+      "binary_sensor.shed_motion": { labels: ["garden"] },
+    },
+    devices: { cellar: { labels: ["garden"] } },
+  });
+
+  it("leaves out leak sensors by the device's label", async () => {
+    expect((await discoverLeakSensors(hass, { excludeLabels: ["garden"] })).map((s) => s.entity)).toEqual(["binary_sensor.sink_leak"]);
+    expect((await discoverLeakSensors(hass, { includeLabels: ["garden"] })).map((s) => s.entity)).toEqual(["binary_sensor.cellar_leak"]);
+  });
+
+  it("leaves out occupancy sensors by label", async () => {
+    const rooms = await discoverOccupancyRooms(hass, { excludeLabels: ["garden"] });
+    expect(rooms.flatMap((r) => r.entities)).toEqual(["binary_sensor.hall_motion"]);
+  });
+});

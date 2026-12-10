@@ -77,6 +77,7 @@ overflow row appear in `currency`.
 |---|---|---|---|
 | `source` | `energy` \| `entities` | `energy` | Data source |
 | `entities` | list | – | Only for `source: entities` — `entity`, optionally `name`/`icon`/`color` |
+| `include_label` / `exclude_label` | list | – | Only for `source: energy` — only devices whose sensor carries one of these labels / none carrying one, on the entity or its device |
 | `period` | `today` \| `yesterday` \| `week` \| `month` | `today` | Time range |
 | `collection_key` | string | – | Follow a date selection instead of `period`: an M3 energy usage card with the same key, or Home Assistant's energy date picker (`energy` for its default collection, else its own `collection_key`) |
 | `top_count` | number | `7` | Number of full rows before the overflow row |

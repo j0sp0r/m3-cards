@@ -137,6 +137,8 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     const key = [
       moisture.join(","),
       (this._config.include_area ?? []).join(","),
+      (this._config.include_label ?? []).join(","),
+      (this._config.exclude_label ?? []).join(","),
       (this._config.exclude_entities ?? []).join(","),
     ].join("|");
     if (key === this._discoverKey || this._discoverInFlight) return;
@@ -144,6 +146,8 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     try {
       const found = await discoverLeakSensors(this.hass, {
         includeAreas: this._config.include_area,
+        includeLabels: this._config.include_label,
+        excludeLabels: this._config.exclude_label,
         excludeEntities: this._config.exclude_entities,
       });
       this._discovered = found.map((f) => ({

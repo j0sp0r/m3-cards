@@ -172,6 +172,8 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
     if (!this.hass || !this._config?.auto_discover) return;
     const key = JSON.stringify({
       areas: this._config.include_area ?? [],
+      labels: this._config.include_label ?? [],
+      xlabels: this._config.exclude_label ?? [],
       exclude: this._config.exclude_entities ?? [],
       strip: this._config.name_strip ?? DEFAULT_OCCUPANCY_NAME_STRIP,
     });
@@ -186,6 +188,8 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
     try {
       this._discovered = await discoverOccupancyRooms(this.hass, {
         includeAreas: this._config?.include_area,
+        includeLabels: this._config?.include_label,
+        excludeLabels: this._config?.exclude_label,
         excludeEntities: this._config?.exclude_entities,
         nameStrip: this._config?.name_strip ?? DEFAULT_OCCUPANCY_NAME_STRIP,
       });

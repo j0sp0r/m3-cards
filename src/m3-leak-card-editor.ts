@@ -74,6 +74,8 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
     if (this._config?.auto_discover ?? true) {
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
+        { name: "include_label", selector: { label: { multiple: true } } },
+        { name: "exclude_label", selector: { label: { multiple: true } } },
         { name: "exclude_entities", selector: { entity: { domain: "binary_sensor", multiple: true } } },
       );
     }
@@ -147,6 +149,8 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
     if (manual.length) return manual;
     const found = await discoverLeakSensors(this.hass, {
       includeAreas: cfg.include_area,
+      includeLabels: cfg.include_label,
+      excludeLabels: cfg.exclude_label,
       excludeEntities: cfg.exclude_entities,
     });
     return found.map((f) => f.entity);
@@ -240,6 +244,8 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
       notify_message: "editor_notify_message",
       auto_discover: "editor_leak_auto_discover",
       include_area: "editor_occupancy_include_area",
+      include_label: "editor_battery_include_label",
+      exclude_label: "editor_exclude_label",
       exclude_entities: "editor_occupancy_exclude",
       entity: "editor_entity",
       name: "editor_name",
@@ -333,6 +339,8 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
     const sensorsData = {
       auto_discover: this._config.auto_discover ?? true,
       include_area: this._config.include_area ?? [],
+      include_label: this._config.include_label ?? [],
+      exclude_label: this._config.exclude_label ?? [],
       exclude_entities: this._config.exclude_entities ?? [],
     };
     const shutoffData = {

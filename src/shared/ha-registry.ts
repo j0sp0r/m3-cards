@@ -469,6 +469,8 @@ export async function discoverAreaSensors(
 
 export interface DiscoverOccupancyOptions {
   includeAreas?: string[];
+  includeLabels?: string[];
+  excludeLabels?: string[];
   excludeEntities?: string[];
   nameStrip?: string[];
 }
@@ -504,9 +506,10 @@ export async function discoverOccupancyRooms(
 ): Promise<DiscoveredOccupancyRoom[]> {
   const exclude = new Set(opts.excludeEntities ?? []);
   const nameStrip = opts.nameStrip ?? [];
+  const labelled = labelFilter(hass, opts.includeLabels, opts.excludeLabels);
 
   const candidates = Object.keys(hass.states).filter((id) => {
-    if (!id.startsWith("binary_sensor.") || exclude.has(id)) return false;
+    if (!id.startsWith("binary_sensor.") || exclude.has(id) || !labelled(id)) return false;
     const deviceClass = hass.states[id]?.attributes?.device_class;
     return typeof deviceClass === "string" && OCCUPANCY_DEVICE_CLASSES.has(deviceClass);
   });
@@ -600,11 +603,12 @@ export interface DiscoveredLeakSensor {
 // name and a battery sibling on the same device.
 export async function discoverLeakSensors(
   hass: HomeAssistant,
-  opts: { includeAreas?: string[]; excludeEntities?: string[] },
+  opts: { includeAreas?: string[]; includeLabels?: string[]; excludeLabels?: string[]; excludeEntities?: string[] },
 ): Promise<DiscoveredLeakSensor[]> {
   const exclude = new Set(opts.excludeEntities ?? []);
+  const labelled = labelFilter(hass, opts.includeLabels, opts.excludeLabels);
   const candidates = Object.keys(hass.states).filter((id) => {
-    if (!id.startsWith("binary_sensor.") || exclude.has(id)) return false;
+    if (!id.startsWith("binary_sensor.") || exclude.has(id) || !labelled(id)) return false;
     return hass.states[id]?.attributes?.device_class === "moisture";
   });
   if (!candidates.length) return [];

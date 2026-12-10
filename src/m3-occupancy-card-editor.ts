@@ -72,6 +72,8 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
     if (this._config?.auto_discover ?? true) {
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
+        { name: "include_label", selector: { label: { multiple: true } } },
+        { name: "exclude_label", selector: { label: { multiple: true } } },
         {
           name: "exclude_entities",
           selector: { entity: { domain: "binary_sensor", multiple: true } },
@@ -181,6 +183,8 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
     if (manual.length) return manual;
     const rooms = await discoverOccupancyRooms(this.hass, {
       includeAreas: cfg.include_area,
+      includeLabels: cfg.include_label,
+      excludeLabels: cfg.exclude_label,
       excludeEntities: cfg.exclude_entities,
       nameStrip: cfg.name_strip,
     });
@@ -267,6 +271,8 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
     const labelMap: Record<string, TranslationKey> = {
       auto_discover: "editor_occupancy_auto_discover",
       include_area: "editor_occupancy_include_area",
+      include_label: "editor_battery_include_label",
+      exclude_label: "editor_exclude_label",
       exclude_entities: "editor_occupancy_exclude",
       entity: "editor_entity",
       name: "editor_name",
@@ -346,6 +352,8 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
     const sensorsData = {
       auto_discover: this._config.auto_discover ?? true,
       include_area: this._config.include_area ?? [],
+      include_label: this._config.include_label ?? [],
+      exclude_label: this._config.exclude_label ?? [],
       exclude_entities: this._config.exclude_entities ?? [],
     };
     const displayData = {

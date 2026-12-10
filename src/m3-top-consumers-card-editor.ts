@@ -246,6 +246,11 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
         name: "entities_flat",
         selector: { entity: { domain: "sensor", device_class: "energy", multiple: true } },
       });
+    } else {
+      schema.push(
+        { name: "include_label", selector: { label: { multiple: true } } },
+        { name: "exclude_label", selector: { label: { multiple: true } } },
+      );
     }
     schema.push({
       name: "period",
@@ -374,6 +379,8 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
     const labelMap: Record<string, TranslationKey> = {
       source: "editor_top_consumers_source",
       entities_flat: "editor_top_consumers_entities",
+      include_label: "editor_battery_include_label",
+      exclude_label: "editor_exclude_label",
       period: "editor_top_consumers_period",
       collection_key: "editor_top_consumers_collection_key",
       name: "editor_name",
@@ -517,6 +524,8 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
     const sourceData = {
       source: this._config.source ?? "energy",
       entities_flat: (this._config.entities ?? []).map((e) => e.entity),
+      include_label: this._config.include_label ?? [],
+      exclude_label: this._config.exclude_label ?? [],
       period: this._config.period ?? "today",
       collection_key: this._config.collection_key ?? "",
     };

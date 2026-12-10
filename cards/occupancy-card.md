@@ -30,6 +30,7 @@ auto_discover: true
 | --- | --- | --- | --- |
 | `auto_discover` | boolean | `true` | Find occupancy/motion/presence sensors automatically |
 | `include_area` | list | – | Restrict discovery to these areas |
+| `include_label` / `exclude_label` | list | – | Only sensors carrying one of these labels / none carrying one, on the entity or its device; an excluded label wins |
 | `exclude_entities` | list | – | Sensors to skip |
 | `sensors` | list | – | Manual rooms: `{ entity, name, icon }` (wins over discovery) |
 | `sort` | `occupied_first` \| `name` \| `last_active` | `occupied_first` | Row order |

@@ -35,6 +35,7 @@ whichever sensor is wet has to be on screen without another tap.
 | --- | --- | --- | --- |
 | `auto_discover` | boolean | `true` | Find `device_class: moisture` sensors |
 | `include_area` / `exclude_entities` | list | – | Narrow discovery |
+| `include_label` / `exclude_label` | list | – | Only sensors carrying one of these labels / none carrying one, on the entity or its device; an excluded label wins |
 | `sensors` | list | – | Manual list: `{ entity, name, icon, battery_entity, last_seen_entity }` — `last_seen_entity` is a timestamp sensor whose state is the device's last message |
 | `valve_entity` | string | – | Shut-off valve (valve/switch/cover) — only then is the shut-off button shown |
 | `confirm_shutoff` | boolean | `false` | Ask before shutting off |

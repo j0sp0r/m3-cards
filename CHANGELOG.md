@@ -38,7 +38,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   All in the editor's category list. Thanks, @CharlieLuemmel (#131).
 - **Labels to leave out, in more cards:** the battery, openings, power list
   and presence cards take `exclude_label` beside their `include_label`, and
-  the updates card takes both. Labels count on the entity and on its device,
+  the updates, leak, occupancy and top consumers cards take both (top
+  consumers on the Energy dashboard's devices). Labels count on the entity and on its device,
   as in the overview cards, and an excluded label always wins; a list named
   by hand is taken as it is. All in the editors. Thanks, @nicknol and
   @commanderf (#118).

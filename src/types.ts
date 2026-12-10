@@ -754,6 +754,10 @@ export interface M3TopConsumersCardConfig extends PricingConfig, NotifyConfigBas
   type: string;
   source?: TopConsumersSource;
   entities?: TopConsumerEntityConfig[];
+  /** With the energy source: only devices whose sensor carries one of these labels, on the entity or its device (#118). */
+  include_label?: string[];
+  /** With the energy source: no devices whose sensor carries one of these labels (#118). */
+  exclude_label?: string[];
   /**
    * Follow a date selection (#111): an M3 energy usage card with the same
    * key, or Home Assistant's energy date picker ("energy" for its default
@@ -2355,6 +2359,10 @@ export interface M3LeakCardConfig extends NotifyConfigBase, DetailModeConfig {
   type: string;
   auto_discover?: boolean;
   include_area?: string[];
+  /** Only sensors carrying one of these labels, on the entity or its device (#118). */
+  include_label?: string[];
+  /** No sensors carrying one of these labels (#118). */
+  exclude_label?: string[];
   exclude_entities?: string[];
   sensors?: LeakSensorConfig[];
   name_strip?: string[];
@@ -3179,6 +3187,10 @@ export interface M3OccupancyCardConfig extends NotifyConfigBase, DetailModeConfi
   type: string;
   auto_discover?: boolean;
   include_area?: string[];
+  /** Only sensors carrying one of these labels, on the entity or its device (#118). */
+  include_label?: string[];
+  /** No sensors carrying one of these labels (#118). */
+  exclude_label?: string[];
   exclude_entities?: string[];
   sensors?: OccupancySensorConfig[];
   name_strip?: string[];

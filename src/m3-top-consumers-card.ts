@@ -42,6 +42,7 @@ import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { captureRowRects, flipRows } from "./shared/list-row";
 import { activateOnKey } from "./shared/a11y";
 import { getEnergyDevices } from "./shared/ha-energy";
+import { labelFilter } from "./shared/ha-registry";
 import { fetchPeriodChangeByEntity } from "./shared/ha-statistics";
 import { followEnergyPeriod, periodFor, periodLabel as energyPeriodLabel, type EnergyPeriod } from "./shared/energy-period";
 import { resolveEffectivePrice, formatCurrency } from "./shared/pricing";
@@ -269,6 +270,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
     const key = JSON.stringify({
       source: this._config.source,
       entities: this._config.entities?.map((e) => e.entity),
+      labels: [this._config.include_label, this._config.exclude_label],
       period: this._config.period,
       unitMode: this._config.unit_mode,
       priceSource: this._config.price_source,
@@ -301,7 +303,9 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
           return;
         }
         this._noDeviceSection = false;
-        entityIds = devices.map((d) => d.stat);
+        // Labels narrow the Energy dashboard's devices; a list named by hand is taken as it is (#118).
+        const labelled = labelFilter(this.hass, this._config!.include_label, this._config!.exclude_label);
+        entityIds = devices.map((d) => d.stat).filter(labelled);
         // The names set in the Energy dashboard win over the entities' own (#111).
         this._energyNames = new Map(devices.flatMap((d) => (d.name ? [[d.stat, d.name] as [string, string]] : [])));
       }
