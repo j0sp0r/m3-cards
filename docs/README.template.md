@@ -126,7 +126,7 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.16.0"><img src="docs/images/release-2.16.jpg" alt="What's new in 2.16: a departures card, the aquarium card redesigned, the vacuum in four smaller sizes, a cassette style and speaker picker for the media card, calendar filters and energy cards that follow the dashboard's period" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.17.0"><img src="docs/images/release-2.17.jpg" alt="What's new in 2.17: the media card holds several players and groups them, the cost card subtracts what the export earned, the energy usage card shows each grid meter, a room category can follow its own entity, and label filters reach every card that gathers entities" width="880"></a>
 </p>
 
 <p align="center"><sub>

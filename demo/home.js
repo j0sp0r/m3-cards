@@ -65,12 +65,13 @@ function devices() {
       friendly_name: "Living Room", media_title: "Golden Hour", media_artist: "The Northern Lakes", media_album_name: "Summer Tapes",
       media_content_type: "music", media_duration: 214, media_position: 63, media_position_updated_at: ago(0),
       volume_level: 0.35, is_volume_muted: false, source: "Radio", source_list: ["Radio", "Line-in", "TV"], shuffle: false, repeat: "off",
-      supported_features: 152511,
+      supported_features: 152511 | 524288, group_members: ["media_player.living_room"],
     }]]],
     living_tv: ["Living Room TV", "living_room", "OLED 55", [["media_player.living_room_tv", "off", { friendly_name: "TV", source_list: ["HDMI 1", "Streaming", "Live TV"], supported_features: 20413 }]]],
     living_blinds: ["Living Room Blinds", "living_room", "Shutter motor", [["cover.living_room", "open", { friendly_name: "Living Room Blinds", current_position: 70, device_class: "shutter", supported_features: 15 }]]],
     living_thermostat: ["Living Room Thermostat", "living_room", "Radiator thermostat", [
       ["climate.living_room", "heat", climate("Living Room", 21.4, 21.5, "heating", 46)],
+      ["binary_sensor.living_room_heat_call", "on", { friendly_name: "Heat call", device_class: "heat" }],
       sensor("sensor.living_thermostat_battery", B(64), "Living Room Thermostat Battery", { entity_category: "diagnostic" }),
     ]],
     living_climate: ["Living Room Sensor", "living_room", "Temperature & humidity sensor", [
@@ -90,6 +91,8 @@ function devices() {
 
     // Kitchen
     kitchen_light: ["Kitchen Light", "kitchen", "Ceiling panel", [["light.kitchen", "on", { friendly_name: "Kitchen", brightness: 230, color_temp_kelvin: 4000, ...ct }]]],
+    kitchen_music: ["Kitchen Speaker", "kitchen", "Sonos One", [["media_player.kitchen", "idle", {
+      friendly_name: "Kitchen", volume_level: 0.25, supported_features: 152511 | 524288 }]]],
     counter_light: ["Counter Light", "kitchen", "LED strip", [["light.kitchen_counter", "off", { friendly_name: "Counter", ...dim }]]],
     // A voice speaker with timers: a timer_list entity counts the running ones (HA 2026.12).
     kitchen_speaker: ["Kitchen Speaker", "kitchen", "Voice satellite", [["timer_list.kitchen", "1", { friendly_name: "Kitchen Timers" }]]],
@@ -110,6 +113,8 @@ function devices() {
 
     // Bedroom
     bedroom_light: ["Bedroom Light", "bedroom", "Ceiling light", [["light.bedroom", "off", { friendly_name: "Bedroom", color_temp_kelvin: 2700, ...ct }]]],
+    bedroom_speaker: ["Bedroom Speaker", "bedroom", "Sonos One", [["media_player.bedroom", "off", {
+      friendly_name: "Bedroom", volume_level: 0.2, supported_features: 152511 | 524288 }]]],
     bedside: ["Bedside Lamp", "bedroom", "Table lamp", [["light.bedside", "off", { friendly_name: "Bedside", hs_color: [30, 60], ...rgb }]]],
     bedroom_thermostat: ["Bedroom Thermostat", "bedroom", "Radiator thermostat", [["climate.bedroom", "heat", climate("Bedroom", 18.6, 18.5, "idle", 54)]]],
     // An air conditioner, for the fan speed and the swing (both axes).
@@ -445,7 +450,7 @@ export const NAMES_DE = {
     "sensor.printer_status": "3D-Drucker", "sensor.aquarium_temperature": "Wasser Aquarium", "switch.aquarium_light": "Aquarienlicht",
     "switch.aquarium_moonlight": "Mondlicht", "switch.aquarium_pump": "Pumpe", "switch.aquarium_heater": "Heizstab", "remote.living_room_tv": "Google TV",
     "binary_sensor.router_online": "Internet", "binary_sensor.kitchen_motion": "Bewegung Küche", "binary_sensor.hallway_motion": "Bewegung Flur",
-    "binary_sensor.office_presence": "Anwesenheit Büro", "sensor.energy_day": "Tagstrom", "sensor.energy_night": "Nachtstrom",
+    "binary_sensor.office_presence": "Anwesenheit Büro", "sensor.energy_day": "Tagstrom", "media_player.kitchen": "Küche", "media_player.bedroom": "Schlafzimmer", "binary_sensor.living_room_heat_call": "Heizanforderung", "sensor.energy_night": "Nachtstrom",
     "calendar.family": "Familie", "calendar.school": "Schule", "counter.dishwasher_tabs": "Spülmaschinentabs", "counter.detergent_pods": "Waschmittel",
     "input_boolean.plants_watered": "Pflanzen gegossen", "input_boolean.fish_fed": "Fische gefüttert", "input_boolean.home_office": "Homeoffice",
     "sensor.wallbox_energy": "Wallbox", "sensor.washer_energy": "Waschmaschine", "sensor.dishwasher_energy": "Spülmaschine",

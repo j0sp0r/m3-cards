@@ -21,6 +21,8 @@ const houseShape = (h) => 0.45 + 0.5 * Math.exp(-((h - 7.5) ** 2) / 2.5) + 1.0 *
 const ENERGY = {
   "sensor.grid_import": { perDay: 6.2, shape: (h) => houseShape(h) * (1 - solarShape(h)) + 0.05 },
   "sensor.grid_export": { perDay: 3.1, shape: (h) => solarShape(h) ** 2 },
+  // What the export earned, at 0.08 €/kWh.
+  "sensor.grid_compensation": { perDay: 3.1 * 0.08, shape: (h) => solarShape(h) ** 2 },
   "sensor.solar_energy": { perDay: 14.8, shape: solarShape },
   "sensor.battery_energy_out": { perDay: 3.4, shape: (h) => (h > 18 || h < 7 ? 1 : 0.02) },
   "sensor.battery_energy_in": { perDay: 3.7, shape: (h) => (h > 9 && h < 15 ? 1 : 0.02) },
@@ -464,6 +466,20 @@ export class Sim {
           case "turn_on": return this.set(id, "on");
           case "turn_off": return this.set(id, "off");
           case "toggle": return this.set(id, s.state === "off" ? "on" : "off");
+          case "join": {
+            // The leader plays on: the members take its music, as Sonos does.
+            const lead = s.attributes;
+            const group = [...new Set([...(lead.group_members?.length ? lead.group_members : [id]), ...data.group_members])];
+            const music = { media_title: lead.media_title, media_artist: lead.media_artist, media_album_name: lead.media_album_name,
+              media_duration: lead.media_duration, media_position: lead.media_position, media_position_updated_at: lead.media_position_updated_at };
+            for (const m of group) this.set(m, m === id ? undefined : s.state, { group_members: group, ...(m === id ? {} : music) });
+            return;
+          }
+          case "unjoin": {
+            const rest = (s.attributes.group_members ?? [id]).filter((m) => m !== id);
+            for (const m of rest) this.set(m, undefined, { group_members: rest });
+            return this.set(id, "idle", { group_members: [id], media_title: undefined, media_artist: undefined, media_album_name: undefined });
+          }
         }
         return;
       case "cover": {
@@ -679,7 +695,7 @@ export class Sim {
             {
               type: "grid",
               flow_from: [{ stat_energy_from: "sensor.grid_import", stat_cost: "sensor.grid_cost", entity_energy_price: null, number_energy_price: 0.32 }],
-              flow_to: [{ stat_energy_to: "sensor.grid_export", number_energy_price: 0.08 }],
+              flow_to: [{ stat_energy_to: "sensor.grid_export", stat_compensation: "sensor.grid_compensation", number_energy_price: 0.08 }],
               stat_energy_from: "sensor.grid_import",
               stat_energy_to: "sensor.grid_export",
               stat_cost: "sensor.grid_cost",
