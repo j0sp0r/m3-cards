@@ -172,7 +172,8 @@ pick does is `output_mode`:
 
 - `join` groups the speaker with this player, so both play the same; picking a
   grouped one again takes it out (`media_player.join` / `unjoin`, for players
-  that support grouping: Sonos, Music Assistant, Squeezebox, Cast and more).
+  that support grouping: Sonos, Music Assistant, Squeezebox and more; Google
+  Cast does not, use a Cast speaker group there).
 - `transfer` moves the playback over with Music Assistant's
   `music_assistant.transfer_queue`; this card's own player then stops.
 - `auto` (the default) groups where the player can and otherwise transfers.
