@@ -615,6 +615,9 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       door_entities: "editor_room_doors",
       category_tap: "editor_room_category_tap",
       badge: "editor_room_badge",
+      active_entity: "editor_room_active_entity",
+      active_style: "editor_room_active_style",
+      active_icon: "editor_room_active_icon",
       tile_name: "editor_room_tile_name",
       strip_area_name: "editor_room_strip_area",
       presence_entity: "editor_room_presence_entity",
@@ -951,6 +954,9 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                       badge: this._override(domain)?.badge ?? "auto",
                       tap_action: this._override(domain)?.tap_action,
                       only_entities: this._override(domain)?.entities ?? [],
+                      active_entity: this._override(domain)?.active_entity ?? "",
+                      active_style: this._override(domain)?.active_style ?? "tint",
+                      active_icon: this._override(domain)?.active_icon ?? "",
                     }}
                     .schema=${[
                       { name: "tile_name", selector: { text: {} } },
@@ -974,12 +980,31 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                         name: "only_entities",
                         selector: { entity: { multiple: true, include_entities: this._entitiesOf(domain) } },
                       },
+                      { name: "active_entity", selector: { entity: {} } },
+                      {
+                        name: "active_style",
+                        selector: {
+                          select: {
+                            mode: "dropdown",
+                            options: (["tint", "badge", "dot", "none"] as const).map((v) => ({
+                              value: v,
+                              label: this._t(`editor_room_active_style_${v}` as TranslationKey),
+                            })),
+                          },
+                        },
+                      },
+                      { name: "active_icon", selector: { icon: {} } },
                     ]}
                     .computeLabel=${this._computeLabel}
                     .computeHelper=${(s: { name: string }) =>
-                      s.name === "only_entities" ? this._t("editor_room_only_entities_helper") : undefined}
+                      s.name === "only_entities"
+                        ? this._t("editor_room_only_entities_helper")
+                        : s.name === "active_entity"
+                          ? this._t("editor_room_active_entity_helper")
+                          : undefined}
                     @value-changed=${(ev: CustomEvent) => {
                       const { tile_name, only_entities, ...rest } = ev.detail.value as Record<string, unknown>;
+                      if (rest.active_style === "tint") delete rest.active_style;
                       const only = Array.isArray(only_entities) && only_entities.length ? (only_entities as string[]) : undefined;
                       this._patchCategory(domain, {
                         ...rest,
@@ -990,6 +1015,9 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                   ></ha-form>
                   ${colorRow(this._t("editor_mode_color"), this._override(domain)?.color, (v) =>
                     this._patchCategory(domain, { color: v }),
+                  )}
+                  ${colorRow(this._t("editor_room_active_color"), this._override(domain)?.active_color, (v) =>
+                    this._patchCategory(domain, { active_color: v }),
                   )}
                   <div class="hint">${this._t("editor_room_entities")}</div>
                   ${this._entitiesOf(domain).map(

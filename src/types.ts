@@ -3330,6 +3330,22 @@ export interface RoomCategoryConfig {
    * empty, the category shows everything the area holds.
    */
   entities?: string[];
+  /**
+   * An entity of its own that decides whether the tile is active (#131),
+   * e.g. the relay of a floor heating whose thermostat is in heat mode all
+   * season: active while it is on, open, heating or playing.
+   */
+  active_entity?: string;
+  /**
+   * How an active tile looks (#131): `tint` colours it (as before), `badge`
+   * keeps it neutral with a small icon in the corner, `dot` with a small dot,
+   * `none` changes nothing. @default tint
+   */
+  active_style?: "tint" | "badge" | "dot" | "none";
+  /** The icon while active; with `badge`, the icon in the corner. */
+  active_icon?: string;
+  /** The colour while active. */
+  active_color?: string;
 }
 
 /**

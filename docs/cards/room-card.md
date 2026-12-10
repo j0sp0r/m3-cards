@@ -97,6 +97,25 @@ Each category also has its own `badge` mode: `auto` counts when it holds
 several devices and reports the one device's state when it holds one, `count`
 and `state` force either, and `none` drops the line entirely.
 
+A category can take whether it is active from an entity of its own,
+`active_entity`: a floor heating whose thermostat is in heat mode all season
+is active only while its relay is on. The tile counts as active while that
+entity is on, open, heating, cooling or playing. `active_style` sets how an
+active tile looks: `tint` colours it (the default), `badge` keeps it neutral
+with a small `active_icon` in the corner, `dot` with a small dot, `none`
+changes nothing. `active_icon` and `active_color` replace the icon and colour
+while active.
+
+```yaml
+categories:
+  - domain: climate
+    name: Floor heating
+    active_entity: binary_sensor.living_room_floor_heating_relay
+    active_style: badge
+    active_icon: mdi:fire
+    active_color: deep-orange
+```
+
 Whole categories can be hidden or reordered, and individual devices can be
 switched off in the editor's category list — each category shows every device
 it found, with a toggle. An excluded device disappears from the tile, from its
@@ -206,7 +225,7 @@ area_picture: banner
 | `include_labels` | list | – | Only the area's devices carrying one of these labels — on the entity or on its device — as on the overview cards |
 | `exclude_labels` | list | – | The area's devices carrying any of these labels are left out; an exclusion wins over an include |
 | `category_tap` | `list` \| `toggle` | `list` | What a tap does when a tile holds several devices |
-| `categories` | list | – | Per category: `{ domain, name, icon, color, hidden, badge, tap_action, entities }`. `entities` keeps only the devices named there, for a room where naming two beats excluding thirteen |
+| `categories` | list | – | Per category: `{ domain, name, icon, color, hidden, badge, tap_action, entities, active_entity, active_style, active_icon, active_color }`. `entities` keeps only the devices named there, for a room where naming two beats excluding thirteen; `active_entity` decides whether the tile is active, `active_style` (`tint`, `badge`, `dot`, `none`) how that shows |
 | `show_sensors` | boolean | `true` | |
 | `temperature_entity` / `humidity_entity` / `power_entity` | string | discovered | |
 | `power_threshold` | number | `5` | Watts |

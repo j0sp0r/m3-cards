@@ -29,6 +29,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   into one "Grid" row. `split_grid: true` gives every import its own row,
   named after its meter, with its kWh and its cost. The bars keep the grid as
   one. Off by default, in the editor. Thanks, @shogun160 (#132).
+- **Room card, `active_entity` per category:** a floor heating's tile was
+  active all season, because its thermostat stays in heat mode. A category
+  can now take its active state from an entity of its own, such as the
+  heating relay. `active_style` sets the look while active — `tint` (as
+  before), `badge` (a neutral tile with a small icon in the corner), `dot` or
+  `none` — and `active_icon` and `active_color` replace the icon and colour.
+  All in the editor's category list. Thanks, @CharlieLuemmel (#131).
 - **Climate overview card:** `collapsible`, with `default_collapsed`,
   `collapse_memory` and `collapse_state_entity`, as on the lights overview.
   Folded, the header with its average and the outlier chip stays. Thanks,

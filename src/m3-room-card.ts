@@ -123,6 +123,20 @@ interface Category {
   active: boolean;
   badge: string;
   override?: RoomCategoryConfig;
+  /** How `active` shows on the tile (#131). */
+  activeStyle: "tint" | "badge" | "dot" | "none";
+  /** The corner badge's icon with `active_style: badge`. */
+  markIcon: string;
+}
+
+/** On, open, heating, playing: what an `active_entity` reports while it is active (#131). */
+const ACTIVE_ENTITY_STATES = new Set(["on", "open", "opening", "heat", "heating", "cool", "cooling", "playing", "home", "active", "true"]);
+
+function activeEntityOn(state: string | undefined): boolean {
+  if (!state) return false;
+  if (ACTIVE_ENTITY_STATES.has(state)) return true;
+  const n = Number(state);
+  return state.trim() !== "" && Number.isFinite(n) && n > 0;
 }
 
 
@@ -476,6 +490,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         ...(cfg.window_entities ?? []),
         ...(cfg.door_entities ?? []),
         ...(cfg.power_entities ?? []),
+        ...(cfg.categories ?? []).map((c) => c.active_entity),
         ...roomCardConditionEntities(cfg.cards),
         ...(this._manual ? this._manualEntities() : []),
       );
@@ -608,25 +623,33 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       const def = this._defFor(domain);
       const live = entities.filter((id) => !UNAVAILABLE.has(this.hass!.states[id]?.state ?? ""));
-      const activeCount = live.filter((id) => this._isActive(domain, this.hass!.states[id])).length;
+      const deviceActive = live.filter((id) => this._isActive(domain, this.hass!.states[id])).length;
+      // An entity of its own decides, where one is set (#131): the floor
+      // heating's relay, not the thermostat that is in heat mode all winter.
+      const own = override?.active_entity;
+      const active = own ? activeEntityOn(this.hass.states[own]?.state) : deviceActive > 0;
+      const activeCount = own ? (active ? Math.max(1, deviceActive) : 0) : deviceActive;
+      const icon = override?.icon ?? this._categoryIcon(domain, entities);
 
       out.push({
         domain,
         name: override?.name ?? this._categoryName(domain, entities),
-        icon: override?.icon ?? this._categoryIcon(domain, entities),
-        color: resolveThemeColor(override?.color ?? def.color),
+        icon: active && override?.active_icon && (override.active_style ?? "tint") !== "badge" ? override.active_icon : icon,
+        color: resolveThemeColor((active ? override?.active_color : undefined) ?? override?.color ?? def.color),
         def,
         entities,
         live,
         activeCount,
-        active: activeCount > 0,
+        active,
         badge:
           override?.badge === "none"
             ? ""
             : live.length === 0
               ? "—"
-              : this._badge(domain, entities, live, activeCount, override?.badge ?? "auto"),
+              : this._badge(domain, entities, live, deviceActive, override?.badge ?? "auto"),
         override,
+        activeStyle: override?.active_style ?? "tint",
+        markIcon: override?.active_icon ?? icon,
       });
     }
     return out;
@@ -1340,18 +1363,21 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
   private _renderTile(category: Category): TemplateResult {
     const dead = category.live.length === 0;
-    const background = category.active
+    // Only `tint` colours the whole tile; `badge` and `dot` mark a neutral one (#131).
+    const tinted = category.active && category.activeStyle === "tint";
+    const mark = category.active && (category.activeStyle === "badge" || category.activeStyle === "dot") ? category.activeStyle : undefined;
+    const background = tinted
       ? tintOn(this, category.color, undefined, ROOM_TILE_TINT_ACTIVE)
       : tintOn(this, "var(--primary-text-color)", undefined, ROOM_TILE_TINT_IDLE);
 
     // An active category gets a solid well with chosen ink; an idle one a
     // neutral wash, so "on" is legible from across the room and "off" is quiet.
-    const wellBackground = category.active
+    const wellBackground = tinted
       ? fillColor(this, category.color, 3)
       : tintOn(this, "var(--primary-text-color)", undefined, ROOM_TILE_ICON_TINT_IDLE);
     // Wells turned off by the theme (#64): the solid well's dark ink would
     // sit on the tile itself, so an active glyph takes the accent instead.
-    const wellInk = category.active
+    const wellInk = tinted
       ? iconWellsOff(this)
         ? foregroundColor(this, category.color)
         : inkOn(wellBackground, this)
@@ -1359,7 +1385,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
     return html`
       <div
-        class="tile ${category.active ? "on" : ""} ${dead ? "dead" : ""} ${this._config?.shape_by_state === true ? "shaped" : ""}"
+        class="tile ${tinted ? "on" : ""} ${dead ? "dead" : ""} ${this._config?.shape_by_state === true ? "shaped" : ""}"
         style=${`background: ${background};`}
         role=${dead ? nothing : "button"}
         tabindex=${dead ? nothing : "0"}
@@ -1375,10 +1401,17 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         <div class="well" style=${`background: ${iconWell(wellBackground)}; color: ${wellInk};`}>
           <ha-icon icon=${category.icon}></ha-icon>
         </div>
+        ${mark === "badge"
+          ? html`<span class="tile-mark badge" style=${`background: ${fillColor(this, category.color, 3)}; color: ${inkOn(fillColor(this, category.color, 3), this)};`}
+              ><ha-icon icon=${category.markIcon}></ha-icon
+            ></span>`
+          : mark === "dot"
+            ? html`<span class="tile-mark dot" style=${`background: ${fillColor(this, category.color, 3)};`}></span>`
+            : nothing}
         <div class="tile-name" title=${category.name}>${category.name}</div>
         ${category.badge === "" ? nothing : html`<div
           class="tile-badge"
-          style=${category.active
+          style=${tinted
             ? `color: ${foregroundOn(category.color, background, 4.5, this)};`
             : ""}
         >
@@ -1791,6 +1824,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .tile {
+        position: relative;
         min-width: 0;
         padding: 10px 9px;
         border-radius: ${ROOM_TILE_RADIUS}px;
@@ -1802,6 +1836,29 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .tile[role="button"] {
         cursor: pointer;
+      }
+
+      /* active_style badge / dot (#131): a neutral tile, marked in the corner */
+      .tile-mark {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        pointer-events: none;
+      }
+      .tile-mark.badge {
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 11px;
+      }
+      .tile-mark.badge ha-icon {
+        --mdc-icon-size: 14px;
+      }
+      .tile-mark.dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 5px;
       }
 
       .tile[role="button"]:active {
