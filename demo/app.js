@@ -499,8 +499,8 @@ function keyFromPath() {
 
 function makeCard(config) {
   const tag = config.type.replace("custom:", "");
-  // `variant` only names the look in the demo's title over the card.
-  const { variant: _variant, untitled: _untitled, ...own } = config;
+  // `variant` only names the look in the demo's title over the card, `note` explains it under the title.
+  const { variant: _variant, untitled: _untitled, note: _note, ...own } = config;
   config = tag !== "m3-nav-card" ? { ...withDetails(own), glass_background: glass } : own;
   const el = document.createElement(tag);
   try {
@@ -557,7 +557,15 @@ function withTitle(config, el) {
     title.append(v);
   }
   title.append(copyButton(config));
-  wrap.append(title, el);
+  wrap.append(title);
+  if (config.note) {
+    // What is new about this card and how to try it, on the "New" view.
+    const note = document.createElement("p");
+    note.className = "card-note";
+    note.textContent = config.note;
+    wrap.append(note);
+  }
+  wrap.append(el);
   return wrap;
 }
 
@@ -576,7 +584,7 @@ function withDetails(config) {
 
 /** The card's configuration as YAML, the way it goes into a dashboard. */
 function cardYaml(config) {
-  const { variant: _v, untitled: _u, ...own } = config;
+  const { variant: _v, untitled: _u, note: _n, ...own } = config;
   return toYaml(withDetails(own));
 }
 

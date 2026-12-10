@@ -468,7 +468,9 @@ export function buildHome() {
     areas[id] = { area_id: id, name, icon, picture: null, floor_id: null, labels: [], aliases: [] };
   }
   for (const [devId, [name, area, model, ents]] of Object.entries(devices())) {
-    deviceReg[devId] = { id: devId, name, name_by_user: null, area_id: area, model, manufacturer: "Demo", entry_type: null, disabled_by: null, config_entries: ["demo"] };
+    // A "Water" label on the leak sensors, for the label filters on the "New" view.
+    const labels = devId.includes("leak") ? ["water"] : [];
+    deviceReg[devId] = { id: devId, name, name_by_user: null, area_id: area, model, manufacturer: "Demo", entry_type: null, disabled_by: null, config_entries: ["demo"], labels };
     for (const [id, state, attrs] of ents) {
       const { entity_category, ...attributes } = attrs;
       states[id] = [state, attributes];
