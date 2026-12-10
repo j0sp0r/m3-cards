@@ -171,6 +171,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
     const key = JSON.stringify({
       areas: this._config.include_area ?? [],
       labels: this._config.include_label ?? [],
+      xlabels: this._config.exclude_label ?? [],
       excl: this._config.exclude_entities ?? [],
     });
     if (key === this._lastDiscoverKey) return;
@@ -185,6 +186,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       this._discovered = await discoverBatteryEntities(this.hass, {
         includeAreas: this._config?.include_area,
         includeLabels: this._config?.include_label,
+        excludeLabels: this._config?.exclude_label,
         excludeEntities: this._config?.exclude_entities,
       });
       // eslint-disable-next-line no-console

@@ -36,6 +36,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   before), `badge` (a neutral tile with a small icon in the corner), `dot` or
   `none` — and `active_icon` and `active_color` replace the icon and colour.
   All in the editor's category list. Thanks, @CharlieLuemmel (#131).
+- **Labels to leave out, in more cards:** the battery, openings, power list
+  and presence cards take `exclude_label` beside their `include_label`, and
+  the updates card takes both. Labels count on the entity and on its device,
+  as in the overview cards, and an excluded label always wins; a list named
+  by hand is taken as it is. All in the editors. Thanks, @nicknol and
+  @commanderf (#118).
 - **Climate overview card:** `collapsible`, with `default_collapsed`,
   `collapse_memory` and `collapse_state_entity`, as on the lights overview.
   Folded, the header with its average and the outlier chip stays. Thanks,

@@ -55,7 +55,7 @@ import { localize, type TranslationKey } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
-import { isHiddenEntity } from "./shared/ha-registry";
+import { isHiddenEntity, labelFilter } from "./shared/ha-registry";
 import { iconWell } from "./shared/icon-well";
 
 console.info(
@@ -272,9 +272,11 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
     if (!this.hass || !this._config) return [];
     const cfg = this._config;
     const excluded = new Set(cfg.exclude_entities ?? []);
+    // Labels narrow what discovery finds; a list named by hand is taken as it is (#118).
+    const labelled = labelFilter(this.hass, cfg.include_label, cfg.exclude_label);
     const ids = cfg.auto_discover
       ? Object.keys(this.hass.states).filter(
-          (id) => id.startsWith("update.") && !excluded.has(id) && !isHiddenEntity(this.hass!, id),
+          (id) => id.startsWith("update.") && !excluded.has(id) && !isHiddenEntity(this.hass!, id) && labelled(id),
         )
       : (cfg.entities ?? []).filter((id) => !excluded.has(id));
     this._watchedIds = ids;

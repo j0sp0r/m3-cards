@@ -56,6 +56,7 @@ name: Smart Plugs
 | `source` | `energy` | – | The power sensors the Energy dashboard has for its individual devices, named as there; `exclude_entities` still applies |
 | `auto_discover` | boolean | `false` | Automatically pick up all sensors with `device_class: power` |
 | `include_area` / `include_label` | string[] | – | Only for `auto_discover` — restrict to areas/labels |
+| `exclude_label` | string[] | – | Leaves out what carries one of these labels, on the entity or its device; wins over `include_label`. Discovery only |
 | `exclude_entities` | string[] | – | Only for `auto_discover` — exclude specific entities |
 | `threshold` | number | `1` | Threshold in W above which a device counts as "active" |
 | `sort` | `power_desc` \| `power_asc` \| `name` \| `config` | `power_desc` | Sorting of active consumers |

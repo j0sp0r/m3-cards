@@ -173,6 +173,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
     const key = JSON.stringify({
       areas: this._config.include_area ?? [],
       labels: this._config.include_label ?? [],
+      xlabels: this._config.exclude_label ?? [],
       excl: this._config.exclude_entities ?? [],
     });
     if (key === this._lastDiscoverKey) return;
@@ -187,6 +188,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
       this._discovered = await discoverPowerEntities(this.hass, {
         includeAreas: this._config?.include_area,
         includeLabels: this._config?.include_label,
+        excludeLabels: this._config?.exclude_label,
         excludeEntities: this._config?.exclude_entities,
       });
     } catch (e) {

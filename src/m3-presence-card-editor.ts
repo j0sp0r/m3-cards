@@ -39,6 +39,7 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
         { name: "include_label", selector: { label: { multiple: true } } },
+        { name: "exclude_label", selector: { label: { multiple: true } } },
         { name: "exclude_entities", selector: { entity: { domain: ["person"], multiple: true } } },
       );
     } else {
@@ -130,6 +131,7 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
       auto_discover: "editor_presence_auto_discover",
       include_area: "editor_battery_include_area",
       include_label: "editor_battery_include_label",
+      exclude_label: "editor_exclude_label",
       exclude_entities: "editor_battery_exclude_entities",
       entities: "editor_entities",
       name: "editor_name",
@@ -270,6 +272,7 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
       auto_discover: autoDiscover,
       include_area: this._config.include_area ?? [],
       include_label: this._config.include_label ?? [],
+      exclude_label: this._config.exclude_label ?? [],
       exclude_entities: this._config.exclude_entities ?? [],
       entities: this._config.entities ?? [],
     };

@@ -412,3 +412,28 @@ describe("labelFilter (#118)", () => {
     expect(["switch.crib", "switch.hcl", "light.ceiling"].filter(keep)).toEqual(["switch.crib"]);
   });
 });
+
+describe("discovery label filters (#118)", () => {
+  const hass = hassFromSnapshots({
+    states: {
+      "sensor.remote_battery": { state: "80", attributes: { device_class: "battery" } },
+      "sensor.phone_battery": { state: "55", attributes: { device_class: "battery" } },
+      "sensor.lock_battery": { state: "90", attributes: { device_class: "battery" } },
+    },
+    entities: {
+      "sensor.remote_battery": { device_id: "remote", labels: [] },
+      "sensor.phone_battery": { labels: ["mobile"] },
+      "sensor.lock_battery": { device_id: "lock", labels: [] },
+    },
+    devices: { remote: { labels: ["living"] }, lock: { labels: ["mobile", "living"] } },
+  });
+
+  it("leaves out what carries an excluded label, on the entity or its device", async () => {
+    expect(await discoverBatteryEntities(hass, { excludeLabels: ["mobile"] })).toEqual(["sensor.remote_battery"]);
+  });
+
+  it("includes by the device's labels too, and an exclusion still wins", async () => {
+    expect(await discoverBatteryEntities(hass, { includeLabels: ["living"] })).toEqual(["sensor.remote_battery", "sensor.lock_battery"]);
+    expect(await discoverBatteryEntities(hass, { includeLabels: ["living"], excludeLabels: ["mobile"] })).toEqual(["sensor.remote_battery"]);
+  });
+});

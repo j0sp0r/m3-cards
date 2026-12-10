@@ -114,6 +114,7 @@ Rather than sitting on a frozen banner, the card then shows "Disconnected —
 | `auto_discover` | boolean | `true` | Pick up every `update.*` entity automatically |
 | `entities` | list\<string\> | – | Manual selection when `auto_discover: false` |
 | `exclude_entities` | list\<string\> | – | Entities excluded from the display |
+| `include_label` / `exclude_label` | list\<string\> | – | With `auto_discover`: only updates carrying one of these labels / none carrying one, on the entity or its device. A list named in `entities` is taken as it is |
 | `include_types` | list\<string\> | – | Show only these groups (empty = all) |
 | `group_order` | list\<string\> | see above | Group order, and therefore priority |
 | `type_patterns` | object | – | `entity_id` fragment → group, overrides the automatic mapping |

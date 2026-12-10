@@ -104,6 +104,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
     const ids = await discoverOpeningEntities(this.hass, {
       includeAreas: cfg.include_area,
       includeLabels: cfg.include_label,
+      excludeLabels: cfg.exclude_label,
       excludeEntities: cfg.exclude_entities,
     });
     this._discoveredCount = ids.length;
@@ -147,11 +148,12 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
     const ids = await discoverOpeningEntities(this.hass, {
       includeAreas: cfg.include_area,
       includeLabels: cfg.include_label,
+      excludeLabels: cfg.exclude_label,
       excludeEntities: cfg.exclude_entities,
     });
     const byEntity = new Map(this._entries.map((e) => [e.entity, e]));
     const entries = ids.map((id) => byEntity.get(id) ?? { entity: id });
-    const { include_area: _a, include_label: _l, exclude_entities: _x, ...rest } = cfg;
+    const { include_area: _a, include_label: _l, exclude_label: _xl, exclude_entities: _x, ...rest } = cfg;
     this._config = { ...rest, auto_discover: false };
     this._setEntries(entries);
   }
@@ -164,6 +166,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
         { name: "include_label", selector: { label: { multiple: true } } },
+        { name: "exclude_label", selector: { label: { multiple: true } } },
         { name: "exclude_entities", selector: { entity: { ...SENSOR_SELECTOR.entity, multiple: true } } },
       );
     }
@@ -184,6 +187,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
       auto_discover: "editor_battery_auto_discover",
       include_area: "editor_battery_include_area",
       include_label: "editor_battery_include_label",
+      exclude_label: "editor_exclude_label",
       exclude_entities: "editor_battery_exclude_entities",
       entity: "editor_entity",
       name: "editor_name",
@@ -278,6 +282,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
                 auto_discover: auto,
                 include_area: cfg.include_area ?? [],
                 include_label: cfg.include_label ?? [],
+                exclude_label: cfg.exclude_label ?? [],
                 exclude_entities: cfg.exclude_entities ?? [],
               },
               this._discoverySchema(),

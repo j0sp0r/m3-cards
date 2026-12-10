@@ -648,6 +648,8 @@ export interface M3PowerListCardConfig extends NotifyConfigBase, DetailModeConfi
   auto_discover?: boolean;
   include_area?: string[];
   include_label?: string[];
+  /** Leaves out what carries one of these labels, on the entity or its device (#118). */
+  exclude_label?: string[];
   exclude_entities?: string[];
   threshold?: number;
   // notify_service / notify_mode / notify_time / notify_weekday /
@@ -962,6 +964,8 @@ export interface M3BatteryCardConfig extends NotifyConfigBase, DetailModeConfig 
   auto_discover?: boolean;
   include_area?: string[];
   include_label?: string[];
+  /** Leaves out what carries one of these labels, on the entity or its device (#118). */
+  exclude_label?: string[];
   exclude_entities?: string[];
   name_strip?: string[];
   thresholds?: BatteryThresholds;
@@ -1691,6 +1695,8 @@ export interface M3PresenceCardConfig extends DetailModeConfig {
   auto_discover?: boolean;
   include_area?: string[];
   include_label?: string[];
+  /** Leaves out what carries one of these labels, on the entity or its device (#118). */
+  exclude_label?: string[];
   exclude_entities?: string[];
   name?: string;
   icon?: string;
@@ -2216,6 +2222,10 @@ export interface M3UpdatesCardConfig extends NotifyConfigBase, DetailModeConfig 
   auto_discover?: boolean;
   entities?: string[];
   exclude_entities?: string[];
+  /** With auto_discover: only updates carrying one of these labels, on the entity or its device (#118). */
+  include_label?: string[];
+  /** With auto_discover: no updates carrying one of these labels (#118). */
+  exclude_label?: string[];
   include_types?: UpdateGroup[];
   /** Display order of the groups; anything omitted keeps the default order. */
   group_order?: UpdateGroup[];
@@ -4544,6 +4554,8 @@ export interface M3OpeningsCardConfig extends DetailModeConfig {
   auto_discover?: boolean;
   include_area?: string[];
   include_label?: string[];
+  /** Leaves out what carries one of these labels, on the entity or its device (#118). */
+  exclude_label?: string[];
   exclude_entities?: string[];
   title?: string;
   icon?: string;

@@ -102,7 +102,10 @@ export function isHiddenEntity(
 
 export interface DiscoverPowerOptions {
   includeAreas?: string[];
+  /** Only what carries one of these labels, on the entity or its device. */
   includeLabels?: string[];
+  /** Nothing that carries one of these labels, on the entity or its device (#118). */
+  excludeLabels?: string[];
   excludeEntities?: string[];
 }
 
@@ -147,30 +150,26 @@ async function discoverByDeviceClass(
       );
     })
     .map((s) => s.entity_id);
+  return narrowDiscovered(hass, candidates, opts);
+}
 
-  const needsArea = !!opts.includeAreas?.length;
-  const needsLabel = !!opts.includeLabels?.length;
-  if (!needsArea && !needsLabel) return candidates;
+/**
+ * Area and labels on what discovery found, read only when configured. Labels
+ * count on the entity and on its device, as the overview cards read them; an
+ * excluded label always wins (#118).
+ */
+async function narrowDiscovered(hass: HomeAssistant, candidates: string[], opts: DiscoverPowerOptions): Promise<string[]> {
+  const labelled = labelFilter(hass, opts.includeLabels, opts.excludeLabels);
+  const byLabel = candidates.filter(labelled);
+  if (!opts.includeAreas?.length) return byLabel;
 
   const { entryByEntityId, deviceById } = await getRegistries(hass);
-
-  const includeAreas = new Set(opts.includeAreas ?? []);
-  const includeLabels = new Set(opts.includeLabels ?? []);
-
-  return candidates.filter((entityId) => {
+  const includeAreas = new Set(opts.includeAreas);
+  return byLabel.filter((entityId) => {
     const entry = entryByEntityId.get(entityId);
-    if (!entry) return !needsArea && !needsLabel;
-
-    if (needsArea) {
-      const area =
-        entry.area_id ?? (entry.device_id ? deviceById.get(entry.device_id)?.area_id : undefined);
-      if (!area || !includeAreas.has(area)) return false;
-    }
-    if (needsLabel) {
-      const labels = entry.labels ?? [];
-      if (!labels.some((l) => includeLabels.has(l))) return false;
-    }
-    return true;
+    if (!entry) return false;
+    const area = entry.area_id ?? (entry.device_id ? deviceById.get(entry.device_id)?.area_id : undefined);
+    return !!area && includeAreas.has(area);
   });
 }
 
@@ -208,29 +207,7 @@ export async function discoverPersonEntities(
   const candidates = Object.keys(hass.states).filter(
     (id) => id.startsWith("person.") && !exclude.has(id) && !isHiddenEntity(hass, id),
   );
-
-  const needsArea = !!opts.includeAreas?.length;
-  const needsLabel = !!opts.includeLabels?.length;
-  if (!needsArea && !needsLabel) return candidates;
-
-  const { entryByEntityId, deviceById } = await getRegistries(hass);
-  const includeAreas = new Set(opts.includeAreas ?? []);
-  const includeLabels = new Set(opts.includeLabels ?? []);
-
-  return candidates.filter((entityId) => {
-    const entry = entryByEntityId.get(entityId);
-    if (!entry) return !needsArea && !needsLabel;
-    if (needsArea) {
-      const area =
-        entry.area_id ?? (entry.device_id ? deviceById.get(entry.device_id)?.area_id : undefined);
-      if (!area || !includeAreas.has(area)) return false;
-    }
-    if (needsLabel) {
-      const labels = entry.labels ?? [];
-      if (!labels.some((l) => includeLabels.has(l))) return false;
-    }
-    return true;
-  });
+  return narrowDiscovered(hass, candidates, opts);
 }
 
 export interface DiscoverClimateRoomsOptions {

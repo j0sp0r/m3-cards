@@ -70,6 +70,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
           excludeEntities: cfg.exclude_entities,
           includeAreas: cfg.include_area,
           includeLabels: cfg.include_label,
+          excludeLabels: cfg.exclude_label,
         })
       : (cfg.entities ?? []).map((e) => e.entity);
     // Producers are only ever declared in the manual list — discovery has no
@@ -187,6 +188,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
         { name: "include_label", selector: { label: { multiple: true } } },
+        { name: "exclude_label", selector: { label: { multiple: true } } },
         {
           name: "exclude_entities",
           selector: { entity: { domain: "sensor", device_class: "power", multiple: true } },
@@ -279,6 +281,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       source_energy: "editor_power_list_source_energy",
       include_area: "editor_power_list_include_area",
       include_label: "editor_power_list_include_label",
+      exclude_label: "editor_exclude_label",
       exclude_entities: "editor_power_list_exclude_entities",
       entities_flat: "editor_power_list_entities",
       name: "editor_name",
@@ -398,6 +401,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       auto_discover: this._config.auto_discover ?? false,
       include_area: this._config.include_area ?? [],
       include_label: this._config.include_label ?? [],
+      exclude_label: this._config.exclude_label ?? [],
       exclude_entities: this._config.exclude_entities ?? [],
       entities_flat: (this._config.entities ?? []).map((e) => e.entity),
     };

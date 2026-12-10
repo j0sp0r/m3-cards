@@ -180,6 +180,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
     const key = JSON.stringify([
       cfg.include_area ?? [],
       cfg.include_label ?? [],
+      cfg.exclude_label ?? [],
       cfg.exclude_entities ?? [],
       Object.keys(this.hass.states).length,
     ]);
@@ -188,6 +189,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
     discoverOpeningEntities(this.hass, {
       includeAreas: cfg.include_area,
       includeLabels: cfg.include_label,
+      excludeLabels: cfg.exclude_label,
       excludeEntities: cfg.exclude_entities,
     })
       .then((ids) => {

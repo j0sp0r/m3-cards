@@ -232,6 +232,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
     const key = JSON.stringify({
       area: this._config.include_area,
       label: this._config.include_label,
+      xlabel: this._config.exclude_label,
       exclude: this._config.exclude_entities,
     });
     if (key === this._lastDiscoverKey) return;
@@ -240,6 +241,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
     discoverPersonEntities(this.hass, {
       includeAreas: this._config.include_area,
       includeLabels: this._config.include_label,
+      excludeLabels: this._config.exclude_label,
       excludeEntities: this._config.exclude_entities,
     })
       .then((ids) => {

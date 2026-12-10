@@ -8,6 +8,7 @@ import {
   DEFAULT_UPDATES_BACKUP_WARN_DAYS,
   UPDATES_GROUP_ORDER,
 } from "./const";
+import { labelFilter } from "./shared/ha-registry";
 import { localize, type TranslationKey } from "./localize";
 import {
   fireEvent,
@@ -118,8 +119,9 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
     const cfg = this._config;
     if (!cfg || !this.hass) return [];
     const excluded = new Set([...(cfg.exclude_entities ?? []), ...(cfg.notify_exclude_entities ?? [])]);
+    const labelled = labelFilter(this.hass, cfg.include_label, cfg.exclude_label);
     const ids = (cfg.auto_discover ?? true)
-      ? Object.keys(this.hass.states).filter((id) => id.startsWith("update."))
+      ? Object.keys(this.hass.states).filter((id) => id.startsWith("update.") && labelled(id))
       : (cfg.entities ?? []);
     return ids.filter((id) => {
       if (excluded.has(id)) return false;
@@ -258,6 +260,8 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
     const schema: SchemaEntry[] = [{ name: "auto_discover", selector: { boolean: {} } }];
     if (this._config?.auto_discover ?? true) {
       schema.push({ name: "exclude_entities", selector: { entity: { domain: "update", multiple: true } } });
+      schema.push({ name: "include_label", selector: { label: { multiple: true } } });
+      schema.push({ name: "exclude_label", selector: { label: { multiple: true } } });
     } else {
       schema.push({ name: "entities", selector: { entity: { domain: "update", multiple: true } } });
     }
@@ -348,6 +352,8 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
       auto_discover: "editor_updates_auto_discover",
       entities: "editor_updates_entities_list",
       exclude_entities: "editor_updates_exclude",
+      include_label: "editor_battery_include_label",
+      exclude_label: "editor_exclude_label",
       include_types: "editor_updates_include_types",
       no_install_types: "editor_updates_no_install",
       name: "editor_name",
@@ -461,6 +467,8 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
       auto_discover: autoDiscover,
       entities: this._config.entities ?? [],
       exclude_entities: this._config.exclude_entities ?? [],
+      include_label: this._config.include_label ?? [],
+      exclude_label: this._config.exclude_label ?? [],
     };
     const groupsData = {
       include_types: this._config.include_types ?? [],

@@ -81,6 +81,7 @@ A list turns discovery off; `auto_discover: true` turns it back on.
 | `entities` | — | binary_sensors, as ids or `{entity, name, icon, tap_action}` |
 | `auto_discover` | `true` without `entities` | Find the sensors by device class |
 | `include_area`, `include_label`, `exclude_entities` | — | Narrow discovery |
+| `exclude_label` | — | Leaves out what carries one of these labels, on the entity or its device; wins over `include_label` |
 | `title`, `icon` | "Windows and doors", by state | Header |
 | `outdoor_temperature` | — | Temperature sensor for the cold warning |
 | `warn_after_minutes` | `15` | Minutes open before a row warns |

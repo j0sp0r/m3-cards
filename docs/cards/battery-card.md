@@ -82,6 +82,7 @@ from the card — useful for sensors permanently reporting 1 %.
 | `auto_discover` | boolean | `true` | Automatic discovery of all battery sensors |
 | `entities` | list | – | Manual selection, or overrides when `auto_discover: true` |
 | `include_area` / `include_label` | list\<string\> | – | Filter for auto-discovery |
+| `exclude_label` | list\<string\> | – | Leaves out what carries one of these labels, on the entity or its device; wins over `include_label`. Discovery only |
 | `exclude_entities` | list\<string\> | – | Entities excluded from auto-discovery |
 | `name_strip` | list\<string\> | see above | Name suffixes to remove |
 | `thresholds` | object (`critical`/`low`/`medium`) | `10`/`20`/`50` | Percentage thresholds for coloring |

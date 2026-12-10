@@ -69,6 +69,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       excludeEntities: this._config.exclude_entities,
       includeAreas: this._config.include_area,
       includeLabels: this._config.include_label,
+      excludeLabels: this._config.exclude_label,
     });
     this._discoveredCount = ids.length;
   }
@@ -79,6 +80,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       excludeEntities: this._config.exclude_entities,
       includeAreas: this._config.include_area,
       includeLabels: this._config.include_label,
+      excludeLabels: this._config.exclude_label,
     });
     const existingByEntity = new Map((this._config.entities ?? []).map((e) => [e.entity, e]));
     const entities: BatteryEntityConfig[] = ids.map((id) => existingByEntity.get(id) ?? { entity: id });
@@ -99,6 +101,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
           excludeEntities: cfg.exclude_entities,
           includeAreas: cfg.include_area,
           includeLabels: cfg.include_label,
+          excludeLabels: cfg.exclude_label,
         })
       : (cfg.entities ?? []).map((e) => e.entity);
     const muted = new Set(cfg.notify_exclude_entities ?? []);
@@ -258,6 +261,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
         { name: "include_label", selector: { label: { multiple: true } } },
+        { name: "exclude_label", selector: { label: { multiple: true } } },
         {
           name: "exclude_entities",
           selector: { entity: { domain: ["sensor", "binary_sensor"], device_class: "battery", multiple: true } },
@@ -370,6 +374,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       auto_discover: "editor_battery_auto_discover",
       include_area: "editor_battery_include_area",
       include_label: "editor_battery_include_label",
+      exclude_label: "editor_exclude_label",
       exclude_entities: "editor_battery_exclude_entities",
       entity: "editor_battery_override_entity",
       name: "editor_name",
@@ -523,6 +528,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       auto_discover: autoDiscover,
       include_area: this._config.include_area ?? [],
       include_label: this._config.include_label ?? [],
+      exclude_label: this._config.exclude_label ?? [],
       exclude_entities: this._config.exclude_entities ?? [],
     };
     const thresholdsData = {
