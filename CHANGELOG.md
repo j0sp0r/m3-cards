@@ -4,6 +4,22 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Added
+
+- **Departures card, `line`, `line_color`, `line_type`:** some integrations,
+  IDFM for Paris among them, put each departure in an entity of its own and
+  leave the line out, so the badge showed "?". The line, its colour and its
+  vehicle type can now be set for the card or per stop; they fill in only
+  what the sensor leaves out. In the editor. Thanks, @adelatour11 (#127).
+
+### Fixed
+
+- **Departures card:** with one entity per departure (IDFM, Entur, GTFS),
+  every row named its sensor, as if each were a stop of its own. Such
+  entities now count as one stop; a stop given a `name` is still named.
+
 ## [2.17.0] – 2026-12-10
 
 ### Added

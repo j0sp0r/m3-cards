@@ -51,6 +51,12 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
           { value: "entity", label: this._t("editor_departures_source_entity") },
         ]),
       },
+      { name: "line", selector: { text: {} } },
+      { name: "line_color", selector: { ui_color: {} } },
+      {
+        name: "line_type",
+        selector: select(TRANSIT_TYPES.map((t) => ({ value: t, label: this._t(`departures_type_${t}` as TranslationKey) }))),
+      },
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
       {
@@ -112,6 +118,9 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       time_format: "editor_departures_time_format",
       hero_time_format: "editor_departures_hero_time_format",
       walking_time: "editor_departures_walking_time",
+      line: "editor_departures_line",
+      line_color: "editor_departures_line_color",
+      line_type: "editor_departures_line_type",
       hide_unreachable: "editor_departures_hide_unreachable",
       lines: "editor_departures_lines",
       types: "editor_departures_types",
@@ -143,7 +152,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       if (!value.entities.includes(next.entity)) next.entities = [next.entity, ...(value.entities as string[])];
       delete next.entity;
     }
-    for (const key of ["name", "icon", "lines", "exclude_destinations", "walking_time"]) {
+    for (const key of ["name", "icon", "lines", "exclude_destinations", "walking_time", "line", "line_color", "line_type"]) {
       if (next[key] === undefined || next[key] === "" || next[key] === 0) delete next[key];
     }
     if (Array.isArray(next.entities) && !next.entities.length) delete next.entities;

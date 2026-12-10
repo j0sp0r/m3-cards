@@ -24,6 +24,7 @@ import {
   foregroundOn,
   inkOn,
   resolveCommonColors,
+  resolveThemeColor,
   tintInk,
   tintOn,
 } from "./shared/color-config";
@@ -42,6 +43,7 @@ import {
   readEntityDepartures,
   upcoming,
   type Departure,
+  type TransitType,
 } from "./shared/transit";
 import { localize, type TranslationKey } from "./localize";
 
@@ -120,6 +122,9 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     return localize(key, this._language);
   }
 
+  /** Whether the rows name their stop: set with each read of the departures. */
+  private _severalStops = false;
+
   private get _stops(): M3DeparturesStopConfig[] {
     const cfg = this._config;
     if (!cfg) return [];
@@ -152,11 +157,16 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
             source: stop.source ?? cfg.source,
             fields: stop.fields ?? cfg.fields,
             walkingTime: stop.walking_time ?? cfg.walking_time,
+            line: this._lineFor(stop),
           },
           now,
         ),
       );
     }
+    // Entities that each hold one departure (IDFM: "…_0", "…_1") are one
+    // stop's departures, not several stops, unless they are named apart.
+    const stopKey = (d: Departure) => this._stops.find((s) => s.entity === d.entity)?.name ?? d.stop ?? (d.single ? "" : d.entity);
+    this._severalStops = this._stops.length > 1 && new Set(all.map(stopKey)).size > 1;
     let list = upcoming(all, now, { lines: cfg.lines, types: cfg.types, exclude_destinations: cfg.exclude_destinations }, DEPARTURES_GRACE_MS);
     if (cfg.hide_unreachable) list = list.filter((d) => reachable(d, now));
     return list;
@@ -172,6 +182,16 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     const hour12 =
       this.hass?.locale?.time_format === "12" ? true : this.hass?.locale?.time_format === "24" ? false : undefined;
     return new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit", hour12 }).format(new Date(ms));
+  }
+
+  /** The line set by hand, per stop or for the card, for sensors that report none. */
+  private _lineFor(stop: M3DeparturesStopConfig): { name?: string; color?: string; type?: TransitType } | undefined {
+    const cfg = this._config!;
+    const name = stop.line ?? cfg.line;
+    const color = stop.line_color ?? cfg.line_color;
+    const type = stop.line_type ?? cfg.line_type;
+    if (!name && !color && !type) return undefined;
+    return { name: name || undefined, color: color ? resolveThemeColor(color) : undefined, type };
   }
 
   private _lineStyle(d: Departure): string {
@@ -359,7 +379,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     }
 
     // Last, where it may be cut short: with several stops, which one.
-    if (this._stops.length > 1) meta.push(html`<span class="stop">${this._stopName(d, false)}</span>`);
+    if (this._severalStops) meta.push(html`<span class="stop">${this._stopName(d, false)}</span>`);
 
     const primary = fmt === "clock" ? this._clock(d.expected) : this._when(d);
     const secondary = fmt === "both" ? (then?.length && showDelay && late ? `+${d.delay}` : this._clock(d.expected)) : undefined;

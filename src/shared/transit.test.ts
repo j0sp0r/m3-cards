@@ -245,3 +245,29 @@ describe("upcoming", () => {
     ]);
   });
 });
+
+describe("a line set by hand (#127)", () => {
+  // IDFM: one entity per departure, the time as the state, no line in the attributes.
+  const idfm = {
+    entity_id: "sensor.idfm_nanterre_0",
+    state: new Date(NOW + 6 * 60_000).toISOString(),
+    attributes: { device_class: "timestamp", destination: "Marne-la-Vallée Chessy", direction: "Marne-la-Vallée", platform: "2", status: "onTime", at_stop: false },
+  };
+
+  it("names the line, its colour and type where the sensor gives none", () => {
+    const [d] = readEntityDepartures(idfm, { line: { name: "A", color: "#e3051c", type: "suburban" } }, NOW);
+    expect(d).toMatchObject({ line: "A", color: "#e3051c", type: "suburban", destination: "Marne-la-Vallée Chessy", platform: "2" });
+    expect(d.expected).toBe(NOW + 6 * 60_000);
+  });
+
+  it("leaves a line the sensor reports alone", () => {
+    const st = { entity_id: "sensor.x", state: "5", attributes: { line: "U2", destination: "Pankow", color: "#da421e" } };
+    const [d] = readEntityDepartures(st, { line: { name: "A", color: "#e3051c", type: "suburban" } }, NOW);
+    expect(d).toMatchObject({ line: "U2", color: "#da421e", type: "subway" });
+  });
+
+  it("without one the line stays empty, as before", () => {
+    const [d] = readEntityDepartures(idfm, {}, NOW);
+    expect(d.line).toBe("");
+  });
+});

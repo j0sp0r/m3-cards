@@ -5481,6 +5481,12 @@ export interface M3DeparturesStopConfig {
   walking_time?: number;
   source?: TransitSource;
   fields?: TransitFields;
+  /** The line, for sensors that report none (IDFM): shown where a departure has no line of its own (#127). */
+  line?: string;
+  /** The line badge's colour, where the sensor gives none. */
+  line_color?: string;
+  /** The vehicle type, where the sensor gives none: sets the icon and the default colour. */
+  line_type?: TransitType;
 }
 
 export interface M3DeparturesCardConfig extends DetailModeConfig {
@@ -5490,6 +5496,12 @@ export interface M3DeparturesCardConfig extends DetailModeConfig {
   entities?: (string | M3DeparturesStopConfig)[];
   /** Which integration the sensors come from; `auto` tells by their attributes. */
   source?: TransitSource;
+  /** The line for every sensor that reports none (IDFM); per stop in `entities` wins (#127). */
+  line?: string;
+  /** The line badge's colour, where the sensor gives none. */
+  line_color?: string;
+  /** The vehicle type, where the sensor gives none. */
+  line_type?: TransitType;
   /** Where to find each field, for an integration without a preset. */
   fields?: TransitFields;
   /** Minutes to walk to the stop(s); per stop in `entities` wins. */

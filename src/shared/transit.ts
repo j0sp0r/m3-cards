@@ -103,6 +103,8 @@ export interface Departure {
   walk?: number;
   /** The stop's name, when the integration gives one per departure. */
   stop?: string;
+  /** The entity is this one departure (IDFM, Entur, GTFS…), not a stop's list. */
+  single?: boolean;
 }
 
 type Field = Exclude<keyof TransitFields, "list" | "delay_unit">;
@@ -374,6 +376,11 @@ export interface SourceOptions {
   fields?: TransitFields;
   /** Minutes to walk to this stop; wins over the integration's own figure. */
   walkingTime?: number;
+  /**
+   * The line for sensors that do not report one (IDFM, #127): used where a
+   * departure has no line, colour or type of its own.
+   */
+  line?: { name?: string; color?: string; type?: TransitType };
 }
 
 interface EntityLike {
@@ -432,7 +439,8 @@ export function readDeparture(
   const get = (f: Field) => pick(item, keysFor(f, preset, fields));
   const unit: DelayUnit = fields?.delay_unit ?? (preset ? PRESETS[preset].delayUnit : "min");
 
-  const line = asText(get("line")) ?? "";
+  const ownLine = asText(get("line"));
+  const line = ownLine || opts.line?.name || "";
   const destination = asText(get("destination")) ?? "";
   let expected = parseTime(get("time"), now);
   let planned = parseTime(get("planned_time"), now);
@@ -469,7 +477,8 @@ export function readDeparture(
     key: `${entity}|${line}|${destination}|${planned ?? expected}|${index}`,
     entity,
     line,
-    type: transitType(get("type"), line),
+    // The type set by hand only where the sensor names neither a type nor a line.
+    type: get("type") === undefined && !ownLine && opts.line?.type ? opts.line.type : transitType(get("type"), line),
     destination,
     expected,
     planned,
@@ -477,7 +486,7 @@ export function readDeparture(
     platform: asText(get("platform")),
     plannedPlatform: asText(get("planned_platform")),
     cancelled: asBool(get("cancelled")),
-    color: asText(get("color")),
+    color: asText(get("color")) ?? opts.line?.color,
     textColor: asText(get("text_color")),
     notes: asNotes(get("notes")),
     walk: opts.walkingTime ?? (isFinite(walkRaw) && walkRaw > 0 ? walkRaw : undefined),
@@ -501,7 +510,7 @@ export function readEntityDepartures(st: EntityLike | undefined, opts: SourceOpt
     state: st.state,
     unit: st.attributes?.unit_of_measurement as string | undefined,
   });
-  return one ? [one] : [];
+  return one ? [{ ...one, single: true }] : [];
 }
 
 export interface DepartureFilter {
