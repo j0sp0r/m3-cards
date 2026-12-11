@@ -3345,6 +3345,8 @@ export interface RoomCategoryConfig {
    * several devices and reports the one device's own state when it holds one.
    */
   badge?: "auto" | "count" | "state" | "none";
+  /** Where the device picker opens; inherits the card's setting when unset. */
+  category_picker_mode?: "inline" | "dialog";
   tap_action?: HaActionConfig;
   /**
    * Only these of the category's devices (#43): on a room with fifteen
@@ -3444,6 +3446,8 @@ export interface M3RoomCardConfig extends DetailModeConfig {
   exclude_labels?: string[];
   /** What a tap on a category holding several devices does. */
   category_tap?: "list" | "toggle";
+  /** Where the category device picker opens. @default inline */
+  category_picker_mode?: "inline" | "dialog";
   show_sensors?: boolean;
   temperature_entity?: string;
   humidity_entity?: string;
