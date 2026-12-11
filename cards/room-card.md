@@ -130,6 +130,22 @@ decisions, not one — plus "All off" and "All on" for when it really is one
 decision. Set `category_tap: toggle` to skip the picker and switch everything
 at once.
 
+The picker stays inside the card by default (`category_picker_mode: inline`).
+Set `category_picker_mode: dialog` to open it in the shared M3 modal above the
+dashboard, with a scrolling device list and the same controls and live states.
+Each category can override the mode; leaving it unset inherits the card's
+setting. Both settings are available in the visual editor. `detail_mode`
+continues to choose how an individual entity's details open.
+
+```yaml
+type: custom:m3-room-card
+area: living_room
+category_picker_mode: dialog
+categories:
+  - domain: switch
+    category_picker_mode: inline
+```
+
 Whatever the route, only devices that actually answer are switched, so the
 result matches what the tile showed. A hold opens `detail_path` if one is set,
 otherwise more-info for the first entity. Vacuums and locks have no meaningful
@@ -221,7 +237,8 @@ area_picture: banner
 | `include_labels` | list | – | Only the area's devices carrying one of these labels — on the entity or on its device — as on the overview cards |
 | `exclude_labels` | list | – | The area's devices carrying any of these labels are left out; an exclusion wins over an include |
 | `category_tap` | `list` \| `toggle` | `list` | What a tap does when a tile holds several devices |
-| `categories` | list | – | Per category: `{ domain, name, icon, color, hidden, badge, tap_action, entities, active_entity, active_style, active_icon, active_color }`. `entities` keeps only the devices named there, for a room where naming two beats excluding thirteen; `active_entity` decides whether the tile is active, `active_style` (`tint`, `badge`, `dot`, `none`) how that shows |
+| `category_picker_mode` | `inline` \| `dialog` | `inline` | Open the device picker inside the card or in the viewport-level M3 modal. Applies when `category_tap: list` opens a picker |
+| `categories` | list | – | Per category: `{ domain, name, icon, color, hidden, badge, tap_action, category_picker_mode, entities, active_entity, active_style, active_icon, active_color }`. `category_picker_mode` overrides the card setting (`inline` or `dialog`), inheriting it when unset; `entities` keeps only the devices named there, for a room where naming two beats excluding thirteen; `active_entity` decides whether the tile is active, `active_style` (`tint`, `badge`, `dot`, `none`) how that shows |
 | `show_sensors` | boolean | `true` | |
 | `temperature_entity` / `humidity_entity` / `power_entity` | string | discovered | |
 | `power_threshold` | number | `5` | Watts |

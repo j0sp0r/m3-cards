@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Added
+
+- **Room card, `category_picker_mode`:** the device picker was confined to the
+  card, leaving little space on compact dashboards. `dialog` opens the same
+  live list and controls in the shared M3 modal; `inline` remains the default.
+  Each category can override the card's mode or inherit it when unset. Both
+  settings are available in the visual editor (#134).
+
 ## [2.17.0] – 2026-12-10
 
 ### Added
