@@ -271,3 +271,47 @@ describe("a line set by hand (#127)", () => {
     expect(d.line).toBe("");
   });
 });
+
+describe("arrival options", () => {
+  it("reads conventional options, filters malformed entries and preserves order", () => {
+    const [d] = readEntityDepartures(entity({ departures: [{ line: "7", destination: "End", time: iso(13, 0), arrival_options: [
+      null, {}, { station: "Alpha", station_id: 42, arrival_time: iso(13, 10) },
+      { station: "Alpha", station_id: 42, arrival_time: iso(13, 10) },
+      { station: "Beta", arrival_time: "nonsense" }, { station: "Gamma", arrival_time: at(13, 30).getTime() / 1000 },
+    ] }] }), {}, NOW);
+    expect(d.arrivals).toEqual([
+      { station: "Alpha", stationId: "42", arrivalTime: at(13, 10).getTime() },
+      { station: "Beta" }, { station: "Gamma", arrivalTime: at(13, 30).getTime() },
+    ]);
+    const [without] = readEntityDepartures(entity({ line: "7", destination: "End", time: iso(13, 0) }), {}, NOW);
+    expect(without).not.toHaveProperty("arrivals");
+  });
+
+  it("maps nested candidate paths and parses offsets and clock-only arrivals", () => {
+    const departure = new Date(2026, 11, 7, 23, 55).getTime();
+    const [d] = readEntityDepartures(entity({ departures: [{ line: "7", time: departure, details: { stops: [
+      { place: { label: "Night", code: "n" }, times: { arrival: "00:10" } },
+      { place: { label: "Offset" }, times: { arrival: "2026-12-08T01:20:00+02:00" } },
+      { place: { label: "Invalid" }, times: { arrival: "25:70" } },
+    ] } }] }), { fields: {
+      arrival_options: ["missing", "details.stops"], arrival_station: ["missing", "place.label"],
+      arrival_station_id: "place.code", arrival_time: "times.arrival",
+    } }, departure);
+    expect(d.arrivals).toEqual([
+      { station: "Night", stationId: "n", arrivalTime: new Date(2026, 11, 8, 0, 10).getTime() },
+      { station: "Offset", arrivalTime: Date.parse("2026-12-08T01:20:00+02:00") },
+      { station: "Invalid" },
+    ]);
+  });
+
+  it("merges options on duplicate departures without mutating the inputs", () => {
+    const records = [{ line: "7", time: iso(13, 0), arrival_options: [{ station: "A", arrival_time: "13:10" }] },
+      { line: "7", time: iso(13, 0), arrival_options: [{ station: "A", arrival_time: "13:10" }, { station: "B" }] }];
+    const list = readEntityDepartures(entity({ departures: records }), {}, NOW);
+    const before = JSON.stringify(list);
+    const result = upcoming(list, NOW);
+    expect(result).toHaveLength(1);
+    expect(result[0].arrivals).toEqual([{ station: "A", arrivalTime: at(13, 10).getTime() }, { station: "B" }]);
+    expect(JSON.stringify(list)).toBe(before);
+  });
+});

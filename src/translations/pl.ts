@@ -15,6 +15,8 @@ const pl: CustomTranslations = {
   dry: "Osuszanie",
   auto: "Auto",
   fan_only: "Wentylator",
+  departures_arrival_options: "Przystanki docelowe",
+  editor_departures_show_arrival_options: "Pokaż przystanki docelowe",
   heat_cool: "Grzanie/Chłodzenie",
   target_temperature: "Docelowa temperatura",
   target_temp_low: "Grzej do",

@@ -13,6 +13,8 @@ const ptPt: CustomTranslations = {
   dry: "Desumidificar",
   auto: "Automático",
   fan_only: "Apenas ventilador",
+  departures_arrival_options: "Paragens de chegada",
+  editor_departures_show_arrival_options: "Mostrar paragens de chegada",
   heat_cool: "Aquecer/Arrefecer",
   target_temperature: "Temperatura pretendida",
   target_temp_low: "Aquecer até",
