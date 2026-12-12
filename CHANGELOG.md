@@ -34,11 +34,68 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   Each category can override the card's mode or inherit it when unset. Both
   settings are available in the visual editor Thanks, @TheMark-M (#134, #138).
 
+- **Departures card, human-readable countdowns:** 423 minutes reads "7 hr
+  3 min", a departure on another day shows its date, and due or stale
+  departures never count below zero. Thanks, @rodion981 (#149).
+
+- **Departures card, `show_arrival_options`:** all arrival stops and times of
+  a trip on the hero and the rows, read from `arrival_options` or mapped
+  fields; the same trip listed by several sensors shows once. Thanks,
+  @rodion981 (#150).
+
+- **Area and floor filters:** `exclude_area` for the battery, power list,
+  leak, occupancy, openings and presence cards, and `include_floor` /
+  `exclude_floor` for those and the climate overview, lights overview,
+  multi-graph and to-do cards, all in the editors. Leaving out the garden
+  floor now takes one entry. Thanks, @nicknol (#135, #147).
+
+- **Climate overview, lights overview, occupancy, `group_by_floor`:** a heading
+  per floor in Home Assistant's order, the rooms under it in the card's order.
+  Thanks, @nicknol (#143).
+
+- **Waste card, `calendar_events` and `calendar_only_listed`:** calendar events
+  renamed, given an icon and colour, or hidden, matched by their exact title;
+  two events given the same name become one bin. The editor has a Calendar
+  section now. Thanks, @nicknol (#136, #142).
+
+- **Cover card, `show_since`:** "Closed · since 12:00" in the header. Thanks,
+  @inspectorgit (#139).
+
+- **Openings card, covers:** a cover counts as open above `cover_open_above`
+  percent, or by its state without a position; `include_covers` lets
+  discovery take them. Thanks, @joselsegura (#137).
+
+- **Detail sheet, `detail_options`:** a card's options for the sheet it opens;
+  the editor offers the light card there with a flat bar instead of the wave.
+  Thanks, @nicknol (#151).
+
+- **Appliance card, `progress.done_at_full`:** `false` lets the state decide
+  when an estimate such as WashData's reaches 0 before the machine stops.
+  Thanks, @nicknol (#146).
+
+- **Ukrainian:** every gap against 2.17 filled and older wording revised.
+  Thanks, @rodion981 (#148).
+
 ### Fixed
 
 - **Departures card:** with one entity per departure (IDFM, Entur, GTFS),
   every row named its sensor, as if each were a stop of its own. Such
   entities now count as one stop; a stop given a `name` is still named.
+
+- **Departures card:** stops written as a list with `walking_time` were
+  deleted by any change in the visual editor. Thanks, @mistic100 (#144).
+
+- **Card picker:** 38 cards described themselves in German; English is now
+  the fallback, German a translation. The detail card has a preview, and the
+  heating card's preview shows three rooms, not the whole house. Thanks,
+  @mistic100 (#140).
+
+- **Climate overview, `sort: area`:** kept the order the sensors were found in.
+  Both overviews now follow Home Assistant's floors and area order. Thanks,
+  @nicknol (#141).
+
+- **Lights overview:** icons on a lit tile vanished in light themes. Thanks,
+  @nicknol (#152).
 
 ## [2.17.0] – 2026-12-10
 
