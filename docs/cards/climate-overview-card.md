@@ -165,7 +165,7 @@ it outright.
 | `tap_action` / `hold_action` / `double_tap_action` | action config | more-info / popup / none | Tap/hold/double-tap actions; adds a `popup` action kind |
 | `humidity_tap_action` | action config | `more-info` | What a tap on a tile's humidity strip does, on the humidity's own entity. `none` gives the strip back to the tile. Ignored where the humidity is a thermostat attribute |
 | `popup` | object (`mode`, `title`, `inherit_filters`, `sort`, `show_header`, `card`, filter fields) | – | Popup shown by the `popup` action — see above |
-| `sort` | `area` \| `temp_desc` \| `temp_asc` \| `name` | `area` | Tile order |
+| `sort` | `area` \| `temp_desc` \| `temp_asc` \| `name` | `area` | Tile order. `area` follows Home Assistant: by floor, then as the areas are arranged in the area settings |
 | `show_scale` | boolean | `true` | Comparison scale below the tile grid |
 | `show_outlier_chip` | boolean | `true` | Header chip for the most conspicuous room |
 | `show_trend` | boolean | `false` | Arrow for a >0.5 K change in the last hour |

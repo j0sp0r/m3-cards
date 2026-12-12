@@ -52,6 +52,7 @@ import {
   deviceEntityIds,
   discoverClimateRooms,
   type DiscoveredClimateRoom,
+  areaOrder,
 } from "./shared/ha-registry";
 import { fetchValueHoursAgo } from "./shared/ha-statistics";
 import { formatNumber } from "./shared/formatting";
@@ -506,7 +507,10 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
     if (sort === "temp_asc") {
       return [...tiles].sort((a, b) => (a.temperature ?? Infinity) - (b.temperature ?? Infinity));
     }
-    return tiles;
+    // By area: floors and areas in Home Assistant's own order, then by name (#141).
+    if (!this.hass) return tiles;
+    const byArea = areaOrder(this.hass);
+    return [...tiles].sort((a, b) => byArea(a.areaId, b.areaId) || a.name.localeCompare(b.name, this._language));
   }
 
   private _tempUnit(): string {

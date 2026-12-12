@@ -465,3 +465,21 @@ describe("leak and occupancy label filters (#118)", () => {
     expect(rooms.flatMap((r) => r.entities)).toEqual(["binary_sensor.hall_motion"]);
   });
 });
+
+describe("areaOrder (#141, #143)", () => {
+  it("orders by floor level, then the registry's floor and area order; no area last", async () => {
+    const { areaOrder } = await import("./ha-registry");
+    const hass = {
+      floors: { og: { name: "OG", level: 1 }, eg: { name: "EG", level: 0 }, garden: { name: "Garden", level: null } },
+      areas: {
+        bad: { floor_id: "og" },
+        kueche: { floor_id: "eg" },
+        wohnzimmer: { floor_id: "eg" },
+        schuppen: { floor_id: "garden" },
+        flur: {},
+      },
+    } as never;
+    const ids = ["flur", undefined, "schuppen", "bad", "wohnzimmer", "kueche"];
+    expect([...ids].sort(areaOrder(hass))).toEqual(["kueche", "wohnzimmer", "bad", "schuppen", "flur", undefined]);
+  });
+});

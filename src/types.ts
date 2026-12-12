@@ -14,6 +14,8 @@ export interface HomeAssistant {
    *  can resolve areas without a websocket round-trip. Optional because an
    *  older frontend does not provide them. */
   areas?: Record<string, unknown>;
+  /** Floors, keyed by floor_id: `{ name, level, icon }`. */
+  floors?: Record<string, unknown>;
   devices?: Record<string, unknown>;
   entities?: Record<string, unknown>;
   locale: {

@@ -989,3 +989,58 @@ export async function discoverLightRooms(
   }
   return rooms;
 }
+
+// ---- floors and the order of areas ------------------------------------------
+
+interface FloorLike {
+  floor_id?: string;
+  name?: string;
+  level?: number | null;
+}
+
+/** The floor an area sits on, from the frontend's area registry. */
+export function areaFloorId(hass: HomeAssistant, areaId: string | undefined): string | undefined {
+  if (!areaId) return undefined;
+  const area = (hass.areas as Record<string, { floor_id?: string | null }> | undefined)?.[areaId];
+  return area?.floor_id ?? undefined;
+}
+
+/** A floor's display name, or undefined for an unknown floor. */
+export function floorName(hass: HomeAssistant, floorId: string | undefined): string | undefined {
+  if (!floorId) return undefined;
+  return (hass.floors as Record<string, FloorLike> | undefined)?.[floorId]?.name;
+}
+
+/**
+ * Areas in the order Home Assistant shows them (#141, #143): by floor, the
+ * floors by level and then as arranged in the area settings, the areas within
+ * a floor as arranged there, and anything without an area or floor last. The
+ * registry's own order is the order of its records, which is what the area
+ * settings' drag-and-drop rewrites.
+ *
+ * Returns a comparator over area ids; ties fall through to the caller's
+ * tie-break (a name, usually).
+ */
+export function areaOrder(hass: HomeAssistant): (a: string | undefined, b: string | undefined) => number {
+  const areas = (hass.areas as Record<string, { floor_id?: string | null }> | undefined) ?? {};
+  const floors = (hass.floors as Record<string, FloorLike> | undefined) ?? {};
+  const floorIds = Object.keys(floors);
+  const floorRank = new Map<string, [number, number]>(
+    floorIds.map((id, i) => [id, [floors[id]?.level ?? Number.POSITIVE_INFINITY, i]]),
+  );
+  const areaRank = new Map(Object.keys(areas).map((id, i) => [id, i]));
+  const key = (areaId: string | undefined): [number, number, number] => {
+    if (!areaId || !areaRank.has(areaId)) return [Infinity, Infinity, Infinity];
+    const floor = areas[areaId]?.floor_id;
+    const [level, index] = (floor && floorRank.get(floor)) || [Infinity, Infinity];
+    return [level, index, areaRank.get(areaId)!];
+  };
+  return (a, b) => {
+    const ka = key(a);
+    const kb = key(b);
+    for (let i = 0; i < 3; i++) {
+      if (ka[i] !== kb[i]) return ka[i] === Infinity ? 1 : kb[i] === Infinity ? -1 : ka[i] - kb[i];
+    }
+    return 0;
+  };
+}

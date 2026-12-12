@@ -40,7 +40,7 @@ import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { fadeInNewBlocks, foldArrowStyles, foldBlocks, renderFoldArrow } from "./shared/fold-arrow";
-import { discoverLightRooms, entityShortName, type DiscoveredLightRoom } from "./shared/ha-registry";
+import { areaOrder, discoverLightRooms, entityShortName, type DiscoveredLightRoom } from "./shared/ha-registry";
 import {
   buildStatePredicate,
   hasStateFilter,
@@ -470,9 +470,12 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         (a, b) => +(b.onCount > 0) - +(a.onCount > 0) || a.name.localeCompare(b.name, this._language),
       );
     }
-    if (sort === "area") {
+    if (sort === "area" && this.hass) {
+      // Floors and areas in Home Assistant's own order, as in the climate overview (#141).
+      const byArea = areaOrder(this.hass);
       return [...tiles].sort(
         (a, b) =>
+          byArea(a.areaId, b.areaId) ||
           (a.areaName ?? "").localeCompare(b.areaName ?? "", this._language) ||
           a.name.localeCompare(b.name, this._language),
       );
