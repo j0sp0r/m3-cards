@@ -175,7 +175,8 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
     try {
       const done = this._stateVariants(cfg.done_states ?? DEFAULT_DONE_STATES);
       const idle = this._stateVariants(cfg.idle_states ?? DEFAULT_IDLE_STATES);
-      const percent = cfg.progress?.percentage_entity;
+      // With done_at_full off, the state alone says done: 100 % is no witness (#146).
+      const percent = cfg.progress?.done_at_full === false ? undefined : cfg.progress?.percentage_entity;
       const remaining = cfg.progress?.remaining_entity;
       const cardName = this._cardName;
       const automationId = resolveAutomationId("appliance_done", cfg.notify_automation_id);
@@ -617,6 +618,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
         selector: { entity: { domain: ["sensor", "number", "input_number"] } },
       },
       { name: "remaining_entity", selector: { entity: { domain: ["sensor", "input_datetime"] } } },
+      { name: "done_at_full", selector: { boolean: {} } },
       { name: "label", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
     ];
@@ -786,6 +788,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
       show_end_time: "editor_appliance_show_end_time",
       percentage_entity: "editor_appliance_percentage_entity",
       remaining_entity: "editor_appliance_remaining_entity",
+      done_at_full: "editor_appliance_done_at_full",
       label: "editor_appliance_label",
       unit: "editor_appliance_unit",
       min: "editor_appliance_min",
@@ -942,6 +945,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               .data=${{
                 percentage_entity: cfg.progress?.percentage_entity ?? "",
                 remaining_entity: cfg.progress?.remaining_entity ?? "",
+                done_at_full: cfg.progress?.done_at_full ?? true,
                 label: cfg.progress?.label ?? "",
               }}
               .schema=${this._progressSchema()}
@@ -950,7 +954,9 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                 const progress = pruned({
                   ...(cfg.progress ?? {}),
                   ...(ev.detail.value as Record<string, unknown>),
-                });
+                }) as Record<string, unknown>;
+                // `true` is the default; only `false` is worth writing.
+                if (progress.done_at_full === true) delete progress.done_at_full;
                 const hasAny = Object.keys(progress).length > 0;
                 this._emit(
                   hasAny

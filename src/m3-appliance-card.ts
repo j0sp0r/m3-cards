@@ -154,8 +154,9 @@ const EASING = unsafeCSS(STANDARD_EASING);
  * to now + 1 min every time it reconnects, which it does every few minutes, so
  * the card flipped between "1 min left" and "Done" all afternoon.
  */
-function doneByProgress(progress: ProgressReading | undefined): boolean {
+function doneByProgress(progress: ProgressReading | undefined, enabled = true): boolean {
   return (
+    enabled &&
     !!progress &&
     !progress.indeterminate &&
     (progress.percent ?? 0) >= 100 &&
@@ -555,7 +556,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     // `run` at 100% with its finish time behind it. When the card has a rule
     // for a finished state, that is the one that describes the machine.
     const progress = this._config?.progress ? this._progress() : undefined;
-    if (doneByProgress(progress)) {
+    if (doneByProgress(progress, this._config?.progress?.done_at_full !== false)) {
       const done = states?.find((r) => r.value && DEFAULT_DONE_STATES.includes(r.value.toLowerCase()));
       if (done) return done;
     }
@@ -832,7 +833,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     // but name": a dryer in its anti-crease phase reports `run` at 100 % with
     // its finish time behind it.
     const done = (cfg.done_states ?? DEFAULT_DONE_STATES).some((s) => s.toLowerCase() === raw);
-    const progressDone = doneByProgress(progress);
+    const progressDone = doneByProgress(progress, cfg.progress?.done_at_full !== false);
     // A tile has no machine behind it: "running" with no progress draws the
     // header alone, without the idle pill or a "ready since" line.
     const phase: AppliancePhase = tile

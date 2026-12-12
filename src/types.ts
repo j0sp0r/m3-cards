@@ -4770,6 +4770,12 @@ export interface ApplianceProgressConfig {
    * timestamp — all four shapes are read, because integrations disagree.
    */
   remaining_entity?: string;
+  /**
+   * 100 % with no time left counts as done even while the state still says
+   * running (default `true`: a dryer in anti-crease keeps reporting `run`).
+   * `false` lets the state decide (#146).
+   */
+  done_at_full?: boolean;
   /** Set (or `icon` set), a label row is drawn above the bar; otherwise the label only names it for screen readers. */
   label?: string;
   icon?: string;

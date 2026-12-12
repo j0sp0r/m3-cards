@@ -644,6 +644,7 @@ does nothing. Notifications need an entity, so the editor blocks them here.
 | `states` | — | Rule list for the status line: `value` / `regex` / `above` / `below`, plus `label`, `icon`, `color` |
 | `progress.percentage_entity` | — | 0–100. Without it the bar is indeterminate |
 | `progress.remaining_entity` | — | Minutes, seconds, `1:24:00`, or a completion timestamp |
+| `progress.done_at_full` | `true` | 100 % with no time left counts as done even while the state still says running (a dryer in anti-crease). `false` lets the state decide, for an estimate that reaches 0 before the machine stops |
 | `progress.label` / `progress.color` | "Progress" / accent | The row's label and bar colour |
 | `sliders[]` | — | `entity`, `label`, `icon`, `unit`, `min`, `max`, `step`, `color` |
 | `selects[]` | — | `entity`, `label`, `options`, `icons`, `names`, `style`, `color` |
