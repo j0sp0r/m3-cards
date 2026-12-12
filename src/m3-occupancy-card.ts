@@ -850,7 +850,7 @@ windowWithCards.customCards.push({
   type: "m3-occupancy-card",
   name: "M3 Occupancy Card",
   description:
-    "Raumbelegung aus Präsenz- und Bewegungssensoren: Zustand, Dauer und Aktivitätsverlauf je Raum.",
+    "Room occupancy from presence and motion sensors: state, duration and activity per room.",
   // false: HA's "Add card" dialog builds a real, hass-wired element of every
   // registered type just to draw its preview thumbnail. This card discovers
   // its entities as soon as it sees a hass, so leaving the preview on runs a

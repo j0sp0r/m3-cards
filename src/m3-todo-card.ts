@@ -1381,7 +1381,7 @@ windowWithCards.customCards.push({
   type: "m3-todo-card",
   name: "M3 Todo Card",
   description:
-    "Einkaufs- und Aufgabenlisten im Material-3-Design: schnelles Hinzufügen, Abhaken mit Morph-Animation und ein Aufklappbereich für Erledigtes.",
+    "Shopping and to-do lists: quick add, ticking off with a morph animation and a collapsible done section.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

@@ -243,10 +243,11 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public static getStubConfig(hass?: HomeAssistant): M3DetailCardConfig {
-    const entity =
-      Object.keys(hass?.states ?? {}).find(
-        (id) => id.startsWith("sensor.") && hass!.states[id].attributes?.state_class === "measurement",
-      ) ?? "";
+    // A temperature reads well in the picker's preview; any measurement otherwise.
+    const ids = Object.keys(hass?.states ?? {}).filter(
+      (id) => id.startsWith("sensor.") && hass!.states[id].attributes?.state_class === "measurement",
+    );
+    const entity = ids.find((id) => hass!.states[id].attributes?.device_class === "temperature") ?? ids[0] ?? "";
     return { type: "custom:m3-detail-card", entity };
   }
 
@@ -2633,9 +2634,9 @@ windowWithCards.customCards = windowWithCards.customCards || [];
 windowWithCards.customCards.push({
   type: "m3-detail-card",
   name: "M3 Detail Card",
-  description: "Ein Wert groß, sein Verlauf als geglättete Kurve und die Änderung im gewählten Zeitraum.",
+  description: "One value large, its history as a smooth curve and the change over the chosen period.",
   // false: the preview would fetch a day of statistics for whichever sensor
   // the stub picked, for everyone who opens the card picker.
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

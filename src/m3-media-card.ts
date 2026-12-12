@@ -3814,7 +3814,7 @@ windowWithCards.customCards = windowWithCards.customCards || [];
 windowWithCards.customCards.push({
   type: "m3-media-card",
   name: "M3 Media Card",
-  description: "Steuerkarte für media_player-Entities mit Cover-Farbextraktion, Fortschritt und Lautstärke-Slider.",
+  description: "Control for media players with cover colours, progress and a volume slider.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

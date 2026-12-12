@@ -1306,7 +1306,7 @@ windowWithCards.customCards.push({
   type: "m3-updates-card",
   name: "M3 Updates Card",
   description:
-    "Übersicht aller verfügbaren Updates (Core, OS, Supervisor, Add-ons, HACS, Firmware) mit Statuszeile und Install-Buttons.",
+    "Every available update (Core, OS, Supervisor, add-ons, HACS, firmware) with a status line and install buttons.",
   // false: this card reads the entity registry over the websocket and scans
   // every update entity in the house. HA's card-picker preview would run
   // both just to draw a thumbnail. See m3-battery-card.ts.

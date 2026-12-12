@@ -1225,7 +1225,7 @@ windowWithCards.customCards.push({
   type: "m3-waste-card",
   name: "M3 Waste Card",
   description:
-    "Eine Material-3-Karte für Abfuhrtermine mit Hero, Zwei-Wochen-Zeitleiste und optionalem Erinnerungs-Modus mit Rausstell-Quittierung.",
+    "Waste collection dates with a hero, a two-week timeline and an optional reminder mode to confirm the bins are out.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

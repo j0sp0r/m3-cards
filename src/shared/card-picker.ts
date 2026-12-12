@@ -1,4 +1,5 @@
 import { resolveLang } from "../localize";
+import { germanCardDescriptions } from "../translations/de-card-descriptions";
 import { dutchBeCardDescriptions } from "../translations/nl-be-card-descriptions";
 import { polishCardDescriptions } from "../translations/pl-card-descriptions";
 import { portuguesePtCardDescriptions } from "../translations/pt-pt-card-descriptions";
@@ -22,7 +23,8 @@ export function localizeCardPickerDescriptions(): void {
     const dutchBe = dutchBeCardDescriptions.get(entry.type);
     const polish = polishCardDescriptions.get(entry.type);
     const portuguesePt = portuguesePtCardDescriptions.get(entry.type);
-    if (!ukrainian && !dutchBe && !polish && !portuguesePt) continue;
+    const german = germanCardDescriptions.get(entry.type);
+    if (!ukrainian && !dutchBe && !polish && !portuguesePt && !german) continue;
     const original = Object.getOwnPropertyDescriptor(entry, "description");
     if (!original?.configurable || typeof original.value !== "string") continue;
 
@@ -38,6 +40,7 @@ export function localizeCardPickerDescriptions(): void {
         if (lang === "nl-BE" && dutchBe) return dutchBe;
         if (lang === "pl" && polish) return polish;
         if (lang === "pt-PT" && portuguesePt) return portuguesePt;
+        if (lang === "de" && german) return german;
         return fallback;
       },
       set(value: string | undefined) {

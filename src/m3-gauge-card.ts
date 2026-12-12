@@ -752,7 +752,7 @@ windowWithCards.customCards.push({
   type: "m3-gauge-card",
   name: "M3 Gauge Card",
   description:
-    "Ein Material-3-Halbkreis-Gauge für das Verhältnis zweier Größen (z. B. Netzbezug vs. Einspeisung).",
+    "A half-circle gauge for the ratio of two values, such as grid import against export.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

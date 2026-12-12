@@ -2030,7 +2030,7 @@ windowWithCards.customCards.push({
   type: "m3-remote-card",
   name: "M3 Remote Card",
   description:
-    "Fernbedienung für Fernseher und Streaming-Geräte: Steuerkreuz als Ring, Lautstärkewippe, Apps und profilabhängige Tastenbelegung.",
+    "A remote for TVs and streaming devices: ring D-pad, volume rocker, apps and keys per device profile.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

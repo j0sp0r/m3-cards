@@ -5166,7 +5166,7 @@ windowWithCards.customCards.push({
   type: "m3-nav-card",
   name: "M3 Nav Card",
   description:
-    "Navigationsleiste für das Dashboard — als Kopf-, Fußzeile, Segment-Pille oder schwebende Leiste, mit Badges, Templates und getrennten Layouts für Desktop und Handy.",
+    "Dashboard navigation as a header, footer, segmented pill or floating bar, with badges, templates and separate desktop and phone layouts.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

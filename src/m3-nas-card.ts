@@ -889,7 +889,7 @@ windowWithCards.customCards.push({
   type: "m3-nas-card",
   name: "M3 NAS Card",
   description:
-    "Speicherbelegung, CPU, RAM und Temperatur eines NAS über die Glances- oder die Synology-DSM-Integration.",
+    "Storage, CPU, RAM and temperature of a NAS through the Glances or Synology DSM integration.",
   // false: setConfig() pulls the whole entity registry over the websocket to
   // find the Glances entities. HA's card-picker preview would pay that
   // round-trip too, just to draw a thumbnail. See m3-battery-card.ts.

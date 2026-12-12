@@ -1079,7 +1079,7 @@ windowWithCards.customCards.push({
   type: "m3-router-diagnostics-card",
   name: "M3 Router Diagnostics Card",
   description:
-    "Temperaturen, Throttling, Zell- und Banddaten, Erreichbarkeits-Prüfungen und ein Neustart-Knopf mit Rückfrage.",
+    "Temperatures, throttling, cell and band data, reachability checks and a restart button that asks first.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

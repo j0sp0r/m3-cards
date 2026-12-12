@@ -968,7 +968,7 @@ windowWithCards.customCards.push({
   type: "m3-climate-card-mini",
   name: "M3 Climate Card Mini",
   description:
-    "Eine kompakte Material-3-inspirierte Klimakarte für climate-Entities, geeignet für zwei Kacheln nebeneinander auf schmalen Bildschirmen.",
+    "A compact climate card for climate entities, two of them fit side by side on a narrow screen.",
   preview: true,
   documentationURL:
     "https://github.com/j0sp0r/m3-cards",

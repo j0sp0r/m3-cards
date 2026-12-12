@@ -2576,7 +2576,7 @@ windowWithCards.customCards.push({
   type: "m3-climate-card",
   name: "M3 Climate Card",
   description:
-    "Eine Material-3-inspirierte Klimakarte für climate-Entities (Klimaanlagen & Heizungsthermostate).",
+    "A climate card for climate entities: air conditioners and heating thermostats.",
   preview: true,
   documentationURL:
     "https://github.com/j0sp0r/m3-cards",

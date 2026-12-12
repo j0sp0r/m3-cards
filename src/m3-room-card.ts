@@ -2482,7 +2482,7 @@ windowWithCards.customCards.push({
   type: "m3-room-card",
   name: "M3 Room Card",
   description:
-    "Raum-Zentrale: erkennt alle Gerätetypen im Bereich, zeigt Klimawerte, Präsenz und Schnellschalter.",
+    "A room's hub: finds every kind of device in the area and shows climate, presence and quick switches.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

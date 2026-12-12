@@ -1063,7 +1063,7 @@ windowWithCards.customCards.push({
   type: "m3-supply-card",
   name: "M3 Supply Card",
   description:
-    "Vorratsverwaltung für Verbrauchsmaterial: Restmenge, Reichweiten-Schätzung, Nachfüllen per Tap und Einkaufslisten-Anbindung.",
+    "Household supplies: amount left, how long it lasts, refill with a tap and the shopping list.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

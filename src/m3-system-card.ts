@@ -48,7 +48,7 @@ windowWithCards.customCards.push({
   type: "m3-system-card",
   name: "M3 System Card",
   description:
-    "Speicher, CPU, RAM und Temperatur der Home-Assistant-Instanz über die System-Monitor-Integration.",
+    "Storage, CPU, RAM and temperature of the Home Assistant host through the System Monitor integration.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

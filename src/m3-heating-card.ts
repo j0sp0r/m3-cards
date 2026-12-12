@@ -108,8 +108,10 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     return document.createElement("m3-heating-card-editor") as unknown as LovelaceCardEditor;
   }
 
-  public static getStubConfig(): M3HeatingCardConfig {
-    return { type: "custom:m3-heating-card", glass_background: true };
+  public static getStubConfig(hass?: HomeAssistant): M3HeatingCardConfig {
+    // The picker's preview shows three rooms, not every thermostat in the house (#140).
+    const climates = Object.keys(hass?.states ?? {}).filter((id) => id.startsWith("climate.")).slice(0, 3);
+    return { type: "custom:m3-heating-card", glass_background: true, ...(climates.length ? { entities: climates } : {}) };
   }
 
   public setConfig(config: M3HeatingCardConfig): void {

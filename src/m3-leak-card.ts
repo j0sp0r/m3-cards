@@ -865,7 +865,7 @@ windowWithCards.customCards.push({
   type: "m3-leak-card",
   name: "M3 Leak Card",
   description:
-    "Eine Material-3-Übersicht für Wassermelder mit ruhigem Normalzustand, unübersehbarem Alarm und direkter Absperr-Aktion.",
+    "Water leak sensors: calm when dry, impossible to miss on alarm, with a direct shut-off action.",
   // false: HA's "Add card" dialog builds a real, hass-wired element of every
   // registered type just to draw its preview thumbnail. This card discovers
   // its entities as soon as it sees a hass, so leaving the preview on runs a

@@ -1215,7 +1215,7 @@ windowWithCards.customCards.push({
   type: "m3-button-card",
   name: "M3 Button Card",
   description:
-    "Eine Material-3-inspirierte Button-Karte für beliebige Entities (Buttons, Schalter, Lichter, Szenen, ...).",
+    "A Material 3 button for any entity: buttons, switches, lights, scenes and more.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

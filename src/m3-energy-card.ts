@@ -1403,7 +1403,7 @@ windowWithCards.customCards.push({
   type: "m3-energy-card",
   name: "M3 Energy Card",
   description:
-    "Ein Material-3-Balkendiagramm für Energiewerte pro Tag/Stunde, oder als Solar-Tagesverlauf mit Prognose.",
+    "Energy per day or hour as bars, or the solar day with its forecast.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

@@ -1445,7 +1445,7 @@ windowWithCards.customCards.push({
   type: "m3-clock-card",
   name: "M3 Clock Card",
   description:
-    "Eine Material-3-Uhr mit fünf wählbaren Stilen — Kacheln, Formen-Ziffern, Sperrbildschirm-Typografie, organisch-analog und Sekundenring.",
+    "A clock in five styles: tiles, shape digits, lock-screen type, organic analogue and a seconds ring.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

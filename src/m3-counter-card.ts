@@ -904,7 +904,7 @@ windowWithCards.customCards.push({
   type: "m3-counter-card",
   name: "M3 Counter Card",
   description:
-    "Ein Material-3-Zählerstand mit rollender Ziffernanzeige (z.B. für Stromzähler).",
+    "A meter reading with rolling digits, for an electricity meter for example.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

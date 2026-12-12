@@ -873,7 +873,7 @@ windowWithCards.customCards.push({
   type: "m3-power-summary-card",
   name: "M3 Power Summary Card",
   description:
-    "Eine Material-3-Schnellübersicht für Netzbilanz, Verbrauch, Erzeugung und Autarkie in einer Karte.",
+    "Grid balance, consumption, production and self-sufficiency at a glance in one card.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

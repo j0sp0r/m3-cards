@@ -1462,7 +1462,7 @@ windowWithCards.customCards.push({
   type: "m3-time-card",
   name: "M3 Time Card",
   description:
-    "Zeitwähler für input_datetime-Helfer: Stepper-Felder statt des nativen Browser-Zeitfelds, mit Übernehmen-Button.",
+    "A time picker for input_datetime helpers: stepper fields instead of the browser's time field, with an apply button.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

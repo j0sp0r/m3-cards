@@ -1425,7 +1425,7 @@ windowWithCards.customCards.push({
   type: "m3-energy-flow-card",
   name: "M3 Energy Flow Card",
   description:
-    "Ein Material-3-Knoten-Diagramm der heutigen Energieflüsse zwischen PV, Netz und Haus.",
+    "Today's energy flows between solar, grid and home as a node diagram.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

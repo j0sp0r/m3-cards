@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { germanCardDescriptions } from "./translations/de-card-descriptions";
 import { dutchBeCardDescriptions } from "./translations/nl-be-card-descriptions";
 import { polishCardDescriptions } from "./translations/pl-card-descriptions";
 import { ukrainianBadgeDescriptions, ukrainianCardDescriptions } from "./translations/uk-card-descriptions";
@@ -25,7 +26,9 @@ it("registers localized picker descriptions for M3 cards and badges", { timeout:
     });
     const weather = m3Cards.find(({ type }) => type === "m3-weather-card")!;
     const original = weather.description;
-    expect(original).toContain("Wetterkarte");
+    expect(original).toContain("Weather with the hourly course");
+    // The fallback is English for every card (#140).
+    for (const card of m3Cards) expect(card.description, card.type).not.toMatch(/[äöüß]|\b(und|mit|für|eine?)\b/);
     const badge = badges.find(({ type }) => type === "m3-badge")!;
     const originalBadge = badge.description;
     expect(originalBadge).toContain("Material 3 Expressive badge");
@@ -51,6 +54,8 @@ it("registers localized picker descriptions for M3 cards and badges", { timeout:
     expect(otherCard.description).toBe("Another custom card");
 
     root.hass = { locale: { language: "de" }, language: "uk" };
+    expect(weather.description).toBe(germanCardDescriptions.get(weather.type));
+    root.hass = { locale: { language: "en" }, language: "uk" };
     expect(weather.description).toBe(original);
     expect(badge.description).toBe(originalBadge);
     root.hass = { language: "uk" };

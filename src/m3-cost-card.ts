@@ -1095,7 +1095,7 @@ windowWithCards.customCards.push({
   type: "m3-cost-card",
   name: "M3 Cost Card",
   description:
-    "Eine Material-3-Kostenauswertung mit Prognose, Vergleichs-Chips und Tagesbalken.",
+    "Energy cost with a forecast, comparison chips and daily bars.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

@@ -1685,7 +1685,7 @@ windowWithCards.customCards.push({
   type: "m3-aquarium-card",
   name: "M3 Aquarium Card",
   description:
-    "Eine Material-3-Spezialkarte für Aquarien: Wasserwerte, Beleuchtung und Geräte in einer Kachel.",
+    "An aquarium at a glance: water values, lighting and equipment in one card.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

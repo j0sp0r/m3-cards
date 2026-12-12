@@ -638,7 +638,7 @@ windowWithCards.customCards.push({
   type: "m3-progress-card",
   name: "M3 Progress Card",
   description:
-    "Eine Material-3-Expressive-Fortschrittskarte für Haushaltsgeräte (Waschmaschine, Trockner, Spülmaschine) mit wellenförmigem Fortschrittsbalken.",
+    "Progress of a washing machine, dryer or dishwasher with a wave progress bar.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

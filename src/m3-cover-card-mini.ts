@@ -33,7 +33,7 @@ windowWithCards.customCards = windowWithCards.customCards || [];
 windowWithCards.customCards.push({
   type: "m3-cover-card-mini",
   name: "M3 Cover Card Mini",
-  description: "Kompakte Rollladensteuerung mit horizontalen Tasten und Positionsregler neben der Vorschau.",
+  description: "Compact cover control with buttons in a row and a position slider beside the preview.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards#m3-cover-card-mini",
 });

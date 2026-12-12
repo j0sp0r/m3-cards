@@ -1060,7 +1060,7 @@ windowWithCards.customCards.push({
   type: "m3-status-card",
   name: "M3 Status Card",
   description:
-    "Zeigt Werte, Texte und Ja/Nein-Zustände groß und farbig — einzeln oder als Raster.",
+    "Values, texts and yes/no states large and in colour, alone or as a grid.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

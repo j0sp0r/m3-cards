@@ -717,7 +717,7 @@ windowWithCards.customCards.push({
   type: "m3-heading-card",
   name: "M3 Heading Card",
   description:
-    "Abschnitts-Überschrift zwischen den Karten — schlicht, mit Status und Aktion, als Trenner oder aufklappbar.",
+    "A section heading between cards: plain, with status and action, as a divider or collapsible.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

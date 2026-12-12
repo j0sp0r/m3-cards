@@ -611,7 +611,7 @@ windowWithCards.customCards.push({
   type: "m3-power-list-card",
   name: "M3 Power List Card",
   description:
-    "Eine Material-3-Liste für Leistungssensoren (z.B. Steckdosen) mit Sortierung, Schwellwert-Filter und Anteilsbalken.",
+    "Power sensors such as smart plugs as a list, with sorting, a threshold filter and share bars.",
   // false: HA's "Add card" dialog builds a real, hass-wired element of every
   // registered type just to draw its preview thumbnail. This card discovers
   // its entities as soon as it sees a hass, so leaving the preview on runs a

@@ -774,7 +774,7 @@ windowWithCards.customCards.push({
   type: "m3-battery-card",
   name: "M3 Battery Card",
   description:
-    "Eine Material-3-Übersicht aller Batteriestände mit automatischer Erkennung, Schwellwert-Farben und Sortierung.",
+    "Every battery level in one list, found automatically, coloured by threshold and sorted.",
   // false: HA's "Add card" dialog builds a real, hass-wired element of every
   // registered type just to draw its preview thumbnail. This card discovers
   // its entities as soon as it sees a hass, so leaving the preview on runs a

@@ -1406,7 +1406,7 @@ windowWithCards.customCards = windowWithCards.customCards || [];
 windowWithCards.customCards.push({
   type: "m3-weather-card",
   name: "M3 Weather Card",
-  description: "Wetterkarte mit Stundenverlauf, Temperaturkurve, Niederschlag und Tagesvorhersage.",
+  description: "Weather with the hourly course, a temperature curve, precipitation and the daily forecast.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

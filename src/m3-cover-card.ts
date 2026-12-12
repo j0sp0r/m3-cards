@@ -1148,7 +1148,7 @@ windowWithCards.customCards.push({
   type: "m3-cover-card",
   name: "M3 Cover Card",
   description:
-    "Eine Material-3-Steuerkarte für Rollläden/Jalousien, die sich an die Fähigkeiten der Entität anpasst — Auf/Zu, Position, Lamellen, Gruppen.",
+    "Control for blinds and shutters that adapts to what the entity supports: open/close, position, tilt, groups.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

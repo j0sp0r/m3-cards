@@ -990,7 +990,7 @@ windowWithCards.customCards = windowWithCards.customCards || [];
 windowWithCards.customCards.push({
   type: "m3-presence-card",
   name: "M3 Presence Card",
-  description: "Anwesenheitsübersicht für person- und device_tracker-Entities mit Avataren und Statusringen.",
+  description: "Who is home: person and device_tracker entities with avatars and status rings.",
   // false: HA's "Add card" dialog builds a real, hass-wired element of every
   // registered type just to draw its preview thumbnail. This card discovers
   // its entities as soon as it sees a hass, so leaving the preview on runs a

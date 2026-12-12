@@ -1341,7 +1341,7 @@ windowWithCards.customCards.push({
   type: "m3-light-card",
   name: "M3 Light Card",
   description:
-    "Eine Material-3-Expressive-Steuerkarte für Lichter mit wellenförmigem Helligkeits-Slider, Farbtemperatur, Farbrad und Szenen.",
+    "Light control with a wave brightness slider, colour temperature, colour wheel and scenes.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

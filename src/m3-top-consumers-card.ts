@@ -827,7 +827,7 @@ windowWithCards.customCards.push({
   type: "m3-top-consumers-card",
   name: "M3 Top Consumers Card",
   description:
-    "Ein Material-3-Ranking der größten Einzelverbraucher aus dem Energie-Dashboard.",
+    "The biggest single consumers from the energy dashboard, ranked.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

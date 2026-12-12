@@ -1160,7 +1160,7 @@ windowWithCards.customCards.push({
   type: "m3-router-card",
   name: "M3 Router Card",
   description:
-    "Verbindung, Signalqualität, Durchsatz und Datenvolumen eines LTE-/5G-Routers — mit einer Bewertung statt nur Rohwerten.",
+    "Connection, signal quality, throughput and data volume of an LTE/5G router, rated instead of raw values.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });
