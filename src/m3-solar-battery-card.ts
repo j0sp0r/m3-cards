@@ -31,7 +31,7 @@ import {
   STATUS_PILL_TINT,
   resolveCornerRadius,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import {
   buildCssVars,
@@ -129,7 +129,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
   }
 
   public setConfig(config: M3SolarBatteryCardConfig): void {
-    if (!config?.soc) throw new Error("m3-solar-battery-card: 'soc' is required");
+    if (!config?.soc) throw new Error("m3-solar-battery-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "soc"));
     this._config = { glass_background: true, animation: "auto", ...config };
   }
 

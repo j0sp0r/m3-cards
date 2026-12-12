@@ -76,8 +76,8 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
       { name: "router_latency", selector: { entity: { domain: ["sensor"] } } },
       ...(this._config?.router?.latency
         ? [
-            { name: "router_latency_good", selector: { number: { min: 0, max: 5000, mode: "box", unit_of_measurement: "ms" } } },
-            { name: "router_latency_fair", selector: { number: { min: 0, max: 5000, mode: "box", unit_of_measurement: "ms" } } },
+            { name: "router_latency_good", selector: { number: { min: 0, max: 5000, mode: "box", unit_of_measurement: this._t("editor_unit_millisecond") } } },
+            { name: "router_latency_fair", selector: { number: { min: 0, max: 5000, mode: "box", unit_of_measurement: this._t("editor_unit_millisecond") } } },
           ]
         : []),
       { name: "router_data_used", selector: { entity: { domain: ["sensor"] } } },

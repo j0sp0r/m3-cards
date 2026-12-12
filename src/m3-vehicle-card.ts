@@ -52,7 +52,7 @@ import {
   VEHICLE_WAVE_WAVELENGTH,
   resolveCornerRadius,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
 import { runHaAction, navigateTo } from "./shared/actions";
 import { activateOnKey } from "./shared/a11y";
@@ -187,7 +187,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public setConfig(config: M3VehicleCardConfig): void {
-    if (!config) throw new Error("m3-vehicle-card: invalid configuration");
+    if (!config) throw new Error("m3-vehicle-card: " + localizeConfigError("config_invalid", this.hass));
     this._config = config;
     this._folded = config.collapsible ? readCollapsed(this.hass, this._foldTarget) : false;
     this._gestures.clear();

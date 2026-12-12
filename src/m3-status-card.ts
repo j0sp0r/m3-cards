@@ -58,7 +58,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { handleAction, isActionable } from "./shared/actions";
 import { activateOnKey } from "./shared/a11y";
@@ -200,7 +200,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
   public setConfig(config: M3StatusCardConfig): void {
     const items = config.items ?? [];
     if (!Array.isArray(items)) {
-      throw new Error("m3-status-card: 'items' must be a list");
+      throw new Error("m3-status-card: " + localizeConfigError("config_field_list", this.hass).replace("{field}", "items"));
     }
     this._config = {
       layout: "auto",

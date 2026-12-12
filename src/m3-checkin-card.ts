@@ -53,7 +53,7 @@ import {
   CARD_VERSION,
 } from "./const";
 import { stopSwipe } from "./shared/swipe";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { buildCssVars, foregroundColor, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { glassBackground, glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
@@ -160,7 +160,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
 
   public setConfig(config: M3CheckinCardConfig): void {
     const hasMap = !!config?.user_entity_map && Object.keys(config.user_entity_map).length > 0;
-    if (!config?.entity && !hasMap) throw new Error("m3-checkin-card: 'entity' or 'user_entity_map' is required");
+    if (!config?.entity && !hasMap) throw new Error("m3-checkin-card: " + localizeConfigError("config_either_field_required", this.hass).replace("{field}", "entity").replace("{other}", "user_entity_map"));
     this._config = { glass_background: true, animation: "auto", ...config, entity: config.entity ?? "" };
     // The status style's running time moves off the clock's minute; ten
     // seconds keeps it close. The others only show minutes in a subtitle.

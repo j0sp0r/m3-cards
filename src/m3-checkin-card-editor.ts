@@ -161,7 +161,7 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
     schema.push(
       {
         name: "optimistic_timeout",
-        selector: { number: { min: 1000, max: 60000, step: 500, mode: "box", unit_of_measurement: "ms" } },
+        selector: { number: { min: 1000, max: 60000, step: 500, mode: "box", unit_of_measurement: this._t("editor_unit_millisecond") } },
       },
       { name: "checkin_action", selector: { ui_action: {} } },
       { name: "checkout_action", selector: { ui_action: {} } },

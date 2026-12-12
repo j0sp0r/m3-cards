@@ -157,7 +157,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
     this._notifyDetail = "";
     try {
       const ids = this._notifyEntities();
-      if (ids.length === 0) throw new Error("no update entities");
+      if (ids.length === 0) throw new Error(this._t("editor_updates_no_entities"));
       const mode = cfg.notify_mode ?? "on_change";
       const cardName = cfg.name || this._t("editor_updates_notify_default_name");
       const automationId = resolveAutomationId("updates", cfg.notify_automation_id);

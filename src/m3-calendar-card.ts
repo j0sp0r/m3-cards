@@ -86,7 +86,7 @@ import {
   dayIndexOf,
   type CalendarEvent,
 } from "./shared/ha-calendar";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -193,7 +193,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public setConfig(config: M3CalendarCardConfig): void {
-    if (!config?.entities?.length) throw new Error("entities is required");
+    if (!config?.entities?.length) throw new Error(localizeConfigError("config_calendar_required", this.hass));
     this._config = { glass_background: true, animation: "auto", ...config };
     this._hidden = new Set(config.show_calendar_filter ? readHidden(config) : []);
     this._view = config.view ?? "agenda";

@@ -255,7 +255,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       { name: "finished_picture", selector: { text: {} } },
       {
         name: "camera_refresh",
-        selector: { number: { min: 2, max: 120, mode: "box", unit_of_measurement: "s" } },
+        selector: { number: { min: 2, max: 120, mode: "box", unit_of_measurement: this._t("editor_unit_second") } },
       },
     ];
   }

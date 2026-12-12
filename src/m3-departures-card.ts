@@ -43,7 +43,7 @@ import {
   upcoming,
   type Departure,
 } from "./shared/transit";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 
 // Live departures from a stop, from whichever transit integration provides
 // them: Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, or
@@ -86,7 +86,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   public setConfig(config: M3DeparturesCardConfig): void {
-    if (!config) throw new Error("Invalid configuration");
+    if (!config) throw new Error(localizeConfigError("config_invalid", this.hass));
     this._config = { glass_background: true, ...config };
   }
 

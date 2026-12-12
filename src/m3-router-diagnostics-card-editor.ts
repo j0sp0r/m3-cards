@@ -139,7 +139,7 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
     if (this._config?.confirm_reboot !== false) {
       schema.push({
         name: "confirm_timeout",
-        selector: { number: { min: 1000, max: 30000, step: 500, mode: "box", unit_of_measurement: "ms" } },
+        selector: { number: { min: 1000, max: 30000, step: 500, mode: "box", unit_of_measurement: this._t("editor_unit_millisecond") } },
       });
     }
     schema.push({ name: "reboot_action", selector: { ui_action: {} } });

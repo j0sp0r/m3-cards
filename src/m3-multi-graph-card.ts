@@ -39,7 +39,7 @@ import {
   MULTI_GRAPH_TAP_LINGER_MS,
   resolveCornerRadius,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import {
   buildCssVars,
@@ -161,9 +161,9 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   public setConfig(config: M3MultiGraphCardConfig): void {
-    if (!config) throw new Error("m3-multi-graph-card: invalid config");
+    if (!config) throw new Error("m3-multi-graph-card: " + localizeConfigError("config_invalid", this.hass));
     if (config.rooms !== undefined && !Array.isArray(config.rooms)) {
-      throw new Error("m3-multi-graph-card: `rooms` must be a list");
+      throw new Error("m3-multi-graph-card: " + localizeConfigError("config_field_list", this.hass).replace("{field}", "rooms"));
     }
     const before = this._config;
     // As on the climate overview card: no room list means "find them".

@@ -122,7 +122,7 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
       { name: "spark_points", selector: { number: { min: 8, max: 200, mode: "box" } } },
       {
         name: "spark_history_minutes",
-        selector: { number: { min: 5, max: 720, mode: "box", unit_of_measurement: "min" } },
+        selector: { number: { min: 5, max: 720, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } },
       },
     ];
   }

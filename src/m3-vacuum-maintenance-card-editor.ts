@@ -259,7 +259,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
     try {
       const found = discoverVacuum(this.hass, cfg.entity);
       const parts = Object.entries(found.consumables);
-      if (!parts.length) throw new Error("no consumable sensors");
+      if (!parts.length) throw new Error(this._t("editor_vacuum_maintenance_no_sensors"));
 
       const warn = (cfg.warn_below ?? VACUUM_PART_WARN_BELOW) / 100;
       // entity_id -> the hours that count as "due" for that part.
@@ -272,7 +272,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
       // two automations that each send a list every morning is one too many.
       const reminders = (cfg.reminders ?? []).filter((r) => r.every_runs || r.every_hours);
       if (!Object.keys(limits).length && !reminders.length) {
-        throw new Error("nothing to report: no part has a known service life and no reminders");
+        throw new Error(this._t("editor_vacuum_maintenance_no_service_life"));
       }
 
       const cardName = cfg.name || this._t("vacuum_maint_title");

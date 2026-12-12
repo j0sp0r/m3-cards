@@ -117,10 +117,10 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
       },
       ...((this._config?.stale_check ?? "proof") === "off"
         ? []
-        : [{ name: "stale_hours", selector: { number: { min: 1, max: 168, mode: "box", unit_of_measurement: "h" } } }]),
+        : [{ name: "stale_hours", selector: { number: { min: 1, max: 168, mode: "box", unit_of_measurement: this._t("editor_unit_hour") } } }]),
       { name: "battery_warn", selector: { number: { min: 0, max: 100, mode: "box", unit_of_measurement: "%" } } },
       { name: "battery_critical", selector: { number: { min: 0, max: 100, mode: "box", unit_of_measurement: "%" } } },
-      { name: "test_interval_days", selector: { number: { min: 0, max: 365, mode: "box", unit_of_measurement: "d" } } },
+      { name: "test_interval_days", selector: { number: { min: 0, max: 365, mode: "box", unit_of_measurement: this._t("editor_unit_day") } } },
       { name: "last_test_entity", selector: { entity: { domain: "input_datetime" } } },
     ];
   }

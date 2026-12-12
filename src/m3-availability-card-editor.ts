@@ -212,7 +212,7 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
 
   private _notifySchema(): SchemaEntry[] {
     return [
-      { name: "notify_minutes", selector: { number: { min: 1, max: 1440, mode: "box", unit_of_measurement: "min" } } },
+      { name: "notify_minutes", selector: { number: { min: 1, max: 1440, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } } },
       { name: "notify_back", selector: { boolean: {} } },
       notifyServiceSchema(this.hass),
       notifyTitleSchema(),

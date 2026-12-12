@@ -1,3 +1,4 @@
+import { localizeConfigError } from "./localize";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -48,7 +49,7 @@ export class M3GroupCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   public setConfig(config: M3GroupCardConfig): void {
     if (!config || !Array.isArray(config.cards)) {
-      throw new Error("m3-group-card: 'cards' must be a list.");
+      throw new Error("m3-group-card: " + localizeConfigError("config_field_list", this.hass).replace("{field}", "cards") + ".");
     }
     this._config = { glass_background: true, ...config };
   }

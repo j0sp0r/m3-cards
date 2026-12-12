@@ -29,7 +29,7 @@ import {
   STATUS_PILL_TINT,
   resolveCornerRadius,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import {
   buildCssVars,
@@ -111,7 +111,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   public setConfig(config: M3AlarmCardConfig): void {
-    if (!config?.entity) throw new Error("m3-alarm-card: 'entity' is required");
+    if (!config?.entity) throw new Error("m3-alarm-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
     this._config = { glass_background: true, animation: "auto", ...config };
   }
 

@@ -189,7 +189,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
                 },
               },
             },
-            { name: "camera_refresh", selector: { number: { mode: "box", min: 0, step: 1, unit_of_measurement: "s" } } },
+            { name: "camera_refresh", selector: { number: { mode: "box", min: 0, step: 1, unit_of_measurement: this._t("editor_unit_second") } } },
           ]),
     ];
   }
@@ -211,7 +211,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
           },
         },
       },
-      { name: "camera_refresh", selector: { number: { mode: "box", min: 0, step: 1, unit_of_measurement: "s" } } },
+      { name: "camera_refresh", selector: { number: { mode: "box", min: 0, step: 1, unit_of_measurement: this._t("editor_unit_second") } } },
       { name: "camera_live_on_tap", selector: { boolean: {} } },
     ];
   }
@@ -254,7 +254,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
       { name: "name", required: true, selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
       { name: "last", required: true, selector: { entity: { domain: ["input_datetime", "input_button"] } } },
-      { name: "interval_days", selector: { number: { mode: "box", min: 1, step: 1, unit_of_measurement: "d" } } },
+      { name: "interval_days", selector: { number: { mode: "box", min: 1, step: 1, unit_of_measurement: this._t("editor_unit_day") } } },
       { name: "due_time", selector: { time: {} } },
       { name: "button_label", selector: { text: {} } },
     ];
@@ -263,7 +263,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
   private _maintenanceSchema(): SchemaEntry[] {
     return [
       { name: "cleaning_entity", selector: { entity: { domain: ["input_datetime", "input_button", "button"] } } },
-      { name: "cleaning_interval", selector: { number: { mode: "box", min: 1, step: 1, unit_of_measurement: "d" } } },
+      { name: "cleaning_interval", selector: { number: { mode: "box", min: 1, step: 1, unit_of_measurement: this._t("editor_unit_day") } } },
       { name: "cleaning_interval_entity", selector: { entity: { domain: "input_number" } } },
     ];
   }
@@ -444,7 +444,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
           step: 1,
           initial: cfg.cleaning_interval ?? DEFAULT_AQUARIUM_CLEANING_INTERVAL_DAYS,
           mode: "box",
-          unit_of_measurement: "d",
+          unit_of_measurement: this._t("editor_unit_day"),
         });
         // create() returns the storage item, not the entity_id. Resolve it via
         // the entity registry (the helper's storage id is its unique_id) rather
@@ -456,7 +456,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
         intervalEntity = registry.find(
           (entry) => entry.platform === "input_number" && entry.unique_id === created.id,
         )?.entity_id;
-        if (!intervalEntity) throw new Error("interval helper could not be resolved");
+        if (!intervalEntity) throw new Error(this._t("editor_aq_interval_not_resolved"));
         this._config = { ...cfg, cleaning_interval_entity: intervalEntity };
         fireEvent(this, "config-changed", { config: this._config });
       }

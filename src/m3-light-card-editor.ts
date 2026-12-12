@@ -41,7 +41,7 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
     return [
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
-      { name: "transition", selector: { number: { min: 0, step: 0.1, mode: "box", unit_of_measurement: "s" } } },
+      { name: "transition", selector: { number: { min: 0, step: 0.1, mode: "box", unit_of_measurement: this._t("editor_unit_second") } } },
       { name: "update_on_release", selector: { boolean: {} } },
       { name: "compact", selector: { boolean: {} } },
       { name: "hide_handle_when_off", selector: { boolean: {} } },

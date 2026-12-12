@@ -83,7 +83,7 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
     ];
     if (this._config?.mode === "reminder") {
       schema.push(
-        { name: "reminder_offset", selector: { number: { min: 0, max: 7, mode: "box", unit_of_measurement: "d" } } },
+        { name: "reminder_offset", selector: { number: { min: 0, max: 7, mode: "box", unit_of_measurement: this._t("editor_unit_day") } } },
         { name: "reminder_time", selector: { time: {} } },
         { name: "calendar_entity", selector: { entity: { domain: "calendar" } } },
         { name: "ack_entity", selector: { entity: { domain: ["input_boolean", "input_datetime"] } } },
@@ -145,7 +145,7 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
         },
       },
       { name: "show_timeline", selector: { boolean: {} } },
-      { name: "timeline_days", selector: { number: { min: 7, max: 28, mode: "box", unit_of_measurement: "d" } } },
+      { name: "timeline_days", selector: { number: { min: 7, max: 28, mode: "box", unit_of_measurement: this._t("editor_unit_day") } } },
       { name: "max_visible", selector: { number: { min: 0, max: 20, mode: "box" } } },
     ];
   }

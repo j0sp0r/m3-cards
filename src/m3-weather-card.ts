@@ -49,7 +49,7 @@ import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { computeBarHeights } from "./shared/bar-chart";
 import { outdoorTemperatureGradient } from "./shared/temperature-color";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { formatNumber } from "./shared/formatting";
 import { TemplatedCard } from "./shared/templated-card";
@@ -247,7 +247,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
 
   public setConfig(config: M3WeatherCardConfig): void {
     if (!config.entity) {
-      throw new Error("Bitte eine weather-Entität auswählen / Please select a weather entity");
+      throw new Error(localizeConfigError("config_weather_required", this.hass));
     }
     this._config = {
       glass_background: true,

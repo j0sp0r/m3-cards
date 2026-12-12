@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCard, LovelaceCardEditor, LovelaceGridOptions, M3PopupCardConfig } from "./types";
 import { CARD_VERSION, POPUP_PLACEHOLDER_RADIUS } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { buildCssVars, resolveThemeColor, tintInk, tintOn } from "./shared/color-config";
 import { GroupChildrenController } from "./shared/group-children";
 import { hashMatches, normalizeHash, popupCardSpan, withoutHash } from "./shared/popup-hash";
@@ -95,7 +95,7 @@ export class M3PopupCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   public setConfig(config: M3PopupCardConfig): void {
     if (!config || (config.cards !== undefined && !Array.isArray(config.cards))) {
-      throw new Error("m3-popup-card: 'cards' must be a list.");
+      throw new Error("m3-popup-card: " + localizeConfigError("config_field_list", this.hass).replace("{field}", "cards") + ".");
     }
     this._config = { ...config, cards: config.cards ?? [] };
   }

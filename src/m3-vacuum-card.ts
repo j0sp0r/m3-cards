@@ -61,7 +61,7 @@ import {
 } from "./const";
 import { buildWavePath } from "./shared/wave";
 import { VisibleTicker } from "./shared/visible-ticker";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { PanZoom, type PanZoomState, PAN_ZOOM_IDENTITY } from "./shared/pan-zoom";
 import { contentInset, insetCss } from "./shared/image-crop";
@@ -221,9 +221,9 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public setConfig(config: M3VacuumCardConfig): void {
-    if (!config.entity) throw new Error("m3-vacuum-card: 'entity' is required");
+    if (!config.entity) throw new Error("m3-vacuum-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
     if (!config.entity.startsWith("vacuum.")) {
-      throw new Error("m3-vacuum-card: 'entity' must be a vacuum entity");
+      throw new Error("m3-vacuum-card: " + localizeConfigError("config_vacuum_entity_required", this.hass));
     }
     this._config = config;
     // A different vacuum means a different device; drop what was found for the

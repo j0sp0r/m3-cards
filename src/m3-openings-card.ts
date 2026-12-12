@@ -38,7 +38,7 @@ import {
   resolveCornerRadius,
   CARD_VERSION,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { shouldAnimate } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { buildCssVars, foregroundColor, foregroundOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
@@ -127,7 +127,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public setConfig(config: M3OpeningsCardConfig): void {
-    if (!config) throw new Error("m3-openings-card: invalid config");
+    if (!config) throw new Error("m3-openings-card: " + localizeConfigError("config_invalid", this.hass));
     // As on the battery card: no list means "find them", a list means "these".
     this._config = {
       glass_background: true,

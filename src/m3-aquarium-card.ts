@@ -65,7 +65,7 @@ import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { formatNumber } from "./shared/formatting";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -298,7 +298,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public setConfig(config: M3AquariumCardConfig): void {
-    if (!config) throw new Error("Invalid configuration");
+    if (!config) throw new Error(localizeConfigError("config_invalid", this.hass));
     this._raw = config;
     this._config = {
       glass_background: true,
@@ -845,7 +845,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
     const switchable = tiles.filter((t) => !t.momentary);
     const activeCount = switchable.filter((t) => t.active).length;
     if (switchable.length === 0) return "";
-    if (activeCount === 0) return this._t("off") === "Aus" ? "Alle Geräte aus" : "All devices off";
+    if (activeCount === 0) return this._t("aquarium_all_devices_off");
     return this._t("off") === "Aus"
       ? `${activeCount} von ${switchable.length} Geräte an`
       : `${activeCount} of ${switchable.length} devices on`;

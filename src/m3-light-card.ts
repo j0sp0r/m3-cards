@@ -52,7 +52,7 @@ import { shouldAnimate, isReducedMotion, STANDARD_EASING } from "./shared/animat
 import { buildWavePath } from "./shared/wave";
 import { stopSwipe } from "./shared/swipe";
 import { hexToHs, hsToRgb, lightColorHex, rgbToHex, rgbToHs } from "./shared/color-picker";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { DragThrottle } from "./shared/drag-throttle";
 import { TemplatedCard } from "./shared/templated-card";
@@ -140,9 +140,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   public setConfig(config: M3LightCardConfig): void {
     if (!config.entity) {
-      throw new Error(
-        "Bitte eine Licht-Entität auswählen / Please select a light entity",
-      );
+      throw new Error(localizeConfigError("config_light_required", this.hass));
     }
     this._config = {
       glass_background: true,

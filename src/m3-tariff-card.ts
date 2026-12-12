@@ -20,7 +20,7 @@ import {
 import { buildCssVars, foregroundColor, foregroundOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { formatNumber } from "./shared/formatting";
@@ -103,7 +103,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
 
   public setConfig(config: M3TariffCardConfig): void {
     if (!config || !Array.isArray(config.tariffs) || config.tariffs.length < 1) {
-      throw new Error("tariffs: at least one tariff with an energy meter is required");
+      throw new Error(localizeConfigError("config_tariff_meter_required", this.hass));
     }
     if (this._config?.collection_key !== config.collection_key) {
       this._follow?.stop();

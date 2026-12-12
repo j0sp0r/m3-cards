@@ -169,7 +169,7 @@ export class M3NasCardEditor extends LitElement implements LovelaceCardEditor {
           id: "offline",
         });
       }
-      if (!triggers.length) throw new Error("no trigger selected");
+      if (!triggers.length) throw new Error(this._t("editor_nas_no_trigger"));
 
       // Run by hand from the automation menu there is no trigger context, so
       // `s` and `tid` fall back to the first branch that is actually enabled —
@@ -254,7 +254,7 @@ export class M3NasCardEditor extends LitElement implements LovelaceCardEditor {
     if (this._config?.notify_offline === true) {
       schema.push({
         name: "notify_offline_minutes",
-        selector: { number: { min: 1, max: 120, step: 1, mode: "box", unit_of_measurement: "min" } },
+        selector: { number: { min: 1, max: 120, step: 1, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } },
       });
     }
     schema.push(notifyTitleSchema(), notifyMessageSchema());

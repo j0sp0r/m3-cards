@@ -35,7 +35,7 @@ import { buildCssVars, foregroundColor, foregroundOn, resolveCommonColors, resol
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { captureRowRects, flipRows } from "./shared/list-row";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { navigateTo } from "./shared/actions";
@@ -117,7 +117,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
   private _held = false;
 
   public setConfig(config: M3AvailabilityCardConfig): void {
-    if (!config) throw new Error("Invalid configuration");
+    if (!config) throw new Error(localizeConfigError("config_invalid", this.hass));
     this._config = config;
     this._indexKey = undefined;
   }

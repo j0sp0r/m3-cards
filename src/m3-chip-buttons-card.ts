@@ -1,3 +1,4 @@
+import { localizeConfigError } from "./localize";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -110,7 +111,7 @@ export class M3ChipButtonsCard extends TemplatedCard(LitElement) implements Love
 
   public setConfig(config: M3ChipButtonsCardConfig): void {
     if (!config || !Array.isArray(config.buttons)) {
-      throw new Error("m3-chip-buttons-card: 'buttons' must be a list.");
+      throw new Error("m3-chip-buttons-card: " + localizeConfigError("config_field_list", this.hass).replace("{field}", "buttons") + ".");
     }
     this._config = { glass_background: true, ...config };
   }
