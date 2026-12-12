@@ -97,7 +97,7 @@ import {
 } from "./shared/entity-history";
 import { monotoneArea, monotonePath, niceTicks, tickDecimals, type XY } from "./shared/smooth-path";
 import { bucketCount, smoothCurve, stepMeans } from "./shared/multi-graph";
-import { defaultControlCard, detailKind, isTwoState, type DetailKind } from "./shared/detail-kind";
+import { defaultControlCard, detailKind, isTwoState, withControlOptions, type DetailKind } from "./shared/detail-kind";
 import {
   clipSegments,
   countChanges,
@@ -461,7 +461,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       !st || this._kind(st) !== "control" || option === "none" || this._bigToggle(st)
         ? undefined
         : option === "auto"
-          ? defaultControlCard(entity!)
+          ? withControlOptions(defaultControlCard(entity!), this._config?.control_options?.[entity!.split(".")[0]])
           : option;
     this._controlCtl.sync({
       skeleton,

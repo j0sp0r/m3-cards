@@ -53,3 +53,17 @@ describe("isTwoState", () => {
     expect(isTwoState(["a", "b", "c"])).toBe(false);
   });
 });
+
+describe("withControlOptions (#151)", () => {
+  it("lays a card's options over the auto control card, keeping type and entity", async () => {
+    const { withControlOptions } = await import("./detail-kind");
+    const auto = defaultControlCard("light.desk");
+    expect(withControlOptions(auto, { wave_style: "flat", type: "custom:x", entity: "light.other" })).toEqual({
+      type: "custom:m3-light-card",
+      entity: "light.desk",
+      wave_style: "flat",
+    });
+    expect(withControlOptions(auto, undefined)).toBe(auto);
+    expect(withControlOptions(undefined, { wave_style: "flat" })).toBeUndefined();
+  });
+});

@@ -1,6 +1,6 @@
 import { html } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import type { HomeAssistant } from "../types";
+import type { DetailModeConfig, HomeAssistant } from "../types";
 import type { M3DetailCard } from "../m3-detail-card";
 import { isReducedMotion } from "./animation";
 import { M3SheetBase } from "./sheet-base";
@@ -76,13 +76,23 @@ export class M3DetailSheet extends M3SheetBase {
   /** Whether the sheet's entry is on top of the browser history. */
   private _inHistory = false;
 
+  /** The detail_options the card was last configured with. */
+  private _optionsKey = "{}";
+
   public show(entityId: string, opener: HTMLElement): void {
     this.present(opener, () => {
       // Configured imperatively, as Lovelace does it. The card may have moved
       // on to a sibling since it was last open, so it is asked which entity it
       // shows rather than trusted to still show the last one asked for.
       const card = this.renderRoot.querySelector<M3DetailCard>("m3-detail-card");
-      if (card && card.entity !== entityId) card.setConfig({ type: "custom:m3-detail-card", entity: entityId });
+      // The opening card's detail_options ride along (#151); a change to them
+      // configures the card afresh, as a new entity does.
+      const options = (opener as { _config?: DetailModeConfig })._config?.detail_options;
+      const optionsKey = JSON.stringify(options ?? {});
+      if (card && (card.entity !== entityId || optionsKey !== this._optionsKey)) {
+        this._optionsKey = optionsKey;
+        card.setConfig({ ...(options ?? {}), type: "custom:m3-detail-card", entity: entityId });
+      }
       // The same entity again: configured, but its graph was read when it was
       // last open.
       else card?.refresh();

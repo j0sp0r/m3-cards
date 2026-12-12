@@ -56,6 +56,17 @@ can open details. It defaults to `more_info`, so nothing changes until it is
 set. Entities the view has nothing for keep opening the dialog: an `update`
 (its release notes live there), a button, a script or a scene.
 
+`detail_options` hands the sheet's card options of its own, as on this card.
+The editor offers the one asked for most, the light card at the top drawn
+with a flat bar instead of the wave:
+
+```yaml
+detail_mode: sheet
+detail_options:
+  control_options:
+    light: { wave_style: flat }
+```
+
 Restyling the real more-info dialog is deliberately not covered. It lives
 outside every card and can only be reached through card-mod, which this suite
 does not use.
@@ -151,6 +162,7 @@ The period last picked is remembered per entity on that device.
 | `secondary_y_min_span` | number | – | The same for the second sensor's scale |
 | `show_related` / `max_related` | boolean / number | `true` / `5` | The device's other entities, including diagnostic ones such as battery |
 | `control_card` | `auto` \| `none` \| card config | `auto` | The card at the top of a `control` view; `[[entity]]` stands for the entity |
+| `control_options` | object | – | Options for the `auto` control card, per domain: `{ light: { wave_style: flat } }`. Type and entity stay the card's |
 | `type_overrides` | map | – | Layout per entity id or domain, see above |
 | `details` | `expanded` \| `collapsed` \| `hidden` | `collapsed` | The extras beyond what Home Assistant's own dialog shows — tiles, lists, the device's other entities, and for a controllable device its history: shown, behind one "more details" button, or left out |
 | `text_color` / `secondary_text_color` | string | theme default | Text colours |

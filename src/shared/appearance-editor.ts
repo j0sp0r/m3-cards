@@ -1,5 +1,5 @@
 import { html, nothing, type TemplateResult } from "lit";
-import type { HomeAssistant, CornerRadiusConfig, DetailMode } from "../types";
+import type { HomeAssistant, CornerRadiusConfig, DetailMode, DetailModeConfig } from "../types";
 import {
   CORNER_KEYS,
   radiusPreset,
@@ -24,6 +24,7 @@ export interface AppearanceConfigBase {
   type?: string;
   glass_background?: boolean;
   detail_mode?: DetailMode;
+  detail_options?: DetailModeConfig["detail_options"];
   haptics?: boolean;
   radius?: number;
   corners?: CornerRadiusConfig;
@@ -207,6 +208,53 @@ export function renderDetailModeField(params: DetailModeFieldParams): TemplateRe
       .computeLabel=${(schema: SchemaEntry) => localize(OWN_LABELS[schema.name] ?? "editor_detail_mode", language)}
       .computeHelper=${() => localize("editor_detail_mode_helper", language)}
       @value-changed=${onValueChanged}
+    ></ha-form>
+    ${config.detail_mode === "sheet" ? renderSheetLightField(params) : nothing}
+  `;
+}
+
+/**
+ * How the light card at the top of the sheet draws its brightness (#151): the
+ * wave, or a flat bar. Written as detail_options.control_options.light.
+ */
+function renderSheetLightField(params: DetailModeFieldParams): TemplateResult {
+  const { hass, language, config, onValueChanged } = params;
+  const options = config.detail_options ?? {};
+  const wave = (options.control_options?.light?.wave_style as string | undefined) ?? "wavy";
+  return html`
+    <ha-form
+      .hass=${hass}
+      .data=${{ detail_light_wave: wave }}
+      .schema=${[
+        {
+          name: "detail_light_wave",
+          selector: {
+            select: {
+              mode: "dropdown",
+              options: [
+                { value: "wavy", label: localize("editor_detail_light_wave_wavy", language) },
+                { value: "flat", label: localize("editor_detail_light_wave_flat", language) },
+              ],
+            },
+          },
+        },
+      ]}
+      .computeLabel=${() => localize("editor_detail_light_wave", language)}
+      @value-changed=${(ev: CustomEvent) => {
+        ev.stopPropagation();
+        const value = (ev.detail.value as { detail_light_wave?: string }).detail_light_wave;
+        const { wave_style: _w, ...lightRest } = options.control_options?.light ?? {};
+        const light = value === "flat" ? { ...lightRest, wave_style: "flat" } : lightRest;
+        const { light: _l, ...domains } = options.control_options ?? {};
+        const control = Object.keys(light).length ? { ...domains, light } : domains;
+        const { control_options: _c, ...rest } = options;
+        const next = Object.keys(control).length ? { ...rest, control_options: control } : rest;
+        onValueChanged(
+          new CustomEvent("value-changed", {
+            detail: { value: { detail_options: Object.keys(next).length ? next : undefined } },
+          }),
+        );
+      }}
     ></ha-form>
   `;
 }

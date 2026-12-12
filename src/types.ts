@@ -5304,6 +5304,11 @@ export type DetailMode = "more_info" | "sheet";
  */
 export interface DetailModeConfig {
   detail_mode?: DetailMode;
+  /**
+   * Options for the detail sheet's card, as on m3-detail-card — the light card
+   * at its top drawn flat, say: `{ control_options: { light: { wave_style: flat } } }` (#151).
+   */
+  detail_options?: Partial<Omit<M3DetailCardConfig, "type" | "entity">>;
 }
 
 export interface M3DetailCardConfig {
@@ -5333,6 +5338,8 @@ export interface M3DetailCardConfig {
    * used as given, with `[[entity]]` standing for this entity.
    */
   control_card?: "auto" | "none" | Record<string, unknown>;
+  /** Extra options for the `auto` control card, per domain: `{ light: { wave_style: flat } }`. */
+  control_options?: Record<string, Record<string, unknown>>;
   /** Layout per entity id or domain: numeric, binary, states, control, info. */
   type_overrides?: Record<string, string>;
   /** The other entities of the same device, under the view. Default true. */

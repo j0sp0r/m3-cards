@@ -69,6 +69,19 @@ export function detailKind(
 }
 
 /**
+ * The auto control card with a card's own options on top (#151). The type and
+ * the entity stay the card's: an option cannot turn the light card into
+ * another card, or point it at another light.
+ */
+export function withControlOptions(
+  card: Record<string, unknown> | undefined,
+  options: Record<string, unknown> | undefined,
+): Record<string, unknown> | undefined {
+  if (!card || !options) return card;
+  return { ...card, ...options, type: card.type, entity: card.entity };
+}
+
+/**
  * The card shown at the top of a `control` view: the suite's own card for the
  * domain, configured with nothing but the entity.
  *
