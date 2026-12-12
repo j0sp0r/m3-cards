@@ -320,6 +320,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
             { name: "collapse_state_entity", selector: { entity: { domain: "input_boolean" } } },
           ]
         : []),
+      { name: "group_by_floor", selector: { boolean: {} } },
       {
         name: "sort",
         selector: {
@@ -480,6 +481,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       title: "editor_climate_overview_popup_title",
       inherit_filters: "editor_climate_overview_popup_inherit",
       sort: "editor_climate_overview_sort",
+      group_by_floor: "editor_group_by_floor",
       show_scale: "editor_climate_overview_show_scale",
       show_scale_labels: "editor_climate_overview_show_scale_labels",
       show_outlier_chip: "editor_climate_overview_show_outlier_chip",
@@ -713,6 +715,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       default_collapsed: this._config.default_collapsed ?? false,
       collapse_memory: this._config.collapse_memory ?? "device",
       sort: this._config.sort ?? "area",
+      group_by_floor: this._config.group_by_floor ?? false,
       tile_tap_action: this._config.tile_tap_action ?? "history",
       max_visible: this._config.max_visible ?? 0,
       show_scale: this._config.show_scale ?? true,

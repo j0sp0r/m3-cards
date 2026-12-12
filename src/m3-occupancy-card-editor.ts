@@ -136,6 +136,7 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
     return [
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
+      { name: "group_by_floor", selector: { boolean: {} } },
       {
         name: "sort",
         selector: {
@@ -287,6 +288,7 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
       sort: "editor_occupancy_sort",
+      group_by_floor: "editor_group_by_floor",
       max_visible: "editor_occupancy_max_visible",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
@@ -369,6 +371,7 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
       name: this._config.name,
       icon: this._config.icon,
       sort: this._config.sort ?? "occupied_first",
+      group_by_floor: this._config.group_by_floor ?? false,
       max_visible: this._config.max_visible,
     };
     const animationData = { animation: this._config.animation ?? "auto" };

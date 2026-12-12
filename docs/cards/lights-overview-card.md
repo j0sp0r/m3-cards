@@ -79,6 +79,7 @@ Lovelace card built from `popup.card`, with `[[area_id]]`, `[[entity_id]]`,
 | `name` / `icon` | string | "Lights" / `mdi:lightbulb-group` | Header |
 | `view` | `rooms` \| `entities` | `rooms` | Tile per room, or a flat per-light list |
 | `sort` | `name` \| `area` \| `on_first` | `name` | Tile order. `area` follows Home Assistant: by floor, then as the areas are arranged in the area settings |
+| `group_by_floor` | `false` | A heading per floor (in Home Assistant's order), the rooms under it in the card's order; rooms without a floor last |
 | `show_header` | boolean | `true` | Card header |
 | `show_count` | boolean | `true` | "N/total on" on a multi-light tile |
 | `shape_by_state` | boolean | `false` | A tile whose lights are all off rounds out; one with a light on keeps its corners |

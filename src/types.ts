@@ -1958,6 +1958,8 @@ export interface ClimateOverviewPopupConfig extends EntityFilterConfig {
 }
 
 export interface M3ClimateOverviewCardConfig extends NotifyConfigBase, EntityFilterConfig, DetailModeConfig, Omit<CardFoldConfig, "animation" | "fold_when_idle"> {
+  /** A heading per floor, the rooms under it in the card's order (#143). */
+  group_by_floor?: boolean;
   type: string;
   auto_discover?: boolean;
   /** Which entities auto-discovery reports on: dedicated temperature
@@ -3228,6 +3230,8 @@ export interface OccupancySensorConfig {
 }
 
 export interface M3OccupancyCardConfig extends NotifyConfigBase, DetailModeConfig {
+  /** A heading per floor, the rooms under it in the card's order (#143). */
+  group_by_floor?: boolean;
   type: string;
   auto_discover?: boolean;
   include_area?: string[];
@@ -4264,6 +4268,8 @@ export interface LightsOverviewPopupConfig extends EntityFilterConfig {
 }
 
 export interface M3LightsOverviewCardConfig extends EntityFilterConfig, DetailModeConfig {
+  /** A heading per floor, the rooms under it in the card's order (#143). */
+  group_by_floor?: boolean;
   /** The outline follows the state: rounder while off, squarer while on. */
   shape_by_state?: boolean;
   type: string;

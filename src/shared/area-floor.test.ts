@@ -24,3 +24,20 @@ describe("area and floor filters (#135, #147)", () => {
     expect(pass({ entityId: "light.c", areaId: "bath", labels: [] })).toBe(false);
   });
 });
+
+describe("groupByFloor (#143)", () => {
+  it("groups by floor in Home Assistant's order, keeping each group's order, no floor last", async () => {
+    const { groupByFloor } = await import("./floor-groups");
+    const h = {
+      floors: { upper: { name: "OG", level: 1 }, ground: { name: "EG", level: 0 } },
+      areas: { kitchen: { floor_id: "ground" }, bath: { floor_id: "upper" }, living: { floor_id: "ground" }, hall: {} },
+    } as never;
+    const rooms = ["bath", "hall", "living", "kitchen"];
+    const groups = groupByFloor(h, rooms, (r) => r);
+    expect(groups.map((g) => [g.name, g.items])).toEqual([
+      ["EG", ["living", "kitchen"]],
+      ["OG", ["bath"]],
+      [undefined, ["hall"]],
+    ]);
+  });
+});

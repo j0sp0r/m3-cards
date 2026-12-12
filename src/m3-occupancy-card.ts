@@ -50,6 +50,8 @@ import { activateOnKey } from "./shared/a11y";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { formatSince } from "./shared/formatting";
 import { guessRoomIcon } from "./shared/room-icons";
+import { floorHeadingStyles, groupByFloor, renderFloorGroups } from "./shared/floor-groups";
+import { entityAreaId } from "./shared/area-floor";
 import { discoverOccupancyRooms, type DiscoveredOccupancyRoom, areaFloorOpts } from "./shared/ha-registry";
 import { fetchOccupancySegments } from "./shared/occupancy-history";
 import { localize, type TranslationKey } from "./localize";
@@ -447,7 +449,13 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
           ${this._renderHeader(occupied, rows.length)}
           ${rows.length
             ? html`<div class="rows">
-                  ${repeat(sichtbar, (r) => r.key, (r) => this._renderRow(r))}
+                  ${cfg.group_by_floor && this.hass
+                    ? renderFloorGroups(
+                        groupByFloor(this.hass, sichtbar, (r) => entityAreaId(this.hass!, r.primary)),
+                        (r) => this._renderRow(r),
+                        this._t("floor_none"),
+                      )
+                    : repeat(sichtbar, (r) => r.key, (r) => this._renderRow(r))}
                 </div>
                 ${versteckt > 0
                   ? html`
@@ -521,6 +529,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
 
   static styles = [
     glassCardStyles,
+    floorHeadingStyles,
     css`
       ha-card {
         border-radius: var(--m3o-radius);

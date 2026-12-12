@@ -157,6 +157,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
           },
         },
       },
+      { name: "group_by_floor", selector: { boolean: {} } },
       {
         name: "sort",
         selector: {
@@ -304,6 +305,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       toggle_entities: "editor_lights_room_toggle_entities",
       view: "editor_lights_view",
       sort: "editor_lights_sort",
+      group_by_floor: "editor_group_by_floor",
       show_header: "editor_show_header",
       columns: "editor_lights_columns",
       tile_size: "editor_tile_size",
@@ -508,6 +510,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       icon: cfg.icon,
       view: cfg.view ?? "rooms",
       sort: cfg.sort ?? "name",
+      group_by_floor: cfg.group_by_floor ?? false,
       show_header: cfg.show_header ?? true,
       collapsible: cfg.collapsible ?? false,
       default_collapsed: cfg.default_collapsed ?? false,

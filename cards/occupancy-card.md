@@ -36,6 +36,7 @@ auto_discover: true
 | `exclude_entities` | list | – | Sensors to skip |
 | `sensors` | list | – | Manual rooms: `{ entity, name, icon }` (wins over discovery) |
 | `sort` | `occupied_first` \| `name` \| `last_active` | `occupied_first` | Row order |
+| `group_by_floor` | `false` | A heading per floor (in Home Assistant's order), the rooms under it in the card's order; rooms without a floor last |
 | `show_timeline` | boolean | `true` | Activity timeline under the rows |
 | `timeline_hours` | number | `3` | Hours the timeline covers (1–24) |
 | `max_visible` | number | – | Cap visible rows, rest collapsible |

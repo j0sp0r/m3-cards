@@ -40,6 +40,7 @@ import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { fadeInNewBlocks, foldArrowStyles, foldBlocks, renderFoldArrow } from "./shared/fold-arrow";
+import { floorHeadingStyles, groupByFloor, renderFloorGroups } from "./shared/floor-groups";
 import { areaOrder, discoverLightRooms, entityShortName, type DiscoveredLightRoom } from "./shared/ha-registry";
 import {
   buildStatePredicate,
@@ -762,7 +763,13 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
                     ...tileSizeVars("m3lo", this._config.tile_size, this._config.tile_height),
                   })}
                 >
-                  ${tiles.map((t) => this._renderTile(t, onColor, offColor))}
+                  ${this._config.group_by_floor && this.hass
+                    ? renderFloorGroups(
+                        groupByFloor(this.hass, tiles, (t) => t.areaId),
+                        (t) => this._renderTile(t, onColor, offColor),
+                        this._t("floor_none"),
+                      )
+                    : tiles.map((t) => this._renderTile(t, onColor, offColor))}
                 </div>
               `}
         </div>
@@ -1043,6 +1050,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     glassCardStyles,
     cardHeaderStyles,
     foldArrowStyles,
+    floorHeadingStyles,
     popupCardStyles,
     css`
       .room-grid {

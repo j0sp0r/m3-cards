@@ -49,3 +49,14 @@ export function passesAreaFloor(hass: HomeAssistant, areaId: string | undefined 
 export function hasAreaFloorFilter(f: AreaFloorFilter): boolean {
   return !!(f.includeAreas?.length || f.excludeAreas?.length || f.includeFloors?.length || f.excludeFloors?.length);
 }
+
+/** An entity's area: its own, or its device's. */
+export function entityAreaId(hass: HomeAssistant, entityId: string | undefined): string | undefined {
+  if (!entityId) return undefined;
+  const entry = (hass.entities as Record<string, { area_id?: string | null; device_id?: string | null }> | undefined)?.[entityId];
+  if (entry?.area_id) return entry.area_id;
+  const device = entry?.device_id
+    ? (hass.devices as Record<string, { area_id?: string | null }> | undefined)?.[entry.device_id]
+    : undefined;
+  return device?.area_id ?? undefined;
+}

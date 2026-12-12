@@ -167,6 +167,7 @@ it outright.
 | `humidity_tap_action` | action config | `more-info` | What a tap on a tile's humidity strip does, on the humidity's own entity. `none` gives the strip back to the tile. Ignored where the humidity is a thermostat attribute |
 | `popup` | object (`mode`, `title`, `inherit_filters`, `sort`, `show_header`, `card`, filter fields) | – | Popup shown by the `popup` action — see above |
 | `sort` | `area` \| `temp_desc` \| `temp_asc` \| `name` | `area` | Tile order. `area` follows Home Assistant: by floor, then as the areas are arranged in the area settings |
+| `group_by_floor` | `false` | A heading per floor (in Home Assistant's order), the rooms under it in the card's order; rooms without a floor last |
 | `show_scale` | boolean | `true` | Comparison scale below the tile grid |
 | `show_outlier_chip` | boolean | `true` | Header chip for the most conspicuous room |
 | `show_trend` | boolean | `false` | Arrow for a >0.5 K change in the last hour |

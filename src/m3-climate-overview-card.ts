@@ -55,6 +55,7 @@ import {
   areaOrder,
 } from "./shared/ha-registry";
 import { fetchValueHoursAgo } from "./shared/ha-statistics";
+import { floorHeadingStyles, groupByFloor, renderFloorGroups } from "./shared/floor-groups";
 import { formatNumber } from "./shared/formatting";
 import { guessRoomIcon } from "./shared/room-icons";
 import { buildStatePredicate, mergeEntityFilters, type EntityFilterConfig } from "./shared/entity-filter";
@@ -982,7 +983,9 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
             : tiles.length === 0
             ? html`<div class="empty-state">${this._t("climate_overview_empty")}</div>`
             : html`
-                <div class="room-grid">${visibleTiles.map((t) => this._renderTile(t))}</div>
+                <div class="room-grid">${this._config.group_by_floor && this.hass
+                  ? renderFloorGroups(groupByFloor(this.hass, visibleTiles, (t) => t.areaId), (t) => this._renderTile(t), this._t("floor_none"))
+                  : visibleTiles.map((t) => this._renderTile(t))}</div>
                 ${hiddenRooms > 0
                   ? html`<button
                       class="rooms-toggle"
@@ -1147,6 +1150,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
     glassCardStyles,
     cardHeaderStyles,
     popupCardStyles,
+    floorHeadingStyles,
     foldArrowStyles,
     css`
       .fold-right {
