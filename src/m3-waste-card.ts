@@ -4,6 +4,7 @@ import type {
   HomeAssistant,
   LovelaceGridOptions,
   M3WasteCardConfig,
+  WasteCalendarEventConfig,
   WasteEntityConfig,
   LovelaceCard,
   LovelaceCardEditor,
@@ -227,7 +228,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       return;
     }
     // Re-read once a day, or whenever the configured calendar changes.
-    const key = `${eid}|${new Date().toDateString()}`;
+    const key = `${eid}|${new Date().toDateString()}|${JSON.stringify(this._config?.calendar_events ?? [])}|${!!this._config?.calendar_only_listed}`;
     if (key === this._calendarKey) return;
     this._calendarKey = key;
     void this._fetchCalendar();
@@ -235,10 +236,17 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   // One stream per distinct event summary, taking each bin's soonest date.
   private _groupEvents(events: CalendarEvent[], startOfToday: Date): WasteStream[] {
-    const proTonne = new Map<string, { name: string; date: Date }>();
+    const proTonne = new Map<string, { name: string; date: Date; rule?: WasteCalendarEventConfig }>();
+    const norm = (s: string) => s.trim().toLowerCase();
+    const rules = new Map((this._config?.calendar_events ?? []).filter((r) => r.match?.trim()).map((r) => [norm(r.match), r]));
+    const onlyListed = !!this._config?.calendar_only_listed;
     for (const ev of events) {
-      const summary = (ev.summary ?? "").trim();
-      if (!summary) continue;
+      const raw = (ev.summary ?? "").trim();
+      if (!raw) continue;
+      // Renamed, hidden or left out, as the card's calendar_events say (#136, #142).
+      const rule = rules.get(norm(raw));
+      if (rule?.hide || (onlyListed && !rule)) continue;
+      const summary = rule?.name?.trim() || raw;
       const roh = ev.start?.date ?? ev.start?.dateTime;
       if (!roh) continue;
       // Not `new Date(roh)`: an all-day "2026-12-03" would be read as UTC
@@ -250,20 +258,23 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       const key = summary.toLowerCase();
       const bisher = proTonne.get(key);
       if (!bisher || date.getTime() < bisher.date.getTime()) {
-        proTonne.set(key, { name: summary, date });
+        proTonne.set(key, { name: summary, date, rule: rule?.name?.trim() ? rule : (bisher?.rule ?? rule) });
+      } else if (!bisher.rule && rule) {
+        bisher.rule = rule;
       }
     }
-    return [...proTonne.entries()].map(([key, { name, date }]) => {
+    return [...proTonne.entries()].map(([key, { name, date, rule }]) => {
       // Event summaries come straight out of an ICS file and are often all
       // lower case ("altpapier"). A sensor's friendly name is the user's own
       // wording and is left alone; this one is not, so it gets a capital.
-      const roh = this._stripName(name);
+      // A name given in calendar_events is the user's wording too.
+      const roh = rule?.name?.trim() ? name : this._stripName(name);
       const anzeige = roh.charAt(0).toUpperCase() + roh.slice(1);
       return {
         entity: `${this._config?.calendar_entity ?? "calendar"}#${key}`,
         name: anzeige,
-        icon: this._iconFor(anzeige),
-        color: this._colorFor(anzeige),
+        icon: this._iconFor(anzeige, rule?.icon),
+        color: this._colorFor(anzeige, rule?.color),
         daysTo: Math.round((date.getTime() - startOfToday.getTime()) / 86400_000),
         date,
       };

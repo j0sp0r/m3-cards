@@ -4,6 +4,7 @@ import type {
   HomeAssistant,
   LovelaceCardEditor,
   M3WasteCardConfig,
+  WasteCalendarEventConfig,
   WasteEntityConfig,
 } from "./types";
 import { DEFAULT_WASTE_RADIUS } from "./const";
@@ -85,7 +86,6 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
       schema.push(
         { name: "reminder_offset", selector: { number: { min: 0, max: 7, mode: "box", unit_of_measurement: this._t("editor_unit_day") } } },
         { name: "reminder_time", selector: { time: {} } },
-        { name: "calendar_entity", selector: { entity: { domain: "calendar" } } },
         { name: "ack_entity", selector: { entity: { domain: ["input_boolean", "input_datetime"] } } },
       );
     }
@@ -98,6 +98,47 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
     ];
+  }
+
+  private _calendarSchema(): SchemaEntry[] {
+    return [
+      { name: "calendar_entity", selector: { entity: { domain: "calendar" } } },
+      ...(this._config?.calendar_entity ? [{ name: "calendar_only_listed", selector: { boolean: {} } }] : []),
+    ];
+  }
+
+  private _calendarEventSchema(): SchemaEntry[] {
+    return [
+      { name: "match", required: true, selector: { text: {} } },
+      { name: "name", selector: { text: {} } },
+      { name: "icon", selector: { icon: {} } },
+      { name: "hide", selector: { boolean: {} } },
+    ];
+  }
+
+  private get _calendarEvents(): WasteCalendarEventConfig[] {
+    return this._config?.calendar_events ?? [];
+  }
+
+  private _writeCalendarEvents(list: WasteCalendarEventConfig[]): void {
+    if (!this._config) return;
+    const next: M3WasteCardConfig = { ...this._config, calendar_events: list };
+    if (!list.length) delete next.calendar_events;
+    this._emit(next);
+  }
+
+  private _calendarEventChanged(index: number, ev: CustomEvent): void {
+    const v = ev.detail.value as WasteCalendarEventConfig;
+    const list = [...this._calendarEvents];
+    const color = list[index]?.color;
+    list[index] = {
+      match: v.match ?? "",
+      ...(v.name ? { name: v.name } : {}),
+      ...(v.icon ? { icon: v.icon } : {}),
+      ...(color ? { color } : {}),
+      ...(v.hide ? { hide: true } : {}),
+    };
+    this._writeCalendarEvents(list);
   }
 
   private _discoverSchema(): SchemaEntry[] {
@@ -307,6 +348,9 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
       reminder_offset: "editor_waste_reminder_offset",
       reminder_time: "editor_waste_reminder_time",
       calendar_entity: "editor_waste_calendar_entity",
+      calendar_only_listed: "editor_waste_calendar_only_listed",
+      match: "editor_waste_event_match",
+      hide: "editor_waste_event_hide",
       ack_entity: "editor_waste_ack_entity",
       auto_discover: "editor_waste_auto_discover",
       entity: "editor_entity",
@@ -471,6 +515,58 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
               this._config.name_strip ?? [],
               (v) => this._emit({ ...this._config!, name_strip: v }),
             )}
+          </div>
+        </ha-expansion-panel>
+
+        <ha-expansion-panel outlined .header=${this._t("editor_waste_calendar")}>
+          <ha-icon slot="leading-icon" icon="mdi:calendar-month-outline"></ha-icon>
+          <div class="panel-content">
+            <ha-form
+              .hass=${this.hass}
+              .data=${{ calendar_entity: this._config.calendar_entity ?? "", calendar_only_listed: this._config.calendar_only_listed ?? false }}
+              .schema=${this._calendarSchema()}
+              .computeLabel=${this._computeLabel}
+              @value-changed=${(ev: CustomEvent) => {
+                const v = ev.detail.value as { calendar_entity?: string; calendar_only_listed?: boolean };
+                const next = { ...this._config!, ...v } as M3WasteCardConfig;
+                if (!next.calendar_entity) delete next.calendar_entity;
+                if (!next.calendar_only_listed) delete next.calendar_only_listed;
+                this._emit(next);
+              }}
+            ></ha-form>
+            ${this._config.calendar_entity
+              ? html`
+                  <div class="hint">${this._t("editor_waste_events_hint")}</div>
+                  ${this._calendarEvents.map(
+                    (e, index) => html`
+                      <div class="sensor-row">
+                        <ha-form
+                          .hass=${this.hass}
+                          .data=${{ match: e.match, name: e.name ?? "", icon: e.icon ?? "", hide: e.hide ?? false }}
+                          .schema=${this._calendarEventSchema()}
+                          .computeLabel=${this._computeLabel}
+                          @value-changed=${(ev: CustomEvent) => this._calendarEventChanged(index, ev)}
+                        ></ha-form>
+                        <button class="remove-btn" @click=${() => this._writeCalendarEvents(this._calendarEvents.filter((_, i) => i !== index))}>
+                          <ha-icon icon="mdi:close"></ha-icon>
+                        </button>
+                      </div>
+                      ${e.hide
+                        ? nothing
+                        : colorRow(this._t("editor_waste_color"), e.color, (v) => {
+                            const list = [...this._calendarEvents];
+                            const { color: _c, ...rest } = list[index];
+                            list[index] = v ? { ...rest, color: v } : rest;
+                            this._writeCalendarEvents(list);
+                          })}
+                    `,
+                  )}
+                  <button class="add-btn" @click=${() => this._writeCalendarEvents([...this._calendarEvents, { match: "" }])}>
+                    <ha-icon icon="mdi:plus"></ha-icon>
+                    ${this._t("editor_waste_add_event")}
+                  </button>
+                `
+              : nothing}
           </div>
         </ha-expansion-panel>
 

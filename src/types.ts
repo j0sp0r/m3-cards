@@ -2881,6 +2881,18 @@ export interface WasteEntityConfig {
   color?: string;
 }
 
+/** One calendar event's summary, as the card should show it. */
+export interface WasteCalendarEventConfig {
+  /** The event summary, compared without case and surrounding spaces. */
+  match: string;
+  /** Shown instead; two events with the same name become one bin. */
+  name?: string;
+  icon?: string;
+  color?: string;
+  /** Leave this event out. */
+  hide?: boolean;
+}
+
 export interface M3WasteCardConfig extends NotifyConfigBase, DetailModeConfig {
   type: string;
   mode?: "info" | "reminder";
@@ -2889,6 +2901,10 @@ export interface M3WasteCardConfig extends NotifyConfigBase, DetailModeConfig {
    *  Waste Collection Schedule can produce this instead of, or alongside, the
    *  day-count sensors. Streams found here are merged with `entities`. */
   calendar_entity?: string;
+  /** Calendar events renamed, given an icon or colour, or hidden, matched by summary (#136, #142). */
+  calendar_events?: WasteCalendarEventConfig[];
+  /** Only the events listed in `calendar_events` (and not hidden) are shown. */
+  calendar_only_listed?: boolean;
   auto_discover?: boolean;
   name_strip?: string[];
   /** What leads: "in 3 days", "Monday" or "10 Dec" — in the hero, and in the compact layouts. */

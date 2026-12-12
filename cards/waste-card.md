@@ -28,6 +28,18 @@ entities:
   - { entity: sensor.recycling, name: Recycling, color: '#f0c46e' }
 ```
 
+With a calendar from the collection company's ICS file, its event titles can
+be renamed, given an icon and colour, or left out:
+
+```yaml
+type: custom:m3-waste-card
+calendar_entity: calendar.waste_collection
+calendar_events:
+  - { match: Hausmüll Sack, name: Yellow bag, icon: mdi:sack, color: '#ffd600' }
+  - { match: Papiermüll, name: Paper }
+  - { match: Biomüll-Reinigung, hide: true }
+```
+
 ### Compact sizes
 
 `layout` shows only the next collection, in three sizes from the same card:
@@ -63,6 +75,8 @@ bin alone — a pill that only ever shows the paper — give it just that one.
 | `layout` | `full` \| `row` \| `tile` \| `pill` | `full` | Everything, or only the next collection in one of three compact sizes. See [Compact sizes](#compact-sizes) |
 | `entities` | list | – | Sensors (days-until-collection): id or `{ entity, name, icon, color }` |
 | `calendar_entity` | string | – | A calendar with one event per collection, the event summary naming the bin. Merged with `entities`. |
+| `calendar_events` | list | – | Calendar events by their exact title (`match`, case ignored), renamed (`name`), with an `icon` and `color`, or left out (`hide: true`). Two events given the same name become one bin |
+| `calendar_only_listed` | boolean | `false` | Only the events listed in `calendar_events` are shown |
 | `show_entity_picture` | boolean | `false` | The sensor's own picture (`entity_picture`, e.g. the bin pictures some integrations bring) in place of the icon, wherever the card shows one |
 | `hero_primary` | `days` \| `weekday` \| `date` | `days` | What leads: "in 3 days", "Monday" or "10 Dec" — in the hero and in the compact sizes, where the other goes underneath. Today and tomorrow stay words |
 | `hero_icon` | `first` \| `multi` | `first` | Single icon or overlapping bin icons |
