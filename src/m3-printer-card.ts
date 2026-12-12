@@ -67,7 +67,7 @@ import {
   PRINTER_DETAIL_CHIP_RADIUS,
   CARD_VERSION,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
 import { runHaAction, isActionable } from "./shared/actions";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
@@ -185,7 +185,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public setConfig(config: M3PrinterCardConfig): void {
-    if (!config.entity) throw new Error("m3-printer-card: 'entity' is required");
+    if (!config.entity) throw new Error("m3-printer-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
     this._config = config;
     this._folded = config.collapsible ? readCollapsed(this.hass, this._foldTarget) : false;
     this._discovered = undefined;

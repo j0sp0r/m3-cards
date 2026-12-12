@@ -76,11 +76,11 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           select: {
             mode: "dropdown",
             options: [
-              { value: "tiles", label: "Tiles — two large rounded tiles" },
-              { value: "shapes", label: "Shapes — digits inside lobed shapes" },
-              { value: "lockscreen", label: "Lockscreen — one filled, one outlined" },
-              { value: "scallop", label: "Scallop — organic analogue dial" },
-              { value: "ring", label: "Ring — sixty segments round the time" },
+              { value: "tiles", label: this._t("editor_clock_option_style_tiles") },
+              { value: "shapes", label: this._t("editor_clock_option_style_shapes") },
+              { value: "lockscreen", label: this._t("editor_clock_option_style_lockscreen") },
+              { value: "scallop", label: this._t("editor_clock_option_style_scallop") },
+              { value: "ring", label: this._t("editor_clock_option_style_ring") },
             ],
           },
         },
@@ -103,9 +103,9 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           select: {
             mode: "dropdown",
             options: [
-              { value: "auto", label: "auto" },
-              { value: "12", label: "12 h" },
-              { value: "24", label: "24 h" },
+              { value: "auto", label: this._t("auto") },
+              { value: "12", label: this._t("editor_time_format_12h") },
+              { value: "24", label: this._t("editor_time_format_24h") },
             ],
           },
         },
@@ -117,9 +117,9 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           select: {
             mode: "dropdown",
             options: [
-              { value: "auto", label: "auto" },
-              { value: "short", label: "short" },
-              { value: "long", label: "long" },
+              { value: "auto", label: this._t("auto") },
+              { value: "short", label: this._t("editor_clock_option_date_short") },
+              { value: "long", label: this._t("editor_clock_option_date_long") },
             ],
           },
         },
@@ -138,9 +138,9 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
             select: {
               mode: "dropdown",
               options: [
-                { value: "bar", label: "bar" },
-                { value: "dots", label: "dots" },
-                { value: "none", label: "none" },
+                { value: "bar", label: this._t("editor_clock_option_bar") },
+                { value: "dots", label: this._t("editor_clock_option_dots") },
+                { value: "none", label: this._t("editor_clock_option_none") },
               ],
             },
           },
@@ -156,8 +156,8 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           select: {
             mode: "dropdown",
             options: [
-              { value: "reset", label: "reset" },
-              { value: "drain", label: "drain" },
+              { value: "reset", label: this._t("editor_clock_option_reset") },
+              { value: "drain", label: this._t("editor_clock_option_drain") },
             ],
           },
         },
@@ -195,9 +195,9 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
             select: {
               mode: "dropdown",
               options: [
-                { value: "minutes", label: "minutes" },
-                { value: "hours", label: "hours" },
-                { value: "none", label: "none" },
+                { value: "minutes", label: this._t("editor_clock_option_minutes") },
+                { value: "hours", label: this._t("editor_clock_option_hours") },
+                { value: "none", label: this._t("editor_clock_option_none") },
               ],
             },
           },
@@ -209,8 +209,8 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
             select: {
               mode: "dropdown",
               options: [
-                { value: "stacked", label: "stacked" },
-                { value: "inline", label: "inline" },
+                { value: "stacked", label: this._t("editor_clock_option_stacked") },
+                { value: "inline", label: this._t("editor_clock_option_inline") },
               ],
             },
           },
@@ -224,9 +224,9 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           select: {
             mode: "dropdown",
             options: [
-              { value: "dots", label: "dots" },
-              { value: "lines", label: "lines" },
-              { value: "none", label: "none" },
+              { value: "dots", label: this._t("editor_clock_option_dots") },
+              { value: "lines", label: this._t("editor_clock_option_lines") },
+              { value: "none", label: this._t("editor_clock_option_none") },
             ],
           },
         },
@@ -241,9 +241,9 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           select: {
             mode: "dropdown",
             options: [
-              { value: "slow", label: "slow" },
-              { value: "normal", label: "normal" },
-              { value: "fast", label: "fast" },
+              { value: "slow", label: this._t("editor_clock_option_slow") },
+              { value: "normal", label: this._t("editor_clock_option_normal") },
+              { value: "fast", label: this._t("editor_clock_option_fast") },
             ],
           },
         },
@@ -260,9 +260,9 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           select: {
             mode: "dropdown",
             options: [
-              { value: "accent_hours", label: "accent hours" },
-              { value: "both_accent", label: "both accent" },
-              { value: "neutral", label: "neutral" },
+              { value: "accent_hours", label: this._t("editor_clock_option_accent_hours") },
+              { value: "both_accent", label: this._t("editor_clock_option_both_accent") },
+              { value: "neutral", label: this._t("editor_clock_option_neutral") },
             ],
           },
         },
@@ -283,8 +283,8 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           select: {
             mode: "dropdown",
             options: [
-              { value: "day", label: "day" },
-              { value: "custom", label: "custom" },
+              { value: "day", label: this._t("editor_clock_option_day") },
+              { value: "custom", label: this._t("editor_clock_option_custom") },
             ],
           },
         },
@@ -307,9 +307,9 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           select: {
             mode: "dropdown",
             options: [
-              { value: "auto", label: "auto" },
-              { value: "on", label: "on" },
-              { value: "off", label: "off" },
+              { value: "auto", label: this._t("auto") },
+              { value: "on", label: this._t("editor_clock_option_on") },
+              { value: "off", label: this._t("off") },
             ],
           },
         },

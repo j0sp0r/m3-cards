@@ -207,7 +207,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
       { name: "invert_position", selector: { boolean: {} } },
       { name: "shape_by_state", selector: { boolean: {} } },
       { name: "tilt_step", selector: { number: { min: 1, max: 90, mode: "box" } } },
-      { name: "travel_time", selector: { number: { min: 0, max: 300, mode: "box", unit_of_measurement: "s" } } },
+      { name: "travel_time", selector: { number: { min: 0, max: 300, mode: "box", unit_of_measurement: this._t("editor_unit_second") } } },
     ];
   }
 

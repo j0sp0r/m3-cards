@@ -241,7 +241,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       },
       {
         name: "notify_duration_hours",
-        selector: { number: { min: 1, max: 24, step: 1, mode: "box", unit_of_measurement: "h" } },
+        selector: { number: { min: 1, max: 24, step: 1, mode: "box", unit_of_measurement: this._t("editor_unit_hour") } },
       },
       {
         name: "notify_exclude_entities",

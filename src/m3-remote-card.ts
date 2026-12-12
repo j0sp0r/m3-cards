@@ -83,7 +83,7 @@ import { cardHeaderStyles } from "./shared/card-header";
 import { handleAction } from "./shared/actions";
 import { mediaPicture, safeImageUrl } from "./shared/css-safe";
 import { fireHaptic } from "./shared/tap-hold";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
@@ -178,7 +178,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
   });
 
   public setConfig(config: M3RemoteCardConfig): void {
-    if (!config.entity) throw new Error("m3-remote-card: entity is required");
+    if (!config.entity) throw new Error("m3-remote-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
     this._config = { ...config };
     this._fold.configure(config, config.entity);
     this._registryLoaded = false;

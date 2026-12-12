@@ -3,6 +3,7 @@ import type { HomeAssistant, LovelaceCardEditor, M3CameraCardConfig, M3DoorbellC
 import { M3CameraCard } from "./m3-camera-card";
 import { doorbellToCameraConfig } from "./shared/doorbell-config";
 import { CARD_VERSION } from "./const";
+import { localizeConfigError } from "./localize";
 
 console.info(
   `%c M3-DOORBELL-CARD %c v${CARD_VERSION} `,
@@ -21,7 +22,7 @@ export class M3DoorbellCard extends M3CameraCard {
   public setConfig(config: M3CameraCardConfig): void {
     const own = config as unknown as M3DoorbellCardConfig;
     if (!own.doorbell && !own.door && !own.door_action) {
-      throw new Error("doorbell or door is required: the event that rings, or the button, lock or switch that opens the door");
+      throw new Error(localizeConfigError("config_doorbell_required", this.hass));
     }
     super.setConfig(doorbellToCameraConfig(own));
   }

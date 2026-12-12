@@ -38,7 +38,7 @@ import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroun
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { activateOnKey } from "./shared/a11y";
 import { shouldAnimate } from "./shared/animation";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -92,7 +92,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
 
   public setConfig(config: M3PowerSummaryCardConfig): void {
     if (!config.grid_entity) {
-      throw new Error("m3-power-summary-card: 'grid_entity' is required");
+      throw new Error("m3-power-summary-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "grid_entity"));
     }
     this._config = {
       glass_background: true,

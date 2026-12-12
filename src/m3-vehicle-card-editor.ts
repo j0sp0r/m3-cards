@@ -318,7 +318,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
     const read = (k: string) => (c as unknown as Record<string, VehicleSlot | undefined>)[k];
     const schema: SchemaEntry[] = [
       ...this._slotSchema(STATUS, read),
-      { name: "stale_after_minutes", selector: { number: { min: 0, max: 10080, step: 5, mode: "box", unit_of_measurement: "min" } } },
+      { name: "stale_after_minutes", selector: { number: { min: 0, max: 10080, step: 5, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } } },
     ];
     const labelled = (s: SchemaEntry) => {
       const f = STATUS.find((x) => x.key === s.name);
@@ -466,7 +466,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
                 { name: "when_value", selector: { text: {} } },
                 { name: "when_below", selector: { number: { mode: "box", step: "any" } } },
                 { name: "when_above", selector: { number: { mode: "box", step: "any" } } },
-                { name: "when_for", selector: { number: { min: 0, max: 1440, mode: "box", unit_of_measurement: "min" } } },
+                { name: "when_for", selector: { number: { min: 0, max: 1440, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } } },
               ]),
           { name: "action_name", selector: { text: {} } },
           { name: "action_entity", selector: { entity: {} } },
@@ -668,7 +668,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
       notifyTitleSchema("notify_title"),
       ...(electric ? [{ name: "notify_charge_done", selector: { boolean: {} } }] : []),
       { name: "notify_low_below", selector: { number: { min: 1, max: 99, mode: "box", unit_of_measurement: "%" } } },
-      { name: "notify_unlocked_minutes", selector: { number: { min: 1, max: 1440, mode: "box", unit_of_measurement: "min" } } },
+      { name: "notify_unlocked_minutes", selector: { number: { min: 1, max: 1440, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } } },
       ...(electric
         ? [
             { name: "notify_plug_time", selector: { time: {} } },

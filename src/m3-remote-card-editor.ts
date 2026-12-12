@@ -133,7 +133,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
         selector: { number: { min: REMOTE_DPAD_MIN, max: REMOTE_DPAD_MAX, step: 2, mode: "slider" } },
       },
       { name: "keyboard_control", selector: { boolean: {} } },
-      { name: "repeat_interval", selector: { number: { min: 80, max: 1000, step: 10, mode: "box", unit_of_measurement: "ms" } } },
+      { name: "repeat_interval", selector: { number: { min: 80, max: 1000, step: 10, mode: "box", unit_of_measurement: this._t("editor_unit_millisecond") } } },
     ];
   }
 
@@ -163,7 +163,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
     if (resolved === "assistant") {
       schema.push({
         name: "assistant_timeout",
-        selector: { number: { min: 500, max: 10000, step: 100, mode: "box", unit_of_measurement: "ms" } },
+        selector: { number: { min: 500, max: 10000, step: 100, mode: "box", unit_of_measurement: this._t("editor_unit_millisecond") } },
       });
     }
     return schema;

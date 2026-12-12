@@ -77,7 +77,7 @@ import {
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { shouldAnimate, isReducedMotion, STANDARD_EASING } from "./shared/animation";
 import { formatClock, formatNumber, formatDayMonth, formatSpan } from "./shared/formatting";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail, openEntitySettings } from "./shared/entity-detail";
@@ -228,7 +228,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
   private _observed?: Element;
 
   public setConfig(config: M3DetailCardConfig): void {
-    if (!config?.entity) throw new Error("m3-detail-card: `entity` is required");
+    if (!config?.entity) throw new Error("m3-detail-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
     if (config.entity !== this._config?.entity) {
       this._picked = this._storedRange(config.entity);
       this._detailsOpen = this._storedDetailsOpen(config.entity);

@@ -427,7 +427,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               min: 0,
               max: ROOM_SCROLL_MAX_MS,
               step: 20,
-              unit_of_measurement: "ms",
+              unit_of_measurement: this._t("editor_unit_millisecond"),
               mode: "box",
             },
           },

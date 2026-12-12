@@ -349,7 +349,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
               },
               [
                 { name: "outdoor_temperature", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
-                { name: "warn_after_minutes", selector: { number: { min: 1, max: 240, mode: "box", unit_of_measurement: "min" } } },
+                { name: "warn_after_minutes", selector: { number: { min: 1, max: 240, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } } },
                 { name: "cold_below", selector: { number: { min: -30, max: 30, step: 0.5, mode: "box" } } },
               ],
             )}

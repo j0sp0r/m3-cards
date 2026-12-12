@@ -34,7 +34,7 @@ import {
   STATUS_PILL_TINT,
   resolveCornerRadius,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import {
   buildCssVars,
@@ -131,7 +131,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
 
   public setConfig(config: M3LockCardConfig): void {
     if (!config?.entity && !config?.entities?.length) {
-      throw new Error("m3-lock-card: 'entity' or 'entities' is required");
+      throw new Error("m3-lock-card: " + localizeConfigError("config_either_field_required", this.hass).replace("{field}", "entity").replace("{other}", "entities"));
     }
     this._config = { glass_background: true, animation: "auto", ...config };
   }

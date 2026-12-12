@@ -78,8 +78,8 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
                   mode: "dropdown",
                   options: [
                     { value: "auto", label: this._t("editor_weather_time_format_auto") },
-                    { value: "24", label: "24 h" },
-                    { value: "12", label: "12 h" },
+                    { value: "24", label: this._t("editor_time_format_24h") },
+                    { value: "12", label: this._t("editor_time_format_12h") },
                   ],
                 },
               },

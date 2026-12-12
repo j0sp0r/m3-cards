@@ -60,7 +60,7 @@ import {
 } from "./shared/ha-statistics";
 import { getSolarEntities, fetchSolarForecast } from "./shared/ha-energy";
 import { shouldAnimate } from "./shared/animation";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -148,9 +148,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
     const mode = config.mode ?? "consumption";
     const usesEnergyDashboard = mode === "solar" && config.source === "energy";
     if (!config.entity && !usesEnergyDashboard) {
-      throw new Error(
-        "Bitte eine Energie-Entität auswählen / Please select an energy entity",
-      );
+      throw new Error(localizeConfigError("config_energy_required", this.hass));
     }
     this._config = {
       glass_background: true,

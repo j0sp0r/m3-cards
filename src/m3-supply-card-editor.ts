@@ -353,7 +353,7 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
     this._notifyDetail = "";
     try {
       const items = this._notifyTargets();
-      if (items.length === 0) throw new Error("no supply entities");
+      if (items.length === 0) throw new Error(this._t("editor_supply_no_entities"));
       const mode = cfg.notify_mode ?? "daily";
       const cardName = cfg.name || this._t("supply_notify_default_title");
       const automationId = resolveAutomationId("supply_low", cfg.notify_automation_id);

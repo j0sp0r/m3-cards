@@ -84,7 +84,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
           { value: "both", label: this._t("editor_departures_time_both") },
         ]),
       },
-      { name: "walking_time", selector: { number: { min: 0, max: 60, mode: "box", unit_of_measurement: "min" } } },
+      { name: "walking_time", selector: { number: { min: 0, max: 60, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } } },
       { name: "hide_unreachable", selector: { boolean: {} } },
       { name: "lines", selector: { text: {} } },
       {

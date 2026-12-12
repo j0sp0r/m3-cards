@@ -38,7 +38,7 @@ import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { activateOnKey } from "./shared/a11y";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate } from "./shared/animation";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from "./shared/confirm-dialog";
 import { syncDialogOpenState } from "./shared/popup-card";
@@ -109,7 +109,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
 
   public setConfig(config: M3CounterCardConfig): void {
     if (!config.entity) {
-      throw new Error("m3-counter-card: 'entity' is required");
+      throw new Error("m3-counter-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
     }
     this._config = {
       glass_background: true,

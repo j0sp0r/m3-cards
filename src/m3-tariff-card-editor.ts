@@ -202,7 +202,7 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
     const options = (c.tariffs ?? []).filter((t) => t.name).map((t) => ({ value: t.name, label: t.short ? `${t.name} (${t.short})` : t.name }));
     return [
       { name: "notify_tariffs", selector: { select: { mode: "list", multiple: true, options } } },
-      ...(c.schedule?.length ? [{ name: "notify_advance", selector: { number: { min: 0, max: 240, mode: "box", unit_of_measurement: "min" } } }] : []),
+      ...(c.schedule?.length ? [{ name: "notify_advance", selector: { number: { min: 0, max: 240, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } } }] : []),
       notifyServiceSchema(this.hass),
       notifyTitleSchema(),
       notifyMessageSchema(),

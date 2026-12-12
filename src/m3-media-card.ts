@@ -92,7 +92,7 @@ import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { buildWavePath } from "./shared/wave";
 import { SWIPE_PLUGIN_SKIP, stopSwipe } from "./shared/swipe";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { cssUrl, mediaPicture, safeImageUrl } from "./shared/css-safe";
@@ -575,7 +575,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   public setConfig(config: M3MediaCardConfig): void {
     if (!config.entity) {
-      throw new Error("Bitte eine media_player-Entität auswählen / Please select a media_player entity");
+      throw new Error(localizeConfigError("config_media_required", this.hass));
     }
     this._config = {
       glass_background: true,

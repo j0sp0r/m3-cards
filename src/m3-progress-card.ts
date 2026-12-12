@@ -25,7 +25,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { buildWavePath } from "./shared/wave";
 import { resolveCommonColors, tintOn, foregroundOn , tintBackground , resolveThemeColor } from "./shared/color-config";
@@ -98,9 +98,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
 
   public setConfig(config: M3ProgressCardConfig): void {
     if (!config.entity) {
-      throw new Error(
-        "Bitte eine Status-Entität auswählen / Please select a status entity",
-      );
+      throw new Error(localizeConfigError("config_progress_required", this.hass));
     }
     this._config = {
       glass_background: true,

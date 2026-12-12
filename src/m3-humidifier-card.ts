@@ -76,7 +76,7 @@ import { shouldAnimate, isReducedMotion, STANDARD_EASING } from "./shared/animat
 import { activateOnKey } from "./shared/a11y";
 import { DragThrottle } from "./shared/drag-throttle";
 import { buildWavePath, lerpStep } from "./shared/wave";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -182,7 +182,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
   private _fold = new CardFold(this, "m3-humidifier-folded");
 
   public setConfig(config: M3HumidifierCardConfig): void {
-    if (!config?.entity) throw new Error("entity is required");
+    if (!config?.entity) throw new Error(localizeConfigError("config_entity_required", this.hass));
     this._config = {
       glass_background: true,
       animation: "auto",

@@ -82,7 +82,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { activateOnKey } from "./shared/a11y";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { runHaAction, isActionable } from "./shared/actions";
@@ -316,11 +316,11 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
   }
 
   public setConfig(config: M3ApplianceCardConfig): void {
-    if (!config) throw new Error("m3-appliance-card: invalid configuration");
+    if (!config) throw new Error("m3-appliance-card: " + localizeConfigError("config_invalid", this.hass));
     for (const key of ["sliders", "selects", "buttons", "chips"] as const) {
       const value = config[key];
       if (value !== undefined && !Array.isArray(value)) {
-        throw new Error(`m3-appliance-card: '${key}' must be a list`);
+        throw new Error("m3-appliance-card: " + localizeConfigError("config_field_list", this.hass).replace("{field}", key));
       }
     }
     this._config = { glass_background: true, animation: "auto", ...config };

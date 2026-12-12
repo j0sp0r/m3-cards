@@ -523,9 +523,9 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
                   },
                 },
               },
-              { name: "ring_timeout", selector: { number: { min: 10, max: 600, mode: "box", unit_of_measurement: "s" } } },
+              { name: "ring_timeout", selector: { number: { min: 10, max: 600, mode: "box", unit_of_measurement: this._t("editor_unit_second") } } },
               { name: "auto_live_on_motion", selector: { boolean: {} } },
-              { name: "live_idle_timeout", selector: { number: { min: 0, max: 900, mode: "box", unit_of_measurement: "s" } } },
+              { name: "live_idle_timeout", selector: { number: { min: 0, max: 900, mode: "box", unit_of_measurement: this._t("editor_unit_second") } } },
               {
                 name: "live_audio",
                 selector: {
@@ -539,7 +539,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
                   },
                 },
               },
-              { name: "snapshot_refresh", selector: { number: { min: 0, max: 600, mode: "box", unit_of_measurement: "s" } } },
+              { name: "snapshot_refresh", selector: { number: { min: 0, max: 600, mode: "box", unit_of_measurement: this._t("editor_unit_second") } } },
             ],
             (e) => this._valueChanged(e),
           ),
@@ -556,7 +556,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
             },
             [
               { name: "show_events", selector: { boolean: {} } },
-              { name: "events_hours", selector: { number: { min: 1, max: 168, mode: "box", unit_of_measurement: "h" } } },
+              { name: "events_hours", selector: { number: { min: 1, max: 168, mode: "box", unit_of_measurement: this._t("editor_unit_hour") } } },
               { name: "max_events", selector: { number: { min: 1, max: 50, mode: "box" } } },
               { name: "events_all_action", selector: { ui_action: {} } },
             ],
@@ -591,7 +591,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
                 notifyServiceSchema(this.hass),
                 { name: "notify_detections", selector: { boolean: {} } },
                 ...(c.notify_detections
-                  ? [{ name: "notify_cooldown", selector: { number: { min: 0, max: 120, mode: "box", unit_of_measurement: "min" } } }]
+                  ? [{ name: "notify_cooldown", selector: { number: { min: 0, max: 120, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } } }]
                   : []),
                 { name: "notify_snapshot", selector: { boolean: {} } },
                 notifyTitleSchema(),

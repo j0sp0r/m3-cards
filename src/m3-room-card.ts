@@ -66,7 +66,7 @@ import {
   type RoomCategoryDef,
   SHAPE_OFF_TILE_RADIUS,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { ScrollReveal } from "./shared/scroll-reveal";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
@@ -208,7 +208,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   public setConfig(config: M3RoomCardConfig): void {
-    if (!config.area) throw new Error("m3-room-card: 'area' is required");
+    if (!config.area) throw new Error("m3-room-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "area"));
     this._config = { glass_background: true, animation: "auto", show_sensors: true, ...config };
     this._folded = this._config.collapsible ? readCollapsed(this.hass, this._foldTarget) : false;
     void this._syncCards();

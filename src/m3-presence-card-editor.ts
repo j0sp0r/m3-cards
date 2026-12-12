@@ -357,7 +357,7 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
                     type="text"
                     class="color-text"
                     .value=${zoneName}
-                    placeholder="Arbeit"
+                    placeholder=${this._t("editor_presence_zone_example")}
                     @input=${(e: Event) => this._zoneNameChanged(i, (e.target as HTMLInputElement).value)}
                   />
                   <input

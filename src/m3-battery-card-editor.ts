@@ -146,7 +146,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     this._notifyDetail = "";
     try {
       const ids = await this._resolveNotifyEntities();
-      if (ids.length === 0) throw new Error("no battery entities");
+      if (ids.length === 0) throw new Error(this._t("editor_battery_no_entities"));
       const numeric = ids.filter((id) => !id.startsWith("binary_sensor."));
       const binary = ids.filter((id) => id.startsWith("binary_sensor."));
       const threshold = cfg.notify_threshold ?? DEFAULT_BATTERY_NOTIFY_THRESHOLD;

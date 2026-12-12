@@ -57,7 +57,7 @@ import {
   resolveCornerRadius,
   CLIMATE_FRAMED_PADDING,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import {
   resolveActionGlow,
@@ -168,9 +168,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
   public setConfig(config: M3ClimateCardConfig): void {
     if (!config.entity) {
-      throw new Error(
-        "Bitte eine climate-Entität auswählen / Please select a climate entity",
-      );
+      throw new Error(localizeConfigError("config_climate_required", this.hass));
     }
     this._config = migrateAnimationsField({
       show_presets: true,

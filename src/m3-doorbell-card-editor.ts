@@ -90,7 +90,7 @@ export class M3DoorbellCardEditor extends LitElement implements LovelaceCardEdit
       { name: "events", selector: { entity: { domain: ["event", "binary_sensor"], multiple: true } } },
       { name: "show_events", selector: { boolean: {} } },
       ...(c.show_events !== false
-        ? [{ name: "events_hours", selector: { number: { min: 1, max: 168, mode: "box", unit_of_measurement: "h" } } }]
+        ? [{ name: "events_hours", selector: { number: { min: 1, max: 168, mode: "box", unit_of_measurement: this._t("editor_unit_hour") } } }]
         : []),
     ];
     const data = {

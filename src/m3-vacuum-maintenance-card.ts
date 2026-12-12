@@ -38,7 +38,7 @@ import {
   VACUUM_STATION_TINT,
   CARD_VERSION,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { activateOnKey } from "./shared/a11y";
 import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from "./shared/confirm-dialog";
 import { syncDialogOpenState } from "./shared/popup-card";
@@ -107,9 +107,9 @@ export class M3VacuumMaintenanceCard
   }
 
   public setConfig(config: M3VacuumMaintenanceCardConfig): void {
-    if (!config.entity) throw new Error("m3-vacuum-maintenance-card: 'entity' is required");
+    if (!config.entity) throw new Error("m3-vacuum-maintenance-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
     if (!config.entity.startsWith("vacuum.")) {
-      throw new Error("m3-vacuum-maintenance-card: 'entity' must be a vacuum entity");
+      throw new Error("m3-vacuum-maintenance-card: " + localizeConfigError("config_vacuum_entity_required", this.hass));
     }
     this._config = config;
     this._discovered = undefined;

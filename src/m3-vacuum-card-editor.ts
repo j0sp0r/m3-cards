@@ -104,7 +104,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
     try {
       const found = discoverVacuum(this.hass, cfg.entity);
       const ids = [found.vacuumError, found.dockError].filter(Boolean) as string[];
-      if (!ids.length) throw new Error("no error sensors on this vacuum");
+      if (!ids.length) throw new Error(this._t("editor_vacuum_no_error_sensors"));
 
       const cardName =
         cfg.name || this.hass.states[cfg.entity]?.attributes.friendly_name || cfg.entity;
@@ -226,7 +226,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
       },
       {
         name: "optimistic_timeout",
-        selector: { number: { min: 5000, max: 300000, step: 5000, mode: "box", unit_of_measurement: "ms" } },
+        selector: { number: { min: 5000, max: 300000, step: 5000, mode: "box", unit_of_measurement: this._t("editor_unit_millisecond") } },
       },
       {
         name: "layout",
