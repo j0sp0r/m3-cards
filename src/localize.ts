@@ -7,6 +7,12 @@ export type Lang = "de" | "en" | "nl-BE" | "pl" | "pt-PT" | "uk";
 
 const defaultTranslations = {
   de: {
+    departures_in_duration: "in {duration}",
+    departures_leave_in_duration: "in {duration} losgehen",
+    departures_walk_duration: "{duration} Fußweg",
+    departures_then_durations: "dann {list}",
+    editor_departures_time_left: "Countdown",
+    editor_departures_time_left_and_clock: "Countdown und Uhrzeit",
     off: "Aus",
     heat: "Heizen",
     cool: "Kühlen",
@@ -4111,6 +4117,12 @@ const defaultTranslations = {
     editor_multigraph_accent: "Akzentfarbe",
   },
   en: {
+    departures_in_duration: "in {duration}",
+    departures_leave_in_duration: "leave in {duration}",
+    departures_walk_duration: "{duration} walk",
+    departures_then_durations: "then {list}",
+    editor_departures_time_left: "Countdown",
+    editor_departures_time_left_and_clock: "Countdown and clock time",
     off: "Off",
     heat: "Heat",
     cool: "Cool",

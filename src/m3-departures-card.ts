@@ -35,6 +35,7 @@ import { openEntityDetail } from "./shared/entity-detail";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { activateOnKey } from "./shared/a11y";
 import { iconWell } from "./shared/icon-well";
+import { formatDepartureClock, formatDepartureDuration } from "./shared/departure-time";
 import {
   groupByLine,
   minutesUntil,
@@ -165,13 +166,15 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
   private _when(d: Departure): string {
     const mins = minutesUntil(d, this._now);
     if (mins <= (this._config?.now_threshold ?? 0)) return this._t("departures_now");
-    return this._t("departures_min").replace("{n}", String(mins));
+    return this._duration(mins);
+  }
+
+  private _duration(mins: number): string {
+    return formatDepartureDuration(mins, this._language);
   }
 
   private _clock(ms: number): string {
-    const hour12 =
-      this.hass?.locale?.time_format === "12" ? true : this.hass?.locale?.time_format === "24" ? false : undefined;
-    return new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit", hour12 }).format(new Date(ms));
+    return formatDepartureClock(ms, this._language, this._now, this.hass?.locale?.time_format);
   }
 
   private _lineStyle(d: Departure): string {
@@ -266,6 +269,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     const cfg = this._config!;
     const now = this._now;
     const mins = minutesUntil(d, now);
+    const delay = d.delay ?? 0;
     const fmt = cfg.hero_time_format ?? "countdown";
     const big = d.cancelled
       ? this._t("departures_cancelled")
@@ -273,20 +277,25 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         ? this._clock(d.expected)
         : mins <= (cfg.now_threshold ?? 0)
           ? this._t("departures_now")
-          : this._t("departures_in").replace("{n}", String(mins));
+          : this._t("departures_in_duration").replace("{duration}", this._duration(mins));
     const clock = fmt === "both" && !d.cancelled ? this._clock(d.expected) : undefined;
     const sub = [
       `${d.line} → ${d.destination}`,
-      cfg.show_delay !== false && (d.delay ?? 0) > 0 && !d.cancelled ? `+${d.delay}` : undefined,
+      cfg.show_delay !== false && delay > 0 && !d.cancelled ? `+${this._duration(delay)}` : undefined,
       cfg.show_platform !== false && d.platform ? this._t("departures_platform").replace("{p}", d.platform) : undefined,
     ]
       .filter(Boolean)
       .join(" · ");
     let leave: string | undefined;
-    if (d.walk !== undefined && !d.cancelled) {
-      const slack = Math.floor((d.expected - now) / 60_000) - d.walk;
-      const walk = this._t("departures_walk").replace("{n}", String(d.walk));
-      leave = slack <= 1 ? `${this._t("departures_leave_now")} · ${walk}` : `${this._t("departures_leave_in").replace("{n}", String(slack))} · ${walk}`;
+    if (d.walk !== undefined && d.walk > 0 && !d.cancelled) {
+      const slack = Math.floor((d.expected - now - d.walk * 60_000) / 60_000);
+      const walk = this._t("departures_walk_duration").replace("{duration}", this._duration(d.walk));
+      const when = slack < 0
+        ? this._t("departures_unreachable")
+        : slack <= 1
+          ? this._t("departures_leave_now")
+          : this._t("departures_leave_in_duration").replace("{duration}", this._duration(slack));
+      leave = `${when} · ${walk}`;
     }
     const color = d.color ?? TRANSIT_TYPE_COLORS[d.type];
     return html`
@@ -328,7 +337,8 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     const cfg = this._config!;
     const now = this._now;
     const fmt = cfg.time_format ?? "both";
-    const late = (d.delay ?? 0) > 0;
+    const delay = d.delay ?? 0;
+    const late = delay > 0;
     const unreachable = !reachable(d, now);
     const showDelay = cfg.show_delay !== false && d.delay !== undefined && !d.cancelled;
     const platformChanged = d.platform && d.plannedPlatform && d.platform !== d.plannedPlatform;
@@ -343,14 +353,14 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       );
     }
     if (then?.length) {
-      const mins = then.slice(0, 3).map((x) => minutesUntil(x, now)).join(" · ");
-      meta.push(html`<span>${this._t("departures_then").replace("{list}", mins)}</span>`);
+      const times = then.slice(0, 3).map((x) => this._when(x)).join(" · ");
+      meta.push(html`<span class="then">${this._t("departures_then_durations").replace("{list}", times)}</span>`);
     } else if (unreachable && !d.cancelled) {
       meta.push(html`<span>${this._t("departures_unreachable")}</span>`);
     } else if (showDelay) {
       meta.push(
         late
-          ? html`<span class="late">+${d.delay} · ${this._t("departures_planned").replace("{t}", this._clock(d.planned ?? d.expected))}</span>`
+          ? html`<span class="late delay">+${this._duration(delay)} · ${this._t("departures_planned").replace("{t}", this._clock(d.planned ?? d.expected))}</span>`
           : html`<span class="ok">${this._t("departures_on_time")}</span>`,
       );
     }
@@ -362,7 +372,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     if (this._stops.length > 1) meta.push(html`<span class="stop">${this._stopName(d, false)}</span>`);
 
     const primary = fmt === "clock" ? this._clock(d.expected) : this._when(d);
-    const secondary = fmt === "both" ? (then?.length && showDelay && late ? `+${d.delay}` : this._clock(d.expected)) : undefined;
+    const secondary = fmt === "both" ? (then?.length && showDelay && late ? `+${this._duration(delay)}` : this._clock(d.expected)) : undefined;
     return html`
       <div
         class="row ${d.cancelled ? "cancelled" : ""} ${unreachable ? "unreachable" : ""}"
@@ -385,7 +395,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     `;
   }
 
-  /** The `row` layout: the next departure in one line, and the ones after it in minutes. */
+  /** The `row` layout: the next departure and subsequent countdowns. */
   private _renderRow(all: Departure[], message?: string) {
     const d = all.find((x) => !x.cancelled && reachable(x, this._now)) ?? all[0];
     if (!d) return html`<div class="empty">${message ?? this._t("departures_none")}</div>`;
@@ -458,6 +468,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         line-height: 1.15;
         color: var(--m3d-accent);
         font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
       }
 
       /* Second to the countdown, as the clock is under it in a row; wraps as one piece. */
@@ -492,6 +503,11 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         background: var(--m3d-go-bg);
         color: var(--m3d-go-ink);
         --mdc-icon-size: 16px;
+      }
+
+      .go span {
+        min-width: 0;
+        overflow-wrap: anywhere;
       }
 
       .list {
@@ -591,6 +607,15 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         margin-right: 3px;
       }
 
+      .meta .then,
+      .meta .delay {
+        flex: 0 1 auto;
+        min-width: 0;
+        display: block;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
       .chip {
         flex: none;
         padding: 0 6px;
@@ -604,9 +629,12 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       }
 
       .when {
-        flex: none;
+        flex: 0 1 auto;
+        min-width: 0;
+        max-width: 46%;
         text-align: right;
         font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
       }
 
       .primary {

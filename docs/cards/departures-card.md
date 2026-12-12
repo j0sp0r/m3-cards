@@ -9,7 +9,7 @@ section_order: 66
 ---
 
 The next buses and trains from your stop, the way a departure board shows
-them: the line in its own colour, where it goes, the platform, the minutes
+them: the line in its own colour, where it goes, the platform, the time
 left and the clock time. A late departure shows how late and when it was
 due, a cancelled one is struck through, a changed platform is marked. The
 next departure you can still make sits large on top; with a walking time,
@@ -61,7 +61,7 @@ max: 5
 - `list` (default) — the next reachable departure large on top, then one
   row each.
 - `grouped` — one row per line and destination, with the ones after it:
-  "then 9 · 19 min".
+  "then 9 min · 1 hr 5 min".
 - `row` — just the next departure in one line, for a narrow column or a
   section next to other cards.
 
@@ -123,5 +123,8 @@ A line's colour comes from the integration where it gives one (Berlin
 Transport does); otherwise from the kind of vehicle. A tap on a row opens the
 sensor's own dialog. The countdown runs in the card and only while it is on
 screen.
+
+Countdowns, walking time and delays use localized minutes, hours and days,
+with zero units omitted. A clock time on a different day includes the date.
 
 </details>

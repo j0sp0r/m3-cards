@@ -1,6 +1,12 @@
 import type { CustomTranslations } from "../localize";
 
 const nlBe: CustomTranslations = {
+  departures_in_duration: "over {duration}",
+  departures_leave_in_duration: "vertrek over {duration}",
+  departures_walk_duration: "{duration} wandelen",
+  departures_then_durations: "daarna {list}",
+  editor_departures_time_left: "Aftellen",
+  editor_departures_time_left_and_clock: "Aftellen en tijdstip",
   off: "Uit",
   heat: "Verwarmen",
   cool: "Koelen",

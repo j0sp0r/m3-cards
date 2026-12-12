@@ -88,6 +88,7 @@ export function formatClock(
   iso: string | undefined,
   language: string,
   now = Date.now(),
+  hourCycle?: Intl.DateTimeFormatOptions["hourCycle"],
 ): string | undefined {
   if (!iso) return undefined;
   const when = Date.parse(iso);
@@ -98,7 +99,7 @@ export function formatClock(
     date.getFullYear() === today.getFullYear() &&
     date.getMonth() === today.getMonth() &&
     date.getDate() === today.getDate();
-  const time = new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit" }).format(
+  const time = new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit", hourCycle }).format(
     date,
   );
   if (sameDay) return time;
@@ -151,8 +152,13 @@ export function formatSpan(ms: number, language: string): string {
 }
 
 /** The same, one string per unit, so a layout can break between them and never inside one. */
-export function formatSpanParts(ms: number, language: string): string[] {
+export function formatSpanParts(
+  ms: number,
+  language: string,
+  options?: { includeRemainingMinutes?: boolean; formatDays?: (days: number) => string },
+): string[] {
   const unit = (n: number, u: "minute" | "hour" | "day") => {
+    if (u === "day" && options?.formatDays) return options.formatDays(n);
     const fmt = getNumberFormat(language, { style: "unit", unit: u, unitDisplay: "short" });
     return fmt ? fmt.format(n) : `${n} ${u[0]}`;
   };
@@ -161,7 +167,10 @@ export function formatSpanParts(ms: number, language: string): string[] {
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return minutes % 60 ? [unit(hours, "hour"), unit(minutes % 60, "minute")] : [unit(hours, "hour")];
   const days = Math.floor(hours / 24);
-  return hours % 24 ? [unit(days, "day"), unit(hours % 24, "hour")] : [unit(days, "day")];
+  const parts = [unit(days, "day")];
+  if (hours % 24) parts.push(unit(hours % 24, "hour"));
+  if (options?.includeRemainingMinutes && minutes % 60) parts.push(unit(minutes % 60, "minute"));
+  return parts;
 }
 
 /**

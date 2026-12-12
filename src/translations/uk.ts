@@ -1,6 +1,12 @@
 import type { CustomTranslations } from "../localize";
 
 const uk: CustomTranslations = {
+  departures_in_duration: "Через {duration}",
+  departures_leave_in_duration: "Виходити через {duration}",
+  departures_walk_duration: "{duration} пішки",
+  departures_then_durations: "Потім {list}",
+  editor_departures_time_left: "Відлік",
+  editor_departures_time_left_and_clock: "Відлік і час за годинником",
   off: "Вимкнено",
   heat: "Обігрів",
   cool: "Охолодження",
