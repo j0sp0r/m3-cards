@@ -2307,6 +2307,8 @@ export interface M3CoverCardConfig extends DetailModeConfig {
   name?: string;
   icon?: string;
   device_class?: string;
+  /** "Closed · since 12:00" in the header, from the entity's last change (#139). */
+  show_since?: boolean;
   show_preview?: boolean;
   /**
    * How the preview draws the cover (#51): `auto` by device class (a curtain

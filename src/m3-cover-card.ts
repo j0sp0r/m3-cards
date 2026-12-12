@@ -241,6 +241,32 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   // ---- status text ---------------------------------------------------------
 
+  /**
+   * "since 12:00" from the entity's last change, opt-in (#139). Today the time
+   * alone, within a week the weekday too, older the date. Not while moving:
+   * "Opening · since 12:00" would date the start of the run, not a state.
+   */
+  private _sinceText(m: CoverModel): string {
+    if (!this._config?.show_since || !m.available || !m.known) return "";
+    if (m.state === "opening" || m.state === "closing") return "";
+    const fb = this._feedback[m.entity];
+    if (fb && fb.until > Date.now()) return "";
+    const since = Date.parse(this.hass?.states[m.entity]?.last_changed ?? "");
+    if (!Number.isFinite(since)) return "";
+    const hour12 =
+      this.hass?.locale?.time_format === "12" ? true : this.hass?.locale?.time_format === "24" ? false : undefined;
+    const then = new Date(since);
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const opts: Intl.DateTimeFormatOptions =
+      since >= startOfToday
+        ? { hour: "2-digit", minute: "2-digit", hour12 }
+        : since >= startOfToday - 6 * 86_400_000
+          ? { weekday: "short", hour: "2-digit", minute: "2-digit", hour12 }
+          : { day: "numeric", month: "short" };
+    return this._t("lock_since").replace("{time}", new Intl.DateTimeFormat(this._language, opts).format(then));
+  }
+
   private _statusText(m: CoverModel): string {
     const fb = this._feedback[m.entity];
     if (fb && fb.until > Date.now()) {
@@ -578,7 +604,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       ${renderCardHeader({
         icon: m.icon,
         name: m.name,
-        subtitle: this._statusText(m),
+        subtitle: [this._statusText(m), this._sinceText(m)].filter(Boolean).join(" · "),
         shape: this._config?.shape_by_state === true ? m.available && this._isOpen(m) : undefined,
         onClick: () => this._moreInfo(m.entity),
         right: posChip,

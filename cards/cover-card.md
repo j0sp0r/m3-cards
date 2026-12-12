@@ -44,6 +44,7 @@ entity: cover.living_room
 | `entity_type` | `cover` \| `switch_pair` | `cover` | Use up/down/stop switches instead of a cover |
 | `up_entity` / `down_entity` / `stop_entity` | string | – | Switches for `switch_pair` |
 | `entities` | list | – | Group rows: a cover id or a `switch_pair` object |
+| `show_since` | boolean | `false` | "Closed · since 12:00" in the header: the time today, the weekday within a week, the date before that |
 | `show_preview` | boolean | `true` | Window preview with fill level |
 | `preview_style` | `auto` \| `shutter` \| `curtain` \| `curtain_split` | `auto` | How the preview draws the cover: `auto` by device class (a curtain from the side, everything else from the top), `shutter` from the top, `curtain` from one side, `curtain_split` two halves meeting in the middle. A curtain style also gives the curtain icon, and the open, stop and close buttons side by side, pointing to the side (`curtain`) or apart and together (`curtain_split`) |
 | `device_class` | string | the entity's | Overrides the device class, which decides the wording and the default icon |

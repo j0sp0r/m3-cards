@@ -133,6 +133,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
     ];
     if (this._config?.mode !== "group") {
       schema.push(
+        { name: "show_since", selector: { boolean: {} } },
         { name: "show_preview", selector: { boolean: {} } },
         ...(this._config?.show_preview === false
           ? []
@@ -223,6 +224,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
       name: "editor_name",
       icon: "editor_icon",
       show_preview: "editor_cover_show_preview",
+      show_since: "editor_cover_show_since",
       slider_style: "editor_cover_slider_style",
       preview_style: "editor_cover_preview_style",
       button_layout: "editor_cover_button_layout",
@@ -327,6 +329,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
       name: this._config.name,
       icon: this._config.icon,
       show_preview: this._config.show_preview ?? true,
+      show_since: this._config.show_since ?? false,
       slider_style: this._config.slider_style ?? "plain",
       preview_style: this._config.preview_style ?? "auto",
       button_layout: this._config.button_layout ?? "auto",
