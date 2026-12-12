@@ -32,7 +32,7 @@ import {
   LIGHT_DRAG_SETTLE_MS,
   LIGHTS_SLIDER_HOLD_MS,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintInk, tintOn, foregroundOn } from "./shared/color-config";
 import { tileSizeVars } from "./shared/tile-size";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
@@ -954,7 +954,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
           : ""} ${on ? "is-on" : ""} ${this._pressedKey === tile.key ? "pressed" : ""} ${this._config?.shape_by_state === true
           ? "shaped"
           : ""} ${slider ? `slider-tile ${SWIPE_PLUGIN_SKIP}` : ""} ${slider && this._config?.slider_direction === "vertical" ? "vertical" : ""}"
-        style=${`--tile-color: ${color}; background: ${tintOn(this, color, this._config?.tile_tint_opacity, on && !slider ? 20 : 10)};${
+        style=${`--tile-color: ${color}; --tile-ink: ${tintInk(this, color, this._config?.tile_tint_opacity, on && !slider ? 20 : 10, 3)}; background: ${tintOn(this, color, this._config?.tile_tint_opacity, on && !slider ? 20 : 10)};${
           slider ? ` --fill: ${tintOn(this, color, undefined, 34)};` : ""
         }`}
         role="button"
@@ -1234,7 +1234,9 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
       .tile-header ha-icon {
         --mdc-icon-size: 13px;
-        color: var(--tile-color);
+        /* Ink measured against the tile: in a light theme the lit tile is a
+           strong amber, and the amber icon vanished into it (#152). */
+        color: var(--tile-ink, var(--tile-color));
         flex-shrink: 0;
       }
 
@@ -1256,7 +1258,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
       .tile-state .bulb {
         --mdc-icon-size: 18px;
-        color: var(--tile-color);
+        color: var(--tile-ink, var(--tile-color));
       }
 
       .state-text {
