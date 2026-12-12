@@ -141,6 +141,9 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
     const value = { ...(ev.detail.value as Record<string, unknown>) };
+    // Stops written as objects (with walking_time, name…) are not in the form; the
+    // form's empty `entities` must not wipe them (#144).
+    if (!this._plainEntities) delete value.entities;
     for (const key of LIST_FIELDS) {
       const raw = value[key];
       if (typeof raw === "string") {
