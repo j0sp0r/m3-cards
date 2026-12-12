@@ -179,6 +179,8 @@ person_actions:
 | `auto_discover` | boolean | `true` | Automatic discovery of all `person` entities |
 | `entities` | list\<string\> | – | Manual selection when `auto_discover: false` |
 | `include_area` / `include_label` | list\<string\> | – | Filter for auto-discovery |
+| `exclude_area` | list\<string\> | – | Areas left out of discovery |
+| `include_floor` / `exclude_floor` | list\<string\> | – | Floor filter for discovery: only these floors, or none of them |
 | `exclude_label` | list\<string\> | – | Leaves out what carries one of these labels, on the entity or its device; wins over `include_label`. Discovery only |
 | `exclude_entities` | list\<string\> | – | Entities excluded from auto-discovery |
 | `name` / `icon` | string | "Presence" / `mdi:account-group` | Header |

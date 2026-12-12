@@ -150,6 +150,7 @@ it outright.
 | `auto_discover` | boolean | `true` | Automatic discovery of temperature/humidity sensors |
 | `mode` | `temperature` \| `thermostat` \| `thermostat_only` | `temperature` | Which entities auto-discovery reports on — see above |
 | `include_area` / `exclude_area` | list\<string\> | – | Area filter for auto-discovery |
+| `include_floor` / `exclude_floor` | list\<string\> | – | Floor filter for discovery: only these floors, or none of them |
 | `include_entities` / `exclude_entities` | list\<string\> | – | Entity filter for auto-discovery |
 | `include_labels` / `exclude_labels` | list\<string\> | – | Label filter for auto-discovery |
 | `include_state` / `exclude_state` | list\<string\> | – | State filter (`unavailable`/`unknown`, or a custom value) |

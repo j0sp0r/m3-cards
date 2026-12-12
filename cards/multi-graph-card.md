@@ -177,6 +177,7 @@ in Home Assistant, else the device class (none for %, ppm, lx, W).
 | `rooms` | — | Room list in the climate overview card's format (`name`, `temperature_entity`, `humidity_entity`, `color`) |
 | `auto_discover` | `true` without a list | Find one sensor of `device_class` per area |
 | `include_area` / `exclude_area` | — | Area filter for discovery |
+| `include_floor` / `exclude_floor` | — | Floor filter for discovery: only these floors, or none of them |
 | `include_labels` / `exclude_labels` | — | Label filter for discovery |
 | `include_entities` / `exclude_entities` | — | Entity filter for discovery; a sensor without an area is drawn only when named here |
 | `include_state` / `exclude_state` | — | State filter (`unavailable`/`unknown`, or a custom value) |

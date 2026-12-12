@@ -226,6 +226,8 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
     return {
       include_area: c.include_area,
       exclude_area: c.exclude_area,
+      include_floor: c.include_floor,
+      exclude_floor: c.exclude_floor,
       include_entities: c.include_entities,
       exclude_entities: c.exclude_entities,
       include_labels: c.include_labels,

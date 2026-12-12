@@ -117,6 +117,8 @@ function configFilter(config: M3LightsOverviewCardConfig): EntityFilterConfig {
   return {
     include_area: config.include_area,
     exclude_area: config.exclude_area,
+    include_floor: config.include_floor,
+    exclude_floor: config.exclude_floor,
     include_entities: config.include_entities,
     exclude_entities: config.exclude_entities,
     include_labels: config.include_labels,

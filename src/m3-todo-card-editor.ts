@@ -122,6 +122,8 @@ export class M3TodoCardEditor extends LitElement implements LovelaceCardEditor {
     return [
       { name: "include_area", selector: { area: { multiple: true } } },
       { name: "exclude_area", selector: { area: { multiple: true } } },
+      { name: "include_floor", selector: { floor: { multiple: true } } },
+      { name: "exclude_floor", selector: { floor: { multiple: true } } },
       { name: "include_labels", selector: { label: { multiple: true } } },
       { name: "exclude_labels", selector: { label: { multiple: true } } },
       { name: "exclude_entities", selector: { entity: { domain: "todo", multiple: true } } },
@@ -133,6 +135,8 @@ export class M3TodoCardEditor extends LitElement implements LovelaceCardEditor {
       entity: "editor_entity",
       entities: "editor_todo_entities",
       include_area: "editor_todo_include_area",
+      include_floor: "editor_include_floor",
+      exclude_floor: "editor_exclude_floor",
       exclude_area: "editor_todo_exclude_area",
       include_labels: "editor_todo_include_labels",
       exclude_labels: "editor_todo_exclude_labels",
@@ -222,6 +226,8 @@ export class M3TodoCardEditor extends LitElement implements LovelaceCardEditor {
     const discoveryData = {
       include_area: this._config.include_area ?? [],
       exclude_area: this._config.exclude_area ?? [],
+      include_floor: this._config.include_floor ?? [],
+      exclude_floor: this._config.exclude_floor ?? [],
       include_labels: this._config.include_labels ?? [],
       exclude_labels: this._config.exclude_labels ?? [],
       exclude_entities: this._config.exclude_entities ?? [],

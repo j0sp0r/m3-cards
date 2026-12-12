@@ -50,7 +50,7 @@ import { activateOnKey } from "./shared/a11y";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { formatSince } from "./shared/formatting";
 import { guessRoomIcon } from "./shared/room-icons";
-import { discoverOccupancyRooms, type DiscoveredOccupancyRoom } from "./shared/ha-registry";
+import { discoverOccupancyRooms, type DiscoveredOccupancyRoom, areaFloorOpts } from "./shared/ha-registry";
 import { fetchOccupancySegments } from "./shared/occupancy-history";
 import { localize, type TranslationKey } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
@@ -172,6 +172,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
     if (!this.hass || !this._config?.auto_discover) return;
     const key = JSON.stringify({
       areas: this._config.include_area ?? [],
+      areaFloor: [this._config.exclude_area, this._config.include_floor, this._config.exclude_floor],
       labels: this._config.include_label ?? [],
       xlabels: this._config.exclude_label ?? [],
       exclude: this._config.exclude_entities ?? [],
@@ -187,7 +188,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
     this._discoverInFlight = true;
     try {
       this._discovered = await discoverOccupancyRooms(this.hass, {
-        includeAreas: this._config?.include_area,
+        ...areaFloorOpts(this._config),
         includeLabels: this._config?.include_label,
         excludeLabels: this._config?.exclude_label,
         excludeEntities: this._config?.exclude_entities,

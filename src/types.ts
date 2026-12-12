@@ -649,6 +649,12 @@ export interface M3PowerListCardConfig extends NotifyConfigBase, DetailModeConfi
   source?: "energy";
   auto_discover?: boolean;
   include_area?: string[];
+  /** Nothing in these areas (#135, #147). */
+  exclude_area?: string[];
+  /** Only what sits on these floors (#135). */
+  include_floor?: string[];
+  /** Nothing on these floors (#135). */
+  exclude_floor?: string[];
   include_label?: string[];
   /** Leaves out what carries one of these labels, on the entity or its device (#118). */
   exclude_label?: string[];
@@ -969,6 +975,12 @@ export interface M3BatteryCardConfig extends NotifyConfigBase, DetailModeConfig 
   entities?: BatteryEntityConfig[];
   auto_discover?: boolean;
   include_area?: string[];
+  /** Nothing in these areas (#135, #147). */
+  exclude_area?: string[];
+  /** Only what sits on these floors (#135). */
+  include_floor?: string[];
+  /** Nothing on these floors (#135). */
+  exclude_floor?: string[];
   include_label?: string[];
   /** Leaves out what carries one of these labels, on the entity or its device (#118). */
   exclude_label?: string[];
@@ -1700,6 +1712,12 @@ export interface M3PresenceCardConfig extends DetailModeConfig {
   entities?: string[];
   auto_discover?: boolean;
   include_area?: string[];
+  /** Nothing in these areas (#135, #147). */
+  exclude_area?: string[];
+  /** Only what sits on these floors (#135). */
+  include_floor?: string[];
+  /** Nothing on these floors (#135). */
+  exclude_floor?: string[];
   include_label?: string[];
   /** Leaves out what carries one of these labels, on the entity or its device (#118). */
   exclude_label?: string[];
@@ -2363,6 +2381,12 @@ export interface M3LeakCardConfig extends NotifyConfigBase, DetailModeConfig {
   type: string;
   auto_discover?: boolean;
   include_area?: string[];
+  /** Nothing in these areas (#135, #147). */
+  exclude_area?: string[];
+  /** Only what sits on these floors (#135). */
+  include_floor?: string[];
+  /** Nothing on these floors (#135). */
+  exclude_floor?: string[];
   /** Only sensors carrying one of these labels, on the entity or its device (#118). */
   include_label?: string[];
   /** No sensors carrying one of these labels (#118). */
@@ -3207,6 +3231,12 @@ export interface M3OccupancyCardConfig extends NotifyConfigBase, DetailModeConfi
   type: string;
   auto_discover?: boolean;
   include_area?: string[];
+  /** Nothing in these areas (#135, #147). */
+  exclude_area?: string[];
+  /** Only what sits on these floors (#135). */
+  include_floor?: string[];
+  /** Nothing on these floors (#135). */
+  exclude_floor?: string[];
   /** Only sensors carrying one of these labels, on the entity or its device (#118). */
   include_label?: string[];
   /** No sensors carrying one of these labels (#118). */
@@ -4589,6 +4619,12 @@ export interface M3OpeningsCardConfig extends DetailModeConfig {
   /** Find the sensors by device class; on by default when `entities` is left out. */
   auto_discover?: boolean;
   include_area?: string[];
+  /** Nothing in these areas (#135, #147). */
+  exclude_area?: string[];
+  /** Only what sits on these floors (#135). */
+  include_floor?: string[];
+  /** Nothing on these floors (#135). */
+  exclude_floor?: string[];
   include_label?: string[];
   /** Leaves out what carries one of these labels, on the entity or its device (#118). */
   exclude_label?: string[];

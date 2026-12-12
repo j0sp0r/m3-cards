@@ -38,6 +38,9 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
     if (this._config?.auto_discover ?? true) {
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
+        { name: "exclude_area", selector: { area: { multiple: true } } },
+        { name: "include_floor", selector: { floor: { multiple: true } } },
+        { name: "exclude_floor", selector: { floor: { multiple: true } } },
         { name: "include_label", selector: { label: { multiple: true } } },
         { name: "exclude_label", selector: { label: { multiple: true } } },
         { name: "exclude_entities", selector: { entity: { domain: ["person"], multiple: true } } },
@@ -130,6 +133,9 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
     const labelMap: Record<string, TranslationKey> = {
       auto_discover: "editor_presence_auto_discover",
       include_area: "editor_battery_include_area",
+      exclude_area: "editor_exclude_area",
+      include_floor: "editor_include_floor",
+      exclude_floor: "editor_exclude_floor",
       include_label: "editor_battery_include_label",
       exclude_label: "editor_exclude_label",
       exclude_entities: "editor_battery_exclude_entities",
@@ -271,6 +277,9 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
     const entitiesData = {
       auto_discover: autoDiscover,
       include_area: this._config.include_area ?? [],
+      exclude_area: this._config.exclude_area ?? [],
+      include_floor: this._config.include_floor ?? [],
+      exclude_floor: this._config.exclude_floor ?? [],
       include_label: this._config.include_label ?? [],
       exclude_label: this._config.exclude_label ?? [],
       exclude_entities: this._config.exclude_entities ?? [],

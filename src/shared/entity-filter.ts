@@ -1,4 +1,5 @@
 import type { HomeAssistant } from "../types";
+import { areaFloorId } from "./area-floor";
 
 // Shared include/exclude vocabulary for cards that let a user narrow which
 // entities they discover, beyond the single include_area + exclude_entities
@@ -8,6 +9,10 @@ import type { HomeAssistant } from "../types";
 export interface EntityFilterConfig {
   include_area?: string[];
   exclude_area?: string[];
+  /** Only what sits in an area on one of these floors (#135). */
+  include_floor?: string[];
+  /** Nothing in an area on one of these floors (#135). */
+  exclude_floor?: string[];
   include_entities?: string[];
   exclude_entities?: string[];
   include_labels?: string[];
@@ -32,9 +37,14 @@ function toSet<T>(values: T[] | undefined): Set<T> | undefined {
 // without touching hass at all.
 export function buildEntityFilterPredicate(
   filter: EntityFilterConfig | undefined,
+  hass?: HomeAssistant,
 ): (ctx: FilterEntityContext) => boolean {
   const includeArea = toSet(filter?.include_area);
   const excludeArea = toSet(filter?.exclude_area);
+  const includeFloor = toSet(filter?.include_floor);
+  const excludeFloor = toSet(filter?.exclude_floor);
+  // The floor comes from the area; without hass there is none to look up.
+  const floorOf = (areaId: string | undefined) => (hass ? areaFloorId(hass, areaId) : undefined);
   const includeEntities = toSet(filter?.include_entities);
   const excludeEntities = toSet(filter?.exclude_entities);
   const includeLabels = toSet(filter?.include_labels);
@@ -43,6 +53,11 @@ export function buildEntityFilterPredicate(
   return ({ entityId, areaId, labels }) => {
     if (excludeEntities?.has(entityId)) return false;
     if (areaId && excludeArea?.has(areaId)) return false;
+    if (excludeFloor || includeFloor) {
+      const floor = floorOf(areaId);
+      if (floor && excludeFloor?.has(floor)) return false;
+      if (includeFloor && (!floor || !includeFloor.has(floor))) return false;
+    }
     if (excludeLabels?.size && labels.some((l) => excludeLabels.has(l))) return false;
     if (includeEntities && !includeEntities.has(entityId)) return false;
     if (includeArea && (!areaId || !includeArea.has(areaId))) return false;
@@ -90,12 +105,14 @@ export function mergeEntityFilters(
   if (!inherit) return { ...override };
   return {
     include_area: override?.include_area?.length ? override.include_area : base?.include_area,
+    include_floor: override?.include_floor?.length ? override.include_floor : base?.include_floor,
     include_entities: override?.include_entities?.length
       ? override.include_entities
       : base?.include_entities,
     include_labels: override?.include_labels?.length ? override.include_labels : base?.include_labels,
     include_state: override?.include_state?.length ? override.include_state : base?.include_state,
     exclude_area: mergedExclude(base?.exclude_area, override?.exclude_area),
+    exclude_floor: mergedExclude(base?.exclude_floor, override?.exclude_floor),
     exclude_entities: mergedExclude(base?.exclude_entities, override?.exclude_entities),
     exclude_labels: mergedExclude(base?.exclude_labels, override?.exclude_labels),
     exclude_state: mergedExclude(base?.exclude_state, override?.exclude_state),

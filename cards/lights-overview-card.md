@@ -66,6 +66,7 @@ Lovelace card built from `popup.card`, with `[[area_id]]`, `[[entity_id]]`,
 | `auto_discover` | boolean | `true` | Automatic discovery of lights by area |
 | `include_domains` | list | `["light"]` | Which domains auto-discovery sweeps. A lamp on a smart plug is a `switch`, and nothing in Home Assistant says which switches are lighting — add `switch` and narrow the result with the include/exclude filters, or list the entities per room under `rooms` instead |
 | `include_area` / `exclude_area` | list\<string\> | – | Filter for auto-discovery |
+| `include_floor` / `exclude_floor` | list\<string\> | – | Floor filter for discovery: only these floors, or none of them |
 | `include_entities` / `exclude_entities` | list\<string\> | – | Entity filter for auto-discovery |
 | `include_labels` / `exclude_labels` | list\<string\> | – | Label filter for auto-discovery |
 | `include_state` / `exclude_state` | list\<string\> | – | State filter (`on`/`off`/`unavailable`/`unknown`, or a custom value) |

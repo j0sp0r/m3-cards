@@ -49,7 +49,7 @@ import { STANDARD_EASING } from "./shared/animation";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
-import { discoverPersonEntities } from "./shared/ha-registry";
+import { discoverPersonEntities, areaFloorOpts } from "./shared/ha-registry";
 import { runHaAction, isActionable } from "./shared/actions";
 import { DetailCardController } from "./shared/detail-card";
 import {
@@ -231,6 +231,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
     if (!this.hass || !this._config || !(this._config.auto_discover ?? true) || this._discoverInFlight) return;
     const key = JSON.stringify({
       area: this._config.include_area,
+      areaFloor: [this._config.exclude_area, this._config.include_floor, this._config.exclude_floor],
       label: this._config.include_label,
       xlabel: this._config.exclude_label,
       exclude: this._config.exclude_entities,
@@ -239,7 +240,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
     this._lastDiscoverKey = key;
     this._discoverInFlight = true;
     discoverPersonEntities(this.hass, {
-      includeAreas: this._config.include_area,
+      ...areaFloorOpts(this._config),
       includeLabels: this._config.include_label,
       excludeLabels: this._config.exclude_label,
       excludeEntities: this._config.exclude_entities,

@@ -1,4 +1,6 @@
 import type { HomeAssistant } from "../types";
+import { passesAreaFloor, hasAreaFloorFilter, type AreaFloorFilter } from "./area-floor";
+export { areaFloorId, areaFloorOpts } from "./area-floor";
 import { buildEntityFilterPredicate, type EntityFilterConfig } from "./entity-filter";
 
 interface EntityRegistryEntry {
@@ -100,7 +102,7 @@ export function isHiddenEntity(
   return !!(e?.hidden || e?.hidden_by);
 }
 
-export interface DiscoverPowerOptions {
+export interface DiscoverPowerOptions extends AreaFloorFilter {
   includeAreas?: string[];
   /** Only what carries one of these labels, on the entity or its device. */
   includeLabels?: string[];
@@ -161,15 +163,14 @@ async function discoverByDeviceClass(
 async function narrowDiscovered(hass: HomeAssistant, candidates: string[], opts: DiscoverPowerOptions): Promise<string[]> {
   const labelled = labelFilter(hass, opts.includeLabels, opts.excludeLabels);
   const byLabel = candidates.filter(labelled);
-  if (!opts.includeAreas?.length) return byLabel;
+  if (!hasAreaFloorFilter(opts)) return byLabel;
 
   const { entryByEntityId, deviceById } = await getRegistries(hass);
-  const includeAreas = new Set(opts.includeAreas);
   return byLabel.filter((entityId) => {
     const entry = entryByEntityId.get(entityId);
-    if (!entry) return false;
-    const area = entry.area_id ?? (entry.device_id ? deviceById.get(entry.device_id)?.area_id : undefined);
-    return !!area && includeAreas.has(area);
+    // Without a registry entry there is no area: it passes only filters that ask for none.
+    const area = entry ? (entry.area_id ?? (entry.device_id ? deviceById.get(entry.device_id)?.area_id : undefined)) : undefined;
+    return passesAreaFloor(hass, area, opts);
   });
 }
 
@@ -334,7 +335,7 @@ export async function discoverClimateRooms(
   opts: DiscoverClimateRoomsOptions,
 ): Promise<DiscoveredClimateRoom[]> {
   const nameStrip = opts.nameStrip ?? [];
-  const passesFilter = buildEntityFilterPredicate(opts.filter);
+  const passesFilter = buildEntityFilterPredicate(opts.filter, hass);
 
   const isSensor = (entityId: string, deviceClass: string): boolean => {
     if (!entityId.startsWith("sensor.")) return false;
@@ -445,7 +446,7 @@ export async function discoverAreaSensors(
   deviceClass: string,
   opts: DiscoverClimateRoomsOptions,
 ): Promise<DiscoveredAreaSensor[]> {
-  const passesFilter = buildEntityFilterPredicate(opts.filter);
+  const passesFilter = buildEntityFilterPredicate(opts.filter, hass);
   const named = new Set(opts.filter?.include_entities ?? []);
   const { entryByEntityId, deviceById, areaById } = await getRegistries(hass);
   const score = (id: string): number => {
@@ -476,7 +477,7 @@ export async function discoverAreaSensors(
 
 // ---- occupancy sensors ----------------------------------------------------
 
-export interface DiscoverOccupancyOptions {
+export interface DiscoverOccupancyOptions extends AreaFloorFilter {
   includeAreas?: string[];
   includeLabels?: string[];
   excludeLabels?: string[];
@@ -534,7 +535,6 @@ export async function discoverOccupancyRooms(
     byDevice.set(entry.device_id, [...(byDevice.get(entry.device_id) ?? []), entry.entity_id]);
   }
 
-  const includeAreas = opts.includeAreas?.length ? new Set(opts.includeAreas) : undefined;
 
   const sibling = (
     deviceId: string | undefined,
@@ -553,7 +553,7 @@ export async function discoverOccupancyRooms(
     if (isHiddenEntity(hass, entity, entry)) continue;
     const device = entry?.device_id ? deviceById.get(entry.device_id) : undefined;
     const areaId = entry?.area_id ?? device?.area_id ?? undefined;
-    if (includeAreas && !(areaId && includeAreas.has(areaId))) continue;
+    if (!passesAreaFloor(hass, areaId, opts)) continue;
 
     const area = areaId ? areaById.get(areaId) : undefined;
     const rawName =
@@ -612,7 +612,7 @@ export interface DiscoveredLeakSensor {
 // name and a battery sibling on the same device.
 export async function discoverLeakSensors(
   hass: HomeAssistant,
-  opts: { includeAreas?: string[]; includeLabels?: string[]; excludeLabels?: string[]; excludeEntities?: string[] },
+  opts: AreaFloorFilter & { includeLabels?: string[]; excludeLabels?: string[]; excludeEntities?: string[] },
 ): Promise<DiscoveredLeakSensor[]> {
   const exclude = new Set(opts.excludeEntities ?? []);
   const labelled = labelFilter(hass, opts.includeLabels, opts.excludeLabels);
@@ -629,7 +629,6 @@ export async function discoverLeakSensors(
     if (!entry.device_id) continue;
     byDevice.set(entry.device_id, [...(byDevice.get(entry.device_id) ?? []), entry.entity_id]);
   }
-  const includeAreas = opts.includeAreas?.length ? new Set(opts.includeAreas) : undefined;
 
   const out: DiscoveredLeakSensor[] = [];
   for (const entity of candidates) {
@@ -637,7 +636,7 @@ export async function discoverLeakSensors(
     if (isHiddenEntity(hass, entity, entry)) continue;
     const device = entry?.device_id ? deviceById.get(entry.device_id) : undefined;
     const areaId = entry?.area_id ?? device?.area_id ?? undefined;
-    if (includeAreas && !(areaId && includeAreas.has(areaId))) continue;
+    if (!passesAreaFloor(hass, areaId, opts)) continue;
     const areaName = areaId ? areaById.get(areaId)?.name : undefined;
     const battery = entry?.device_id
       ? (byDevice.get(entry.device_id) ?? []).find(
@@ -702,7 +701,7 @@ export function labelFilter(
   if (!include?.length && !exclude?.length) return () => true;
   const registry = hass.entities as unknown as Record<string, { device_id?: string | null; labels?: string[] }> | undefined;
   const devices = hass.devices as unknown as Record<string, { labels?: string[] }> | undefined;
-  const filter = buildEntityFilterPredicate({ include_labels: include, exclude_labels: exclude });
+  const filter = buildEntityFilterPredicate({ include_labels: include, exclude_labels: exclude }, hass);
   return (entityId) => {
     const entry = registry?.[entityId];
     const device = entry?.device_id ? devices?.[entry.device_id] : undefined;
@@ -928,9 +927,9 @@ export async function discoverLightRooms(
   const lightIds = Object.keys(hass.states).filter((id) => prefixes.some((p) => id.startsWith(p)));
   if (lightIds.length === 0) return [];
 
-  const showEntity = buildEntityFilterPredicate(opts.filter);
+  const showEntity = buildEntityFilterPredicate(opts.filter, hass);
   const toggleFilter = opts.toggleFilter ?? opts.filter;
-  const toggleEntity = buildEntityFilterPredicate(toggleFilter);
+  const toggleEntity = buildEntityFilterPredicate(toggleFilter, hass);
 
   const groupHandling = opts.groupHandling ?? "all";
   const toggleGroupHandling = opts.toggleGroupHandling ?? groupHandling;
@@ -1005,13 +1004,6 @@ interface FloorLike {
   floor_id?: string;
   name?: string;
   level?: number | null;
-}
-
-/** The floor an area sits on, from the frontend's area registry. */
-export function areaFloorId(hass: HomeAssistant, areaId: string | undefined): string | undefined {
-  if (!areaId) return undefined;
-  const area = (hass.areas as Record<string, { floor_id?: string | null }> | undefined)?.[areaId];
-  return area?.floor_id ?? undefined;
 }
 
 /** A floor's display name, or undefined for an unknown floor. */

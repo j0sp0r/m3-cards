@@ -28,6 +28,8 @@ export type TodoListsConfig = Pick<M3TodoCardConfig, "entity" | "entities"> &
     M3TodoCardConfig,
     | "include_area"
     | "exclude_area"
+    | "include_floor"
+    | "exclude_floor"
     | "exclude_entities"
     | "include_labels"
     | "exclude_labels"
@@ -61,10 +63,12 @@ export function discoverTodoLists(hass: HomeAssistant, filter: TodoListsConfig |
   const matches = buildEntityFilterPredicate({
     include_area: filter?.include_area,
     exclude_area: filter?.exclude_area,
+    include_floor: filter?.include_floor,
+    exclude_floor: filter?.exclude_floor,
     include_labels: filter?.include_labels,
     exclude_labels: filter?.exclude_labels,
     exclude_entities: filter?.exclude_entities,
-  });
+  }, hass);
   const entities = hass.entities as
     | Record<string, { area_id?: string | null; device_id?: string | null; labels?: string[] }>
     | undefined;

@@ -81,6 +81,8 @@ A list turns discovery off; `auto_discover: true` turns it back on.
 | `entities` | — | binary_sensors or covers, as ids or `{entity, name, icon, tap_action}` |
 | `auto_discover` | `true` without `entities` | Find the sensors by device class |
 | `include_area`, `include_label`, `exclude_entities` | — | Narrow discovery |
+| `exclude_area` | — | Areas left out of discovery |
+| `include_floor` / `exclude_floor` | — | Floor filter for discovery: only these floors, or none of them |
 | `include_covers` | `false` | Discovery takes the covers too: shutters, blinds, garage doors and gates |
 | `cover_open_above` | `0` | A cover that reports a position counts as open above this many percent; one without counts as open unless `closed` |
 | `exclude_label` | — | Leaves out what carries one of these labels, on the entity or its device; wins over `include_label` |

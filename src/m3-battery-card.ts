@@ -45,7 +45,7 @@ import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { renderListRow, captureRowRects, flipRows, listRowStyles, listRowSurface } from "./shared/list-row";
-import { discoverBatteryEntities } from "./shared/ha-registry";
+import { discoverBatteryEntities, areaFloorOpts } from "./shared/ha-registry";
 import { activateOnKey } from "./shared/a11y";
 import { localize, type TranslationKey } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
@@ -170,6 +170,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
     if (!this.hass || !this._config?.auto_discover) return;
     const key = JSON.stringify({
       areas: this._config.include_area ?? [],
+      areaFloor: [this._config.exclude_area, this._config.include_floor, this._config.exclude_floor],
       labels: this._config.include_label ?? [],
       xlabels: this._config.exclude_label ?? [],
       excl: this._config.exclude_entities ?? [],
@@ -184,7 +185,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
     this._discoverInFlight = true;
     try {
       this._discovered = await discoverBatteryEntities(this.hass, {
-        includeAreas: this._config?.include_area,
+        ...areaFloorOpts(this._config),
         includeLabels: this._config?.include_label,
         excludeLabels: this._config?.exclude_label,
         excludeEntities: this._config?.exclude_entities,

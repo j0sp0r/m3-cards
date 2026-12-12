@@ -106,6 +106,7 @@ stored as "Fruit: apples" reads as "apples" beneath a "Fruit" heading.
 | `entity` | string | – | The `todo.*` list, shown first. Leave out with `entities` to pick from several, or with neither to discover every list |
 | `entities` | list | – | `todo.*` lists to choose between: the header name becomes a drop-down. `entity` is the one shown first |
 | `include_area` / `exclude_area` | list\<string\> | – | Area filter for auto-discovery |
+| `include_floor` / `exclude_floor` | list\<string\> | – | Floor filter for discovery: only these floors, or none of them |
 | `include_labels` / `exclude_labels` | list\<string\> | – | Label filter for auto-discovery |
 | `exclude_entities` | list\<string\> | – | Lists to leave out of auto-discovery |
 | `name` / `icon` | string | entity's own | Header name and icon |

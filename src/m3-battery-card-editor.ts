@@ -10,7 +10,7 @@ import {
   DEFAULT_BATTERY_NOTIFY_THRESHOLD,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { discoverBatteryEntities } from "./shared/ha-registry";
+import { discoverBatteryEntities, areaFloorOpts } from "./shared/ha-registry";
 import {
   fireEvent,
   colorRow,
@@ -67,7 +67,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     if (!this.hass || !this._config || !(this._config.auto_discover ?? true)) return;
     const ids = await discoverBatteryEntities(this.hass, {
       excludeEntities: this._config.exclude_entities,
-      includeAreas: this._config.include_area,
+      ...areaFloorOpts(this._config),
       includeLabels: this._config.include_label,
       excludeLabels: this._config.exclude_label,
     });
@@ -78,7 +78,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     if (!this._config || !this.hass) return;
     const ids = await discoverBatteryEntities(this.hass, {
       excludeEntities: this._config.exclude_entities,
-      includeAreas: this._config.include_area,
+      ...areaFloorOpts(this._config),
       includeLabels: this._config.include_label,
       excludeLabels: this._config.exclude_label,
     });
@@ -99,7 +99,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     const ids = (cfg.auto_discover ?? true)
       ? await discoverBatteryEntities(this.hass, {
           excludeEntities: cfg.exclude_entities,
-          includeAreas: cfg.include_area,
+          ...areaFloorOpts(cfg),
           includeLabels: cfg.include_label,
           excludeLabels: cfg.exclude_label,
         })
@@ -260,6 +260,9 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     if (this._config?.auto_discover ?? true) {
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
+        { name: "exclude_area", selector: { area: { multiple: true } } },
+        { name: "include_floor", selector: { floor: { multiple: true } } },
+        { name: "exclude_floor", selector: { floor: { multiple: true } } },
         { name: "include_label", selector: { label: { multiple: true } } },
         { name: "exclude_label", selector: { label: { multiple: true } } },
         {
@@ -373,6 +376,9 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     const labelMap: Record<string, TranslationKey> = {
       auto_discover: "editor_battery_auto_discover",
       include_area: "editor_battery_include_area",
+      exclude_area: "editor_exclude_area",
+      include_floor: "editor_include_floor",
+      exclude_floor: "editor_exclude_floor",
       include_label: "editor_battery_include_label",
       exclude_label: "editor_exclude_label",
       exclude_entities: "editor_battery_exclude_entities",
@@ -527,6 +533,9 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     const entitiesData = {
       auto_discover: autoDiscover,
       include_area: this._config.include_area ?? [],
+      exclude_area: this._config.exclude_area ?? [],
+      include_floor: this._config.include_floor ?? [],
+      exclude_floor: this._config.exclude_floor ?? [],
       include_label: this._config.include_label ?? [],
       exclude_label: this._config.exclude_label ?? [],
       exclude_entities: this._config.exclude_entities ?? [],

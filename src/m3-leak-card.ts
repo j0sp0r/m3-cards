@@ -35,7 +35,7 @@ import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { shouldAnimate, isReducedMotion } from "./shared/animation";
 import { renderListRow, listRowStyles , listRowSurface} from "./shared/list-row";
 import { formatSince } from "./shared/formatting";
-import { discoverLeakSensors } from "./shared/ha-registry";
+import { discoverLeakSensors, areaFloorOpts } from "./shared/ha-registry";
 import { localize, type TranslationKey } from "./localize";
 import { lastSeen, deviceSiblings } from "./shared/last-seen";
 import { discoveryChangeMatters } from "./shared/should-update";
@@ -137,6 +137,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     const key = [
       moisture.join(","),
       (this._config.include_area ?? []).join(","),
+      JSON.stringify([this._config.exclude_area, this._config.include_floor, this._config.exclude_floor]),
       (this._config.include_label ?? []).join(","),
       (this._config.exclude_label ?? []).join(","),
       (this._config.exclude_entities ?? []).join(","),
@@ -145,7 +146,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     this._discoverInFlight = true;
     try {
       const found = await discoverLeakSensors(this.hass, {
-        includeAreas: this._config.include_area,
+        ...areaFloorOpts(this._config),
         includeLabels: this._config.include_label,
         excludeLabels: this._config.exclude_label,
         excludeEntities: this._config.exclude_entities,

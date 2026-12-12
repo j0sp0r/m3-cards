@@ -10,7 +10,7 @@ import { DEFAULT_OCCUPANCY_RADIUS, DEFAULT_OCCUPANCY_NAME_STRIP } from "./const"
 import { localize, type TranslationKey } from "./localize";
 import { fireEvent, colorRow, listRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
-import { discoverOccupancyRooms } from "./shared/ha-registry";
+import { discoverOccupancyRooms, areaFloorOpts } from "./shared/ha-registry";
 import {
   notifyServiceSchema,
   notifyTitleSchema,
@@ -72,6 +72,9 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
     if (this._config?.auto_discover ?? true) {
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
+        { name: "exclude_area", selector: { area: { multiple: true } } },
+        { name: "include_floor", selector: { floor: { multiple: true } } },
+        { name: "exclude_floor", selector: { floor: { multiple: true } } },
         { name: "include_label", selector: { label: { multiple: true } } },
         { name: "exclude_label", selector: { label: { multiple: true } } },
         {
@@ -182,7 +185,7 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
     const manual = (cfg.sensors ?? []).map((s) => s.entity).filter(Boolean);
     if (manual.length) return manual;
     const rooms = await discoverOccupancyRooms(this.hass, {
-      includeAreas: cfg.include_area,
+      ...areaFloorOpts(cfg),
       includeLabels: cfg.include_label,
       excludeLabels: cfg.exclude_label,
       excludeEntities: cfg.exclude_entities,
@@ -271,6 +274,9 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
     const labelMap: Record<string, TranslationKey> = {
       auto_discover: "editor_occupancy_auto_discover",
       include_area: "editor_occupancy_include_area",
+      exclude_area: "editor_exclude_area",
+      include_floor: "editor_include_floor",
+      exclude_floor: "editor_exclude_floor",
       include_label: "editor_battery_include_label",
       exclude_label: "editor_exclude_label",
       exclude_entities: "editor_occupancy_exclude",
@@ -352,6 +358,9 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
     const sensorsData = {
       auto_discover: this._config.auto_discover ?? true,
       include_area: this._config.include_area ?? [],
+      exclude_area: this._config.exclude_area ?? [],
+      include_floor: this._config.include_floor ?? [],
+      exclude_floor: this._config.exclude_floor ?? [],
       include_label: this._config.include_label ?? [],
       exclude_label: this._config.exclude_label ?? [],
       exclude_entities: this._config.exclude_entities ?? [],

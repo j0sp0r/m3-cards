@@ -51,7 +51,7 @@ import { openEntityDetail } from "./shared/entity-detail";
 import { easeFoldHeight } from "./shared/fold-arrow";
 import { playKeyed, snapshotKeyed, type MotionSnapshot } from "./shared/keyed-motion";
 import { formatClock } from "./shared/formatting";
-import { discoverOpeningCovers, discoverOpeningEntities } from "./shared/ha-registry";
+import { discoverOpeningCovers, discoverOpeningEntities, areaFloorOpts } from "./shared/ha-registry";
 import { TemplatedCard } from "./shared/templated-card";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { fetchRealChanges, formatHeldFor, type RealChange } from "./shared/state-since";
@@ -179,6 +179,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
     // filters so a changed config searches again.
     const key = JSON.stringify([
       cfg.include_area ?? [],
+      [cfg.exclude_area, cfg.include_floor, cfg.exclude_floor],
       cfg.include_label ?? [],
       cfg.exclude_label ?? [],
       cfg.exclude_entities ?? [],
@@ -188,7 +189,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
     if (key === this._discoverKey) return;
     this._discoverKey = key;
     const opts = {
-      includeAreas: cfg.include_area,
+      ...areaFloorOpts(cfg),
       includeLabels: cfg.include_label,
       excludeLabels: cfg.exclude_label,
       excludeEntities: cfg.exclude_entities,

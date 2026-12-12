@@ -8,7 +8,7 @@ import {
   DEFAULT_POWER_LIST_NOTIFY_DURATION_HOURS,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { discoverPowerEntities } from "./shared/ha-registry";
+import { discoverPowerEntities, areaFloorOpts } from "./shared/ha-registry";
 import {
   fireEvent,
   colorRow,
@@ -68,7 +68,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
     const ids = cfg.auto_discover
       ? await discoverPowerEntities(this.hass, {
           excludeEntities: cfg.exclude_entities,
-          includeAreas: cfg.include_area,
+          ...areaFloorOpts(cfg),
           includeLabels: cfg.include_label,
           excludeLabels: cfg.exclude_label,
         })
@@ -187,6 +187,9 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
     if (this._config?.auto_discover) {
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
+        { name: "exclude_area", selector: { area: { multiple: true } } },
+        { name: "include_floor", selector: { floor: { multiple: true } } },
+        { name: "exclude_floor", selector: { floor: { multiple: true } } },
         { name: "include_label", selector: { label: { multiple: true } } },
         { name: "exclude_label", selector: { label: { multiple: true } } },
         {
@@ -280,6 +283,9 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       auto_discover: "editor_power_list_auto_discover",
       source_energy: "editor_power_list_source_energy",
       include_area: "editor_power_list_include_area",
+      exclude_area: "editor_exclude_area",
+      include_floor: "editor_include_floor",
+      exclude_floor: "editor_exclude_floor",
       include_label: "editor_power_list_include_label",
       exclude_label: "editor_exclude_label",
       exclude_entities: "editor_power_list_exclude_entities",
@@ -400,6 +406,9 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       source_energy: this._config.source === "energy",
       auto_discover: this._config.auto_discover ?? false,
       include_area: this._config.include_area ?? [],
+      exclude_area: this._config.exclude_area ?? [],
+      include_floor: this._config.include_floor ?? [],
+      exclude_floor: this._config.exclude_floor ?? [],
       include_label: this._config.include_label ?? [],
       exclude_label: this._config.exclude_label ?? [],
       exclude_entities: this._config.exclude_entities ?? [],

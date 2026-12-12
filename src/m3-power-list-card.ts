@@ -36,7 +36,7 @@ import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroun
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
-import { discoverPowerEntities } from "./shared/ha-registry";
+import { discoverPowerEntities, areaFloorOpts } from "./shared/ha-registry";
 import { renderListRow, captureRowRects, flipRows, listRowStyles } from "./shared/list-row";
 import { getEnergyDevices } from "./shared/ha-energy";
 import { localize, type TranslationKey } from "./localize";
@@ -172,6 +172,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
     if (!this.hass || !this._config?.auto_discover) return;
     const key = JSON.stringify({
       areas: this._config.include_area ?? [],
+      areaFloor: [this._config.exclude_area, this._config.include_floor, this._config.exclude_floor],
       labels: this._config.include_label ?? [],
       xlabels: this._config.exclude_label ?? [],
       excl: this._config.exclude_entities ?? [],
@@ -186,7 +187,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
     this._discoverInFlight = true;
     try {
       this._discovered = await discoverPowerEntities(this.hass, {
-        includeAreas: this._config?.include_area,
+        ...areaFloorOpts(this._config),
         includeLabels: this._config?.include_label,
         excludeLabels: this._config?.exclude_label,
         excludeEntities: this._config?.exclude_entities,

@@ -20,7 +20,7 @@ import {
   renderAppearanceSection,
   type AppearanceState,
 } from "./shared/appearance-editor";
-import { discoverOpeningCovers, discoverOpeningEntities } from "./shared/ha-registry";
+import { discoverOpeningCovers, discoverOpeningEntities, areaFloorOpts } from "./shared/ha-registry";
 
 type ColorField = "color_open" | "color_warn" | "color_closed" | "text_color" | "secondary_text_color" | "card_background";
 
@@ -107,7 +107,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
       return;
     }
     const opts = {
-      includeAreas: cfg.include_area,
+      ...areaFloorOpts(cfg),
       includeLabels: cfg.include_label,
       excludeLabels: cfg.exclude_label,
       excludeEntities: cfg.exclude_entities,
@@ -153,7 +153,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
     const cfg = this._config;
     if (!cfg || !this.hass) return;
     const ids = await discoverOpeningEntities(this.hass, {
-      includeAreas: cfg.include_area,
+      ...areaFloorOpts(cfg),
       includeLabels: cfg.include_label,
       excludeLabels: cfg.exclude_label,
       excludeEntities: cfg.exclude_entities,
@@ -172,6 +172,9 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
     if (this._auto) {
       schema.push(
         { name: "include_area", selector: { area: { multiple: true } } },
+        { name: "exclude_area", selector: { area: { multiple: true } } },
+        { name: "include_floor", selector: { floor: { multiple: true } } },
+        { name: "exclude_floor", selector: { floor: { multiple: true } } },
         { name: "include_label", selector: { label: { multiple: true } } },
         { name: "exclude_label", selector: { label: { multiple: true } } },
         { name: "exclude_entities", selector: { entity: { ...SENSOR_SELECTOR.entity, multiple: true } } },
@@ -197,6 +200,9 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
     const map: Record<string, TranslationKey> = {
       auto_discover: "editor_battery_auto_discover",
       include_area: "editor_battery_include_area",
+      exclude_area: "editor_exclude_area",
+      include_floor: "editor_include_floor",
+      exclude_floor: "editor_exclude_floor",
       include_label: "editor_battery_include_label",
       exclude_label: "editor_exclude_label",
       exclude_entities: "editor_battery_exclude_entities",
@@ -294,6 +300,9 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
               {
                 auto_discover: auto,
                 include_area: cfg.include_area ?? [],
+                exclude_area: cfg.exclude_area ?? [],
+                include_floor: cfg.include_floor ?? [],
+                exclude_floor: cfg.exclude_floor ?? [],
                 include_label: cfg.include_label ?? [],
                 exclude_label: cfg.exclude_label ?? [],
                 exclude_entities: cfg.exclude_entities ?? [],
