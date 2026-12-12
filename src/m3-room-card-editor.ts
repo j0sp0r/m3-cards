@@ -291,6 +291,18 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
     this._emit(next);
   }
 
+  private _categoryValueChanged(domain: string, ev: CustomEvent): void {
+    const { tile_name, only_entities, ...rest } = ev.detail.value as Record<string, unknown>;
+    if (rest.active_style === "tint") delete rest.active_style;
+    if (rest.category_picker_mode === "inherit") rest.category_picker_mode = undefined;
+    const only = Array.isArray(only_entities) && only_entities.length ? (only_entities as string[]) : undefined;
+    this._patchCategory(domain, {
+      ...rest,
+      name: tile_name as string,
+      entities: only,
+    } as Partial<RoomCategoryConfig>);
+  }
+
   private _toggleVisible(domain: string, visible: boolean): void {
     if (!this._config) return;
     const hidden = new Set(this._config.hidden_categories ?? []);
@@ -362,6 +374,22 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
         selector: { number: { min: 1, max: 4, step: 1, mode: "slider" } },
       },
     ];
+  }
+
+  private _pickerSchema(inherit = false): SchemaEntry {
+    return {
+      name: "category_picker_mode",
+      selector: {
+        select: {
+          mode: "dropdown",
+          options: [
+            ...(inherit ? [{ value: "inherit", label: this._t("editor_room_picker_inherit") }] : []),
+            { value: "inline", label: this._t("editor_room_picker_inline") },
+            { value: "dialog", label: this._t("editor_room_picker_dialog") },
+          ],
+        },
+      },
+    };
   }
 
   private _tapSchema(): SchemaEntry[] {
@@ -614,6 +642,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       window_entities: "editor_room_windows",
       door_entities: "editor_room_doors",
       category_tap: "editor_room_category_tap",
+      category_picker_mode: "editor_room_category_picker_mode",
       badge: "editor_room_badge",
       active_entity: "editor_room_active_entity",
       active_style: "editor_room_active_style",
@@ -953,6 +982,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                       icon: this._override(domain)?.icon ?? "",
                       badge: this._override(domain)?.badge ?? "auto",
                       tap_action: this._override(domain)?.tap_action,
+                      category_picker_mode: this._override(domain)?.category_picker_mode ?? "inherit",
                       only_entities: this._override(domain)?.entities ?? [],
                       active_entity: this._override(domain)?.active_entity ?? "",
                       active_style: this._override(domain)?.active_style ?? "tint",
@@ -976,6 +1006,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                         },
                       },
                       { name: "tap_action", selector: { ui_action: {} } },
+                      this._pickerSchema(true),
                       {
                         name: "only_entities",
                         selector: { entity: { multiple: true, include_entities: this._entitiesOf(domain) } },
@@ -1002,16 +1033,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                         : s.name === "active_entity"
                           ? this._t("editor_room_active_entity_helper")
                           : undefined}
-                    @value-changed=${(ev: CustomEvent) => {
-                      const { tile_name, only_entities, ...rest } = ev.detail.value as Record<string, unknown>;
-                      if (rest.active_style === "tint") delete rest.active_style;
-                      const only = Array.isArray(only_entities) && only_entities.length ? (only_entities as string[]) : undefined;
-                      this._patchCategory(domain, {
-                        ...rest,
-                        name: tile_name as string,
-                        entities: only,
-                      } as Partial<RoomCategoryConfig>);
-                    }}
+                    @value-changed=${(ev: CustomEvent) => this._categoryValueChanged(domain, ev)}
                   ></ha-form>
                   ${colorRow(this._t("editor_mode_color"), this._override(domain)?.color, (v) =>
                     this._patchCategory(domain, { color: v }),
@@ -1039,10 +1061,12 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               .hass=${this.hass}
               .data=${{
                 category_tap: cfg.category_tap ?? "list",
+                category_picker_mode: cfg.category_picker_mode ?? "inline",
                 strip_area_name: cfg.strip_area_name ?? false,
               }}
               .schema=${[
                 ...this._tapSchema(),
+                this._pickerSchema(),
                 { name: "strip_area_name", selector: { boolean: {} } },
               ]}
               .computeLabel=${this._computeLabel}

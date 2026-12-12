@@ -651,6 +651,26 @@ gefunden.
       **nur** die erreichbaren; der Nenner im Badge bleibt die Gesamtzahl
 - [ ] **Geräteauswahl:** Kachel mit mehreren Geräten öffnet beim Tap die Liste;
       ein Tap auf eine Zeile schaltet **nur** dieses Gerät
+- [ ] `category_picker_mode` fehlt oder ist `inline`: Geräteauswahl bleibt in
+      der Karte; `dialog`: gemeinsamer M3-Dialog über dem Dashboard, auch bei
+      minimaler Kartengröße und auf dem Handy, im hellen und dunklen Theme
+- [ ] `categories[].category_picker_mode`: `inline` überschreibt globales
+      `dialog`, `dialog` überschreibt globales `inline`; ohne Angabe wird die
+      Karteneinstellung geerbt. Im Editor auf „Karteneinstellung übernehmen"
+      zurücksetzen: der YAML-Override verschwindet
+- [ ] Im Dialog: lange Liste scrollt per Touch in beide Richtungen, X und
+      „Alles aus" / „Alle an" bleiben
+      sichtbar; Zustandsänderungen erscheinen live, ausgeschlossene Geräte
+      fehlen und nicht verfügbare Geräte werden nicht geschaltet
+- [ ] Dialog mit Enter/Leertaste öffnen; Tab bleibt im Dialog, Escape,
+      Hintergrund und X schließen ihn. Fokus kehrt ohne Scrollsprung zur
+      Kachel zurück. Info-Button per Tastatur öffnet nur die Detailansicht
+- [ ] Dialog mit `detail_mode: sheet` und `more_info`: Details öffnen sich über
+      der Geräteauswahl; nach dem Schließen ist die Auswahl weiter bedienbar
+- [ ] Dialog bei `animation: off` und reduzierter Bewegung ohne Animation;
+      nach Entfernen der Karte bleibt kein blockierender Dialog zurück
+- [ ] `category_tap: toggle`, eigene `tap_action` und einzelne Geräte behalten
+      ihr Verhalten unabhängig von `category_picker_mode`
 - [ ] In der Liste: nicht verfügbare Zeilen sind gedimmt und nicht antippbar,
       das Info-Icon öffnet die Detailansicht statt zu schalten
 - [ ] „Alles aus" / „Alle an" wirken auf alle erreichbaren Geräte der Kategorie

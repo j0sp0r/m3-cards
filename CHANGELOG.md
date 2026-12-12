@@ -28,6 +28,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   vehicle type can now be set for the card or per stop; they fill in only
   what the sensor leaves out. In the editor. Thanks, @adelatour11 (#127).
 
+- **Room card, `category_picker_mode`:** the device picker was confined to the
+  card, leaving little space on compact dashboards. `dialog` opens the same
+  live list and controls in the shared M3 modal; `inline` remains the default.
+  Each category can override the card's mode or inherit it when unset. Both
+  settings are available in the visual editor Thanks, @TheMark-M (#134, #138).
+
 ### Fixed
 
 - **Departures card:** with one entity per departure (IDFM, Entur, GTFS),

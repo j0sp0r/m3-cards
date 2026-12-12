@@ -14,6 +14,8 @@ import type {
 } from "./types";
 import {
   CARD_VERSION,
+  DETAIL_BUTTON_SIZE,
+  DETAIL_CLOSE_RADIUS,
   DEFAULT_ROOM_ACCENT,
   DEFAULT_ROOM_RADIUS,
   DEFAULT_ROOM_CARD_COLUMNS,
@@ -92,6 +94,7 @@ import { createCards, updateCardsHass } from "./shared/card-helpers";
 import { roomCardConditionEntities, roomCardVisible } from "./shared/room-cards";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
+import { M3SheetBase } from "./shared/sheet-base";
 import { pillChevronStyles, renderPillChevron } from "./shared/fold-arrow";
 
 const EASING = unsafeCSS(STANDARD_EASING);
@@ -194,6 +197,8 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
   private _holdTimer?: number;
   private _held = false;
   private _sheetCloseTimer?: number;
+  private _pickerOpener?: HTMLElement;
+  private _presentedPicker?: M3RoomCategorySheet;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
     await import("./m3-room-card-editor");
@@ -341,9 +346,16 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     window.clearTimeout(this._sheetCloseTimer);
     window.clearTimeout(this._foldTimer);
     this._reveal.cancel();
+    void this._pickerDialog?.dismiss(true);
+    this._onPickerClosed();
   }
 
   protected updated(): void {
+    const picker = this._sheet ? this._pickerDialog ?? undefined : undefined;
+    if (picker !== this._presentedPicker) {
+      this._presentedPicker = picker;
+      picker?.open(this._pickerOpener ?? this);
+    }
     if (!this._config?.collapsible) {
       this._appliedFold = undefined;
       return;
@@ -1095,14 +1107,10 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     // what the tap meant: a room's four lights are four decisions, not one.
     // So the tile opens a picker instead, unless the config says otherwise or
     // there is only one device to pick.
-    if (
-      !category.override?.tap_action &&
-      category.def.toggle !== "none" &&
-      category.live.length > 1 &&
-      (this._config?.category_tap ?? "list") === "list"
-    ) {
+    if (this._opensPicker(category)) {
       window.clearTimeout(this._sheetCloseTimer);
       this._sheetClosing = false;
+      this._pickerOpener = e.currentTarget as HTMLElement | undefined;
       this._sheet = category.domain;
       return;
     }
@@ -1111,19 +1119,42 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
   // ---- device picker -------------------------------------------------------
 
+  private _opensPicker(category: Category): boolean {
+    return !category.override?.tap_action &&
+      category.def.toggle !== "none" && category.live.length > 1 &&
+      (this._config?.category_tap ?? "list") === "list";
+  }
+
+  private _pickerMode(category: Category): "inline" | "dialog" {
+    return (category.override?.category_picker_mode ?? this._config?.category_picker_mode) === "dialog"
+      ? "dialog" : "inline";
+  }
+
+  private get _pickerDialog(): M3RoomCategorySheet | null {
+    return this.renderRoot?.querySelector("m3-room-category-sheet") ?? null;
+  }
+
+  private _onPickerClosed = (): void => {
+    this._sheet = undefined;
+    this._sheetClosing = false;
+    this._pickerOpener = undefined;
+    this._presentedPicker = undefined;
+  };
+
   private _closeSheet = (): void => {
+    if (this._presentedPicker) {
+      void this._presentedPicker.dismiss();
+      return;
+    }
     // Without motion there is nothing to wait for, and holding the sheet in the
     // DOM for a fifth of a second would just feel unresponsive.
     if (!shouldAnimate(this._config?.animation)) {
-      this._sheet = undefined;
+      this._onPickerClosed();
       return;
     }
     this._sheetClosing = true;
     window.clearTimeout(this._sheetCloseTimer);
-    this._sheetCloseTimer = window.setTimeout(() => {
-      this._sheet = undefined;
-      this._sheetClosing = false;
-    }, ROOM_SHEET_MS);
+    this._sheetCloseTimer = window.setTimeout(this._onPickerClosed, ROOM_SHEET_MS);
   };
 
   private _onSheetKey = (e: KeyboardEvent): void => {
@@ -1146,19 +1177,28 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     this.hass.callService(domain, service, { entity_id: category.live });
   }
 
-  private _entityName(entityId: string): string {
-    const stateObj = this.hass?.states[entityId];
-    return (stateObj?.attributes?.friendly_name as string | undefined) ?? entityId;
-  }
-
-  private _renderSheet(categories: Category[]): TemplateResult | typeof nothing {
+  private _renderSheet(
+    categories: Category[],
+    animated: boolean,
+    background?: string,
+  ): TemplateResult | typeof nothing {
     const category = categories.find((c) => c.domain === this._sheet);
     if (!category) return nothing;
-
-    const rowBackground = tintOn(this, "var(--primary-text-color)", undefined, ROOM_SHEET_ROW_TINT);
-    const activeFill = fillColor(this, category.color, 3);
-    const wellsOff = iconWellsOff(this);
-
+    const dialog = this._pickerMode(category) === "dialog";
+    const content = this._renderPickerContent(category, dialog);
+    if (dialog) {
+      return html`<m3-room-category-sheet
+        .heading=${category.name}
+        .glass=${this._config?.glass_background !== false}
+        .animated=${animated}
+        .surfaceStyle=${background ? `background: ${background};` : ""}
+        .onClosed=${this._onPickerClosed}
+      >
+        <div class="category-picker">
+          ${content}
+        </div>
+      </m3-room-category-sheet>`;
+    }
     return html`
       <div class="scrim ${this._sheetClosing ? "closing" : ""}" @click=${this._closeSheet}>
         <div
@@ -1170,74 +1210,89 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
           @keydown=${this._onSheetKey}
         >
           <div class="sheet-grip"></div>
-          <div class="sheet-head">
-            <span class="sheet-title">${category.name}</span>
-            <button class="sheet-close" aria-label=${this._t("room_close")} @click=${this._closeSheet}>
-              <ha-icon icon="mdi:close"></ha-icon>
-            </button>
-          </div>
-          <div class="sheet-list">
-            ${category.entities.map((id, index) => {
-              const stateObj = this.hass?.states[id];
-              const dead = !stateObj || UNAVAILABLE.has(stateObj.state);
-              const on = !dead && this._isActive(category.domain, stateObj);
-              const wellBackground = on
-                ? activeFill
-                : tintOn(this, "var(--primary-text-color)", undefined, ROOM_TILE_ICON_TINT_IDLE);
-              return html`
-                <div
-                  class="sheet-row ${dead ? "dead" : ""}"
-                  style=${`background: ${rowBackground}; --row-index: ${index};`}
-                  role=${dead ? nothing : "button"}
-                  tabindex=${dead ? nothing : "0"}
-                  aria-pressed=${dead ? nothing : String(on)}
-                  @click=${dead ? nothing : () => this._toggleOne(category, id)}
-                  @keydown=${dead ? nothing : activateOnKey(() => this._toggleOne(category, id))}
-                >
-                  <div
-                    class="sheet-icon"
-                    style=${`background: ${iconWell(wellBackground)}; color: ${
-                      on
-                        ? wellsOff
-                          ? foregroundColor(this, category.color)
-                          : inkOn(wellBackground, this)
-                        : foregroundOn("var(--primary-text-color)", wellBackground, 3, this)
-                    };`}
-                  >
-                    <ha-icon icon=${category.icon}></ha-icon>
-                  </div>
-                  <span class="sheet-name" title=${this._entityName(id)}
-                    >${this._entityName(id)}</span
-                  >
-                  <span
-                    class="sheet-state"
-                    style=${on ? `color: ${foregroundOn(category.color, rowBackground, 4.5, this)};` : ""}
-                    >${dead ? "—" : this._singleBadge(category.domain, stateObj!)}</span
-                  >
-                  <button
-                    class="sheet-info"
-                    aria-label=${this._entityName(id)}
-                    @click=${(e: Event) => {
-                      e.stopPropagation();
-                      this._moreInfo(id);
-                    }}
-                  >
-                    <ha-icon icon="mdi:information-outline"></ha-icon>
-                  </button>
-                </div>
-              `;
-            })}
-          </div>
-          <div class="sheet-foot">
-            <span class="sheet-hint">${this._t("room_pick_hint")}</span>
-            <button class="sheet-action" @click=${() => this._setAll(category, false)}>
-              ${this._t("room_all_off")}
-            </button>
-            <button class="sheet-action" @click=${() => this._setAll(category, true)}>
-              ${this._t("room_all_on")}
-            </button>
-          </div>
+          ${content}
         </div>
+      </div>
+    `;
+  }
+
+  private _keepListScroll(e: PointerEvent): void {
+    // When the list can still scroll up, don't start a drag on the outer sheet.
+    if ((e.currentTarget as HTMLElement).scrollTop > 0) e.stopPropagation();
+  }
+
+  /** Both presentations use the same live list, service calls and detail actions. */
+  private _renderPickerContent(category: Category, dialog: boolean): TemplateResult {
+    const rowBackground = tintOn(this, "var(--primary-text-color)", undefined, ROOM_SHEET_ROW_TINT);
+    const activeFill = fillColor(this, category.color, 3);
+    const wellsOff = iconWellsOff(this);
+    const idleFill = tintOn(this, "var(--primary-text-color)", undefined, ROOM_TILE_ICON_TINT_IDLE);
+    const idleInk = foregroundOn("var(--primary-text-color)", idleFill, 3, this);
+    const activeInk = wellsOff ? foregroundColor(this, category.color) : inkOn(activeFill, this);
+    const activeStateInk = foregroundOn(category.color, rowBackground, 4.5, this);
+    const openDetails = this._t("editor_target_tap_more_info");
+    return html`
+      <div class="sheet-head">
+        <span class="sheet-title">${category.name}</span>
+        <button class="sheet-close" aria-label=${this._t("room_close")} @click=${this._closeSheet}>
+          <ha-icon icon="mdi:close"></ha-icon>
+        </button>
+      </div>
+      <div class="sheet-list" @pointerdown=${dialog ? this._keepListScroll : nothing}>
+        ${category.entities.map((id, index) => {
+          const stateObj = this.hass?.states[id];
+          const dead = !stateObj || UNAVAILABLE.has(stateObj.state);
+          const on = !dead && this._isActive(category.domain, stateObj);
+          const name = (stateObj?.attributes?.friendly_name as string | undefined) ?? id;
+          return html`
+            <div
+              class="sheet-row ${dead ? "dead" : ""}"
+              style=${`background: ${rowBackground}; --row-index: ${index};`}
+              role=${dead ? nothing : "button"}
+              tabindex=${dead ? nothing : "0"}
+              aria-label=${dead ? nothing : name}
+              aria-pressed=${dead ? nothing : String(on)}
+              @click=${dead ? nothing : () => this._toggleOne(category, id)}
+              @keydown=${dead ? nothing : (e: KeyboardEvent) => {
+                if (e.target === e.currentTarget) {
+                  activateOnKey(() => this._toggleOne(category, id))(e);
+                }
+              }}
+            >
+              <div
+                class="sheet-icon"
+                style=${`background: ${iconWell(on ? activeFill : idleFill)}; color: ${on ? activeInk : idleInk};`}
+              >
+                <ha-icon icon=${category.icon}></ha-icon>
+              </div>
+              <span class="sheet-name" title=${name}>${name}</span>
+              <span
+                class="sheet-state"
+                style=${on ? `color: ${activeStateInk};` : ""}
+                >${dead ? "—" : this._singleBadge(category.domain, stateObj!)}</span
+              >
+              <button
+                class="sheet-info"
+                aria-label=${`${openDetails}: ${name}`}
+                @click=${(e: Event) => {
+                  e.stopPropagation();
+                  this._moreInfo(id);
+                }}
+              >
+                <ha-icon icon="mdi:information-outline"></ha-icon>
+              </button>
+            </div>
+          `;
+        })}
+      </div>
+      <div class="sheet-foot">
+        <span class="sheet-hint">${this._t("room_pick_hint")}</span>
+        <button class="sheet-action" @click=${() => this._setAll(category, false)}>
+          ${this._t("room_all_off")}
+        </button>
+        <button class="sheet-action" @click=${() => this._setAll(category, true)}>
+          ${this._t("room_all_on")}
+        </button>
       </div>
     `;
   }
@@ -1383,6 +1438,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         : inkOn(wellBackground, this)
       : foregroundOn("var(--primary-text-color)", wellBackground, 3, this);
 
+    const opensDialog = this._opensPicker(category) && this._pickerMode(category) === "dialog";
     return html`
       <div
         class="tile ${tinted ? "on" : ""} ${dead ? "dead" : ""} ${this._config?.shape_by_state === true ? "shaped" : ""}"
@@ -1390,13 +1446,17 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         role=${dead ? nothing : "button"}
         tabindex=${dead ? nothing : "0"}
         aria-label=${`${category.name}: ${category.badge}`}
+        aria-haspopup=${opensDialog ? "dialog" : nothing}
         @pointerdown=${dead ? nothing : () => this._onTilePointerDown(category)}
         @pointerup=${dead ? nothing : () => this._onTilePointerUp()}
         @pointercancel=${dead ? nothing : () => this._onTilePointerUp()}
         @click=${dead ? nothing : (e: Event) => this._onTileClick(category, e)}
         @keydown=${dead
           ? nothing
-          : activateOnKey(() => this._toggleCategory(category))}
+          : activateOnKey((e) => {
+              if (opensDialog) this._onTileClick(category, e);
+              else this._toggleCategory(category);
+            })}
       >
         <div class="well" style=${`background: ${iconWell(wellBackground)}; color: ${wellInk};`}>
           <ha-icon icon=${category.icon}></ha-icon>
@@ -1470,6 +1530,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       ? tintOn(this, presenceColor, undefined, ROOM_PRESENCE_TINT)
       : "";
     const glass = cfg.glass_background !== false;
+    const animated = shouldAnimate(cfg.animation);
     const painted = cardBackgroundCss
       ? cardBackgroundCss
       : surface
@@ -1519,7 +1580,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
         <div
           class="card-inner ${glassCardClass(cfg.glass_background)} ${
-            shouldAnimate(cfg.animation) ? "" : "no-animations"
+            animated ? "" : "no-animations"
           } ${tinted ? "occupied" : ""}"
           style=${`border-radius: ${radius};${painted ? ` background: ${painted};` : ""}`}
         >
@@ -1604,7 +1665,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
               })()}
             </div>
           </div>
-          ${this._sheet ? this._renderSheet(categories) : nothing}
+          ${this._sheet ? this._renderSheet(categories, animated, cardBackgroundCss) : nothing}
         </div>
       </ha-card>
     `;
@@ -2208,6 +2269,28 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         flex-shrink: 0;
       }
 
+      /* Slotted content keeps the card's handlers and styles. Only the list
+         shrinks and scrolls, leaving close and bulk actions visible. */
+      .category-picker {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+        color: var(--m3p-text, var(--primary-text-color));
+      }
+      .category-picker .sheet-head,
+      .category-picker .sheet-foot {
+        flex-shrink: 0;
+      }
+      .category-picker .sheet-title {
+        font-size: 18px;
+      }
+      .category-picker .sheet-close {
+        width: ${DETAIL_BUTTON_SIZE}px;
+        height: ${DETAIL_BUTTON_SIZE}px;
+        border-radius: ${DETAIL_CLOSE_RADIUS}px;
+      }
+
       .sheet-list {
         display: flex;
         flex-direction: column;
@@ -2230,6 +2313,9 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         gap: 10px;
         min-width: 0;
         transition: border-radius ${unsafeCSS(ROOM_TILE_MORPH_MS)}ms ${EASING};
+      }
+
+      .sheet .sheet-row {
         animation: sheet-row-in ${unsafeCSS(ROOM_SHEET_MS)}ms ${EASING} both;
         animation-delay: calc(var(--row-index, 0) * 26ms);
       }
@@ -2323,7 +2409,8 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         animation: none;
       }
 
-      .no-animations .sheet-close {
+      .no-animations .sheet-close,
+      .no-animations .category-picker .sheet-row {
         transition: none;
       }
 
@@ -2338,9 +2425,52 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
   ];
 }
 
+/** The room's own picker and handlers, inside the shared viewport-level modal. */
+@customElement("m3-room-category-sheet")
+class M3RoomCategorySheet extends M3SheetBase {
+  @property({ attribute: false }) public heading = "";
+  @property({ attribute: false }) public surfaceStyle = "";
+  @property({ attribute: false }) public onClosed?: () => void;
+
+  public open(opener?: HTMLElement): void {
+    this.present(opener);
+  }
+
+  protected updated(): void {
+    this._dialog?.setAttribute("aria-label", this.heading);
+  }
+
+  protected sheetStyle(): string {
+    return this.surfaceStyle;
+  }
+
+  protected closed(): void {
+    this.onClosed?.();
+  }
+
+  protected renderContent() {
+    return html`<slot></slot>`;
+  }
+
+  static styles = [
+    M3SheetBase.styles,
+    css`
+      .body {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      slot {
+        display: contents;
+      }
+    `,
+  ];
+}
+
 declare global {
   interface HTMLElementTagNameMap {
     "m3-room-card": M3RoomCard;
+    "m3-room-category-sheet": M3RoomCategorySheet;
   }
 }
 
