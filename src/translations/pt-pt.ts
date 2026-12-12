@@ -1,6 +1,12 @@
 import type { CustomTranslations } from "../localize";
 
 const ptPt: CustomTranslations = {
+  departures_in_duration: "daqui a {duration}",
+  departures_leave_in_duration: "sair daqui a {duration}",
+  departures_walk_duration: "{duration} a pé",
+  departures_then_durations: "depois {list}",
+  editor_departures_time_left: "Contagem decrescente",
+  editor_departures_time_left_and_clock: "Contagem decrescente e hora",
   off: "Desligado",
   heat: "Aquecer",
   cool: "Arrefecer",

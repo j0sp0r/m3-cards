@@ -71,17 +71,17 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       {
         name: "time_format",
         selector: select([
-          { value: "both", label: this._t("editor_departures_time_both") },
-          { value: "countdown", label: this._t("editor_departures_time_countdown") },
+          { value: "both", label: this._t("editor_departures_time_left_and_clock") },
+          { value: "countdown", label: this._t("editor_departures_time_left") },
           { value: "clock", label: this._t("editor_departures_time_clock") },
         ]),
       },
       {
         name: "hero_time_format",
         selector: select([
-          { value: "countdown", label: this._t("editor_departures_time_countdown") },
+          { value: "countdown", label: this._t("editor_departures_time_left") },
           { value: "clock", label: this._t("editor_departures_time_clock") },
-          { value: "both", label: this._t("editor_departures_time_both") },
+          { value: "both", label: this._t("editor_departures_time_left_and_clock") },
         ]),
       },
       { name: "walking_time", selector: { number: { min: 0, max: 60, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } } },

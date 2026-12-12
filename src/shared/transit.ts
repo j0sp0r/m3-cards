@@ -451,7 +451,7 @@ export function readDeparture(
   if (expected === undefined && planned === undefined && stateFallback) {
     const s = stateFallback.state;
     const mins = Number(s);
-    if (s !== "" && isFinite(mins) && (stateFallback.unit === "min" || stateFallback.unit === undefined) && mins < 24 * 60) {
+    if (s.trim() && Number.isFinite(mins) && (stateFallback.unit === "min" || (stateFallback.unit === undefined && Math.abs(mins) < 1e9))) {
       expected = now + mins * 60_000;
     } else {
       expected = parseTime(s, now);

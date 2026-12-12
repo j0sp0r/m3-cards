@@ -3,6 +3,12 @@ import type { CustomTranslations } from "../localize";
 // Polish, by @Jurny123 (#76). Texts added after their file, and the few left
 // in English, were filled in by the maintainer and are open to correction.
 const pl: CustomTranslations = {
+  departures_in_duration: "za {duration}",
+  departures_leave_in_duration: "wyjdź za {duration}",
+  departures_walk_duration: "{duration} pieszo",
+  departures_then_durations: "następnie {list}",
+  editor_departures_time_left: "Odliczanie",
+  editor_departures_time_left_and_clock: "Odliczanie i godzina",
   off: "Wyłączone",
   heat: "Grzanie",
   cool: "Chłodzenie",
