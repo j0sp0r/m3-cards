@@ -51,7 +51,7 @@ import { openEntityDetail } from "./shared/entity-detail";
 import { easeFoldHeight } from "./shared/fold-arrow";
 import { playKeyed, snapshotKeyed, type MotionSnapshot } from "./shared/keyed-motion";
 import { formatClock } from "./shared/formatting";
-import { discoverOpeningEntities } from "./shared/ha-registry";
+import { discoverOpeningCovers, discoverOpeningEntities } from "./shared/ha-registry";
 import { TemplatedCard } from "./shared/templated-card";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { fetchRealChanges, formatHeldFor, type RealChange } from "./shared/state-since";
@@ -182,16 +182,22 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
       cfg.include_label ?? [],
       cfg.exclude_label ?? [],
       cfg.exclude_entities ?? [],
+      !!cfg.include_covers,
       Object.keys(this.hass.states).length,
     ]);
     if (key === this._discoverKey) return;
     this._discoverKey = key;
-    discoverOpeningEntities(this.hass, {
+    const opts = {
       includeAreas: cfg.include_area,
       includeLabels: cfg.include_label,
       excludeLabels: cfg.exclude_label,
       excludeEntities: cfg.exclude_entities,
-    })
+    };
+    Promise.all([
+      discoverOpeningEntities(this.hass, opts),
+      cfg.include_covers ? discoverOpeningCovers(this.hass, opts) : Promise.resolve([] as string[]),
+    ])
+      .then(([sensors, covers]) => [...sensors, ...covers])
       .then((ids) => {
         if (key === this._discoverKey) this._discovered = ids;
       })
@@ -258,7 +264,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
     const states = this.hass?.states ?? {};
     return this._entries.map((entry) => {
       const entity = states[entry.entity];
-      const status = openingStatus(entity);
+      const status = openingStatus(entity, this._config?.cover_open_above ?? 0);
       const name = entry.name ?? (entity?.attributes?.friendly_name as string | undefined) ?? entry.entity;
       return { entry, entity, name, status, ...this._sinceOf(entity) };
     });

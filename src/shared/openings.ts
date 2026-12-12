@@ -39,12 +39,33 @@ export function resolveEntries(
 
 export type OpeningStatus = "open" | "closed" | "missing";
 
-/** A binary sensor is open while `on`; anything but on/off is missing, never closed. */
-export function openingStatus(entity: HassEntity | undefined): OpeningStatus {
+/**
+ * A binary sensor is open while `on`; anything but on/off is missing, never
+ * closed. A cover (#137) is open above `coverOpenAbove` percent when it
+ * reports a position, otherwise while its state is open, opening or closing.
+ */
+export function openingStatus(entity: HassEntity | undefined, coverOpenAbove = 0): OpeningStatus {
+  if (entity?.entity_id?.startsWith("cover.")) {
+    const pos = Number(entity.attributes?.current_position);
+    if (entity.attributes?.current_position !== undefined && entity.attributes?.current_position !== null && Number.isFinite(pos)) {
+      return pos > coverOpenAbove ? "open" : "closed";
+    }
+    if (entity.state === "closed") return "closed";
+    if (entity.state === "open" || entity.state === "opening" || entity.state === "closing") return "open";
+    return "missing";
+  }
   if (entity?.state === "on") return "open";
   if (entity?.state === "off") return "closed";
   return "missing";
 }
+
+/** The cover classes auto-discovery takes with `include_covers`, and their binary_sensor look-alike. */
+export const COVER_OPENING_CLASS: Record<string, string> = {
+  garage: "garage_door",
+  gate: "garage_door",
+  door: "door",
+  window: "window",
+};
 
 const ICONS: Record<string, [open: string, closed: string]> = {
   window: ["mdi:window-open-variant", "mdi:window-closed-variant"],
@@ -55,6 +76,13 @@ const ICONS: Record<string, [open: string, closed: string]> = {
 
 /** A window or a door, by device class; an unknown class reads as a window. */
 export function openingIcon(deviceClass: string | undefined, open: boolean): string {
+  // A cover's classes: garage and gate draw as the garage, door and window as
+  // themselves; shutters, blinds and the rest as a shutter (#137).
+  if (deviceClass && !ICONS[deviceClass]) {
+    const mapped = COVER_OPENING_CLASS[deviceClass];
+    if (!mapped) return open ? "mdi:window-shutter-open" : "mdi:window-shutter";
+    deviceClass = mapped;
+  }
   const pair = ICONS[deviceClass ?? ""] ?? ICONS.window;
   return open ? pair[0] : pair[1];
 }

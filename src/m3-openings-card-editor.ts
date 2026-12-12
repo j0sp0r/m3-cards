@@ -20,12 +20,15 @@ import {
   renderAppearanceSection,
   type AppearanceState,
 } from "./shared/appearance-editor";
-import { discoverOpeningEntities } from "./shared/ha-registry";
+import { discoverOpeningCovers, discoverOpeningEntities } from "./shared/ha-registry";
 
 type ColorField = "color_open" | "color_warn" | "color_closed" | "text_color" | "secondary_text_color" | "card_background";
 
+// Door and window sensors, and covers (#137).
 const SENSOR_SELECTOR = {
-  entity: { domain: "binary_sensor", device_class: ["door", "window", "opening", "garage_door"] },
+  entity: {
+    filter: [{ domain: "binary_sensor", device_class: ["door", "window", "opening", "garage_door"] }, { domain: "cover" }],
+  },
 };
 
 /** Values left out of the YAML rather than written: empty, or the default. */
@@ -34,6 +37,8 @@ const DEFAULTS: Record<string, unknown> = {
   cold_below: DEFAULT_OPENINGS_COLD_BELOW,
   max_chips: DEFAULT_OPENINGS_MAX_CHIPS,
   show_chips_when_closed: false,
+  include_covers: false,
+  cover_open_above: 0,
   animation: "auto",
 };
 
@@ -101,13 +106,15 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
       this._discoveredCount = undefined;
       return;
     }
-    const ids = await discoverOpeningEntities(this.hass, {
+    const opts = {
       includeAreas: cfg.include_area,
       includeLabels: cfg.include_label,
       excludeLabels: cfg.exclude_label,
       excludeEntities: cfg.exclude_entities,
-    });
-    this._discoveredCount = ids.length;
+    };
+    const ids = await discoverOpeningEntities(this.hass, opts);
+    const covers = cfg.include_covers ? await discoverOpeningCovers(this.hass, opts) : [];
+    this._discoveredCount = ids.length + covers.length;
   }
 
   // ---- entries --------------------------------------------------------------
@@ -168,7 +175,11 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
         { name: "include_label", selector: { label: { multiple: true } } },
         { name: "exclude_label", selector: { label: { multiple: true } } },
         { name: "exclude_entities", selector: { entity: { ...SENSOR_SELECTOR.entity, multiple: true } } },
+        { name: "include_covers", selector: { boolean: {} } },
       );
+    }
+    if (this._auto ? this._config?.include_covers : this._entries.some((e) => e.entity.startsWith("cover."))) {
+      schema.push({ name: "cover_open_above", selector: { number: { min: 0, max: 99, mode: "box", unit_of_measurement: "%" } } });
     }
     return schema;
   }
@@ -189,6 +200,8 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
       include_label: "editor_battery_include_label",
       exclude_label: "editor_exclude_label",
       exclude_entities: "editor_battery_exclude_entities",
+      include_covers: "editor_openings_include_covers",
+      cover_open_above: "editor_openings_cover_open_above",
       entity: "editor_entity",
       name: "editor_name",
       icon: "editor_icon",
@@ -284,6 +297,8 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
                 include_label: cfg.include_label ?? [],
                 exclude_label: cfg.exclude_label ?? [],
                 exclude_entities: cfg.exclude_entities ?? [],
+                include_covers: cfg.include_covers ?? false,
+                cover_open_above: cfg.cover_open_above ?? 0,
               },
               this._discoverySchema(),
             )}

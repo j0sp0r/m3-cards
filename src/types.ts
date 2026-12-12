@@ -4593,6 +4593,10 @@ export interface M3OpeningsCardConfig extends DetailModeConfig {
   /** Leaves out what carries one of these labels, on the entity or its device (#118). */
   exclude_label?: string[];
   exclude_entities?: string[];
+  /** Auto-discovery takes the covers too: shutters, blinds, garage doors (#137). */
+  include_covers?: boolean;
+  /** A cover with a position counts as open above this many percent. Default 0. */
+  cover_open_above?: number;
   title?: string;
   icon?: string;
   outdoor_temperature?: string;

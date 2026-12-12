@@ -112,3 +112,21 @@ describe("numericState", () => {
     expect(numericState(undefined)).toBeUndefined();
   });
 });
+
+describe("covers (#137)", () => {
+  const cover = (state: string, attributes: Record<string, unknown> = {}) =>
+    ({ entity_id: "cover.living", state, attributes, last_changed: "", last_updated: "" }) as never;
+  it("reads the position when there is one, the state otherwise", () => {
+    expect(openingStatus(cover("open", { current_position: 0 }))).toBe("closed");
+    expect(openingStatus(cover("open", { current_position: 40 }))).toBe("open");
+    expect(openingStatus(cover("open", { current_position: 40 }), 50)).toBe("closed");
+    expect(openingStatus(cover("closed"))).toBe("closed");
+    expect(openingStatus(cover("opening"))).toBe("open");
+    expect(openingStatus(cover("unavailable"))).toBe("missing");
+  });
+  it("draws garages as garages and shutters as shutters", () => {
+    expect(openingIcon("garage", true)).toBe("mdi:garage-open-variant");
+    expect(openingIcon("shutter", false)).toBe("mdi:window-shutter");
+    expect(openingIcon("window", true)).toBe("mdi:window-open-variant");
+  });
+});

@@ -74,9 +74,11 @@ A list turns discovery off; `auto_discover: true` turns it back on.
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `entities` | — | binary_sensors, as ids or `{entity, name, icon, tap_action}` |
+| `entities` | — | binary_sensors or covers, as ids or `{entity, name, icon, tap_action}` |
 | `auto_discover` | `true` without `entities` | Find the sensors by device class |
 | `include_area`, `include_label`, `exclude_entities` | — | Narrow discovery |
+| `include_covers` | `false` | Discovery takes the covers too: shutters, blinds, garage doors and gates |
+| `cover_open_above` | `0` | A cover that reports a position counts as open above this many percent; one without counts as open unless `closed` |
 | `exclude_label` | — | Leaves out what carries one of these labels, on the entity or its device; wins over `include_label` |
 | `title`, `icon` | "Windows and doors", by state | Header |
 | `outdoor_temperature` | — | Temperature sensor for the cold warning |

@@ -196,6 +196,15 @@ export async function discoverOpeningEntities(
   return discoverByDeviceClass(hass, ["binary_sensor"], ["door", "window", "opening", "garage_door"], opts);
 }
 
+/** Every cover, for the openings card's `include_covers` (#137). */
+export async function discoverOpeningCovers(hass: HomeAssistant, opts: DiscoverPowerOptions): Promise<string[]> {
+  const exclude = new Set(opts.excludeEntities ?? []);
+  const candidates = Object.keys(hass.states).filter(
+    (id) => id.startsWith("cover.") && !exclude.has(id) && !isHiddenEntity(hass, id),
+  );
+  return narrowDiscovered(hass, candidates, opts);
+}
+
 // Auto-discovers every `person.*` entity — unlike the device_class-based
 // helpers above, `person` has no device_class, so this filters by domain
 // alone (still supports the same area/label narrowing).
