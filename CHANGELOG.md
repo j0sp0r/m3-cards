@@ -8,6 +8,20 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **New card: M3 Pet Card** — looking after a cat, a dog or any pet. Today's
+  feedings as buttons (1×, 2×, 3× or own times; each counts in its own
+  window, `day_start` for late feeders), daily chores as rings that empty
+  over their interval, occasional ones as bars, and the header's animal as
+  the mood. A tap ticks off with Undo; a feeding already done is never
+  counted twice. Optional food stock: taken off once per feeding, "lasts
+  about 6 days", Refilled, Buy more and exact entry. Presets per animal,
+  colour per animal or from the theme. The header's panel holds quick
+  settings for helper values and the notifications: forgotten feedings and
+  walks, due chores, occasional tasks, low food, "fed at 07:10 · Alex", a
+  daily recap, quiet hours and a Done button on the phone. They are one
+  automation that also keeps their settings, so they can be changed from the
+  card. The editor creates missing helpers.
+
 - **Departures card, `line`, `line_color`, `line_type`:** some integrations,
   IDFM for Paris among them, put each departure in an entity of its own and
   leave the line out, so the badge showed "?". The line, its colour and its

@@ -34,6 +34,7 @@ export const polishCardDescriptions = new Map([
   ["m3-light-card", "Obsługa światła z falowym suwakiem jasności, temperaturą barwy, kołem kolorów i scenami."],
   ["m3-heating-card", "Wszystkie termostaty jako kafelki wypełnione do temperatury docelowej; przytrzymaj i przeciągnij lub użyj strzałek, aby ją zmienić."],
   ["m3-timer-card", "Minutniki z listy timerów (Home Assistant 2026.12), np. asystenta głosowego: pozostały czas, falisty pasek postępu, pauza, +1 min i anulowanie."],
+  ["m3-pet-card", "Opieka nad kotem, psem lub innym zwierzakiem: dzisiejsze karmienia, codzienne obowiązki jako pierścienie, rzadsze jako paski, zapas karmy i powiadomienia ustawiane w samej karcie."],
   ["m3-lights-overview-card", "Przegląd i obsługa oświetlenia, automatycznie pogrupowane według obszaru."],
   ["m3-media-card", "Obsługa odtwarzacza multimediów z kolorami okładki, postępem odtwarzania i suwakiem głośności."],
   ["m3-multi-graph-card", "Historia kilku czujników tego samego rodzaju na jednym wykresie. Jeden w centrum uwagi, z przewijaną osią czasu."],

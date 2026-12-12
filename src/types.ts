@@ -5540,3 +5540,105 @@ export interface M3DeparturesCardConfig extends DetailModeConfig {
   secondary_text_color?: string;
   card_version?: string;
 }
+
+// ---- Pet card ----------------------------------------------------------------
+
+export type PetType = "cat" | "dog" | "other";
+export type PetTaskType = "slots" | "ring" | "interval";
+
+/** One time of day a slot task is done: "Morgens ab 06:00". */
+export interface PetSlotConfig {
+  name: string;
+  /** HH:MM — from when the slot is due. */
+  from: string;
+  icon?: string;
+  /** Its own "last done" helper, so the slots of a day stay independent. */
+  entity?: string;
+}
+
+export interface PetTaskConfig {
+  /** Stable key: undo, the notification's buttons and `feeding` use it. */
+  id: string;
+  name: string;
+  icon?: string;
+  type: PetTaskType;
+  /** When it was last done: an input_datetime, input_button or timestamp sensor. */
+  entity?: string;
+  /** Replaces "set the entity to now", e.g. a script or a button press. */
+  tap_action?: HaActionConfig;
+  /** Ask before marking it done. */
+  confirm?: boolean;
+  /** A line under an interval task's name. */
+  description?: string;
+  /** `slots`: the times of day. */
+  slots?: PetSlotConfig[];
+  /** `ring`: hours from done to due. Default 24. */
+  interval_hours?: number;
+  /** `ring`: share left at which it turns amber. Default 0.4. */
+  warn_at?: number;
+  /** `ring`: share left at which it is due. Default 0.15. */
+  due_at?: number;
+  /** `ring`: the text once due, e.g. "Ausschaufeln fällig". */
+  due_text?: string;
+  /** `interval`: days from done to due. */
+  interval_days?: number;
+}
+
+export interface PetFoodConfig {
+  /** The stock: an input_number (counted down) or any numeric sensor. */
+  entity?: string;
+  /** "Dosen", "Beutel", "g", "kg" … Left out, the entity's unit. */
+  unit?: string;
+  /** An input_select whose option is the unit, for the quick settings. */
+  unit_entity?: string;
+  /** Per feeding: a number, or an input_number holding it. Default 1. */
+  portion?: number | string;
+  /** Count the stock down when a feeding slot is ticked. input_number only. Default true. */
+  auto_decrement?: boolean;
+  /** Below this many days of food the row turns amber. Default 5. */
+  low_threshold_days?: number;
+  /** What "Aufgefüllt" adds, e.g. a pack. Default: a week's worth. */
+  refill_amount?: number;
+  /** "Nachkaufen", e.g. todo.add_item on a shopping list. */
+  buy_action?: HaActionConfig;
+}
+
+export interface M3PetCardConfig extends DetailModeConfig {
+  type: string;
+  pet_type?: PetType;
+  name?: string;
+  /** The animals' names, for "Minka und Felix sind zufrieden". */
+  pets?: string[];
+  icon?: string;
+  /** `pet` (the animal's own tone, default), `theme`, or a colour. */
+  color?: string;
+  /** 1, 2 or 3 default feeding slots. Default 1. */
+  feedings_per_day?: number;
+  /** Own feeding slots; win over feedings_per_day. */
+  feeding_slots?: PetSlotConfig[];
+  /** The last feeding, for every slot that has no entity of its own. */
+  feeding_entity?: string;
+  /** HH:MM at which a new day begins. Default 00:00. */
+  day_start?: string;
+  /** Replaces the animal's preset, an empty list too. A task with id `feeding` replaces the feeding. */
+  tasks?: PetTaskConfig[];
+  food?: PetFoodConfig;
+  /** The sliders button in the header for the quick settings. Default false. */
+  show_quick_settings?: boolean;
+  /** An input_select or input_number holding the feedings per day. */
+  feedings_entity?: string;
+  /** "Antippen hakt ab" at the foot. Default false. */
+  show_hint?: boolean;
+  /** The notification settings button in the header. Default true. */
+  show_notify_settings?: boolean;
+  /** The automation the notification settings live in. Written by the editor. */
+  notify_automation_id?: string;
+  show_header?: boolean;
+  glass_background?: boolean;
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_background?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_version?: string;
+}

@@ -3696,3 +3696,13 @@ export const TRANSIT_TYPE_ICONS: Record<string, string> = {
   taxi: "mdi:taxi",
   other: "mdi:bus-clock",
 };
+
+// ---- Pet card ----
+export const DEFAULT_PET_RADIUS = RADIUS.card;
+/** Each animal's own tone (`color: pet`): lilac, warm orange, teal. */
+export const PET_COLORS = { cat: "#b69df8", dog: "#e8915a", other: PALETTE.dryAuto } as const;
+/** Amber for "soon" and coral for "due", whatever the card's own colour. */
+export const PET_WARN_COLOR = PALETTE.light;
+export const PET_ERROR_COLOR = "#f28b82";
+/** The snackbar after ticking something off, with its Rückgängig. */
+export const PET_SNACKBAR_MS = 4000;

@@ -32,6 +32,7 @@ export const dutchBeCardDescriptions = new Map([
   ["m3-light-card", "Lichtbediening met golvende helderheidsregelaar, kleurtemperatuur, kleurwiel en scènes."],
   ["m3-heating-card", "Alle thermostaten als tegels die vollopen tot hun doeltemperatuur; vasthouden en slepen, of de pijlen gebruiken om die te wijzigen."],
   ["m3-timer-card", "De timers van een timerlijst (Home Assistant 2026.12), zoals die van een spraakassistent: resterende tijd, golvende voortgangslijn, pauze, +1 min en annuleren."],
+  ["m3-pet-card", "Zorgen voor een kat, hond of ander huisdier: de voederbeurten van vandaag, dagelijkse taken als ringen, af en toe als balken, de voedselvoorraad en meldingen die je in de kaart zelf instelt."],
   ["m3-lights-overview-card", "Overzicht en bediening van verlichting, automatisch gegroepeerd per ruimte."],
   ["m3-media-card", "Bediening van mediaspeler met kleuren van de hoes, afspeelvoortgang en volumeregelaar."],
   ["m3-multi-graph-card", "Historiek van meerdere sensoren van hetzelfde type in één grafiek. Eén sensor in focus met schuifbare tijdlijn."],
