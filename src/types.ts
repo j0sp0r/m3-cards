@@ -5510,6 +5510,8 @@ export interface M3DeparturesCardConfig extends DetailModeConfig {
   show_platform?: boolean;
   show_delay?: boolean;
   show_notes?: boolean;
+  /** Show the stops and arrival times supplied for each departure. Default false. */
+  show_arrival_options?: boolean;
   /** Leave out departures you can no longer walk to, rather than greying them. */
   hide_unreachable?: boolean;
   /** Only these lines. */

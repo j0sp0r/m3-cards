@@ -7,6 +7,8 @@ const uk: CustomTranslations = {
   dry: "Осушення",
   auto: "Автоматично",
   fan_only: "Лише вентилятор",
+  departures_arrival_options: "Станції прибуття",
+  editor_departures_show_arrival_options: "Показувати станції прибуття",
   heat_cool: "Обігрів і охолодження",
   target_temperature: "Цільова температура",
   target_temp_low: "Обігрів до",

@@ -90,6 +90,35 @@ Left out, each field falls back to the usual names (`line`, `destination`,
 `direction`, `platform`, `delay`, `cancelled`, …), so usually only the odd
 one needs naming.
 
+### Arrival stops
+
+Turn on `show_arrival_options` in the visual editor or in YAML to show the
+arrival stops for the next departure and each visible departure row. For
+later trains condensed into a single grouped row, switch to `list` to see
+each train's stops. The card keeps each train as one departure. Sensors
+without arrival options use the regular layout.
+
+By default, the card reads `arrival_options` from each departure as a list of
+objects with `station`, optional `station_id`, and optional `arrival_time`.
+Use absolute timestamps with a timezone for journeys with an explicit date.
+A clock-only arrival is read as the first matching clock time on or after
+departure. If the arrival time is unknown, the station name still shows.
+
+Use `fields` to map other lists. The `arrival_options` path is relative to
+the departure. The remaining arrival paths are relative to each stop in the
+list, and each can be a list of alternatives.
+
+```yaml
+type: custom:m3-departures-card
+entity: sensor.my_stop
+show_arrival_options: true
+fields:
+  arrival_options: journey.alight_at
+  arrival_station: [stop.display_name, stop.name]
+  arrival_station_id: stop.id
+  arrival_time: timing.expected
+```
+
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `entity` | string | the first departures sensor | One stop |
@@ -111,6 +140,7 @@ one needs naming.
 | `show_platform` | boolean | `true` | Platform chip, marked when it changed |
 | `show_delay` | boolean | `true` | Delay and timetable time |
 | `show_notes` | boolean | `true` | The integration's first notice for a departure |
+| `show_arrival_options` | boolean | `false` | Arrival stops and times for each displayed departure |
 | `name` / `icon` | string | the stop's | Header and hero |
 | `glass_background` | boolean | `true` | Frosted glass |
 | `radius` | number | `28` | The card's corner radius |

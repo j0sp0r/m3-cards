@@ -91,12 +91,12 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   public getCardSize(): number {
-    if (this._config?.layout === "row") return 1;
+    if (this._config?.layout === "row") return this._config.show_arrival_options ? 2 : 1;
     return 2 + Math.min(this._config?.max ?? DEFAULT_DEPARTURES_MAX, 6);
   }
 
   public getGridOptions(): LovelaceGridOptions {
-    return this._config?.layout === "row"
+    return this._config?.layout === "row" && !this._config.show_arrival_options
       ? { columns: 12, rows: 1, min_columns: 6 }
       : { columns: 12, rows: "auto", min_columns: 6 };
   }
@@ -172,6 +172,25 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     const hour12 =
       this.hass?.locale?.time_format === "12" ? true : this.hass?.locale?.time_format === "24" ? false : undefined;
     return new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit", hour12 }).format(new Date(ms));
+  }
+
+  private _renderArrivals(d: Departure) {
+    if (!this._config?.show_arrival_options || !d.arrivals?.length) return nothing;
+    return html`
+      <div class="arrivals">
+        <div class="arrival-label">${this._t("departures_arrival_options")}</div>
+        <ul class="arrival-list">
+          ${d.arrivals.map((arrival) => html`
+            <li>
+              <span class="arrival-station">${arrival.station}</span>
+              ${arrival.arrivalTime === undefined
+                ? nothing
+                : html`<time datetime=${new Date(arrival.arrivalTime).toISOString()}>${this._clock(arrival.arrivalTime)}</time>`}
+            </li>
+          `)}
+        </ul>
+      </div>
+    `;
   }
 
   private _lineStyle(d: Departure): string {
@@ -309,6 +328,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
           <div class="hero-main">${big}${clock ? html` <span class="hero-clock">· ${clock}</span>` : nothing}</div>
           <div class="hero-sub">${sub}</div>
           ${leave ? html`<div class="go"><ha-icon icon="mdi:walk"></ha-icon><span>${leave}</span></div>` : nothing}
+          ${this._renderArrivals(d)}
         </div>
       </div>
     `;
@@ -365,7 +385,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     const secondary = fmt === "both" ? (then?.length && showDelay && late ? `+${d.delay}` : this._clock(d.expected)) : undefined;
     return html`
       <div
-        class="row ${d.cancelled ? "cancelled" : ""} ${unreachable ? "unreachable" : ""}"
+        class="row ${d.cancelled ? "cancelled" : ""} ${unreachable ? "unreachable" : ""} ${cfg.show_arrival_options && d.arrivals?.length ? "with-arrivals" : ""}"
         role="button"
         tabindex="0"
         aria-label=${this._rowLabel(d)}
@@ -381,6 +401,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
           <div class="primary ${showDelay && late ? "late" : ""}">${primary}</div>
           ${secondary ? html`<div class="secondary ${then?.length && showDelay && late ? "late" : ""}">${secondary}</div>` : nothing}
         </div>
+        ${this._renderArrivals(d)}
       </div>
     `;
   }
@@ -395,7 +416,10 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
 
   private _rowLabel(d: Departure): string {
     const when = d.cancelled ? this._t("departures_cancelled") : `${this._when(d)}, ${this._clock(d.expected)}`;
-    return this._t("departures_row_label").replace("{line}", d.line).replace("{dest}", d.destination).replace("{when}", when);
+    const label = this._t("departures_row_label").replace("{line}", d.line).replace("{dest}", d.destination).replace("{when}", when);
+    if (!this._config?.show_arrival_options || !d.arrivals?.length) return label;
+    const arrivals = d.arrivals.map(({ station, arrivalTime }) => arrivalTime === undefined ? station : `${station}, ${this._clock(arrivalTime)}`);
+    return [label, this._t("departures_arrival_options"), ...arrivals].join(". ");
   }
 
   static styles = [
@@ -524,6 +548,50 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
 
       .row.unreachable {
         opacity: 0.5;
+      }
+
+      .row.with-arrivals {
+        flex-wrap: wrap;
+        row-gap: 6px;
+      }
+
+      .arrivals {
+        min-width: 0;
+        font-size: 12px;
+      }
+
+      .hero .arrivals {
+        margin-top: 6px;
+      }
+
+      .row .arrivals {
+        flex: 0 0 100%;
+      }
+
+      .arrival-label {
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+      }
+
+      .arrival-list {
+        display: grid;
+        gap: 2px;
+        margin: 2px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .arrival-list li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+      }
+
+      .arrival-station {
+        overflow-wrap: anywhere;
+      }
+
+      .arrival-list time {
+        font-variant-numeric: tabular-nums;
       }
 
       .line {

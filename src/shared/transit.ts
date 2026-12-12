@@ -77,6 +77,16 @@ export interface TransitFields {
   walking_time?: string | string[];
   /** The stop it leaves from, where one sensor covers several. */
   stop?: string | string[];
+  arrival_options?: string | string[];
+  arrival_station?: string | string[];
+  arrival_station_id?: string | string[];
+  arrival_time?: string | string[];
+}
+
+export interface DepartureArrival {
+  station: string;
+  stationId?: string;
+  arrivalTime?: number;
 }
 
 export interface Departure {
@@ -103,6 +113,7 @@ export interface Departure {
   walk?: number;
   /** The stop's name, when the integration gives one per departure. */
   stop?: string;
+  arrivals?: DepartureArrival[];
 }
 
 type Field = Exclude<keyof TransitFields, "list" | "delay_unit">;
@@ -224,6 +235,10 @@ const GENERIC: Required<FieldKeys> = {
   notes: ["notes", "warnings", "remarks", "messages", "info"],
   walking_time: ["walking_time"],
   stop: ["stop", "stop_name", "other_stop_name", "station", "origin"],
+  arrival_options: ["arrival_options"],
+  arrival_station: ["station"],
+  arrival_station_id: ["station_id"],
+  arrival_time: ["arrival_time"],
 };
 
 /** Attributes a list of departures is found under, in this order. */
@@ -418,6 +433,44 @@ function keysFor(field: Field, preset: TransitPreset | undefined, fields: Transi
   return [...own, ...(presetKeys ?? []), ...GENERIC[field]];
 }
 
+function mergeArrivals(first: DepartureArrival[], second: DepartureArrival[]): DepartureArrival[] {
+  const result = [...first];
+  for (const arrival of second) {
+    if (!result.some((a) => a.station === arrival.station && a.arrivalTime === arrival.arrivalTime)) result.push(arrival);
+  }
+  return result;
+}
+
+function readArrivals(item: Item, expected: number, preset: TransitPreset | undefined, fields: TransitFields | undefined): DepartureArrival[] {
+  const options = pick(item, keysFor("arrival_options", preset, fields));
+  if (!Array.isArray(options)) return [];
+  const arrivals: DepartureArrival[] = [];
+  for (const option of options) {
+    if (!option || typeof option !== "object" || Array.isArray(option)) continue;
+    const get = (field: Field) => pick(option as Item, keysFor(field, preset, fields));
+    const station = asText(get("arrival_station"));
+    if (!station) continue;
+    const stationId = asText(get("arrival_station_id"));
+    const rawTime = get("arrival_time");
+    let arrivalTime = parseTime(rawTime, expected);
+    // Clock-only values describe an arrival after departure, including across midnight.
+    if (typeof rawTime === "string" && /^\d{1,2}:\d{2}(?::\d{2})?$/.test(rawTime.trim())) {
+      const parts = rawTime.trim().split(":").map(Number);
+      if (parts[0] > 23 || parts[1] > 59 || (parts[2] ?? 0) > 59) arrivalTime = undefined;
+      else if (arrivalTime !== undefined && arrivalTime < expected) {
+        const date = new Date(arrivalTime);
+        date.setDate(date.getDate() + 1);
+        arrivalTime = date.getTime();
+      }
+    }
+    const arrival: DepartureArrival = { station };
+    if (stationId !== undefined) arrival.stationId = stationId;
+    if (arrivalTime !== undefined && Number.isFinite(new Date(arrivalTime).getTime())) arrival.arrivalTime = arrivalTime;
+    if (!arrivals.some((a) => a.station === arrival.station && a.arrivalTime === arrival.arrivalTime)) arrivals.push(arrival);
+  }
+  return arrivals;
+}
+
 /** One raw item (or a whole entity, for one-departure-per-entity integrations) as a Departure. */
 export function readDeparture(
   item: Item,
@@ -465,6 +518,7 @@ export function readDeparture(
   if (expected === undefined || (!line && !destination)) return undefined;
 
   const walkRaw = Number(get("walking_time"));
+  const arrivals = readArrivals(item, expected, preset, fields);
   return {
     key: `${entity}|${line}|${destination}|${planned ?? expected}|${index}`,
     entity,
@@ -482,6 +536,7 @@ export function readDeparture(
     notes: asNotes(get("notes")),
     walk: opts.walkingTime ?? (isFinite(walkRaw) && walkRaw > 0 ? walkRaw : undefined),
     stop: asText(get("stop")),
+    ...(arrivals.length ? { arrivals } : {}),
   };
 }
 
@@ -514,20 +569,20 @@ export interface DepartureFilter {
 export function upcoming(list: Departure[], now: number, filter: DepartureFilter = {}, graceMs = 30_000): Departure[] {
   const lines = filter.lines?.map((l) => l.toLowerCase());
   const dests = filter.exclude_destinations?.map((d) => d.toLowerCase());
-  const seen = new Set<string>();
-  return list
+  const seen = new Map<string, Departure>();
+  const filtered = list
     .filter((d) => d.expected >= now - graceMs)
     .filter((d) => !lines?.length || lines.includes(d.line.toLowerCase()))
     .filter((d) => !filter.types?.length || filter.types.includes(d.type))
-    .filter((d) => !dests?.length || !dests.some((x) => d.destination.toLowerCase().includes(x)))
-    .filter((d) => {
-      // Two sensors on the same stop list the same departure twice.
-      const id = `${d.line}|${d.destination}|${d.planned ?? d.expected}`;
-      if (seen.has(id)) return false;
-      seen.add(id);
-      return true;
-    })
-    .sort((a, b) => a.expected - b.expected);
+    .filter((d) => !dests?.length || !dests.some((x) => d.destination.toLowerCase().includes(x)));
+  for (const d of filtered) {
+    // Two sensors on the same stop list the same departure twice.
+    const id = `${d.line}|${d.destination}|${d.planned ?? d.expected}`;
+    const previous = seen.get(id);
+    if (!previous) seen.set(id, d);
+    else if (d.arrivals?.length) seen.set(id, { ...previous, arrivals: mergeArrivals(previous.arrivals ?? [], d.arrivals) });
+  }
+  return [...seen.values()].sort((a, b) => a.expected - b.expected);
 }
 
 /** Whole minutes until a departure, never below zero. */

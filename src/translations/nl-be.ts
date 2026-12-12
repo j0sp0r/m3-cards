@@ -7,6 +7,8 @@ const nlBe: CustomTranslations = {
   dry: "Ontvochtigen",
   auto: "Auto",
   fan_only: "Alleen ventilator",
+  departures_arrival_options: "Aankomsthaltes",
+  editor_departures_show_arrival_options: "Aankomsthaltes tonen",
   heat_cool: "Verwarmen/Koelen",
   target_temperature: "Doeltemperatuur",
   target_temp_low: "Verwarmen tot",

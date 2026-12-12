@@ -97,6 +97,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       { name: "show_platform", selector: { boolean: {} } },
       { name: "show_delay", selector: { boolean: {} } },
       { name: "show_notes", selector: { boolean: {} } },
+      { name: "show_arrival_options", selector: { boolean: {} } },
       { name: "glass_background", selector: { boolean: {} } },
     ];
   }
@@ -121,6 +122,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       show_platform: "editor_departures_show_platform",
       show_delay: "editor_departures_show_delay",
       show_notes: "editor_departures_show_notes",
+      show_arrival_options: "editor_departures_show_arrival_options",
       glass_background: "editor_glass_background",
     };
     const key = labels[schema.name];
@@ -151,6 +153,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
     for (const key of ["show_hero", "show_platform", "show_delay", "show_notes"] as const) if (next[key] === true) delete next[key];
     if (next.show_header === (next.show_hero === false)) delete next.show_header;
     if (!next.hide_unreachable) delete next.hide_unreachable;
+    if (!next.show_arrival_options) delete next.show_arrival_options;
     if (next.source === "auto") delete next.source;
     if (next.layout === "list") delete next.layout;
     if (next.time_format === "both") delete next.time_format;
@@ -179,6 +182,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       show_platform: c.show_platform ?? true,
       show_delay: c.show_delay ?? true,
       show_notes: c.show_notes ?? true,
+      show_arrival_options: c.show_arrival_options ?? false,
       glass_background: c.glass_background ?? true,
     };
     return html`
