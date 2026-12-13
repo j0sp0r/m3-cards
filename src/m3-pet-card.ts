@@ -277,6 +277,15 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
     return formatTime(Math.floor(m / 60), m % 60, uses12Hour(this.hass));
   }
 
+  /** A duration in the ring's centre: "23 h", "40 min", "3 d". */
+  private _short(ms: number): string {
+    const min = Math.ceil(ms / 60e3);
+    if (min < 60) return this._t("pet_short_min").replace("{n}", String(min));
+    const h = Math.round(min / 60);
+    if (h < 48) return this._t("pet_short_h").replace("{n}", String(h));
+    return this._t("pet_short_d").replace("{n}", String(Math.round(h / 24)));
+  }
+
   private _ago(ms: number): string {
     const rtf = new Intl.RelativeTimeFormat(this._language, { numeric: "auto", style: "short" });
     const min = Math.round(ms / 60_000);
@@ -698,9 +707,10 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
           this._saveFoodEdit();
         }}
       >
-        <span class="food-icon"><ha-icon icon="mdi:package-variant-closed"></ha-icon></span>
         <label class="food-edit">
-          <span>${this._t("pet_food_edit")}</span>
+          <span class="food-edit-title"
+            ><ha-icon icon="mdi:package-variant-closed"></ha-icon>${this._t("pet_food_edit")}</span
+          >
           <span class="food-input">
             <input
               type="number"
@@ -713,8 +723,10 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
             ${this._foodUnit ? html`<span>${this._foodUnit}</span>` : nothing}
           </span>
         </label>
-        <button type="button" class="chip" @click=${() => (this._foodEdit = false)}>${this._t("pet_cancel")}</button>
-        <button type="submit" class="chip filled">${this._t("pet_food_set")}</button>
+        <span class="food-edit-actions">
+          <button type="button" class="chip" @click=${() => (this._foodEdit = false)}>${this._t("pet_cancel")}</button>
+          <button type="submit" class="chip filled">${this._t("pet_food_set")}</button>
+        </span>
       </form>`;
     }
     return html`<div
@@ -768,7 +780,16 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
             : this._ago(ring.elapsed);
     const disabled = view.unknown || view.unlinked || !this._actionable(task, task.entity);
     const ago = ring?.elapsed !== undefined ? this._t("pet_last_ago").replace("{ago}", this._ago(ring.elapsed)) : this._t("pet_never");
-    const label = `${task.name}, ${ring?.tone === "due" ? `${ago}, ${status}` : status}`;
+    // The ring empties over the interval; its centre says what that means: the
+    // time left until the task is due, or a mark once it is.
+    const left = ring && ring.elapsed !== undefined ? task.intervalHours * 3600e3 - ring.elapsed : undefined;
+    const leftText = left !== undefined && left > 0 && ring?.tone !== "due" ? this._short(left) : undefined;
+    const ringCenter = view.unknown || view.unlinked
+      ? nothing
+      : leftText
+        ? html`<span class="ring-label">${leftText}</span>`
+        : html`<span class="ring-label"><ha-icon icon="mdi:exclamation-thick"></ha-icon></span>`;
+    const label = `${task.name}, ${ring?.tone === "due" ? `${ago}, ${status}` : leftText ? `${status}, ${this._t("pet_ring_left").replace("{t}", leftText)}` : status}`;
     return html`<button
       class="tile tone-${tone} ${wide ? "wide" : ""} ${view.unknown || view.unlinked ? "dim" : ""} ${this._sprung === key ? "sprung" : ""}"
       aria-disabled=${disabled ? "true" : "false"}
@@ -777,7 +798,8 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
     >
       <span class="tile-top">
         <span class="well"><ha-icon icon=${task.icon}></ha-icon></span>
-        ${svg`<svg class="ring" viewBox="0 0 ${RING_SIZE} ${RING_SIZE}" width=${RING_SIZE} height=${RING_SIZE} aria-hidden="true">
+        <span class="ring">
+        ${svg`<svg viewBox="0 0 ${RING_SIZE} ${RING_SIZE}" width=${RING_SIZE} height=${RING_SIZE} aria-hidden="true">
           <circle class="ring-track" cx=${RING_SIZE / 2} cy=${RING_SIZE / 2} r=${RING_R}></circle>
           <circle
             class="ring-fill"
@@ -789,6 +811,8 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
             transform=${`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
           ></circle>
         </svg>`}
+        ${ringCenter}
+        </span>
       </span>
       <span class="tile-text">
         <span class="tile-name">${task.name}</span>
@@ -1164,11 +1188,35 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         font-size: 12px;
         color: var(--t-tile-text);
       }
+      .food.editing {
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: nowrap;
+        gap: 10px;
+        padding: 12px;
+      }
+      .food-edit-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--m3p-text, var(--primary-text-color));
+        --mdc-icon-size: 20px;
+      }
+      .food-edit-title ha-icon {
+        color: var(--t-well-ink);
+      }
+      .food-edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
       .food-edit {
         flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 8px;
         font-size: 12px;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         min-width: 0;
@@ -1180,9 +1228,10 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         color: var(--m3p-text, var(--primary-text-color));
       }
       .food-input input {
+        flex: 1;
         width: 100%;
-        max-width: 120px;
-        height: 32px;
+        min-width: 0;
+        height: 40px;
         padding: 0 10px;
         border-radius: 10px;
         border: 1px solid color-mix(in srgb, var(--m3p-text, var(--primary-text-color)) 25%, transparent);
@@ -1274,6 +1323,28 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         color: var(--t-well-ink);
         --mdc-icon-size: 22px;
         transition: background-color 0.3s ease, color 0.3s ease;
+      }
+      .ring {
+        position: relative;
+        flex: none;
+        width: ${RING_SIZE}px;
+        height: ${RING_SIZE}px;
+      }
+      .ring svg {
+        display: block;
+      }
+      .ring-label {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        color: var(--t);
+        --mdc-icon-size: 18px;
       }
       .ring-track {
         fill: none;
