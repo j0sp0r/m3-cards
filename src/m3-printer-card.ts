@@ -19,6 +19,11 @@ import {
   PRINTER_BUTTON_PRESS_MS,
   PRINTER_BUTTON_RADIUS_PRESSED,
   PRINTER_ICON_TINT,
+  APPLIANCE_ICON_TINT,
+  APPLIANCE_HERO_SIZE,
+  APPLIANCE_CAPTION_SIZE,
+  APPLIANCE_BAR_HEIGHT,
+  APPLIANCE_BAR_RADIUS,
   PRINTER_OPTIMISTIC_MS,
   PRINTER_PENDING_OPACITY,
   PRINTER_PRIMARY_RADIUS,
@@ -71,7 +76,8 @@ import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
 import { runHaAction, isActionable } from "./shared/actions";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
-import { inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
+import { foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
+import { endTimeOf, remainingMinutes, splitDuration } from "./shared/appliance";
 import { formatClock, formatDuration, formatNumber } from "./shared/formatting";
 import { buildWavePath } from "./shared/wave";
 import { VisibleTicker } from "./shared/visible-ticker";
@@ -635,6 +641,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     if (!isRunning(state)) return nothing;
     const percent = this._numeric(this._entity("progress_entity", "progress"));
     if (percent === undefined) return nothing;
+    if (this._config?.layout === "appliance") return this._renderApplianceProgress(percent);
 
     // The wave flattens when paused: the shape says "stopped" before the word
     // does, and a wave that keeps rolling on a paused printer is a lie.
@@ -681,6 +688,84 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         ${caption}
       </div>
     `;
+  }
+
+  /**
+   * The appliance card's bar (#145): flat, its thickness and track, the
+   * percentage on the same line. The layer stays under it; the time left
+   * moved up into the header.
+   */
+  private _renderApplianceProgress(percent: number) {
+    this._waveGeom = undefined;
+    const value = Math.max(0, Math.min(100, percent));
+    const layer = this._layerText();
+    return html`
+      <div class="progress appliance-look">
+        <div class="bar-row">
+          <div
+            class="bar"
+            role="progressbar"
+            aria-label=${this._t("appliance_progress")}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow=${Math.round(value)}
+          >
+            <div class="bar-fill" style=${`width: ${value}%;`}></div>
+          </div>
+          <span class="bar-value">${formatNumber(this._language, value, { maximumFractionDigits: 0 })} %</span>
+        </div>
+        ${layer ? html`<div class="progress-caption"><span>${layer}</span></div>` : nothing}
+      </div>
+    `;
+  }
+
+  /** "Layer 12 of 240", or "Layer 12" without a total. */
+  private _layerText(): string {
+    const layer = this._numeric(this._entity("layer_entity", "layer"));
+    const total = this._numeric(this._entity("total_layers_entity", "totalLayers"));
+    if (layer === undefined) return "";
+    return total !== undefined && total > 0
+      ? this._t("printer_layer_of").replace("{n}", String(Math.round(layer))).replace("{total}", String(Math.round(total)))
+      : this._t("printer_layer").replace("{n}", String(Math.round(layer)));
+  }
+
+  /** Minutes left, from the remaining sensor in any unit it uses. */
+  private _remainingMinutes(): number | undefined {
+    const entityId = this._entity("remaining_entity", "remaining");
+    const entity = entityId ? this.hass?.states[entityId] : undefined;
+    const raw = this._stateOf(entityId);
+    if (!entity || !raw) return undefined;
+    return remainingMinutes(raw, entity.attributes, Date.now());
+  }
+
+  /** "done at 15:18": the end-time sensor when there is one, else now plus the time left. */
+  private _endCaption(): string {
+    const hour12 =
+      this.hass?.locale?.time_format === "12" ? true : this.hass?.locale?.time_format === "24" ? false : undefined;
+    const fmt = (ms: number) =>
+      new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit", hour12 }).format(ms);
+    const endEntity = this._entity("end_time_entity", "endTime");
+    const endRaw = this._stateOf(endEntity);
+    const fromSensor = endRaw ? Date.parse(endRaw) : NaN;
+    if (Number.isFinite(fromSensor)) return this._t("appliance_done_at").replace("{time}", fmt(fromSensor));
+    const entityId = this._entity("remaining_entity", "remaining");
+    const entity = entityId ? this.hass?.states[entityId] : undefined;
+    const end = entity ? endTimeOf(this._stateOf(entityId), entity.attributes, Date.now()) : undefined;
+    return end === undefined ? this._t("appliance_remaining") : this._t("appliance_done_at").replace("{time}", fmt(end));
+  }
+
+  /** The time left with the figures large and the units small, as on the appliance card. */
+  private _durationParts(totalMinutes: number) {
+    const { hours, minutes } = splitDuration(totalMinutes);
+    const template = hours > 0 ? this._t("appliance_duration_hm") : this._t("appliance_duration_m");
+    const parts = template.split(/(\{h\}|\{m\})/).filter((p) => p !== "");
+    return html`${parts.map((p) =>
+      p === "{h}"
+        ? html`<span>${hours}</span>`
+        : p === "{m}"
+          ? html`<span>${minutes}</span>`
+          : html`<span class="reading-unit">${p}</span>`,
+    )}`;
   }
 
   /**
@@ -1256,10 +1341,13 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       <ha-card
         class=${state === "offline" ? "offline" : state === "error" ? "errored" : ""}
         style=${(() => {
-          const iconBg = tintOn(this, accent, this._config!.accent_opacity, PRINTER_ICON_TINT);
+          // The appliance look takes the appliance card's icon well too (#145).
+          const applianceLook = this._config!.layout === "appliance";
+          const iconBg = tintOn(this, accent, this._config!.accent_opacity, applianceLook ? APPLIANCE_ICON_TINT : PRINTER_ICON_TINT);
+          const iconInk = applianceLook ? foregroundOn(accent, iconBg, 3, this) : accent;
           return (
             `--m3pr-accent: ${accent}; --m3pr-ink: ${inkOn(accent, this)}; ` +
-            `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${accent}; ` +
+            `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${iconInk}; ` +
             `border-radius: ${radius};`
           );
         })()}
@@ -1320,8 +1408,18 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     const progress = this._numeric(this._entity("progress_entity", "progress"));
     // A pill, as the vacuum card shows its battery. Next to the fold chevron a
     // loose two-line figure read as crammed; a contained shape does not.
+    const minutesLeft = cfg.layout === "appliance" && running ? this._remainingMinutes() : undefined;
     const readout =
-      running && progress !== undefined
+      minutesLeft !== undefined
+        ? html`
+            <div class="reading hero">
+              <div class="reading-value">${this._durationParts(minutesLeft)}</div>
+              <div class="reading-caption">${this._endCaption()}</div>
+            </div>
+          `
+        : cfg.layout === "appliance"
+          ? nothing
+          : running && progress !== undefined
         ? html`
             <div class="progress-pill">
               ${formatNumber(this._language, progress, { maximumFractionDigits: 0 })}<span
@@ -1388,6 +1486,8 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     // send will reach the machine. The socket switch lives in the details
     // block, which stays live, and that is the way back.
     if (state === "offline") return nothing;
+    // show_pause: false drops Pause, never Resume (#145).
+    const hidePause = intent === "pause" && cfg.show_pause === false;
 
     const label =
       intent === "pause"
@@ -1419,10 +1519,10 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     const secondaries = (secondary as readonly PrinterSecondaryAction[]).filter((action) =>
       this._secondaryApplies(action, state),
     );
-    if (intent === "none" && secondaries.length === 0) return nothing;
+    if ((intent === "none" || hidePause) && secondaries.length === 0) return nothing;
     return html`
       <div class="controls">
-        ${intent === "none"
+        ${intent === "none" || hidePause
           ? nothing
           : html`
               <button
@@ -1741,6 +1841,65 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       .wave {
         display: block;
         overflow: visible;
+      }
+
+      /* ---- layout: appliance (#145) ---- */
+      .bar-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .appliance-look .bar {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+        height: ${unsafeCSS(APPLIANCE_BAR_HEIGHT)}px;
+        border-radius: ${unsafeCSS(APPLIANCE_BAR_RADIUS)}px;
+        overflow: hidden;
+        background: color-mix(in srgb, var(--m3p-secondary-text, var(--secondary-text-color)) 16%, transparent);
+      }
+
+      .appliance-look .bar-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        border-radius: ${unsafeCSS(APPLIANCE_BAR_RADIUS)}px;
+        background: var(--m3pr-accent);
+        transition: width 0.45s ${unsafeCSS(STANDARD_EASING)};
+      }
+
+      .bar-value {
+        flex-shrink: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--m3pr-accent);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .reading {
+        text-align: right;
+        line-height: 1;
+      }
+
+      .reading-value {
+        font-size: ${unsafeCSS(APPLIANCE_HERO_SIZE)}px;
+        font-weight: 700;
+        color: var(--m3pr-accent);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .reading-unit {
+        font-size: ${unsafeCSS(APPLIANCE_CAPTION_SIZE + 4)}px;
+        font-weight: 600;
+        opacity: 0.8;
+      }
+
+      .reading-caption {
+        margin-top: 4px;
+        font-size: ${unsafeCSS(APPLIANCE_CAPTION_SIZE)}px;
+        opacity: 0.7;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
       .progress-caption {

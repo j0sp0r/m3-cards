@@ -8,6 +8,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Printer card:** `layout: appliance`, a second look matching the appliance
+  card: the time left large in the header with the end time under it, a flat
+  bar with the percentage. The classic look stays the default. And
+  `show_pause: false` hides the Pause button. Thanks, @nicknol (#145).
 - **New card: M3 Pet Card** — looking after a cat, a dog or any pet. Today's
   feedings as buttons (1×, 2×, 3× or own times; each counts in its own
   window, `day_start` for late feeders), daily chores as rings that empty

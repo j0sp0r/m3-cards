@@ -262,11 +262,26 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
 
   private _displaySchema(): SchemaEntry[] {
     return [
+      {
+        name: "layout",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "classic", label: this._t("editor_printer_layout_classic") },
+              { value: "appliance", label: this._t("editor_printer_layout_appliance") },
+            ],
+          },
+        },
+      },
       { name: "show_progress", selector: { boolean: {} } },
       { name: "show_temps", selector: { boolean: {} } },
       { name: "show_speed", selector: { boolean: {} } },
       { name: "show_ams", selector: { boolean: {} } },
       { name: "show_details", selector: { boolean: {} } },
+      ...(this._config?.layout === "appliance"
+        ? []
+        : [
       {
         name: "wave_style",
         selector: {
@@ -279,6 +294,8 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
           },
         },
       },
+          ]),
+      { name: "show_pause", selector: { boolean: {} } },
       { name: "strip_extension", selector: { boolean: {} } },
       { name: "confirm_stop", selector: { boolean: {} } },
       { name: "confirm_power_off", selector: { boolean: {} } },
@@ -477,6 +494,8 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       finished_picture: "editor_printer_finished_picture",
       camera_refresh: "editor_printer_camera_refresh",
       show_progress: "editor_printer_show_progress",
+      layout: "editor_printer_layout",
+      show_pause: "editor_printer_show_pause",
       show_temps: "editor_printer_show_temps",
       show_speed: "editor_printer_show_speed",
       show_ams: "editor_printer_show_ams",
@@ -510,6 +529,9 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
     for (const [key, value] of Object.entries(next)) {
       if (value === "" || value === null) delete next[key];
     }
+    // The defaults stay out of the YAML (#145).
+    if (next.layout === "classic") delete next.layout;
+    if (next.show_pause === true) delete next.show_pause;
     // The editor's list is what stays; the config keeps what folds.
     if ("collapse_keep" in next) {
       const blocks = collapseBlocksFor(PRINTER_FOLD_BLOCKS, ((next as Record<string, unknown>).collapse_keep ?? []) as never[]);
@@ -594,6 +616,8 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       collapse_memory: cfg.collapse_memory ?? "device",
     };
     const displayData = {
+      layout: cfg.layout ?? "classic",
+      show_pause: cfg.show_pause ?? true,
       show_progress: cfg.show_progress ?? true,
       show_temps: cfg.show_temps ?? true,
       show_speed: cfg.show_speed ?? true,

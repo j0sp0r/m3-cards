@@ -1515,6 +1515,15 @@ export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig,
    */
   entity: string;
   type: string;
+  /**
+   * `classic` (default): the wave, a percentage pill in the header, the time
+   * left under the wave. `appliance`: the appliance card's look — the time
+   * left large in the header with the end time under it, a flat bar with the
+   * percentage beside it (#145).
+   */
+  layout?: "classic" | "appliance";
+  /** The Pause button while printing. Resume stays, or a paused print could not go on. @default true */
+  show_pause?: boolean;
   name?: string;
   icon?: string;
 
