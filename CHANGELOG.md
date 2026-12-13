@@ -37,7 +37,7 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   card, leaving little space on compact dashboards. `dialog` opens the same
   live list and controls in the shared M3 modal; `inline` remains the default.
   Each category can override the card's mode or inherit it when unset. Both
-  settings are available in the visual editor Thanks, @TheMark-M (#134, #138).
+  settings are available in the visual editor. Thanks, @TheMark-M (#134, #138).
 
 - **Departures card, human-readable countdowns:** 423 minutes reads "7 hr
   3 min", a departure on another day shows its date, and due or stale
