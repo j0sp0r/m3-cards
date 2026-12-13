@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing, svg, type PropertyValues, type TemplateResult } from "lit";
+import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HassEntity, HomeAssistant, LovelaceCard, LovelaceCardEditor, LovelaceGridOptions, M3PetCardConfig } from "./types";
 import { CARD_VERSION, DEFAULT_PET_RADIUS, PET_COLORS, PET_ERROR_COLOR, PET_SNACKBAR_MS, PET_WARN_COLOR, resolveCornerRadius } from "./const";
@@ -42,6 +42,7 @@ import {
 } from "./shared/pet-tasks";
 import { afterFeeding, afterRefill, defaultRefill, formatAmount, reachDays, readNumber } from "./shared/pet-food";
 import { localize, type TranslationKey } from "./localize";
+import { SHAPE_PRESETS } from "./shared/shapes";
 
 // Looking after a pet: today's feedings, the daily chores (litter, water, a
 // walk), the occasional ones (a deep clean every six weeks) and, if wanted,
@@ -59,10 +60,64 @@ console.info(
   "color: #b69df8; background: #222; font-weight: 700; border-radius: 0 4px 4px 0;",
 );
 
+// The ring is Material 3 Expressive's circular progress indicator, not a
+// closed hairline: a wavy active arc, a flat track, and a gap between the two.
 const RING_SIZE = 44;
-const RING_STROKE = 5;
-const RING_R = (RING_SIZE - RING_STROKE) / 2;
-const RING_C = 2 * Math.PI * RING_R;
+const RING_STROKE = 4;
+const RING_AMP = 1.3;
+const RING_WAVES = 9;
+const RING_R = (RING_SIZE - RING_STROKE) / 2 - RING_AMP;
+/** The gap at each end between the active arc and the track, in radians. */
+const RING_GAP = (3 + RING_STROKE) / RING_R;
+
+/** A wavy arc from angle a0 to a1 (radians, 0 = 12 o'clock, clockwise). */
+function wavyArc(a0: number, a1: number): string {
+  const c = RING_SIZE / 2;
+  const steps = Math.max(8, Math.ceil(((a1 - a0) / (2 * Math.PI)) * 120));
+  let d = "";
+  for (let i = 0; i <= steps; i++) {
+    const a = a0 + ((a1 - a0) * i) / steps;
+    const r = RING_R + RING_AMP * Math.sin(RING_WAVES * a);
+    const x = c + r * Math.sin(a);
+    const y = c - r * Math.cos(a);
+    d += `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`;
+  }
+  return d;
+}
+
+/** A flat arc from a0 to a1, for the track. */
+function flatArc(a0: number, a1: number): string {
+  const c = RING_SIZE / 2;
+  const pt = (a: number) => `${(c + RING_R * Math.sin(a)).toFixed(2)} ${(c - RING_R * Math.cos(a)).toFixed(2)}`;
+  if (a1 - a0 >= 2 * Math.PI - 1e-3) return `M${pt(0)}A${RING_R} ${RING_R} 0 1 1 ${pt(Math.PI)}A${RING_R} ${RING_R} 0 1 1 ${pt(0)}`;
+  return `M${pt(a0)}A${RING_R} ${RING_R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${pt(a1)}`;
+}
+
+/** The two paths of the indicator for a share left, 0…1. */
+function ringPaths(rest: number): { active?: string; track?: string } {
+  const full = 2 * Math.PI;
+  if (rest >= 0.995) return { active: wavyArc(0, full) + "Z" };
+  if (rest <= 0.005) return { track: flatArc(0, full) };
+  const sweep = Math.max(rest * full, 0.12);
+  const trackFrom = sweep + RING_GAP;
+  const trackTo = full - RING_GAP;
+  return { active: wavyArc(0, sweep), track: trackTo > trackFrom ? flatArc(trackFrom, trackTo) : undefined };
+}
+
+/**
+ * The cookie from Material 3 Expressive's shape set, as a clip-path polygon in
+ * percent, so it fits a well of any size: what a done feeding turns into.
+ */
+const COOKIE_CLIP = (() => {
+  const { lobes, amp } = SHAPE_PRESETS.cookie;
+  const pts: string[] = [];
+  for (let i = 0; i < 96; i++) {
+    const t = (i / 96) * Math.PI * 2;
+    const r = (50 * (1 + amp * Math.cos(lobes * t))) / (1 + amp);
+    pts.push(`${(50 + r * Math.cos(t)).toFixed(2)}% ${(50 + r * Math.sin(t)).toFixed(2)}%`);
+  }
+  return `polygon(${pts.join(", ")})`;
+})();
 
 type ToneName = "accent" | "warn" | "error" | "neutral";
 
@@ -798,18 +853,13 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
       <span class="tile-top">
         <span class="well"><ha-icon icon=${task.icon}></ha-icon></span>
         <span class="ring">
-        ${svg`<svg viewBox="0 0 ${RING_SIZE} ${RING_SIZE}" width=${RING_SIZE} height=${RING_SIZE} aria-hidden="true">
-          <circle class="ring-track" cx=${RING_SIZE / 2} cy=${RING_SIZE / 2} r=${RING_R}></circle>
-          <circle
-            class="ring-fill"
-            cx=${RING_SIZE / 2}
-            cy=${RING_SIZE / 2}
-            r=${RING_R}
-            stroke-dasharray=${RING_C}
-            stroke-dashoffset=${RING_C * (1 - Math.max(rest, rest > 0 ? 0.03 : 0))}
-            transform=${`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
-          ></circle>
-        </svg>`}
+        ${(() => {
+          const p = ringPaths(view.unknown || view.unlinked ? 0 : rest);
+          return svg`<svg viewBox="0 0 ${RING_SIZE} ${RING_SIZE}" width=${RING_SIZE} height=${RING_SIZE} aria-hidden="true">
+            ${p.track ? svg`<path class="ring-track" d=${p.track}></path>` : nothing}
+            ${p.active ? svg`<path class="ring-fill" d=${p.active}></path>` : nothing}
+          </svg>`;
+        })()}
         ${ringCenter}
         </span>
       </span>
@@ -848,7 +898,14 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
 
   private _bar(view: TaskView): TemplateResult {
     const p = view.interval?.progress ?? 0;
-    return html`<span class="bar" aria-hidden="true"><span class="bar-fill" style=${`width: ${Math.max(p > 0 ? 3 : 0, p * 100)}%`}></span></span>`;
+    // Material 3 Expressive's linear indicator: the active part, a gap, the
+    // track, and a stop dot where the track ends.
+    const w = p >= 1 ? 100 : Math.max(p > 0 ? 3 : 0, p * 100);
+    return html`<span class="bar" aria-hidden="true"
+      >${w > 0 ? html`<span class="bar-fill" style=${`width: ${w}%`}></span>` : nothing}${w < 100
+        ? html`<span class="bar-track"></span>`
+        : nothing}</span
+    >`;
   }
 
   /**
@@ -1121,7 +1178,8 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         transition: border-radius 0.45s var(--pc-spring), background-color 0.3s ease, color 0.3s ease;
       }
       .slot-well.done {
-        border-radius: 50%;
+        border-radius: 0;
+        clip-path: ${unsafeCSS(COOKIE_CLIP)};
         background: var(--pc-accent);
         color: var(--pc-accent-ink);
       }
@@ -1347,7 +1405,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         height: 36px;
         display: grid;
         place-items: center;
-        border-radius: 50%;
+        border-radius: 12px;
         background: color-mix(in srgb, var(--t) 16%, transparent);
         color: var(--t);
         --mdc-icon-size: 20px;
@@ -1358,14 +1416,17 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         background: var(--t);
         color: var(--t-ink);
       }
+      .check.urgent {
+        border-radius: 14px;
+      }
       .tile:hover:not([aria-disabled="true"]) .check,
       .row:hover:not([aria-disabled="true"]) .check {
-        border-radius: 12px;
+        border-radius: 8px;
       }
       .tile:active:not([aria-disabled="true"]) .check,
       .row:active:not([aria-disabled="true"]) .check {
-        border-radius: 10px;
-        transform: scale(0.9);
+        border-radius: 6px;
+        transform: scale(0.92);
       }
       .sprung .check {
         background: var(--pc-accent);
@@ -1413,15 +1474,17 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
       }
       .ring-track {
         fill: none;
-        stroke: color-mix(in srgb, var(--m3p-text, var(--primary-text-color)) 10%, transparent);
+        stroke: color-mix(in srgb, var(--t) 22%, transparent);
         stroke-width: ${RING_STROKE}px;
+        stroke-linecap: round;
       }
       .ring-fill {
         fill: none;
         stroke: var(--t);
         stroke-width: ${RING_STROKE}px;
         stroke-linecap: round;
-        transition: stroke-dashoffset 0.8s var(--pc-spring), stroke 0.3s ease;
+        stroke-linejoin: round;
+        transition: stroke 0.3s ease;
       }
       .tile .bar {
         margin-top: 6px;
@@ -1468,18 +1531,35 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
       .bar {
-        display: block;
+        display: flex;
+        gap: 4px;
         height: 6px;
-        border-radius: 3px;
-        background: color-mix(in srgb, var(--m3p-text, var(--primary-text-color)) 10%, transparent);
-        overflow: hidden;
       }
       .bar-fill {
+        flex: none;
         display: block;
         height: 100%;
         border-radius: 3px;
         background: var(--t);
         transition: width 0.8s var(--pc-spring);
+      }
+      .bar-track {
+        position: relative;
+        flex: 1;
+        min-width: 6px;
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--t) 22%, transparent);
+      }
+      .bar-track::after {
+        content: "";
+        position: absolute;
+        right: 1px;
+        top: 50%;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--t);
+        transform: translateY(-50%);
       }
 
       @media (prefers-reduced-motion: reduce) {
