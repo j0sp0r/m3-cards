@@ -1227,6 +1227,10 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         gap: 12px;
         aspect-ratio: 1 / 1;
         min-height: 128px;
+        /* Square on a phone; in a wide column a square tile stood 300px tall.
+           A definite width keeps it filling its cell when the height caps. */
+        width: 100%;
+        max-height: 184px;
         min-width: 0;
         padding: 14px;
         border-radius: ${RADIUS.row + 4}px;
