@@ -625,7 +625,6 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
               </div>`
             : nothing}
           ${layout.rows.map((t) => this._renderIntervalRow(viewOf(t)))}
-          ${cfg.show_hint ? html`<div class="hint">${this._t("pet_hint")}</div>` : nothing}
         </div>
         ${renderConfirmDialog({ request: this._confirm, host: this, onCancel: () => (this._confirm = undefined) })}
       </ha-card>
@@ -814,9 +813,12 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         ${ringCenter}
         </span>
       </span>
-      <span class="tile-text">
-        <span class="tile-name">${task.name}</span>
-        <span class="tile-status">${status}</span>
+      <span class="tile-bottom">
+        <span class="tile-text">
+          <span class="tile-name">${task.name}</span>
+          <span class="tile-status">${status}</span>
+        </span>
+        ${this._check(ring?.tone === "due" || ring?.tone === "warn", disabled)}
       </span>
     </button>`;
   }
@@ -849,6 +851,17 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
     return html`<span class="bar" aria-hidden="true"><span class="bar-fill" style=${`width: ${Math.max(p > 0 ? 3 : 0, p * 100)}%`}></span></span>`;
   }
 
+  /**
+   * The mark that says "tap to tick off" without words: a round check in the
+   * corner of every task. Filled when the task is due, a quiet tint otherwise;
+   * it squares off under the finger and springs when ticked. The whole tile is
+   * the button, so the mark itself stays out of the accessibility tree.
+   */
+  private _check(urgent: boolean, hidden: boolean): TemplateResult | typeof nothing {
+    if (hidden) return nothing;
+    return html`<span class="check ${urgent ? "urgent" : ""}" aria-hidden="true"><ha-icon icon="mdi:check"></ha-icon></span>`;
+  }
+
   private _renderIntervalTile(view: TaskView, wide = false): TemplateResult {
     const { task } = view;
     const key = `int:${task.id}`;
@@ -864,10 +877,13 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
       <span class="tile-top">
         <span class="well"><ha-icon icon=${task.icon}></ha-icon></span>
       </span>
-      <span class="tile-text">
-        <span class="tile-name">${task.name}</span>
-        <span class="tile-status">${when}</span>
-        ${this._bar(view)}
+      <span class="tile-bottom">
+        <span class="tile-text">
+          <span class="tile-name">${task.name}</span>
+          <span class="tile-status">${when}</span>
+          ${this._bar(view)}
+        </span>
+        ${this._check(tone === "warn" || tone === "error", disabled)}
       </span>
     </button>`;
   }
@@ -891,6 +907,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         ${this._bar(view)}
         <span class="row-meta">${meta}</span>
       </span>
+      ${this._check(tone === "warn" || tone === "error", disabled)}
     </button>`;
   }
 
@@ -1300,12 +1317,60 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
       .tile.wide .tile-top {
         display: contents;
       }
+      .tile.wide .tile-bottom {
+        display: contents;
+      }
       .tile.wide .tile-text {
         flex: 1;
         order: 1;
       }
       .tile.wide .ring {
         order: 2;
+      }
+      .tile.wide .check {
+        order: 3;
+      }
+      .tile-bottom {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        min-width: 0;
+      }
+      .tile-bottom .tile-text {
+        flex: 1;
+      }
+
+      /* ---- the check: "tap to tick off", without the words */
+      .check {
+        flex: none;
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--t) 16%, transparent);
+        color: var(--t);
+        --mdc-icon-size: 20px;
+        transition: border-radius 0.45s var(--pc-spring), background-color 0.3s ease, color 0.3s ease,
+          transform 0.45s var(--pc-spring);
+      }
+      .check.urgent {
+        background: var(--t);
+        color: var(--t-ink);
+      }
+      .tile:hover:not([aria-disabled="true"]) .check,
+      .row:hover:not([aria-disabled="true"]) .check {
+        border-radius: 12px;
+      }
+      .tile:active:not([aria-disabled="true"]) .check,
+      .row:active:not([aria-disabled="true"]) .check {
+        border-radius: 10px;
+        transform: scale(0.9);
+      }
+      .sprung .check {
+        background: var(--pc-accent);
+        color: var(--pc-accent-ink);
+        animation: pop 0.6s var(--pc-spring);
       }
       .tile-top {
         display: flex;
@@ -1417,17 +1482,15 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         transition: width 0.8s var(--pc-spring);
       }
 
-      .hint {
-        text-align: center;
-        font-size: 12px;
-        color: var(--m3p-secondary-text, var(--secondary-text-color));
-      }
-
       @media (prefers-reduced-motion: reduce) {
         .mood-happy .head .m3-icon-swatch ha-icon,
         .sprung .slot-well,
-        .sprung .well {
+        .sprung .well,
+        .sprung .check {
           animation: none;
+        }
+        .check {
+          transition: none;
         }
         .slot,
         .slot-well,

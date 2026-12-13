@@ -460,19 +460,16 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
         "mdi:palette-outline",
         this._form(
           {
-            show_hint: c.show_hint === true,
             show_header: c.show_header !== false,
             glass_background: c.glass_background !== false,
           },
           [
-            { name: "show_hint", selector: { boolean: {} } },
             { name: "show_header", selector: { boolean: {} } },
             { name: "glass_background", selector: { boolean: {} } },
           ],
           (e) => {
             const v = e.detail.value as Record<string, boolean>;
             this._patch({
-              show_hint: v.show_hint ? true : undefined,
               show_header: v.show_header ? undefined : false,
               glass_background: v.glass_background ? undefined : false,
             });

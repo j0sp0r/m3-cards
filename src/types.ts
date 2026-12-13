@@ -5731,8 +5731,6 @@ export interface M3PetCardConfig extends DetailModeConfig {
   food?: PetFoodConfig;
   /** An input_select or input_number holding the feedings per day. */
   feedings_entity?: string;
-  /** "Antippen hakt ab" at the foot. Default false. */
-  show_hint?: boolean;
   /** The automation the notification settings live in. Written by the editor. */
   notify_automation_id?: string;
   show_header?: boolean;
