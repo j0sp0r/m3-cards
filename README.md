@@ -126,7 +126,7 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.17.0"><img src="docs/images/release-2.17.jpg" alt="What's new in 2.17: the media card holds several players and groups them, the cost card subtracts what the export earned, the energy usage card shows each grid meter, a room category can follow its own entity, and label filters reach every card that gathers entities" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.18.0"><img src="docs/images/release-2.18.jpg" alt="What's new in 2.18: a pet card for feedings, chores and the food stock, the printer card in the appliance card's look, covers in the openings card, and area and floor filters for every card that gathers entities" width="880"></a>
 </p>
 
 <p align="center"><sub>
@@ -225,7 +225,7 @@ card links to its own page with the full documentation.
 | [Vehicle](cards/vehicle-card.md) | `m3-vehicle-card` | One car — charge or tank, range, lock, location, alerts and actions — for any integration, electric, combustion or hybrid |
 | [Timer](cards/timer-card.md) | `m3-timer-card` | The timers of a timer list, such as a voice assistant's, with the time left, a wavy progress line, pause, +1 min and cancel |
 | [Departures](cards/departures-card.md) | `m3-departures-card` | Live public-transport departures from any transit integration, with line colours, delays, platforms and when to leave |
-| [Pet](cards/pet-card.md) | `m3-pet-card` | Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the card |
+| [Pet](cards/pet-card.md) | `m3-pet-card` | Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the editor |
 
 ### 🛠️ System & maintenance
 
@@ -731,7 +731,7 @@ Live public-transport departures from any transit integration, with line colours
 
 ### M3 Pet Card
 
-Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the card → [Documentation](cards/pet-card.md)
+Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the editor → [Documentation](cards/pet-card.md)
 
 ## Development
 

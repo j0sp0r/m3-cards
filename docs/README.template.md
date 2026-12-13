@@ -126,7 +126,7 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.17.0"><img src="docs/images/release-2.17.jpg" alt="What's new in 2.17: the media card holds several players and groups them, the cost card subtracts what the export earned, the energy usage card shows each grid meter, a room category can follow its own entity, and label filters reach every card that gathers entities" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.18.0"><img src="docs/images/release-2.18.jpg" alt="What's new in 2.18: a pet card for feedings, chores and the food stock, the printer card in the appliance card's look, covers in the openings card, and area and floor filters for every card that gathers entities" width="880"></a>
 </p>
 
 <p align="center"><sub>

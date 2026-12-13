@@ -5683,7 +5683,7 @@ export interface PetFoodConfig {
   entity?: string;
   /** "Dosen", "Beutel", "g", "kg" … Left out, the entity's unit. */
   unit?: string;
-  /** An input_select whose option is the unit, for the quick settings. */
+  /** An input_select whose option is the unit. */
   unit_entity?: string;
   /** Per feeding: a number, or an input_number holding it. Default 1. */
   portion?: number | string;

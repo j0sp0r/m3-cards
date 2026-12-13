@@ -569,6 +569,10 @@ export class Sim {
           return this.set(id, `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:00`, { hour: hh, minute: mm });
         }
         return;
+      case "input_number":
+        // The pet card's food stock.
+        if (service === "set_value") return this.set(id, String(clamp(Number(data.value), s.attributes.min ?? -Infinity, s.attributes.max ?? Infinity)));
+        return;
       case "select":
       case "input_select":
         if (service === "select_option") return this.set(id, data.option);

@@ -6,6 +6,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [2.18.0] – 2026-12-13
+
 ### Added
 
 - **Printer card:** `layout: appliance`, a second look matching the appliance

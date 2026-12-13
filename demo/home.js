@@ -367,7 +367,21 @@ function devices() {
 function loose() {
   const now = Date.now();
   const ago = (m) => new Date(now - m * 60e3).toISOString();
+  // An input_datetime's state, "YYYY-MM-DD HH:MM:SS" in local time, `min` minutes ago.
+  const at = (min) => {
+    const d = new Date(now - min * 60e3);
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:00`;
+  };
+  const hours = new Date(now).getHours();
   return [
+    // The two cats' helpers for the pet card: fed this morning, the litter
+    // box done last night, fresh water a day ago, a deep clean a month back.
+    ["input_datetime.cats_fed", at(Math.max(5, (hours - 7) * 60 + 10)), { friendly_name: "Cats fed", has_date: true, has_time: true }],
+    ["input_datetime.cats_litter", at(13 * 60), { friendly_name: "Litter box", has_date: true, has_time: true }],
+    ["input_datetime.cats_water", at(22 * 60), { friendly_name: "Cats' water", has_date: true, has_time: true }],
+    ["input_datetime.cats_clean", at(34 * 1440), { friendly_name: "Litter deep clean", has_date: true, has_time: true }],
+    ["input_number.cat_food", "13", { friendly_name: "Cat food", min: 0, max: 60, step: 1, unit_of_measurement: "cans", icon: "mdi:food-variant" }],
     ["person.alex", "home", { friendly_name: "Alex", entity_picture: null }],
     ["person.mia", "home", { friendly_name: "Mia", entity_picture: null }],
     ["person.leo", "School", { friendly_name: "Leo", entity_picture: null }],
@@ -445,7 +459,7 @@ export const NAMES_DE = {
     "sensor.utility_leak_battery": "Wassersensor HWR", "todo.shopping": "Einkaufsliste", "sensor.waste_paper": "Papier",
     "sensor.waste_organic": "Bio", "sensor.waste_residual": "Restmüll", "sensor.waste_recycling": "Gelber Sack", "sensor.market_square": "Marktplatz", "sensor.central_station": "Hauptbahnhof",
     "input_boolean.guest_mode": "Gäste", "input_boolean.vacation": "Urlaub", "scene.movie_night": "Filmabend", "scene.good_night": "Gute Nacht",
-    "counter.coffee_capsules": "Kaffeekapseln", "input_datetime.alarm_clock": "Wecker", "weather.home": "Zuhause",
+    "counter.coffee_capsules": "Kaffeekapseln", "input_datetime.alarm_clock": "Wecker", "input_datetime.cats_fed": "Katzen gefüttert", "input_datetime.cats_litter": "Katzenklo", "input_datetime.cats_water": "Katzenwasser", "input_datetime.cats_clean": "Großreinigung Klo", "input_number.cat_food": "Katzenfutter", "weather.home": "Zuhause",
     "sensor.car_battery": "Akku Auto", "sensor.car_range": "Reichweite", "lock.car": "Autotüren", "device_tracker.car": "Standort Auto",
     "sensor.printer_status": "3D-Drucker", "sensor.aquarium_temperature": "Wasser Aquarium", "switch.aquarium_light": "Aquarienlicht",
     "switch.aquarium_moonlight": "Mondlicht", "switch.aquarium_pump": "Pumpe", "switch.aquarium_heater": "Heizstab", "remote.living_room_tv": "Google TV",

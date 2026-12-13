@@ -3,13 +3,15 @@ title: M3 Pet Card
 type: m3-pet-card
 category: household
 display: Pet
-summary: Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the card
+summary: Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the editor
 table_order: 22
 section_order: 67
 ---
 
 Who fed the cats this morning, is the litter box due, when was the last deep
 clean? One card per animal answers all of it at a glance.
+
+<img src="docs/images/pet-card.png" alt="Pet Card: two cats, the morning feeding done, the food stock, the litter box and water rings and the deep clean bar" width="440">
 
 - **Feeding today:** one button per feeding. A button turns amber when that
   feeding is due and shows a check once it is done ("at 07:10").
