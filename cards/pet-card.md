@@ -134,22 +134,12 @@ the stock ÷ (portion × feedings a day).
 
 Without `food` there is no row.
 
-### Quick settings and notifications
+### Notifications
 
-The sliders button in the header opens a panel inside the card. It is not a
-popup. It has two parts:
-
-- **Quick settings** (`show_quick_settings: true`) change values that live
-  in helpers:
-  - feedings per day (`feedings_entity`, an `input_select` or `input_number`)
-  - the portion (`food.portion` as an `input_number`)
-  - the unit (`food.unit_entity`)
-
-  Without such helpers this part stays away. The card config itself can only
-  be changed in the editor.
-- **Notifications** (for administrators) are a Home Assistant automation that
-  the card sets up and keeps its settings in. Change them in the card or in
-  the editor. Each can be switched on or off:
+Everything is set in the card's editor, as on the other cards. The
+notifications are a Home Assistant automation that the card sets up and keeps
+its settings in. They are set in the editor's **Notifications** panel, by an
+administrator. Each can be switched on or off:
 
 | Notification | What it does |
 | --- | --- |
@@ -166,7 +156,7 @@ popup. It has two parts:
 A reminder on the phone replaces the previous one and disappears once the
 task is done, by tap or from anywhere else. "Send a test" sends the daily
 recap right away. If the card changes later (a new task, another helper), the
-panel says so: saving again brings the automation up to date.
+editor says so: saving again brings the automation up to date.
 
 <details>
 <summary>Helpers, NFC tags and options</summary>
@@ -259,9 +249,7 @@ actions:
 | `day_start` | string | `00:00` | When a new day begins |
 | `tasks` | list | the preset | The other tasks, see above |
 | `food` | object | – | The stock, see above |
-| `show_quick_settings` | boolean | `false` | Quick settings in the header's panel |
-| `feedings_entity` | string | – | Helper with the feedings per day, for the quick settings |
-| `show_notify_settings` | boolean | `true` | Notifications in the header's panel (administrators only) |
+| `feedings_entity` | string | – | Helper with the feedings per day |
 | `notify_automation_id` | string | written by the editor | The automation the notifications live in |
 | `show_hint` | boolean | `false` | "Tap to tick off" at the foot |
 | `show_header` | boolean | `true` | The header |

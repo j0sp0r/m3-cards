@@ -5,8 +5,7 @@ import { RADIUS } from "../shared/tokens";
 import { localize, type TranslationKey } from "../localize";
 import { automationStatus, saveNotifyAutomation, setAutomationEnabled, type NotifyAutomationSpec } from "../shared/notify-editor";
 import { showSnackbar } from "../shared/snackbar";
-import { feedingCount, parseHm, type ResolvedTask } from "../shared/pet-tasks";
-import { readNumber } from "../shared/pet-food";
+import { parseHm, type ResolvedTask } from "../shared/pet-tasks";
 import {
   DEFAULT_PET_NOTIFY,
   petNotifyAutomation,
@@ -15,8 +14,7 @@ import {
   type PetNotifyTexts,
 } from "../shared/pet-notify";
 
-// The part of the pet card that folds open under its header: quick settings
-// for the values that live in helpers, and the notifications.
+// The pet card's notifications, shown in its editor.
 //
 // The notifications are one automation per card, and the automation is also
 // where their settings are kept — a dashboard cannot write its own card
@@ -93,7 +91,6 @@ export class M3PetPanel extends LitElement {
   @property({ attribute: false }) public config?: M3PetCardConfig;
   @property({ attribute: false }) public tasks: ResolvedTask[] = [];
   @property({ attribute: false }) public automationId = "";
-  @property({ attribute: false }) public showQuick = false;
   @property({ attribute: false }) public showNotify = true;
 
   @state() private _load: LoadState = "idle";
@@ -231,104 +228,6 @@ export class M3PetPanel extends LitElement {
     }
   }
 
-  // ---- quick settings -----------------------------------------------------------
-
-  private async _setFeedings(n: number): Promise<void> {
-    const id = this.config?.feedings_entity;
-    const st = id ? this.hass?.states[id] : undefined;
-    if (!this.hass || !id || !st) return;
-    try {
-      if (id.startsWith("input_number.")) {
-        await this.hass.callService("input_number", "set_value", { value: n }, { entity_id: id });
-      } else {
-        const options = (st.attributes.options as string[] | undefined) ?? [];
-        const option = options.find((o) => parseInt(o, 10) === n);
-        if (option) await this.hass.callService(id.split(".")[0], "select_option", { option }, { entity_id: id });
-      }
-    } catch {
-      showSnackbar({ message: this._t("pet_snack_failed"), tone: "error" });
-    }
-  }
-
-  private async _stepPortion(dir: 1 | -1): Promise<void> {
-    const id = this.config?.food?.portion;
-    if (!this.hass || typeof id !== "string") return;
-    const st = this.hass.states[id];
-    const value = readNumber(st?.state);
-    if (value === undefined) return;
-    const step = readNumber(st.attributes.step) ?? 1;
-    const min = readNumber(st.attributes.min) ?? 0;
-    const max = readNumber(st.attributes.max) ?? Number.MAX_SAFE_INTEGER;
-    const next = Math.min(max, Math.max(min, Math.round((value + dir * step) * 1000) / 1000));
-    try {
-      await this.hass.callService("input_number", "set_value", { value: next }, { entity_id: id });
-    } catch {
-      showSnackbar({ message: this._t("pet_snack_failed"), tone: "error" });
-    }
-  }
-
-  private async _setUnit(option: string): Promise<void> {
-    const id = this.config?.food?.unit_entity;
-    if (!this.hass || !id) return;
-    await this.hass.callService(id.split(".")[0], "select_option", { option }, { entity_id: id });
-  }
-
-  private _renderQuick(): TemplateResult | typeof nothing {
-    const cfg = this.config;
-    if (!this.showQuick || !cfg || !this.hass) return nothing;
-    const feedSt = cfg.feedings_entity ? this.hass.states[cfg.feedings_entity] : undefined;
-    const portionId = typeof cfg.food?.portion === "string" ? cfg.food.portion : undefined;
-    const portionSt = portionId ? this.hass.states[portionId] : undefined;
-    const unitSt = cfg.food?.unit_entity ? this.hass.states[cfg.food.unit_entity] : undefined;
-    if (!feedSt && !portionSt && !unitSt) return nothing;
-    const count = feedSt ? feedingCount(feedSt.state) : 1;
-    const unitOptions = (unitSt?.attributes.options as string[] | undefined) ?? [];
-    return html`<section class="block" aria-label=${this._t("pet_qs_title")}>
-      <div class="block-title">${this._t("pet_qs_title")}</div>
-      ${feedSt
-        ? html`<div class="field">
-            <span class="field-label" id="feedings">${this._t("pet_qs_feedings")}</span>
-            <div class="segmented" role="radiogroup" aria-labelledby="feedings">
-              ${[1, 2, 3].map(
-                (n) => html`<button
-                  role="radio"
-                  aria-checked=${count === n ? "true" : "false"}
-                  class=${count === n ? "on" : ""}
-                  @click=${() => this._setFeedings(n)}
-                >
-                  ${count === n ? html`<ha-icon icon="mdi:check"></ha-icon>` : nothing}${n}×
-                </button>`,
-              )}
-            </div>
-          </div>`
-        : nothing}
-      ${portionSt
-        ? html`<div class="field">
-            <span class="field-label">${this._t("pet_qs_portion")}</span>
-            <div class="stepper">
-              <button aria-label="−" @click=${() => this._stepPortion(-1)}><ha-icon icon="mdi:minus"></ha-icon></button>
-              <span class="stepper-value" aria-live="polite">${portionSt.state} ${String(portionSt.attributes.unit_of_measurement ?? "")}</span>
-              <button aria-label="+" @click=${() => this._stepPortion(1)}><ha-icon icon="mdi:plus"></ha-icon></button>
-            </div>
-          </div>`
-        : nothing}
-      ${unitSt && unitOptions.length
-        ? html`<div class="field">
-            <span class="field-label">${this._t("pet_qs_unit")}</span>
-            <div class="chips">
-              ${unitOptions.map(
-                (o) => html`<button class="chip ${unitSt.state === o ? "on" : ""}" aria-pressed=${unitSt.state === o ? "true" : "false"} @click=${() => this._setUnit(o)}>
-                  ${o}
-                </button>`,
-              )}
-            </div>
-          </div>`
-        : nothing}
-    </section>`;
-  }
-
-  // ---- notifications ----------------------------------------------------------
-
   private _switch(key: keyof PetNotifySettings, label: string, extra?: TemplateResult): TemplateResult {
     const on = this._settings[key] === true;
     return html`<div class="opt ${on ? "on" : ""}">
@@ -460,10 +359,9 @@ export class M3PetPanel extends LitElement {
   }
 
   protected render() {
-    const quick = this._renderQuick();
     const notify = this._renderNotify();
-    if (quick === nothing && notify === nothing) return nothing;
-    return html`<div class="panel">${quick}${notify}</div>`;
+    if (notify === nothing) return nothing;
+    return html`<div class="panel">${notify}</div>`;
   }
 
   static styles = css`

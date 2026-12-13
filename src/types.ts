@@ -5717,14 +5717,10 @@ export interface M3PetCardConfig extends DetailModeConfig {
   /** Replaces the animal's preset, an empty list too. A task with id `feeding` replaces the feeding. */
   tasks?: PetTaskConfig[];
   food?: PetFoodConfig;
-  /** The sliders button in the header for the quick settings. Default false. */
-  show_quick_settings?: boolean;
   /** An input_select or input_number holding the feedings per day. */
   feedings_entity?: string;
   /** "Antippen hakt ab" at the foot. Default false. */
   show_hint?: boolean;
-  /** The notification settings button in the header. Default true. */
-  show_notify_settings?: boolean;
   /** The automation the notification settings live in. Written by the editor. */
   notify_automation_id?: string;
   show_header?: boolean;

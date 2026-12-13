@@ -452,7 +452,7 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
       ${this._panel(
         this._t("pet_n_title"),
         "mdi:bell-outline",
-        html`<m3-pet-panel .hass=${this.hass} .config=${c} .tasks=${resolved} .automationId=${petAutomationId(c, resolved)} .showQuick=${false} .showNotify=${true}></m3-pet-panel>
+        html`<m3-pet-panel .hass=${this.hass} .config=${c} .tasks=${resolved} .automationId=${petAutomationId(c, resolved)}></m3-pet-panel>
           <p class="hint">${this._t("editor_pet_notify_hint")}</p>`,
       )}
       ${this._panel(
@@ -460,15 +460,11 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
         "mdi:palette-outline",
         this._form(
           {
-            show_quick_settings: c.show_quick_settings === true,
-            show_notify_settings: c.show_notify_settings !== false,
             show_hint: c.show_hint === true,
             show_header: c.show_header !== false,
             glass_background: c.glass_background !== false,
           },
           [
-            { name: "show_quick_settings", selector: { boolean: {} } },
-            { name: "show_notify_settings", selector: { boolean: {} } },
             { name: "show_hint", selector: { boolean: {} } },
             { name: "show_header", selector: { boolean: {} } },
             { name: "glass_background", selector: { boolean: {} } },
@@ -476,8 +472,6 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
           (e) => {
             const v = e.detail.value as Record<string, boolean>;
             this._patch({
-              show_quick_settings: v.show_quick_settings ? true : undefined,
-              show_notify_settings: v.show_notify_settings ? undefined : false,
               show_hint: v.show_hint ? true : undefined,
               show_header: v.show_header ? undefined : false,
               glass_background: v.glass_background ? undefined : false,

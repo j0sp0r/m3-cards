@@ -41,7 +41,6 @@ import {
   type SlotState,
 } from "./shared/pet-tasks";
 import { afterFeeding, afterRefill, defaultRefill, formatAmount, reachDays, readNumber } from "./shared/pet-food";
-import { petAutomationId } from "./pet/pet-panel";
 import { localize, type TranslationKey } from "./localize";
 
 // Looking after a pet: today's feedings, the daily chores (litter, water, a
@@ -51,9 +50,8 @@ import { localize, type TranslationKey } from "./localize";
 // tag or from a notification — so the card holds no state of its own and two
 // cards for two animals never interfere.
 //
-// The settings in the header open in the card, not in a popup: quick settings
-// for values that live in helpers, and the notifications, which live in the
-// automation they configure (see pet/pet-panel.ts).
+// Everything is set in the card's editor, as on the other cards. The
+// notifications live in the automation they configure (see pet/pet-panel.ts).
 
 console.info(
   `%c M3-PET-CARD %c v${CARD_VERSION} `,
@@ -88,7 +86,6 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: M3PetCardConfig;
   @state() private _now = Date.now();
-  @state() private _panel = false;
   @state() private _confirm?: ConfirmRequest;
   @state() private _foodEdit = false;
   @state() private _foodDraft = "";
@@ -586,7 +583,6 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
     const slotViews = views.filter((v) => v.task.type === "slots" && !v.task.feeding);
     const layout = gridLayout(tasks);
     const viewOf = (t: ResolvedTask) => views.find((v) => v.task === t)!;
-    const canPanel = this._panelAvailable;
     const next = this._next(views);
     const name = cfg.name ?? this._t(`pet_default_name_${type}` as TranslationKey);
 
@@ -605,33 +601,9 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
                   subtitle: html`<span class="mood-text">${this._subtitle(mood, open)}</span>`,
                   right: html`<div class="head-right">
                     ${next ? html`<span class="next">${next}</span>` : nothing}
-                    ${canPanel
-                      ? html`<button
-                          class="icon-btn ${this._panel ? "on" : ""}"
-                          aria-expanded=${this._panel ? "true" : "false"}
-                          aria-label=${this._t(this._panel ? "pet_panel_close" : "pet_panel_open")}
-                          title=${this._t(this._panel ? "pet_panel_close" : "pet_panel_open")}
-                          @click=${(e: Event) => {
-                            e.stopPropagation();
-                            this._panel = !this._panel;
-                          }}
-                        >
-                          <ha-icon icon=${this._panel ? "mdi:close" : "mdi:tune-variant"}></ha-icon>
-                        </button>`
-                      : nothing}
                   </div>`,
                 })}
               </div>`}
-          ${this._panel && canPanel
-            ? html`<m3-pet-panel
-                .hass=${this.hass}
-                .config=${cfg}
-                .tasks=${tasks}
-                .automationId=${petAutomationId(cfg, tasks)}
-                .showQuick=${cfg.show_quick_settings === true}
-                .showNotify=${cfg.show_notify_settings !== false}
-              ></m3-pet-panel>`
-            : nothing}
           ${this._renderSlotGroup(feeding, this._t("pet_feed_today"))} ${this._renderFood(tasks)}
           ${slotViews.map((v) => this._renderSlotGroup(v, this._t("pet_task_today").replace("{task}", v.task.name)))}
           ${layout.tiles.length
@@ -649,16 +621,6 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         ${renderConfirmDialog({ request: this._confirm, host: this, onCancel: () => (this._confirm = undefined) })}
       </ha-card>
     `;
-  }
-
-  /** The header's settings button: quick settings with a helper, or notifications. */
-  private get _panelAvailable(): boolean {
-    const cfg = this._config!;
-    const quick =
-      cfg.show_quick_settings === true &&
-      (!!cfg.feedings_entity || typeof cfg.food?.portion === "string" || !!cfg.food?.unit_entity);
-    const notify = cfg.show_notify_settings !== false && !!this.hass?.user?.is_admin;
-    return quick || notify;
   }
 
   private _toneOfSlot(s: SlotState): ToneName {
