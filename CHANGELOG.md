@@ -66,6 +66,16 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Cover card, `show_since`:** "Closed · since 12:00" in the header. Thanks,
   @inspectorgit (#139).
 
+- **Cover card, `icon_states`:** the header icon and its colour follow a
+  state, first match wins: the cover's own, an attribute such as
+  `current_position`, or another entity's (`icon_entity`), a problem sensor
+  for one. The controls keep the accent. Thanks, @nicknol (#156).
+
+- **Cover card, `chips`:** readings and buttons at the foot of the card, as on
+  the appliance card: whether the shading automation is on, with a tap to
+  switch it, or a blocked motor in red. Both in the editor. Thanks, @nicknol
+  (#155).
+
 - **Openings card, covers:** a cover counts as open above `cover_open_above`
   percent, or by its state without a position; `include_covers` lets
   discovery take them. Thanks, @joselsegura (#137).

@@ -56,6 +56,12 @@ entity: cover.living_room
 | `travel_time` | number | `0` | Seconds end-to-end for position-less devices (optimistic feedback) |
 | `show_master` | boolean | `true` | Master controls in group mode |
 | `row_tap_action` | `more-info` \| `toggle` | `more-info` | Tap on a group row |
+| `icon_states` | list | – | Header icon and colour by state, first match wins: `value`, `regex`, `above` or `below`, then `icon` and `color`; a rule with no condition catches the rest. Only the icon well and the position chip take the colour, the controls keep the accent |
+| `icon_entity` | string | the cover | The entity `icon_states` is matched against — a problem sensor, say. A group needs one |
+| `icon_attribute` | string | – | Match this attribute instead of the state, e.g. `current_position` (after `invert_position`) |
+| `chips` | list | – | Readings and buttons at the foot of the card, as on the appliance card: any entity, its state, its own rules and `tap_action` — an automation to switch on and off, a blocked motor in red |
+| `chip_style` | `pill` \| `tile` | `pill` | How the chips show |
+| `tile_appearance` | `auto` \| `active` \| `inactive` | `auto` | How tiles show themselves, as on the appliance card |
 
 > **No cover integration?** A Home Assistant template cover can bundle two
 > switches into one `cover` entity, unlocking the position/preview features.

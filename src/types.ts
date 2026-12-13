@@ -2338,6 +2338,18 @@ export interface M3CoverCardConfig extends DetailModeConfig {
   device_class?: string;
   /** "Closed · since 12:00" in the header, from the entity's last change (#139). */
   show_since?: boolean;
+  /**
+   * Header icon and colour by state (#156), first match wins. Matched against
+   * `icon_entity` (default: the cover itself), or its `icon_attribute` when
+   * set — `current_position`, say. A rule's `label` is not used.
+   */
+  icon_states?: StatusRule[];
+  icon_entity?: string;
+  icon_attribute?: string;
+  /** Readings and buttons at the foot of the card, as on the appliance card (#155). */
+  chips?: (ApplianceChipConfig | InfoChipHeading)[];
+  chip_style?: "pill" | "tile";
+  tile_appearance?: "auto" | "active" | "inactive";
   show_preview?: boolean;
   /**
    * How the preview draws the cover (#51): `auto` by device class (a curtain

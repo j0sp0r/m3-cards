@@ -5,11 +5,14 @@ import type {
   LovelaceCardEditor,
   M3CoverCardConfig,
   CoverEntityConfig,
+  StatusRule,
 } from "./types";
 import { DEFAULT_COVER_RADIUS } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
+import { chipsEditorStyles, renderChipsEditor } from "./shared/info-chips-editor";
+import { renderStateRulesEditor, stateRulesEditorStyles } from "./shared/state-rules-editor";
 import {
   initAppearanceState,
   radiusPresetPatch,
@@ -225,6 +228,8 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
       icon: "editor_icon",
       show_preview: "editor_cover_show_preview",
       show_since: "editor_cover_show_since",
+      icon_entity: "editor_cover_icon_entity",
+      icon_attribute: "editor_cover_icon_attribute",
       slider_style: "editor_cover_slider_style",
       preview_style: "editor_cover_preview_style",
       button_layout: "editor_cover_button_layout",
@@ -276,6 +281,82 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
   private _removeEntity(index: number): void {
     if (!this._config) return;
     this._emit({ ...this._config, entities: this._entities.filter((_, i) => i !== index) });
+  }
+
+  /** Sets a key, or drops it when cleared, so the card's default applies again. */
+  private _setOptional<K extends keyof M3CoverCardConfig>(key: K, value: M3CoverCardConfig[K] | undefined): void {
+    if (!this._config) return;
+    const { [key]: _drop, ...rest } = this._config;
+    const empty = value === undefined || value === "" || (Array.isArray(value) && !value.length);
+    this._emit((empty ? rest : { ...rest, [key]: value }) as M3CoverCardConfig);
+  }
+
+  /** Header icon by state (#156): which entity and attribute, then the rules. */
+  private _renderIconStates() {
+    const cfg = this._config!;
+    const group = cfg.mode === "group";
+    const source = cfg.icon_entity || (group ? undefined : cfg.entity);
+    const schema: SchemaEntry[] = [
+      { name: "icon_entity", selector: { entity: {} } },
+      ...(source ? [{ name: "icon_attribute", selector: { attribute: { entity_id: source } } }] : []),
+    ];
+    return html`
+      <ha-expansion-panel outlined .header=${this._t("editor_cover_icon_states")}>
+        <ha-icon slot="leading-icon" icon="mdi:palette-swatch-outline"></ha-icon>
+        <div class="panel-content">
+          <ha-form
+            .hass=${this.hass}
+            .data=${{ icon_entity: cfg.icon_entity ?? "", icon_attribute: cfg.icon_attribute ?? "" }}
+            .schema=${schema}
+            .computeLabel=${this._computeLabel}
+            @value-changed=${(ev: CustomEvent) => {
+              ev.stopPropagation();
+              const v = ev.detail.value as { icon_entity?: string; icon_attribute?: string };
+              const next = { ...cfg } as M3CoverCardConfig;
+              for (const key of ["icon_entity", "icon_attribute"] as const) {
+                if (v[key]) next[key] = v[key];
+                else delete next[key];
+              }
+              // An attribute picked for another entity means nothing on the new one.
+              if ((v.icon_entity ?? "") !== (cfg.icon_entity ?? "")) delete next.icon_attribute;
+              this._emit(next);
+            }}
+          ></ha-form>
+          ${renderStateRulesEditor({
+            hass: this.hass,
+            rules: cfg.icon_states ?? [],
+            onChange: (rules: StatusRule[]) => this._setOptional("icon_states", rules),
+            t: (k) => this._t(k),
+            hint: "editor_cover_icon_states_hint",
+            withLabel: false,
+          })}
+        </div>
+      </ha-expansion-panel>
+    `;
+  }
+
+  private _renderChips() {
+    const cfg = this._config!;
+    return html`
+      <ha-expansion-panel outlined .header=${this._t("editor_appliance_chips")}>
+        <ha-icon slot="leading-icon" icon="mdi:card-text-outline"></ha-icon>
+        <div class="panel-content">
+          ${renderChipsEditor({
+            hass: this.hass,
+            chips: cfg.chips,
+            style: cfg.chip_style,
+            t: (k) => this._t(k),
+            computeLabel: this._computeLabel,
+            onChange: (chips) => this._setOptional("chips", chips),
+            onStyleChange: (style) => this._setOptional("chip_style", style),
+            tileAppearance: cfg.tile_appearance,
+            onTileAppearanceChange: (value) => this._setOptional("tile_appearance", value),
+            renderRules: (rules, set) =>
+              renderStateRulesEditor({ hass: this.hass, rules, onChange: set, t: (k) => this._t(k) }),
+          })}
+        </div>
+      </ha-expansion-panel>
+    `;
   }
 
   private _colorChanged(field: "accent_color" | "text_color" | "secondary_text_color" | "card_background", value: string): void {
@@ -429,6 +510,8 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </ha-expansion-panel>
 
+        ${this._renderIconStates()} ${this._renderChips()}
+
         <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
@@ -486,6 +569,8 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
 
   static styles = [
     editorStyles,
+    chipsEditorStyles,
+    stateRulesEditorStyles,
     css`
       .sensor-row {
         display: flex;

@@ -8,6 +8,8 @@ import type {
   CoverEntityConfig,
   LovelaceCard,
   LovelaceCardEditor,
+  HaActionConfig,
+  StatusRule,
 } from "./types";
 import {
   CARD_VERSION,
@@ -32,6 +34,9 @@ import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
+import { findStateRule, numericState } from "./shared/state-rules";
+import { infoChipStyles, renderInfoChips } from "./shared/info-chips";
+import { navigateTo, runHaAction } from "./shared/actions";
 
 console.info(
   `%c M3-COVER-CARD %c v${CARD_VERSION} `,
@@ -93,6 +98,8 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       this._config?.down_entity,
       this._config?.stop_entity,
       ...listEntities(this._config?.entities),
+      this._config?.icon_entity,
+      ...(this._config?.chips ?? []).map((c) => ("entity" in c ? c.entity : undefined)),
     ]);
   }
 
@@ -416,6 +423,60 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     return this._config?.accent_color ? resolveThemeColor(this._config.accent_color) : DEFAULT_COVER_ACCENT;
   }
 
+  /**
+   * The `icon_states` rule that matches now (#156), against `icon_entity` or
+   * the cover, or that entity's `icon_attribute`. A group has no cover of its
+   * own, so there the rules need an `icon_entity`.
+   */
+  private _iconRule(): StatusRule | undefined {
+    const cfg = this._config;
+    if (!cfg?.icon_states?.length) return undefined;
+    const own = cfg.mode !== "group" && !this._isSwitchPair() ? cfg.entity : undefined;
+    const entity = cfg.icon_entity || own;
+    const st = entity ? this.hass?.states[entity] : undefined;
+    if (!st) return undefined;
+    let raw: string;
+    if (cfg.icon_attribute) {
+      const value = st.attributes?.[cfg.icon_attribute];
+      if (value === undefined || value === null) return undefined;
+      raw = String(value);
+      // The position the card shows is the one the rules are written against.
+      if (entity === own && cfg.icon_attribute === "current_position" && cfg.invert_position) {
+        const n = Number(value);
+        if (Number.isFinite(n)) raw = String(100 - Math.round(n));
+      }
+    } else {
+      raw = st.state;
+    }
+    return findStateRule(cfg.icon_states, raw, numericState(raw));
+  }
+
+  private _run(action: HaActionConfig | undefined, entityId: string | undefined): void {
+    if (!this.hass) return;
+    runHaAction(this.hass, action ?? (entityId ? { action: "more-info" } : { action: "none" }), {
+      source: this,
+      entityId,
+      fireMoreInfo: (id) => {
+        if (id) openEntityDetail(this, id);
+      },
+      navigate: (path) => navigateTo(this, path),
+    });
+  }
+
+  /** Further readings at the foot of the card, as on the appliance card (#155). */
+  private _renderChips(): unknown {
+    const chips = renderInfoChips(this._config?.chips, {
+      host: this,
+      hass: this.hass,
+      language: this._language,
+      style: this._config?.chip_style,
+      tileAppearance: this._config?.tile_appearance,
+      accent: this._accent(),
+      run: (action, entityId) => this._run(action, entityId),
+    });
+    return chips === nothing ? nothing : html`<div class="chips">${chips}</div>`;
+  }
+
   private _renderButtonRow(m: CoverModel, compact: boolean): unknown {
     const f = m.features;
     const canOpen = f & COVER_FEATURE.OPEN;
@@ -602,7 +663,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         : undefined;
     return html`
       ${renderCardHeader({
-        icon: m.icon,
+        icon: this._iconRule()?.icon || m.icon,
         name: m.name,
         subtitle: [this._statusText(m), this._sinceText(m)].filter(Boolean).join(" · "),
         shape: this._config?.shape_by_state === true ? m.available && this._isOpen(m) : undefined,
@@ -628,7 +689,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
             </div>
             ${this._renderSlider(m)}
           `}
-      ${this._renderTilt(m)}
+      ${this._renderTilt(m)} ${this._renderChips()}
     `;
   }
 
@@ -692,7 +753,11 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     const models = this._groupModels();
     const openCount = models.filter((m) => this._isOpen(m)).length;
     const name = this._config?.name || this._t("cover_group_default_name");
-    const icon = this._config?.icon || COVER_DEVICE_ICONS[this._iconClass()] || DEFAULT_COVER_ICON;
+    const icon =
+      this._iconRule()?.icon ||
+      this._config?.icon ||
+      COVER_DEVICE_ICONS[this._iconClass()] ||
+      DEFAULT_COVER_ICON;
     const subtitle = this._t("cover_group_subtitle")
       .replace("{n}", String(models.length))
       .replace("{m}", String(openCount));
@@ -714,6 +779,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
           `
         : nothing}
       <div class="grp-list">${models.map((m) => this._renderGroupRow(m))}</div>
+      ${this._renderChips()}
     `;
   }
 
@@ -728,10 +794,16 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     }
 
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(this._config);
-    const accent = this._accent();
+    // A matching icon rule recolours the header icon only, not the controls.
+    const ruleColor = this._iconRule()?.color;
+    const accent = ruleColor ? resolveThemeColor(ruleColor) : this._accent();
     // Resolved rather than a CSS mix, so the glyph on it can be measured.
     const iconWellCss = tintOn(this, accent, undefined, 20);
+    // The buttons and the tilt value fall back to the icon colour; with a rule
+    // they keep the colour they had without one.
+    const baseAccent = this._accent();
     const cssVars = buildCssVars({
+      "cv-accent": ruleColor ? foregroundOn(baseAccent, tintOn(this, baseAccent, undefined, 20)) : undefined,
       "m3p-icon-color": foregroundOn(accent, iconWellCss),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
@@ -768,6 +840,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
   static styles = [
     glassCardStyles,
     cardHeaderStyles,
+    infoChipStyles,
     css`
       /* No status text (e.g. a switch pair with no feedback) — hide the line
          entirely instead of leaving a gap. */

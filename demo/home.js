@@ -398,6 +398,7 @@ function loose() {
     // A stop's live departures, shaped like the Berlin Transport integration's; the sim keeps them moving.
     ["sensor.market_square", "", { friendly_name: "Market Square", icon: "mdi:bus", departures: [] }],
     ["sensor.central_station", "", { friendly_name: "Central Station", icon: "mdi:train", next_departures: [] }],
+    ["automation.bedroom_shading", "on", { friendly_name: "Bedroom shading", icon: "mdi:robot", last_triggered: ago(240) }],
     ["input_boolean.guest_mode", "off", { friendly_name: "Guest mode", icon: "mdi:account-multiple" }],
     ["input_boolean.vacation", "off", { friendly_name: "Vacation", icon: "mdi:airplane" }],
     ["scene.movie_night", "2026-01-01T00:00:00", { friendly_name: "Movie night", icon: "mdi:movie-open" }],
@@ -459,7 +460,7 @@ export const NAMES_DE = {
     "sensor.utility_leak_battery": "Wassersensor HWR", "todo.shopping": "Einkaufsliste", "sensor.waste_paper": "Papier",
     "sensor.waste_organic": "Bio", "sensor.waste_residual": "Restmüll", "sensor.waste_recycling": "Gelber Sack", "sensor.market_square": "Marktplatz", "sensor.central_station": "Hauptbahnhof",
     "input_boolean.guest_mode": "Gäste", "input_boolean.vacation": "Urlaub", "scene.movie_night": "Filmabend", "scene.good_night": "Gute Nacht",
-    "counter.coffee_capsules": "Kaffeekapseln", "input_datetime.alarm_clock": "Wecker", "input_datetime.cats_fed": "Katzen gefüttert", "input_datetime.cats_litter": "Katzenklo", "input_datetime.cats_water": "Katzenwasser", "input_datetime.cats_clean": "Großreinigung Klo", "input_number.cat_food": "Katzenfutter", "weather.home": "Zuhause",
+    "counter.coffee_capsules": "Kaffeekapseln", "input_datetime.alarm_clock": "Wecker", "input_datetime.cats_fed": "Katzen gefüttert", "input_datetime.cats_litter": "Katzenklo", "input_datetime.cats_water": "Katzenwasser", "input_datetime.cats_clean": "Großreinigung Klo", "input_number.cat_food": "Katzenfutter", "automation.bedroom_shading": "Beschattung Schlafzimmer", "weather.home": "Zuhause",
     "sensor.car_battery": "Akku Auto", "sensor.car_range": "Reichweite", "lock.car": "Autotüren", "device_tracker.car": "Standort Auto",
     "sensor.printer_status": "3D-Drucker", "sensor.aquarium_temperature": "Wasser Aquarium", "switch.aquarium_light": "Aquarienlicht",
     "switch.aquarium_moonlight": "Mondlicht", "switch.aquarium_pump": "Pumpe", "switch.aquarium_heater": "Heizstab", "remote.living_room_tv": "Google TV",

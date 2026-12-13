@@ -444,6 +444,7 @@ export class Sim {
         return this.set(id, attrs.brightness === 0 ? "off" : "on", attrs);
       }
       case "switch":
+      case "automation":
       case "input_boolean":
         return this.set(id, service === "toggle" ? toggle() : service === "turn_on" ? "on" : "off");
       case "fan":

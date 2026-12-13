@@ -20,6 +20,7 @@ import {
   type SchemaEntry,
 } from "./shared/editor-helpers";
 import { chipsEditorStyles, renderChipsEditor } from "./shared/info-chips-editor";
+import { renderStateRulesEditor, stateRulesEditorStyles } from "./shared/state-rules-editor";
 import {
   initAppearanceState,
   radiusPresetPatch,
@@ -67,16 +68,6 @@ interface ListEntry {
   states?: StatusRule[];
   [key: string]: unknown;
 }
-
-/** Which single condition a rule carries, derived from the keys it has. */
-type ConditionKind = "value" | "regex" | "above" | "below" | "else";
-
-const CONDITION_KEYS: Record<Exclude<ConditionKind, "else">, keyof StatusRule> = {
-  value: "value",
-  regex: "regex",
-  above: "above",
-  below: "below",
-};
 
 const ALL_BLOCKS: ApplianceBlock[] = ["progress", "sliders", "selects", "buttons", "chips", "cards"];
 
@@ -495,31 +486,6 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
 
   // ---- status rules ---------------------------------------------------------
 
-  private _conditionKind(rule: StatusRule): ConditionKind {
-    for (const kind of ["value", "regex", "above", "below"] as const) {
-      if (rule[CONDITION_KEYS[kind]] !== undefined) return kind;
-    }
-    return "else";
-  }
-
-  private _ruleSchema(kind: ConditionKind): SchemaEntry[] {
-    const condition: SchemaEntry[] =
-      kind === "value"
-        ? [{ name: "value", selector: { text: {} } }]
-        : kind === "regex"
-          ? [{ name: "regex", selector: { text: {} } }]
-          : kind === "above"
-            ? [{ name: "above", selector: { number: { mode: "box", step: "any" } } }]
-            : kind === "below"
-              ? [{ name: "below", selector: { number: { mode: "box", step: "any" } } }]
-              : [];
-    return [
-      ...condition,
-      { name: "label", selector: { text: {} } },
-      { name: "icon", selector: { icon: {} } },
-    ];
-  }
-
   /**
    * The rule list UI, shared by the card's own `states` and by every chip's.
    * Both are the same rule shape, so they get the same editor rather than two
@@ -529,70 +495,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
     rules: StatusRule[],
     onChange: (rules: StatusRule[]) => void,
   ): TemplateResult {
-    const setCondition = (index: number, kind: ConditionKind): void => {
-      const next = [...rules];
-      const rule: Record<string, unknown> = { ...next[index] };
-      // Exactly one condition key survives a switch. Leaving the old one behind
-      // would make the rule match on something the editor no longer shows.
-      for (const key of Object.values(CONDITION_KEYS)) delete rule[key];
-      if (kind === "value" || kind === "regex") rule[kind] = "";
-      else if (kind !== "else") rule[kind] = 0;
-      next[index] = rule as StatusRule;
-      onChange(next);
-    };
-
-    return html`
-      <div class="hint">${this._t("editor_appliance_states_hint")}</div>
-      ${rules.map((rule, index) => {
-        const kind = this._conditionKind(rule);
-        return html`
-          <div class="rule-block">
-            <ha-select
-              .label=${this._t("editor_status_rule_condition")}
-              .value=${kind}
-              naturalMenuWidth
-              @selected=${(ev: Event) =>
-                setCondition(index, (ev.target as HTMLSelectElement).value as ConditionKind)}
-              @closed=${(ev: Event) => ev.stopPropagation()}
-            >
-              <mwc-list-item value="value">${this._t("editor_status_rule_value")}</mwc-list-item>
-              <mwc-list-item value="regex">${this._t("editor_status_rule_regex")}</mwc-list-item>
-              <mwc-list-item value="above">${this._t("editor_status_rule_above")}</mwc-list-item>
-              <mwc-list-item value="below">${this._t("editor_status_rule_below")}</mwc-list-item>
-              <mwc-list-item value="else">${this._t("editor_status_preset_none")}</mwc-list-item>
-            </ha-select>
-            <ha-form
-              .hass=${this.hass}
-              .data=${rule}
-              .schema=${this._ruleSchema(kind)}
-              .computeLabel=${this._computeLabel}
-              @value-changed=${(ev: CustomEvent) => {
-                const next = [...rules];
-                next[index] = pruned({
-                  ...next[index],
-                  ...(ev.detail.value as Record<string, unknown>),
-                }) as StatusRule;
-                onChange(next);
-              }}
-            ></ha-form>
-            ${colorRow(this._t("editor_mode_color"), rule.color, (v) => {
-              const next = [...rules];
-              const { color: _drop, ...rest } = next[index];
-              next[index] = v ? { ...rest, color: v } : (rest as StatusRule);
-              onChange(next);
-            })}
-            <ha-button
-              class="remove"
-              @click=${() => onChange(rules.filter((_, i) => i !== index))}
-              >${this._t("editor_appliance_remove")}</ha-button
-            >
-          </div>
-        `;
-      })}
-      <ha-button raised @click=${() => onChange([...rules, { value: "" }])}
-        >${this._t("editor_status_add_rule")}</ha-button
-      >
-    `;
+    return renderStateRulesEditor({ hass: this.hass, rules, onChange, t: (k) => this._t(k) });
   }
 
   // ---- schemas --------------------------------------------------------------
@@ -1150,6 +1053,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
     editorStyles,
     notifyStyles,
     chipsEditorStyles,
+    stateRulesEditorStyles,
     css`
       .entry-block,
       .rule-block {

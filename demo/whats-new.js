@@ -9,11 +9,11 @@ export const WHATS_NEW = {
   date: "2026-12-13",
   /** The release in a sentence or two, for the head of the page. */
   summary: {
-    en: "A pet card for feedings, chores and the food stock. The printer card can take the appliance card's look, the openings card counts covers, the cover card says since when, and every card that gathers entities filters by area and floor.",
-    de: "Eine Haustierkarte für Fütterungen, Aufgaben und den Futtervorrat. Die Druckerkarte kann wie die Gerätekarte aussehen, die Öffnungskarte zählt Rollläden mit, die Rollladenkarte sagt, seit wann, und jede Karte, die Entitäten sammelt, filtert nach Bereich und Etage.",
+    en: "A pet card for feedings, chores and the food stock. The printer card can take the appliance card's look, the openings card counts covers, the cover card says since when and takes icon rules and chips. Every card that gathers entities filters by area and floor.",
+    de: "Eine Haustierkarte für Fütterungen, Aufgaben und den Futtervorrat. Die Druckerkarte kann wie die Gerätekarte aussehen, die Öffnungskarte zählt Rollläden mit, die Rollladenkarte zeigt, seit wann, und bekommt Symbolregeln und Chips. Jede Karte, die Entitäten sammelt, filtert nach Bereich und Etage.",
   },
   /** Counts for the chips beside the summary; a zero hides its chip. */
-  counts: { cards: 1, features: 13 },
+  counts: { cards: 1, features: 15 },
   /**
    * @param t (en, de) => the text in the demo's language
    * @param nav (view key) => that view's path
@@ -48,6 +48,15 @@ export const WHATS_NEW = {
         note: t(
           "New: \"Closed · since 12:00\" in the header. The time if today, the weekday within a week, else the date.",
           "Neu: „Geschlossen · seit 12:00“ im Kopf. Heute die Uhrzeit, innerhalb einer Woche der Wochentag, sonst das Datum.") },
+      { type: "custom:m3-cover-card", entity: "cover.living_room", name: t("Living room", "Wohnzimmer"), icon_attribute: "current_position", variant: "icon_states · chips",
+        icon_states: [{ above: 50, icon: "mdi:window-shutter-open", color: "#f6c344" }, { icon: "mdi:window-shutter", color: "#5c6bc0" }],
+        chips: [
+          { entity: "automation.bedroom_shading", name: t("Shading", "Beschattung"), icon: "mdi:robot", tap_action: { action: "toggle" } },
+          { entity: "binary_sensor.bedroom_window", name: t("Window", "Fenster"), icon: "mdi:window-open-variant", states: [{ value: "on", label: t("Open", "Offen"), color: "#e57368" }, { label: t("Closed", "Zu") }] },
+        ],
+        note: t(
+          "New: the header icon and its colour follow a state, here the position: yellow above half open, blue below. Chips at the foot show and switch whatever belongs to the cover, the shading automation or a window.",
+          "Neu: Symbol und Farbe im Kopf folgen einem Zustand, hier der Position: gelb ab halb offen, darunter blau. Chips am Fuß zeigen und schalten, was zum Rollladen gehört, etwa die Beschattung oder ein Fenster.") },
     ]],
   ],
 };
