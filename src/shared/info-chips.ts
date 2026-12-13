@@ -78,7 +78,15 @@ export function chipStateText(
   const numeric = numericState(raw);
   if (numeric === undefined) return (st && translated(hass, st, raw)) ?? prettifyState(raw);
   const unit = st?.attributes?.unit_of_measurement as string | undefined;
-  const decimals = Math.min(2, (raw.split(/[.,]/)[1] ?? "").length);
+  // The precision set in the entity's settings wins (#153); without one, as
+  // many decimals as the reading has, at most two.
+  const precision = st
+    ? (hass?.entities as Record<string, { display_precision?: number | null }> | undefined)?.[st.entity_id]?.display_precision
+    : undefined;
+  const decimals =
+    typeof precision === "number" && raw === st?.state
+      ? Math.max(0, Math.min(10, precision))
+      : Math.min(2, (raw.split(/[.,]/)[1] ?? "").length);
   const value = formatNumber(language, numeric, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,

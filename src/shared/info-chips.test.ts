@@ -35,3 +35,14 @@ describe("moveChip", () => {
     expect(moveChip(["a", "b", "c"], 0, -1)).toBeUndefined();
   });
 });
+
+describe("chipStateText, display precision (#153)", () => {
+  const power = (state: string) => ({ entity_id: "sensor.power", state, attributes: { unit_of_measurement: "W" } }) as never;
+  it("takes the precision from the entity's settings", () => {
+    const hass = { entities: { "sensor.power": { display_precision: 0 } } } as never;
+    expect(chipStateText(hass, "en", power("412.37"), "412.37")).toBe("412 W");
+  });
+  it("without one keeps the reading's decimals, at most two", () => {
+    expect(chipStateText({ entities: {} } as never, "en", power("412.375"), "412.375")).toBe("412.38 W");
+  });
+});

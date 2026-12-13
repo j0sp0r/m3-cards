@@ -88,7 +88,7 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Card picker:** 38 cards described themselves in German; English is now
   the fallback, German a translation. The detail card has a preview, and the
   heating card's preview shows three rooms, not the whole house. Thanks,
-  @mistic100 (#140).
+  @mistic100 and @tutruie63 (#140, #154).
 
 - **Climate overview, `sort: area`:** kept the order the sensors were found in.
   Both overviews now follow Home Assistant's floors and area order. Thanks,
@@ -96,6 +96,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 - **Lights overview:** icons on a lit tile vanished in light themes. Thanks,
   @nicknol (#152).
+
+- **Info chips:** a number ignored the precision set in the entity's
+  settings and showed up to two decimals. Thanks, @nicknol (#153).
 
 ## [2.17.0] – 2026-12-10
 
