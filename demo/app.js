@@ -275,15 +275,6 @@ function views() {
         { type: "custom:m3-todo-card", entity: "todo.shopping", name: t("Shopping list", "Einkaufsliste") },
         { type: "custom:m3-counter-card", entity: "counter.coffee_capsules" },
       ]],
-      [t("Pets", "Haustiere"), [
-        { type: "custom:m3-pet-card", pet_type: "cat", name: t("Cats", "Katzen"), pets: ["Minka", "Felix"], feedings_per_day: 2, feeding_entity: "input_datetime.cats_fed",
-          tasks: [
-            { id: "litter", name: t("Litter box", "Klo"), icon: "mdi:emoticon-poop", type: "ring", entity: "input_datetime.cats_litter" },
-            { id: "water", name: t("Water", "Wasser"), icon: "mdi:water-outline", type: "ring", entity: "input_datetime.cats_water" },
-            { id: "clean", name: t("Deep clean", "Großreinigung Klo"), icon: "mdi:spray-bottle", type: "interval", interval_days: 42, entity: "input_datetime.cats_clean" },
-          ],
-          food: { entity: "input_number.cat_food", unit: t("cans", "Dosen"), portion: 1 } },
-      ]],
       [t("Plans", "Planung"), [
         { type: "custom:m3-calendar-card", entities: [{ entity: "calendar.family", label: "mdi:home-heart" }, { entity: "calendar.school", label: "🎒" }] },
         { type: "custom:m3-time-card", entity: "input_datetime.alarm_clock", name: t("Alarm clock", "Wecker") },

@@ -49,7 +49,6 @@ body:
         - Network (m3-network-card)
         - Occupancy (m3-occupancy-card)
         - Openings (m3-openings-card)
-        - Pet (m3-pet-card)
         - Popup (m3-popup-card)
         - Power List (m3-power-list-card)
         - Power Summary (m3-power-summary-card)

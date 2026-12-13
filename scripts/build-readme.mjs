@@ -65,7 +65,11 @@ for (const f of readdirSync('src').filter((f) => f.endsWith('.ts'))) {
   }
 }
 const documentedTypes = new Set(cards.flatMap((c) => [c.type, c.also_type].filter(Boolean)));
-const undocumented = [...registeredTypes].filter((t) => !documentedTypes.has(t)).sort();
+// Cards in the bundle that are not announced yet: no page, not counted. Each
+// one is named here on purpose, so the check above still catches a card that
+// was simply forgotten.
+const UNLISTED = new Set(['m3-pet-card']);
+const undocumented = [...registeredTypes].filter((t) => !documentedTypes.has(t) && !UNLISTED.has(t)).sort();
 const unregistered = [...documentedTypes].filter((t) => !registeredTypes.has(t)).sort();
 if (undocumented.length || unregistered.length) {
   const lines = ['docs/cards is out of step with the cards src/ registers:'];
