@@ -254,7 +254,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (!this._config || !this.hass) return nothing;
     if (this._config.style === "needle") return this._renderNeedleCard();
 
-    const name = this._config.name || "Netzbilanz";
+    const name = this._config.name || this._t("gauge_default_name");
     const icon = this._config.icon || "mdi:transmission-tower";
     const subtitle = this._config.subtitle || this._t("gauge_subtitle_today");
 

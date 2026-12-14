@@ -5019,6 +5019,7 @@ const defaultTranslations = {
     energy_legend_generated: "Generated",
     energy_legend_forecast: "Forecast",
     gauge_subtitle_today: "Today",
+    gauge_default_name: "Grid balance",
     gauge_no_data: "No data today",
     gauge_no_energy_dashboard: "No Energy dashboard configured",
     gauge_net_grid: "Net drawn from grid",

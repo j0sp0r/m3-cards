@@ -615,6 +615,7 @@ const zh: Record<TranslationKey, string> = {
   energy_legend_generated: "已发电",
   energy_legend_forecast: "预测",
   gauge_subtitle_today: "今天",
+  gauge_default_name: "电网平衡",
   gauge_no_data: "今天无数据",
   gauge_no_energy_dashboard: "未配置能源仪表盘",
   gauge_net_grid: "电网净取电",
