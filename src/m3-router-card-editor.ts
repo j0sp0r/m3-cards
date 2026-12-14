@@ -470,7 +470,7 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
               class="map-input"
               rows="4"
               .value=${this._valueMapText()}
-              placeholder="ca_deactivated = Aus"
+              placeholder=${this._t("editor_value_map_placeholder")}
               @change=${(e: Event) => this._valueMapChanged((e.target as HTMLTextAreaElement).value)}
             ></textarea>
             <div class="hint">${this._t("editor_router_value_map_hint")}</div>

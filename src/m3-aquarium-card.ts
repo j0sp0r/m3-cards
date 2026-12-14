@@ -846,9 +846,9 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
     const activeCount = switchable.filter((t) => t.active).length;
     if (switchable.length === 0) return "";
     if (activeCount === 0) return this._t("aquarium_all_devices_off");
-    return this._t("off") === "Aus"
-      ? `${activeCount} von ${switchable.length} Geräte an`
-      : `${activeCount} of ${switchable.length} devices on`;
+    return this._t("aquarium_devices_on")
+      .replace("{n}", String(activeCount))
+      .replace("{m}", String(switchable.length));
   }
 
   private _parseTimeToMin(t: string | undefined): number | undefined {

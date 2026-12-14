@@ -5,6 +5,7 @@ import nlBe from "./translations/nl-be";
 import pl from "./translations/pl";
 import ptPt from "./translations/pt-pt";
 import uk from "./translations/uk";
+import zh from "./translations/zh";
 
 /**
  * A string in `localize.ts` carrying a `{placeholder}` is a promise that the
@@ -274,6 +275,31 @@ describe("Polish translation", () => {
       const english = localize(key, "en").match(tokens) ?? [];
       const polish = localize(key, "pl").match(tokens) ?? [];
       return english.sort().join() !== polish.sort().join();
+    });
+    expect(mismatches).toEqual([]);
+  });
+});
+
+describe("Chinese translation", () => {
+  it.each(["zh", "zh-Hans", "zh-CN", "zh-Hans-CN", "zh-TW", "ZH-cn"])("selects Chinese for %s", (language) => {
+    expect(localize("energy_weekday_today", language)).toBe(zh.energy_weekday_today);
+    expect(localize("editor_entity", language)).toBe(zh.editor_entity);
+  });
+
+  it("every key it defines exists in the English table, so nothing renders as its own key", () => {
+    // localize() falls back to the key itself for an unknown one; a typo in
+    // the Chinese table would otherwise only show up on screen as e.g.
+    // "editor_naem".
+    const unknown = (Object.keys(zh) as TranslationKey[]).filter((key) => localize(key, "en") === key);
+    expect(unknown).toEqual([]);
+  });
+
+  it("preserves the placeholders and Jinja delimiters used by the English strings", () => {
+    const tokens = /\{[a-z_]+\}|\[\[[a-z_]+\]\]|\{\{|\}\}|\{%|%\}/g;
+    const mismatches = (Object.keys(zh) as TranslationKey[]).filter((key) => {
+      const english = localize(key, "en").match(tokens) ?? [];
+      const chinese = localize(key, "zh").match(tokens) ?? [];
+      return english.sort().join() !== chinese.sort().join();
     });
     expect(mismatches).toEqual([]);
   });

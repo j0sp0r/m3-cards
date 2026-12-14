@@ -4,6 +4,7 @@ import { dutchBeCardDescriptions } from "../translations/nl-be-card-descriptions
 import { polishCardDescriptions } from "../translations/pl-card-descriptions";
 import { portuguesePtCardDescriptions } from "../translations/pt-pt-card-descriptions";
 import { ukrainianBadgeDescriptions, ukrainianCardDescriptions } from "../translations/uk-card-descriptions";
+import { chineseCardDescriptions } from "../translations/zh-card-descriptions";
 import type { HomeAssistant } from "../types";
 
 interface CardPickerEntry {
@@ -24,7 +25,8 @@ export function localizeCardPickerDescriptions(): void {
     const polish = polishCardDescriptions.get(entry.type);
     const portuguesePt = portuguesePtCardDescriptions.get(entry.type);
     const german = germanCardDescriptions.get(entry.type);
-    if (!ukrainian && !dutchBe && !polish && !portuguesePt && !german) continue;
+    const chinese = chineseCardDescriptions.get(entry.type);
+    if (!ukrainian && !dutchBe && !polish && !portuguesePt && !german && !chinese) continue;
     const original = Object.getOwnPropertyDescriptor(entry, "description");
     if (!original?.configurable || typeof original.value !== "string") continue;
 
@@ -41,6 +43,7 @@ export function localizeCardPickerDescriptions(): void {
         if (lang === "pl" && polish) return polish;
         if (lang === "pt-PT" && portuguesePt) return portuguesePt;
         if (lang === "de" && german) return german;
+        if (lang === "zh" && chinese) return chinese;
         return fallback;
       },
       set(value: string | undefined) {

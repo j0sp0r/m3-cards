@@ -98,7 +98,7 @@ export function colorRow(
         type="text"
         class="color-text"
         .value=${value ?? ""}
-        placeholder="z.B. red oder #6ba7dc"
+        placeholder=${localize("editor_color_placeholder", document.documentElement.lang)}
         @input=${(e: Event) => onChange((e.target as HTMLInputElement).value)}
       />
       <input
