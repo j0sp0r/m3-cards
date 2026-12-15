@@ -126,7 +126,7 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.18.0"><img src="docs/images/release-2.18.jpg" alt="What's new in 2.18: area and floor filters for every card that gathers entities, the printer card in the appliance card's look, icon rules and chips on the cover card, and covers in the openings card" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.19.0"><img src="docs/images/release-2.19.jpg" alt="What's new in 2.19: a new pet card for feedings, chores and the food stock, a mini player in the navbar with the TV remote a swipe away, buttons of your own on the media card, Simplified Chinese, and a waste card that unfolds" width="880"></a>
 </p>
 
 <p align="center"><sub>

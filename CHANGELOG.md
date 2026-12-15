@@ -6,8 +6,24 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [2.19.0] – 2026-12-15
+
 ### Added
 
+- **New card: M3 Pet Card** — looking after a cat, a dog or any pet. Today's
+  feedings as buttons (1×, 2×, 3× or own times; each counts in its own
+  window, `day_start` for late feeders), daily chores as rings that count down
+  the time left, occasional ones as bars, and the header's animal as the mood,
+  in Material 3 Expressive shapes. A tap ticks off with Undo; a feeding
+  already done is never counted twice. Optional food stock: taken off once per
+  feeding, "lasts about 6 days", Refilled, Buy more and exact entry. A smart
+  feeder, litter box or fountain picked in the editor gets a block of its own:
+  status, problems, levels, and its feed or clean button, which also ticks the
+  task off. Presets per animal, colour per animal or from the theme,
+  `collapsible`. Notifications, set in the editor: forgotten feedings and
+  walks, due chores, occasional tasks, low food, "fed at 07:10 · Alex", a daily
+  recap, quiet hours and a Done button on the phone. They are one automation
+  that also keeps their settings. The editor creates missing helpers.
 - Humidifier card: `wave_style` (`wavy` or `flat`), as on the light card (#168).
 - Waste card: `expand_on_tap`. A compact layout opens into the full card on a tap, and a tap on the full card's header folds it back (#166).
 - Sheets: scrolled, the content fades out under the grip instead of being cut off hard through the header's buttons.

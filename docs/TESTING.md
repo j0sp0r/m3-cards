@@ -54,7 +54,7 @@ Beide Fehler ließen die Seite besser aussehen, als sie war.
 - Ein Handy oder ein per DevTools emuliertes Touch-Gerät für alle Drag-Interaktionen
   (Wave-Slider, Wischen) — Maus-Events allein decken `touch-action`-Konflikte nicht ab.
 
-## Cross-Cutting-Checkliste (für jede der 66 Karten)
+## Cross-Cutting-Checkliste (für jede der 67 Karten)
 
 Diese Punkte gelten kartenübergreifend, weil sie über gemeinsame `shared/*`-Module
 implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichzeitig.
@@ -1587,6 +1587,24 @@ Berlin-Transport-Installation, und im Demo (Ansicht „Haushalt“, Abschnitt
 | Nicht verfügbar | Sensor `unavailable` | „Abfahrten nicht verfügbar“, kein Fehler |
 | Tippen | Zeile oder Hero tippen / Enter | Mehr-Infos des Sensors |
 
+## M3 Pet Card
+
+Getestet in Home Assistant 2026.12 mit `input_datetime`-, `input_number`- und
+`input_select`-Helfern (Katzen, Hund, Kaninchen) und auf der lokalen Testseite.
+
+| Test | Schritte | Erwartung |
+|---|---|---|
+| Ohne Helfer | `pet_type: cat`, keine Entitäten | Aufgaben zeigen „Nicht verknüpft“, kein Fehler; der Editor bietet an, die Helfer anzulegen |
+| Füttern | `feeding_entity`, 2× täglich, Morgens antippen | Helfer auf jetzt, Knopf „um HH:MM“, Snackbar mit Rückgängig |
+| Doppelt tippen | erledigte Fütterung erneut antippen | Nichts wird doppelt gezählt, nur „um HH:MM“ |
+| Rückgängig | in der Snackbar | Alte Zeit zurück, Futter wieder drauf |
+| Tagesringe | Klo / Wasser | Ring leert sich über das Intervall, Antippen füllt ihn |
+| Gelegentliches | `type: interval`, `interval_days: 42` | Balken, „fällig in N Tagen“; überfällig rot |
+| Futtervorrat | `food.entity` + `portion` | Je Fütterung abgezogen, „reicht etwa N Tage“, „Aufgefüllt“, ⋯ für den genauen Wert |
+| Tagesbeginn | `day_start: 03:00` | Fütterung um 01:00 zählt noch zum Vortag |
+| Benachrichtigungen | im Editor einschalten und speichern (Admin) | Eine Automation wird angelegt; „Test senden“ schickt die Tageszusammenfassung |
+| Kein Einstellknopf | Karte ansehen | Im Kopf nur Name, Stimmung und nächste Fütterung, kein Regler-Symbol |
+
 ## M3 Badge
 
 | Test | Schritte | Erwartung |
@@ -1614,7 +1632,7 @@ kleiner konfigurierte Kachel angehoben und nicht abgeschnitten wird.
 1. Alle Cross-Cutting-Punkte (C1–C15) auf mindestens 3 unterschiedlichen Karten
    durchgehen (eine einfache, eine mit Editor-Unterinhalten wie Battery/Power-List,
    eine mit Animation wie Progress/Light).
-2. Jede der 66 Karten mindestens einmal mit einer Minimal-Config und einmal mit
+2. Jede der 67 Karten mindestens einmal mit einer Minimal-Config und einmal mit
    einer voll ausgereizten Config (alle Farben/Optionen gesetzt) rendern.
 3. `CHANGELOG.md` gegen die tatsächlich getesteten Änderungen abgleichen.
 4. Die Kartenzahl abgleichen. Zwei der vier Stellen zählen sich seit der

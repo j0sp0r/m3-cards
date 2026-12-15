@@ -9,7 +9,7 @@
 Material 3–inspired, native Lovelace cards for Home Assistant — built with
 TypeScript + [Lit](https://lit.dev), **without** any dependency on
 `button-card`, `card-mod`, `mod-card`, or `stack-in-card`. A single bundle
-(`m3-cards.js`) registers **66 cards**, all sharing one design language.
+(`m3-cards.js`) registers **67 cards**, all sharing one design language.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
 simulated values, scenarios and a phone view, in the browser. Nothing to install,
@@ -126,7 +126,7 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.18.0"><img src="docs/images/release-2.18.jpg" alt="What's new in 2.18: area and floor filters for every card that gathers entities, the printer card in the appliance card's look, icon rules and chips on the cover card, and covers in the openings card" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.19.0"><img src="docs/images/release-2.19.jpg" alt="What's new in 2.19: a new pet card for feedings, chores and the food stock, a mini player in the navbar with the TV remote a swipe away, buttons of your own on the media card, Simplified Chinese, and a waste card that unfolds" width="880"></a>
 </p>
 
 <p align="center"><sub>
@@ -225,6 +225,7 @@ card links to its own page with the full documentation.
 | [Vehicle](cards/vehicle-card.md) | `m3-vehicle-card` | One car — charge or tank, range, lock, location, alerts and actions — for any integration, electric, combustion or hybrid |
 | [Timer](cards/timer-card.md) | `m3-timer-card` | The timers of a timer list, such as a voice assistant's, with the time left, a wavy progress line, pause, +1 min and cancel |
 | [Departures](cards/departures-card.md) | `m3-departures-card` | Live public-transport departures from any transit integration, with line colours, delays, platforms and when to leave |
+| [Pet](cards/pet-card.md) | `m3-pet-card` | Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the editor |
 
 ### 🛠️ System & maintenance
 
@@ -737,6 +738,10 @@ The timers of a timer list, such as a voice assistant's, with the time left, a w
 ### M3 Departures Card
 
 Live public-transport departures from any transit integration, with line colours, delays, platforms and when to leave → [Documentation](cards/departures-card.md)
+
+### M3 Pet Card
+
+Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the editor → [Documentation](cards/pet-card.md)
 
 ## Development
 
