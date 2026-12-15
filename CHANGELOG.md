@@ -24,7 +24,7 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   walks, due chores, occasional tasks, low food, "fed at 07:10 · Alex", a daily
   recap, quiet hours and a Done button on the phone. They are one automation
   that also keeps their settings. The editor creates missing helpers.
-- Appliance card: `unavailable_style` (`dimmed`, `normal`, `hidden`), as on the button and climate cards. `normal` keeps the card in full colour while its entity is unavailable, for a 3D printer switched off at the plug. In the editor, under Colours.
+- Appliance and printer cards: `unavailable_style` (`dimmed`, `normal`, `hidden`), as on the button and climate cards. `normal` keeps the card in full colour while the device is unavailable or offline, for a 3D printer switched off at the plug. In the editor, under Colours.
 - Humidifier card: `wave_style` (`wavy` or `flat`), as on the light card (#168).
 - Waste card: `expand_on_tap`. A compact layout opens into the full card on a tap, and a tap on the full card's header folds it back (#166).
 - Sheets: scrolled, the content fades out under the grip instead of being cut off hard through the header's buttons.

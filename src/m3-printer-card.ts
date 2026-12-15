@@ -1294,6 +1294,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     }
 
     const { state, pending } = this._resolve();
+    if (state === "offline" && this._config.unavailable_style === "hidden") return nothing;
     const colors = resolveCommonColors(this._config);
     const accent = this._config.accent_color
       ? resolveThemeColor(this._config.accent_color)
@@ -1339,7 +1340,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
 
     return html`
       <ha-card
-        class=${state === "offline" ? "offline" : state === "error" ? "errored" : ""}
+        class=${state === "offline" ? (this._config.unavailable_style === "normal" ? "" : "offline") : state === "error" ? "errored" : ""}
         style=${(() => {
           // The appliance look takes the appliance card's icon well too (#145).
           const applianceLook = this._config!.layout === "appliance";

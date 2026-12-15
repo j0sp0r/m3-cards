@@ -164,6 +164,7 @@ number their slots 1–4, and merging them would quietly hide half the filament.
 | `wave_style` | string | `wavy` | `wavy` or `flat`: the progress as a wave or a plain line, as on the appliance card. |
 | `layout` | string | `classic` | `classic`: the wave, a percentage pill in the header, the time left under the wave. `appliance`: the appliance card's look: the time left large in the header with the end time under it, and a flat bar with the percentage beside it. |
 | `show_pause` | boolean | `true` | `false` hides Pause while printing. Resume still shows when the print is paused. |
+| `unavailable_style` | string | `dimmed` | While the printer is offline: `dimmed` (greyed out), `normal` (full colour, the status still says offline) or `hidden` (card left out), as on the button, climate and appliance cards. |
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message`, `notify_on_start`, `notify_start_message` | — | — | Set in the editor's Notifications panel — see below. |
 | `collapsible` | boolean | `false` | Folds the card to its header and controls, with the chevron the vacuum cards use. |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |

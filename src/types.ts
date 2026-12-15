@@ -1511,6 +1511,12 @@ export interface M3VehicleCardConfig extends NotifyConfigBase, DetailModeConfig,
 
 export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig, StateShapeConfig, FoldScrollConfig {
   /**
+   * While the printer is offline: `dimmed` (the default) greys the card out,
+   * `normal` keeps full colour, `hidden` leaves the card out — as on the
+   * button, climate and appliance cards.
+   */
+  unavailable_style?: "dimmed" | "normal" | "hidden";
+  /**
    * The entity whose state drives the layout — a status or stage sensor. Any
    * domain is accepted, because integrations disagree about which one holds
    * it, and `state_map` is what turns its value into something the card
