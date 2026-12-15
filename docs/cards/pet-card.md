@@ -286,7 +286,7 @@ actions:
 | --- | --- | --- | --- |
 | `pet_type` | string | `cat` | `cat`, `dog` or `other`: icon, title, preset and the `color: pet` colour |
 | `name` | string | Cats / Dog / Pet | The title |
-| `pets` | list | – | The animals' names, for "Minka and Felix are happy" |
+| `pets` | list | – | The animals' names, for "Minka and Felix are happy". "Luna & Max" in one entry counts as two |
 | `icon` | string | the animal's | The header's icon |
 | `color` | string | `theme` | `theme`, `pet` or any colour |
 | `feedings_per_day` | number | `1` | `1`, `2` or `3` default feedings |

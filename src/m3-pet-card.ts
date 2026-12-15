@@ -9,6 +9,7 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
+import { petNames } from "./shared/pet-names";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { runHaAction, navigateTo } from "./shared/actions";
 import { showSnackbar } from "./shared/snackbar";
@@ -626,7 +627,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
   }
 
   private _subtitle(mood: Mood, open: number): string {
-    const pets = (this._config?.pets ?? []).map((p) => p.trim()).filter(Boolean);
+    const pets = petNames(this._config?.pets);
     if (mood !== "happy") return open === 1 ? this._t("pet_open_one") : this._t("pet_open_many").replace("{n}", String(open));
     if (!pets.length) return this._t("pet_all_done");
     if (pets.length === 1) return this._t("pet_content_one").replace("{name}", pets[0]);
