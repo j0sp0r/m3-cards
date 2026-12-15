@@ -1041,6 +1041,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           show_paused: "editor_nav_media_show_paused",
           paused_timeout: "editor_nav_media_paused_timeout",
           show_progress: "editor_nav_media_show_progress",
+          swipe_tracks: "editor_nav_media_swipe_tracks",
           remote: "editor_nav_media_remote",
         } as Record<string, TranslationKey>)[s.name] ?? "editor_nav_media_enabled",
       );
@@ -1057,6 +1058,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               ? []
               : [{ name: "paused_timeout", selector: { number: { min: 0, max: 1440, step: 5, mode: "box", unit_of_measurement: "min" } } }]),
             { name: "show_progress", selector: { boolean: {} } },
+            { name: "swipe_tracks", selector: { boolean: {} } },
             { name: "remote", selector: { boolean: {} } },
           ]
         : []),
@@ -1070,6 +1072,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
         show_paused: media.show_paused ?? true,
         paused_timeout: media.paused_timeout ?? 30,
         show_progress: media.show_progress ?? true,
+        swipe_tracks: media.swipe_tracks ?? true,
         remote: media.remote ?? true,
       }}
       .schema=${schema}
@@ -1089,6 +1092,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           if (v.show_paused !== false && v.paused_timeout !== undefined && Number(v.paused_timeout) !== 30)
             block.paused_timeout = Number(v.paused_timeout);
           if (v.show_progress === false) block.show_progress = false;
+          if (v.swipe_tracks === false) block.swipe_tracks = false;
           if (v.remote === false) block.remote = false;
           // Written in YAML only: the form has no field for it to come back from.
           if (media.remotes && Object.keys(media.remotes).length) block.remotes = media.remotes;

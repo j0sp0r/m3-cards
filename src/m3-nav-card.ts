@@ -42,6 +42,11 @@ import {
   NAV_MINI_TITLE_HOLD_MS,
   NAV_MINI_TITLE_END_HOLD_MS,
   NAV_MINI_TITLE_SPEED,
+  NAV_MINI_SWIPE_COMMIT,
+  NAV_MINI_SWIPE_IN_PX,
+  NAV_MINI_SWIPE_OUT_MS,
+  NAV_MINI_SWIPE_RESIST,
+  NAV_MINI_SWIPE_SLOP,
   NAV_MINI_SQUEEZE_MS,
   NAV_AUTOHIDE_THRESHOLD_PX,
   NAV_BADGE_DOT,
@@ -4132,6 +4137,89 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     ></m3-popup-sheet>`;
   }
 
+  // ---- mini player: swipe for the next or previous track ----------------------
+
+  /** Set when a swipe ended, so the click that follows does not open the sheet. */
+  private _miniSwiped = false;
+
+  /**
+   * A sideways swipe on the strip skips the track, as on Spotify's own mini
+   * player: left for the next, right for the previous. The cover and title
+   * follow the finger; past NAV_MINI_SWIPE_COMMIT they slide out and the new
+   * track's slide in from the other side. Driven on the element's style, not
+   * through a render, so the drag keeps up with the finger. The buttons keep
+   * their own taps, and an upward or downward drag still scrolls the page.
+   */
+  private _miniSwipeStart(e: PointerEvent, id: string, enabled: boolean): void {
+    if (!enabled || e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
+    const strip = e.currentTarget as HTMLElement;
+    const features = Number(this.hass?.states[id]?.attributes.supported_features ?? 0);
+    const canNext = (features & 32) !== 0;
+    const canPrev = (features & 16) !== 0;
+    if (!canNext && !canPrev) return;
+    const x0 = e.clientX;
+    const y0 = e.clientY;
+    let dx = 0;
+    let dragging = false;
+    const set = (offset: number, fade: number, animate: boolean): void => {
+      strip.style.setProperty("--mini-swipe-ms", animate ? `${NAV_MINI_SWIPE_OUT_MS}ms` : "0ms");
+      strip.style.setProperty("--mini-dx", `${offset}px`);
+      strip.style.setProperty("--mini-fade", String(fade));
+    };
+    const move = (ev: PointerEvent): void => {
+      if (ev.pointerId !== e.pointerId) return;
+      const mx = ev.clientX - x0;
+      const my = ev.clientY - y0;
+      if (!dragging) {
+        if (Math.abs(mx) < NAV_MINI_SWIPE_SLOP || Math.abs(mx) < Math.abs(my)) {
+          // A vertical drag is the page scrolling: let go.
+          if (Math.abs(my) >= NAV_MINI_SWIPE_SLOP) end();
+          return;
+        }
+        dragging = true;
+        strip.setPointerCapture?.(e.pointerId);
+      }
+      const allowed = mx < 0 ? canNext : canPrev;
+      dx = allowed ? mx : mx * NAV_MINI_SWIPE_RESIST;
+      set(dx, Math.max(0.35, 1 - Math.abs(dx) / (strip.clientWidth || 1)), false);
+    };
+    const end = (): void => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+    };
+    const up = (ev: PointerEvent): void => {
+      if (ev.pointerId !== e.pointerId) return;
+      end();
+      if (!dragging) return;
+      this._miniSwiped = true;
+      // A click may not follow (pointer captured elsewhere); do not swallow the next real tap.
+      window.setTimeout(() => (this._miniSwiped = false), 400);
+      const next = dx <= -NAV_MINI_SWIPE_COMMIT && canNext;
+      const prev = dx >= NAV_MINI_SWIPE_COMMIT && canPrev;
+      if (!next && !prev) {
+        set(0, 1, true);
+        return;
+      }
+      if (this._config?.haptics !== false) fireHaptic(this, "light");
+      void this.hass?.callService("media_player", next ? "media_next_track" : "media_previous_track", { entity_id: id });
+      const out = (next ? -1 : 1) * (strip.clientWidth || 200) * 0.6;
+      set(out, 0, true);
+      window.setTimeout(() => {
+        set(-Math.sign(out) * NAV_MINI_SWIPE_IN_PX, 0, false);
+        requestAnimationFrame(() => requestAnimationFrame(() => set(0, 1, true)));
+      }, NAV_MINI_SWIPE_OUT_MS);
+    };
+    const cancel = (ev: PointerEvent): void => {
+      if (ev.pointerId !== e.pointerId) return;
+      end();
+      if (dragging) set(0, 1, true);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+  }
+
   private _toggleMedia(e: Event, id: string, playing = false, toggle = true): void {
     e.stopPropagation();
     if (this._config?.haptics !== false) fireHaptic(this, "light");
@@ -4217,7 +4305,15 @@ export class M3NavCard extends LitElement implements LovelaceCard {
         role="button"
         tabindex="0"
         aria-label=${`${name}: ${title}`}
-        @click=${() => this._openMediaSheet(id)}
+        @pointerdown=${(e: PointerEvent) => this._miniSwipeStart(e, id, media.swipe_tracks !== false)}
+        @click=${() => {
+          // The click that ends a swipe is not a tap on the strip.
+          if (this._miniSwiped) {
+            this._miniSwiped = false;
+            return;
+          }
+          this._openMediaSheet(id);
+        }}
         @keydown=${activateOnKey(() => this._openMediaSheet(id))}
       >
         <div class="mini-art">
@@ -4912,6 +5008,18 @@ export class M3NavCard extends LitElement implements LovelaceCard {
         width ${unsafeCSS(NAV_MINI_SQUEEZE_MS)}ms ${EASING};
       -webkit-user-select: none;
       user-select: none;
+      /* Sideways drags are the track swipe; up and down still scroll. */
+      touch-action: pan-y;
+    }
+
+    /* The track swipe moves the cover and the title, not the buttons. */
+    .mini-art,
+    .mini-text {
+      transform: translateX(var(--mini-dx, 0px));
+      opacity: var(--mini-fade, 1);
+      transition:
+        transform var(--mini-swipe-ms, 0ms) ${EASING},
+        opacity var(--mini-swipe-ms, 0ms) ${EASING};
     }
 
     /* Until _fitMini has measured the bar: the row's width. */

@@ -4099,6 +4099,8 @@ export interface NavMediaBarConfig {
   paused_timeout?: number;
   /** The line along the bottom showing how far the track has got. @default true */
   show_progress?: boolean;
+  /** Swipe the strip sideways for the next or previous track, as on Spotify. @default true */
+  swipe_tracks?: boolean;
   /**
    * A television with a remote gets a remote button in the media sheet,
    * which opens the remote card over it. The remote is found on the player's

@@ -1293,6 +1293,7 @@ const zh: Record<TranslationKey, string> = {
   editor_nav_media_show_paused: "也显示已暂停的播放器",
   editor_nav_media_paused_timeout: "暂停后隐藏（分钟，0 = 从不）",
   editor_nav_media_show_progress: "进度线",
+  editor_nav_media_swipe_tracks: "滑动切换上一首 / 下一首",
   editor_nav_media_remote: "电视：播放器中的遥控器按钮",
   editor_nav_media_hint: "有内容播放时，导航栏上方会显示封面、标题和播放/暂停。点按可在面板中打开完整播放器。未选择时跟随所有媒体播放器。",
   editor_media_default_tab: "展开时打开的标签页",

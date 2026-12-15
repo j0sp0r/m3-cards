@@ -2248,6 +2248,18 @@ export const NAV_MINI_WAVE_AMPLITUDE = 1.6;
 export const NAV_MINI_TITLE_END_HOLD_MS = 1500;
 /** Its sliding speed, in pixels per second. */
 export const NAV_MINI_TITLE_SPEED = 30;
+/**
+ * A sideways swipe on the strip skips the track, as on Spotify's own mini
+ * player: the drag it takes to count as one rather than as a tap, the drag
+ * that skips, and the time the cover and title take to slide out and back.
+ */
+export const NAV_MINI_SWIPE_SLOP = 10;
+export const NAV_MINI_SWIPE_COMMIT = 56;
+export const NAV_MINI_SWIPE_OUT_MS = 160;
+/** Where the new track's cover and title slide in from, in px. */
+export const NAV_MINI_SWIPE_IN_PX = 40;
+/** Pulled towards a direction the player cannot skip, the drag gives this share. */
+export const NAV_MINI_SWIPE_RESIST = 0.25;
 /** A scroll shorter than this does not count as a direction change. */
 export const NAV_AUTOHIDE_THRESHOLD_PX = 12;
 
