@@ -2254,6 +2254,12 @@ export const NAV_MINI_TITLE_SPEED = 30;
  * that skips, and the time the cover and title take to slide out and back.
  */
 export const NAV_MINI_SWIPE_SLOP = 10;
+/**
+ * On a footer or header bar, which spans the whole content area, the strip
+ * keeps to this width at most — about a floating bar's — and stands where
+ * `media_bar.align` puts it, instead of running across a desktop screen.
+ */
+export const NAV_MINI_DOCK_MAX_WIDTH = 480;
 export const NAV_MINI_SWIPE_COMMIT = 56;
 export const NAV_MINI_SWIPE_OUT_MS = 160;
 /** Where the new track's cover and title slide in from, in px. */

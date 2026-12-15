@@ -47,6 +47,7 @@ import {
   NAV_MINI_SWIPE_OUT_MS,
   NAV_MINI_SWIPE_RESIST,
   NAV_MINI_SWIPE_SLOP,
+  NAV_MINI_DOCK_MAX_WIDTH,
   NAV_MINI_SQUEEZE_MS,
   NAV_AUTOHIDE_THRESHOLD_PX,
   NAV_BADGE_DOT,
@@ -828,6 +829,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     window.removeEventListener("resize", this._measureDock);
     this._markerSettled = false;
     this._resizeObserver?.disconnect();
+    this._contentEl = undefined;
     // Cleared, not just disconnected: a disconnected observer that is still
     // held would make _startObserving think the work was already done when the
     // card comes back.
@@ -1310,6 +1312,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
   private _contentRect(): DOMRect | undefined {
     let node: Element | null = this;
     let best: DOMRect | undefined;
+    let bestEl: Element | undefined;
     for (let depth = 0; depth < NAV_DOCK_MAX_DEPTH && node; depth++) {
       const parent: Element | null =
         node.parentElement ??
@@ -1318,11 +1321,32 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       if (!parent) break;
       const rect = parent.getBoundingClientRect();
       if (rect.width > 0 && rect.width < window.innerWidth) {
-        if (!best || rect.width > best.width) best = rect;
+        if (!best || rect.width > best.width) {
+          best = rect;
+          bestEl = parent;
+        }
       }
       node = parent;
     }
+    this._watchContent(bestEl);
     return best;
+  }
+
+  /** The content area the dock was last measured against, watched for its width. */
+  private _contentEl?: Element;
+
+  /**
+   * Opening or closing Home Assistant's sidebar moves the content area but
+   * often leaves the card's own column as wide as it was, so the observers on
+   * the host and its parent never fired and a docked bar stayed where the old
+   * sidebar edge was: under the sidebar, or short of it. The content area
+   * itself does change width, so it is watched too.
+   */
+  private _watchContent(el: Element | undefined): void {
+    if (el === this._contentEl || !this._resizeObserver) return;
+    if (this._contentEl) this._resizeObserver.unobserve(this._contentEl);
+    this._contentEl = el;
+    if (el) this._resizeObserver.observe(el);
   }
 
   protected firstUpdated(changed: PropertyValues): void {
@@ -1356,6 +1380,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     });
     this._resizeObserver.observe(this);
     if (this.parentElement) this._resizeObserver.observe(this.parentElement);
+    // The first measure ran before the observer existed; this one watches the content area.
+    this._measureDock();
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -4425,10 +4451,24 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     // The open action menu's pills stand beside the strip: it draws in to
     // their left edge, keeping cover, title and play, and widens again once
     // the menu closes. The width transition does the rest.
-    const squeezed = limit !== undefined && limit - left < right - left;
-    const full = right - left;
-    const width = `${Math.round(squeezed ? Math.max(NAV_MINI_MIN_WIDTH, limit - left) : full)}px`;
-    const offset = `${Math.round(left - base)}px`;
+    // A footer or header spans the whole content area; on a wide screen the
+    // strip keeps to a floating bar's width and stands where `align` says.
+    const variant = this._variant;
+    const span = right - left;
+    const capped = (variant === "footer" || variant === "header") && span > NAV_MINI_DOCK_MAX_WIDTH;
+    const align = mediaBarConfig(this._config?.media_bar)?.align ?? "center";
+    const start = capped
+      ? align === "left"
+        ? left
+        : align === "right"
+          ? right - NAV_MINI_DOCK_MAX_WIDTH
+          : left + (span - NAV_MINI_DOCK_MAX_WIDTH) / 2
+      : left;
+    const end = capped ? start + NAV_MINI_DOCK_MAX_WIDTH : right;
+    const squeezed = limit !== undefined && limit - start < end - start;
+    const full = end - start;
+    const width = `${Math.round(squeezed ? Math.max(NAV_MINI_MIN_WIDTH, limit - start) : full)}px`;
+    const offset = `${Math.round(start - base)}px`;
     if (mini.style.width !== width) mini.style.width = width;
     if (mini.style.marginLeft !== offset) mini.style.marginLeft = offset;
     mini.toggleAttribute("data-squeezed", squeezed);

@@ -4102,6 +4102,11 @@ export interface NavMediaBarConfig {
   /** Swipe the strip sideways for the next or previous track, as on Spotify. @default true */
   swipe_tracks?: boolean;
   /**
+   * Footer and header: where the strip stands over or under the bar, which
+   * spans the whole width; the strip keeps to a floating bar's width. @default "center"
+   */
+  align?: "left" | "center" | "right";
+  /**
    * A television with a remote gets a remote button in the media sheet,
    * which opens the remote card over it. The remote is found on the player's
    * device, or on a device of the same name in the same room. @default true

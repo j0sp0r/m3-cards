@@ -1032,6 +1032,10 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
     const raw = cfg.media_bar;
     const media: NavMediaBarConfig = raw && typeof raw === "object" ? raw : {};
     const on = raw === true || (typeof raw === "object" && raw.enabled !== false);
+    // `align` only places the strip on a bar that spans the width.
+    const spans = [cfg.style ?? "footer", cfg.desktop?.style, cfg.mobile?.style].some(
+      (s) => s === "footer" || s === "header",
+    );
     const label = (s: { name: string }) =>
       this._t(
         ({
@@ -1042,6 +1046,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           paused_timeout: "editor_nav_media_paused_timeout",
           show_progress: "editor_nav_media_show_progress",
           swipe_tracks: "editor_nav_media_swipe_tracks",
+          align: "editor_nav_media_align",
           remote: "editor_nav_media_remote",
         } as Record<string, TranslationKey>)[s.name] ?? "editor_nav_media_enabled",
       );
@@ -1059,6 +1064,22 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               : [{ name: "paused_timeout", selector: { number: { min: 0, max: 1440, step: 5, mode: "box", unit_of_measurement: "min" } } }]),
             { name: "show_progress", selector: { boolean: {} } },
             { name: "swipe_tracks", selector: { boolean: {} } },
+            ...(spans
+              ? [
+                  {
+                    name: "align",
+                    selector: {
+                      select: {
+                        mode: "dropdown",
+                        options: (["left", "center", "right"] as const).map((value) => ({
+                          value,
+                          label: this._t(`editor_nav_media_align_${value}`),
+                        })),
+                      },
+                    },
+                  },
+                ]
+              : []),
             { name: "remote", selector: { boolean: {} } },
           ]
         : []),
@@ -1073,6 +1094,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
         paused_timeout: media.paused_timeout ?? 30,
         show_progress: media.show_progress ?? true,
         swipe_tracks: media.swipe_tracks ?? true,
+        align: media.align ?? "center",
         remote: media.remote ?? true,
       }}
       .schema=${schema}
@@ -1093,6 +1115,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
             block.paused_timeout = Number(v.paused_timeout);
           if (v.show_progress === false) block.show_progress = false;
           if (v.swipe_tracks === false) block.swipe_tracks = false;
+          if (v.align && v.align !== "center") block.align = v.align;
           if (v.remote === false) block.remote = false;
           // Written in YAML only: the form has no field for it to come back from.
           if (media.remotes && Object.keys(media.remotes).length) block.remotes = media.remotes;

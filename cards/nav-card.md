@@ -381,6 +381,9 @@ lists the players that run at the same time when there are several; with one
 it opens the sheet as well. The strip goes away when nothing plays, and slides
 away with the bar on `auto_hide_on_scroll`. Swipe the strip sideways for the next
 track (left) or the previous one (right), as on Spotify's own mini player.
+Over a footer or under a header, which span the whole width, the strip keeps
+to a floating bar's width and stands in the middle; `align: left` or `right`
+moves it to a side.
 
 ```yaml
 media_bar: true            # every media player
@@ -494,7 +497,7 @@ without a breaking config change.
 | `swipe_direction` | `follow` | `follow`: the pill follows the finger, so a swipe to the left goes to the entry on the left. `inverted`: the finger pulls the bar, so a swipe to the left brings in the entry on the right. While the pill travels, the ink under it is already the active ink, letter by letter |
 | `bar_scroll` | `true` | With `swipe_navigation`: `false` keeps a bar that is wider than the screen from scrolling under the finger, so a sideways swipe on it still changes the page. The bar scrolls by itself to keep the active entry in view, and the swipe already shows the bar as it will be scrolled on the next page |
 | `auto_hide_on_scroll` | `false` | Hide while scrolling down, show on the way up |
-| `media_bar` | — | Mini player above the bar while a media player plays: `true`, or `players`, `exclude`, `show_paused` (default `true`), `paused_timeout` (minutes a paused player keeps the strip, default `30`, `0` for good), `show_progress` (default `true`), `swipe_tracks` (swipe the strip left for the next track, right for the previous, as on Spotify; default `true`), `remote` (a remote button in the sheet for a TV, default `true`), `remotes` (player → `remote.*`), `enabled` |
+| `media_bar` | — | Mini player above the bar while a media player plays: `true`, or `players`, `exclude`, `show_paused` (default `true`), `paused_timeout` (minutes a paused player keeps the strip, default `30`, `0` for good), `show_progress` (default `true`), `swipe_tracks` (swipe the strip left for the next track, right for the previous, as on Spotify; default `true`), `align` (footer and header: `left`, `center` or `right`, where the strip stands over or under the bar, at most 480px wide; default `center`), `remote` (a remote button in the sheet for a TV, default `true`), `remotes` (player → `remote.*`), `enabled` |
 | `hidden` | — | Jinja2 boolean; hides the whole card |
 | `styles` | — | Free CSS applied to the bar. Advanced |
 | `sheet_items` | — | Shortcut tiles in the drawer: `name`, `icon`, `path`, `color`, `tap_action` |
