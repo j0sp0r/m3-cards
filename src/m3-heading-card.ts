@@ -94,7 +94,10 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     return {
       type: "custom:m3-heading-card",
       style: "simple",
-      title: localize("heading_default_title", "de"),
+      // The stub is what a fresh card shows before anything is typed, so it
+      // follows the page language rather than a fixed one: "Überschrift" on a
+      // Chinese dashboard was the giveaway that this was hardcoded.
+      title: localize("heading_default_title", globalThis.document?.documentElement?.lang),
     };
   }
 

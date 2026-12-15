@@ -3,8 +3,9 @@ import nlBe from "./translations/nl-be";
 import pl from "./translations/pl";
 import ptPt from "./translations/pt-pt";
 import uk from "./translations/uk";
+import zh from "./translations/zh";
 
-export type Lang = "de" | "en" | "nl-BE" | "pl" | "pt-PT" | "uk";
+export type Lang = "de" | "en" | "nl-BE" | "pl" | "pt-PT" | "uk" | "zh";
 
 const defaultTranslations = {
   de: {
@@ -5020,6 +5021,7 @@ const defaultTranslations = {
     energy_legend_generated: "Generated",
     energy_legend_forecast: "Forecast",
     gauge_subtitle_today: "Today",
+    gauge_default_name: "Grid balance",
     gauge_no_data: "No data today",
     gauge_no_energy_dashboard: "No Energy dashboard configured",
     gauge_net_grid: "Net drawn from grid",
@@ -8758,6 +8760,11 @@ const defaultTranslations = {
     editor_pet_notify_hint: "The settings live in the automation itself and can also be changed in the card with the sliders button.",
     editor_pet_show_header: "Header",
     editor_pet_glass_background: "Glass background",
+    aquarium_devices_on: "{n} of {m} devices on",
+    editor_color_placeholder: "e.g. red or #6ba7dc",
+    editor_value_map_placeholder: "ca_deactivated = Off",
+    remote_rocker_volume: "VOL",
+    remote_rocker_channel: "CH",
   },
 } as const;
 
@@ -8769,7 +8776,7 @@ export type TranslationKey = keyof (typeof defaultTranslations)["en"];
  */
 export type CustomTranslations = Partial<Record<TranslationKey, string>>;
 
-const translations: Record<Lang, CustomTranslations> = { ...defaultTranslations, "nl-BE": nlBe, pl, "pt-PT": ptPt, uk };
+const translations: Record<Lang, CustomTranslations> = { ...defaultTranslations, "nl-BE": nlBe, pl, "pt-PT": ptPt, uk, zh };
 
 /**
  * Translations supplied from outside the bundle, keyed by language tag
@@ -8817,6 +8824,10 @@ export function resolveLang(language?: string): Lang {
   if (normalized?.split("-", 1)[0] === "pl") return "pl";
   // Home Assistant uses "pt" for European Portuguese and "pt-BR" for Brazilian Portuguese.
   if (normalized === "pt" || normalized === "pt-pt") return "pt-PT";
+  // Simplified and traditional Chinese share the one table: it is written in
+  // simplified characters, which every Chinese reader parses, and a machine
+  // conversion to traditional would be worse than no conversion at all.
+  if (normalized?.split("-", 1)[0] === "zh") return "zh";
   return normalized?.split("-", 1)[0] === "uk" ? "uk" : "en";
 }
 

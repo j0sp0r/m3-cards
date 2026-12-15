@@ -189,7 +189,7 @@ export class M3ClimateCardMiniEditor
           type="text"
           class="color-text"
           .value=${value ?? ""}
-          placeholder="z.B. red oder #6ba7dc"
+          placeholder=${this._t("editor_color_placeholder")}
           @input=${(e: Event) => onChange((e.target as HTMLInputElement).value)}
         />
         <input

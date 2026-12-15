@@ -770,7 +770,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
           </button>
           ${this._rockerButton("volume_down", "bottom", this._t("remote_volume_down"))}
         </div>
-        ${cfg.show_rocker_labels === false ? nothing : html`<div class="rocker-label">VOL</div>`}
+        ${cfg.show_rocker_labels === false ? nothing : html`<div class="rocker-label">${this._t("remote_rocker_volume")}</div>`}
       </div>
     `;
   }
@@ -893,7 +893,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
           </button>
           ${this._rockerButton("channel_down", "bottom", this._t("remote_channel_down"))}
         </div>
-        ${cfg.show_rocker_labels === false ? nothing : html`<div class="rocker-label">CH</div>`}
+        ${cfg.show_rocker_labels === false ? nothing : html`<div class="rocker-label">${this._t("remote_rocker_channel")}</div>`}
       </div>
     `;
   }
