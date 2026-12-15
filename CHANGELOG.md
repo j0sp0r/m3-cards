@@ -19,7 +19,7 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   feeding, "lasts about 6 days", Refilled, Buy more and exact entry. A smart
   feeder, litter box or fountain picked in the editor gets a block of its own:
   status, problems, levels, and its feed or clean button, which also ticks the
-  task off. Presets per animal, colour per animal or from the theme,
+  task off. Presets per animal; the theme's primary colour, or `color: pet` for one per animal,
   `collapsible`. Notifications, set in the editor: forgotten feedings and
   walks, due chores, occasional tasks, low food, "fed at 07:10 · Alex", a daily
   recap, quiet hours and a Done button on the phone. They are one automation

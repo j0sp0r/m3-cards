@@ -48,9 +48,9 @@ Without `tasks`, the animal's preset fills in the rest:
 | `dog` | Feeding; walk three times (07:00, 12:00, 19:00); water (ring, 24 h); brushing (every 14 days) |
 | `other` | Feeding; water (ring, 24 h) |
 
-The animal also sets the icon, the default title and the colour: lilac for a
-cat, warm orange for a dog, teal for anything else. `color: theme` uses the
-theme's accent instead. The whole card follows that one colour (surface,
+The animal also sets the icon and the default title. The colour is the
+theme's primary colour; `color: pet` gives the animal its own instead: lilac
+for a cat, warm orange for a dog, teal for anything else. The whole card follows that one colour (surface,
 tiles, rings, text), with enough contrast in light and dark themes. Amber and
 coral stay amber and coral.
 
@@ -284,11 +284,11 @@ actions:
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `pet_type` | string | `cat` | `cat`, `dog` or `other`: icon, colour, title and preset |
+| `pet_type` | string | `cat` | `cat`, `dog` or `other`: icon, title, preset and the `color: pet` colour |
 | `name` | string | Cats / Dog / Pet | The title |
 | `pets` | list | – | The animals' names, for "Minka and Felix are happy" |
 | `icon` | string | the animal's | The header's icon |
-| `color` | string | `pet` | `pet`, `theme` or any colour |
+| `color` | string | `theme` | `theme`, `pet` or any colour |
 | `feedings_per_day` | number | `1` | `1`, `2` or `3` default feedings |
 | `feeding_slots` | list | – | Own feedings: `name`, `from` (HH:MM), `icon`, `entity` |
 | `feeding_entity` | string | – | The last feeding, for feedings without an entity of their own |

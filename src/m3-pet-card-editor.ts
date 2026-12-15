@@ -372,7 +372,7 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
     if (!this.hass || !this._config) return nothing;
     const c = this._config;
     const type = petType(c);
-    const colorMode = !c.color || c.color === "pet" ? "pet" : c.color === "theme" ? "theme" : "custom";
+    const colorMode = !c.color || c.color === "theme" ? "theme" : c.color === "pet" ? "pet" : "custom";
     const ownSlots = !!c.feeding_slots?.length;
     const tasks = this._tasks;
     const preset = !Array.isArray(c.tasks);
@@ -423,14 +423,14 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
             { name: "name", selector: { text: {} } },
             { name: "icon", selector: { icon: {} } },
             this._select("color_mode", [
-              ["pet", "editor_pet_color_pet"],
               ["theme", "editor_pet_color_theme"],
+              ["pet", "editor_pet_color_pet"],
               ["custom", "editor_pet_color_custom"],
             ]),
           ],
           (e) => {
             const v = e.detail.value as Record<string, string>;
-            const color = v.color_mode === "pet" ? undefined : v.color_mode === "theme" ? "theme" : colorMode === "custom" ? c.color : "#b69df8";
+            const color = v.color_mode === "theme" ? undefined : v.color_mode === "pet" ? "pet" : colorMode === "custom" ? c.color : "#b69df8";
             this._patch({ pet_type: v.pet_type as M3PetCardConfig["pet_type"], name: v.name || undefined, icon: v.icon || undefined, color });
           },
         )}

@@ -596,7 +596,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
 
   private _accent(): string {
     const cfg = this._config!;
-    const c = cfg.color ?? "pet";
+    const c = cfg.color ?? "theme";
     if (c === "pet") return PET_COLORS[petType(cfg)];
     if (c === "theme") return "var(--primary-color)";
     return resolveThemeColor(c);
