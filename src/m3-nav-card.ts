@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing, unsafeCSS } from "lit";
+import { LitElement, html, svg, css, nothing, unsafeCSS } from "lit";
 import { safeImageUrl } from "./shared/css-safe";
 import { loadNavTemplate } from "./shared/nav-template";
 import type { PropertyValues, TemplateResult } from "lit";
@@ -28,6 +28,21 @@ import {
   DEFAULT_NAV_COLOR,
   DEFAULT_NAV_ICON,
   NAV_AUTOHIDE_MS,
+  NAV_MINI_MENU_GAP,
+  NAV_MINI_MIN_WIDTH,
+  NAV_MINI_TRACK_GAP,
+  NAV_MINI_PLAY_SIZE,
+  NAV_MINI_PLAY_RADIUS_PLAYING,
+  NAV_MINI_PLAY_RADIUS_PRESSED,
+  MEDIA_ICON_MORPH_MS,
+  MEDIA_PLAY_PENDING_MS,
+  NAV_MINI_WAVE_HEIGHT,
+  NAV_MINI_WAVE_AMPLITUDE,
+  NAV_MINI_WAVELENGTH,
+  NAV_MINI_TITLE_HOLD_MS,
+  NAV_MINI_TITLE_END_HOLD_MS,
+  NAV_MINI_TITLE_SPEED,
+  NAV_MINI_SQUEEZE_MS,
   NAV_AUTOHIDE_THRESHOLD_PX,
   NAV_BADGE_DOT,
   NAV_BADGE_FONT,
@@ -130,7 +145,9 @@ import {
   foregroundOn,
   inkOn,
   resolveCommonColors,
+  foregroundColor,
   resolveThemeColor,
+  tintInk,
   tintOn,
 } from "./shared/color-config";
 import { hassChangeMatters } from "./shared/should-update";
@@ -158,6 +175,29 @@ import {
   type SwipeDirection,
 } from "./shared/nav-swipe";
 import { iconWell } from "./shared/icon-well";
+import { closeSheetOf, forwardHassToSheet, openDetailSheetFor } from "./shared/entity-detail";
+import { openDropdownMenu } from "./shared/dropdown-menu";
+import type { M3PopupSheet } from "./shared/popup-sheet";
+import "./shared/popup-sheet";
+import "./shared/tv-pager";
+import { syncTextSlide } from "./shared/text-slide";
+import { pressPulse } from "./shared/press-pulse";
+import type { M3TvPager } from "./shared/tv-pager";
+
+/** The remote card as the remote sheet drives it: made by tag, so no type import. */
+type RemoteCardElement = HTMLElement & { hass?: HomeAssistant; setConfig(c: Record<string, unknown>): void };
+import {
+  mediaBarCandidates,
+  mediaBarConfig,
+  mediaBarPlayer,
+  mediaBarRemote,
+  mediaBarText,
+  mediaProgress,
+  pausedRule,
+  pausedUntil,
+  runningPlayers,
+  tvApp,
+} from "./shared/nav-media-bar";
 
 const EASING = unsafeCSS(STANDARD_EASING);
 
@@ -364,6 +404,18 @@ function haHeaderBottom(from: Element): number {
   return 0;
 }
 
+/** The Lovelace view this card is in: sections, masonry, panel or sidebar. */
+function viewHost(from: Element): HTMLElement | undefined {
+  let node: Node | null = from;
+  for (let depth = 0; depth < NAV_DOCK_MAX_DEPTH && node; depth++) {
+    const host = (node.getRootNode() as ShadowRoot).host as HTMLElement | undefined;
+    if (!host) return undefined;
+    if (/^hui-.+-view$/.test(host.localName)) return host;
+    node = host;
+  }
+  return undefined;
+}
+
 /**
  * Scrolls a bar wider than its box by the least that brings `item` fully
  * into view, with a little air, or leaves it exactly where it is.
@@ -409,6 +461,30 @@ interface SwipeNeighbour {
   parts: Map<string, number>;
 }
 
+/**
+ * The strip's wave, one unbroken line long enough for any strip and one
+ * wavelength to spare, so sliding it by a wavelength never shows an end.
+ * Tiling a short piece left seams that read as gaps in the line.
+ */
+const MINI_WAVE_LENGTH = 1200;
+const MINI_WAVE_PATH = (() => {
+  const mid = NAV_MINI_WAVE_HEIGHT / 2;
+  const half = NAV_MINI_WAVELENGTH / 2;
+  let d = `M0 ${mid} q${half / 2} ${-NAV_MINI_WAVE_AMPLITUDE * 2} ${half} 0`;
+  for (let x = half; x < MINI_WAVE_LENGTH + NAV_MINI_WAVELENGTH; x += half) d += ` t${half} 0`;
+  return d;
+})();
+
+/** The strip's played part: its left `p` of the track. */
+function playedClip(p: number): string {
+  return `inset(0 ${((1 - p) * 100).toFixed(3)}% 0 0)`;
+}
+
+/** The rest of the track, a small gap after the played part as in M3's own progress. */
+function restClip(p: number): string {
+  return `inset(0 0 0 calc(${(p * 100).toFixed(3)}% + ${NAV_MINI_TRACK_GAP}px))`;
+}
+
 @customElement("m3-nav-card")
 export class M3NavCard extends LitElement implements LovelaceCard {
   private _hass?: HomeAssistant;
@@ -433,6 +509,10 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     this._hass = value;
     this._templates?.updateHass(value);
     updateCardsHass(this._sheetCards, value);
+    // The mini player's sheet (shared/detail-sheet.ts) lives on this card.
+    forwardHassToSheet(this, value);
+    if (this._remoteCard) this._remoteCard.hass = value;
+    if (this._tvMediaCard) this._tvMediaCard.hass = value;
     this.requestUpdate("hass", previous);
   }
 
@@ -468,6 +548,23 @@ export class M3NavCard extends LitElement implements LovelaceCard {
    */
   @state() private _sheetFraction = 0;
   @state() private _sheetDragging = false;
+  /** The player picked in the mini player's list, while it still runs. */
+  @state() private _mediaPicked?: string;
+  /** The television whose remote the remote sheet shows. */
+  /** The player the media sheet was opened for: its remote goes in as a button. */
+  private _sheetPlayer?: string;
+  @state() private _remoteFor?: { player: string; remote: string };
+  /** The remote card in that sheet, built on first opening and kept. */
+  private _remoteCard?: RemoteCardElement;
+  private _remoteKey = "";
+  /** The player page of a television's sheet, beside its remote. */
+  private _tvMediaCard?: RemoteCardElement;
+  private _tvMediaKey = "";
+  private _pager?: M3TvPager;
+  /** Whether the remote sheet's entry is on top of the browser history. */
+  private _remoteInHistory = false;
+  /** What the progress line was last animated from, so a re-render does not restart it. */
+  private _progressKey = "";
 
   /** Where the open submenu grows from — the entry that was tapped. */
   private _submenuAnchor?: DOMRect;
@@ -649,6 +746,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
 
   public connectedCallback(): void {
     super.connectedCallback();
+    this.addEventListener("ll-custom", this._onCustomAction);
     // A drawer whose cards could not be built gets another go when the bar is back on the page.
     if (this._config?.sheet_cards?.length && !this._sheetCardsKey) void this._syncSheetCards();
     // Read where we are now, not where we were when this card was last on
@@ -706,6 +804,15 @@ export class M3NavCard extends LitElement implements LovelaceCard {
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    closeSheetOf(this);
+    window.clearTimeout(this._miniPendingTimer);
+    this._releaseTop();
+    this.removeEventListener("ll-custom", this._onCustomAction);
+    void this._remoteSheet?.dismiss(true);
+    this._progressKey = "";
+    if (this._pausedTimer !== undefined) window.clearTimeout(this._pausedTimer);
+    this._pausedTimer = undefined;
+    this._pausedAt = 0;
     window.removeEventListener("location-changed", this._onLocationChanged);
     window.removeEventListener("popstate", this._onLocationChanged);
     window.removeEventListener("location-changed", this._onForeignNav, true);
@@ -1126,11 +1233,16 @@ export class M3NavCard extends LitElement implements LovelaceCard {
    * a transform, and the view should not jump each time it does.
    */
   private _measureReserve(): void {
+    this._fitMini();
+    this._reserveTop();
     if (this._position !== "bottom" || this.hasAttribute("inline")) {
       this.style.removeProperty("--nav-reserve");
       return;
     }
-    const bar = this.renderRoot?.querySelector<HTMLElement>(".bar");
+    // The mini player sits above the bar and takes room from the view as well.
+    const bar =
+      this.renderRoot?.querySelector<HTMLElement>(".dock > .mini") ??
+      this.renderRoot?.querySelector<HTMLElement>(".bar");
     const dock = this.renderRoot?.querySelector<HTMLElement>(".dock");
     if (!bar || !dock) return;
     // The offsets add up to the bar's untransformed place inside the dock.
@@ -1147,6 +1259,32 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       if (this.style.getPropertyValue("--nav-reserve") !== value)
         this.style.setProperty("--nav-reserve", value);
     }
+  }
+
+  /** The view whose top this bar holds open, to give it back later. */
+  private _topView?: HTMLElement;
+
+  /**
+   * A bar docked at the top lies over the start of the view, and the mini
+   * player under it lies over more. The host sits last in the view, so it
+   * cannot hold that room open as a bottom bar does; the view gets it as
+   * padding at its top instead, as tall as the dock.
+   */
+  private _reserveTop(): void {
+    const view = this._position === "top" && !this.hasAttribute("inline") ? viewHost(this) : undefined;
+    if (this._topView && this._topView !== view) this._releaseTop();
+    const dock = this.renderRoot?.querySelector<HTMLElement>(".dock");
+    if (!view || !dock) return;
+    const height = dock.offsetHeight;
+    if (!height || height > window.innerHeight / 2) return;
+    const value = `${Math.round(height)}px`;
+    if (view.style.paddingTop !== value) view.style.paddingTop = value;
+    this._topView = view;
+  }
+
+  private _releaseTop(): void {
+    this._topView?.style.removeProperty("padding-top");
+    this._topView = undefined;
   }
 
   /**
@@ -1266,6 +1404,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     this._measureReserve();
+    this._animateProgress();
+    this._scrollMiniTitle();
     if (this._config?.swipe_navigation === true) this._syncBarOverflow();
     if (this._swipeInk && this._swipe) this._paintSwipeInk(this._swipe);
     if (this._settling) {
@@ -1668,6 +1808,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
 
   private _watchedEntities(): (string | undefined)[] {
     const out: (string | undefined)[] = [];
+    const media = mediaBarConfig(this._config?.media_bar);
+    if (media && this.hass) out.push(...mediaBarCandidates(media, this.hass.states, this.hass as unknown as Parameters<typeof mediaBarCandidates>[2]));
     const button = this._config?.action_button;
     const badged: { badge?: NavBadgeConfig }[] = [...(button?.menu ?? []), ...(button ? [button] : [])];
     for (const item of badged) {
@@ -3685,8 +3827,11 @@ export class M3NavCard extends LitElement implements LovelaceCard {
         ></div>`
       : nothing;
 
+    const mini = this._renderMediaBar(cssVars, container, animated);
+    const docked = this._position === "top" ? html`${body}${mini}` : html`${mini}${body}`;
+
     if (!this._editing)
-      return html`${scrim}<div class="dock">${body}</div>${this._renderSubmenu()}`;
+      return html`${scrim}<div class="dock">${docked}</div>${this._renderSubmenu()}${this._renderRemoteSheet()}`;
 
     // In the editor the bar is drawn in the flow, and a bar in the flow is a
     // thin strip with a lot of empty space in it — which reads as an empty
@@ -3718,10 +3863,529 @@ export class M3NavCard extends LitElement implements LovelaceCard {
               )}
             </div>`
           : nothing}
-        <div class="dock">${body}</div>
+        <div class="dock">${docked}</div>
       </div>
-      ${this._renderSubmenu()}
+      ${this._renderSubmenu()}${this._renderRemoteSheet()}
     `;
+  }
+
+  // ---- mini player
+
+  /** The player the mini player shows, and the others that run beside it. */
+  private _mediaState(): { id: string; running: string[] } | undefined {
+    const media = mediaBarConfig(this._config?.media_bar);
+    const states = this.hass?.states;
+    if (!media || !states) return undefined;
+    const rule = pausedRule(media);
+    const now = Date.now();
+    const candidates = mediaBarCandidates(media, states, this.hass as unknown as Parameters<typeof mediaBarCandidates>[2]);
+    const running = runningPlayers(candidates, states, rule, now, this.hass as unknown as Parameters<typeof runningPlayers>[4]);
+    this._schedulePausedExpiry(candidates.filter((c) => running.includes(c) && states[c]?.state === "paused"), rule);
+    const id = mediaBarPlayer(running, states, this._mediaPicked);
+    return id ? { id, running } : undefined;
+  }
+
+  private _pausedTimer?: number;
+  private _pausedAt = 0;
+
+  /**
+   * Nothing in Home Assistant changes when a paused player runs out its
+   * time, so the card wakes itself for the first one that does.
+   */
+  private _schedulePausedExpiry(paused: string[], rule: ReturnType<typeof pausedRule>): void {
+    const states = this.hass?.states ?? {};
+    const next = Math.min(
+      ...paused.map((id) => pausedUntil(states[id], rule) ?? Infinity),
+    );
+    if (next === this._pausedAt) return;
+    if (this._pausedTimer !== undefined) window.clearTimeout(this._pausedTimer);
+    this._pausedTimer = undefined;
+    this._pausedAt = next;
+    if (!Number.isFinite(next)) return;
+    this._pausedTimer = window.setTimeout(() => {
+      this._pausedTimer = undefined;
+      this._pausedAt = 0;
+      this.requestUpdate();
+    }, Math.max(1000, next - Date.now() + 500));
+  }
+
+  /**
+   * What the detail sheet opened from the mini player shows: the media card,
+   * able to switch between the players the strip follows. The card's own
+   * `detail_options` still apply on top.
+   */
+  public get detailSheetOptions(): Record<string, unknown> {
+    const own = (this._config?.detail_options ?? {}) as Record<string, unknown>;
+    const control = (own.control_options ?? {}) as Record<string, Record<string, unknown> | undefined>;
+    const media = mediaBarConfig(this._config?.media_bar);
+    const states = this.hass?.states ?? {};
+    // Only players that are there: a camera's speaker that is offline is no
+    // place to send the music, and thirteen of them bury the four that are.
+    const players = (media ? mediaBarCandidates(media, states, this.hass as unknown as Parameters<typeof mediaBarCandidates>[2]) : [])
+      .filter((id) => !["unavailable", "unknown"].includes(states[id]?.state ?? "unavailable"))
+      .slice(0, 24);
+    const ownMedia = control.media_player ?? {};
+    // A television gets its remote as a button beside the controls; the
+    // remote card then opens over the music sheet.
+    const remote = this._sheetPlayer ? this._remoteOf(this._sheetPlayer) : undefined;
+    const remoteButton = remote
+      ? [
+          {
+            icon: "mdi:remote-tv",
+            name: this._t("nav_media_remote"),
+            tap_action: { action: "fire-dom-event", m3_nav_remote: this._sheetPlayer },
+            show_in: "card",
+          },
+        ]
+      : [];
+    const ownButtons = Array.isArray(ownMedia.custom_buttons) ? (ownMedia.custom_buttons as unknown[]) : [];
+    return {
+      // A sheet for steering the music, not for reading its history.
+      details: "hidden",
+      ...own,
+      control_options: {
+        ...control,
+        media_player: {
+          // The sheet has the room: the cover large above the titles, as
+          // Spotify's own player has it.
+          artwork_layout: "top",
+          // A speaker's library: music, not camera stills and speech.
+          library_sources: "music",
+          players,
+          // The speaker button beside the controls: send the sound elsewhere,
+          // or add a speaker to it where the players can group.
+          output_players: players,
+          ...ownMedia,
+          ...(remoteButton.length || ownButtons.length ? { custom_buttons: [...remoteButton, ...ownButtons] } : {}),
+        },
+      },
+    };
+  }
+
+  private _openMediaSheet(id: string): void {
+    // A television: player and remote as two pages of one sheet.
+    if (this._remoteOf(id)) {
+      this._openTv(id, 0);
+      return;
+    }
+    this._sheetPlayer = id;
+    if (this._config?.haptics !== false) fireHaptic(this, "light");
+    openDetailSheetFor(this, id);
+  }
+
+  /** The remote that steers this player, when it is a television with one. */
+  private _remoteOf(id: string): string | undefined {
+    const media = mediaBarConfig(this._config?.media_bar);
+    const hass = this.hass;
+    if (!media || !hass) return undefined;
+    return mediaBarRemote(media, id, hass.states, hass as unknown as Parameters<typeof mediaBarRemote>[3]);
+  }
+
+  /**
+   * The remote button in the media sheet: an `ll-custom` event from the
+   * media card's custom button, caught here on its way up so Home Assistant
+   * never sees it.
+   */
+  private _onCustomAction = (e: Event): void => {
+    const player = ((e as CustomEvent).detail as { m3_nav_remote?: unknown } | undefined)?.m3_nav_remote;
+    if (typeof player !== "string") return;
+    e.stopPropagation();
+    this._openRemote(player);
+  };
+
+  /** The television's sheet, turned to its remote. */
+  private _openRemote(id: string): void {
+    this._openTv(id, 1);
+  }
+
+  /**
+   * A television's sheet: its player and its remote as two pages side by
+   * side, one swipe apart, instead of one sheet over another. Page 0 is the
+   * player, 1 the remote.
+   */
+  private _openTv(id: string, page: number): void {
+    const remote = this._remoteOf(id);
+    if (!remote) return;
+    if (this._config?.haptics !== false) fireHaptic(this, "light");
+    // The open sheet on this player turns the page rather than opening anew.
+    if (this._remoteInHistory && this._remoteFor?.player === id && this._pager) {
+      this._pager.goTo(page);
+      return;
+    }
+    this._sheetPlayer = id;
+    this._remoteFor = { player: id, remote };
+    void this.updateComplete.then(() => {
+      const remoteCard = this._ensureRemoteCard(id, remote);
+      const mediaCard = this._ensureTvMediaCard(id);
+      const sheet = this._remoteSheet;
+      if (!remoteCard || !mediaCard || !sheet) return;
+      const pager = (this._pager ??= document.createElement("m3-tv-pager"));
+      pager.pages = [mediaCard, remoteCard];
+      pager.labels = [this._t("nav_media_player"), this._t("nav_media_remote")];
+      pager.icons = ["mdi:play-circle-outline", "mdi:remote-tv"];
+      const color = resolveThemeColor(this._config?.accent_color ?? DEFAULT_NAV_COLOR);
+      const fill = fillColor(this, color);
+      pager.style.setProperty("--tp-active-bg", fill);
+      pager.style.setProperty("--tp-active-ink", inkOn(fill, this));
+      sheet.cards = [pager];
+      sheet.open(this);
+      pager.goTo(page, false);
+      this._pushRemoteHistory();
+    });
+  }
+
+  /** The media card on the player page, set up as the mini player's sheet sets it up. */
+  private _ensureTvMediaCard(player: string): HTMLElement | undefined {
+    if (!this._tvMediaCard) {
+      const el = document.createElement("m3-media-card") as unknown as RemoteCardElement;
+      if (typeof (el as Partial<RemoteCardElement>).setConfig !== "function") return undefined;
+      this._tvMediaCard = el;
+    }
+    const control = (this.detailSheetOptions.control_options ?? {}) as Record<string, unknown>;
+    const options = (control.media_player ?? {}) as Record<string, unknown>;
+    const config = { type: "custom:m3-media-card", ...options, entity: player };
+    const key = JSON.stringify(config);
+    if (key !== this._tvMediaKey) {
+      this._tvMediaKey = key;
+      this._tvMediaCard.setConfig(config);
+    }
+    this._tvMediaCard.hass = this.hass;
+    return this._tvMediaCard;
+  }
+
+  private get _remoteSheet(): M3PopupSheet | null {
+    return this.renderRoot?.querySelector("m3-popup-sheet") ?? null;
+  }
+
+  /** The remote card, configured for this player and remote. */
+  private _ensureRemoteCard(player: string, remote: string): HTMLElement | undefined {
+    const key = `${remote}|${player}`;
+    if (!this._remoteCard) {
+      const el = document.createElement("m3-remote-card") as unknown as RemoteCardElement;
+      if (typeof (el as Partial<RemoteCardElement>).setConfig !== "function") return undefined;
+      // The sheet lays its cards out in twelve columns, as a sections view.
+      el.style.gridColumn = "1 / -1";
+      this._remoteCard = el;
+    }
+    if (key !== this._remoteKey) {
+      this._remoteKey = key;
+      // The remote for the keys, the player for what is on: on a Google TV
+      // the picture and title come from Cast, not from the remote's device.
+      this._remoteCard.setConfig({ type: "custom:m3-remote-card", entity: remote, media_entity: player });
+    }
+    this._remoteCard.hass = this.hass;
+    return this._remoteCard;
+  }
+
+  /**
+   * A step in the browser history for the open remote, as the detail sheet
+   * keeps one: Android's back gesture then closes the sheet instead of
+   * leaving the page.
+   */
+  private _pushRemoteHistory(): void {
+    if (this._remoteInHistory) return;
+    window.history.pushState({ ...(window.history.state ?? {}), m3RemoteSheet: true }, "");
+    this._remoteInHistory = true;
+    window.addEventListener("popstate", this._onRemotePop);
+  }
+
+  private _onRemotePop = (e: PopStateEvent): void => {
+    if (!this._remoteInHistory || (e.state as { m3RemoteSheet?: boolean } | null)?.m3RemoteSheet) return;
+    void this._leaveRemoteHistory(false);
+    void this._remoteSheet?.dismiss();
+  };
+
+  private _leaveRemoteHistory = (goBack: boolean): Promise<void> => {
+    if (!this._remoteInHistory) return Promise.resolve();
+    this._remoteInHistory = false;
+    window.removeEventListener("popstate", this._onRemotePop);
+    const ours = (window.history.state as { m3RemoteSheet?: boolean } | null)?.m3RemoteSheet;
+    if (!goBack || !ours) return Promise.resolve();
+    return new Promise((resolve) => {
+      const settled = () => {
+        window.removeEventListener("popstate", settled);
+        window.clearTimeout(timer);
+        resolve();
+      };
+      const timer = window.setTimeout(settled, 300);
+      window.addEventListener("popstate", settled);
+      window.history.back();
+    });
+  };
+
+  private _renderRemoteSheet(): TemplateResult | typeof nothing {
+    if (!mediaBarConfig(this._config?.media_bar) || !this._remoteFor) return nothing;
+    const states = this.hass?.states ?? {};
+    const player = states[this._remoteFor.player];
+    const tint = buildCssVars({
+      "pp-icon-bg": tintOn(this, "var(--primary-color)", undefined, 20),
+      "pp-icon-ink": tintInk(this, "var(--primary-color)", undefined, 20, 3),
+      "pp-button-bg": tintOn(this, "var(--primary-text-color)", undefined, 5),
+    });
+    return html`<m3-popup-sheet
+      .heading=${String(player?.attributes.friendly_name ?? this._remoteFor.player)}
+      .icon=${"mdi:television"}
+      .closeLabel=${this._t("detail_close")}
+      .tint=${tint}
+      .animated=${shouldAnimate(this._config?.animation)}
+      .historyLeaver=${this._leaveRemoteHistory}
+    ></m3-popup-sheet>`;
+  }
+
+  private _toggleMedia(e: Event, id: string, playing = false, toggle = true): void {
+    e.stopPropagation();
+    if (this._config?.haptics !== false) fireHaptic(this, "light");
+    // The press: corners pull in, then settle into the new state's shape.
+    const btn = e.currentTarget as HTMLElement | null;
+    if (btn && shouldAnimate(this._config?.animation)) {
+      // An attribute: the render that turns the button over rewrites `class`.
+      btn.dataset.pressed = "";
+      window.setTimeout(() => delete btn.dataset.pressed, MEDIA_ICON_MORPH_MS);
+      pressPulse(btn);
+    }
+    const from = this.hass?.states[id]?.state;
+    if (!toggle && from) {
+      this._miniPending = { id, playing: !playing, from, until: Date.now() + MEDIA_PLAY_PENDING_MS };
+      window.clearTimeout(this._miniPendingTimer);
+      this._miniPendingTimer = window.setTimeout(() => {
+        this._miniPending = undefined;
+        this.requestUpdate();
+      }, MEDIA_PLAY_PENDING_MS);
+      this.requestUpdate();
+    }
+    void this.hass?.callService("media_player", "media_play_pause", { entity_id: id });
+  }
+
+  /** The state a tap on the strip's play button waits for. */
+  private _miniPending?: { id: string; playing: boolean; from: string; until: number };
+  private _miniPendingTimer?: number;
+
+  private _pickMedia(e: Event, id: string, running: string[]): void {
+    e.stopPropagation();
+    if (running.length < 2) {
+      this._openMediaSheet(id);
+      return;
+    }
+    const states = this.hass?.states ?? {};
+    openDropdownMenu({
+      anchor: e.currentTarget as HTMLElement,
+      label: this._t("nav_media_players"),
+      items: running.map((p) => ({
+        value: p,
+        label: `${String(states[p]?.attributes.friendly_name ?? p)} · ${mediaBarText(states[p]).title}`,
+      })),
+      onSelect: (p) => {
+        this._mediaPicked = p;
+      },
+    });
+  }
+
+  private _renderMediaBar(cssVars: string, container: string, animated: boolean): TemplateResult | typeof nothing {
+    const cfg = this._config;
+    const media = mediaBarConfig(cfg?.media_bar);
+    const found = this._mediaState();
+    if (!cfg || !media || !found || this._variant === "segmented") return nothing;
+    const { id, running } = found;
+    const stateObj = this.hass!.states[id];
+    const { title, subtitle } = mediaBarText(stateObj);
+    // A television app in front counts as playing: the set says only "on".
+    const reported =
+      stateObj.state === "playing" || stateObj.state === "buffering" || (stateObj.state === "on" && !!tvApp(stateObj));
+    // A tap shows its answer at once, as the media card's button does.
+    const pending = this._miniPending;
+    const playing =
+      pending && pending.id === id && pending.from === stateObj.state && Date.now() < pending.until
+        ? pending.playing
+        : reported;
+    const toggle = stateObj.state === "on";
+    const picture = typeof stateObj.attributes.entity_picture === "string" ? stateObj.attributes.entity_picture : "";
+    const color = resolveThemeColor(cfg.accent_color ?? DEFAULT_NAV_COLOR);
+    const fill = fillColor(this, color);
+    const accentText = foregroundColor(this, color);
+    const name = String(stateObj.attributes.friendly_name ?? id);
+    const others = running.length - 1;
+    // A television alone in the strip: the button beside play is its remote,
+    // not a speaker that would only open the same sheet as the strip.
+    const remote = others === 0 ? this._remoteOf(id) : undefined;
+    const progress = media.show_progress === false ? undefined : mediaProgress(stateObj, Date.now());
+    const fallbackIcon =
+      tvApp(stateObj)?.icon ?? (stateObj.attributes.device_class === "tv" ? "mdi:television-play" : "mdi:music-note");
+    return html`
+      <div
+        class="mini ${container} ${this._autoHidden ? "auto-hidden" : ""} ${animated ? "" : "no-animations"}"
+        style=${cssVars}
+        role="button"
+        tabindex="0"
+        aria-label=${`${name}: ${title}`}
+        @click=${() => this._openMediaSheet(id)}
+        @keydown=${activateOnKey(() => this._openMediaSheet(id))}
+      >
+        <div class="mini-art">
+          ${picture
+            ? html`<img src=${picture} alt="" loading="lazy" />`
+            : html`<ha-icon icon=${stateObj.attributes.icon ?? fallbackIcon}></ha-icon>`}
+        </div>
+        <div class="mini-text">
+          <div class="mini-title"><span class="mini-title-text"
+            >${title === name ? this._t("nav_media_tv_on") : title}${subtitle
+              ? html`<span class="mini-sub"> • ${subtitle}</span>`
+              : nothing}</span
+          ></div>
+          <div class="mini-player" style=${`color: ${accentText};`}>
+            <ha-icon icon=${playing ? "mdi:equalizer" : "mdi:pause"}></ha-icon>
+            <span>${name}</span>
+          </div>
+          ${progress !== undefined
+            ? html`<div class="mini-track ${stateObj.state === "playing" ? "wavy" : ""}">
+                <div class="mini-rest" style=${`clip-path: ${restClip(progress)};`}></div>
+                <div
+                  class="mini-progress"
+                  data-key=${`${id}|${stateObj.state}|${String(stateObj.attributes.media_position)}|${String(stateObj.attributes.media_position_updated_at)}|${String(stateObj.attributes.media_duration)}`}
+                  style=${`--mini-fill: ${fill}; color: ${fill}; clip-path: ${playedClip(progress)};`}
+                >
+                  ${stateObj.state === "playing"
+                    ? svg`<svg class="mini-wave" height=${NAV_MINI_WAVE_HEIGHT} width=${MINI_WAVE_LENGTH}><path d=${MINI_WAVE_PATH}></path></svg>`
+                    : nothing}
+                </div>
+              </div>`
+            : nothing}
+        </div>
+        <button
+          class="mini-btn"
+          aria-label=${others > 0 ? this._t("nav_media_players") : remote ? this._t("nav_media_remote") : this._t("nav_media_open")}
+          @click=${(e: Event) => {
+            if (others === 0 && remote) {
+              e.stopPropagation();
+              this._openRemote(id);
+            } else this._pickMedia(e, id, running);
+          }}
+        >
+          <ha-icon icon=${others > 0 ? "mdi:speaker-multiple" : remote ? "mdi:remote-tv" : "mdi:speaker"}></ha-icon>
+          ${others > 0 ? html`<span class="mini-count" style=${`background: ${fill}; color: ${inkOn(fill, this)};`}>${others + 1}</span>` : nothing}
+        </button>
+        <button
+          class="mini-play ${playing || toggle ? "" : "paused"}"
+          style=${`background: ${fill}; color: ${inkOn(fill, this)};`}
+          aria-label=${this._t(playing ? "nav_media_pause" : "nav_media_play")}
+          @click=${(e: Event) => this._toggleMedia(e, id, playing, toggle)}
+        >
+          ${toggle
+            ? html`<ha-icon icon="mdi:play-pause"></ha-icon>`
+            : html`<span class="mini-icons">
+                <span class="mini-icon ${playing ? "" : "swapped"}"><ha-icon icon="mdi:pause"></ha-icon></span>
+                <span class="mini-icon ${playing ? "swapped" : ""}"><ha-icon icon="mdi:play"></ha-icon></span>
+              </span>`}
+        </button>
+      </div>
+    `;
+  }
+
+  /**
+   * Lines the mini player up with the bar under it: the same left and right
+   * edges, the round button included. Read from the layout rather than
+   * written in CSS, because the bar's width is a cap, a fit to its entries or
+   * the full row, and the button beside it is a sibling outside that box.
+   */
+  /**
+   * A title and artist too long for the strip slide to their end now and
+   * then, and back: still for a while, so the line mostly reads as a line.
+   * Measured on every render, but restarted only when the text or the room
+   * for it changed — a hass update every second would otherwise never let
+   * it move.
+   */
+  private _scrollMiniTitle(): void {
+    const line = this.renderRoot?.querySelector<HTMLElement>(".mini-title");
+    const text = line?.querySelector<HTMLElement>(".mini-title-text");
+    if (!line || !text) return;
+    const enabled = shouldAnimate(this._config?.animation) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    syncTextSlide(line, text, enabled, {
+      hold: NAV_MINI_TITLE_HOLD_MS,
+      endHold: NAV_MINI_TITLE_END_HOLD_MS,
+      speed: NAV_MINI_TITLE_SPEED,
+    });
+  }
+
+  private _fitMini(): void {
+    const mini = this.renderRoot?.querySelector<HTMLElement>(".dock > .mini");
+    const dock = this.renderRoot?.querySelector<HTMLElement>(".dock");
+    const bar = this.renderRoot?.querySelector<HTMLElement>(".bar");
+    if (!mini || !dock || !bar) return;
+    const parts = [bar, this.renderRoot.querySelector<HTMLElement>(".bubble")].filter(
+      (el): el is HTMLElement => !!el,
+    );
+    const rects = parts.map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
+    if (!rects.length) return;
+    const box = dock.getBoundingClientRect();
+    const left = Math.min(...rects.map((r) => r.left));
+    // A bar wider than the screen — the sheet's row scrolls sideways when
+    // its entries do not fit — would carry the strip off the edge with it:
+    // the strip keeps the same gap to the right as to the left.
+    const right = Math.min(
+      Math.max(...rects.map((r) => r.right)),
+      Math.min(box.right, window.innerWidth) - Math.max(0, left - box.left),
+    );
+    const base = box.left;
+    const limit = this._actionMenuOpen ? this._menuEdgeBeside(mini) : undefined;
+    // The open action menu's pills stand beside the strip: it draws in to
+    // their left edge, keeping cover, title and play, and widens again once
+    // the menu closes. The width transition does the rest.
+    const squeezed = limit !== undefined && limit - left < right - left;
+    const full = right - left;
+    const width = `${Math.round(squeezed ? Math.max(NAV_MINI_MIN_WIDTH, limit - left) : full)}px`;
+    const offset = `${Math.round(left - base)}px`;
+    if (mini.style.width !== width) mini.style.width = width;
+    if (mini.style.marginLeft !== offset) mini.style.marginLeft = offset;
+    mini.toggleAttribute("data-squeezed", squeezed);
+  }
+
+  /**
+   * The left edge, less a gap, of the action-menu pills level with the strip;
+   * undefined when none are. Read from the pills' laid-out boxes, not their
+   * rects: on opening they are still rising into place.
+   */
+  private _menuEdgeBeside(mini: HTMLElement): number | undefined {
+    const menu = this.renderRoot?.querySelector<HTMLElement>(".action-menu");
+    if (!menu) return undefined;
+    const box = menu.getBoundingClientRect();
+    const strip = mini.getBoundingClientRect();
+    const edges = [...menu.querySelectorAll<HTMLElement>(".menu-row")]
+      .filter((row) => {
+        const top = box.top + row.offsetTop;
+        return top + row.offsetHeight > strip.top && top < strip.bottom;
+      })
+      .map((row) => box.left + row.offsetLeft);
+    return edges.length ? Math.min(...edges) - NAV_MINI_MENU_GAP : undefined;
+  }
+
+  /**
+   * Runs the progress line on to the end of the track without rendering the
+   * bar each second: one animation from where the track is to where it ends,
+   * started afresh only when the player reports a new position.
+   */
+  private _animateProgress(): void {
+    const line = this.renderRoot?.querySelector<HTMLElement>(".mini-progress");
+    const rest = this.renderRoot?.querySelector<HTMLElement>(".mini-rest");
+    const key = line?.dataset.key ?? "";
+    if (!line || key === this._progressKey) {
+      if (!line) this._progressKey = "";
+      return;
+    }
+    this._progressKey = key;
+    // The wave's own CSS animation stays; only the progress is restarted.
+    for (const a of line.getAnimations?.() ?? []) if (!("animationName" in a)) a.cancel();
+    for (const a of rest?.getAnimations?.() ?? []) a.cancel();
+    const id = key.split("|")[0];
+    const stateObj = this.hass?.states[id];
+    if (stateObj?.state !== "playing" || typeof line.animate !== "function") return;
+    const now = Date.now();
+    const from = mediaProgress(stateObj, now);
+    const duration = Number(stateObj.attributes.media_duration);
+    if (from === undefined || from >= 1) return;
+    // The played part and the rest are both clipped, not scaled: a scaled
+    // wave would stretch its crests as the song went on.
+    const timing: KeyframeAnimationOptions = { duration: (1 - from) * duration * 1000, easing: "linear", fill: "forwards" };
+    line.animate([{ clipPath: playedClip(from) }, { clipPath: playedClip(1) }], timing);
+    rest?.animate([{ clipPath: restClip(from) }, { clipPath: restClip(1) }], timing);
   }
 
   static styles = css`
@@ -4223,6 +4887,322 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     /* A round button set beside the bar rather than inside it — the reference
        designs put search there, detached, so it reads as its own thing rather
        than as another destination. */
+
+    /* The mini player: a strip above the bar while something plays. */
+    .mini {
+      position: relative;
+      pointer-events: auto;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 var(--nav-edge, ${NAV_FLOAT_INSET}px) 8px;
+      /* One gap on every side: the play button keeps it to the top, the
+         right and the bottom alike, as the tallest thing in the strip. */
+      padding: 8px;
+      /* Concentric with the play button inside it: its 12px plus the 8px
+         padding. The bar's own radius made a strip this tall a pill. */
+      border-radius: 20px;
+      color: var(--nav-ink, var(--primary-text-color));
+      overflow: hidden;
+      cursor: pointer;
+      transition:
+        transform ${unsafeCSS(NAV_AUTOHIDE_MS)}ms ${EASING},
+        opacity ${unsafeCSS(NAV_AUTOHIDE_MS)}ms ${EASING},
+        width ${unsafeCSS(NAV_MINI_SQUEEZE_MS)}ms ${EASING};
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Until _fitMini has measured the bar: the row's width. */
+    :host([variant]) .mini {
+      width: calc(100% - 2 * var(--nav-edge, ${NAV_FLOAT_INSET}px));
+      margin-right: 0;
+    }
+
+    :host([edge="top"]) .mini {
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+
+    .mini.glass {
+      background: var(
+        --nav-bg,
+        color-mix(in srgb, var(--ha-card-background, var(--card-background-color)) 55%, transparent)
+      );
+      backdrop-filter: blur(var(--nav-blur, 20px));
+      -webkit-backdrop-filter: blur(var(--nav-blur, 20px));
+      transform: translateZ(0);
+      isolation: isolate;
+      border: 1px solid rgba(100, 100, 100, 0.25);
+    }
+
+    .mini.solid,
+    .mini.transparent {
+      background: var(--nav-bg, var(--ha-card-background, var(--card-background-color)));
+      border: 1px solid rgba(100, 100, 100, 0.25);
+    }
+
+    .mini.auto-hidden {
+      transform: translateY(calc(100% + ${NAV_BAR_HEIGHT + 2 * NAV_FLOAT_INSET}px));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    :host([edge="top"]) .mini.auto-hidden {
+      transform: translateY(calc(-100% - ${NAV_BAR_HEIGHT + 2 * NAV_FLOAT_INSET}px));
+    }
+
+    /* Closing the sheet hands focus back to whatever was tapped, the title
+       included; only the strip itself and its buttons draw a focus ring. */
+    .mini-art,
+    .mini-text,
+    .mini-text * {
+      outline: none;
+    }
+
+    .mini.no-animations {
+      transition: none;
+    }
+
+    .mini-art {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--nav-ink, var(--primary-text-color)) 10%, transparent);
+      --mdc-icon-size: 22px;
+    }
+
+    .mini-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .mini-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Two lines, as Spotify's own: "Title • Artist", then the player. Three
+       stacked lines crowded a strip this tall. */
+    .mini-player {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 500;
+      --mdc-icon-size: 13px;
+    }
+
+    .mini-player span,
+    .mini-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Sliding, the line is clipped rather than cut with an ellipsis. */
+    .mini-title.scrolling {
+      text-overflow: clip;
+    }
+    .mini-title.scrolling .mini-title-text {
+      display: inline-block;
+    }
+
+    .mini-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 17px;
+    }
+
+    .mini-sub {
+      font-weight: 400;
+      color: var(--nav-muted, var(--secondary-text-color));
+    }
+
+    .mini-btn,
+    .mini-play {
+      flex: 0 0 auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+      font: inherit;
+      padding: 0;
+    }
+
+    .mini-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      transition:
+        width ${unsafeCSS(NAV_MINI_SQUEEZE_MS)}ms ${EASING},
+        margin ${unsafeCSS(NAV_MINI_SQUEEZE_MS)}ms ${EASING},
+        opacity ${unsafeCSS(NAV_MINI_SQUEEZE_MS)}ms ${EASING};
+      background: color-mix(in srgb, var(--nav-ink, var(--primary-text-color)) 8%, transparent);
+      color: inherit;
+      --mdc-icon-size: 20px;
+    }
+
+    .mini-count {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      box-sizing: border-box;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 16px;
+    }
+
+    /* Square, and the tallest thing in the strip: the text is held to less,
+       so the strip is this tall and the gap around it is the padding alone. */
+    .mini-play {
+      width: ${unsafeCSS(NAV_MINI_PLAY_SIZE)}px;
+      height: ${unsafeCSS(NAV_MINI_PLAY_SIZE)}px;
+      border-radius: ${unsafeCSS(NAV_MINI_PLAY_RADIUS_PLAYING)}px;
+      --mdc-icon-size: 24px;
+      transition: border-radius ${unsafeCSS(MEDIA_ICON_MORPH_MS)}ms ${EASING};
+    }
+
+    /* Both glyphs stacked, as in the media card: the outgoing one shrinks
+       out while the incoming one scales in. */
+    .mini-icons {
+      position: relative;
+      width: 24px;
+      height: 24px;
+    }
+    .mini-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition:
+        opacity ${unsafeCSS(MEDIA_ICON_MORPH_MS)}ms ${EASING},
+        transform ${unsafeCSS(MEDIA_ICON_MORPH_MS)}ms ${EASING};
+    }
+    .mini-icon.swapped {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    .mini.no-animations .mini-play,
+    .mini.no-animations .mini-icon {
+      transition: none;
+    }
+
+    /* Drawn in beside the open action menu: the speaker button folds away,
+       cover, title and play stay. */
+    .mini[data-squeezed] .mini-btn {
+      width: 0;
+      margin-left: -10px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mini.no-animations,
+    .mini.no-animations .mini-btn {
+      transition: none;
+    }
+
+    /* Paused, a circle; playing, the squircle: the shape tells the state
+       as the media card's play button does. */
+    .mini-play.paused {
+      border-radius: ${unsafeCSS(NAV_MINI_PLAY_SIZE / 2)}px;
+    }
+
+    .mini-play[data-pressed] {
+      border-radius: ${unsafeCSS(NAV_MINI_PLAY_RADIUS_PRESSED)}px;
+    }
+
+    /* The last line of the text column, flush with the title: at the strip's
+       bottom edge it ran under the cover and sat on the text. Playing, the
+       played part is a travelling wave (M3 Expressive); paused, a flat bar. */
+    .mini-track {
+      position: relative;
+      margin-top: 4px;
+      height: ${unsafeCSS(NAV_MINI_WAVE_HEIGHT)}px;
+    }
+
+    .mini-rest,
+    .mini-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(50% - 1.5px);
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    .mini-rest {
+      background: color-mix(in srgb, var(--nav-ink, var(--primary-text-color)) 12%, transparent);
+    }
+
+    .mini-progress {
+      background: var(--mini-fill);
+    }
+
+    .mini-track.wavy .mini-progress {
+      top: 0;
+      height: 100%;
+      border-radius: 0;
+      background: none;
+      overflow: hidden;
+    }
+
+    .mini-wave {
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      animation: mini-wave 1.2s linear infinite;
+    }
+
+    /* One wavelength a cycle, so the loop has no seam. */
+    @keyframes mini-wave {
+      from {
+        transform: translateX(-${unsafeCSS(NAV_MINI_WAVELENGTH)}px);
+      }
+      to {
+        transform: translateX(0);
+      }
+    }
+
+    .mini.no-animations .mini-wave {
+      animation: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mini-wave {
+        animation: none;
+      }
+    }
+
+    /* The mini player's detail sheet lives in this shadow root, under a host
+       that lets taps through to the view (pointer-events: none). Inherited,
+       that left the open sheet deaf: no close, no drag, no scroll. */
+    m3-detail-sheet,
+    m3-popup-sheet {
+      pointer-events: auto;
+    }
+
     .bar-row {
       pointer-events: auto;
       display: flex;

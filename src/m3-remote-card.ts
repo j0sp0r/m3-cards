@@ -88,6 +88,7 @@ import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { VisibleTicker } from "./shared/visible-ticker";
+import { pressPulseShare } from "./shared/press-pulse";
 import {
   DPAD_DIRECTIONS,
   arrowPosition,
@@ -1049,7 +1050,11 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
               @pointerup=${() => this._release()}
               @pointercancel=${() => this._release()}
               @pointerleave=${() => this._release()}
-              @click=${() => usable && this._send(key)}
+              @click=${(e: Event) => {
+                if (!usable) return;
+                if (shouldAnimate(cfg.animation)) pressPulseShare(e.currentTarget as HTMLElement);
+                this._send(key);
+              }}
             >
               ${usable ? html`<ha-icon icon=${KEY_ICONS[key]}></ha-icon>` : nothing}
             </button>
@@ -1716,8 +1721,14 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         gap: 6px;
       }
 
+      /* Shares, not grid tracks: a pressed button swells and the other two
+         give way, as in the media card's transport row. */
       .row.transport {
-        grid-template-columns: repeat(3, 1fr);
+        display: flex;
+      }
+      .row.transport .row-btn {
+        flex: 1 1 0;
+        min-width: 0;
       }
 
       .row-btn {

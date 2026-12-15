@@ -1,6 +1,6 @@
-import { LitElement, html, nothing } from "lit";
+import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { HomeAssistant, LovelaceCardEditor, M3MediaCardConfig } from "./types";
+import type { HomeAssistant, LovelaceCardEditor, M3MediaCardConfig, MediaCustomButton, MediaPlayerEntry } from "./types";
 import {
   DEFAULT_MEDIA_RADIUS,
   DEFAULT_MEDIA_BROWSE_HEIGHT,
@@ -167,6 +167,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           ]
         : []),
       { name: "show_browser", selector: { boolean: {} } },
+      { name: "show_spotify", selector: { boolean: {} } },
       { name: "hide_when_idle", selector: { boolean: {} } },
       { name: "players", selector: { entity: { domain: "media_player", multiple: true } } },
       ...(this._config?.players?.length ? [{ name: "player_grouping", selector: { boolean: {} } }] : []),
@@ -200,6 +201,30 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
             },
           ]
         : []),
+      {
+        name: "artwork_layout",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "side", label: localize("editor_media_artwork_layout_side", this._language) },
+              { value: "top", label: localize("editor_media_artwork_layout_top", this._language) },
+            ],
+          },
+        },
+      },
+      {
+        name: "library_sources",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "all", label: localize("editor_media_library_sources_all", this._language) },
+              { value: "music", label: localize("editor_media_library_sources_music", this._language) },
+            ],
+          },
+        },
+      },
       {
         name: "default_tab",
         selector: {
@@ -251,12 +276,15 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       time_display: "editor_media_time_display",
       meta_chips: "editor_media_meta_chips",
       show_browser: "editor_media_show_browser",
+      show_spotify: "editor_media_show_spotify",
       hide_when_idle: "editor_media_hide_when_idle",
       players: "editor_media_players",
       player_grouping: "editor_media_player_grouping",
       output_players: "editor_media_output_players",
       output_mode: "editor_media_output_mode",
       artwork_action: "editor_media_artwork_action",
+      artwork_layout: "editor_media_artwork_layout",
+      library_sources: "editor_media_library_sources",
       playing_layout: "editor_media_playing_layout",
       style: "editor_media_style",
       year: "editor_media_year",
@@ -270,6 +298,8 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       volume_only_title: "editor_media_volume_only_title",
       icon_toggle: "editor_media_icon_toggle",
       icon: "editor_icon",
+      tap_action: "editor_tap_action",
+      show_in: "editor_media_show_in",
       volume_down_action: "editor_media_volume_down_action",
       volume_up_action: "editor_media_volume_up_action",
       default_tab: "editor_media_default_tab",
@@ -306,8 +336,126 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       if (next.players.length === 0) delete next.players;
     }
     if (!next.players?.length || next.player_grouping === true) delete next.player_grouping;
+    if (next.artwork_layout === "side") delete next.artwork_layout;
+    if (next.library_sources === "all") delete next.library_sources;
+    if (next.show_spotify === true) delete next.show_spotify;
     this._config = next;
     fireEvent(this, "config-changed", { config: this._config });
+  }
+
+  private _commit(next: M3MediaCardConfig): void {
+    this._config = next;
+    fireEvent(this, "config-changed", { config: next });
+  }
+
+  // ---- custom_buttons (#158, #160) ------------------------------------------
+
+  private _buttonSchema(): SchemaEntry[] {
+    return [
+      { name: "icon", selector: { icon: {} }, required: true },
+      { name: "name", selector: { text: {} } },
+      {
+        name: "show_in",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "card", label: this._t("editor_media_button_show_card") },
+              { value: "details", label: this._t("editor_media_button_show_details") },
+              { value: "both", label: this._t("editor_media_button_show_both") },
+            ],
+          },
+        },
+      },
+      { name: "tap_action", selector: { ui_action: {} } },
+    ];
+  }
+
+  private _setButtons(list: MediaCustomButton[]): void {
+    if (!this._config) return;
+    const { custom_buttons: _old, ...rest } = this._config;
+    this._commit(list.length ? { ...rest, custom_buttons: list } : rest);
+  }
+
+  private _renderButtons() {
+    const list = this._config?.custom_buttons ?? [];
+    return html`
+      <div class="hint">${this._t("editor_media_custom_buttons_hint")}</div>
+      ${list.map(
+        (b, i) => html`<div class="entry">
+          <ha-form
+            .hass=${this.hass}
+            .data=${{ ...b, show_in: b.show_in ?? "card" }}
+            .schema=${this._buttonSchema()}
+            .computeLabel=${this._computeLabel}
+            @value-changed=${(ev: CustomEvent) => {
+              ev.stopPropagation();
+              const v = { ...b, ...(ev.detail.value as MediaCustomButton) };
+              if (v.show_in === "card") delete v.show_in;
+              if (!v.name) delete v.name;
+              const next = [...list];
+              next[i] = v;
+              this._setButtons(next);
+            }}
+          ></ha-form>
+          <ha-button @click=${() => this._setButtons(list.filter((_, j) => j !== i))}
+            >${this._t("editor_appliance_remove")}</ha-button
+          >
+        </div>`,
+      )}
+      <ha-button
+        @click=${() =>
+          this._setButtons([...list, { icon: "mdi:remote-tv", tap_action: { action: "navigate", navigation_path: "#" } }])}
+        >${this._t("editor_media_custom_button_add")}</ha-button
+      >
+    `;
+  }
+
+  // ---- volume steps per player (#158) ----------------------------------------
+
+  private _setPlayerVolume(id: string, value: { volume_down_action?: unknown; volume_up_action?: unknown }): void {
+    if (!this._config?.players) return;
+    const players = this._config.players.map((e) => {
+      const entry: MediaPlayerEntry = typeof e === "string" ? { entity: e } : { ...e };
+      if (entry.entity !== id) return e;
+      for (const key of ["volume_down_action", "volume_up_action"] as const) {
+        const action = value[key] as MediaPlayerEntry[typeof key];
+        if (action) entry[key] = action;
+        else delete entry[key];
+      }
+      // Back to a plain id once nothing of its own is left.
+      return Object.keys(entry).length === 1 ? entry.entity : entry;
+    });
+    this._commit({ ...this._config, players });
+  }
+
+  private _renderPlayerVolumes() {
+    const players = this._config?.players ?? [];
+    if (!players.length) return nothing;
+    return html`
+      <div class="hint">${this._t("editor_media_player_volume_hint")}</div>
+      ${players.map((e) => {
+        const entry: MediaPlayerEntry = typeof e === "string" ? { entity: e } : e;
+        const label =
+          entry.name ?? (this.hass?.states[entry.entity]?.attributes.friendly_name as string | undefined) ?? entry.entity;
+        return html`<div class="entry">
+          <div class="entry-title">${label}</div>
+          <ha-form
+            .hass=${this.hass}
+            .data=${{ volume_down_action: entry.volume_down_action, volume_up_action: entry.volume_up_action }}
+            .schema=${[
+              { name: "volume_down_action", selector: { ui_action: {} } },
+              { name: "volume_up_action", selector: { ui_action: {} } },
+            ] as SchemaEntry[]}
+            .computeLabel=${this._computeLabel}
+            @value-changed=${(ev: CustomEvent) => {
+              ev.stopPropagation();
+              this._setPlayerVolume(entry.entity, ev.detail.value as Record<string, unknown>);
+            }}
+          ></ha-form>
+        </div>`;
+      })}
+    `;
   }
 
   private _useArtworkColorChanged(ev: CustomEvent): void {
@@ -404,6 +552,8 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       aging: this._config.aging ?? true,
       side_label: this._config.side_label ?? "A",
       artwork_action: this._config.artwork_action ?? "details",
+      artwork_layout: this._config.artwork_layout ?? "side",
+      library_sources: this._config.library_sources ?? "all",
       icon: this._config.icon,
       volume_down_action: this._config.volume_down_action,
       volume_up_action: this._config.volume_up_action,
@@ -413,6 +563,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       time_display: this._config.time_display ?? "remaining",
       meta_chips: this._config.meta_chips ?? [],
       show_browser: this._config.show_browser ?? true,
+      show_spotify: this._config.show_spotify ?? true,
       hide_when_idle: this._config.hide_when_idle ?? false,
       players: this._config.players?.length
         ? this._config.players.map((e) => (typeof e === "string" ? e : e.entity))
@@ -451,6 +602,18 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
             ></ha-form>
           </div>
         </ha-expansion-panel>
+
+        <ha-expansion-panel outlined .header=${this._t("editor_media_custom_buttons")}>
+          <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
+          <div class="panel-content">${this._renderButtons()}</div>
+        </ha-expansion-panel>
+
+        ${this._config.players?.length
+          ? html`<ha-expansion-panel outlined .header=${this._t("editor_media_player_volume")}>
+              <ha-icon slot="leading-icon" icon="mdi:volume-plus"></ha-icon>
+              <div class="panel-content">${this._renderPlayerVolumes()}</div>
+            </ha-expansion-panel>`
+          : nothing}
 
         <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
@@ -510,7 +673,26 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
     `;
   }
 
-  static styles = [editorStyles];
+  static styles = [
+    editorStyles,
+    css`
+      .entry {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+        border: 1px solid var(--divider-color);
+        border-radius: 12px;
+      }
+      .entry > ha-button {
+        align-self: flex-end;
+      }
+      .entry-title {
+        font-weight: 500;
+      }
+    `,
+  ];
 }
 
 declare global {

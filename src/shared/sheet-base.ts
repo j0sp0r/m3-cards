@@ -14,6 +14,7 @@ import {
   DETAIL_SHEET_MAX_WIDTH,
   DETAIL_SHEET_RADIUS,
   DETAIL_SHEET_SLIDE_MS,
+  DETAIL_SHEET_SCROLL_FADE,
 } from "../const";
 import { STANDARD_EASING, isReducedMotion } from "./animation";
 import { anchorFocus, anchorTarget } from "./focus-anchor";
@@ -187,9 +188,16 @@ export abstract class M3SheetBase extends LitElement {
       this._detach.push(this._gesture.attachContent(body));
       body.addEventListener("touchmove", relayGestureToDocument, { passive: true });
       body.addEventListener("scroll", relayGestureToDocument, { passive: true });
+      // Scrolled, the content goes under the grip: a soft edge there, not
+      // the hard cut through the header's buttons it would otherwise be.
+      const edge = (): void => {
+        body.classList.toggle("scrolled", body.scrollTop > 0);
+      };
+      body.addEventListener("scroll", edge, { passive: true });
       this._detach.push(() => {
         body.removeEventListener("touchmove", relayGestureToDocument);
         body.removeEventListener("scroll", relayGestureToDocument);
+        body.removeEventListener("scroll", edge);
       });
     }
   }
@@ -332,7 +340,14 @@ export abstract class M3SheetBase extends LitElement {
       min-height: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
+      /* What unfolds in the sheet scrolls itself into view; the browser's
+         scroll anchoring would jump there first and leave nothing to glide. */
+      overflow-anchor: none;
       padding: 0 18px 20px;
+    }
+    .body.scrolled {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 ${DETAIL_SHEET_SCROLL_FADE}px);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 ${DETAIL_SHEET_SCROLL_FADE}px);
     }
 
     /* A desktop is not a phone held in one hand: centred, all four corners

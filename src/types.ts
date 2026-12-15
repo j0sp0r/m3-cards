@@ -253,6 +253,9 @@ export interface HaActionConfig {
     // Opens the current dashboard in edit mode, with kiosk-mode off for that
     // load, so a dashboard whose header is hidden can still be edited.
     | "edit-dashboard"
+    // Home Assistant's own: an `ll-custom` event carrying the action, for
+    // whatever listens above the card (browser_mod, or the nav card's remote).
+    | "fire-dom-event"
     | "none";
   service?: string;
   perform_action?: string;
@@ -1803,10 +1806,45 @@ export interface M3PresenceCardConfig extends DetailModeConfig {
 
 export type MediaCompactButton = "previous" | "play" | "next" | "browse";
 
+/** A `players` entry with its own label and, unlike the card's, its own volume steps (#158). */
+export interface MediaPlayerEntry {
+  entity: string;
+  name?: string;
+  icon?: string;
+  volume_down_action?: HaActionConfig;
+  volume_up_action?: HaActionConfig;
+}
+
+export interface MediaCustomButton {
+  icon: string;
+  /** The button's accessible name and tooltip. */
+  name?: string;
+  tap_action: HaActionConfig;
+  /** `card` (the default), `details` (the detail sheet, with `detail_mode: sheet`) or `both`. */
+  show_in?: "card" | "details" | "both";
+}
+
 export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, Omit<CardFoldConfig, "animation"> {
   type: string;
   entity: string;
   name?: string;
+  /** The cover's side in the full layout, in px. @default 88 */
+  artwork_size?: number;
+  /**
+   * `side` (the default): the cover beside the titles. `top`: the cover large
+   * above them, title and artist on one line each, sliding when too long.
+   */
+  artwork_layout?: "side" | "top";
+  /**
+   * `all` (the default): the library offers every source Home Assistant has.
+   * `music`: without cameras, pictures, speech and recordings.
+   */
+  library_sources?: "all" | "music";
+  /**
+   * Spotify at the top of the library, when the Spotify integration is set
+   * up and can play on this player. Default true.
+   */
+  show_spotify?: boolean;
   /**
    * The player as a volume control only (#86): name, volume, power and the
    * slider, with the wave flowing while it is on. For an AV receiver whose
@@ -1843,7 +1881,7 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
    * follows whichever plays until one is picked by hand. An entry may carry
    * its own `name` and `icon`.
    */
-  players?: (string | { entity: string; name?: string; icon?: string })[];
+  players?: (string | MediaPlayerEntry)[];
   /**
    * With `players`: a toggle on each row groups that player with the one
    * shown (`media_player.join`), with a slider for the whole group's volume.
@@ -1904,6 +1942,12 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
    */
   volume_down_action?: HaActionConfig;
   volume_up_action?: HaActionConfig;
+  /**
+   * Buttons of your own beside the transport controls (#160) — a TV remote
+   * popup, Music Assistant — each an icon and a `tap_action`. `show_in` puts
+   * one on the card (the default), in the detail sheet (#158), or both.
+   */
+  custom_buttons?: MediaCustomButton[];
   default_tab?: "queue" | "library";
   browse_height?: number;
   use_artwork_color?: boolean;
@@ -2966,6 +3010,11 @@ export interface M3WasteCardConfig extends NotifyConfigBase, DetailModeConfig {
    * @default full
    */
   layout?: "full" | "row" | "tile" | "pill";
+  /**
+   * A compact layout opens into the full card on a tap, and a tap on the
+   * full card's header folds it back (#166). Off: a tap opens the details.
+   */
+  expand_on_tap?: boolean;
   show_timeline?: boolean;
   timeline_days?: number;
   /** Rows shown at once, the rest behind "show more"; 0 = all. The name the
@@ -3684,6 +3733,9 @@ export interface M3HumidifierCardConfig extends StateShapeConfig, Omit<CardFoldC
   mode_entity?: string;
   modes?: HumidifierModeConfig[];
   mode_style?: "icon_label" | "icon_only" | "dropdown";
+  /** The target slider's filled part: `wavy` (the default) moves while the
+   *  device works, `flat` stays a straight line (#168). */
+  wave_style?: WaveStyle;
 
   /** A `fan` (presets or percentage) or a `select` holding the speed. */
   fan_entity?: string;
@@ -4020,6 +4072,37 @@ export type NavSheetItemStyle = "grid" | "list";
 
 export type NavSwipeDirection = "follow" | "inverted";
 
+/**
+ * The nav card's mini player: a strip above the bar while a media player
+ * plays, with cover, title, play/pause and the track's progress. A tap opens
+ * the media card in a sheet.
+ */
+export interface NavMediaBarConfig {
+  /** `false` keeps the settings but hides the strip. */
+  enabled?: boolean;
+  /** The players to follow. Unset: every media_player. */
+  players?: string[];
+  /** Players never to show, for the auto list. */
+  exclude?: string[];
+  /** Whether a paused player keeps the strip. @default true */
+  show_paused?: boolean;
+  /**
+   * Minutes a paused player keeps the strip; after that it only comes back
+   * by playing again. `0` keeps it for as long as it stays paused. @default 30
+   */
+  paused_timeout?: number;
+  /** The line along the bottom showing how far the track has got. @default true */
+  show_progress?: boolean;
+  /**
+   * A television with a remote gets a remote button in the media sheet,
+   * which opens the remote card over it. The remote is found on the player's
+   * device, or on a device of the same name in the same room. @default true
+   */
+  remote?: boolean;
+  /** Player → remote, where finding it does not work: `media_player.tv: remote.tv`. */
+  remotes?: Record<string, string>;
+}
+
 export interface M3NavCardConfig extends DetailModeConfig {
   /**
    * Takes the bar from the nav card on another view of the same dashboard
@@ -4075,6 +4158,10 @@ export interface M3NavCardConfig extends DetailModeConfig {
   /** Fractions between 0 and 1; [0, 1] by default, [0, 0.5, 1] for a half stop. */
   snap_points?: number[];
   collapse_on_navigate?: boolean;
+
+  // ---- mini player
+  /** A strip above the bar while something plays. `true` follows every media player. */
+  media_bar?: boolean | NavMediaBarConfig;
 
   // ---- behaviour
   submenu_trigger?: NavSubmenuTrigger;
@@ -4937,6 +5024,12 @@ export interface ApplianceChipConfig {
    * default) follows an on/off entity's state and leaves a reading round.
    */
   appearance?: "auto" | "active" | "inactive";
+  /**
+   * Leave the chip out while none of its `states` rules matches, so it only
+   * appears for the states that say something (#159). Without rules it has
+   * no effect.
+   */
+  hide_unmatched?: boolean;
 }
 
 /** The blocks the card can draw, in the order they should appear. */
@@ -5435,6 +5528,8 @@ export interface M3DetailCardConfig {
   details?: "expanded" | "collapsed" | "hidden";
   /** For readings where rising is bad news — a green arrow on a falling value. */
   trend_inverted?: boolean;
+  /** "Changed 3 minutes ago" under the reading. @default true */
+  show_changed?: boolean;
   text_color?: string;
   secondary_text_color?: string;
   card_background?: string;
@@ -5445,7 +5540,7 @@ export interface M3DetailCardConfig {
 }
 
 /** An M3 badge (#86): one entity as a Material 3 Expressive pill in a view's badge row. */
-export interface M3BadgeConfig {
+export interface M3BadgeConfig extends DetailModeConfig {
   type: string;
   entity: string;
   name?: string;
@@ -5690,6 +5785,35 @@ export interface PetTaskConfig {
   interval_days?: number;
 }
 
+export type PetDeviceKind = "feeder" | "litter_box" | "fountain" | "other";
+
+/**
+ * A device that looks after the animal: a feeder, a self-cleaning litter box,
+ * a fountain. Its entities are taken from the device and sorted by what they
+ * are (shared/pet-devices.ts); `entities` adds, `exclude` leaves out.
+ */
+export interface PetDeviceConfig {
+  /** Home Assistant's device id. */
+  device?: string;
+  name?: string;
+  icon?: string;
+  /** Guessed from the entities when left out. */
+  kind?: PetDeviceKind;
+  entities?: string[];
+  exclude?: string[];
+  /** Up to two readings under the name; left out, the card picks today's counts. */
+  stats?: string[];
+  /** A feeder's portion: one of its manual-feed options. Left out, a tap asks which. */
+  feed_portion?: string;
+  /**
+   * The task the main action ticks off: `feeding` for a feeder and `litter`
+   * for a litter box by default, `false` for none.
+   */
+  tick_task?: string | false;
+  /** Show the camera's picture, where the device has one. Default true. */
+  show_camera?: boolean;
+}
+
 export interface PetFoodConfig {
   /** The stock: an input_number (counted down) or any numeric sensor. */
   entity?: string;
@@ -5709,7 +5833,7 @@ export interface PetFoodConfig {
   buy_action?: HaActionConfig;
 }
 
-export interface M3PetCardConfig extends DetailModeConfig {
+export interface M3PetCardConfig extends DetailModeConfig, Omit<CardFoldConfig, "animation" | "fold_when_idle"> {
   type: string;
   pet_type?: PetType;
   name?: string;
@@ -5729,6 +5853,8 @@ export interface M3PetCardConfig extends DetailModeConfig {
   /** Replaces the animal's preset, an empty list too. A task with id `feeding` replaces the feeding. */
   tasks?: PetTaskConfig[];
   food?: PetFoodConfig;
+  /** Feeders, litter boxes, fountains (see PetDeviceConfig). */
+  devices?: PetDeviceConfig[];
   /** An input_select or input_number holding the feedings per day. */
   feedings_entity?: string;
   /** The automation the notification settings live in. Written by the editor. */

@@ -6,6 +6,7 @@ import type {
   M3NavCardConfig,
   NavItemConfig,
   NavLayoutConfig,
+  NavMediaBarConfig,
   NavSheetItem,
   NavActionMenuEntry,
   NavSubmenuEntry,
@@ -1026,6 +1027,78 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
 
   // ---- change handlers -----------------------------------------------------
 
+  /** The mini player (media_bar): on/off, then which players and how. */
+  private _renderMediaBarForm(cfg: M3NavCardConfig) {
+    const raw = cfg.media_bar;
+    const media: NavMediaBarConfig = raw && typeof raw === "object" ? raw : {};
+    const on = raw === true || (typeof raw === "object" && raw.enabled !== false);
+    const label = (s: { name: string }) =>
+      this._t(
+        ({
+          enabled: "editor_nav_media_enabled",
+          players: "editor_nav_media_players",
+          exclude: "editor_nav_media_exclude",
+          show_paused: "editor_nav_media_show_paused",
+          paused_timeout: "editor_nav_media_paused_timeout",
+          show_progress: "editor_nav_media_show_progress",
+          remote: "editor_nav_media_remote",
+        } as Record<string, TranslationKey>)[s.name] ?? "editor_nav_media_enabled",
+      );
+    const schema = [
+      { name: "enabled", selector: { boolean: {} } },
+      ...(on
+        ? [
+            { name: "players", selector: { entity: { domain: "media_player", multiple: true } } },
+            ...(media.players?.length
+              ? []
+              : [{ name: "exclude", selector: { entity: { domain: "media_player", multiple: true } } }]),
+            { name: "show_paused", selector: { boolean: {} } },
+            ...(media.show_paused === false
+              ? []
+              : [{ name: "paused_timeout", selector: { number: { min: 0, max: 1440, step: 5, mode: "box", unit_of_measurement: "min" } } }]),
+            { name: "show_progress", selector: { boolean: {} } },
+            { name: "remote", selector: { boolean: {} } },
+          ]
+        : []),
+    ];
+    return html`<ha-form
+      .hass=${this.hass}
+      .data=${{
+        enabled: on,
+        players: media.players ?? [],
+        exclude: media.exclude ?? [],
+        show_paused: media.show_paused ?? true,
+        paused_timeout: media.paused_timeout ?? 30,
+        show_progress: media.show_progress ?? true,
+        remote: media.remote ?? true,
+      }}
+      .schema=${schema}
+      .computeLabel=${label}
+      @value-changed=${(ev: CustomEvent) => {
+        ev.stopPropagation();
+        if (!this._config) return;
+        const v = ev.detail.value as NavMediaBarConfig & { enabled: boolean };
+        const next = { ...this._config };
+        if (!v.enabled) {
+          delete next.media_bar;
+        } else {
+          const block: NavMediaBarConfig = {};
+          if (v.players?.length) block.players = v.players;
+          if (v.exclude?.length && !v.players?.length) block.exclude = v.exclude;
+          if (v.show_paused === false) block.show_paused = false;
+          if (v.show_paused !== false && v.paused_timeout !== undefined && Number(v.paused_timeout) !== 30)
+            block.paused_timeout = Number(v.paused_timeout);
+          if (v.show_progress === false) block.show_progress = false;
+          if (v.remote === false) block.remote = false;
+          // Written in YAML only: the form has no field for it to come back from.
+          if (media.remotes && Object.keys(media.remotes).length) block.remotes = media.remotes;
+          next.media_bar = Object.keys(block).length ? block : true;
+        }
+        this._emit(next);
+      }}
+    ></ha-form>`;
+  }
+
   private _rootChanged(ev: CustomEvent): void {
     if (!this._config) return;
     const patch = ev.detail.value as Record<string, unknown>;
@@ -1735,6 +1808,14 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               .computeHelper=${this._computeHelper}
               @value-changed=${this._rootChanged}
             ></ha-form>
+          </div>
+        </ha-expansion-panel>
+
+        <ha-expansion-panel outlined .header=${this._t("editor_nav_section_media")}>
+          <ha-icon slot="leading-icon" icon="mdi:music-box-outline"></ha-icon>
+          <div class="panel-content">
+            ${this._renderMediaBarForm(cfg)}
+            <div class="hint">${this._t("editor_nav_media_hint")}</div>
           </div>
         </ha-expansion-panel>
 

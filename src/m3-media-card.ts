@@ -85,6 +85,12 @@ import {
   NEW_CARD_ACCENT,
   NAV_DRAG_THRESHOLD_PX,
   NAV_HOLD_MS,
+  NAV_MINI_TITLE_HOLD_MS,
+  NAV_MINI_TITLE_END_HOLD_MS,
+  NAV_MINI_TITLE_SPEED,
+  MEDIA_PLAY_PENDING_MS,
+  MEDIA_BROWSE_FOLD_MS,
+  DETAIL_SHEET_SCROLL_FADE,
 } from "./const";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn , foregroundVars} from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
@@ -102,7 +108,11 @@ import type { M3MediaSheet } from "./shared/media-sheet";
 import { openEntityDetail } from "./shared/entity-detail";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { normaliseOutputPlayers, outputCall, outputItems, resolveOutputMode } from "./shared/media-output";
-import { activePlayer, isActive, playerList, playerRows, releasePick } from "./shared/media-players";
+import { tvApp } from "./shared/nav-media-bar";
+import { isMusicSource, spotifyLink } from "./shared/media-links";
+import { pressPulse } from "./shared/press-pulse";
+import { syncTextSlide } from "./shared/text-slide";
+import { activePlayer, isActive, otherPlaying, playerList, playerRows, releasePick, volumeActionsFor } from "./shared/media-players";
 import "./shared/media-player-menu";
 import type { M3MediaPlayerMenu, PlayerLabel } from "./shared/media-player-menu";
 import "./shared/cassette/cassette";
@@ -192,6 +202,7 @@ interface MediaInfo {
 // real metadata always wins upstream.
 function mediaInfoFromContentId(contentId?: string): MediaInfo {
   if (!contentId) return {};
+
   const path = contentId.split("?")[0];
   if (!AUDIO_FILE_RE.test(path)) return {};
   const parts = path.split("/").map(decodeSegment).filter(Boolean);
@@ -217,12 +228,15 @@ interface BrowseItem {
   thumbnail?: string | null;
   children?: BrowseItem[];
   children_media_class?: string;
+  /** The player whose library this came from, when not the card's own (Spotify). */
+  player?: string;
 }
 
 interface BrowseCrumb {
   title: string;
   id?: string;
   type?: string;
+  player?: string;
 }
 
 // media_class values come from HA's MediaClass enum. A live library here
@@ -250,6 +264,13 @@ const MEDIA_CLASS_ICONS: Record<string, string> = {
   url: "mdi:link-variant",
   video: "mdi:video",
 };
+
+/**
+ * Whether a television's library has anything in it, by entity. Android TV
+ * Remote offers browsing, but its root is the app list from the
+ * integration's options, empty unless someone filled it in.
+ */
+const EMPTY_LIBRARY = new Map<string, boolean>();
 
 function browseIcon(item: BrowseItem): string {
   const byClass = item.media_class && MEDIA_CLASS_ICONS[item.media_class];
@@ -464,6 +485,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   // changes every frame, and a reactive field here re-renders the card on
   // every animation frame — which is exactly the render loop this replaces.
   private _precisePosition = 0;
+  /** The state a play/pause tap is waiting for; see _pressPlay. */
+  private _playPending?: { playing: boolean; from: string; until: number };
+  private _playPendingTimer?: number;
   private _progressPhase = 0;
   private _progressAmplitude = 0;
   private _progressRafId?: number;
@@ -640,7 +664,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const rows = playerRows(this._playerIds, states);
     if (this._picked && isActive(this._picked, states)) this._pickedPlayed = true;
     if (releasePick(this._picked, this._pickedPlayed, rows, states)) this._picked = undefined;
-    const next = activePlayer(rows, states, this._picked);
+    const next = activePlayer(rows, states, this._picked, this._eid);
     if (next && next !== this._eid) this._switchTo(next);
   }
 
@@ -672,9 +696,12 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const shownRow = rows.find((r) => r.id === this._eid);
     const more = rows.length - 1;
     if (more < 1 && !shownRow?.members.length) return nothing;
+    // Another player plays meanwhile (#158): a note in the pill says so.
+    const busy = otherPlaying(rows, this.hass.states, this._eid);
     return html`<button
-      class="more-players"
-      aria-label=${this._t("media_players_switch")}
+      class="more-players ${busy ? "busy" : ""}"
+      aria-label=${busy ? `${this._t("media_players_switch")} · ${this._t("media_players_other_playing")}` : this._t("media_players_switch")}
+      title=${busy ? this._t("media_players_other_playing") : nothing}
       aria-haspopup="menu"
       @click=${(e: MouseEvent) => {
         e.stopPropagation();
@@ -683,7 +710,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }}
       @keydown=${(e: KeyboardEvent) => e.stopPropagation()}
     >
-      +${Math.max(more, 0) || shownRow?.members.length}
+      ${busy ? html`<ha-icon icon="mdi:music-note"></ha-icon>` : nothing}+${Math.max(more, 0) || shownRow?.members.length}
     </button>`;
   }
 
@@ -799,6 +826,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.clearTimeout(this._playPendingTimer);
     if (this._volumeThrottleTimer !== undefined) clearTimeout(this._volumeThrottleTimer);
     this._volumeResizeObserver?.disconnect();
     this._volumeResizeObserver = undefined;
@@ -847,13 +875,25 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     return this._idleQueue ?? !this.hidden;
   }
 
+  /** Home Assistant sets these on the card, or on its wrapper, while the dashboard is edited. */
+  @property({ type: Boolean }) public editMode = false;
+  @property({ type: Boolean }) public preview = false;
+
+  private _editing(): boolean {
+    if (this.editMode || this.preview) return true;
+    const wrapper = this.parentElement as unknown as { editMode?: boolean; preview?: boolean } | null;
+    return !!(wrapper?.editMode || wrapper?.preview);
+  }
+
   /**
    * Home Assistant's card wrapper hides a card whose element is `hidden` and
    * listens for this event to look again, as it does for its own conditional
    * and entity-filter cards.
    */
   private _syncHidden(): void {
-    const hide = this._config?.hide_when_idle === true && !this._hasSomethingToResume();
+    // In edit mode and in the editor's preview the card stays, or there would
+    // be nothing to click to edit it (#158).
+    const hide = this._config?.hide_when_idle === true && !this._editing() && !this._hasSomethingToResume();
     if (this.hidden === hide) return;
     this.hidden = hide;
     this.dispatchEvent(new Event("card-visibility-changed", { bubbles: true, composed: true }));
@@ -861,8 +901,12 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   protected updated(changed: PropertyValues): void {
     this._syncHidden();
+    const art = Number(this._config?.artwork_size);
+    if (Number.isFinite(art) && art > 0) this.style.setProperty("--mc-artwork-size", `${art}px`);
+    else this.style.removeProperty("--mc-artwork-size");
     this._fold.sync(this._config ? this.hass?.states[this._eid]?.state === "playing" : false);
     super.updated(changed);
+    this._slideTitles();
     this._syncPositionTimer();
     this._maybeExtractColor();
     this._observeVolumeWidth();
@@ -1126,6 +1170,25 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     });
   }
 
+  /**
+   * Play, pause or stop, with the button turning over at once. The guess
+   * stands until the player reports anything new, or for a few seconds.
+   * A toggle (a TV that only says "on") has no state to show, so no guess.
+   */
+  private _pressPlay(action: string, playing: boolean): void {
+    const from = this.hass?.states[this._eid]?.state;
+    if (action !== "media_play_pause" && from) {
+      this._playPending = { playing: !playing, from, until: Date.now() + MEDIA_PLAY_PENDING_MS };
+      window.clearTimeout(this._playPendingTimer);
+      this._playPendingTimer = window.setTimeout(() => {
+        this._playPending = undefined;
+        this.requestUpdate();
+      }, MEDIA_PLAY_PENDING_MS);
+      this.requestUpdate();
+    }
+    this._callService(action);
+  }
+
   private _callService(service: string, data?: Record<string, unknown>): void {
     if (!this.hass || !this._config) return;
     this.hass.callService("media_player", service, { entity_id: this._eid, ...data });
@@ -1133,6 +1196,61 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   private _fireMoreInfo(): void {
     openEntityDetail(this, this._eid);
+  }
+
+  /**
+   * The detail sheet's options: the card's `detail_options`, with the
+   * `custom_buttons` meant for the sheet handed to the media card at its top
+   * (#158). The sheet asks for these in place of `detail_options` itself.
+   */
+  public get detailSheetOptions(): M3MediaCardConfig["detail_options"] {
+    const cfg = this._config;
+    const own = cfg?.detail_options;
+    const buttons = (cfg?.custom_buttons ?? []).filter((b) => b.show_in === "details" || b.show_in === "both");
+    if (!buttons.length) return own;
+    const controls = own?.control_options ?? {};
+    return {
+      ...own,
+      control_options: {
+        ...controls,
+        media_player: {
+          ...controls.media_player,
+          custom_buttons: buttons.map((b) => ({ ...b, show_in: "card" })),
+        },
+      },
+    };
+  }
+
+  /** `custom_buttons` for the card (#160): an icon and an action each, beside the transport controls. */
+  private _renderCustomButtons(cls: string) {
+    const buttons = (this._config?.custom_buttons ?? []).filter(
+      (b) => b?.icon && b.tap_action && (b.show_in ?? "card") !== "details",
+    );
+    if (!buttons.length) return nothing;
+    return buttons.map(
+      (b) => html`<button
+        class="${cls} custom-btn"
+        aria-label=${b.name ?? b.icon}
+        title=${b.name ?? nothing}
+        @click=${(e: Event) => {
+          e.stopPropagation();
+          this._pressMorph(e);
+          this._runCustom(b.tap_action);
+        }}
+      >
+        <ha-icon icon=${b.icon}></ha-icon>
+      </button>`,
+    );
+  }
+
+  private _runCustom(action: HaActionConfig): void {
+    if (!this.hass) return;
+    runHaAction(this.hass, action, {
+      source: this,
+      entityId: this._eid,
+      fireMoreInfo: (id) => openEntityDetail(this, id ?? this._eid),
+      navigate: (path) => navigateTo(this, path),
+    });
   }
 
   /** The output picker's mode, or undefined when the card has no speakers to offer or no way to use them. */
@@ -1295,7 +1413,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   /** The queue and library as a sheet from below, as in the compact layouts. */
   private _renderBrowseSheet(name: string, title: string, artist: string | undefined, picture: string | undefined, features: number) {
     const cfg = this._config!;
-    if (cfg.show_browser === false || !(features & FEATURE.BROWSE_MEDIA)) return nothing;
+    if (!this._canBrowse(features)) return nothing;
     return html`<m3-media-sheet
       .heading=${name}
       .subheading=${[title, artist].filter(Boolean).join(" · ")}
@@ -1592,12 +1710,94 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     return this._config?.browse_height ?? DEFAULT_MEDIA_BROWSE_HEIGHT;
   }
 
-  private async _browseCall(id?: string, type?: string): Promise<BrowseItem> {
+  private async _browseCall(id?: string, type?: string, player?: string): Promise<BrowseItem> {
     return this.hass!.callWS<BrowseItem>({
       type: "media_player/browse_media",
-      entity_id: this._eid,
+      entity_id: player ?? this._eid,
       ...(id !== undefined ? { media_content_id: id, media_content_type: type ?? "" } : {}),
     });
+  }
+
+  /** Under a cover on top, a title or artist too long for the line slides now and then. */
+  private _slideTitles(): void {
+    const enabled = shouldAnimate(this._config?.animation) && !this._reducedMotion;
+    for (const line of this.renderRoot?.querySelectorAll<HTMLElement>(".slide-line") ?? []) {
+      const text = line.querySelector<HTMLElement>(".slide-text");
+      if (text) syncTextSlide(line, text, enabled, { hold: NAV_MINI_TITLE_HOLD_MS, endHold: NAV_MINI_TITLE_END_HOLD_MS, speed: NAV_MINI_TITLE_SPEED });
+    }
+  }
+
+  /**
+   * A television that is on with nothing reported playing: no title, no
+   * length. A progress bar there only ever said "Live" over an empty track.
+   */
+  private get _mediaLess(): boolean {
+    const st = this.hass?.states[this._eid];
+    return st?.state === "on" && !st.attributes.media_title && !st.attributes.media_duration;
+  }
+
+  /**
+   * Browsing is offered when the player can, except a television ("on", no
+   * media) whose library turns out empty: a toggle that opens on "nothing
+   * here" is a button with nothing behind it.
+   */
+  /**
+   * Spotify's own player in Home Assistant, offered at the top of this
+   * speaker's library: Cast does not list Spotify itself. Only for a
+   * player Spotify can play on, by the name Spotify Connect knows it by.
+   */
+  private get _spotifyPlayer(): string | undefined {
+    if (this._config?.show_spotify === false || !this.hass) return undefined;
+    const name = this.hass.states[this._eid]?.attributes.friendly_name;
+    const entities = (this.hass as unknown as { entities?: Record<string, { platform?: string }> }).entities;
+    return Object.keys(this.hass.states).find((id) => {
+      if (!id.startsWith("media_player.") || id === this._eid) return false;
+      const spotify = entities?.[id]?.platform === "spotify" || id.startsWith("media_player.spotify");
+      const sources = this.hass!.states[id].attributes.source_list;
+      return spotify && Array.isArray(sources) && sources.includes(name);
+    });
+  }
+
+  private _spotifyEntry(): BrowseItem[] {
+    const player = this._spotifyPlayer;
+    return player
+      ? [{ title: "Spotify", media_class: "app", media_content_id: "", media_content_type: "", can_expand: true, player }]
+      : [];
+  }
+
+  /** Spotify first moves to this speaker, then plays what was picked. */
+  private async _playOnSpotify(item: BrowseItem, player: string): Promise<void> {
+    const hass = this.hass;
+    if (!hass) return;
+    const name = hass.states[this._eid]?.attributes.friendly_name;
+    if (name && hass.states[player]?.attributes.source !== name) {
+      await hass.callService("media_player", "select_source", { entity_id: player, source: name });
+    }
+    await hass.callService("media_player", "play_media", {
+      entity_id: player,
+      media_content_id: item.media_content_id,
+      media_content_type: item.media_content_type,
+    });
+  }
+
+  /** The library's top level, without picture and speech sources when asked. */
+  private _librarySources<T extends { media_content_id?: string }>(items: T[]): T[] {
+    return this._config?.library_sources === "music" ? items.filter((c) => isMusicSource(c.media_content_id)) : items;
+  }
+
+  private _canBrowse(features: number): boolean {
+    if (this._config?.show_browser === false || !(features & FEATURE.BROWSE_MEDIA)) return false;
+    const st = this.hass?.states[this._eid];
+    if (st?.state !== "on") return true;
+    const known = EMPTY_LIBRARY.get(this._eid);
+    if (known !== undefined) return !known;
+    EMPTY_LIBRARY.set(this._eid, true);
+    const eid = this._eid;
+    this._browseCall()
+      .then((res) => EMPTY_LIBRARY.set(eid, !this._librarySources(res.children ?? []).length))
+      .catch(() => EMPTY_LIBRARY.set(eid, true))
+      .finally(() => this.requestUpdate());
+    return false;
   }
 
   // Probed once per card. The spec's queue source is a browse level of type
@@ -1622,8 +1822,14 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     this._browseError = false;
     const last = this._browseCrumbs[this._browseCrumbs.length - 1];
     try {
-      const res = await this._browseCall(last?.id, last?.type);
-      this._browseItems = res.children ?? [];
+      const res = await this._browseCall(last?.id, last?.type, last?.player);
+      const children = res.children ?? [];
+      const atRoot = last?.id === undefined && !last?.player;
+      this._browseItems = last?.player
+        ? children.map((c) => ({ ...c, player: last.player }))
+        : atRoot
+          ? [...this._spotifyEntry(), ...this._librarySources(children)]
+          : children;
       if (this._browseCrumbs.length === 0) {
         this._browseCrumbs = [{ title: res.title || this._t("media_browse_root") }];
       }
@@ -1636,18 +1842,75 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   private _toggleBrowse = (): void => {
-    this._browseOpen = !this._browseOpen;
-    if (!this._browseOpen) return;
+    const animated = shouldAnimate(this._config?.animation) && !this._reducedMotion;
+    if (this._browseOpen) {
+      // Folding: the panel closes over its own height before it goes.
+      const panel = this.renderRoot.querySelector<HTMLElement>(".browser .browse-panel");
+      if (animated && panel?.animate) {
+        const h = panel.offsetHeight;
+        // The gap above the panel goes with it, or it would close the last
+        // few pixels with a jump once the panel is gone.
+        const gap = parseFloat(getComputedStyle(panel.parentElement ?? panel).rowGap) || 0;
+        panel.style.overflow = "hidden";
+        panel
+          .animate(
+            [
+              { height: `${h}px`, marginTop: "0px", opacity: 1 },
+              { height: "0px", marginTop: `${-gap}px`, opacity: 0 },
+            ],
+            { duration: MEDIA_BROWSE_FOLD_MS, easing: STANDARD_EASING, fill: "forwards" },
+          )
+          .finished.then(() => (this._browseOpen = false))
+          .catch(() => (this._browseOpen = false));
+        return;
+      }
+      this._browseOpen = false;
+      return;
+    }
+    this._browseOpen = true;
     this._browseTab = this._config?.default_tab ?? "library";
     void this._probeQueue();
-    if (this._browseItems.length === 0 && !this._browseLoading) void this._loadBrowseLevel();
+    const loading = this._browseItems.length === 0 && !this._browseLoading ? this._loadBrowseLevel() : Promise.resolve();
+    void this.updateComplete.then(() => {
+      const panel = this.renderRoot.querySelector<HTMLElement>(".browser .browse-panel");
+      if (!panel) return;
+      // Uncovered from the top rather than grown: the panel takes its full
+      // height at once, so the scroll below runs with the unfolding instead
+      // of after it.
+      if (animated && panel.animate) {
+        panel.animate(
+          [
+            { clipPath: "inset(0 0 100% 0)", opacity: 0 },
+            { clipPath: "inset(0 0 0 0)", opacity: 1 },
+          ],
+          { duration: MEDIA_BROWSE_FOLD_MS, easing: STANDARD_EASING },
+        );
+      }
+      // Unfolded below the fold of a sheet, the library would stay out of
+      // sight: bring it up, once it is there and once its items are.
+      this._revealBrowse(animated);
+      void loading.then(() => this.updateComplete).then(() => this._revealBrowse(animated));
+    });
   };
+
+  /**
+   * Scrolls the open library up in whatever scrolls around the card: its
+   * toggle to the top, or as far as there is to scroll, so as much of the
+   * list shows as fits.
+   */
+  private _revealBrowse(animated: boolean): void {
+    const browser = this.renderRoot.querySelector<HTMLElement>(".browser");
+    if (!this._browseOpen || !browser) return;
+    browser.scrollIntoView({ block: "start", behavior: animated ? "smooth" : "auto" });
+  }
 
   private _openItem(item: BrowseItem): void {
     if (item.can_expand) {
       this._browseCrumbs = [
         ...this._browseCrumbs,
-        { title: item.title, id: item.media_content_id, type: item.media_content_type },
+        item.player && !item.media_content_id
+          ? { title: item.title, player: item.player }
+          : { title: item.title, id: item.media_content_id, type: item.media_content_type, player: item.player },
       ];
       this._browseItems = [];
       void this._loadBrowseLevel();
@@ -1657,6 +1920,11 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   private _playItem(item: BrowseItem): void {
+    if (item.player) {
+      void this._playOnSpotify(item, item.player);
+      if (this._sheetEl?.isOpen) void this._sheetEl.dismiss();
+      return;
+    }
     this._callService("play_media", {
       media_content_id: item.media_content_id,
       media_content_type: item.media_content_type,
@@ -1701,6 +1969,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     isPlaying: boolean;
     hasPlayControl: boolean;
     pauseIcon: string;
+    playIcon: string;
     playAction: string;
     playLabel: TranslationKey;
     volume: number;
@@ -1711,7 +1980,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const cfg = this._config!;
     const wanted: readonly MediaCompactButton[] =
       cfg.compact_buttons ?? (p.mini ? DEFAULT_MEDIA_MINI_BUTTONS : DEFAULT_MEDIA_COMPACT_BUTTONS);
-    const canBrowse = cfg.show_browser !== false && (p.features & FEATURE.BROWSE_MEDIA) !== 0;
+    const canBrowse = this._canBrowse(p.features);
     const has = (b: MediaCompactButton) => wanted.includes(b);
     const showPrev = has("previous") && (p.features & FEATURE.PREVIOUS_TRACK) !== 0;
     const showNext = has("next") && (p.features & FEATURE.NEXT_TRACK) !== 0;
@@ -1776,11 +2045,11 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
             ? html`<button
                 class="play-btn ${p.isPlaying ? "playing" : ""}"
                 aria-label=${this._t(p.playLabel)}
-                @click=${(e: Event) => { this._pressMorph(e); this._callService(p.playAction); }}
+                @click=${(e: Event) => { this._pressMorph(e); this._pressPlay(p.playAction, p.isPlaying); }}
               >
                 <span class="icon-stack">
                   <span class="icon-layer ${p.isPlaying ? "" : "swapped"}"><ha-icon icon=${p.pauseIcon}></ha-icon></span>
-                  <span class="icon-layer ${p.isPlaying ? "swapped" : ""}"><ha-icon icon="mdi:play"></ha-icon></span>
+                  <span class="icon-layer ${p.isPlaying ? "swapped" : ""}"><ha-icon icon=${p.playIcon}></ha-icon></span>
                 </span>
               </button>`
             : nothing}
@@ -1793,9 +2062,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
                 <ha-icon icon="mdi:skip-next"></ha-icon>
               </button>`
             : nothing}
+          ${this._renderCustomButtons("transport-btn")}
           ${this._fold.arrow(this._foldAccent, p.name) ?? nothing}
         </div>
-        ${p.mini
+        ${p.mini || this._mediaLess
           ? nothing
           : html`<div class="cp-progress">
               <span class="cp-time">${this._formatTime(p.position)}</span>
@@ -1860,7 +2130,13 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     // empty box where the note belongs.
     const picture = cssUrl(mediaPicture(attrs));
     const duration = attrs.media_duration as number | undefined;
-    const isPlaying = entity.state === "playing";
+    // A tap on play/pause shows its answer at once: a Cast speaker takes a
+    // second to report it, and the button sat still until then, then jumped.
+    const pending = this._playPending;
+    const isPlaying =
+      pending && pending.from === entity.state && Date.now() < pending.until
+        ? pending.playing
+        : entity.state === "playing";
     const volume = (attrs.volume_level as number | undefined) ?? 0;
     const displayVolume = this._dragging ? (this._dragVolume ?? volume) : volume;
     const muted = !!attrs.is_volume_muted;
@@ -1873,11 +2149,17 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const hasPlayControl = (features & (FEATURE.PLAY | FEATURE.PAUSE | FEATURE.STOP)) !== 0;
     const stopsInsteadOfPausing = !canPause && canStop;
     const pauseIcon = stopsInsteadOfPausing ? "mdi:stop" : "mdi:pause";
-    const playAction = isPlaying
-      ? stopsInsteadOfPausing
-        ? "media_stop"
-        : "media_pause"
-      : "media_play";
+    // A television says only "on", never whether its app plays: the button
+    // toggles, as the remote's own key does, and says so.
+    const playStateUnknown = entity.state === "on" && canPause && (features & FEATURE.PLAY) !== 0;
+    const playIcon = playStateUnknown ? "mdi:play-pause" : "mdi:play";
+    const playAction = playStateUnknown
+      ? "media_play_pause"
+      : isPlaying
+        ? stopsInsteadOfPausing
+          ? "media_stop"
+          : "media_pause"
+        : "media_play";
     const playLabel: TranslationKey = isPlaying
       ? stopsInsteadOfPausing
         ? "media_stop"
@@ -1892,10 +2174,11 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const layout = this._fold.folded ? "mini" : (this._config?.playing_layout ?? "full");
     if (layout !== "full") {
       const extras = resolveCompactExtras(this._config, this._fold.folded);
+      const steps = this._volumeActions;
       const hasVolumeWave =
         extras.showVolume &&
-        !this._config?.volume_down_action &&
-        !this._config?.volume_up_action &&
+        !steps.down &&
+        !steps.up &&
         (features & FEATURE.VOLUME_SET) !== 0;
       this._syncWaveAnimation(
         hasVolumeWave && isPlaying && !muted && displayVolume > 0 && !this._reducedMotion,
@@ -1913,6 +2196,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         isPlaying,
         hasPlayControl,
         pauseIcon,
+        playIcon,
         playAction,
         playLabel,
         volume: displayVolume,
@@ -1931,12 +2215,15 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const artOutput = this._config?.artwork_action === "output" && !!this._outputMode;
     // style: cassette (#97): the cassette takes the cover's and the titles' place.
     const cassette = this._config?.style === "cassette";
+    // artwork_layout: top — Spotify's own: the cover large above, the title
+    // and artist under it on one line each, sliding when they run long.
+    const artTop = this._config?.artwork_layout === "top" && !!picture;
 
     return html`
       <div class="playback ${cassette ? "cassette-mode" : ""}">
         ${cassette
           ? this._renderCassetteTop(entity, attrs, name, { title, artist: artist ?? "", album: album ?? "", features })
-          : html`<div class="playback-top">
+          : html`<div class="playback-top ${artTop ? "art-top" : ""}">
           <div
             class="artwork ${picture ? "" : "fallback"} ${artOutput ? "tappable" : ""}"
             style=${picture ? `background-image: ${picture};` : ""}
@@ -1951,14 +2238,18 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
               : nothing}
           </div>
           <div class="meta">
-            <div class="meta-title">${title}</div>
+            ${artTop
+              ? html`<div class="meta-title slide-line"><span class="slide-text">${title}</span></div>`
+              : html`<div class="meta-title">${title}</div>`}
             ${artist
               ? html`<div class="meta-artist">
                   <ha-icon icon=${artist === channel ? "mdi:radio-tower" : "mdi:account-music"}></ha-icon
-                  ><span>${artist}</span>
+                  >${artTop
+                    ? html`<span class="slide-line"><span class="slide-text">${artist}</span></span>`
+                    : html`<span>${artist}</span>`}
                 </div>`
               : nothing}
-            ${albumLine
+            ${albumLine && !artTop
               ? html`<div class="meta-source">
                   <ha-icon icon="mdi:album"></ha-icon><span>${albumLine}</span>
                 </div>`
@@ -1967,7 +2258,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           </div>
         </div>`}
 
-        <div class="progress">
+        ${this._mediaLess
+          ? nothing
+          : html`<div class="progress">
           ${this._renderProgress(duration ?? 0, features)}
           <div class="progress-times">
             <span>${this._formatTime(shownPosition)}</span>
@@ -1979,7 +2272,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
                 >`
               : html`<span class="live-chip">${this._t("media_live")}</span>`}
           </div>
-        </div>
+        </div>`}
 
         <div class="transport-row">
           ${!cassette && this._config?.show_shuffle_repeat && features & FEATURE.SHUFFLE_SET
@@ -2010,14 +2303,14 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
                 <button
                   class="play-btn ${isPlaying ? "playing" : ""}"
                   aria-label=${this._t(playLabel)}
-                  @click=${(e: Event) => { this._pressMorph(e); this._callService(playAction); }}
+                  @click=${(e: Event) => { this._pressMorph(e); this._pressPlay(playAction, isPlaying); }}
                 >
                   <span class="icon-stack">
                     <span class="icon-layer ${isPlaying ? "" : "swapped"}">
                       <ha-icon icon=${pauseIcon}></ha-icon>
                     </span>
                     <span class="icon-layer ${isPlaying ? "swapped" : ""}">
-                      <ha-icon icon="mdi:play"></ha-icon>
+                      <ha-icon icon=${playIcon}></ha-icon>
                     </span>
                   </span>
                 </button>
@@ -2056,7 +2349,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
                 </button>
               `
             : nothing}
-          ${this._renderOutputButton()}
+          ${this._renderOutputButton()} ${this._renderCustomButtons("pill-toggle")}
         </div>
 
         ${this._renderVolumeRow(displayVolume, muted, features)}
@@ -2079,23 +2372,43 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _pressMorph = (e: Event): void => {
     const el = (e.currentTarget as HTMLElement) ?? null;
     if (!el || !shouldAnimate(this._config?.animation)) return;
-    el.classList.add("pressed");
+    // An attribute, not a class: a render that rewrites `class` — the
+    // button turning over at once — would wipe a class mid-press.
+    el.dataset.pressed = "";
+    // The transport buttons widen and spring back, pushing their neighbours.
+    if (el.matches(".play-btn, .transport-btn")) pressPulse(el);
     if (this._pressTimer !== undefined) clearTimeout(this._pressTimer);
     this._pressTimer = window.setTimeout(() => {
-      el.classList.remove("pressed");
+      delete el.dataset.pressed;
       this._pressTimer = undefined;
     }, MEDIA_ICON_MORPH_MS);
   };
 
-  private _renderMetaChips(attrs: Record<string, unknown>, name: string, yearShown: boolean) {
+  /**
+   * The input or app. Android TV Remote reports a package as the app's name
+   * ("org.smarttube.stable"): that becomes "SmartTube", and the remote
+   * service, which says nothing about what plays, is left out.
+   */
+  private _sourceText(attrs: Record<string, unknown>, name: string): string | undefined {
     const source = (attrs.source as string | undefined) || (attrs.app_name as string | undefined);
+    if (!source || source !== attrs.app_id || !source.includes(".") || /\s/.test(source)) return source;
+    const app = tvApp({ state: "on", attributes: attrs });
+    return app && app.name !== name ? app.name : undefined;
+  }
+
+  private _renderMetaChips(attrs: Record<string, unknown>, name: string, yearShown: boolean) {
+    const source = this._sourceText(attrs, name);
     const extras = this._config?.meta_chips ?? [];
-    const chips: { text: string; icon: string; accent?: boolean }[] = [];
+    const chips: { text: string; icon: string; accent?: boolean; href?: string }[] = [];
 
     if (this._config?.show_device_chip !== false) {
       chips.push({ text: name, icon: this._playerIcon, accent: true });
     }
-    if (source && this._config?.show_source_chip !== false) chips.push({ text: source, icon: "mdi:music-box-outline" });
+    if (source && this._config?.show_source_chip !== false) {
+      // Spotify: the chip opens what is playing in Spotify's own app.
+      const href = spotifyLink(attrs.media_content_id, source);
+      chips.push({ text: source, icon: href ? "mdi:spotify" : "mdi:music-box-outline", href });
+    }
 
     if (extras.includes("track")) {
       const track = attrs.media_track as number | undefined;
@@ -2124,20 +2437,32 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (chips.length === 0) return nothing;
     return html`
       <div class="meta-chips">
-        ${chips.map(
-          (c) => html`
-            <span class="meta-chip ${c.accent ? "accent" : ""}">
-              <ha-icon icon=${c.icon}></ha-icon><span>${c.text}</span>${c.accent ? this._renderMorePlayers() : nothing}
-            </span>
-          `,
+        ${chips.map((c) =>
+          c.href
+            ? html`<a
+                class="meta-chip link"
+                href=${c.href}
+                target=${c.href.startsWith("http") ? "_blank" : "_self"}
+                rel="noopener noreferrer"
+                title=${this._tv("media_open_in", { app: c.text })}
+                @click=${(e: Event) => e.stopPropagation()}
+                ><ha-icon icon=${c.icon}></ha-icon><span>${c.text}</span><ha-icon
+                  class="link-icon"
+                  icon="mdi:open-in-new"
+                ></ha-icon
+              ></a>`
+            : html`
+                <span class="meta-chip ${c.accent ? "accent" : ""}">
+                  <ha-icon icon=${c.icon}></ha-icon><span>${c.text}</span>${c.accent ? this._renderMorePlayers() : nothing}
+                </span>
+              `,
         )}
       </div>
     `;
   }
 
   private _renderBrowser(features: number) {
-    if (this._config?.show_browser === false) return nothing;
-    if (!(features & FEATURE.BROWSE_MEDIA)) return nothing;
+    if (!this._canBrowse(features)) return nothing;
 
     const next = this._queueItems?.[0];
     const label = next
@@ -2400,12 +2725,16 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _renderVolumeRow(volume: number, muted: boolean, features: number) {
     const cfg = this._config;
     if (!cfg || cfg.show_volume === false) return nothing;
-    if (cfg.volume_down_action || cfg.volume_up_action) {
-      return this._renderVolumeSteps(muted, features, cfg.volume_down_action, cfg.volume_up_action);
-    }
+    const steps = this._volumeActions;
+    if (steps.down || steps.up) return this._renderVolumeSteps(muted, features, steps.down, steps.up);
     if (features & FEATURE.VOLUME_SET) return this._renderVolume(volume, muted, features);
     if (features & FEATURE.VOLUME_STEP) return this._renderVolumeSteps(muted, features);
     return nothing;
+  }
+
+  /** The volume steps of the player shown: the card's for its own entity, a `players` entry's for that one (#158). */
+  private get _volumeActions(): { down?: HaActionConfig; up?: HaActionConfig } {
+    return this._config ? volumeActionsFor<HaActionConfig>(this._config, this._eid) : {};
   }
 
   private _volumeStep(direction: "down" | "up", action: HaActionConfig | undefined): void {
@@ -2654,6 +2983,17 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         background: color-mix(in srgb, currentColor 22%, transparent);
         color: inherit;
       }
+      .more-players.busy {
+        display: inline-flex;
+        align-items: center;
+        gap: 1px;
+        background: var(--mc-accent);
+        color: #1c1c1c;
+      }
+      .more-players ha-icon {
+        --mdc-icon-size: 12px;
+        display: inline-flex;
+      }
       .more-players:focus-visible {
         outline: 2px solid var(--mc-accent);
         outline-offset: 2px;
@@ -2691,14 +3031,52 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
       }
 
+      /* artwork_layout: top. The cover as wide as the card, or as a third of
+         nearly half the screen's height where that is less, so the controls stay in view. */
+      .playback-top.art-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+      .playback-top.art-top .artwork {
+        align-self: center;
+        width: min(100%, 45vh);
+        /* Narrower than the card (a short screen): the same gap above as
+           at the sides. A margin's percentage is of the width. */
+        margin-top: calc((100% - min(100%, 45vh)) / 2);
+        height: auto;
+        aspect-ratio: 1;
+        border-radius: ${MEDIA_ARTWORK_RADIUS * 1.5}px;
+      }
+      .playback-top.art-top .meta-title {
+        display: block;
+        font-size: 20px;
+        line-height: 1.3;
+      }
+      .playback-top.art-top .meta-artist {
+        font-size: 15px;
+      }
+      .slide-line {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .slide-line.scrolling {
+        text-overflow: clip;
+      }
+      .slide-line.scrolling .slide-text {
+        display: inline-block;
+      }
+
       .artwork.tappable {
         cursor: pointer;
       }
 
       .artwork {
         flex-shrink: 0;
-        width: ${MEDIA_ARTWORK_SIZE}px;
-        height: ${MEDIA_ARTWORK_SIZE}px;
+        width: var(--mc-artwork-size, ${MEDIA_ARTWORK_SIZE}px);
+        height: var(--mc-artwork-size, ${MEDIA_ARTWORK_SIZE}px);
         border-radius: ${MEDIA_ARTWORK_RADIUS}px;
         background-color: var(--m3p-artwork-bg);
         background-size: cover;
@@ -2779,6 +3157,15 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       .meta-source {
         font-size: 11px;
         opacity: 0.45;
+      }
+
+      a.meta-chip.link {
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .meta-chip .link-icon {
+        --mdc-icon-size: 12px;
+        opacity: 0.6;
       }
 
       .meta-chips {
@@ -3121,10 +3508,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       /* Tap morph: corners pull in, then settle back. */
-      .transport-btn.pressed,
-      .play-btn.pressed,
-      .pill-toggle.pressed,
-      .mute-btn.pressed {
+      .transport-btn[data-pressed],
+      .play-btn[data-pressed],
+      .pill-toggle[data-pressed],
+      .mute-btn[data-pressed] {
         border-radius: ${MEDIA_PRESS_RADIUS}px;
       }
 
@@ -3192,6 +3579,14 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .play-btn.playing {
         border-radius: ${MEDIA_PLAY_BTN_RADIUS_PLAYING}px;
+      }
+
+      /* The tap morph over either state's shape: after the playing rule, or
+         a press while playing — and a press that starts playing, which
+         turns the button over at once — would show no morph at all. */
+      .play-btn[data-pressed],
+      .cp .play-btn[data-pressed] {
+        border-radius: ${MEDIA_PRESS_RADIUS}px;
       }
 
       .play-btn ha-icon {
@@ -3409,7 +3804,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           background-color ${MEDIA_ACCENT_FADE_MS}ms ease;
       }
 
-      .volume-step.pressed {
+      .volume-step[data-pressed] {
         border-radius: ${MEDIA_PRESS_RADIUS}px;
       }
 
@@ -3464,6 +3859,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         flex-direction: column;
         gap: 8px;
+        /* Scrolled to the top of a sheet: clear of its faded edge. */
+        scroll-margin-top: ${DETAIL_SHEET_SCROLL_FADE}px;
       }
 
       .browse-toggle {

@@ -87,7 +87,10 @@ export class M3DetailSheet extends M3SheetBase {
       const card = this.renderRoot.querySelector<M3DetailCard>("m3-detail-card");
       // The opening card's detail_options ride along (#151); a change to them
       // configures the card afresh, as a new entity does.
-      const options = (opener as { _config?: DetailModeConfig })._config?.detail_options;
+      // A card may add to them: the media card hands its sheet buttons over (#158).
+      const options =
+        (opener as { detailSheetOptions?: DetailModeConfig["detail_options"] }).detailSheetOptions ??
+        (opener as { _config?: DetailModeConfig })._config?.detail_options;
       const optionsKey = JSON.stringify(options ?? {});
       if (card && (card.entity !== entityId || optionsKey !== this._optionsKey)) {
         this._optionsKey = optionsKey;

@@ -891,6 +891,10 @@ export const CLIMATE_OVERVIEW_MOLD_TEMP_THRESHOLD = 18;
 export const DEFAULT_MEDIA_RADIUS = RADIUS.card;
 export const DEFAULT_MEDIA_ACCENT = PALETTE.media;
 export const MEDIA_ARTWORK_SIZE = 88;
+/** The media card's library unfolding and folding. */
+export const MEDIA_BROWSE_FOLD_MS = 320;
+/** How long the play button shows a tap's answer before the player has reported it. */
+export const MEDIA_PLAY_PENDING_MS = 4000;
 export const MEDIA_ARTWORK_RADIUS = 24;
 // Transport bar. The play/pause button is the row's state indicator: a
 // squircle while playing, morphing to a full circle when paused. Every icon is
@@ -933,6 +937,20 @@ export const MEDIA_INDETERMINATE_CYCLE_MS = 2200;
 export const MEDIA_SEEK_THROTTLE_MS = 200;
 // Every transport button briefly morphs to this radius when tapped.
 export const MEDIA_PRESS_RADIUS = 14;
+/** The tap's width pulse: how much wider the pressed button grows, and for how long it springs. */
+export const MEDIA_PRESS_PULSE_GROW = 0.12;
+export const MEDIA_PRESS_PULSE_MS = 420;
+/**
+ * The navbar strip's play button: the media card's, smaller. Its corners
+ * keep the same share of the side in each state, so the two buttons morph
+ * alike: round paused, a squircle playing, tighter still under the finger.
+ */
+/** The TV sheet's pages: the gap between them, and how fast the sheet takes the height of the page in view. */
+export const TV_PAGER_GAP = 32;
+export const TV_PAGER_RESIZE_MS = 300;
+export const NAV_MINI_PLAY_SIZE = 44;
+export const NAV_MINI_PLAY_RADIUS_PLAYING = Math.round((NAV_MINI_PLAY_SIZE * MEDIA_PLAY_BTN_RADIUS_PLAYING) / MEDIA_PLAY_BTN_SIZE);
+export const NAV_MINI_PLAY_RADIUS_PRESSED = Math.round((NAV_MINI_PLAY_SIZE * MEDIA_PRESS_RADIUS) / MEDIA_PLAY_BTN_SIZE);
 export const MEDIA_VOLUME_WAVE_HEIGHT = 44;
 // Wavy volume bar geometry, matching the progress-card ("washing machine")
 // form: a visible wave, a gap, a straight track, and a round end-dot.
@@ -2212,6 +2230,24 @@ export const NAV_STUB_MENU_ITEMS = 5;
  */
 export const NAV_Z_INDEX = 500;
 export const NAV_AUTOHIDE_MS = 220;
+/** The mini player drawing in beside the open action menu, and back out. */
+export const NAV_MINI_SQUEEZE_MS = 320;
+/** The space it keeps to the menu's pills while drawn in. */
+export const NAV_MINI_MENU_GAP = 8;
+/** Never narrower than cover and play button with their padding. */
+export const NAV_MINI_MIN_WIDTH = 120;
+/** A title too long for the strip: still at its start this long, then slides to its end and back. */
+export const NAV_MINI_TITLE_HOLD_MS = 5000;
+/** The strip's progress line: the wave's box, one crest-to-crest length, and the gap before the rest. */
+export const NAV_MINI_WAVE_HEIGHT = 6;
+export const NAV_MINI_WAVELENGTH = 16;
+export const NAV_MINI_TRACK_GAP = 3;
+/** The wave's height above and below its midline. */
+export const NAV_MINI_WAVE_AMPLITUDE = 1.6;
+/** How long it rests at its end before sliding back. */
+export const NAV_MINI_TITLE_END_HOLD_MS = 1500;
+/** Its sliding speed, in pixels per second. */
+export const NAV_MINI_TITLE_SPEED = 30;
 /** A scroll shorter than this does not count as a direction change. */
 export const NAV_AUTOHIDE_THRESHOLD_PX = 12;
 
@@ -3013,6 +3049,8 @@ export const DEFAULT_REMOTE_RADIUS = RADIUS.card;
 // The suite's own entity detail view (m3-detail-card), and the bottom sheet
 // that shows it in place of Home Assistant's more-info dialog.
 export const DETAIL_SHEET_RADIUS = 30;
+/** The soft edge the sheet's content fades out under when scrolled. */
+export const DETAIL_SHEET_SCROLL_FADE = 24;
 export const DETAIL_SHEET_MAX_WIDTH = 440;
 export const DETAIL_SHEET_SLIDE_MS = 400;
 export const DETAIL_GRIP_WIDTH = 42;

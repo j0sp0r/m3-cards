@@ -59,16 +59,56 @@ export function playerRows(list: string[], states: States): PlayerRow[] {
 
 /**
  * The player the card shows: the one picked by hand while it is still a row,
- * else the first that plays, else the first paused, else the card's own.
+ * else the first that plays, else the first paused, else the one shown while
+ * it is idle, else the card's own.
+ *
+ * `shown` keeps a paused player that went idle: Google Cast drops from paused
+ * to idle after a few seconds with the queue still there, and the card jumped
+ * back to its own player as if the music had gone (#158). Only off, standby
+ * or gone hands it back.
  */
-export function activePlayer(rows: PlayerRow[], states: States, picked: string | undefined): string {
+export function activePlayer(
+  rows: PlayerRow[],
+  states: States,
+  picked: string | undefined,
+  shown?: string,
+): string {
   if (picked && rows.some((r) => r.id === picked)) return picked;
+  const idleShown = shown && states[shown]?.state === "idle" && rows.some((r) => r.id === shown) ? shown : undefined;
   return (
     rows.find((r) => states[r.id]?.state === "playing")?.id ??
     rows.find((r) => ACTIVE.has(states[r.id]?.state ?? ""))?.id ??
+    idleShown ??
     rows[0]?.id ??
     ""
   );
+}
+
+/**
+ * Another listed player plays while the card shows `shown` and the player is
+ * not grouped with it (#158): the "+N" says so, rather than only counting.
+ */
+export function otherPlaying(rows: PlayerRow[], states: States, shown: string): boolean {
+  const own = rows.find((r) => r.id === shown)?.members ?? [];
+  return rows.some((r) => r.id !== shown && !own.includes(r.id) && states[r.id]?.state === "playing");
+}
+
+/**
+ * The volume steps for the player shown (#158): the card's own
+ * `volume_down_action` / `volume_up_action` belong to its own entity — an IR
+ * soundbar behind the TV — and a `players` entry carries its own, so a Sonos
+ * listed beside it keeps its slider.
+ */
+export function volumeActionsFor<A>(
+  cfg: { entity: string; volume_down_action?: A; volume_up_action?: A; players?: unknown[] },
+  id: string,
+): { down?: A; up?: A } {
+  if (id === cfg.entity) return { down: cfg.volume_down_action, up: cfg.volume_up_action };
+  const entry = cfg.players?.find(
+    (p): p is { entity: string; volume_down_action?: A; volume_up_action?: A } =>
+      typeof p === "object" && p !== null && (p as { entity?: unknown }).entity === id,
+  );
+  return entry ? { down: entry.volume_down_action, up: entry.volume_up_action } : {};
 }
 
 /** Playing, paused or buffering. */

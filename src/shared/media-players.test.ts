@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   activePlayer,
+  otherPlaying,
+  volumeActionsFor,
   canGroup,
   groupMembers,
   groupToggleCall,
@@ -110,5 +112,42 @@ describe("group volume", () => {
   it("sets every member to the level from silence", () => {
     const quiet = { a: st("playing", { volume_level: 0 }), b: st("playing", { volume_level: 0 }) };
     expect(groupVolumeCalls(["a", "b"], quiet, 0.3).map((c) => c.data.volume_level)).toEqual([0.3, 0.3]);
+  });
+});
+
+describe("activePlayer keeps an idle player shown (#158)", () => {
+  const rows = [{ id: "a", members: [] }, { id: "b", members: [] }];
+  const st = (state: string) => ({ state, attributes: {} });
+  it("stays on a paused Cast player that went idle", () => {
+    expect(activePlayer(rows, { a: st("off"), b: st("idle") }, undefined, "b")).toBe("b");
+  });
+  it("hands back once it is off, and follows another that plays", () => {
+    expect(activePlayer(rows, { a: st("off"), b: st("off") }, undefined, "b")).toBe("a");
+    expect(activePlayer(rows, { a: st("playing"), b: st("idle") }, undefined, "b")).toBe("a");
+  });
+});
+
+describe("otherPlaying (#158)", () => {
+  const st = (state: string) => ({ state, attributes: {} });
+  it("is true only for a listed player playing outside the shown one's group", () => {
+    const rows = [{ id: "a", members: ["c"] }, { id: "b", members: [] }];
+    expect(otherPlaying(rows, { a: st("playing"), b: st("playing") }, "a")).toBe(true);
+    expect(otherPlaying(rows, { a: st("playing"), b: st("paused") }, "a")).toBe(false);
+    expect(otherPlaying([{ id: "a", members: [] }], { a: st("playing") }, "a")).toBe(false);
+  });
+});
+
+describe("volumeActionsFor (#158)", () => {
+  const ir = { action: "perform-action" };
+  const sonos = { action: "toggle" };
+  const cfg = {
+    entity: "media_player.tv",
+    volume_up_action: ir,
+    players: ["media_player.kitchen", { entity: "media_player.sonos", volume_up_action: sonos }],
+  };
+  it("gives the card's actions to its own entity only", () => {
+    expect(volumeActionsFor(cfg, "media_player.tv").up).toBe(ir);
+    expect(volumeActionsFor(cfg, "media_player.kitchen")).toEqual({});
+    expect(volumeActionsFor(cfg, "media_player.sonos").up).toBe(sonos);
   });
 });

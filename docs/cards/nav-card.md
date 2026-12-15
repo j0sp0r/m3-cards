@@ -372,6 +372,59 @@ trying to show. And only the first sheet on a view docks itself: a second one
 would sit on top of the first with no way to tell which grip belongs to which,
 so it renders inline instead.
 
+### Mini player
+
+`media_bar` puts a strip above the bar while something plays, as music apps
+keep one above their navigation: cover, the player's name, title and artist,
+a play/pause button and a line showing how far the track has got. A tap on
+the strip opens the media card in a sheet from below: the controls, the
+library, and the players to switch to or send the sound to ("+N" beside the
+player's name, a speaker button where the players can take it). Players that
+are unavailable are left out of that list, and the sheet shows no history. The round speaker button
+lists the players that run at the same time when there are several; with one
+it opens the sheet as well. The strip goes away when nothing plays, and slides
+away with the bar on `auto_hide_on_scroll`.
+
+```yaml
+media_bar: true            # every media player
+```
+
+```yaml
+media_bar:
+  players:                 # only these
+    - media_player.living_room
+    - media_player.kitchen
+  show_paused: false       # gone as soon as it pauses
+```
+
+With no `players` it follows every media player in Home Assistant; `exclude`
+takes single ones out of that list. Grouped speakers count once.
+
+A paused player keeps the strip for `paused_timeout` minutes (30 by default)
+and after that comes back only by playing again. A Cast device that was
+switched off goes on reporting "paused" for hours, which kept the strip up for a
+player that could not play.
+
+A television that only reports "on" (Android TV Remote) counts while an app
+other than the home screen is in front; the strip then shows the app's name,
+SmartTube or Netflix. Its Cast twin's last session ("paused: Spotify", long
+after the set moved on) is left out meanwhile.
+
+For a television, the sheet has two pages: the player, and beside it the
+[remote card](remote-card.md). Swipe sideways, use the tabs at the top, or the
+remote button beside the controls; the button beside play in the strip opens
+the sheet on the remote. The remote is
+the `remote.*` on the player's own device, or on a device of the same name in
+the same room. A Google TV is two devices in Home Assistant, Google Cast and
+Android TV Remote, so it needs both in the same room. Where that does not
+work, name the remote; `remote: false` leaves the button out:
+
+```yaml
+media_bar:
+  remotes:
+    media_player.google_tv: remote.google_tv
+```
+
 ### Visibility
 
 `hidden` takes a Jinja2 template and drops the whole bar while it is true. When
@@ -444,6 +497,7 @@ without a breaking config change.
 | `swipe_direction` | `follow` | `follow`: the pill follows the finger, so a swipe to the left goes to the entry on the left. `inverted`: the finger pulls the bar, so a swipe to the left brings in the entry on the right. While the pill travels, the ink under it is already the active ink, letter by letter |
 | `bar_scroll` | `true` | With `swipe_navigation`: `false` keeps a bar that is wider than the screen from scrolling under the finger, so a sideways swipe on it still changes the page. The bar scrolls by itself to keep the active entry in view, and the swipe already shows the bar as it will be scrolled on the next page |
 | `auto_hide_on_scroll` | `false` | Hide while scrolling down, show on the way up |
+| `media_bar` | — | Mini player above the bar while a media player plays: `true`, or `players`, `exclude`, `show_paused` (default `true`), `paused_timeout` (minutes a paused player keeps the strip, default `30`, `0` for good), `show_progress` (default `true`), `remote` (a remote button in the sheet for a TV, default `true`), `remotes` (player → `remote.*`), `enabled` |
 | `hidden` | — | Jinja2 boolean; hides the whole card |
 | `styles` | — | Free CSS applied to the bar. Advanced |
 | `sheet_items` | — | Shortcut tiles in the drawer: `name`, `icon`, `path`, `color`, `tap_action` |

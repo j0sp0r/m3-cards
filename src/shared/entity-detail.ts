@@ -60,6 +60,17 @@ export function openEntityDetail(host: EventTarget, entityId: string | undefined
 }
 
 /**
+ * The detail sheet whatever the card's `detail_mode`, for a surface that
+ * only makes sense as a sheet (the nav card's mini player). More-info where
+ * the sheet cannot show the entity.
+ */
+export function openDetailSheetFor(host: EventTarget, entityId: string | undefined): void {
+  if (!entityId) return;
+  if (sheet?.open(host as HTMLElement, entityId)) return;
+  fireMoreInfo(host, entityId);
+}
+
+/**
  * Home Assistant's settings page for the entity — name, icon, area, display
  * precision. Only the more-info dialog has it, so this always goes there.
  */

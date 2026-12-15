@@ -136,6 +136,26 @@ The cassette is drawn by the card itself; the idea comes from the "rolling
 tape" player shared in #97, which in turn builds on
 [brick-tapedeck](https://github.com/Clinteastman/brick-tapedeck).
 
+### Buttons of your own
+
+`custom_buttons` puts buttons beside the playback controls: an icon and a
+`tap_action` each. With `show_in: details` or `both` a button also shows in
+the detail sheet (`detail_mode: sheet`).
+
+```yaml
+type: custom:m3-media-card
+entity: media_player.tv
+playing_layout: compact
+custom_buttons:
+  - icon: mdi:remote-tv
+    name: Remote
+    tap_action: { action: navigate, navigation_path: "#tv" }
+  - icon: mdi:music
+    name: Music Assistant
+    show_in: details
+    tap_action: { action: navigate, navigation_path: /music-assistant }
+```
+
 ### Several players
 
 `players` puts more players into the same card. Hold the card for half a
@@ -143,8 +163,11 @@ second, away from its buttons and sliders, or tap the "+N" beside the
 player's name, and a menu lists them with what each is doing; on a phone it
 comes up from below as a sheet, which a swipe down closes. Picking one shows
 that player in the card. Until one is picked, the card follows the music: it
-shows whichever plays, else whichever is paused, else its own `entity`; a
-player picked by hand is let go when it stops while another plays.
+shows whichever plays, else whichever is paused, else the one it showed while
+that one is idle (a paused Cast player turns idle after a few seconds), else
+its own `entity`; a player picked by hand is let go when it stops while
+another plays. While another player plays meanwhile, the "+N" fills and
+carries a note.
 
 Where the player shown and another one can both be grouped (Sonos, Music
 Assistant, Squeezebox, LinkPlay and others with the grouping feature; not
@@ -208,18 +231,23 @@ artwork_action: output
 | `show_volume` | boolean | `true` (`false` in `compact`/`mini`) | The volume row; rendered in a slimmer form when opted into on `compact` or `mini` |
 | `volume_only` | boolean | `false` | Only the name, the volume and the slider — for an AV receiver whose source is a PC or a console |
 | `icon` | string | `mdi:speaker` | Custom player icon used in off/idle state, `volume_only`, `cassette`, the `full` device chip, and the compact player label |
-| `volume_down_action` / `volume_up_action` | action | – | Replace the slider with two step buttons running these actions, e.g. scripts sending IR codes to a soundbar. A player that can only step its volume gets the buttons without them, calling `volume_down` / `volume_up` |
+| `volume_down_action` / `volume_up_action` | action | – | Replace the slider with two step buttons running these actions, e.g. scripts sending IR codes to a soundbar. A player that can only step its volume gets the buttons without them, calling `volume_down` / `volume_up`. They belong to the card's own `entity`; a `players` entry sets its own |
+| `custom_buttons` | list | – | Buttons of your own beside the playback controls, each `{icon, name, tap_action, show_in}` — a TV remote popup, Music Assistant. `show_in`: `card` (default), `details` (the detail sheet, needs `detail_mode: sheet`) or `both` |
 | `show_browser` | boolean | `true` | The library/queue section (only ever shown for players reporting `BROWSE_MEDIA`) |
-| `hide_when_idle` | boolean | `false` | Hide the card while there is nothing to resume: shown while playing, paused or buffering, and while idle with a queue still in it where the integration reports one; hidden when idle, off, in standby or unavailable otherwise. It takes no space then, like a conditional card |
+| `hide_when_idle` | boolean | `false` | Hide the card while there is nothing to resume: shown while playing, paused or buffering, and while idle with a queue still in it where the integration reports one; hidden when idle, off, in standby or unavailable otherwise. It takes no space then, like a conditional card. In edit mode and in the editor's preview it stays visible |
 | `style` | `default` \| `cassette` | `default` | `cassette`: what is playing as a winding cassette (full layout) |
 | `year` | number \| string | – | Cassette: the release year, a template, an entity id or `attribute:<name>`; left out, the player's own |
 | `aging` | boolean | `true` | Cassette: the label yellows and spots with the record's age |
 | `side_label` | string | `A` | Cassette: the letter on the label |
-| `players` | list | – | More players for the same card: hold it, or tap the "+N", to switch; ids or `{entity, name, icon}` |
+| `players` | list | – | More players for the same card: hold it, or tap the "+N", to switch; ids or `{entity, name, icon, volume_down_action, volume_up_action}` |
 | `player_grouping` | boolean | `true` | With `players`: a toggle per row groups that player with the one shown, plus a group volume slider; only where both can group |
 | `output_players` | list | – | Other players a speaker button sends the sound to; ids or `{entity, name, icon}` |
 | `output_mode` | `auto` \| `transfer` \| `join` | `auto` | Move the playback (Music Assistant) or group the speakers; `auto` groups where the player can |
 | `artwork_action` | `details` \| `output` | `details` | What a tap on the cover does |
+| `artwork_size` | number | `88` | The cover's side in the full layout, in px |
+| `artwork_layout` | `side` \| `top` | `side` | `top`: the cover large above the title and artist, which take one line each and slide when too long |
+| `library_sources` | `all` \| `music` | `all` | `music`: the library leaves out Home Assistant's camera, picture, speech and recording sources and keeps music — Spotify, radio, My media |
+| `show_spotify` | boolean | `true` | Spotify at the top of the library when the Spotify integration is set up and lists this player as a device; picking something moves Spotify to this player and plays it there |
 | `volume_only_title` | `name` \| `source` | `name` | With `volume_only`: the source playing as the title |
 | `icon_toggle` | boolean | `false` | With `volume_only`: the icon switches the player on and off, without the power button |
 | `default_tab` | `queue` \| `library` | `library` | Which tab opens first, where both exist |
