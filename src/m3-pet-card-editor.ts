@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { HomeAssistant, LovelaceCardEditor, M3PetCardConfig, PetFoodConfig, PetSlotConfig, PetTaskConfig } from "./types";
+import type { HomeAssistant, LovelaceCardEditor, M3PetCardConfig, PetDeviceConfig, PetFoodConfig, PetSlotConfig, PetTaskConfig } from "./types";
+import { planDevice, type RegistryEntry } from "./shared/pet-devices";
 import { localize, type TranslationKey } from "./localize";
 import { fireEvent, editorStyles, colorRow, listRow, type SchemaEntry } from "./shared/editor-helpers";
 import { showSnackbar } from "./shared/snackbar";
@@ -209,11 +210,100 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
   private _computeLabel = (schema: SchemaEntry): string => {
     const key = `editor_pet_${schema.name}` as TranslationKey;
     const text = localize(key, this._language);
-    return text === key ? schema.name : text;
+    if (text !== key) return text;
+    // The folding options carry the wording every folding card shares.
+    const shared = `editor_room_${schema.name}` as TranslationKey;
+    const sharedText = localize(shared, this._language);
+    return sharedText === shared ? schema.name : sharedText;
   };
 
   private _form(data: unknown, schema: SchemaEntry[], onChange: (e: CustomEvent) => void): TemplateResult {
     return html`<ha-form .hass=${this.hass} .data=${data} .schema=${schema} .computeLabel=${this._computeLabel} @value-changed=${onChange}></ha-form>`;
+  }
+
+  // ---- devices -------------------------------------------------------------------
+
+  private _writeDevices(list: PetDeviceConfig[]): void {
+    this._patch({ devices: list.length ? list : undefined });
+  }
+
+  private _deviceRow(d: PetDeviceConfig, i: number, tasks: { id: string; name: string }[]): TemplateResult {
+    const hass = this.hass!;
+    const plan = planDevice(d, hass.states, hass.entities as Record<string, RegistryEntry | undefined> | undefined);
+    const feed = plan.actions.find((a) => a.kind === "feed_select");
+    const dev = d.device ? (hass.devices?.[d.device] as { name_by_user?: string | null; name?: string | null } | undefined) : undefined;
+    const title = d.name || dev?.name_by_user || dev?.name || this._t("editor_pet_device_new");
+    const tick = d.tick_task === false ? "none" : (d.tick_task ?? "auto");
+    const schema: SchemaEntry[] = [
+      { name: "device", selector: { device: {} } },
+      { name: "name", selector: { text: {} } },
+      { name: "icon", selector: { icon: {} } },
+      this._select("kind", [
+        ["auto", "editor_pet_device_kind_auto"],
+        ["feeder", "pet_device_kind_feeder"],
+        ["litter_box", "pet_device_kind_litter_box"],
+        ["fountain", "pet_device_kind_fountain"],
+        ["other", "pet_device_kind_other"],
+      ]),
+      ...(feed
+        ? [this._select("feed_portion", [["ask", "editor_pet_feed_portion_ask"], ...feed.options!.map((o) => [o, o] as [string, string])])]
+        : []),
+      this._select("tick_task", [
+        ["auto", "editor_pet_tick_auto"],
+        ["none", "editor_pet_tick_none"],
+        ...tasks.map((t) => [t.id, t.name] as [string, string]),
+      ]),
+      { name: "show_camera", selector: { boolean: {} } },
+      { name: "entities", selector: { entity: { multiple: true } } },
+      { name: "exclude", selector: { entity: { multiple: true } } },
+    ];
+    return html`<ha-expansion-panel outlined .header=${title} .secondary=${this._t(`pet_device_kind_${plan.kind}` as TranslationKey)}>
+      <ha-icon slot="leading-icon" icon=${d.icon ?? "mdi:devices"}></ha-icon>
+      <div class="panel-content">
+        ${this._form(
+          {
+            ...d,
+            kind: d.kind ?? "auto",
+            feed_portion: d.feed_portion ?? "ask",
+            tick_task: tick,
+            show_camera: d.show_camera !== false,
+          },
+          schema,
+          (e) => {
+            const v = e.detail.value as Record<string, unknown>;
+            const next: PetDeviceConfig & Record<string, unknown> = {
+              device: (v.device as string) || undefined,
+              name: (v.name as string) || undefined,
+              icon: (v.icon as string) || undefined,
+              kind: v.kind && v.kind !== "auto" ? (v.kind as PetDeviceConfig["kind"]) : undefined,
+              feed_portion: v.feed_portion && v.feed_portion !== "ask" ? (v.feed_portion as string) : undefined,
+              tick_task: v.tick_task === "none" ? false : v.tick_task && v.tick_task !== "auto" ? (v.tick_task as string) : undefined,
+              show_camera: v.show_camera === false ? false : undefined,
+              entities: (v.entities as string[] | undefined)?.length ? (v.entities as string[]) : undefined,
+              exclude: (v.exclude as string[] | undefined)?.length ? (v.exclude as string[]) : undefined,
+              stats: d.stats,
+            };
+            for (const [k, val] of Object.entries(next)) if (val === undefined) delete next[k];
+            const list = [...(this._config?.devices ?? [])];
+            list[i] = next;
+            this._writeDevices(list);
+          },
+        )}
+        ${d.device || d.entities?.length
+          ? html`<p class="hint">
+              ${this._t("editor_pet_device_found").replace("{n}", String(plan.entities.length))}
+            </p>`
+          : nothing}
+        <div class="row-actions">
+          <button
+            class="small remove"
+            @click=${() => this._writeDevices((this._config?.devices ?? []).filter((_, j) => j !== i))}
+          >
+            ${this._t("editor_pet_device_remove")}
+          </button>
+        </div>
+      </div>
+    </ha-expansion-panel>`;
   }
 
   private _panel(header: string, icon: string, body: unknown, expanded = false): TemplateResult {
@@ -450,6 +540,15 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
         <p class="hint">${this._t("editor_pet_food_hint")}</p>`,
       )}
       ${this._panel(
+        this._t("editor_pet_section_devices"),
+        "mdi:robot-outline",
+        html`${(c.devices ?? []).map((d, i) => this._deviceRow(d, i, resolved))}
+          <button class="small" @click=${() => this._writeDevices([...(c.devices ?? []), {}])}>
+            ${this._t("editor_pet_device_add")}
+          </button>
+          <p class="hint">${this._t("editor_pet_devices_hint")}</p>`,
+      )}
+      ${this._panel(
         this._t("pet_n_title"),
         "mdi:bell-outline",
         html`<m3-pet-panel .hass=${this.hass} .config=${c} .tasks=${resolved} .automationId=${petAutomationId(c, resolved)}></m3-pet-panel>
@@ -462,16 +561,31 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
           {
             show_header: c.show_header !== false,
             glass_background: c.glass_background !== false,
+            collapsible: c.collapsible === true,
+            default_collapsed: c.default_collapsed === true,
+            scroll_on_expand: c.scroll_on_expand === true,
           },
           [
             { name: "show_header", selector: { boolean: {} } },
             { name: "glass_background", selector: { boolean: {} } },
+            // The chevron sits in the header: no header, nothing to fold with.
+            ...(c.show_header !== false ? [{ name: "collapsible", selector: { boolean: {} } }] : []),
+            ...(c.show_header !== false && c.collapsible
+              ? [
+                  { name: "default_collapsed", selector: { boolean: {} } },
+                  { name: "scroll_on_expand", selector: { boolean: {} } },
+                ]
+              : []),
           ],
           (e) => {
             const v = e.detail.value as Record<string, boolean>;
+            const folds = v.collapsible && v.show_header;
             this._patch({
               show_header: v.show_header ? undefined : false,
               glass_background: v.glass_background ? undefined : false,
+              collapsible: folds ? true : undefined,
+              default_collapsed: folds && v.default_collapsed ? true : undefined,
+              scroll_on_expand: folds && v.scroll_on_expand ? true : undefined,
             });
           },
         ),

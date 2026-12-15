@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { HassEntity, HomeAssistant, LovelaceCard, LovelaceCardEditor, LovelaceGridOptions, M3PetCardConfig } from "./types";
+import type { HassEntity, HomeAssistant, LovelaceCard, LovelaceCardEditor, LovelaceGridOptions, M3PetCardConfig, PetDeviceConfig } from "./types";
 import { CARD_VERSION, DEFAULT_PET_RADIUS, PET_COLORS, PET_ERROR_COLOR, PET_SNACKBAR_MS, PET_WARN_COLOR, resolveCornerRadius } from "./const";
 import { RADIUS } from "./shared/tokens";
 import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
@@ -43,6 +43,19 @@ import {
 import { afterFeeding, afterRefill, defaultRefill, formatAmount, reachDays, readNumber } from "./shared/pet-food";
 import { localize, type TranslationKey } from "./localize";
 import { SHAPE_PRESETS } from "./shared/shapes";
+import { CardFold } from "./shared/card-fold";
+import { foldArrowStyles } from "./shared/fold-arrow";
+import { openDropdownMenu } from "./shared/dropdown-menu";
+import { prettifyState } from "./shared/appliance";
+import {
+  defaultTickTask,
+  deviceEntities,
+  planDevice,
+  shortName,
+  type PetDeviceAction,
+  type PetDevicePlan,
+  type RegistryEntry,
+} from "./shared/pet-devices";
 
 // Looking after a pet: today's feedings, the daily chores (litter, water, a
 // walk), the occasional ones (a deep clean every six weeks) and, if wanted,
@@ -59,6 +72,13 @@ console.info(
   "color: #222; background: #b69df8; font-weight: 700; border-radius: 4px 0 0 4px;",
   "color: #b69df8; background: #222; font-weight: 700; border-radius: 0 4px 4px 0;",
 );
+
+const DEVICE_ICON: Record<string, string> = {
+  feeder: "mdi:bowl-mix-outline",
+  litter_box: "mdi:toilet",
+  fountain: "mdi:fountain",
+  other: "mdi:devices",
+};
 
 // The ring is Material 3 Expressive's circular progress indicator, not a
 // closed hairline: a wavy active arc, a flat track, and a gap between the two.
@@ -174,10 +194,15 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
     return { type: "custom:m3-pet-card", pet_type: "cat", ...(fed ? { feeding_entity: fed } : {}), glass_background: true };
   }
 
+  /** collapsible: the header alone while folded, its mood line still saying what is open. */
+  private _fold = new CardFold(this, "m3-pet-folded");
+
   public setConfig(config: M3PetCardConfig): void {
     if (!config) throw new Error("Invalid configuration");
     this._config = { glass_background: true, ...config };
     this._historyFor = undefined;
+    // No header, no chevron: the card cannot fold then.
+    this._fold.configure(config.show_header === false ? { ...config, collapsible: false } : config, config.name ?? config.pet_type ?? "pet");
   }
 
   public getCardSize(): number {
@@ -245,7 +270,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
 
   protected shouldUpdate(changed: PropertyValues): boolean {
     if (!this._config) return false;
-    return hassChangeMatters(changed, this.hass, petEntities(this._config, this._tasks));
+    return hassChangeMatters(changed, this.hass, [...petEntities(this._config, this._tasks), ...this._deviceEntityIds()]);
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -665,10 +690,14 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
                   subtitle: html`<span class="mood-text">${this._subtitle(mood, open)}</span>`,
                   right: html`<div class="head-right">
                     ${next ? html`<span class="next">${next}</span>` : nothing}
+                    ${this._fold.arrow(accent, name) ?? nothing}
                   </div>`,
                 })}
               </div>`}
-          ${this._renderSlotGroup(feeding, this._t("pet_feed_today"))} ${this._renderFood(tasks)}
+          ${this._fold.folded
+            ? nothing
+            : html`${this._renderSlotGroup(feeding, this._t("pet_feed_today"))} ${this._renderFood(tasks)}
+          ${this._renderDevices(views)}
           ${slotViews.map((v) => this._renderSlotGroup(v, this._t("pet_task_today").replace("{task}", v.task.name)))}
           ${layout.tiles.length
             ? html`<div class="grid">
@@ -679,7 +708,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
                 })}
               </div>`
             : nothing}
-          ${layout.rows.map((t) => this._renderIntervalRow(viewOf(t)))}
+          ${layout.rows.map((t) => this._renderIntervalRow(viewOf(t)))}`}
         </div>
         ${renderConfirmDialog({ request: this._confirm, host: this, onCancel: () => (this._confirm = undefined) })}
       </ha-card>
@@ -811,6 +840,204 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         : nothing}
       </span>
     </div>`;
+  }
+
+  // ---- devices: feeder, litter box, fountain ---------------------------------
+
+  private get _registry(): Record<string, RegistryEntry | undefined> | undefined {
+    return this.hass?.entities as Record<string, RegistryEntry | undefined> | undefined;
+  }
+
+  private _deviceEntityIds(): string[] {
+    const hass = this.hass;
+    if (!hass || !this._config?.devices?.length) return [];
+    return this._config.devices.flatMap((d) => deviceEntities(d, hass.states, this._registry));
+  }
+
+  private _deviceName(cfg: PetDeviceConfig): string | undefined {
+    if (cfg.name) return cfg.name;
+    const dev = cfg.device
+      ? (this.hass?.devices?.[cfg.device] as { name_by_user?: string | null; name?: string | null } | undefined)
+      : undefined;
+    return dev?.name_by_user || dev?.name || undefined;
+  }
+
+  /** Home Assistant's wording for a state, with its unit. */
+  private _stateText(id: string): string {
+    const st = this.hass?.states[id];
+    if (!st) return "–";
+    return this.hass?.formatEntityState?.(st) ?? prettifyState(st.state);
+  }
+
+  private _entityLabel(id: string, deviceName: string | undefined): string {
+    const st = this.hass?.states[id];
+    return shortName(st?.attributes.friendly_name as string | undefined, deviceName, id);
+  }
+
+  private _renderDevices(views: TaskView[]): TemplateResult | typeof nothing {
+    const list = this._config?.devices ?? [];
+    const hass = this.hass;
+    if (!list.length || !hass) return nothing;
+    return html`${list.map((cfg, i) => {
+      const plan = planDevice(cfg, hass.states, this._registry);
+      if (!plan.entities.length) return nothing;
+      return this._renderDevice(cfg, plan, i, views);
+    })}`;
+  }
+
+  private _renderDevice(cfg: PetDeviceConfig, plan: PetDevicePlan, index: number, views: TaskView[]): TemplateResult {
+    const deviceName = this._deviceName(cfg);
+    const name = deviceName ?? this._t(`pet_device_kind_${plan.kind}` as TranslationKey);
+    const icon = cfg.icon ?? DEVICE_ICON[plan.kind];
+    const meta = [
+      plan.status ? this._stateText(plan.status) : undefined,
+      ...plan.stats.map((id) => `${this._entityLabel(id, deviceName)} ${this._stateText(id)}`),
+    ].filter(Boolean);
+    const tone = plan.problems.length ? "error" : "neutral";
+    const camera = cfg.show_camera !== false ? plan.camera : undefined;
+    const picture = camera ? (this.hass?.states[camera]?.attributes.entity_picture as string | undefined) : undefined;
+    return html`<section class="device tone-${tone}" aria-label=${name}>
+      <div class="dev-row">
+        <button class="dev-main" @click=${() => openEntityDetail(this, plan.status ?? plan.entities[0])}>
+          <span class="dev-icon"><ha-icon icon=${icon}></ha-icon></span>
+          <span class="dev-text">
+            <span class="dev-name">${name}</span>
+            ${meta.length ? html`<span class="dev-meta">${meta.join(" · ")}</span>` : nothing}
+          </span>
+        </button>
+        ${camera
+          ? html`<button
+              class="dev-cam"
+              aria-label=${this._entityLabel(camera, deviceName)}
+              @click=${() => openEntityDetail(this, camera)}
+            >
+              ${picture ? html`<img src=${picture} alt="" loading="lazy" />` : html`<ha-icon icon="mdi:cctv"></ha-icon>`}
+            </button>`
+          : nothing}
+      </div>
+      ${plan.problems.length
+        ? html`<div class="dev-problems">
+            ${plan.problems.map(
+              (id) => html`<span class="chip problem"
+                ><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span
+                  >${id.startsWith("binary_sensor.")
+                    ? this._entityLabel(id, deviceName)
+                    : `${this._entityLabel(id, deviceName)}: ${this._stateText(id)}`}</span
+                ></span
+              >`,
+            )}
+          </div>`
+        : nothing}
+      ${plan.levels.map((id) => {
+        const v = Number(this.hass?.states[id]?.state);
+        return html`<div class="dev-level">
+          <span class="dev-level-name">${this._entityLabel(id, deviceName)}</span>
+          ${this._pctBar(Number.isFinite(v) ? v / 100 : 0)}
+          <span class="dev-level-value">${this._stateText(id)}</span>
+        </div>`;
+      })}
+      ${plan.actions.length
+        ? html`<div class="dev-actions">
+            ${plan.actions.map((a, j) => this._renderDeviceAction(cfg, plan, a, j === 0, deviceName, `dev:${index}:${j}`, views))}
+          </div>`
+        : nothing}
+    </section>`;
+  }
+
+  private _renderDeviceAction(
+    cfg: PetDeviceConfig,
+    plan: PetDevicePlan,
+    action: PetDeviceAction,
+    main: boolean,
+    deviceName: string | undefined,
+    key: string,
+    views: TaskView[],
+  ): TemplateResult {
+    const feed = action.kind === "feed_select" || action.kind === "feed_button";
+    const icon = feed ? "mdi:food-drumstick-outline" : action.kind === "clean" ? "mdi:broom" : "mdi:gesture-tap-button";
+    const label = feed
+      ? this._t("pet_device_feed")
+      : action.kind === "clean" && action.entity.startsWith("vacuum.")
+        ? this._t("pet_device_clean")
+        : this._entityLabel(action.entity, deviceName);
+    const portion = action.kind === "feed_select" && cfg.feed_portion && action.options?.includes(cfg.feed_portion) ? cfg.feed_portion : undefined;
+    return html`<button
+      class="chip ${main ? "filled" : ""} ${this._sprung === key ? "sprung" : ""}"
+      @click=${(e: Event) => {
+        const anchor = e.currentTarget as HTMLElement;
+        if (action.kind === "feed_select" && !portion) {
+          openDropdownMenu({
+            anchor,
+            label: this._t("pet_device_portion"),
+            items: (action.options ?? []).map((o) => ({ value: o, label: o })),
+            onSelect: (o) => void this._runDeviceAction(cfg, plan, action, o, label, key, views),
+          });
+          return;
+        }
+        void this._runDeviceAction(cfg, plan, action, portion, label, key, views);
+      }}
+    >
+      <ha-icon icon=${icon}></ha-icon><span>${portion ? `${label} · ${portion}` : label}</span>
+    </button>`;
+  }
+
+  private async _runDeviceAction(
+    cfg: PetDeviceConfig,
+    plan: PetDevicePlan,
+    action: PetDeviceAction,
+    option: string | undefined,
+    label: string,
+    key: string,
+    views: TaskView[],
+  ): Promise<void> {
+    const hass = this.hass;
+    if (!hass) return;
+    const id = action.entity;
+    const domain = id.slice(0, id.indexOf("."));
+    try {
+      if (domain === "select") await hass.callService("select", "select_option", { option }, { entity_id: id });
+      else if (domain === "vacuum") await hass.callService("vacuum", "start", {}, { entity_id: id });
+      else if (domain === "script") await hass.callService("script", "turn_on", {}, { entity_id: id });
+      else await hass.callService("button", "press", {}, { entity_id: id });
+    } catch {
+      showSnackbar({ message: this._t("pet_snack_failed"), tone: "error", durationMs: PET_SNACKBAR_MS });
+      return;
+    }
+    this._spring(key);
+    const feed = action.kind === "feed_select" || action.kind === "feed_button";
+    // The feeding or the litter counts as done, as if it had been ticked here.
+    const tickId = cfg.tick_task === false ? undefined : (cfg.tick_task ?? defaultTickTask(plan.kind));
+    const main = feed || action.kind === "clean";
+    const view = main && tickId ? views.find((v) => v.task.id === tickId) : undefined;
+    if (view && !view.unlinked && !view.unknown) {
+      if (view.task.type === "slots") {
+        const i = view.slots?.findIndex((s) => s.status === "due") ?? -1;
+        if (i >= 0) {
+          await this._done(view.task, slotEntity(view.task, view.task.slots[i]), key, true);
+          return;
+        }
+      } else {
+        await this._done(view.task, view.task.entity, key, false);
+        return;
+      }
+    }
+    showSnackbar({
+      message: feed
+        ? option
+          ? this._t("pet_device_fed_portion").replace("{portion}", option)
+          : this._t("pet_device_fed")
+        : this._t("pet_device_started").replace("{name}", label),
+      durationMs: PET_SNACKBAR_MS,
+    });
+  }
+
+  private _pctBar(p: number): TemplateResult {
+    const w = p >= 1 ? 100 : Math.max(p > 0 ? 3 : 0, Math.max(0, p) * 100);
+    return html`<span class="bar" aria-hidden="true"
+      >${w > 0 ? html`<span class="bar-fill" style=${`width: ${w}%`}></span>` : nothing}${w < 100
+        ? html`<span class="bar-track"></span>`
+        : nothing}</span
+    >`;
   }
 
   private _ringTone(r: RingState | undefined): ToneName {
@@ -971,6 +1198,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
   static styles = [
     glassCardStyles,
     cardHeaderStyles,
+    foldArrowStyles,
     confirmDialogStyles,
     css`
       ha-card {
@@ -1332,6 +1560,107 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
       .chip.filled {
         background: var(--pc-accent);
         color: var(--pc-accent-ink);
+      }
+
+      /* ---- devices */
+      .device {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px 10px 10px 12px;
+        border-radius: ${RADIUS.row}px;
+        background: var(--t-tile);
+      }
+      .dev-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .dev-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0;
+        background: none;
+      }
+      .dev-icon {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: var(--t-well);
+        color: var(--t-well-ink);
+        --mdc-icon-size: 20px;
+      }
+      .device.tone-neutral .dev-icon {
+        background: color-mix(in srgb, var(--pc-accent) 20%, transparent);
+        color: var(--pc-accent-text);
+      }
+      .dev-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .dev-name {
+        font-size: 14px;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .dev-meta {
+        font-size: 12px;
+        color: var(--t-tile-text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .dev-cam {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 72px;
+        height: 48px;
+        padding: 0;
+        overflow: hidden;
+        border-radius: 12px;
+        background: var(--t-well);
+        color: var(--t-well-ink);
+      }
+      .dev-cam img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .dev-problems,
+      .dev-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip.problem {
+        background: color-mix(in srgb, var(--pc-error) 18%, transparent);
+        color: var(--pc-error-text);
+      }
+      .dev-level {
+        display: grid;
+        grid-template-columns: minmax(0, auto) 1fr auto;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        --t: var(--pc-accent);
+      }
+      .dev-level-name {
+        color: var(--t-tile-text);
+        white-space: nowrap;
+      }
+      .dev-level-value {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
       }
       .food.tone-warn .chip.filled {
         background: var(--pc-warn);
