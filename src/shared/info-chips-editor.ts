@@ -216,6 +216,19 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
                     ${p.renderRules(entry.states ?? [], (rules) =>
                       patch(index, { states: rules.length ? rules : undefined }),
                     )}
+                    ${entry.states?.length
+                      ? html`<ha-form
+                          .hass=${p.hass}
+                          .data=${{ hide_unmatched: entry.hide_unmatched ?? false }}
+                          .schema=${[{ name: "hide_unmatched", selector: { boolean: {} } }]}
+                          .computeLabel=${() => p.t("editor_chips_hide_unmatched")}
+                          @value-changed=${(ev: CustomEvent) => {
+                            ev.stopPropagation();
+                            const on = (ev.detail.value as { hide_unmatched?: boolean }).hide_unmatched;
+                            patch(index, { hide_unmatched: on || undefined });
+                          }}
+                        ></ha-form>`
+                      : nothing}
                   </div>
                 </ha-expansion-panel>
               `

@@ -59,7 +59,7 @@ entity: cover.living_room
 | `icon_states` | list | – | Header icon and colour by state, first match wins: `value`, `regex`, `above` or `below`, then `icon` and `color`; a rule with no condition catches the rest. Only the icon well and the position chip take the colour, the controls keep the accent |
 | `icon_entity` | string | the cover | The entity `icon_states` is matched against — a problem sensor, say. A group needs one |
 | `icon_attribute` | string | – | Match this attribute instead of the state, e.g. `current_position` (after `invert_position`) |
-| `chips` | list | – | Readings and buttons at the foot of the card, as on the appliance card: any entity, its state, its own rules and `tap_action` — an automation to switch on and off, a blocked motor in red |
+| `chips` | list | – | Readings and buttons at the foot of the card, as on the appliance card: any entity, its state, its own rules and `tap_action` — an automation to switch on and off, a blocked motor in red. With `hide_unmatched: true` a chip shows only while one of its rules matches |
 | `chip_style` | `pill` \| `tile` | `pill` | How the chips show |
 | `tile_appearance` | `auto` \| `active` \| `inactive` | `auto` | How tiles show themselves, as on the appliance card |
 

@@ -791,6 +791,8 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     this._phaseAnimating =
       !unavailable &&
       (action === "drying" || action === "humidifying") &&
+      // Flat is a look, not an animation setting — as on the light card (#168).
+      (cfg.wave_style ?? "wavy") === "wavy" &&
       shouldAnimate(cfg.animation) &&
       !isReducedMotion();
     this._targetAmplitude = this._phaseAnimating ? HUMIDIFIER_WAVE_AMPLITUDE : 0;

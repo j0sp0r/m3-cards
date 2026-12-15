@@ -163,6 +163,15 @@ function replaceAt(
 }
 
 /**
+ * The card's main entity, offered to its templates as `entity`. Only a plain
+ * entity id: one that is itself a template has no value yet to pass on.
+ */
+export function templateEntity(config: unknown): string | undefined {
+  const entity = isPlainObject(config) ? config.entity : undefined;
+  return typeof entity === "string" && entity.includes(".") && !isTemplate(entity) ? entity : undefined;
+}
+
+/**
  * Keeps one card's config resolved: collects the templates it holds, subscribes
  * to them, and hands back the config with the current values substituted in.
  *
@@ -183,6 +192,8 @@ export class ConfigTemplateResolver {
   private dirty = false;
   /** The open subscriptions are out of step with the config's templates. */
   private pending = false;
+  /** The entity the open manager renders `entity` as. */
+  private entity?: string;
 
   /** `onChange` is the card's requestUpdate — one call per pushed value. */
   constructor(private readonly onChange: () => void) {}
@@ -209,6 +220,14 @@ export class ConfigTemplateResolver {
       this.raw = config;
       this.resolved = undefined;
       this.refs = collectConfigTemplates(config);
+      // The variables are fixed per subscription, so a card pointed at
+      // another entity renders its templates afresh.
+      const entity = templateEntity(config);
+      if (entity !== this.entity) {
+        this.close();
+        this.subs = undefined;
+        this.entity = entity;
+      }
       this.dirty = this.refs.length > 0;
       this.pending = this.refs.length > 0;
       // Editing the last template out of a config closes its subscriptions.
@@ -260,10 +279,14 @@ export class ConfigTemplateResolver {
     // Before the websocket is on the object there is nothing to subscribe
     // through, and a manager built now would hold a connection-less hass.
     if (!(hass as unknown as { connection?: unknown } | undefined)?.connection) return undefined;
-    this.manager = new TemplateSubManager(hass, () => {
-      this.dirty = true;
-      this.onChange();
-    });
+    this.manager = new TemplateSubManager(
+      hass,
+      () => {
+        this.dirty = true;
+        this.onChange();
+      },
+      this.entity ? { entity: this.entity } : undefined,
+    );
     this.pending = true;
     return this.manager;
   }

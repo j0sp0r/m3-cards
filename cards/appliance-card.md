@@ -178,6 +178,17 @@ chips:
   - { entity: sensor.oven_current_temperature, name: Now, icon: mdi:thermometer, color: red }
 ```
 
+A chip with `hide_unmatched: true` is left out while none of its `states`
+rules matches, so a warning chip appears only when there is something to warn
+about:
+
+```yaml
+chips:
+  - { entity: binary_sensor.oven_child_lock, name: Child lock, icon: mdi:lock,
+      hide_unmatched: true,
+      states: [{ value: "on", label: On, color: amber }] }
+```
+
 ### Example: a fridge
 
 Chips only. Nothing to control, so nothing is drawn but the readings — no empty

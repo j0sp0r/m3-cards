@@ -356,6 +356,15 @@ template:
         state: "{{ states('sensor.kitchen_temperature') | round(1) }} °C"
 ```
 
+The card's own `entity` is available to its templates as the variable
+`entity`, so the id is written once:
+
+```yaml
+type: custom:m3-vacuum-card
+entity: vacuum.swazzle
+name: "{{ device_name(entity) }} {{ floor_name(entity) }}"
+```
+
 Values are **pushed**, not polled: the card subscribes to the template over
 Home Assistant's websocket, and Home Assistant re-renders it whenever anything
 the template reads changes. One subscription per distinct template — two fields

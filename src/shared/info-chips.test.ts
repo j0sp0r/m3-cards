@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chipStateText, isChipHeading } from "./info-chips";
+import { chipStateText, hiddenUnmatched, isChipHeading } from "./info-chips";
 import type { HassEntity } from "../types";
 
 describe("isChipHeading", () => {
@@ -44,5 +44,15 @@ describe("chipStateText, display precision (#153)", () => {
   });
   it("without one keeps the reading's decimals, at most two", () => {
     expect(chipStateText({ entities: {} } as never, "en", power("412.375"), "412.375")).toBe("412.38 W");
+  });
+});
+
+describe("hiddenUnmatched (#159)", () => {
+  const states = [{ state: "blocked", label: "Blocked" }];
+  it("hides only with the option, rules, and no match", () => {
+    expect(hiddenUnmatched({ entity: "sensor.x", states, hide_unmatched: true }, undefined)).toBe(true);
+    expect(hiddenUnmatched({ entity: "sensor.x", states, hide_unmatched: true }, states[0])).toBe(false);
+    expect(hiddenUnmatched({ entity: "sensor.x", states }, undefined)).toBe(false);
+    expect(hiddenUnmatched({ entity: "sensor.x", hide_unmatched: true }, undefined)).toBe(false);
   });
 });

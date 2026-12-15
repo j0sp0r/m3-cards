@@ -69,6 +69,8 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   @state() private _config?: M3WasteCardConfig;
   @state() private _expanded = false;
+  /** A compact layout opened into the full card by a tap (`expand_on_tap`). */
+  @state() private _showFull = false;
   @state() private _sessionAck?: string;
   @state() private _now = Date.now();
   @state() private _calendarStreams: WasteStream[] = [];
@@ -473,7 +475,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       heroSub = next.date ? `${namesJoined} · ${this._weekday(next.date)}` : namesJoined;
     }
 
-    if (this._layout !== "full") {
+    if (this._layout !== "full" && !this._showFull) {
       return this._renderCompact(this._layout, { next, sameDay, escalate, acked, ackKey, cssVars, radius, cardBackgroundCss, animate });
     }
 
@@ -488,7 +490,10 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
           class="card-inner ${glassCardClass(this._config.glass_background)} ${escalate ? "escalate" : ""} ${animate ? "" : "no-animations"}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          <div class="hero ${escalate ? "escalate" : ""}">
+          <div
+            class="hero ${escalate ? "escalate" : ""} ${this._showFull ? "folds" : ""}"
+            @click=${this._showFull ? () => (this._showFull = false) : nothing}
+          >
             ${this._renderHeroIcon(sameDay.length ? sameDay : [{ icon: this._config.icon || DEFAULT_WASTE_ICON } as WasteStream], primaryColor, heroIconMode)}
             <div class="hero-text">
               <div class="hero-label">${heroLabel}</div>
@@ -606,6 +611,10 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
     // Several bins on one day: a tap asks which one rather than opening the
     // first and leaving the others out of reach.
     const open = (e?: Event) => {
+      if (cfg.expand_on_tap) {
+        this._showFull = true;
+        return;
+      }
       if (!next) return;
       if (sameDay.length < 2) {
         this._moreInfo(next.entity);
@@ -1010,6 +1019,11 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .collapse-toggle .chevron.open {
         transform: rotate(180deg);
+      }
+
+      /* Opened from a compact layout: the header folds it back. */
+      .hero.folds {
+        cursor: pointer;
       }
 
       /* ---- compact layouts ---- */

@@ -177,6 +177,15 @@ describe("safeActionUrl", () => {
     expect(safeActionUrl("data:text/html,<script>alert(1)</script>", BASE)).toBeUndefined();
     expect(safeActionUrl("vbscript:msgbox(1)", BASE)).toBeUndefined();
     expect(safeActionUrl("file:///etc/passwd", BASE)).toBeUndefined();
+    expect(safeActionUrl("blob:https://example.com/1234", BASE)).toBeUndefined();
+    expect(safeActionUrl("about:blank", BASE)).toBeUndefined();
+  });
+
+  it("keeps the custom schemes of apps on a wall panel or a phone (#164)", () => {
+    expect(safeActionUrl("ks://intercom/abcdefgh12345678/video", BASE)).toBe("ks://intercom/abcdefgh12345678/video");
+    expect(safeActionUrl("homeassistant://navigate/lovelace/0", BASE)).toBe("homeassistant://navigate/lovelace/0");
+    expect(safeActionUrl("tel:+491234567", BASE)).toBe("tel:+491234567");
+    expect(safeActionUrl("mailto:someone@example.com", BASE)).toBe("mailto:someone@example.com");
   });
 });
 

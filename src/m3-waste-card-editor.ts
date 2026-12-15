@@ -159,6 +159,9 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
           },
         },
       },
+      ...(this._config?.layout && this._config.layout !== "full"
+        ? [{ name: "expand_on_tap", selector: { boolean: {} } }]
+        : []),
       {
         name: "hero_primary",
         selector: {
@@ -357,6 +360,7 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
       name: "editor_name",
       icon: "editor_icon",
       layout: "editor_waste_layout",
+      expand_on_tap: "editor_waste_expand_on_tap",
       hero_primary: "editor_waste_hero_primary",
       show_entity_picture: "editor_waste_show_entity_picture",
       hero_icon: "editor_waste_hero_icon",
@@ -451,7 +455,12 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
       reminder_time: this._config.reminder_time ?? "18:00",
       ack_entity: this._config.ack_entity,
     };
+    const layout = this._config.layout;
     const displayData = {
+      // The form shows only what it is handed: without this the size field
+      // stayed empty whatever was picked, though the pick was saved (#167).
+      layout: layout === "row" || layout === "tile" || layout === "pill" ? layout : "full",
+      expand_on_tap: this._config.expand_on_tap ?? false,
       hero_primary: this._config.hero_primary ?? "days",
       show_entity_picture: this._config.show_entity_picture ?? false,
       hero_icon: this._config.hero_icon ?? "first",

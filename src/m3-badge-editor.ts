@@ -3,6 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, M3BadgeConfig } from "./types";
 import { localize, type TranslationKey } from "./localize";
 import { fireEvent, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { renderDetailModeField } from "./shared/appearance-editor";
 
 @customElement("m3-badge-editor")
 export class M3BadgeEditor extends LitElement {
@@ -72,6 +73,7 @@ export class M3BadgeEditor extends LitElement {
     const next = { ...this._config, ...(ev.detail.value as Record<string, unknown>) } as M3BadgeConfig;
     for (const key of ["name", "icon", "color"] as const) if (!next[key]) delete next[key];
     if (next.layout === "stacked") delete next.layout;
+    if (next.detail_mode === "more_info") delete next.detail_mode;
     for (const key of ["show_name", "show_state", "show_icon"] as const) if (next[key] === true) delete next[key];
     this._config = next;
     fireEvent(this, "config-changed", { config: next });
@@ -96,6 +98,12 @@ export class M3BadgeEditor extends LitElement {
         .computeHelper=${this._computeHelper}
         @value-changed=${this._valueChanged}
       ></ha-form>
+      ${renderDetailModeField({
+        hass: this.hass,
+        language: this._language,
+        config: this._config,
+        onValueChanged: (ev: CustomEvent) => this._valueChanged(ev),
+      })}
       <p class="hint">${this._t("editor_badge_states_hint")}</p>
     `;
   }

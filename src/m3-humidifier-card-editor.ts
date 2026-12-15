@@ -281,6 +281,18 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
           },
         },
       },
+      {
+        name: "wave_style",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "wavy", label: this._t("editor_light_wave_style_wavy") },
+              { value: "flat", label: this._t("editor_light_wave_style_flat") },
+            ],
+          },
+        },
+      },
       { name: "humidity_step", selector: { number: { min: 1, max: 10, step: 1, mode: "box" } } },
       { name: "min_humidity", selector: { number: { min: 0, max: 100, step: 1, mode: "box" } } },
       { name: "max_humidity", selector: { number: { min: 0, max: 100, step: 1, mode: "box" } } },
@@ -318,6 +330,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
       tank_style: "editor_humidifier_tank_style",
       layout: "editor_humidifier_layout",
       mode_style: "editor_humidifier_mode_style",
+      wave_style: "editor_light_wave_style",
       humidity_step: "editor_humidifier_step",
       min_humidity: "editor_humidifier_min",
       max_humidity: "editor_humidifier_max",
@@ -498,6 +511,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
               .data=${{
                 layout: cfg.layout ?? (["slider", "modes", "fan", "chips"] as HumidifierBlock[]),
                 mode_style: cfg.mode_style ?? "icon_label",
+                wave_style: cfg.wave_style ?? "wavy",
                 humidity_step: cfg.humidity_step ?? HUMIDIFIER_STEP_DEFAULT,
                 min_humidity: cfg.min_humidity,
                 max_humidity: cfg.max_humidity,

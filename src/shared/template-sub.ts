@@ -55,10 +55,16 @@ export class TemplateSubManager {
   private readonly entries = new Map<string, Entry>();
   private hass?: HomeAssistant;
 
-  /** `onUpdate` is the card's requestUpdate — one per pushed value. */
+  /**
+   * `onUpdate` is the card's requestUpdate — one per pushed value.
+   * `variables` go to every template this manager renders: a card passes its
+   * main entity as `entity`, so `{{ device_name(entity) }}` works without
+   * writing the entity id out again.
+   */
   constructor(
     hass: HomeAssistant | undefined,
     private readonly onUpdate: () => void,
+    private readonly variables?: Readonly<Record<string, unknown>>,
   ) {
     this.hass = hass;
   }
@@ -132,7 +138,12 @@ export class TemplateSubManager {
           entry.value = next;
           this.onUpdate();
         },
-        { type: "render_template", template, report_errors: false },
+        {
+          type: "render_template",
+          template,
+          report_errors: false,
+          ...(this.variables ? { variables: this.variables } : {}),
+        },
       )
       .then((stop) => {
         // Torn down before the subscription came back — close it immediately

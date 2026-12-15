@@ -720,6 +720,25 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     return rtf.format(Math.round(seconds / 86400), "day");
   }
 
+  /**
+   * "Changed 3 minutes ago" under the large reading. Bare, beside the trend
+   * chip, "this minute" read as the chip's window (#163).
+   */
+  private _changedText(iso: string): string {
+    const seconds = Math.round((Date.parse(iso) - this._now) / 1000);
+    if (!Number.isFinite(seconds)) return "";
+    if (Math.abs(seconds) < 60) return this._t("detail_changed_now");
+    const rtf = new Intl.RelativeTimeFormat(this._language, { numeric: "always" });
+    const abs = Math.abs(seconds);
+    const time =
+      abs < 3600
+        ? rtf.format(Math.round(seconds / 60), "minute")
+        : abs < 86400
+          ? rtf.format(Math.round(seconds / 3600), "hour")
+          : rtf.format(Math.round(seconds / 86400), "day");
+    return this._t("detail_changed").replace("{time}", time);
+  }
+
   // ---- chart -------------------------------------------------------------------
 
   private _timeLabel(t: number, range: DetailRange): string {
@@ -1296,7 +1315,8 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
           "trend-angle": `${angle}deg`,
         })}
       >
-        <ha-icon icon="mdi:arrow-right"></ha-icon><span class="trend-text">${sign}${this._format(Math.abs(diff), decimals)}</span>
+        <ha-icon icon="mdi:arrow-right"></ha-icon><span class="trend-text">${sign}${this._format(Math.abs(diff), decimals)}</span
+        ><span class="trend-range">${this._t(`detail_range_${series.range}` as TranslationKey)}</span>
       </span>
     `;
   }
@@ -1318,13 +1338,17 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     const color = quiet ? "var(--dc-text, var(--primary-text-color))" : foregroundColor(this, accent);
     return html`
       <div class="value-row">
-        <div class="value ${size}" style="color:${color}">
-          <span class="number">${text}</span>${unit ? html`<span class="unit">${unit}</span>` : nothing}
+        <div class="value-main">
+          <div class="value ${size}" style="color:${color}">
+            <span class="number">${text}</span>${unit ? html`<span class="unit">${unit}</span>` : nothing}
+          </div>
+          ${this._config?.show_changed === false
+            ? nothing
+            : html`<span class="since">${this._changedText(st.last_changed)}</span>`}
         </div>
         <div class="value-side">
           ${this._renderSecondValue(accent)}
           ${this._renderTrend(st, decimals)}
-          <span class="since">${this._since(st.last_changed)}</span>
         </div>
       </div>
     `;
@@ -2395,6 +2419,22 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .trend-text {
         display: inline-block;
+      }
+      /* The window the change is measured over, so the figure is not read
+         as a rate (#163). */
+      .trend-range {
+        margin-left: 2px;
+        font-weight: 500;
+        opacity: 0.75;
+      }
+      .trend-range::before {
+        content: "· ";
+      }
+      .value-main {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
       }
 
       .second-value {

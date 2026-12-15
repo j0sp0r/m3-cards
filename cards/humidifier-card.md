@@ -123,6 +123,7 @@ fan_steps:
 | `mode_entity` | — | A `select` holding the mode |
 | `modes` | from the entity | Explicit list, with name, icon, colour, `hidden` |
 | `mode_style` | `icon_label` | `icon_label`, `icon_only`, `dropdown` |
+| `wave_style` | `wavy` | `wavy`, `flat`: the target slider's filled part moves while the device works, or stays a straight line |
 | `fan_entity` | — | A `fan` or a `select`. Unset hides the row |
 | `fan_steps` | derived | Explicit steps |
 | `tank_entity` | — | A level sensor or a `binary_sensor` |

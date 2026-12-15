@@ -97,7 +97,7 @@ popup:
 
 | Layout | For | Shows |
 | --- | --- | --- |
-| `numeric` | `sensor`, `number`, `input_number`, `counter` with a number | Value with a trend chip, the curve, minimum / average / maximum, plus the total for a meter |
+| `numeric` | `sensor`, `number`, `input_number`, `counter` with a number | Value with a trend chip that names its period ("+4 · 1 h") and, under the value, when it last changed; the curve, minimum / average / maximum, plus the total for a meter |
 | `binary` | `binary_sensor`, `automation`, `schedule` | A timeline, time in each state, number of changes in the period |
 | `states` | Text sensors, `select`, `input_select`, timestamps, anything else | A timeline and how long each state lasted; for a timestamp, when it was set and its last changes |
 | `control` | `light`, `switch`, `fan`, `cover`, `climate`, `media_player`, `humidifier`, `vacuum`, `lock`, `input_boolean` | The matching M3 card, then the timeline |
@@ -151,6 +151,7 @@ The period last picked is remembered per entity on that device.
 | `ranges` | list | all four | The periods offered above the graph, in order |
 | `stats` | list of `min` / `mean` / `max` / `sum` | min, mean, max (+ sum for a meter) | The tiles under the curve |
 | `trend_inverted` | boolean | `false` | For readings where rising is bad news |
+| `show_changed` | boolean | `true` | "Changed 3 minutes ago" under the reading |
 | `show_tooltip` | boolean | `true` | The reading under the pointer on the curve; on a state bar, the stretch under the pointer (or tapped) with its state, start, end and length |
 | `y_axis` | boolean | `true` | Three or four round values up the side of the curve, with faint guide lines |
 | `smoothing` | `auto` \| `none` \| `strong` | `auto` | How the curves are drawn. `auto` as the multi graph card draws them: the time-weighted mean of the readings in buckets about 4px wide, softened over a few buckets. `none` draws every point read — on 24 h and longer those are the statistics' 5-minute or hourly means. `strong` adds a moving mean over a thirtieth of the period, a day on a month, which leaves the trend. Behind the curve a faint band runs from each bucket's lowest to highest reading (from the statistics' own min and max), so a short spike still shows; the rings mark its extremes and the tooltip adds the bucket's range. The tooltip reads the drawn line; the tiles keep the readings |

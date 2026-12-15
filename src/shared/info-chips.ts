@@ -98,6 +98,14 @@ export function isChipHeading(entry: InfoChipConfig | InfoChipHeading): entry is
   return typeof (entry as InfoChipHeading).heading === "string" && !(entry as InfoChipConfig).entity;
 }
 
+/**
+ * A chip meant as a warning — blocked, obstacle — shows only while one of its
+ * rules says so (#159). Without rules the option has nothing to go by.
+ */
+export function hiddenUnmatched(cfg: InfoChipConfig, rule: unknown): boolean {
+  return !rule && cfg.hide_unmatched === true && (cfg.states?.length ?? 0) > 0;
+}
+
 export function renderInfoChips(
   chips: (InfoChipConfig | InfoChipHeading)[] | undefined,
   ctx: InfoChipContext,
@@ -133,6 +141,7 @@ function renderInfoChip(cfg: InfoChipConfig, ctx: InfoChipContext): TemplateResu
 
   const raw = st.state;
   const rule = findStateRule(cfg.states, raw, numericState(raw));
+  if (hiddenUnmatched(cfg, rule)) return undefined;
   const name = cfg.name ?? (st.attributes?.friendly_name as string | undefined);
   const valueText =
     cfg.show_state === false ? undefined : (rule?.label ?? chipStateText(ctx.hass, ctx.language, st, raw));

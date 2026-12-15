@@ -69,6 +69,7 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
         },
       },
       { name: "trend_inverted", selector: { boolean: {} } },
+      { name: "show_changed", selector: { boolean: {} } },
       { name: "show_tooltip", selector: { boolean: {} } },
       { name: "y_axis", selector: { boolean: {} } },
       {
@@ -154,6 +155,7 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
       ranges: "editor_detail_ranges",
       stats: "editor_detail_stats",
       trend_inverted: "editor_detail_trend_inverted",
+      show_changed: "editor_detail_show_changed",
       show_tooltip: "editor_detail_show_tooltip",
       y_axis: "editor_detail_y_axis",
       smoothing: "editor_detail_smoothing",
@@ -198,6 +200,7 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
     }
     // "auto" is the absence of the option, not a fourth value.
     if (next.details === "auto") delete next.details;
+    if (next.show_changed === true) delete next.show_changed;
     if (!next.secondary_entity) delete next.secondary_entity;
     // Off and empty are the defaults, so the keys go rather than stay as noise.
     if (next.smoothing === "auto") delete next.smoothing;
@@ -263,6 +266,7 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
       ranges: cfg.ranges ?? [...DETAIL_DEFAULT_RANGES],
       stats: cfg.stats ?? [],
       trend_inverted: cfg.trend_inverted ?? false,
+      show_changed: cfg.show_changed ?? true,
       show_tooltip: cfg.show_tooltip ?? true,
       y_axis: cfg.y_axis ?? true,
       smoothing: cfg.smoothing ?? "auto",

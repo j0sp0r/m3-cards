@@ -22,11 +22,15 @@ import { openEntityDetail } from "./entity-detail";
  * what gets executed. A link is allowed to point anywhere on the web; it is
  * not allowed to stop being a link.
  *
- * So the value is resolved against the current page and kept only if it comes
- * out as http(s). That accepts an absolute URL, a same-origin path and a
- * protocol-relative one, and rejects `javascript:`, `data:`, `vbscript:`,
- * `file:` and anything else a scheme can be.
+ * So the value is resolved against the current page, and a scheme that can
+ * carry a payload of its own is refused: `javascript:`, `data:`, `vbscript:`,
+ * `blob:`, `file:` and `about:`. Everything else is a link — the web, a
+ * same-origin path, and the custom schemes of apps on a wall panel or phone
+ * (`ks://`, `fully://`, `homeassistant://`, `tel:`, `mailto:`), which Home
+ * Assistant's own tile and button cards open too (#164).
  */
+const UNSAFE_SCHEMES = new Set(["javascript:", "data:", "vbscript:", "blob:", "file:", "about:"]);
+
 export function safeActionUrl(raw: string, base?: string): string | undefined {
   let url: URL;
   try {
@@ -34,15 +38,20 @@ export function safeActionUrl(raw: string, base?: string): string | undefined {
   } catch {
     return undefined;
   }
-  return url.protocol === "http:" || url.protocol === "https:" ? url.href : undefined;
+  return UNSAFE_SCHEMES.has(url.protocol) ? undefined : url.href;
 }
 
-/** Opens a `url` action's target, or does nothing if it is not openable. */
+/**
+ * Opens a `url` action's target, or does nothing if it is not openable. An
+ * app's own scheme opens in place: handed to a new window, a kiosk browser or
+ * the companion app's web view would load it as a page, not pass it on.
+ */
 export function openActionUrl(raw: string | undefined, newTab: boolean): void {
   if (!raw) return;
   const href = safeActionUrl(raw);
   if (!href) return;
-  window.open(href, newTab ? "_blank" : "_self");
+  const web = /^https?:/i.test(href);
+  window.open(href, newTab && web ? "_blank" : "_self");
 }
 
 function navigate(source: HTMLElement, path: string): void {
@@ -224,6 +233,9 @@ export function handleAction(
     case "edit-dashboard":
       editDashboard();
       return;
+    case "fire-dom-event":
+      source.dispatchEvent(new CustomEvent("ll-custom", { bubbles: true, composed: true, detail: cfg }));
+      return;
     default:
       return;
   }
@@ -311,6 +323,9 @@ export function runHaAction(
       return;
     case "edit-dashboard":
       editDashboard();
+      return;
+    case "fire-dom-event":
+      ctx.source?.dispatchEvent(new CustomEvent("ll-custom", { bubbles: true, composed: true, detail: cfg }));
       return;
     default:
       return;

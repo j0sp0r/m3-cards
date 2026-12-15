@@ -6,6 +6,43 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- Humidifier card: `wave_style` (`wavy` or `flat`), as on the light card (#168).
+- Waste card: `expand_on_tap`. A compact layout opens into the full card on a tap, and a tap on the full card's header folds it back (#166).
+- Sheets: scrolled, the content fades out under the grip instead of being cut off hard through the header's buttons.
+- Navbar media bar: Spotify's own player is left out while it plays on a speaker that is already listed, or plays nowhere; playing on a phone it stays, as the only sign of the music.
+- Media card: Spotify at the top of the library when the Spotify integration is set up and can play on the player (Cast lists no Spotify of its own); a pick moves Spotify to the speaker and plays it there. `show_spotify: false` leaves it out.
+- Media card: `library_sources: music` keeps camera, picture, speech and recording sources out of the library; the navbar's player sheet uses it.
+- Media card: `artwork_size`, the cover's side in the full layout, and `artwork_layout: top`, the cover large above the title and artist, which slide when too long.
+- Simplified Chinese (`zh`), with Traditional Chinese tags reading the same table. Thanks to @justone623 (#157).
+- Chips: `hide_unmatched` leaves a chip out while none of its state rules matches, for warning chips such as a blocked cover or an obstacle (#159).
+- Media card: `custom_buttons`, icons with an action of your own beside the playback controls, on the card, in the detail sheet or both (#160, #158).
+- Media card: a `players` entry takes its own `volume_down_action` / `volume_up_action` (#158).
+- Nav card: `media_bar`, a mini player above the bar while something plays. A tap opens the media card in a sheet; play/pause works from the strip. For a television the sheet has two pages, the player and its remote card, a swipe apart. A TV shows the app in front (SmartTube, Netflix), and its Cast twin's stale session is left out. The strip draws in beside the open action menu. A TV that names no app (only Android TV's remote service) still shows, as "TV on". Beside play, a TV's strip has its remote instead of the speaker button. The strip reads "Title • Artist" over the player, and a line too long for it slides to its end now and then. While music plays, its progress line is a travelling wave; the sheet shows the cover large above the title.
+- Templates: the card's own `entity` is available as the variable `entity`, as in `{{ device_name(entity) }}` (#161).
+- Badge: `detail_mode`, so a tap can open the M3 detail sheet instead of Home Assistant's dialog (#162).
+- Media card: the "+N" fills and carries a note while another listed player plays (#158).
+
+### Changed
+
+- `action: url` opens the custom schemes of apps on a wall panel or a phone (`ks://`, `fully://`, `homeassistant://`, `tel:`, `mailto:`), as Home Assistant's own cards do. Schemes that carry a payload of their own (`javascript:`, `data:`, `vbscript:`, `blob:`, `file:`, `about:`) stay refused (#164).
+- Media card, navbar media bar and remote card's transport row: a tap on play, previous or next widens the button for a moment and lets it spring back, and the buttons beside it give way and return — the M3 Expressive button group.
+- Media card: the tap morph on its buttons shows again — it sat in a class that the button's own re-render wiped, and under the playing shape. Navbar media bar: the play button moves exactly as the media card's: it turns over at once on a tap, round paused, a squircle playing in the same proportion, the corners pulling in under the finger, the glyphs cross-fading.
+- Media card: play/pause turns over at once on a tap instead of when the player reports back a second later; the library unfolds and folds, and scrolls into view when it opens. Spotify as the source is a link to Spotify: on a phone it opens the app as it is, so the playing song goes on instead of starting over; on a computer it shows the track on Spotify's web page. With `artwork_layout: top` the cover keeps the same gap above as at its sides.
+- Media card: a television that says only "on" gets a play/pause toggle instead of a play button its app ignores, and an app reported as a package name ("org.smarttube.stable") is named ("SmartTube"). A television with nothing reported playing shows no "Live" bar, and no library while its app list is empty.
+- Detail card: the trend chip names its period ("+426 · 1 h"), and the age moved under the reading as "Changed 3 minutes ago", so the two no longer read as one; `show_changed: false` leaves the age out (#163).
+- Media card: the card's own `volume_down_action` / `volume_up_action` apply to its own `entity` only, no longer to every player in `players` (#158).
+
+### Fixed
+
+- Waste card editor: the size field shows the layout that is set, instead of staying empty (#167).
+- Nav card: the TV sheet is as tall as the page in view, so the remote no longer sits over the player's empty height, and the player page no longer shows its edge as a hairline beside the remote.
+- Nav card: a bar docked at the top (`header`, or `position: top`) holds the top of the view open, bar and mini player together, instead of lying over the first cards. With `style: sheet`, the mini player no longer runs off the right edge when the bar's entries scroll sideways.
+- Media card: `hide_when_idle` keeps the card visible in edit mode and in the editor's preview (#158).
+- Media card: a paused Google Cast player that turns idle stays in the card instead of handing back to the card's own player (#158).
+- The gauge card's default title, the heading card's placeholder, the colour and value-map placeholders, the remote's rocker labels and the aquarium's device count no longer show German in other languages (#157).
+
 ## [2.18.0] – 2026-12-13
 
 ### Added

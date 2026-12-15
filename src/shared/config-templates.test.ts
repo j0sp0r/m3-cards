@@ -229,21 +229,24 @@ describe("applyConfigTemplates", () => {
 function fakeHass(): {
   hass: HomeAssistant;
   templates: string[];
+  variables: unknown[];
   push(template: string, result: string): void;
   stopped: string[];
 } {
   const callbacks = new Map<string, (msg: { result?: unknown }) => void>();
   const templates: string[] = [];
+  const variables: unknown[] = [];
   const stopped: string[] = [];
 
   const hass = {
     connection: {
       subscribeMessage: (
         cb: (msg: { result?: unknown }) => void,
-        payload: { type: string; template: string },
+        payload: { type: string; template: string; variables?: unknown },
       ) => {
         expect(payload.type).toBe("render_template");
         templates.push(payload.template);
+        variables.push(payload.variables);
         callbacks.set(payload.template, cb);
         return Promise.resolve(() => {
           stopped.push(payload.template);
@@ -256,6 +259,7 @@ function fakeHass(): {
   return {
     hass,
     templates,
+    variables,
     stopped,
     push: (template, result) => callbacks.get(template)?.({ result }),
   };
@@ -332,6 +336,32 @@ describe("ConfigTemplateResolver", () => {
 
     resolver.sync(config, ha.hass);
     expect(ha.templates).toEqual(["{{ a }}"]);
+  });
+
+  it("offers the card's entity to its templates as `entity`", () => {
+    const ha = fakeHass();
+    const resolver = new ConfigTemplateResolver(() => {});
+    resolver.sync({ entity: "vacuum.swazzle", name: "{{ device_name(entity) }}" }, ha.hass);
+    expect(ha.variables).toEqual([{ entity: "vacuum.swazzle" }]);
+  });
+
+  it("sends no variables when the card has no plain entity", () => {
+    const ha = fakeHass();
+    const resolver = new ConfigTemplateResolver(() => {});
+    resolver.sync({ name: "{{ a }}" }, ha.hass);
+    resolver.sync({ entity: "{{ states.sensor | first }}", name: "{{ b }}" }, ha.hass);
+    expect(ha.variables.length).toBeGreaterThan(1);
+    expect(ha.variables.every((v) => v === undefined)).toBe(true);
+  });
+
+  it("renders afresh when the card is pointed at another entity", async () => {
+    const ha = fakeHass();
+    const resolver = new ConfigTemplateResolver(() => {});
+    resolver.sync({ entity: "light.a", name: "{{ entity }}" }, ha.hass);
+    resolver.sync({ entity: "light.b", name: "{{ entity }}" }, ha.hass);
+    await flush();
+    expect(ha.variables).toEqual([{ entity: "light.a" }, { entity: "light.b" }]);
+    expect(ha.stopped).toEqual(["{{ entity }}"]);
   });
 
   it("re-subscribes to what a new config asks for and drops the rest", async () => {
