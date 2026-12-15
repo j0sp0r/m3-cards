@@ -1206,8 +1206,16 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       px < NAV_DOCK_MIN_INSET ? 0 : Math.round(px);
     const left = edge(Math.max(0, rect.left));
     const right = edge(Math.max(0, window.innerWidth - rect.right));
+    const moved =
+      this.style.getPropertyValue("--nav-dock-left") !== `${left}px` ||
+      this.style.getPropertyValue("--nav-dock-right") !== `${right}px`;
     this.style.setProperty("--nav-dock-left", `${left}px`);
     this.style.setProperty("--nav-dock-right", `${right}px`);
+    // The bar is now wider or narrower and its entries sit elsewhere in it;
+    // the pill is placed against the bar, so it follows on the next frame (not
+    // here: its size feeds the bar's scroll width, which a resize callback
+    // must not write). Seen with the sidebar opened on a header bar.
+    if (moved) requestAnimationFrame(() => this._placeMarker(true));
     this._measureDockTop();
     this._measureReserve();
   };
