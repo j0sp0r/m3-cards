@@ -525,6 +525,9 @@ The card knows three things about a run without being told:
   is then used for the status line.
 - **Unavailable.** Only `unavailable`, `unknown` or no state at all dim the
   card. SmartThings' idle `none` is a reading, not a missing entity.
+  `unavailable_style: normal` keeps the card in full colour, for a 3D printer
+  or anything else that is switched off at the plug and so often unavailable;
+  the status line still says "Unavailable". `hidden` leaves the card out.
 
 Each of the three draws its own layout:
 
@@ -655,6 +658,7 @@ does nothing. Notifications need an entity, so the editor blocks them here.
 | `entity` | — | The entity that says what the appliance is doing. Leave it out for a plain tile with a name, an icon and a `tap_action` (a link or popup tile) |
 | `name` / `icon` | from the entity | Header name and icon |
 | `name_wrap` | `false` | A long name takes two lines instead of being cut off with "…" after one. The header grows by a few pixels when it does |
+| `unavailable_style` | `dimmed` | While the entity is `unavailable`/`unknown`: `dimmed` (greyed out), `normal` (full colour, the status line still says so) or `hidden` (card left out), as on the button and climate cards |
 | `attribute` | — | Read this attribute instead of the state |
 | `states` | — | Rule list for the status line: `value` / `regex` / `above` / `below`, plus `label`, `icon`, `color` |
 | `progress.percentage_entity` | — | 0–100. Without it the bar is indeterminate |

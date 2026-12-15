@@ -796,6 +796,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     if (cfg.entity && !this.hass.states[cfg.entity]) return renderMissingEntity(cfg.entity);
 
     const unavailable = this._unavailable;
+    if (unavailable && cfg.unavailable_style === "hidden") return nothing;
     const accent = this._accent;
     const rule = this._rule;
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
@@ -945,7 +946,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
         <div
           class="card-inner phase-${phase} ${glassCardClass(cfg.glass_background)} ${
-            unavailable ? "off" : ""
+            unavailable && cfg.unavailable_style !== "normal" ? "off" : ""
           } ${this._narrow ? "narrow" : ""} ${shouldAnimate(cfg.animation) ? "" : "no-animations"}"
           style=${`border-radius: ${radius};${fill || (cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "")}`}
         >

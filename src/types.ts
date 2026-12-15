@@ -5059,6 +5059,12 @@ export interface M3ApplianceCardConfig extends NotifyConfigBase, DetailModeConfi
   /** Let a long name take two lines instead of being cut off after one (#40). */
   name_wrap?: boolean;
   icon?: string;
+  /**
+   * While the entity is `unavailable` or `unknown`: `dimmed` (the default)
+   * greys the card out, `normal` keeps full colour with the status line still
+   * saying so, `hidden` leaves the card out — as on the button and climate cards.
+   */
+  unavailable_style?: "dimmed" | "normal" | "hidden";
   /** Show this attribute instead of the state. */
   attribute?: string;
   /** First match wins; a rule with no condition is the catch-all. */

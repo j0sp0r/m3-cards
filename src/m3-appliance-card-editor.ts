@@ -362,6 +362,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
     const next = pruned({ ...this._config, ...patch }) as M3ApplianceCardConfig;
     // On is the default, so only "off" is worth keeping in the config.
     if (next.show_end_time === true) delete next.show_end_time;
+    if (next.unavailable_style === "dimmed") delete next.unavailable_style;
     this._emit(next);
   }
 
@@ -684,6 +685,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
       name: "editor_name",
       name_wrap: "editor_name_wrap",
       icon: "editor_icon",
+      unavailable_style: "editor_unavailable_style",
       attribute: "editor_appliance_attribute",
       tap_action: "editor_tap_action",
       finish_action: "editor_appliance_finish_action",
@@ -1001,6 +1003,28 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
         <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
+            ${cfg.entity
+              ? html`<ha-form
+                  .hass=${this.hass}
+                  .data=${{ unavailable_style: cfg.unavailable_style ?? "dimmed" }}
+                  .schema=${[
+                    {
+                      name: "unavailable_style",
+                      selector: {
+                        select: {
+                          mode: "dropdown",
+                          options: (["dimmed", "normal", "hidden"] as const).map((value) => ({
+                            value,
+                            label: this._t(`editor_unavailable_style_${value}`),
+                          })),
+                        },
+                      },
+                    },
+                  ]}
+                  .computeLabel=${this._computeLabel}
+                  @value-changed=${this._valueChanged}
+                ></ha-form>`
+              : nothing}
             ${colorRow(this._t("editor_clock_accent_color"), cfg.accent_color, (v) =>
               this._colorChanged("accent_color", v),
             )}
