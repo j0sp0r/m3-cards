@@ -6,7 +6,7 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
-## [2.19.0] – 2026-12-15
+## [2.19.0] – 2026-12-16
 
 ### Added
 
@@ -55,7 +55,7 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 - Waste card editor: the size field shows the layout that is set, instead of staying empty (#167).
 - Nav card: the TV sheet is as tall as the page in view, so the remote no longer sits over the player's empty height, and the player page no longer shows its edge as a hairline beside the remote.
-- Nav card: a docked bar follows Home Assistant's sidebar being opened or closed, instead of staying at the old edge, under the sidebar or short of it.
+- Nav card: a docked bar follows Home Assistant's sidebar being opened or closed, instead of staying at the old edge, under the sidebar or short of it; the active entry's highlight goes with it.
 - Nav card: a bar docked at the top (`header`, or `position: top`) holds the top of the view open, bar and mini player together, instead of lying over the first cards. With `style: sheet`, the mini player no longer runs off the right edge when the bar's entries scroll sideways.
 - Media card: `hide_when_idle` keeps the card visible in edit mode and in the editor's preview (#158).
 - Media card: a paused Google Cast player that turns idle stays in the card instead of handing back to the card's own player (#158).

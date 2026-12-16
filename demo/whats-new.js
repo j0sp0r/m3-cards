@@ -6,7 +6,7 @@
 
 export const WHATS_NEW = {
   version: "2.19.0",
-  date: "2026-12-15",
+  date: "2026-12-16",
   /** The release in a sentence or two, for the head of the page. */
   summary: {
     en: "A pet card for feedings, chores, the food stock and smart feeders. The navbar gets a mini player, with a television's remote one swipe from its player. The media card takes buttons of your own, the waste card unfolds on a tap, and the cards speak Simplified Chinese.",
