@@ -116,6 +116,9 @@ function navCard() {
           ],
         }
       : {}),
+    // The New view shows 2.19's mini player above the bar, on the speaker
+    // that plays in the pretend home; paused, it stays.
+    ...(shown?.key === "new" ? { media_bar: { players: ["media_player.living_room"], paused_timeout: 0 } } : {}),
     swipe_navigation: true,
     container_style: glass ? "glass" : "solid",
     // On the phone the bar clears the gesture pill under it (and the status
