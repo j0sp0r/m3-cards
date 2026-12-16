@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { germanCardDescriptions } from "./translations/de-card-descriptions";
+import { frenchBadgeDescriptions, frenchCardDescriptions } from "./translations/fr-card-descriptions";
 import { dutchBeCardDescriptions } from "./translations/nl-be-card-descriptions";
 import { polishCardDescriptions } from "./translations/pl-card-descriptions";
 import { ukrainianBadgeDescriptions, ukrainianCardDescriptions } from "./translations/uk-card-descriptions";
@@ -19,6 +20,7 @@ it("registers localized picker descriptions for M3 cards and badges", { timeout:
     expect(m3Cards.map(({ type }) => type).sort()).toEqual([...ukrainianCardDescriptions.keys()].sort());
     expect(m3Cards.map(({ type }) => type).sort()).toEqual([...dutchBeCardDescriptions.keys()].sort());
     expect(m3Cards.map(({ type }) => type).sort()).toEqual([...polishCardDescriptions.keys()].sort());
+    expect(m3Cards.map(({ type }) => type).sort()).toEqual([...frenchCardDescriptions.keys()].sort());
 
     const root: { hass?: { locale?: { language: string }; language?: string } } = {};
     vi.stubGlobal("document", {
@@ -52,6 +54,14 @@ it("registers localized picker descriptions for M3 cards and badges", { timeout:
       expect(card.description, card.type).toBe(polishCardDescriptions.get(card.type));
     }
     expect(otherCard.description).toBe("Another custom card");
+
+    root.hass = { locale: { language: "fr-FR" }, language: "en" };
+    for (const card of m3Cards) {
+      expect(card.description, card.type).toBe(frenchCardDescriptions.get(card.type));
+    }
+    expect(otherCard.description).toBe("Another custom card");
+    expect(badge.description).toBe(frenchBadgeDescriptions.get(badge.type));
+    expect(otherBadge.description).toBe("Another custom badge");
 
     root.hass = { locale: { language: "de" }, language: "uk" };
     expect(weather.description).toBe(germanCardDescriptions.get(weather.type));

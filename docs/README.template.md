@@ -171,7 +171,7 @@ the image — everything else is live data.</sub>
   per-corner overrides) across every card
 - `unavailable` handling without crashing: values shown as "–", controls
   dimmed
-- Localized in German, English, Dutch (Belgium), Polish, Ukrainian, European Portuguese and Simplified Chinese (follows `hass.locale.language`).
+- Localized in German, English, French, Dutch (Belgium), Polish, Ukrainian, European Portuguese and Simplified Chinese (follows `hass.locale.language`).
   Add other languages or override wording with [your own translations](#your-own-translations).
 - Accessible: every interactive element is keyboard-reachable
   (Tab/Enter/Space) with a visible focus ring and `aria-label`
@@ -319,7 +319,7 @@ rather than icons, such as a power button, keep their surface.
 
 ## Your own translations
 
-The cards ship in German, English, Dutch (Belgian Dutch, used for every Dutch
+The cards ship in German, English, French, Dutch (Belgian Dutch, used for every Dutch
 setting), Polish, Ukrainian, European Portuguese and Simplified Chinese
 (`zh`, `zh-Hans`, `zh-CN`; Traditional Chinese tags such as `zh-TW` read the
 same table). English is the fallback for other languages.

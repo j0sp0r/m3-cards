@@ -1,11 +1,12 @@
 import type { HomeAssistant } from "./types";
+import fr from "./translations/fr";
 import nlBe from "./translations/nl-be";
 import pl from "./translations/pl";
 import ptPt from "./translations/pt-pt";
 import uk from "./translations/uk";
 import zh from "./translations/zh";
 
-export type Lang = "de" | "en" | "nl-BE" | "pl" | "pt-PT" | "uk" | "zh";
+export type Lang = "de" | "en" | "fr" | "nl-BE" | "pl" | "pt-PT" | "uk" | "zh";
 
 const defaultTranslations = {
   de: {
@@ -8918,7 +8919,7 @@ export type TranslationKey = keyof (typeof defaultTranslations)["en"];
  */
 export type CustomTranslations = Partial<Record<TranslationKey, string>>;
 
-const translations: Record<Lang, CustomTranslations> = { ...defaultTranslations, "nl-BE": nlBe, pl, "pt-PT": ptPt, uk, zh };
+const translations: Record<Lang, CustomTranslations> = { ...defaultTranslations, fr, "nl-BE": nlBe, pl, "pt-PT": ptPt, uk, zh };
 
 /**
  * Translations supplied from outside the bundle, keyed by language tag
@@ -8960,6 +8961,7 @@ export const TRANSLATIONS_LOADED_EVENT = "m3-cards-translations-loaded";
 export function resolveLang(language?: string): Lang {
   const normalized = language?.toLowerCase();
   if (normalized?.startsWith("de")) return "de";
+  if (normalized?.split("-", 1)[0] === "fr") return "fr";
   // Home Assistant offers Dutch as plain "nl"; the Belgian translation serves
   // every Dutch tag, since it reads far better to a Dutch speaker than English.
   if (normalized?.split("-", 1)[0] === "nl") return "nl-BE";
