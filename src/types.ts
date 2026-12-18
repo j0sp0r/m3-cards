@@ -5141,6 +5141,19 @@ export interface M3ApplianceCardConfig extends NotifyConfigBase, DetailModeConfi
   cards?: Record<string, unknown>[];
   /** "done at 15:18" under the remaining time while a run is on. Default true. */
   show_end_time?: boolean;
+  /**
+   * The line under the name: the state while running, "Since 2 h" when idle,
+   * "Done 12 min ago" when done. False leaves it out; `status_line` puts own
+   * text there in every phase, a template included (#183).
+   */
+  show_status_line?: boolean;
+  status_line?: string;
+  /**
+   * The pill at the right of an idle or finished machine ("Ready", "Done").
+   * False leaves it out; `status_chip` puts own text in it (#184).
+   */
+  show_status_chip?: boolean;
+  status_chip?: string;
 
   /**
    * Which blocks to draw and in what order. Leaving a block out hides it, so

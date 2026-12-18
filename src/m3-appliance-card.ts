@@ -917,6 +917,15 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
             <ha-icon icon=${icon}></ha-icon>${text}${renderPillChevron(folded)}
           </button>`
         : html`<span class="done-pill ${cls}"><ha-icon icon=${icon}></ha-icon>${text}</span>`;
+    // Own text for the pill, or none: a card that folds keeps its arrow then (#184).
+    const chipText = (fallback: string) => cfg.status_chip || fallback;
+    const noChip = cfg.show_status_chip === false;
+    const foldArrow = () =>
+      foldable
+        ? html`<div class="header-trailing">
+            ${renderFoldArrow({ folded, accent: "var(--m3a-accent)", host: this, label: name, onToggle: this._toggleFold })}
+          </div>`
+        : undefined;
     const trailing =
       phase === "running"
         ? remaining === undefined && !foldable
@@ -938,9 +947,20 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
                   })
                 : nothing}
             </div>`
-        : phase === "done"
-          ? pill("", "mdi:check", this._t("appliance_done"))
-          : pill(unavailable ? "neutral" : "", unavailable ? "mdi:lan-disconnect" : "mdi:power-standby", subtitle);
+        : noChip
+          ? foldArrow()
+          : phase === "done"
+            ? pill("", "mdi:check", chipText(this._t("appliance_done")))
+            : pill(
+                unavailable ? "neutral" : "",
+                unavailable ? "mdi:lan-disconnect" : "mdi:power-standby",
+                chipText(subtitle),
+              );
+    // The line under the name: own text, none, or what the phase says (#183).
+    const statusLine =
+      cfg.show_status_line === false
+        ? ""
+        : cfg.status_line || (doneSubtitle ?? (phase === "ready" ? (this._readySince() ?? "") : subtitle));
 
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
@@ -953,7 +973,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
           ${renderCardHeader({
             icon: rule?.icon ?? cfg.icon ?? DEFAULT_APPLIANCE_ICON,
             name,
-            subtitle: doneSubtitle ?? (phase === "ready" ? (this._readySince() ?? "") : subtitle),
+            subtitle: statusLine,
             onClick: onHeader,
             wrapName: cfg.name_wrap,
             right: trailing,

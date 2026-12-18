@@ -541,6 +541,17 @@ The end time comes from the remaining-time sensor: a completion timestamp as
 it is, minutes left added to now. It is written in your locale and moves on
 with the minute. `show_end_time: false` keeps the plain "left" under the time.
 
+**The status line and the pill.** "Since 2 h" counts from the entity's last
+change, and Home Assistant resets that on a restart, so after one it counts
+from the restart. `show_status_line: false` leaves the line out, and
+`status_line` writes your own; both texts take a template:
+
+```yaml
+show_status_chip: false
+status_line: >-
+  {{ states('sensor.washer_program') }} · {{ states('sensor.washer_energy') }} kWh
+```
+
 "Done … ago" counts from a `finished_at` attribute on the status entity when
 there is one — a template sensor's `last_changed` is reset whenever Home
 Assistant restarts or reloads it — else from the status turning done, or, for
@@ -674,6 +685,10 @@ does nothing. Notifications need an entity, so the editor blocks them here.
 | `finish_action` | — | The "Emptied" button on a finished machine; without it there is none |
 | `finish_label` | "Emptied" | The button's text |
 | `show_end_time` | `true` | "done at HH:MM" under the remaining time |
+| `show_status_line` | `true` | The line under the name: the state while running, "Since 2 h" when idle, "Done 12 min ago" when done |
+| `status_line` | — | Own text for that line, in every phase; a template works too |
+| `show_status_chip` | `true` | The pill on the right of an idle or finished machine ("Ready", "Done"). Without it a folding card keeps its arrow |
+| `status_chip` | — | Own text for the pill; a template works too |
 | `cards` | — | Other cards drawn inside, under the readings — written as in a view; the `cards` block, which folds with the rest |
 | `layout` | all five | Which blocks, in which order |
 | `collapsible` | `false` | A chevron in the header that folds the blocks away |

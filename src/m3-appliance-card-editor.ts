@@ -362,6 +362,8 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
     const next = pruned({ ...this._config, ...patch }) as M3ApplianceCardConfig;
     // On is the default, so only "off" is worth keeping in the config.
     if (next.show_end_time === true) delete next.show_end_time;
+    if (next.show_status_line === true) delete next.show_status_line;
+    if (next.show_status_chip === true) delete next.show_status_chip;
     if (next.unavailable_style === "dimmed") delete next.unavailable_style;
     this._emit(next);
   }
@@ -512,6 +514,10 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
       { name: "finish_action", selector: { ui_action: {} } },
       { name: "finish_label", selector: { text: {} } },
       { name: "show_end_time", selector: { boolean: {} } },
+      { name: "show_status_line", selector: { boolean: {} } },
+      ...(this._config?.show_status_line !== false ? [{ name: "status_line", selector: { text: {} } }] : []),
+      { name: "show_status_chip", selector: { boolean: {} } },
+      ...(this._config?.show_status_chip !== false ? [{ name: "status_chip", selector: { text: {} } }] : []),
     ];
   }
 
@@ -691,6 +697,10 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
       finish_action: "editor_appliance_finish_action",
       finish_label: "editor_appliance_finish_label",
       show_end_time: "editor_appliance_show_end_time",
+      show_status_line: "editor_appliance_show_status_line",
+      status_line: "editor_appliance_status_line",
+      show_status_chip: "editor_appliance_show_status_chip",
+      status_chip: "editor_appliance_status_chip",
       percentage_entity: "editor_appliance_percentage_entity",
       remaining_entity: "editor_appliance_remaining_entity",
       done_at_full: "editor_appliance_done_at_full",
@@ -819,6 +829,10 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                 finish_action: cfg.finish_action,
                 finish_label: cfg.finish_label ?? "",
                 show_end_time: cfg.show_end_time ?? true,
+                show_status_line: cfg.show_status_line ?? true,
+                status_line: cfg.status_line ?? "",
+                show_status_chip: cfg.show_status_chip ?? true,
+                status_chip: cfg.status_chip ?? "",
               }}
               .schema=${this._deviceSchema()}
               .computeLabel=${this._computeLabel}

@@ -8,6 +8,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Appliance card** — `show_status_line` and `status_line`, `show_status_chip`
+  and `status_chip`: the line under the name and the pill on the right can be
+  left out or given own text, a template included (#183, #184).
 - **Cover card** — `set_on_release` sends the position once, when the slider
   is let go; while dragging, only the handle and the window preview follow
   (#169).
