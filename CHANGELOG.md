@@ -18,6 +18,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Timer card** — with `hide_when_empty` it stays visible while the
+  dashboard is edited, as the media card does (#174).
 - **Camera card** — live keeps playing when going full screen in the Android
   app: while full screen opens or closes, the page briefly reported as hidden
   no longer stops the stream, and in full screen the card counts as on screen

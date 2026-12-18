@@ -57,6 +57,15 @@ const DEFAULT_BAR_WIDTH = 240;
 @customElement("m3-timer-card")
 export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
+  /** Home Assistant sets these on the card, or on its wrapper, while the dashboard is edited. */
+  @property({ type: Boolean }) public editMode = false;
+  @property({ type: Boolean }) public preview = false;
+
+  private _editing(): boolean {
+    if (this.editMode || this.preview) return true;
+    const wrapper = this.parentElement as unknown as { editMode?: boolean; preview?: boolean } | null;
+    return !!(wrapper?.editMode || wrapper?.preview);
+  }
   @state() private _config?: M3TimerCardConfig;
   @state() private _timers: ListTimer[] = [];
   @state() private _loaded = false;
@@ -215,7 +224,9 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
     const id = this._entity;
     const st = id ? this.hass.states[id] : undefined;
     const shown = visibleTimers(this._timers, this._now, cfg.show_finished !== false);
-    if (cfg.hide_when_empty && this._loaded && !shown.length) return nothing;
+    // In edit mode and in the editor's preview the card stays, or there would
+    // be nothing to click to edit it (#174).
+    if (cfg.hide_when_empty && this._loaded && !shown.length && !this._editing()) return nothing;
 
     const accent = resolveThemeColor(cfg.color ?? DEFAULT_TIMER_COLOR);
     const done = resolveThemeColor(TIMER_FINISHED_COLOR);

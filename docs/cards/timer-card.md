@@ -45,7 +45,7 @@ between, the countdown runs in the card.
 | `color` | string | `#5dcaa5` | The colour of a running timer |
 | `show_controls` | boolean | `true` | Pause / resume, +1 min and cancel under each timer |
 | `show_finished` | boolean | `true` | A finished timer stays five minutes, with a button to clear it |
-| `hide_when_empty` | boolean | `false` | No timers, no card |
+| `hide_when_empty` | boolean | `false` | No timers, no card. While the dashboard is edited the card stays, so it can be found and clicked |
 | `show_header` | boolean | `true` | The header with the number running |
 | `wave_style` | string | `wavy` | `flat` draws a plain line instead of the travelling wave |
 | `animation` | string | `auto` | `off` holds the wave still; reduced motion always does |
