@@ -30,6 +30,8 @@ interface GestureState {
   lastTapAt: number;
   holdTimer?: number;
   tapTimer?: number;
+  /** The pointer of the press in progress; a pointerup from any other is ignored. */
+  pointerId?: number;
 }
 
 // Tap / hold / double-tap over pointer events, for tile grids that need all
@@ -39,11 +41,14 @@ interface GestureState {
 export class TapHoldGesture {
   private _state: GestureState = { startX: 0, startY: 0, held: false, lastTapAt: 0 };
   private _scrollHandler?: () => void;
+  private _pageHandler?: (e: Event) => void;
 
   // Call from disconnectedCallback so a pending hold/tap timer doesn't fire
   // (or leave a dangling pressed state) after the element is gone.
   cancel(): void {
     this._detachScrollGuard();
+    this._detachPageGuard();
+    this._state.pointerId = undefined;
     if (this._state.holdTimer !== undefined) window.clearTimeout(this._state.holdTimer);
     if (this._state.tapTimer !== undefined) window.clearTimeout(this._state.tapTimer);
     this._state.holdTimer = undefined;
@@ -60,6 +65,30 @@ export class TapHoldGesture {
       this._detachScrollGuard();
     };
     window.addEventListener("scroll", this._scrollHandler, { passive: true, capture: true });
+  }
+
+  // When the system takes the gesture over (Android's home or recents swipe
+  // starting on a tile), the page may lose focus or visibility with no
+  // pointercancel at all. The press is then dropped: no hold, and no tap from
+  // a stray pointerup when the app comes back (#177).
+  private _attachPageGuard(onCancel: () => void): void {
+    this._detachPageGuard();
+    const handler = (e: Event): void => {
+      if (e.type === "visibilitychange" && document.visibilityState !== "hidden") return;
+      onCancel();
+    };
+    this._pageHandler = handler;
+    window.addEventListener("blur", handler);
+    window.addEventListener("pagehide", handler);
+    document.addEventListener("visibilitychange", handler);
+  }
+
+  private _detachPageGuard(): void {
+    if (!this._pageHandler) return;
+    window.removeEventListener("blur", this._pageHandler);
+    window.removeEventListener("pagehide", this._pageHandler);
+    document.removeEventListener("visibilitychange", this._pageHandler);
+    this._pageHandler = undefined;
   }
 
   private _detachScrollGuard(): void {
@@ -98,6 +127,12 @@ export class TapHoldGesture {
         this._state.held = false;
         this._state.startX = e.clientX;
         this._state.startY = e.clientY;
+        this._state.pointerId = e.pointerId;
+        this._attachPageGuard(() => {
+          this.cancel();
+          this._state.held = false;
+          handlers.onPressChange?.(false);
+        });
         if (!handlers.onHold) return;
         handlers.onPressChange?.(true);
         this._attachScrollGuard(() => {
@@ -125,6 +160,16 @@ export class TapHoldGesture {
         }
       },
       "@pointerup": (e) => {
+        const ours = this._state.pointerId !== undefined && this._state.pointerId === e.pointerId;
+        this._state.pointerId = undefined;
+        this._detachPageGuard();
+        if (!ours) {
+          // No press of ours in progress: the system took it, or it was
+          // dropped. A held press still swallows its release.
+          if (this._state.held) e.preventDefault();
+          this._state.held = false;
+          return;
+        }
         this._detachScrollGuard();
         handlers.onPressChange?.(false);
         if (this._state.holdTimer !== undefined) {

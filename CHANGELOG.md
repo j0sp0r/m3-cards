@@ -18,6 +18,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Tap and hold** (lights overview, badge, button and chip buttons, vacuum,
+  climate overview) — a press is dropped when the page loses focus or
+  visibility, as when Android's home or recents swipe starts on a tile, and a
+  release without a press of its own no longer taps (#177).
 - **Editors** — the "light card in the detail sheet" choice only shows where
   the sheet can open on a light: not on an appliance card or any card whose
   entity is something else (#181).
