@@ -18,6 +18,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Editors** — the "light card in the detail sheet" choice only shows where
+  the sheet can open on a light: not on an appliance card or any card whose
+  entity is something else (#181).
 - **Multi graph** — each chip writes its own sensor's unit: a power sensor on
   a card without `device_class` reads "699 W", not "699°". New `chip_unit:
   full` writes "21.4 °C" instead of "21.4°" (#180).

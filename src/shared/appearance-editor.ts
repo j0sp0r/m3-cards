@@ -209,8 +209,18 @@ export function renderDetailModeField(params: DetailModeFieldParams): TemplateRe
       .computeHelper=${() => localize("editor_detail_mode_helper", language)}
       @value-changed=${onValueChanged}
     ></ha-form>
-    ${config.detail_mode === "sheet" ? renderSheetLightField(params) : nothing}
+    ${config.detail_mode === "sheet" && sheetMayShowLight(config) ? renderSheetLightField(params) : nothing}
   `;
+}
+
+/**
+ * Whether the sheet can open on a light at all: not when the card's own
+ * entity is something else, an appliance's status sensor say (#181). Cards
+ * without one (lists, rooms, chips) may open a light, so they keep the field.
+ */
+export function sheetMayShowLight(config: AppearanceConfigBase): boolean {
+  const entity = (config as { entity?: unknown }).entity;
+  return typeof entity !== "string" || entity === "" || entity.startsWith("light.");
 }
 
 /**

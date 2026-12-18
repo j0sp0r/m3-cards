@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { describe, expect, it } from "vitest";
-import { NO_DETAIL_CARDS, supportsDetailMode } from "./appearance-editor";
+import { NO_DETAIL_CARDS, sheetMayShowLight, supportsDetailMode } from "./appearance-editor";
 
 /**
  * `detail_mode` is offered in every editor whose card can open an entity's
@@ -54,5 +54,16 @@ describe("detail_mode coverage", () => {
   it("ignores anything that is not one of ours", () => {
     expect(supportsDetailMode("tile")).toBe(false);
     expect(supportsDetailMode(undefined)).toBe(false);
+  });
+});
+
+describe("sheetMayShowLight (#181)", () => {
+  it("hides the light field when the card's entity is not a light", () => {
+    expect(sheetMayShowLight({ type: "custom:m3-appliance-card", entity: "sensor.washer_state" } as never)).toBe(false);
+    expect(sheetMayShowLight({ type: "custom:m3-button-card", entity: "switch.fan" } as never)).toBe(false);
+  });
+  it("keeps it for a light, and for cards without an entity of their own", () => {
+    expect(sheetMayShowLight({ type: "custom:m3-light-card", entity: "light.desk" } as never)).toBe(true);
+    expect(sheetMayShowLight({ type: "custom:m3-room-card" } as never)).toBe(true);
   });
 });
