@@ -4872,6 +4872,8 @@ export interface M3MultiGraphCardConfig extends EntityFilterConfig {
   show_subtitle?: boolean;
   /** The value in each chip; false leaves the name alone. Default true (#105). */
   show_chip_values?: boolean;
+  /** `full` writes a temperature's unit in the chips and pills ("21,4 °C"); `short` (default) a bare degree sign. */
+  chip_unit?: "short" | "full";
   /** The chips (legend and focus picker). Default true. */
   show_chips?: boolean;
   /** The time labels below the graph. Default true. */

@@ -18,6 +18,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Multi graph** — each chip writes its own sensor's unit: a power sensor on
+  a card without `device_class` reads "699 W", not "699°". New `chip_unit:
+  full` writes "21.4 °C" instead of "21.4°" (#180).
 - **Documentation** — pictures and links in `docs/cards/*.md` are relative to
   the file itself, so they show when the source is read on GitHub (#182).
 

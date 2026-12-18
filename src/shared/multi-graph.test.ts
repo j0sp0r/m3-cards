@@ -283,6 +283,19 @@ describe("device classes", () => {
     expect(shortValue("3", "something", "")).toBe("3");
   });
 
+  it("goes by the sensor's unit, not the card's class (#180)", () => {
+    expect(shortValue("699", "temperature", "W")).toBe("699\u202fW");
+    expect(shortValue("26", "temperature", "%")).toBe("26\u202f%");
+    expect(shortValue("21,4", undefined, "")).toBe("21,4°");
+    expect(shortValue("70", "power", "°F")).toBe("70°");
+  });
+
+  it("keeps a temperature's unit with full", () => {
+    expect(shortValue("33,9", "temperature", "°C", true)).toBe("33,9\u202f°C");
+    expect(shortValue("33,9", "temperature", "", true)).toBe("33,9°");
+    expect(shortValue("48", "humidity", "%", true)).toBe("48\u202f%");
+  });
+
   it("reads the climate overview card's temp_* sort names as the value orders", () => {
     const rows = [
       { name: "A", live: 1 },

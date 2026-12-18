@@ -541,9 +541,13 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
 
   // ---- render ----------------------------------------------------------------
 
-  /** A value as the chips and pills write it: "21,4°", "48 %", "612 ppm". */
-  private _short(v: number): string {
-    return shortValue(this._fmt(v), this._class, this._unit);
+  /**
+   * A value as the chips and pills write it: "21,4°", "48 %", "612 ppm", in
+   * the given sensor's unit. `chip_unit: full` writes "21,4 °C"; the axis
+   * labels stay short.
+   */
+  private _short(v: number, unit = this._unit, axis = false): string {
+    return shortValue(this._fmt(v), this._class, unit, !axis && this._config?.chip_unit === "full");
   }
 
   /** The header's texts by device class: its own for the common ones, a generic one otherwise. */
@@ -659,7 +663,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         ${rows.map((row, i) => {
           const v = scrub !== undefined ? row.values[scrub] : row.live;
           const hasData = row.live !== null || row.values.some((x) => x !== null);
-          const text = v === null || v === undefined ? "–" : this._short(v);
+          const text = v === null || v === undefined ? "–" : this._short(v, row.unit);
           const selected = i === focus;
           const dot = fillColor(this, row.color);
           const style = buildCssVars({
@@ -821,10 +825,10 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
             ${curvesSvg}
           </svg>`,
         )}
-        ${yLabels.map((v) => html`<span class="y-label" style=${`top: ${scale!.y(v)}px;`}>${this._short(v)}</span>`)}
+        ${yLabels.map((v) => html`<span class="y-label" style=${`top: ${scale!.y(v)}px;`}>${this._short(v, undefined, true)}</span>`)}
         ${showExtremes
-          ? html`<span class="extreme" style=${`top: ${scale!.y(scale!.hi)}px;`}>${this._short(scale!.hi)}</span>
-              <span class="extreme" style=${`top: ${scale!.y(scale!.lo)}px;`}>${this._short(scale!.lo)}</span>`
+          ? html`<span class="extreme" style=${`top: ${scale!.y(scale!.hi)}px;`}>${this._short(scale!.hi, undefined, true)}</span>
+              <span class="extreme" style=${`top: ${scale!.y(scale!.lo)}px;`}>${this._short(scale!.lo, undefined, true)}</span>`
           : nothing}
         ${scrubX !== undefined && scrub !== undefined && cfg.show_chips === false
           ? this._renderScrubList(rows, focus, scrub, scrubX, plotW, scrubT!, range)
@@ -864,7 +868,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         ({ row, i, v }) => html`<div class="scrub-row ${i === focus ? "focus" : ""}">
           <span class="chip-dot" style=${buildCssVars({ "chip-dot": fillColor(this, row.color) })}></span>
           <span class="scrub-name">${row.name}</span>
-          <span class="scrub-value">${v === null || v === undefined ? "–" : this._short(v)}</span>
+          <span class="scrub-value">${v === null || v === undefined ? "–" : this._short(v, row.unit)}</span>
         </div>`,
       )}
     </div>`;

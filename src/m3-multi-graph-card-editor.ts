@@ -395,7 +395,23 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
       { name: "decimals", selector: { number: { min: 0, max: 3, mode: "box" } } },
       { name: "show_subtitle", selector: { boolean: {} } },
       { name: "show_chips", selector: { boolean: {} } },
-      ...(cfg.show_chips !== false ? [{ name: "show_chip_values", selector: { boolean: {} } }] : []),
+      ...(cfg.show_chips !== false
+        ? [
+            { name: "show_chip_values", selector: { boolean: {} } },
+            {
+              name: "chip_unit",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "short", label: this._t("editor_multigraph_chip_unit_short") },
+                    { value: "full", label: this._t("editor_multigraph_chip_unit_full") },
+                  ],
+                },
+              },
+            },
+          ]
+        : []),
       { name: "show_extremes", selector: { boolean: {} } },
       { name: "show_axis", selector: { boolean: {} } },
       {
@@ -454,6 +470,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
       show_chips: "editor_multigraph_show_chips",
       show_subtitle: "editor_multigraph_show_subtitle",
       show_chip_values: "editor_multigraph_show_chip_values",
+      chip_unit: "editor_multigraph_chip_unit",
       show_axis: "editor_multigraph_show_axis",
       grid_lines: "editor_multigraph_grid_lines",
       y_ticks: "editor_multigraph_y_ticks",

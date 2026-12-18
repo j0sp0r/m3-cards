@@ -115,10 +115,13 @@ export const MULTI_GRAPH_CLASSES = Object.keys(PROFILES);
 /**
  * A value as the chips and pills write it: a temperature with a bare degree
  * sign ("21,4°", the unit is in the header), a percentage with a thin space,
- * anything else with its unit.
+ * anything else with its unit. The unit decides, not the card's class: a
+ * power sensor on a temperature card still reads "699 W" (#180). With `full`
+ * a temperature keeps its unit too ("21,4 °C").
  */
-export function shortValue(text: string, deviceClass: string | undefined, unit: string): string {
-  if ((deviceClass ?? "temperature") === "temperature") return `${text}°`;
+export function shortValue(text: string, deviceClass: string | undefined, unit: string, full = false): string {
+  const degrees = unit ? unit.startsWith("°") : (deviceClass ?? "temperature") === "temperature";
+  if (degrees && (!full || !unit)) return `${text}°`;
   return unit ? `${text}\u202f${unit}` : text;
 }
 

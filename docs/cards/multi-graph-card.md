@@ -168,8 +168,8 @@ the line is drawn smoothed. The values shown while scrubbing are those
 means, unsmoothed.
 
 The unit is the first sensor's `unit_of_measurement`. A sensor in another
-unit keeps its chip but is left out of the graph and the summary; the
-editor warns about it. Decimals follow the first sensor's display precision
+unit keeps its chip, in its own unit, but is left out of the graph and the
+summary; the editor warns about it. Decimals follow the first sensor's display precision
 in Home Assistant, else the device class (none for %, ppm, lx, W).
 
 ### Options
@@ -199,6 +199,7 @@ in Home Assistant, else the device class (none for %, ppm, lx, W).
 | `show_subtitle` | `true` | The "… warmest" line under the title |
 | `show_chips` | `true` | Chips (legend and focus picker) |
 | `show_chip_values` | `true` | The value in each chip; `false` leaves the name ("Outdoor" instead of "Outdoor 5.0") |
+| `chip_unit` | `short` | `short` writes a temperature with a bare degree sign ("21.4°"); `full` keeps its unit ("21.4 °C"). Other units are always written out. The axis labels stay short |
 | `show_extremes` | `true` | Lowest and highest value as pills at the left edge |
 | `show_axis` | `true` | Time labels below the graph |
 | `grid_lines` | `horizontal` | `horizontal`, `vertical` (at the time marks), `both` or `none` |
