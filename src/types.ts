@@ -4479,6 +4479,8 @@ export interface M3GroupCardConfig {
   type: string;
   cards: LovelaceCardConfig[];
   gap?: number;
+  /** Cards side by side, this many to a row (#173). Default 1: one under another. */
+  columns?: number;
   glass_background?: boolean;
   radius?: number;
   corners?: CornerRadiusConfig;

@@ -3205,6 +3205,7 @@ const fr: Record<TranslationKey, string> = {
   editor_group_duplicate: "Dupliquer",
   editor_group_layout: "Disposition",
   editor_group_gap: "Espacement",
+  editor_group_columns: "Cartes côte à côte",
   editor_group_no_visual_editor: "Aucun éditeur visuel disponible pour ce type de carte — modifiez sa configuration en JSON.",
   editor_group_add_other_hint: "Ou saisissez vous-même un type de carte (par ex. une carte intégrée à HA ou une autre carte personnalisée) :",
   editor_weather_show_current: "Afficher l'icône et la température",

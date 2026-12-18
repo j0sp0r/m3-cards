@@ -2382,6 +2382,8 @@ export const LIGHTS_OVERVIEW_COLOR_OFF = PALETTE.off;
 
 export const DEFAULT_GROUP_RADIUS = RADIUS.card;
 export const DEFAULT_GROUP_GAP = 8;
+/** The most cards a group puts side by side (#173). */
+export const GROUP_MAX_COLUMNS = 6;
 
 // Weather card: how wide an hour slot and its label need to be before the
 // strip starts skipping hours, and the strides it is allowed to skip by —

@@ -9,6 +9,7 @@ import type {
   LovelaceGridOptions,
 } from "./types";
 import { CARD_VERSION, DEFAULT_GROUP_RADIUS, DEFAULT_GROUP_GAP, resolveCornerRadius } from "./const";
+import { groupColumns } from "./shared/group-columns";
 import { resolveThemeColor } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { GroupChildrenController } from "./shared/group-children";
@@ -92,6 +93,8 @@ export class M3GroupCard extends TemplatedCard(LitElement) implements LovelaceCa
       ? resolveThemeColor(this._config.card_background)
       : undefined;
     const gap = this._config.gap ?? DEFAULT_GROUP_GAP;
+    const columns = groupColumns(this._config.columns);
+    const grid = columns > 1 ? ` display: grid; grid-template-columns: repeat(${columns}, minmax(0, 1fr));` : "";
 
     return html`
       <ha-card style=${`border-radius: ${radius};`}>
@@ -99,7 +102,7 @@ export class M3GroupCard extends TemplatedCard(LitElement) implements LovelaceCa
           class="card-inner ${glassCardClass(this._config.glass_background)}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          <div class="group-children" style=${`gap: ${gap}px;`}>${this._children}</div>
+          <div class="group-children" style=${`gap: ${gap}px;${grid}`}>${this._children}</div>
         </div>
       </ha-card>
     `;

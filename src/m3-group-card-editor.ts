@@ -1,7 +1,7 @@
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3GroupCardConfig, LovelaceCardConfig } from "./types";
-import { DEFAULT_GROUP_RADIUS, DEFAULT_GROUP_GAP } from "./const";
+import { DEFAULT_GROUP_RADIUS, DEFAULT_GROUP_GAP, GROUP_MAX_COLUMNS } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import {
@@ -60,7 +60,10 @@ export class M3GroupCardEditor extends LitElement implements LovelaceCardEditor<
 
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
-    this._emit({ ...this._config, ...(ev.detail.value as Record<string, unknown>) });
+    const next = { ...this._config, ...(ev.detail.value as Record<string, unknown>) } as M3GroupCardConfig;
+    // One column is the default; it stays out of the config.
+    if (!next.columns || next.columns <= 1) delete next.columns;
+    this._emit(next);
   }
 
   private _colorChanged(field: "card_background", value: string): void {
@@ -111,6 +114,7 @@ export class M3GroupCardEditor extends LitElement implements LovelaceCardEditor<
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       gap: "editor_group_gap",
+      columns: "editor_group_columns",
       glass_background: "editor_glass_background",
       ...radiusLabelMap,
     };
@@ -119,12 +123,15 @@ export class M3GroupCardEditor extends LitElement implements LovelaceCardEditor<
   };
 
   private _gapSchema(): SchemaEntry[] {
-    return [{ name: "gap", selector: { number: { mode: "box", min: 0, step: 1, unit_of_measurement: "px" } } }];
+    return [
+      { name: "gap", selector: { number: { mode: "box", min: 0, step: 1, unit_of_measurement: "px" } } },
+      { name: "columns", selector: { number: { mode: "box", min: 1, max: GROUP_MAX_COLUMNS, step: 1 } } },
+    ];
   }
 
   protected render() {
     if (!this.hass || !this._config) return nothing;
-    const gapData = { gap: this._config.gap ?? DEFAULT_GROUP_GAP };
+    const gapData = { gap: this._config.gap ?? DEFAULT_GROUP_GAP, columns: this._config.columns ?? 1 };
 
     return html`
       <div class="editor">

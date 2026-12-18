@@ -8,6 +8,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Group card** — `columns` puts the cards side by side, up to six to a
+  row (#173).
 - **Appliance card** — `show_status_line` and `status_line`, `show_status_chip`
   and `status_chip`: the line under the name and the pill on the right can be
   left out or given own text, a template included (#183, #184).

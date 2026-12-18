@@ -3205,6 +3205,7 @@ const zh: Record<TranslationKey, string> = {
   editor_group_duplicate: "复制",
   editor_group_layout: "布局",
   editor_group_gap: "间距",
+  editor_group_columns: "并排卡片数",
   editor_group_no_visual_editor: "此卡片类型没有可用的可视化编辑器，请以 JSON 编辑其配置。",
   editor_group_add_other_hint: "或自行输入卡片类型(如内置 HA 卡片或其他自定义卡片):",
   editor_weather_show_current: "显示图标和温度",

@@ -52,7 +52,8 @@ cards:
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `cards` | list | `[]` | The nested cards, in display order. Any Lovelace card — M3 or otherwise |
-| `gap` | number (px) | `8` | Space between rows. `0` makes them touch |
+| `gap` | number (px) | `8` | Space between the cards. `0` makes them touch |
+| `columns` | number | `1` | Cards side by side, this many to a row (up to 6), e.g. two buttons next to each other |
 | `radius` | number (px) | `16` | Card corner radius |
 | `corners` | object | – | Optional per-corner override, same as every other card |
 | `glass_background` | boolean | `true` | Frosted glass background |
