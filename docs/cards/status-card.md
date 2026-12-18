@@ -14,7 +14,7 @@ attribute of something else — and the point of the card is the mapping in
 between: a rule list turns `off` into "No" in red with a cross, or a number
 below 20 into a warning colour, without a template sensor to do it.
 
-<img src="docs/images/status-card.png" alt="Status Card" width="440">
+<img src="../images/status-card.png" alt="Status Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

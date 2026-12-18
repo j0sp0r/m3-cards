@@ -12,7 +12,7 @@ A generic card for entities outside of `climate` (buttons, switches,
 lights, scenes, door sensors, ...) in the same design. Can also embed its
 own row of [chip buttons](#m3-chip-buttons-card) — see `chip_buttons` below.
 
-<img src="docs/images/button-card.png" alt="Button Card — shapes, icon fills, and the shape following the state" width="440">
+<img src="../images/button-card.png" alt="Button Card — shapes, icon fills, and the shape following the state" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>
@@ -117,7 +117,7 @@ More chips than fit on one line wrap onto a second one. Set
 then scrolls horizontally, with the same edge fade the Chip Buttons Card uses
 to show that there is more on the side you cannot see.
 
-<img src="docs/images/button-card-chip-buttons.png" alt="Button Card with an embedded chip button" width="440">
+<img src="../images/button-card-chip-buttons.png" alt="Button Card with an embedded chip button" width="440">
 
 ```yaml
 type: custom:m3-button-card

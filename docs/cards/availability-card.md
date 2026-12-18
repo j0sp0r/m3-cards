@@ -14,7 +14,7 @@ that went offline within the last hour sit under "Just went offline", older
 ones under "Offline for a while", and a device offline for more than a day
 turns red. When everything answers, the card is a single line.
 
-<img src="docs/images/availability-card.png" alt="Availability Card" width="440">
+<img src="../images/availability-card.png" alt="Availability Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

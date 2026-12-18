@@ -13,7 +13,7 @@ range, whether it is charging, the lock, where it stands — and every one of
 them is a slot you fill with an entity or a template. A slot left empty is a
 block that is not drawn, so a name and a battery make a whole card.
 
-<img src="docs/images/vehicle-card.png" alt="Vehicle Card — charging at home, and parked at work with an open window" width="440">
+<img src="../images/vehicle-card.png" alt="Vehicle Card — charging at home, and parked at work with an open window" width="440">
 
 **The charge is the layout.** Parked, the charge is one line: a figure, a bar
 and the range. Charging, it becomes the hero — a large figure over the suite's

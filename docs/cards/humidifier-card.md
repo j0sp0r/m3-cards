@@ -16,7 +16,7 @@ It also does not insist that `entity` is a `humidifier`. Plenty of dehumidifiers
 are exposed as a switch plus a number plus a sensor, and those work here too;
 see "Devices that are not humidifier entities" below.
 
-<img src="docs/images/humidifier-card.png" alt="Humidifier Card" width="440">
+<img src="../images/humidifier-card.png" alt="Humidifier Card" width="440">
 
 <sub>The same device twice: everything, and then `layout: [slider, modes]`.</sub>
 

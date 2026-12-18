@@ -13,7 +13,7 @@ amount left, an estimated range and one-tap refilling. One supply leads as
 the hero with a dot per remaining unit; the rest follow as compact rows, and
 tapping one promotes it to the hero.
 
-<img src="docs/images/supply-card.png" alt="Supply Card" width="440">
+<img src="../images/supply-card.png" alt="Supply Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

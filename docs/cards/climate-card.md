@@ -11,8 +11,8 @@ section_order: 0
 Add the card via the dashboard editor (search for "M3 Climate Card") or via
 YAML:
 
-<img src="docs/images/climate-card.png" alt="Climate Card" width="440">
-<img src="docs/images/climate-card-heating.png" alt="Climate Card (heating thermostat)" width="440">
+<img src="../images/climate-card.png" alt="Climate Card" width="440">
+<img src="../images/climate-card-heating.png" alt="Climate Card (heating thermostat)" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>
@@ -127,8 +127,8 @@ show_swing_horizontal_modes: true # left/right
 
 ### The `expressive` style
 
-<img src="docs/images/climate-card-expressive.png" alt="Climate Card: tiles vs expressive style (light theme)" width="640">
-<img src="docs/images/climate-card-expressive-dark.png" alt="Climate Card: tiles vs expressive style (dark theme)" width="640">
+<img src="../images/climate-card-expressive.png" alt="Climate Card: tiles vs expressive style (light theme)" width="640">
+<img src="../images/climate-card-expressive-dark.png" alt="Climate Card: tiles vs expressive style (dark theme)" width="640">
 
 `style: expressive` re-draws the same card around Material 3 Expressive:
 instead of a row of mode pills over a sensor row and a stepper, the

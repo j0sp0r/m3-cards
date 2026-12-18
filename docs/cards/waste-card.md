@@ -18,7 +18,7 @@ schedule is often the street address. Two modes: **info** (bins are
 collected automatically — pure information) and **reminder** (you put them out
 yourself — escalates near the date with a "put out" acknowledge button).
 
-<img src="docs/images/waste-card.png" alt="Waste Card" width="440">
+<img src="../images/waste-card.png" alt="Waste Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

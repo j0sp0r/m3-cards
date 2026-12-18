@@ -13,7 +13,7 @@ quantities (e.g. grid import vs. export) as a semicircular arc with the net
 value in the middle. Two segments with a small gap at the transition point
 — the gap itself is the "pointer", not a separate needle.
 
-<img src="docs/images/gauge-card.png" alt="Gauge Card" width="440">
+<img src="../images/gauge-card.png" alt="Gauge Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>
@@ -56,7 +56,7 @@ at the stop and the number still shows the real value; an unavailable sensor
 hides the needle and shows "–". The needle springs to a new value with a
 slight overshoot; with reduced motion it jumps.
 
-<img src="docs/images/gauge-needle.png" alt="Gauge Card with style: needle — household power in three ranges" width="400">
+<img src="../images/gauge-needle.png" alt="Gauge Card with style: needle — household power in three ranges" width="400">
 
 Household power, three ranges:
 

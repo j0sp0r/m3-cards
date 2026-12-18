@@ -13,7 +13,7 @@ against its target, the lighting day, the equipment as a row of buttons
 and the care tasks as a list. One accent colour; amber or red only for a task
 that is due, coral only for water outside its range. Every fact appears once.
 
-<img src="docs/images/aquarium-card.png" alt="M3 Aquarium Card" width="440"> <img src="docs/images/aquarium-card-classic.png" alt="The layout before 2.16 (variant: classic)" width="440">
+<img src="../images/aquarium-card.png" alt="M3 Aquarium Card" width="440"> <img src="../images/aquarium-card-classic.png" alt="The layout before 2.16 (variant: classic)" width="440">
 
 *Left: the card since 2.16, full and compact. Right: the layout before,
 still there as `variant: classic`.*

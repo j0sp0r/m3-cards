@@ -15,7 +15,7 @@ one when the thermostat holds a heat/cool band). No preset, sensor, or
 mode-row support — in exchange, two tiles comfortably fit side by side on a
 phone screen.
 
-<img src="docs/images/climate-card-mini.png" alt="Climate Card Mini" width="440">
+<img src="../images/climate-card-mini.png" alt="Climate Card Mini" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

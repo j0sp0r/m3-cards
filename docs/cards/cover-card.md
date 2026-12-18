@@ -15,7 +15,7 @@ and tilt controls. Devices without a `cover` integration (e.g. a FingerBot on
 two switches) work via `entity_type: switch_pair`. A `group` mode puts several
 covers — or switch pairs — in one card with shared master controls.
 
-<img src="docs/images/cover-card.png" alt="Cover Card" width="440">
+<img src="../images/cover-card.png" alt="Cover Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

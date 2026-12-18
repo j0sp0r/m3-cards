@@ -15,7 +15,7 @@ its direction: sideways sets the brightness, up or down scrolls the page and
 leaves the light alone. A tap sets the value when the finger lifts. Every
 slider in the suite works this way.
 
-<img src="docs/images/light-card.png" alt="Light Card" width="440">
+<img src="../images/light-card.png" alt="Light Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

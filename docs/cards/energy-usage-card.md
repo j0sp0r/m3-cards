@@ -15,7 +15,7 @@ bottom, battery, solar on top) and a table of the sources with their costs.
 It reads the energy dashboard's own configuration and statistics, so the
 numbers are the dashboard's.
 
-<img src="docs/images/energy-usage-card.png" alt="Energy Usage Card" width="440">
+<img src="../images/energy-usage-card.png" alt="Energy Usage Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

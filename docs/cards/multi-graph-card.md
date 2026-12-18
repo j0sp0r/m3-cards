@@ -17,7 +17,7 @@ finger on the graph reads every curve at that moment: a line and a pill with
 the time and the focused sensor's value, while the chips show what each one
 read then.
 
-<img src="docs/images/multi-graph-card.png" alt="Multi Graph Card" width="440">
+<img src="../images/multi-graph-card.png" alt="Multi Graph Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

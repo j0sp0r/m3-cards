@@ -14,7 +14,7 @@ what has **problems**, what is offline. New devices and problems light up a
 hint line; a tap on it filters to them. A new device is taken as known or
 given a name right in the row, with undo.
 
-<img src="docs/images/network-card.png" alt="Network Card" width="440">
+<img src="../images/network-card.png" alt="Network Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

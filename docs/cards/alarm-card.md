@@ -16,7 +16,7 @@ the error colour once triggered. The mode buttons below switch it, asking for
 a code only when the panel wants one. Every colour comes from the theme, so
 light and dark both come out right without UIX or card-mod.
 
-<img src="docs/images/alarm-card.png" alt="Alarm Card, dark theme" width="440"> <img src="docs/images/alarm-card-light.png" alt="Alarm Card, light theme" width="440">
+<img src="../images/alarm-card.png" alt="Alarm Card, dark theme" width="440"> <img src="../images/alarm-card-light.png" alt="Alarm Card, light theme" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

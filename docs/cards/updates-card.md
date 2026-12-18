@@ -13,7 +13,7 @@ for core/operating system/supervisor with the version jump and an install button
 rows for add-ons, HACS and firmware, plus an expander for everything that is
 already up to date.
 
-<img src="docs/images/updates-card.png" alt="M3 Updates Card" width="440">
+<img src="../images/updates-card.png" alt="M3 Updates Card" width="440">
 
 <sub>Screenshot with simulated update data, so the core boxes, the MAJOR badge
 and a running installation are visible at the same time.</sub>

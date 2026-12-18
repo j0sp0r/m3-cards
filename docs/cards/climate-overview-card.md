@@ -13,7 +13,7 @@ one tile per room (temperature + humidity merged), a horizontal comparison
 scale with a dot per room, and a header chip pointing out whichever room
 deviates furthest from the comfortable range.
 
-<img src="docs/images/climate-overview-card.png" alt="Climate Overview Card" width="440">
+<img src="../images/climate-overview-card.png" alt="Climate Overview Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

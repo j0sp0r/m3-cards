@@ -12,7 +12,7 @@ A compact time picker for an `input_datetime` helper, with an optional apply
 button and preset chips. Three input variants (steppers, scroll wheels, or a
 segmented display).
 
-<img src="docs/images/time-card.png" alt="Time Card" width="440">
+<img src="../images/time-card.png" alt="Time Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

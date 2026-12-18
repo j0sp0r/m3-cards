@@ -14,7 +14,7 @@ progress wave slider, transport controls (shown/hidden per feature),
 a volume wave slider, source selection, and a browser for the player's
 media library and queue.
 
-<img src="docs/images/media-card.png" alt="Media Card" width="440">
+<img src="../images/media-card.png" alt="Media Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

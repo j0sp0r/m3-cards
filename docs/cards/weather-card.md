@@ -12,7 +12,7 @@ A weather card with a header (icon/temperature/condition/chips), a smoothed
 temperature curve with gradient fill, hourly precipitation bars, sunrise/
 sunset markers on the curve, and an optional daily overview.
 
-<img src="docs/images/weather-card.png" alt="Weather Card" width="440">
+<img src="../images/weather-card.png" alt="Weather Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

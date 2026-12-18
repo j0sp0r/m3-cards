@@ -13,7 +13,7 @@ entities, with a status ring (home/away/zone/unknown), an initials avatar,
 a relative time label ("since 5 min"), and an optional embedded map
 (`hui-map-card`).
 
-<img src="docs/images/presence-card.png" alt="Presence Card" width="440">
+<img src="../images/presence-card.png" alt="Presence Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

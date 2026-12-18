@@ -11,7 +11,7 @@ section_order: 34
 An agenda and a month grid for any number of calendars, in this suite's design
 language.
 
-<img src="docs/images/calendar-card.png" alt="Calendar Card" width="440">
+<img src="../images/calendar-card.png" alt="Calendar Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>
@@ -47,7 +47,7 @@ time, a bar in its calendar's colour, the title and the location. A running
 event is tinted and carries a **now** badge; a finished one fades. `max_events`
 caps the list and adds a "+n more" line.
 
-<img src="docs/images/calendar-card-month.png" alt="Calendar Card, month view" width="440">
+<img src="../images/calendar-card-month.png" alt="Calendar Card, month view" width="440">
 
 The **month** grid draws up to three dots per day in the calendars' colours, a
 third dot becoming a "+" when there are more. Today is tinted, a tapped day

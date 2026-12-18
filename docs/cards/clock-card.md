@@ -17,7 +17,7 @@ The card only redraws while it is actually on screen: a clock on a wall tablet
 would otherwise animate for weeks to an empty room. Styles that need no
 per-frame movement drop to a timer that wakes on the minute.
 
-<img src="docs/images/clock-card.png" alt="Clock Card" width="440">
+<img src="../images/clock-card.png" alt="Clock Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

@@ -19,7 +19,7 @@ into a read-only info readout (e.g. a temperature or humidity chip) — the M3
 equivalent of Bubble Card's separate second row, without a second
 positioning system to configure.
 
-<img src="docs/images/chip-buttons-card.png" alt="Chip Buttons Card" width="700">
+<img src="../images/chip-buttons-card.png" alt="Chip Buttons Card" width="700">
 
 <details>
 <summary>Configuration, examples & options</summary>

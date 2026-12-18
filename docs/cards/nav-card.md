@@ -22,9 +22,9 @@ from that moment on, to edit, reorder or delete, and the bar never reads the
 dashboard again by itself. "Import views" in the editor repeats the reading at
 any time.
 
-<img src="docs/images/nav-card.png" alt="Nav Card — five variants of the same bar" width="440">
-<img src="docs/images/nav-card-sheet-list.png" alt="Nav Card — the drawer open, shortcuts as rows" width="220">
-<img src="docs/images/nav-card-sheet-grid.png" alt="Nav Card — the drawer open, shortcuts as tiles" width="220">
+<img src="../images/nav-card.png" alt="Nav Card — five variants of the same bar" width="440">
+<img src="../images/nav-card-sheet-list.png" alt="Nav Card — the drawer open, shortcuts as rows" width="220">
+<img src="../images/nav-card-sheet-grid.png" alt="Nav Card — the drawer open, shortcuts as tiles" width="220">
 
 <details>
 <summary>Configuration, examples & options</summary>

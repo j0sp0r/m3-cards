@@ -18,9 +18,9 @@ state of your Syncthing folders. The NAS Card reads the **Glances** or the
 **Synology DSM** integration, the System Card the **System Monitor**
 integration — otherwise they are identical.
 
-<img src="docs/images/nas-card.png" alt="M3 NAS Card" width="440">
+<img src="../images/nas-card.png" alt="M3 NAS Card" width="440">
 
-<img src="docs/images/system-card.png" alt="M3 System Card" width="440">
+<img src="../images/system-card.png" alt="M3 System Card" width="440">
 
 <sub>The NAS Card on top with two volumes and the Syncthing folders, the
 System Card for your own instance below. Drive names come from `mount_names` —

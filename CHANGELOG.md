@@ -6,6 +6,21 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- **French** — the cards, editors and card picker in French, for `fr` and
+  every regional tag (PR #172, thanks @IPv777).
+
+### Changed
+
+- **Ukrainian** — complete again for everything 2.19.0 added (PR #178,
+  thanks @rodion981).
+
+### Fixed
+
+- **Documentation** — pictures and links in `docs/cards/*.md` are relative to
+  the file itself, so they show when the source is read on GitHub (#182).
+
 ## [2.19.0] – 2026-12-16
 
 ### Added

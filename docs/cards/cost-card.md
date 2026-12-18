@@ -14,7 +14,7 @@ navigation to browse past months. Not limited to electricity — `entity`
 can be any cumulative energy sensor (with `price_source: energy_dashboard`
 the grid-import cost statistic is used automatically).
 
-<img src="docs/images/cost-card.png" alt="Cost Card" width="440">
+<img src="../images/cost-card.png" alt="Cost Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

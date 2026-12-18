@@ -12,7 +12,7 @@ Replaces an `entities` card for smart-plug/power overviews: shows power
 sensors as a sorted list with share bars, hiding inactive devices behind a
 collapsible section by default.
 
-<img src="docs/images/power-list-card.png" alt="Power List Card" width="440">
+<img src="../images/power-list-card.png" alt="Power List Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

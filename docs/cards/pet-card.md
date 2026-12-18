@@ -11,7 +11,7 @@ section_order: 67
 Who fed the cats this morning, is the litter box due, when was the last deep
 clean? One card per animal answers all of it at a glance.
 
-<img src="docs/images/pet-card.png" alt="Pet Card: two cats, the morning feeding done and the evening one due, the food stock, the litter box and water rings and the deep clean bar" width="440">
+<img src="../images/pet-card.png" alt="Pet Card: two cats, the morning feeding done and the evening one due, the food stock, the litter box and water rings and the deep clean bar" width="440">
 
 - **Feeding today:** one button per feeding. A button turns amber when that
   feeding is due and shows a check once it is done ("at 07:10").

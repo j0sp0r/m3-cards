@@ -131,11 +131,12 @@ consequences that are easy to miss:
 
 ## Documentation
 
-- **`docs/cards/<card>.md`** is the source for that card's README section.
+- **`docs/cards/<card>.md`** is the source for that card's page in `cards/`.
   It needs the frontmatter block (`title`, `type`, `category`, `display`,
   `summary`, `table_order`, `section_order`) — copy an existing one. Images
-  are referenced as `docs/images/…`, relative to the generated README, not to
-  the card page. Run `npm run docs` afterwards.
+  and links are relative to the source file itself (`../images/…`,
+  `other-card.md`), so they also work when the source is read on GitHub;
+  `npm run docs` rewrites them for the generated page. Run it afterwards.
 - **`docs/TESTING.md`** is the manual test matrix, in German. Anything that
   can only be checked by hand — a new option, a new gesture, a visual state —
   gets a row: what to set, and what you should then see.

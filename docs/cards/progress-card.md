@@ -13,7 +13,7 @@ time sensors (washing machine, dryer, dishwasher, 3D printer, ...). The
 progress bar is a Material 3 Expressive "wavy" indicator: a wave-shaped,
 animated active part, a gap, a flat track, and an end-point dot.
 
-<img src="docs/images/progress-card.png" alt="Progress Card" width="440">
+<img src="../images/progress-card.png" alt="Progress Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

@@ -16,7 +16,7 @@ input brings. Nothing is assumed about the integration: every value is mapped
 in the config. Grid import is left out on purpose — the power summary card
 shows that.
 
-<img src="docs/images/solar-battery-card.png" alt="Solar Battery Card, dark theme" width="440"> <img src="docs/images/solar-battery-card-light.png" alt="Solar Battery Card, light theme" width="440">
+<img src="../images/solar-battery-card.png" alt="Solar Battery Card, dark theme" width="440"> <img src="../images/solar-battery-card-light.png" alt="Solar Battery Card, light theme" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

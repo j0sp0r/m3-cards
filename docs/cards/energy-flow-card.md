@@ -12,7 +12,7 @@ A node diagram of today's energy flows between solar, grid, battery, and
 home, with animated flow dots along the connection lines and a
 self-sufficiency bar below.
 
-<img src="docs/images/energy-flow-card.png" alt="Energy Flow Card" width="440">
+<img src="../images/energy-flow-card.png" alt="Energy Flow Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>
@@ -113,7 +113,7 @@ with its state of charge, the percentage under it. The header is off unless
 to two columns, each with its icon beside its value; the arrows give way
 there, and the grid and battery icons say which way those run.
 
-<img src="docs/images/energy-flow-compact.png" alt="Energy Flow Card, layout: compact — exporting and charging above, drawing from the grid below" width="400">
+<img src="../images/energy-flow-compact.png" alt="Energy Flow Card, layout: compact — exporting and charging above, drawing from the grid below" width="400">
 
 ```yaml
 type: custom:m3-energy-flow-card

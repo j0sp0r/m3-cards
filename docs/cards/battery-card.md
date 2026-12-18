@@ -12,7 +12,7 @@ An overview of all battery-level sensors as a sorted list with threshold-
 based coloring (critical/low/medium/ok), each row filled to its charge, and a collapsible
 section for the remaining devices.
 
-<img src="docs/images/battery-card.png" alt="Battery Card" width="440">
+<img src="../images/battery-card.png" alt="Battery Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

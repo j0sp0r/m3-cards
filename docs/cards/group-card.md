@@ -24,7 +24,7 @@ its handle (or moved with the arrows), and the copy button puts a duplicate
 right below it, with the same style and options — five switches alike in one
 go.
 
-<img src="docs/images/group-card.png" alt="Group Card" width="500">
+<img src="../images/group-card.png" alt="Group Card" width="500">
 
 <details>
 <summary>Configuration, examples & options</summary>

@@ -13,7 +13,7 @@ of its own — no frame, no glass, no shadow — so it reads as a label for what
 follows rather than as another tile in the grid. It replaces Home Assistant's
 built-in heading, which does the job but not in this suite's design language.
 
-<img src="docs/images/heading-card.png" alt="Heading Card" width="440">
+<img src="../images/heading-card.png" alt="Heading Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

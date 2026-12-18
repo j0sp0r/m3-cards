@@ -14,7 +14,7 @@ its sensors is `on`. Auto-discovery groups `binary_sensor`s of
 then to the individual sensor), and an optional activity timeline shows when
 each room was busy over the last few hours.
 
-<img src="docs/images/occupancy-card.png" alt="Occupancy Card" width="440">
+<img src="../images/occupancy-card.png" alt="Occupancy Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

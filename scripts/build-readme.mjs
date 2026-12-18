@@ -8,6 +8,7 @@
 // the rest.
 // Pure mechanical merge, no LLM involved — run after editing any card doc.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
+import { posix } from 'node:path';
 
 const CATEGORY_HEADINGS = {
   energy: '🔌 Energy & power',
@@ -102,10 +103,10 @@ const templateHeadings = headingsIn(readFileSync('docs/README.template.md', 'utf
 const cardByAnchor = new Map(cards.map((c) => [anchor(c.title), c]));
 
 /**
- * A card's body was written to sit inside the README: its pictures and links
- * are relative to the repository root, and `#anchor` links may point at
- * another card's section or at the README's own. On its own page in cards/
- * each has to point where that now lives.
+ * A card's pictures and links are relative to its source in docs/cards, so
+ * they also work when the source is read on GitHub (#182), and `#anchor`
+ * links may point at another card's section or at the README's own. On its
+ * own page in cards/ each has to point where that now lives.
  */
 function pageBody(card, body) {
   const own = headingsIn(body);
@@ -117,7 +118,15 @@ function pageBody(card, body) {
     for (const c of cards) if (c.title !== card.title && headingsIn(c.body).has(a)) return `${pageOf.get(c.title)}#${a}`;
     return `#${a}`;
   };
-  const fixPath = (u) => (/^(https?:|mailto:|\/|\.\.\/)/.test(u) ? u : `../${u}`);
+  const fixPath = (u) => {
+    if (/^(https?:|mailto:|\/)/.test(u)) return u;
+    const [path, hash = ''] = u.split(/(?=#)/);
+    const target = posix.normalize(posix.join('docs/cards', path));
+    // Another card's source: link its generated page instead.
+    const source = target.startsWith('docs/cards/') && cards.find((c) => `docs/cards/${c.file}` === target);
+    if (source) return `${pageOf.get(source.title)}${hash}`;
+    return `${posix.relative('cards', target)}${hash}`;
+  };
   // Paths first: the anchors rewritten after them are already page-relative.
   return body
     .replace(/\]\((?!#)([^)\s]+)\)/g, (_, u) => `](${fixPath(u)})`)

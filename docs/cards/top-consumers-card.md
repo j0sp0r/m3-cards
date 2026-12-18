@@ -12,7 +12,7 @@ Replaces the native `energy-devices-graph` card: shows the biggest
 individual consumers for a time range as a ranking, by default fed from
 the devices section of the HA Energy dashboard.
 
-<img src="docs/images/top-consumers-card.png" alt="Top Consumers Card" width="440">
+<img src="../images/top-consumers-card.png" alt="Top Consumers Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

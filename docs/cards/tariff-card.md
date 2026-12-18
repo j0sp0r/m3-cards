@@ -16,7 +16,7 @@ split of the day's use, a tile per tariff and the last days as stacked bars.
 The tariffs share one hue, lighter for the dearer one: it is the same
 electricity, at different prices.
 
-<img src="docs/images/tariff-card.png" alt="Tariff Card" width="440">
+<img src="../images/tariff-card.png" alt="Tariff Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

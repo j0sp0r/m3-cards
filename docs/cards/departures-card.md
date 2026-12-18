@@ -30,7 +30,7 @@ mapping — it recognises them by their attributes:
 
 Anything else works through `fields` — see below.
 
-<img src="docs/images/departures-card.png" alt="Departures Card" width="440">
+<img src="../images/departures-card.png" alt="Departures Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

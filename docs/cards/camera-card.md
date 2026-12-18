@@ -15,7 +15,7 @@ the doorbell rings the card turns blue, switches to that camera, goes live and
 offers **Talk**, **Open door** and **Ignore**. Underneath, the day's events as
 a scrolling timeline, and chips to switch between cameras.
 
-<img src="docs/images/camera-card.png" alt="Camera Card" width="440">
+<img src="../images/camera-card.png" alt="Camera Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>
@@ -156,7 +156,7 @@ under the buttons, while it is reachable. Holding an arrow keeps the camera
 turning; at the end of its travel the card says so on the picture instead of
 Home Assistant's error message. A press keeps a live view going.
 
-<img src="docs/images/camera-card-controls.png" alt="Camera Card with readings beside the name, the arrows and four saved positions" width="440">
+<img src="../images/camera-card-controls.png" alt="Camera Card with readings beside the name, the arrows and four saved positions" width="440">
 
 ```yaml
 cameras:

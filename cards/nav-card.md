@@ -411,7 +411,7 @@ SmartTube or Netflix. Its Cast twin's last session ("paused: Spotify", long
 after the set moved on) is left out meanwhile.
 
 For a television, the sheet has two pages: the player, and beside it the
-[remote card](../remote-card.md). Swipe sideways, use the tabs at the top, or the
+[remote card](remote-card.md). Swipe sideways, use the tabs at the top, or the
 remote button beside the controls; the button beside play in the strip opens
 the sheet on the remote. The remote is
 the `remote.*` on the player's own device, or on a device of the same name in

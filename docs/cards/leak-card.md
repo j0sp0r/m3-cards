@@ -13,7 +13,7 @@ is dry, unmistakable on alarm — including a direct shut-off. Auto-discovers
 `binary_sensor`s of `device_class: moisture`, finds each sensor's battery
 sibling, and colours the whole card red the moment one reports water.
 
-<img src="docs/images/leak-card.png" alt="Leak Card" width="440">
+<img src="../images/leak-card.png" alt="Leak Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

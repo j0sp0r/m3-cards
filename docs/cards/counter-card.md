@@ -16,7 +16,7 @@ rest stay put. Not limited to electricity: unit and decimal places come
 from the entity, `power_entity` (power chip) is entirely optional — just as
 suitable for gas or water meters (m³) as for electricity meters (kWh).
 
-<img src="docs/images/counter-card.png" alt="Counter Card" width="440">
+<img src="../images/counter-card.png" alt="Counter Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

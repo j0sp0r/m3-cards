@@ -13,7 +13,7 @@ grid balance, consumption, generation, and optional sub-totals into one
 card with a clear hierarchy. Pure live values from `hass.states`, no
 statistics queries needed.
 
-<img src="docs/images/power-summary-card.png" alt="Power Summary Card" width="440">
+<img src="../images/power-summary-card.png" alt="Power Summary Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

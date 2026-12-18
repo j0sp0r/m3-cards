@@ -13,7 +13,7 @@ Home Assistant's built-in `todo-list` card. Add with one line, tick items off
 with a tap, and keep completed entries tucked away behind a collapsible
 block.
 
-<img src="docs/images/todo-card.png" alt="Todo Card" width="440">
+<img src="../images/todo-card.png" alt="Todo Card" width="440">
 
 <details>
 <summary>Configuration, examples & options</summary>

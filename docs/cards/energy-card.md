@@ -11,7 +11,7 @@ section_order: 4
 A bar chart for energy values (solar generation, consumption, ...). `mode`
 provides two fundamentally different views:
 
-<img src="docs/images/energy-card.png" alt="Energy Card" width="440">
+<img src="../images/energy-card.png" alt="Energy Card" width="440">
 
 - **`mode: consumption`** (default) — bars per day or per hour for a
   single entity, see `period` below.
