@@ -8,6 +8,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Cover card** — `set_on_release` sends the position once, when the slider
+  is let go; while dragging, only the handle and the window preview follow
+  (#169).
 - **French** — the cards, editors and card picker in French, for `fr` and
   every regional tag (PR #172, thanks @IPv777).
 

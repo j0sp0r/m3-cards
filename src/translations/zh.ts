@@ -1779,6 +1779,7 @@ const zh: Record<TranslationKey, string> = {
   editor_cover_tap_toggle: "切换",
   editor_cover_behavior: "行为",
   editor_cover_invert: "反转位置",
+  editor_cover_set_on_release: "仅在松开滑块时发送位置",
   editor_cover_tilt_step: "倾斜步长（°）",
   editor_cover_travel_time: "行程时间（秒）",
   editor_cover_travel_hint: "行程时间仅用于无位置反馈的设备——此时预览为估算。",

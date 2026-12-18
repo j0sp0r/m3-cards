@@ -382,6 +382,9 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     const track = ev.currentTarget as HTMLElement;
     const value = this._sliderFromEvent(ev, track);
     this._dragPosition = value;
+    // With set_on_release the handle and the preview follow the finger, and
+    // the one command goes out on release (#169).
+    if (this._config?.set_on_release) return;
     const now = Date.now();
     if (now - this._throttleTs >= COVER_POSITION_THROTTLE_MS) {
       this._throttleTs = now;

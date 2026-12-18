@@ -1855,6 +1855,7 @@ const defaultTranslations = {
     editor_cover_tap_toggle: "Umschalten",
     editor_cover_behavior: "Verhalten",
     editor_cover_invert: "Position invertieren",
+    editor_cover_set_on_release: "Position erst beim Loslassen des Reglers senden",
     editor_cover_tilt_step: "Lamellen-Schrittweite (°)",
     editor_cover_travel_time: "Fahrzeit (s)",
     editor_cover_travel_hint:
@@ -6306,6 +6307,7 @@ const defaultTranslations = {
     editor_cover_tap_toggle: "Toggle",
     editor_cover_behavior: "Behavior",
     editor_cover_invert: "Invert position",
+    editor_cover_set_on_release: "Send the position only when the slider is released",
     editor_cover_tilt_step: "Tilt step (°)",
     editor_cover_travel_time: "Travel time (s)",
     editor_cover_travel_hint:

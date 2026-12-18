@@ -51,6 +51,7 @@ entity: cover.living_room
 | `button_layout` | `auto` \| `stacked` \| `side` | `auto` | Open, stop and close above each other or side by side; `auto` puts them side by side with a curtain preview and stacks them otherwise |
 | `slider_style` | `plain` \| `wavy` | `plain` | Position slider style |
 | `invert_position` | boolean | `false` | For integrations with reversed position |
+| `set_on_release` | boolean | `false` | Sends the position once, when the slider is let go, instead of while it is dragged. For shutters whose motor should not start and stop, or radio links that lose commands sent in quick succession |
 | `shape_by_state` | boolean | `false` | The header icon is a circle while closed and a rounded square while open (any position above 0); a group counts as open when one cover is |
 | `tilt_step` | number | `15` | Tilt stepper size (°) |
 | `travel_time` | number | `0` | Seconds end-to-end for position-less devices (optimistic feedback) |

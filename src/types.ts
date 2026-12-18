@@ -2417,6 +2417,8 @@ export interface M3CoverCardConfig extends DetailModeConfig {
   show_master?: boolean;
   row_tap_action?: "more-info" | "toggle";
   invert_position?: boolean;
+  /** The position goes out once, when the slider is let go, not while it is dragged (#169). */
+  set_on_release?: boolean;
   tilt_step?: number;
   /** Seconds a positionless cover takes end to end; drives optimistic UI. */
   travel_time?: number;

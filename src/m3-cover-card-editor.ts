@@ -209,6 +209,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
   private _behaviorSchema(): SchemaEntry[] {
     return [
       { name: "invert_position", selector: { boolean: {} } },
+      { name: "set_on_release", selector: { boolean: {} } },
       { name: "shape_by_state", selector: { boolean: {} } },
       { name: "tilt_step", selector: { number: { min: 1, max: 90, mode: "box" } } },
       { name: "travel_time", selector: { number: { min: 0, max: 300, mode: "box", unit_of_measurement: this._t("editor_unit_second") } } },
@@ -236,6 +237,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
       show_master: "editor_cover_show_master",
       row_tap_action: "editor_cover_row_tap",
       invert_position: "editor_cover_invert",
+      set_on_release: "editor_cover_set_on_release",
       tilt_step: "editor_cover_tilt_step",
       travel_time: "editor_cover_travel_time",
       animation: "editor_progress_animation",
@@ -419,6 +421,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
     };
     const behaviorData = {
       invert_position: this._config.invert_position ?? false,
+      set_on_release: this._config.set_on_release ?? false,
       shape_by_state: this._config.shape_by_state ?? false,
       tilt_step: this._config.tilt_step ?? 15,
       travel_time: this._config.travel_time ?? 0,

@@ -1779,6 +1779,7 @@ const fr: Record<TranslationKey, string> = {
   editor_cover_tap_toggle: "Basculer",
   editor_cover_behavior: "Comportement",
   editor_cover_invert: "Inverser la position",
+  editor_cover_set_on_release: "Envoyer la position seulement au relâchement du curseur",
   editor_cover_tilt_step: "Pas d'inclinaison (°)",
   editor_cover_travel_time: "Durée de course (s)",
   editor_cover_travel_hint: "Durée de course uniquement pour les appareils sans retour de position — l'aperçu est alors une estimation.",
