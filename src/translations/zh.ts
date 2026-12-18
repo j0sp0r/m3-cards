@@ -2236,6 +2236,8 @@ const zh: Record<TranslationKey, string> = {
   editor_waste_layout_tile: "磁贴：半宽",
   editor_waste_layout_pill: "迷你胶囊",
   editor_waste_expand_on_tap: "点击展开完整卡片",
+  editor_sb_layout_full: "完整：全部",
+  editor_sb_layout_row: "行：电量和状态",
   editor_waste_hero_days: "天数（3 天后）",
   editor_waste_hero_weekday: "星期（周一）",
   editor_waste_hero_date: "日期（12月10日）",

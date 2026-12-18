@@ -33,6 +33,8 @@ const DEFAULTS: Partial<Record<string, unknown>> = {
   invert: false,
   hide_mppt_without_sun: false,
   show_bar: true,
+  layout: "full",
+  expand_on_tap: false,
   show_flow: true,
   show_mppt: true,
   show_forecast: true,
@@ -132,6 +134,8 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
       kw_threshold: "editor_sb_kw",
       hide_mppt_without_sun: "editor_sb_hide_mppt",
       show_bar: "editor_sb_show_bar",
+      layout: "editor_waste_layout",
+      expand_on_tap: "editor_waste_expand_on_tap",
       show_flow: "editor_sb_show_flow",
       show_mppt: "editor_sb_show_mppt",
       show_forecast: "editor_sb_show_forecast",
@@ -382,6 +386,29 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
         <ha-expansion-panel outlined .header=${this._t("editor_sb_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
+            ${this._form(
+              {
+                layout: cfg.layout ?? "full",
+                expand_on_tap: cfg.expand_on_tap ?? false,
+              },
+              [
+                {
+                  name: "layout",
+                  selector: {
+                    select: {
+                      mode: "dropdown",
+                      options: [
+                        { value: "full", label: this._t("editor_sb_layout_full") },
+                        { value: "row", label: this._t("editor_sb_layout_row") },
+                        { value: "tile", label: this._t("editor_waste_layout_tile") },
+                        { value: "pill", label: this._t("editor_waste_layout_pill") },
+                      ],
+                    },
+                  },
+                },
+                ...(cfg.layout && cfg.layout !== "full" ? [{ name: "expand_on_tap", selector: { boolean: {} } }] : []),
+              ],
+            )}
             ${this._form(
               {
                 show_bar: cfg.show_bar ?? true,

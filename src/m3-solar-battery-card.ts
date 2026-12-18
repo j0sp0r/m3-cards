@@ -20,6 +20,7 @@ import {
   SOLAR_BATTERY_BAR_HEIGHT,
   SOLAR_BATTERY_HEADER_ICON,
   SOLAR_BATTERY_HEADER_ICON_RADIUS,
+  SOLAR_BATTERY_TILE_MIN_HEIGHT_PX,
   SOLAR_BATTERY_ICON_TINT,
   SOLAR_BATTERY_MPPT_HEIGHT,
   SOLAR_BATTERY_TILE_ICON,
@@ -110,6 +111,8 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
   @state() private _now = Date.now();
   /** The bar grows in from empty once, after the first paint. */
   @state() private _barReady = false;
+  /** A compact layout opened into the full card by a tap (`expand_on_tap`). */
+  @state() private _showFull = false;
   private readonly _ticker = new VisibleTicker(this, (now) => {
     this._now = now;
   });
@@ -133,12 +136,24 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     this._config = { glass_background: true, animation: "auto", ...config };
   }
 
+  private get _layout(): "full" | "row" | "tile" | "pill" {
+    const l = this._config?.layout;
+    return l === "row" || l === "tile" || l === "pill" ? l : "full";
+  }
+
   public getCardSize(): number {
-    return 6;
+    return { full: 6, row: 1, tile: 3, pill: 1 }[this._layout];
   }
 
   public getGridOptions(): LovelaceGridOptions {
-    return { columns: 12, min_columns: 6, rows: "auto" };
+    switch (this._layout) {
+      case "tile":
+        return { columns: 6, rows: "auto", min_columns: 3 };
+      case "pill":
+        return { columns: 4, rows: "auto", min_columns: 3 };
+      default:
+        return { columns: 12, min_columns: 6, rows: "auto" };
+    }
   }
 
   public connectedCallback(): void {
@@ -263,6 +278,11 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     const animate = shouldAnimate(cfg.animation);
     const name = cfg.name || this._t("sb_default_name");
 
+    if (this._layout !== "full" && !this._showFull) {
+      const stored = soc !== undefined && pack.capacity ? (soc / 100) * pack.capacity : undefined;
+      return this._renderCompact(this._layout, { name, soc, stored, phase, net, cssVars, radius, cardBackgroundCss, animate });
+    }
+
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
         <div
@@ -313,9 +333,9 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       .filter(Boolean)
       .join(" · ");
     const phaseText = this._phaseText(phase);
-    const pillIcon =
-      phase === "charging" ? "mdi:lightning-bolt" : phase === "discharging" ? "mdi:home-lightning-bolt-outline" : phase === "full" ? "mdi:check" : "mdi:pause";
-    const onHeader = () => this._run(cfg.tap_action, cfg.soc);
+    const pillIcon = this._pillIcon(phase);
+    // Opened from a compact layout, the header folds it back (#176).
+    const onHeader = () => (this._showFull ? (this._showFull = false) : this._run(cfg.tap_action, cfg.soc));
     return html`
       <div
         class="header"
@@ -336,6 +356,100 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
           <ha-icon icon=${pillIcon}></ha-icon>${phaseText}
         </span>
       </div>
+    `;
+  }
+
+  /** What the battery does, with the power when it moves: "Charging at 1.2 kW", "Ready". */
+  private _statusText(phase: SolarBatteryPhase, net: number | undefined): string {
+    const moving =
+      net !== undefined && Math.abs(net) > idleThreshold(this._config!) && (phase === "charging" || phase === "discharging");
+    return moving
+      ? this._t(phase === "charging" ? "sb_charging_with" : "sb_discharging_with").replace("{power}", this._power(Math.abs(net!)))
+      : this._phaseText(phase);
+  }
+
+  private _pillIcon(phase: SolarBatteryPhase): string {
+    return phase === "charging"
+      ? "mdi:lightning-bolt"
+      : phase === "discharging"
+        ? "mdi:home-lightning-bolt-outline"
+        : phase === "full"
+          ? "mdi:check"
+          : "mdi:pause";
+  }
+
+  /**
+   * The compact layouts (#176): how full and what it does. `row` one line,
+   * `tile` a half-width square, `pill` a chip. A tap opens the full card with
+   * `expand_on_tap`, else runs `tap_action` (the details of `soc`).
+   */
+  private _renderCompact(
+    layout: "row" | "tile" | "pill",
+    c: {
+      name: string;
+      soc: number | undefined;
+      stored: number | undefined;
+      phase: SolarBatteryPhase;
+      net: number | undefined;
+      cssVars: string;
+      radius: string;
+      cardBackgroundCss?: string;
+      animate: boolean;
+    },
+  ): TemplateResult {
+    const cfg = this._config!;
+    const { name, soc, stored, phase, net } = c;
+    const socText = soc === undefined ? DASH : `${Math.round(soc)} %`;
+    const storedText = stored !== undefined ? `${this._num(stored, 2)} kWh` : undefined;
+    const status = this._statusText(phase, net);
+    const open = () => {
+      if (cfg.expand_on_tap) {
+        this._showFull = true;
+        return;
+      }
+      this._run(cfg.tap_action, cfg.soc);
+    };
+    const icon = html`<div class="squircle c-icon"><ha-icon icon=${this._batteryIcon(soc, phase)}></ha-icon></div>`;
+    const pill = html`<span class="pill phase-${phase}" role="status"><ha-icon icon=${this._pillIcon(phase)}></ha-icon>${status}</span>`;
+    let body: TemplateResult;
+    if (layout === "row") {
+      body = html`
+        ${icon}
+        <div class="c-text">
+          <div class="c-name">${name}</div>
+          <div class="c-sub">${storedText ? `${socText} · ${storedText}` : socText}</div>
+        </div>
+        ${pill}
+      `;
+    } else if (layout === "tile") {
+      body = html`
+        <div class="c-top">${icon}<ha-icon class="c-phase phase-${phase}" icon=${this._pillIcon(phase)}></ha-icon></div>
+        <div class="c-bottom">
+          <div class="c-big">
+            ${soc === undefined ? DASH : html`<span class="c-num">${Math.round(soc)}</span><span class="c-unit">%</span>`}
+          </div>
+          <div class="c-sub">${status}</div>
+        </div>
+      `;
+    } else {
+      body = html`${icon}<span class="c-pill-label">${socText}</span>`;
+    }
+    const pillShape = layout === "pill" ? "999px" : c.radius;
+    return html`
+      <ha-card class="compact-host ${layout}" style=${`${c.cssVars} border-radius: ${pillShape};`}>
+        <div
+          class="card-inner compact ${layout} ${glassCardClass(cfg.glass_background)} ${c.animate ? "" : "no-animations"}"
+          style=${`border-radius: ${pillShape};${c.cardBackgroundCss ? ` background: ${c.cardBackgroundCss};` : ""}`}
+          role="button"
+          tabindex="0"
+          aria-label=${`${name}: ${socText}, ${status}`}
+          aria-expanded=${cfg.expand_on_tap ? "false" : nothing}
+          @click=${open}
+          @keydown=${activateOnKey(open)}
+        >
+          ${body}
+        </div>
+      </ha-card>
     `;
   }
 
@@ -696,6 +810,91 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+
+      /* ---- compact layouts (#176) ---- */
+      .card-inner.compact {
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .card-inner.compact:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -2px;
+      }
+      .card-inner.compact.row {
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+      }
+      .c-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .c-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--m3p-text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .c-sub {
+        font-size: 13px;
+        color: var(--m3p-secondary-text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .card-inner.compact.tile {
+        min-height: ${unsafeCSS(SOLAR_BATTERY_TILE_MIN_HEIGHT_PX)}px;
+        justify-content: space-between;
+      }
+      .c-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      .c-phase {
+        --mdc-icon-size: 22px;
+        color: var(--sb-pill-ink);
+      }
+      .c-big {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        color: var(--sb-soc);
+        line-height: 1.05;
+      }
+      .c-num {
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .c-unit {
+        font-size: 18px;
+        font-weight: 600;
+      }
+      ha-card.compact-host.pill {
+        width: fit-content;
+        max-width: 100%;
+      }
+      .card-inner.compact.pill {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 18px 6px 6px;
+      }
+      .card-inner.compact.pill .c-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 18px;
+        --mdc-icon-size: 20px;
+      }
+      .c-pill-label {
+        font-size: 15px;
+        font-weight: 700;
+        white-space: nowrap;
+        color: var(--sb-soc);
       }
 
       .pill {

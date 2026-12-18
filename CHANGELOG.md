@@ -8,6 +8,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Solar battery card** — compact sizes as on the waste card: `layout: row |
+  tile | pill` show the charge and what the battery does, and
+  `expand_on_tap` opens the full card in place (#176).
 - **Group card** — `columns` puts the cards side by side, up to six to a
   row (#173).
 - **Appliance card** — `show_status_line` and `status_line`, `show_status_chip`

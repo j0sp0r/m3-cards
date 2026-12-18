@@ -2236,6 +2236,8 @@ const fr: Record<TranslationKey, string> = {
   editor_waste_layout_tile: "Tuile : demi-largeur",
   editor_waste_layout_pill: "Mini-pilule",
   editor_waste_expand_on_tap: "Un appui ouvre la carte complète",
+  editor_sb_layout_full: "Complète : tout",
+  editor_sb_layout_row: "Ligne : charge et état",
   editor_waste_hero_days: "Jours (dans 3 jours)",
   editor_waste_hero_weekday: "Jour de la semaine (lundi)",
   editor_waste_hero_date: "Date (10 déc.)",

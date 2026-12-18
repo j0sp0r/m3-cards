@@ -96,11 +96,38 @@ A value that cannot be read — `unavailable`, `unknown` — shows as "–", nev
 as 0, and the forecast is left out. A value that is not configured leaves no
 gap: a flow tile and its link are dropped, the rest share the width.
 
+### Compact sizes
+
+Most of the time a glance is enough: how full, and whether it charges or
+supplies the house. `layout` shows only that, in three sizes, as on the waste
+card:
+
+| `layout` | Shows |
+| --- | --- |
+| `row` | One line: the battery icon, the name, the charge and kWh stored, and the status pill ("Charging at 1.2 kW") |
+| `tile` | A half-width square: the charge large, the status under it |
+| `pill` | A chip with the icon and the charge |
+
+A tap opens the details of `soc` (or runs `tap_action`). With
+`expand_on_tap: true` it opens the full card in place instead, and a tap on
+its header folds it back.
+
+```yaml
+type: custom:m3-solar-battery-card
+soc: sensor.home_battery_soc
+battery_power: sensor.home_battery_power
+capacity_kwh: 9.6
+layout: row
+expand_on_tap: true
+```
+
 ### Configuration options
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `soc` | string | – | State of charge in %. Required |
+| `layout` | `full` \| `row` \| `tile` \| `pill` | `full` | Everything, or only the charge and status in one of three compact sizes. See [Compact sizes](#compact-sizes) |
+| `expand_on_tap` | boolean | `false` | With a compact layout, a tap opens the full card in place and a tap on its header folds it back |
 | `name` / `icon` | string | "Solar battery" / by charge | |
 | `mode` | string | – | An entity whose state (an operating mode) leads the subtitle |
 | `subtitle` | string | – | Fixed text or a template, when there is no `mode` |

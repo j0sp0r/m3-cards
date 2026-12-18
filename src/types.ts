@@ -4540,6 +4540,15 @@ export interface SolarBatteryChipConfig {
  */
 export interface M3SolarBatteryCardConfig extends DetailModeConfig {
   type: string;
+  /**
+   * `full`: everything. The compact ones show how full and what it does:
+   * `row` one line across, `tile` a square for a half-width slot, `pill` a
+   * chip (#176). As on the waste card.
+   * @default full
+   */
+  layout?: "full" | "row" | "tile" | "pill";
+  /** A compact layout opens into the full card on a tap; a tap on its header folds it back. */
+  expand_on_tap?: boolean;
   name?: string;
   icon?: string;
   /** Fixed text or a template, after the mode. */

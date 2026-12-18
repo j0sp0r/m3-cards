@@ -3515,6 +3515,8 @@ export const MULTI_GRAPH_MOTION_MS = 300;
 export const DEFAULT_SOLAR_BATTERY_RADIUS = RADIUS.card;
 /** The suite's standard header: a 44px squircle, so it stands level with its neighbours. */
 export const SOLAR_BATTERY_HEADER_ICON = 44;
+/** The compact `tile` layout's height, as on the waste card (#176). */
+export const SOLAR_BATTERY_TILE_MIN_HEIGHT_PX = 160;
 export const SOLAR_BATTERY_HEADER_ICON_RADIUS = RADIUS.squircle44;
 /** The same colours the power summary and energy flow cards use. */
 export const DEFAULT_SOLAR_BATTERY_SOLAR_COLOR = PALETTE.solar;
