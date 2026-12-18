@@ -112,6 +112,37 @@ categories:
     active_color: deep-orange
 ```
 
+### Devices in another tile
+
+A heater or a fan on a smart plug is a `switch` to Home Assistant, so it lands
+on the switches tile. `add_entities` puts it where it belongs: on the climate
+tile, counted and switched with the thermostats. Devices from another room
+work too. A gathered device leaves the tile of its own kind.
+
+```yaml
+categories:
+  - domain: climate
+    add_entities:
+      - switch.heater_plug
+      - switch.fan_plug
+```
+
+A category of your own works the same way: give it a name that is no domain,
+list it in `extra_domains`, and fill it with `add_entities`. In the editor it
+appears in the category list as soon as it is named there.
+
+```yaml
+extra_domains:
+  - heaters
+categories:
+  - domain: heaters
+    name: Heaters
+    icon: mdi:radiator
+    add_entities:
+      - switch.heater_plug
+      - switch.towel_rail
+```
+
 Whole categories can be hidden or reordered, and individual devices can be
 switched off in the editor's category list — each category shows every device
 it found, with a toggle. An excluded device disappears from the tile, from its
@@ -238,7 +269,7 @@ area_picture: banner
 | `exclude_labels` | list | – | The area's devices carrying any of these labels are left out; an exclusion wins over an include |
 | `category_tap` | `list` \| `toggle` | `list` | What a tap does when a tile holds several devices |
 | `category_picker_mode` | `inline` \| `dialog` | `inline` | Open the device picker inside the card or in the viewport-level M3 modal. Applies when `category_tap: list` opens a picker |
-| `categories` | list | – | Per category: `{ domain, name, icon, color, hidden, badge, tap_action, category_picker_mode, entities, active_entity, active_style, active_icon, active_color }`. `category_picker_mode` overrides the card setting (`inline` or `dialog`), inheriting it when unset; `entities` keeps only the devices named there, for a room where naming two beats excluding thirteen; `active_entity` decides whether the tile is active, `active_style` (`tint`, `badge`, `dot`, `none`) how that shows |
+| `categories` | list | – | Per category: `{ domain, name, icon, color, hidden, badge, tap_action, category_picker_mode, entities, add_entities, active_entity, active_style, active_icon, active_color }`. `category_picker_mode` overrides the card setting (`inline` or `dialog`), inheriting it when unset; `entities` keeps only the devices named there, for a room where naming two beats excluding thirteen; `add_entities` brings in devices of any kind, from other rooms too (see [Devices in another tile](#devices-in-another-tile)); `active_entity` decides whether the tile is active, `active_style` (`tint`, `badge`, `dot`, `none`) how that shows |
 | `show_sensors` | boolean | `true` | |
 | `temperature_entity` / `humidity_entity` / `power_entity` | string | discovered | |
 | `power_threshold` | number | `5` | Watts |

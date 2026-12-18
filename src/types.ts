@@ -3487,6 +3487,13 @@ export interface RoomCategoryConfig {
    */
   entities?: string[];
   /**
+   * Devices of any kind, from this room or another, that join this tile
+   * (#171): a heater on a smart plug under climate, say. They leave the tile
+   * of their own domain. With a `domain` that is no real one (named in
+   * `extra_domains`), they make a category of their own.
+   */
+  add_entities?: string[];
+  /**
    * An entity of its own that decides whether the tile is active (#131),
    * e.g. the relay of a floor heating whose thermostat is in heat mode all
    * season: active while it is on, open, heating or playing.

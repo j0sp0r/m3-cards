@@ -2432,6 +2432,8 @@ const zh: Record<TranslationKey, string> = {
   editor_room_entities: "设备",
   editor_room_only_entities: "仅这些设备",
   editor_room_only_entities_helper: "留空表示区域内的所有此类设备。",
+  editor_room_add_entities: "加入此磁贴的其他设备",
+  editor_room_add_entities_helper: "任何类型的设备，也可来自其他房间，例如接在智能插座上的取暖器放到气候下。它们会离开自己的磁贴。要建立自定义类别，请在“附加域”中添加新名称并在此填入设备。",
   editor_room_entities_hint: "未勾选的设备会从卡片上隐藏，切换时也会跳过。",
   editor_room_category_tap: "轻点卡片时",
   editor_room_category_picker_mode: "打开设备选择器",

@@ -8,6 +8,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Room card** — `categories[].add_entities` brings devices of any kind,
+  from other rooms too, into a tile: a heater on a smart plug under climate.
+  With a name of its own in `extra_domains`, a category of your own (#171).
 - **Solar battery card** — compact sizes as on the waste card: `layout: row |
   tile | pill` show the charge and what the battery does, and
   `expand_on_tap` opens the full card in place (#176).

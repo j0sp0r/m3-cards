@@ -2432,6 +2432,8 @@ const fr: Record<TranslationKey, string> = {
   editor_room_entities: "Appareils",
   editor_room_only_entities: "Uniquement ces appareils",
   editor_room_only_entities_helper: "Vide signifie tous les appareils de ce type dans la pièce.",
+  editor_room_add_entities: "Autres appareils dans cette tuile",
+  editor_room_add_entities_helper: "Des appareils de tout type, même d’autres pièces, p. ex. un radiateur sur une prise connectée sous climat. Ils quittent leur propre tuile. Pour une catégorie à vous, ajoutez un nouveau nom sous « Domaines supplémentaires » et remplissez-la ici.",
   editor_room_entities_hint: "Les appareils décochés disparaissent de la tuile et sont ignorés lors du basculement.",
   editor_room_category_tap: "Appui sur une tuile",
   editor_room_category_picker_mode: "Ouvrir le sélecteur d'appareils",

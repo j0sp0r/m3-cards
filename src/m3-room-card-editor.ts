@@ -200,7 +200,17 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       counts.set(domain, (counts.get(domain) ?? 0) + 1);
     }
     const known = ROOM_CATEGORIES.map((c) => c.domain);
+    // Gathered devices count where they go (#171), and an own category named
+    // in extra_domains is listed before it holds any, so it can be filled.
+    for (const c of cfg.categories ?? []) {
+      for (const id of c.add_entities ?? []) {
+        const own = id.split(".", 1)[0];
+        if (counts.has(own)) counts.set(own, counts.get(own)! - (areaEntityIds(this.hass, cfg.area).includes(id) ? 1 : 0));
+        counts.set(c.domain, (counts.get(c.domain) ?? 0) + 1);
+      }
+    }
     const extra = cfg.extra_domains ?? [];
+    for (const d of extra) if (!known.includes(d) && !counts.has(d)) counts.set(d, 0);
     const offered = [...known, ...extra.filter((d) => !known.includes(d))];
     const ordered = [
       ...(cfg.category_order ?? []).filter((d) => offered.includes(d)),
@@ -292,14 +302,16 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
   }
 
   private _categoryValueChanged(domain: string, ev: CustomEvent): void {
-    const { tile_name, only_entities, ...rest } = ev.detail.value as Record<string, unknown>;
+    const { tile_name, only_entities, gather_entities, ...rest } = ev.detail.value as Record<string, unknown>;
     if (rest.active_style === "tint") delete rest.active_style;
     if (rest.category_picker_mode === "inherit") rest.category_picker_mode = undefined;
     const only = Array.isArray(only_entities) && only_entities.length ? (only_entities as string[]) : undefined;
+    const added = Array.isArray(gather_entities) && gather_entities.length ? (gather_entities as string[]) : undefined;
     this._patchCategory(domain, {
       ...rest,
       name: tile_name as string,
       entities: only,
+      add_entities: added,
     } as Partial<RoomCategoryConfig>);
   }
 
@@ -645,6 +657,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       category_picker_mode: "editor_room_category_picker_mode",
       badge: "editor_room_badge",
       active_entity: "editor_room_active_entity",
+      gather_entities: "editor_room_add_entities",
       active_style: "editor_room_active_style",
       active_icon: "editor_room_active_icon",
       tile_name: "editor_room_tile_name",
@@ -984,6 +997,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                       tap_action: this._override(domain)?.tap_action,
                       category_picker_mode: this._override(domain)?.category_picker_mode ?? "inherit",
                       only_entities: this._override(domain)?.entities ?? [],
+                      gather_entities: this._override(domain)?.add_entities ?? [],
                       active_entity: this._override(domain)?.active_entity ?? "",
                       active_style: this._override(domain)?.active_style ?? "tint",
                       active_icon: this._override(domain)?.active_icon ?? "",
@@ -1011,6 +1025,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                         name: "only_entities",
                         selector: { entity: { multiple: true, include_entities: this._entitiesOf(domain) } },
                       },
+                      { name: "gather_entities", selector: { entity: { multiple: true } } },
                       { name: "active_entity", selector: { entity: {} } },
                       {
                         name: "active_style",
@@ -1030,6 +1045,8 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                     .computeHelper=${(s: { name: string }) =>
                       s.name === "only_entities"
                         ? this._t("editor_room_only_entities_helper")
+                        : s.name === "gather_entities"
+                          ? this._t("editor_room_add_entities_helper")
                         : s.name === "active_entity"
                           ? this._t("editor_room_active_entity_helper")
                           : undefined}

@@ -95,6 +95,7 @@ import { roomCardConditionEntities, roomCardVisible } from "./shared/room-cards"
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { M3SheetBase } from "./shared/sheet-base";
+import { domainOf, groupByCategory } from "./shared/room-categories";
 import { pillChevronStyles, renderPillChevron } from "./shared/fold-arrow";
 
 const EASING = unsafeCSS(STANDARD_EASING);
@@ -503,6 +504,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         ...(cfg.door_entities ?? []),
         ...(cfg.power_entities ?? []),
         ...(cfg.categories ?? []).map((c) => c.active_entity),
+        ...(cfg.categories ?? []).flatMap((c) => c.add_entities ?? []),
         ...roomCardConditionEntities(cfg.cards),
         ...(this._manual ? this._manualEntities() : []),
       );
@@ -602,7 +604,10 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
   private _domainOrder(): string[] {
     const cfg = this._config;
     const known = ROOM_CATEGORIES.map((c) => c.domain);
-    const extra = (cfg?.extra_domains ?? []).filter(
+    // A category that gathers devices of its own (#171) is shown even when
+    // no entity of the area carries its domain.
+    const gathering = (cfg?.categories ?? []).filter((c) => c.add_entities?.length).map((c) => c.domain);
+    const extra = [...new Set([...(cfg?.extra_domains ?? []), ...gathering])].filter(
       (d): d is string => !!d && !known.includes(d),
     );
     const all = [...known, ...extra];
@@ -620,11 +625,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     const cfg = this._config;
     if (!cfg || !this.hass) return [];
     const hidden = new Set(cfg.hidden_categories ?? []);
-    const byDomain = new Map<string, string[]>();
-    for (const id of this._areaEntities) {
-      const domain = id.split(".", 1)[0];
-      byDomain.set(domain, [...(byDomain.get(domain) ?? []), id]);
-    }
+    const byDomain = groupByCategory(this._areaEntities, cfg.categories, new Set(cfg.excluded_entities ?? []));
 
     const out: Category[] = [];
     for (const domain of this._domainOrder()) {
@@ -635,7 +636,8 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       const def = this._defFor(domain);
       const live = entities.filter((id) => !UNAVAILABLE.has(this.hass!.states[id]?.state ?? ""));
-      const deviceActive = live.filter((id) => this._isActive(domain, this.hass!.states[id])).length;
+      // Each device by its own kind: a plug gathered under climate is on when it is on.
+      const deviceActive = live.filter((id) => this._isActive(domainOf(id), this.hass!.states[id])).length;
       // An entity of its own decides, where one is set (#131): the floor
       // heating's relay, not the thermostat that is in heat mode all winter.
       const own = override?.active_entity;
@@ -782,7 +784,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     }
     const stateObj = this.hass?.states[live[0]];
     if (!stateObj) return "—";
-    return this._singleBadge(domain, stateObj);
+    return this._singleBadge(domainOf(live[0]) || domain, stateObj);
   }
 
   private _singleBadge(domain: string, stateObj: HassEntity): string {
@@ -1056,9 +1058,14 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       this._moreInfo(category.live[0] ?? category.entities[0]);
       return;
     }
-    const domain = category.def.toggle === "cover" ? "cover" : "homeassistant";
+    const domain = this._toggleDomain(category);
     // Every live entity of the category, so one tap does what the tile shows.
     this.hass.callService(domain, "toggle", { entity_id: category.live });
+  }
+
+  /** `cover` only while every device of the tile is a cover; a gathered plug needs homeassistant (#171). */
+  private _toggleDomain(category: Category): "cover" | "homeassistant" {
+    return category.def.toggle === "cover" && category.live.every((id) => domainOf(id) === "cover") ? "cover" : "homeassistant";
   }
 
   private _moreInfo(entityId?: string): void {
@@ -1166,14 +1173,14 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
   private _toggleOne(category: Category, entityId: string): void {
     if (!this.hass) return;
-    const domain = category.def.toggle === "cover" ? "cover" : "homeassistant";
+    const domain = this._toggleDomain(category);
     this.hass.callService(domain, "toggle", { entity_id: entityId });
   }
 
   private _setAll(category: Category, on: boolean): void {
     if (!this.hass || category.live.length === 0) return;
-    const domain = category.def.toggle === "cover" ? "cover" : "homeassistant";
-    const service = category.def.toggle === "cover" ? (on ? "open_cover" : "close_cover") : on ? "turn_on" : "turn_off";
+    const domain = this._toggleDomain(category);
+    const service = domain === "cover" ? (on ? "open_cover" : "close_cover") : on ? "turn_on" : "turn_off";
     this.hass.callService(domain, service, { entity_id: category.live });
   }
 
@@ -1242,7 +1249,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         ${category.entities.map((id, index) => {
           const stateObj = this.hass?.states[id];
           const dead = !stateObj || UNAVAILABLE.has(stateObj.state);
-          const on = !dead && this._isActive(category.domain, stateObj);
+          const on = !dead && this._isActive(domainOf(id), stateObj);
           const name = (stateObj?.attributes?.friendly_name as string | undefined) ?? id;
           return html`
             <div
@@ -1269,7 +1276,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
               <span
                 class="sheet-state"
                 style=${on ? `color: ${activeStateInk};` : ""}
-                >${dead ? "—" : this._singleBadge(category.domain, stateObj!)}</span
+                >${dead ? "—" : this._singleBadge(domainOf(id), stateObj!)}</span
               >
               <button
                 class="sheet-info"
