@@ -42,6 +42,7 @@ import {
   CAMERA_PERSON_COLOR,
   CAMERA_RING_COLOR,
   CAMERA_STAGE_RADIUS,
+  CAMERA_FULLSCREEN_SWITCH_MS,
   DEFAULT_CAMERA_EVENTS_HOURS,
   DEFAULT_CAMERA_LIVE_IDLE_S,
   DEFAULT_CAMERA_MAX_EVENTS,
@@ -248,6 +249,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   private _observer?: IntersectionObserver;
   private _onScreen = true;
   private _tabVisible = true;
+  /** Until when a switch into or out of full screen is under way (#175). */
+  private _fsSwitchUntil = 0;
+  private _fsSwitchTimer?: number;
 
   public setConfig(config: M3CameraCardConfig): void {
     const cameras = normalizeCameras(config);
@@ -316,7 +320,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     }
     // "just now", "3 min ago" and the end of a detection move on with the clock.
     this._clockTimer = window.setInterval(() => {
-      if (this._onScreen && this._tabVisible) this._now = Date.now();
+      if (this._visibleNow) this._now = Date.now();
     }, 15_000);
     this._restartRefresh();
   }
@@ -326,6 +330,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     document.removeEventListener("visibilitychange", this._onDocVisibility);
     document.removeEventListener("fullscreenchange", this._onFullscreenChange);
     this._inFullscreen = false;
+    if (this._fsSwitchTimer !== undefined) window.clearTimeout(this._fsSwitchTimer);
+    this._fsSwitchTimer = undefined;
     this._observer?.disconnect();
     this._observer = undefined;
     this._controller.stop();
@@ -355,9 +361,29 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._syncVisibility();
   };
 
+  /**
+   * Whether the card can be seen. In full screen the card's own box may not
+   * intersect anything, so it counts as on screen; while full screen opens or
+   * closes, a hidden page is not believed either (#175).
+   */
+  private get _visibleNow(): boolean {
+    const switching = Date.now() < this._fsSwitchUntil;
+    return (this._onScreen || this._inFullscreen || switching) && (this._tabVisible || switching);
+  }
+
+  /** A switch into or out of full screen begins: hold off, then look again. */
+  private _markFullscreenSwitch(): void {
+    this._fsSwitchUntil = Date.now() + CAMERA_FULLSCREEN_SWITCH_MS;
+    if (this._fsSwitchTimer !== undefined) window.clearTimeout(this._fsSwitchTimer);
+    this._fsSwitchTimer = window.setTimeout(() => {
+      this._fsSwitchTimer = undefined;
+      this._syncVisibility();
+    }, CAMERA_FULLSCREEN_SWITCH_MS + 50);
+  }
+
   /** Off screen or in a background tab: no stream, no refresh. */
   private _syncVisibility(): void {
-    const visible = this._onScreen && this._tabVisible;
+    const visible = this._visibleNow;
     this._controller.setVisible(visible);
     if (visible) {
       this._now = Date.now();
@@ -372,7 +398,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const seconds = this._config?.snapshot_refresh ?? DEFAULT_CAMERA_SNAPSHOT_REFRESH_S;
     if (seconds <= 0) return;
     this._refreshTimer = window.setInterval(() => {
-      if (!this._onScreen || !this._tabVisible || this._live) return;
+      if (!this._visibleNow || this._live) return;
       if (this._frozen) {
         this._tick++;
         this._preloadStill();
@@ -948,6 +974,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   };
 
   private _onFullscreenChange = (): void => {
+    this._markFullscreenSwitch();
     this._inFullscreen = !!this.shadowRoot?.fullscreenElement;
     if (!this._inFullscreen) this._resetZoom();
   };
@@ -1062,6 +1089,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
   private _fullscreen = (e: Event): void => {
     e.stopPropagation();
+    this._markFullscreenSwitch();
     if (this.shadowRoot?.fullscreenElement) {
       void document.exitFullscreen?.().catch(() => undefined);
       return;

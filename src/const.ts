@@ -3617,6 +3617,12 @@ export const USAGE_STAGGER_TOTAL_MS = 240;
 
 export const DEFAULT_CAMERA_RADIUS = RADIUS.card;
 export const CAMERA_STAGE_RADIUS = 22;
+/**
+ * How long after entering or leaving full screen a reported loss of
+ * visibility is not believed: the Android app's WebView reports the page
+ * hidden or the card off screen while it switches (#175).
+ */
+export const CAMERA_FULLSCREEN_SWITCH_MS = 1500;
 export const CAMERA_DEFAULT_ICON = "mdi:cctv";
 export const CAMERA_DOORBELL_ICON = "mdi:doorbell-video";
 export const DEFAULT_CAMERA_EVENTS_HOURS = 24;

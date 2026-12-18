@@ -18,6 +18,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Camera card** — live keeps playing when going full screen in the Android
+  app: while full screen opens or closes, the page briefly reported as hidden
+  no longer stops the stream, and in full screen the card counts as on screen
+  (#175).
 - **Tap and hold** (lights overview, badge, button and chip buttons, vacuum,
   climate overview) — a press is dropped when the page loses focus or
   visibility, as when Android's home or recents swipe starts on a tile, and a
