@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { afterEach, describe, expect, it } from "vitest";
 import { localize, type CustomTranslationRegistry, type TranslationKey } from "./localize";
+import fr from "./translations/fr";
 import nlBe from "./translations/nl-be";
 import pl from "./translations/pl";
 import ptPt from "./translations/pt-pt";
@@ -151,7 +152,7 @@ describe("user translations (window.m3CardsTranslations)", () => {
     expect(localize("energy_weekday_today", "de")).toBe("Heute");
     expect(localize("energy_weekday_today", "de-AT")).toBe("Heute");
     expect(localize("energy_weekday_today", "en")).toBe("Today");
-    expect(localize("energy_weekday_today", "fr")).toBe("Today");
+    expect(localize("energy_weekday_today", "es")).toBe("Today");
     expect(localize("energy_weekday_today")).toBe("Today");
   });
 
@@ -187,9 +188,9 @@ describe("user translations (window.m3CardsTranslations)", () => {
   });
 
   it("a partial map overrides its keys and leaves the rest in English", () => {
-    register({ fr: { energy_weekday_today: "Aujourd'hui" } });
-    expect(localize("energy_weekday_today", "fr")).toBe("Aujourd'hui");
-    expect(localize("multigraph_summary_mean", "fr")).toBe("Average");
+    register({ es: { energy_weekday_today: "Hoy" } });
+    expect(localize("energy_weekday_today", "es")).toBe("Hoy");
+    expect(localize("multigraph_summary_mean", "es")).toBe("Average");
     // Other languages are not touched.
     expect(localize("energy_weekday_today", "en")).toBe("Today");
     expect(localize("energy_weekday_today", "de")).toBe("Heute");
@@ -217,22 +218,22 @@ describe("user translations (window.m3CardsTranslations)", () => {
   });
 
   it("ignores values that are not strings, and a registry that is not an object", () => {
-    register({ fr: { energy_weekday_today: 42, multigraph_summary_mean: { text: "Gemiddeld" }, energy_hour_now: null } });
-    expect(localize("energy_weekday_today", "fr")).toBe("Today");
-    expect(localize("multigraph_summary_mean", "fr")).toBe("Average");
-    expect(localize("energy_hour_now", "fr")).toBe("Now");
+    register({ es: { energy_weekday_today: 42, multigraph_summary_mean: { text: "Media" }, energy_hour_now: null } });
+    expect(localize("energy_weekday_today", "es")).toBe("Today");
+    expect(localize("multigraph_summary_mean", "es")).toBe("Average");
+    expect(localize("energy_hour_now", "es")).toBe("Now");
 
-    register({ fr: "Vandaag" });
-    expect(localize("energy_weekday_today", "fr")).toBe("Today");
+    register({ es: "Hoy" });
+    expect(localize("energy_weekday_today", "es")).toBe("Today");
 
-    scope.m3CardsTranslations = "fr";
-    expect(localize("energy_weekday_today", "fr")).toBe("Today");
+    scope.m3CardsTranslations = "es";
+    expect(localize("energy_weekday_today", "es")).toBe("Today");
   });
 
   it("reads the registry at call time, so translations that load after the bundle still apply", () => {
-    expect(localize("energy_weekday_today", "fr")).toBe("Today");
-    register({ fr: { energy_weekday_today: "Aujourd’hui" } });
-    expect(localize("energy_weekday_today", "fr")).toBe("Aujourd’hui");
+    expect(localize("energy_weekday_today", "es")).toBe("Today");
+    register({ es: { energy_weekday_today: "Hoy" } });
+    expect(localize("energy_weekday_today", "es")).toBe("Hoy");
   });
 });
 
@@ -300,6 +301,28 @@ describe("Chinese translation", () => {
       const english = localize(key, "en").match(tokens) ?? [];
       const chinese = localize(key, "zh").match(tokens) ?? [];
       return english.sort().join() !== chinese.sort().join();
+    });
+    expect(mismatches).toEqual([]);
+  });
+});
+
+describe("French translation", () => {
+  it.each(["fr", "fr-FR", "fr-CA", "fr-BE", "fr-CH", "FR-fr"])("selects French for %s", (language) => {
+    expect(localize("energy_weekday_today", language)).toBe(fr.energy_weekday_today);
+    expect(localize("editor_entity", language)).toBe(fr.editor_entity);
+  });
+
+  it("every key it defines exists in the English table, so nothing renders as its own key", () => {
+    const unknown = (Object.keys(fr) as TranslationKey[]).filter((key) => localize(key, "en") === key);
+    expect(unknown).toEqual([]);
+  });
+
+  it("preserves the placeholders and Jinja delimiters used by the English strings", () => {
+    const tokens = /\{[a-z_]+\}|\[\[[a-z_]+\]\]|\{\{|\}\}|\{%|%\}/g;
+    const mismatches = (Object.keys(fr) as TranslationKey[]).filter((key) => {
+      const english = localize(key, "en").match(tokens) ?? [];
+      const french = localize(key, "fr").match(tokens) ?? [];
+      return english.sort().join() !== french.sort().join();
     });
     expect(mismatches).toEqual([]);
   });

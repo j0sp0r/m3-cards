@@ -12,7 +12,7 @@ describe("departure duration", () => {
     expect(formatDepartureDuration(minutes, "uk-UA")).toBe(text);
   });
 
-  it.each(["de", "en", "nl-BE", "pl", "pt-PT"])("uses the units of %s", (language) => {
+  it.each(["de", "en", "fr", "nl-BE", "pl", "pt-PT"])("uses the units of %s", (language) => {
     const units = [[1, "day"], [1, "hour"], [5, "minute"]] as const;
     const expected = units.map(([value, unit]) => new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay: "short" }).format(value));
     expect(formatDepartureDuration(1505, language)).toBe(expected.join(" "));

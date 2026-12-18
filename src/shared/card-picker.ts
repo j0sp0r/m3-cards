@@ -1,5 +1,6 @@
 import { resolveLang } from "../localize";
 import { germanCardDescriptions } from "../translations/de-card-descriptions";
+import { frenchBadgeDescriptions, frenchCardDescriptions } from "../translations/fr-card-descriptions";
 import { dutchBeCardDescriptions } from "../translations/nl-be-card-descriptions";
 import { polishCardDescriptions } from "../translations/pl-card-descriptions";
 import { portuguesePtCardDescriptions } from "../translations/pt-pt-card-descriptions";
@@ -26,7 +27,8 @@ export function localizeCardPickerDescriptions(): void {
     const portuguesePt = portuguesePtCardDescriptions.get(entry.type);
     const german = germanCardDescriptions.get(entry.type);
     const chinese = chineseCardDescriptions.get(entry.type);
-    if (!ukrainian && !dutchBe && !polish && !portuguesePt && !german && !chinese) continue;
+    const french = frenchCardDescriptions.get(entry.type) ?? frenchBadgeDescriptions.get(entry.type);
+    if (!ukrainian && !dutchBe && !polish && !portuguesePt && !german && !chinese && !french) continue;
     const original = Object.getOwnPropertyDescriptor(entry, "description");
     if (!original?.configurable || typeof original.value !== "string") continue;
 
@@ -44,6 +46,7 @@ export function localizeCardPickerDescriptions(): void {
         if (lang === "pt-PT" && portuguesePt) return portuguesePt;
         if (lang === "de" && german) return german;
         if (lang === "zh" && chinese) return chinese;
+        if (lang === "fr" && french) return french;
         return fallback;
       },
       set(value: string | undefined) {
