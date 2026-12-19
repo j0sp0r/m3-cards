@@ -40,11 +40,17 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **Waste card, solar battery card** — with `expand_on_tap`, the compact
+  card now opens and closes as one moving surface: the frame eases to its
+  new size and corners and the content comes in, instead of switching in
+  a single frame.
 - **Ukrainian** — complete again for everything 2.19.0 added (PR #178,
   thanks @rodion981).
 
 ### Fixed
 
+- **Waste card, solar battery card** — a pill beside a taller card in the
+  same grid row was stretched to that card's height; it keeps its own.
 - **Timer card** — with `hide_when_empty` it stays visible while the
   dashboard is edited, as the media card does (#174).
 - **Camera card** — live keeps playing when going full screen in the Android

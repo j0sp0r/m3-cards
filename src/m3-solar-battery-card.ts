@@ -177,7 +177,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     if (this._morph) {
-      playExpandMorph(this.renderRoot, this._morph, shouldAnimate(this._config?.animation));
+      void playExpandMorph(this.renderRoot, this._morph, shouldAnimate(this._config?.animation));
       this._morph = undefined;
     }
   }
@@ -893,6 +893,9 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       ha-card.compact-host.pill {
         width: fit-content;
         max-width: 100%;
+        /* A pill keeps its own height when Home Assistant stretches the
+           card to a taller neighbour in the same grid row. */
+        height: auto;
       }
       .card-inner.compact.pill {
         flex-direction: row;

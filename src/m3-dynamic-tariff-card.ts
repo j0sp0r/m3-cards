@@ -150,10 +150,12 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
   }
 
   public getGridOptions(): LovelaceGridOptions {
-    const l = this._showFull ? "full" : this._layout;
-    if (l === "row") return { columns: 12, rows: 1, min_columns: 6 };
-    if (l === "tile") return { columns: 6, rows: 3, min_columns: 4 };
-    if (l === "pill") return { columns: 6, rows: 1, min_columns: 3 };
+    // The same whether folded or open, and always as tall as the content:
+    // Home Assistant picks up a change of these only later, and a card that
+    // opens into a fixed row count first stays that tall, then jumps.
+    const l = this._layout;
+    if (l === "tile") return { columns: 6, rows: "auto", min_columns: 4 };
+    if (l === "pill") return { columns: 6, rows: "auto", min_columns: 3 };
     return { columns: 12, rows: "auto", min_columns: 6 };
   }
 
@@ -204,7 +206,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     this._maybeFetch();
     const motion = shouldAnimate(this._config?.animation);
     if (this._morph) {
-      playExpandMorph(this.renderRoot, this._morph, motion);
+      void playExpandMorph(this.renderRoot, this._morph, motion);
       this._morph = undefined;
     }
     this._growBars(motion);
@@ -1206,6 +1208,9 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       ha-card.compact-host.pill {
         width: fit-content;
         max-width: 100%;
+        /* A pill keeps its own height when Home Assistant stretches the
+           card to a taller neighbour in the same grid row. */
+        height: auto;
       }
       .card-inner.compact.pill {
         flex-direction: row;

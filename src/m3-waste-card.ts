@@ -147,7 +147,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
     super.updated(changed);
     this._maybeFetchCalendar();
     if (this._morph) {
-      playExpandMorph(this.renderRoot, this._morph, shouldAnimate(this._config?.animation));
+      void playExpandMorph(this.renderRoot, this._morph, shouldAnimate(this._config?.animation));
       this._morph = undefined;
     }
   }
@@ -1183,6 +1183,9 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       ha-card.compact-host.pill {
         width: fit-content;
         max-width: 100%;
+        /* A pill keeps its own height when Home Assistant stretches the
+           card to a taller neighbour in the same grid row. */
+        height: auto;
       }
       .card-inner.compact.pill {
         flex-direction: row;

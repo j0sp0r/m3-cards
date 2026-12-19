@@ -35,13 +35,20 @@ export function snapshotCard(root: ParentNode): MorphSnapshot | undefined {
 
 /**
  * Eases the new frame from the snapshot's shape to its own and lets its
- * blocks come in. Call once the switch has rendered (in `updated`). Nothing
- * moves under reduced motion or with `animation: off`.
+ * blocks come in. Call once the switch has rendered (in `updated`); no need
+ * to await it. Nothing moves under reduced motion or with `animation: off`.
  */
-export function playExpandMorph(root: ParentNode, before: MorphSnapshot | undefined, allowed: boolean): void {
+export async function playExpandMorph(root: ParentNode, before: MorphSnapshot | undefined, allowed: boolean): Promise<void> {
   if (!before || !allowed || isReducedMotion()) return;
   const card = root.querySelector("ha-card");
   if (!(card instanceof HTMLElement) || typeof card.animate !== "function") return;
+  // Home Assistant's ha-card is a Lit element: a new one shows its content
+  // only after its own first render. Measured before that it is an empty
+  // frame. Its render settles in microtasks, so waiting for it still comes
+  // before the next frame is painted.
+  const pending = (card as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete;
+  if (pending) await pending.catch(() => undefined);
+  if (!card.isConnected) return;
   const r = card.getBoundingClientRect();
   if (!r.width || !r.height) return;
   const radius = getComputedStyle(card).borderRadius;
