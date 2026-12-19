@@ -229,7 +229,7 @@ chevron, since the header no longer folds anything — see "Tapping the header".
 | `battery_threshold` | number | `20` | Threshold (%) below which the battery chip appears |
 | `hidden_modes` | string[] | `[]` | HVAC modes that are hidden as a pill despite entity support |
 | `glass_background` | boolean | `true` | Frosted glass background (off for solid themes) |
-| `animations` | boolean | `true` | Shape-morph/press animations; `false` disables all transitions |
+| `animation` | `auto` \| `on` \| `off` | `auto` | Shape-morph/press animations; `off` disables all transitions, `auto` respects `prefers-reduced-motion`. The old `animations: false` still reads as `off` |
 | `unavailable_style` | `dimmed` \| `normal` \| `hidden` | `dimmed` | Display when the entity is `unavailable`/`unknown`: `dimmed` (greyed out, not tappable, as before), `normal` (normal display, mode pills/stepper stay tappable), or `hidden` (card is fully hidden) |
 | `height` | number (px) | – (automatic) | Fixed minimum card height. See [Equal-height tiles](#equal-height-tiles) |
 | `radius` | number (px) | `32` | Card corner radius (editor offers Square/Slightly rounded/Round/Custom) |

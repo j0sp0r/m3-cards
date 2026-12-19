@@ -1,3 +1,4 @@
+import { migrateAnimationsField } from "./shared/config-migration";
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -44,7 +45,9 @@ export class M3ClimateCardEditor
   @state() private _appearance: AppearanceState = { showCustomRadius: false, showCorners: false, cornerCustom: {} };
 
   public setConfig(config: M3ClimateCardConfig): void {
-    this._config = config;
+    // An old `animations: false` becomes `animation: "off"` here, as in the
+    // card, so the editor shows what the card does.
+    this._config = migrateAnimationsField(config);
     this._appearance = initAppearanceState(config, DEFAULT_CLIMATE_RADIUS, CLIMATE_RADIUS_PRESETS);
   }
 
@@ -208,7 +211,22 @@ export class M3ClimateCardEditor
 
   private _behaviorSchema(): SchemaEntry[] {
     return [
-      { name: "animations", selector: { boolean: {} } },
+      {
+        // `animation`, the field the card reads. This used to be the old
+        // `animations` boolean, which the card ignores once `animation` is set:
+        // the switch then showed the wrong state and toggling it did nothing.
+        name: "animation",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "auto", label: this._t("editor_progress_animation_auto") },
+              { value: "on", label: this._t("editor_progress_animation_on") },
+              { value: "off", label: this._t("editor_progress_animation_off") },
+            ],
+          },
+        },
+      },
       {
         name: "unavailable_style",
         selector: {
@@ -266,7 +284,7 @@ export class M3ClimateCardEditor
       hidden_modes: "editor_hidden_modes",
       temperature_chip_placement: "editor_temperature_chip_placement",
       height: "editor_height",
-      animations: "editor_animations",
+      animation: "editor_progress_animation",
       unavailable_style: "editor_unavailable_style",
       ...radiusLabelMap,
     };
@@ -395,7 +413,7 @@ export class M3ClimateCardEditor
     };
 
     const behaviorData = {
-      animations: this._config.animations ?? true,
+      animation: this._config.animation ?? "auto",
       unavailable_style: this._config.unavailable_style ?? "dimmed",
       height: this._config.height,
     };
