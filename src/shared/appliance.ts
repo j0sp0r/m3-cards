@@ -286,3 +286,20 @@ export function doneMoment(
   const watched = changed - remembered.lastSeen <= DONE_WATCH_GAP_MS;
   return watched && remembered.at < changed ? remembered.at : changed;
 }
+
+/**
+ * Whether the header draws the status pill. Ready and done have one unless it
+ * is switched off. A running machine shows its remaining time there instead,
+ * so it gets the pill only for own `status_chip` text and only while there is
+ * no time to show: a fridge or a sensor that is never idle is "running" for
+ * good, and its configured chip never appeared (#188).
+ */
+export function showsStatusChip(
+  phase: "ready" | "running" | "done",
+  cfg: { show_status_chip?: boolean; status_chip?: string },
+  hasRemaining: boolean,
+): boolean {
+  if (cfg.show_status_chip === false) return false;
+  if (phase !== "running") return true;
+  return !!cfg.status_chip && !hasRemaining;
+}

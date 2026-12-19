@@ -1255,6 +1255,9 @@ weg ist.
       ist die Benachrichtigung gesperrt mit Hinweis
 - [ ] `name_wrap: true` (#40) in halber Breite mit Status-Pill: der Name nimmt
       zwei Zeilen statt „…“
+- [ ] Eine Entität, die nie in Ruhe ist (Kühlschrank-Temperatur), mit
+      `status_chip` (#188): die Pill zeigt den eigenen Text mit dem Icon der
+      Regel. Läuft eine Maschine mit Restzeit, steht dort weiter die Zeit
 
 ## M3 Detail Card und `detail_mode: sheet`
 

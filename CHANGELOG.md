@@ -33,6 +33,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Appliance card** — `status_chip` never showed for an entity that is never
+  idle or done, a fridge's temperature say: the card counts it as running, and
+  a running machine had no pill. It now gets one with the own text whenever
+  there is no remaining time to show there (#188).
 - **Solar battery card: the bars no longer overshoot** the reading on their
   way to it.
 - **Button card: `confirmation` is honoured.** An action set to ask first ran
