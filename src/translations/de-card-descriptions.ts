@@ -39,5 +39,7 @@ export const germanCardDescriptions = new Map<string, string>([
   ["m3-top-consumers-card", "Ein Material-3-Ranking der größten Einzelverbraucher aus dem Energie-Dashboard."],
   ["m3-updates-card", "Übersicht aller verfügbaren Updates (Core, OS, Supervisor, Add-ons, HACS, Firmware) mit Statuszeile und Install-Buttons."],
   ["m3-waste-card", "Eine Material-3-Karte für Abfuhrtermine mit Hero, Zwei-Wochen-Zeitleiste und optionalem Erinnerungs-Modus mit Rausstell-Quittierung."],
+  ["m3-dynamic-tariff-card", "Dynamische Strompreise von Tibber, Nord Pool, EPEX Spot oder aWATTar: heute und morgen, die aktuelle Stufe und das günstigste Zeitfenster."],
+  ["m3-plant-card", "Pflanzen und ihre Bodenfeuchte: die durstigsten oben, wie lange sie schon trocken sind, und ein Ventil zum Gießen."],
   ["m3-weather-card", "Wetterkarte mit Stundenverlauf, Temperaturkurve, Niederschlag und Tagesvorhersage."],
 ]);

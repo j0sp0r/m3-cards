@@ -3590,6 +3590,47 @@ export const DEFAULT_TARIFF_RADIUS = RADIUS.card;
 export const DEFAULT_TARIFF_ICON = "mdi:receipt-text-outline";
 export const DEFAULT_TARIFF_BASE = PALETTE.home;
 export const DEFAULT_TARIFF_HISTORY_DAYS = 7;
+
+// ---- dynamic tariff card (#170) ----
+export const DEFAULT_DYNAMIC_TARIFF_RADIUS = RADIUS.card;
+export const DEFAULT_DYNAMIC_TARIFF_ICON = "mdi:chart-timeline-variant-shimmer";
+export const DEFAULT_DYNAMIC_TARIFF_BASE = PALETTE.home;
+/** Cheap is teal rather than green, so it stays apart from red for red-green colour blindness. */
+export const DYNAMIC_TARIFF_COLORS = {
+  cheap: PALETTE.dryAuto,
+  average: PALETTE.light,
+  expensive: PALETTE.heat,
+  negative: PALETTE.cool,
+} as const;
+export const DEFAULT_DYNAMIC_TARIFF_WINDOW = 3;
+/** The "now" marker moves on with the clock. */
+export const DYNAMIC_TARIFF_TICK_MS = 60_000;
+/** A price service is asked again this often; tomorrow's prices come out around 13:00. */
+export const DYNAMIC_TARIFF_SERVICE_REFRESH_MS = 30 * 60_000;
+export const DYNAMIC_TARIFF_CHART_HEIGHT_PX = 132;
+/** Bars in the tile's strip of coming hours. */
+export const DYNAMIC_TARIFF_STRIP_SLOTS = 12;
+export const DYNAMIC_TARIFF_TILE_MIN_HEIGHT_PX = 160;
+
+// ---- plant card (#165) ----
+export const DEFAULT_PLANT_RADIUS = RADIUS.card;
+export const DEFAULT_PLANT_ICON = "mdi:flower-outline";
+export const DEFAULT_PLANT_THRESHOLD = 30;
+export const DEFAULT_PLANT_OVERDUE_HOURS = 24;
+export const PLANT_COLORS = {
+  ok: PALETTE.ok,
+  dry: PALETTE.solar,
+  overdue: PALETTE.heat,
+  wet: PALETTE.cool,
+  unknown: PALETTE.off,
+} as const;
+/** The moisture well in a row. */
+export const PLANT_WELL_PX = 42;
+/** How far back "dry since" looks. */
+export const PLANT_HISTORY_DAYS = 14;
+/** "Dry since" is asked again this often, and whenever a plant goes dry or recovers. */
+export const PLANT_HISTORY_REFRESH_MS = 30 * 60_000;
+export const PLANT_TILE_MIN_HEIGHT_PX = 160;
 export const TARIFF_REFRESH_MS = 5 * 60_000;
 
 // ---- Energy usage card ------------------------------------------------------

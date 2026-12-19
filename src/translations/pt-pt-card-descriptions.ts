@@ -57,6 +57,8 @@ export const portuguesePtCardDescriptions = new Map([
   ["m3-supply-card", "Quantidade restante de consumíveis, estimativa de duração e reposição com um toque."],
   ["m3-system-card", "Volumes NAS, CPU, RAM e rede através de Glances ou Synology DSM, com suporte para Syncthing."],
   ["m3-tariff-card", "Consumo e custo por tarifa, com indicação da tarifa ativa."],
+  ["m3-dynamic-tariff-card", "Preços dinâmicos de eletricidade da Tibber, Nord Pool, EPEX Spot ou aWATTar: hoje e amanhã, o nível atual e a janela mais barata."],
+  ["m3-plant-card", "Plantas e a humidade do solo: as mais sedentas em cima, há quanto tempo estão secas e uma válvula para as regar."],
   ["m3-time-card", "Seletor de hora para um auxiliar de data e hora."],
   ["m3-todo-card", "Listas de compras e de tarefas, com botões para adicionar itens rapidamente."],
   ["m3-top-consumers-card", "Classificação dos maiores consumidores de energia, por kWh ou por custo."],

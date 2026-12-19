@@ -8,6 +8,16 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Dynamic tariff card** (new) — hourly prices from Tibber, Nord Pool, EPEX
+  Spot or aWATTar, from a sensor's attributes or a service: the price now and
+  its level, how long it lasts, a chart with the cheapest window, the peak
+  and the average, today, tomorrow or the next 24 hours. Levels relative to
+  the day's average or fixed, negative prices below zero, compact sizes, and
+  a notification when the cheapest window begins (#170).
+- **Plant card** (new) — every plant's soil moisture, the thirstiest on top,
+  how long each has been dry, overdue and too-wet states, grouping by room
+  with its climate, a valve per plant or per area, compact sizes, and a
+  notification for plants dry too long (#165).
 - **Power list card** — `energy_untracked` (with `source: energy`): a device
   the Energy dashboard has others included in, a main plug with single plugs
   behind it, shows only the power those leave untracked (#185).

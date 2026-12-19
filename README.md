@@ -9,7 +9,7 @@
 Material 3–inspired, native Lovelace cards for Home Assistant — built with
 TypeScript + [Lit](https://lit.dev), **without** any dependency on
 `button-card`, `card-mod`, `mod-card`, or `stack-in-card`. A single bundle
-(`m3-cards.js`) registers **67 cards**, all sharing one design language.
+(`m3-cards.js`) registers **69 cards**, all sharing one design language.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
 simulated values, scenarios and a phone view, in the browser. Nothing to install,
@@ -159,6 +159,7 @@ card links to its own page with the full documentation.
 | [Solar Battery](cards/solar-battery-card.md) | `m3-solar-battery-card` | A balcony solar battery with its own inverter: charge, forecast, solar → battery → house and the solar inputs |
 | [Tariff](cards/tariff-card.md) | `m3-tariff-card` | Use and cost over two or more tariffs (peak / off-peak), with the active one |
 | [Energy usage](cards/energy-usage-card.md) | `m3-energy-usage-card` | The energy dashboard's use per day, week or month — date selection, stacked bars, sources with costs |
+| [Dynamic tariff](cards/dynamic-tariff-card.md) | `m3-dynamic-tariff-card` | Hourly electricity prices as a chart, the current level and the cheapest window |
 
 ### 🌡️ Climate & weather
 
@@ -226,6 +227,7 @@ card links to its own page with the full documentation.
 | [Timer](cards/timer-card.md) | `m3-timer-card` | The timers of a timer list, such as a voice assistant's, with the time left, a wavy progress line, pause, +1 min and cancel |
 | [Departures](cards/departures-card.md) | `m3-departures-card` | Live public-transport departures from any transit integration, with line colours, delays, platforms and when to leave |
 | [Pet](cards/pet-card.md) | `m3-pet-card` | Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the editor |
+| [Plants](cards/plant-card.md) | `m3-plant-card` | Soil moisture of every plant, the thirstiest on top, with how long each has been dry |
 
 ### 🛠️ System & maintenance
 
@@ -742,6 +744,14 @@ Live public-transport departures from any transit integration, with line colours
 ### M3 Pet Card
 
 Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the editor → [Documentation](cards/pet-card.md)
+
+### M3 Dynamic Tariff Card
+
+Hourly electricity prices as a chart, the current level and the cheapest window → [Documentation](cards/dynamic-tariff-card.md)
+
+### M3 Plant Card
+
+Soil moisture of every plant, the thirstiest on top, with how long each has been dry → [Documentation](cards/plant-card.md)
 
 ## Development
 

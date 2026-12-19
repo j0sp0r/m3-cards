@@ -24,6 +24,25 @@ const H = (v) => ["humidity", "%", v];
 const W = (v) => ["power", "W", v];
 const B = (v) => ["battery", "%", v];
 
+/**
+ * A made-up day of hourly prices in €/kWh, shaped like a spot market with solar:
+ * cheap at night and around noon, dear in the morning and the evening.
+ */
+function dayPrices(dayOffset, seed) {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() + dayOffset);
+  return Array.from({ length: 24 }, (_, h) => {
+    const morning = Math.exp(-((h - 8) ** 2) / 3) * 0.08;
+    const evening = Math.exp(-((h - 18.5) ** 2) / 4) * 0.15;
+    const noon = -Math.exp(-((h - 13) ** 2) / 5) * 0.09;
+    const night = -Math.exp(-((h - 3.5) ** 2) / 4) * 0.06;
+    const wobble = Math.sin(h * 1.7 + seed) * 0.012;
+    const total = Math.round((0.275 + morning + evening + noon + night + wobble) * 10000) / 10000;
+    return { startsAt: new Date(start.getTime() + h * 3600e3).toISOString(), total };
+  });
+}
+
 /** device id → [name, area, model, entities: [entity_id, state, attributes]] */
 function devices() {
   const now = Date.now();
@@ -222,6 +241,25 @@ function devices() {
       sensor("sensor.utility_leak_battery", B(96), "Utility Leak Sensor Battery"),
     ]],
     water_valve: ["Main Water Valve", "utility", "Motorised valve", [["valve.main_water", "open", { friendly_name: "Main water", device_class: "water", supported_features: 3 }]]],
+    // Plants with soil moisture sensors for the plant card, two of them on a valve
+    ...Object.fromEntries([
+      ["basil", "Basil", "kitchen", 12, "mdi:leaf"],
+      ["chili", "Chili", "kitchen", 38, "mdi:chili-mild"],
+      ["monstera", "Monstera", "living_room", 48, "mdi:sprout"],
+      ["calathea", "Calathea", "living_room", 31, "mdi:leaf-circle-outline"],
+      ["fern", "Boston fern", "bathroom", 24, "mdi:leaf-maple"],
+      ["orchid", "Orchid", "bedroom", 63, "mdi:flower-tulip-outline"],
+      ["tomatoes", "Tomatoes", "garden", 27, "mdi:fruit-cherries"],
+      ["lemon", "Lemon tree", "garden", 44, "mdi:fruit-citrus"],
+      ["strawberries", "Strawberries", "garden", 55, "mdi:fruit-grapes-outline"],
+    ].map(([key, name, area, moisture, icon]) => [`plant_${key}`, [`${name} sensor`, area, "Soil moisture sensor", [
+      [`sensor.${key}_moisture`, String(moisture), { friendly_name: name, device_class: "moisture", unit_of_measurement: "%", state_class: "measurement", icon }],
+    ]]])),
+    garden_valves: ["Garden Irrigation", "garden", "Irrigation controller", [
+      ["valve.tomatoes_drip", "closed", { friendly_name: "Tomato drip line", device_class: "water", supported_features: 3 }],
+      ["valve.lemon_drip", "open", { friendly_name: "Lemon tree drip line", device_class: "water", supported_features: 3, end_time: new Date(now + 4 * 60e3).toISOString() }],
+      ["valve.garden_zone", "closed", { friendly_name: "Garden zone", device_class: "water", supported_features: 3 }],
+    ]],
     robo: ["Robo", "utility", "Robot vacuum", [["vacuum.robo", "docked", {
       friendly_name: "Robo", battery_level: 100, fan_speed: "balanced", fan_speed_list: ["quiet", "balanced", "turbo", "max"], status: "Charging", supported_features: 14204,
     }], sensor("sensor.robo_cleaning_area", ["area", "m²", 0], "Robo Cleaning Area")]],
@@ -352,6 +390,12 @@ function devices() {
       ["sensor.price_day", "0.34", { friendly_name: "Day price", unit_of_measurement: "EUR/kWh" }],
       ["sensor.price_night", "0.24", { friendly_name: "Night price", unit_of_measurement: "EUR/kWh" }],
       ["select.tariff", "HT", { friendly_name: "Tariff", options: ["HT", "NT"] }],
+      (() => {
+        const today = dayPrices(0, 1);
+        const tomorrow = dayPrices(1, 4);
+        const current = today[new Date().getHours()].total;
+        return ["sensor.electricity_price", String(current), { friendly_name: "Electricity price", unit_of_measurement: "EUR/kWh", device_class: "monetary", today, tomorrow }];
+      })(),
       ["sensor.wallbox_energy", "2210.4", { friendly_name: "Wallbox", device_class: "energy", unit_of_measurement: "kWh", state_class: "total_increasing" }],
       ["sensor.washer_energy", "312.8", { friendly_name: "Washing Machine", device_class: "energy", unit_of_measurement: "kWh", state_class: "total_increasing" }],
       ["sensor.dishwasher_energy", "401.5", { friendly_name: "Dishwasher", device_class: "energy", unit_of_measurement: "kWh", state_class: "total_increasing" }],
@@ -450,7 +494,7 @@ export const NAMES_DE = {
     "light.hallway": "Flur", "lock.front_door": "Haustür", "lock.patio_door": "Terrassentür", "sensor.patio_door_battery": "Terrassentür", "lock.garden_gate": "Gartentor", "camera.front_door": "Haustür", "camera.garden": "Garten", "camera.driveway": "Einfahrt", "binary_sensor.front_door": "Haustür", "alarm_control_panel.home": "Haus",
     "binary_sensor.smoke_hallway": "Rauchmelder", "sensor.smoke_hallway_battery": "Rauchmelder", "sensor.washer_state": "Waschmaschine",
     "sensor.washer_power": "Waschmaschine", "sensor.dryer_state": "Trockner", "sensor.dryer_power": "Trockner",
-    "binary_sensor.utility_leak": "Neben der Waschmaschine", "valve.main_water": "Hauptwasser", "light.garden": "Garten",
+    "binary_sensor.utility_leak": "Neben der Waschmaschine", "valve.main_water": "Hauptwasser", "sensor.basil_moisture": "Basilikum", "sensor.chili_moisture": "Chili", "sensor.monstera_moisture": "Monstera", "sensor.calathea_moisture": "Calathea", "sensor.fern_moisture": "Schwertfarn", "sensor.orchid_moisture": "Orchidee", "sensor.tomatoes_moisture": "Tomaten", "sensor.lemon_moisture": "Zitronenbaum", "sensor.strawberries_moisture": "Erdbeeren", "valve.tomatoes_drip": "Tropfschlauch Tomaten", "valve.lemon_drip": "Tropfschlauch Zitrone", "valve.garden_zone": "Gartenzone", "sensor.electricity_price": "Strompreis", "light.garden": "Garten",
     "sensor.outdoor_temperature": "Außentemperatur", "sensor.outdoor_humidity": "Luftfeuchte außen", "cover.garage_door": "Garagentor",
     "switch.wallbox": "Wallbox lädt", "sensor.wallbox_power": "Wallbox", "sensor.solar_power": "PV-Leistung", "sensor.grid_power": "Netz",
     "sensor.house_power": "Hausverbrauch", "sensor.battery_power": "Speicherleistung", "sensor.battery_soc": "Hausspeicher",

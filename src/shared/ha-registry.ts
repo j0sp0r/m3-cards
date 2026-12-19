@@ -181,6 +181,14 @@ export async function discoverPowerEntities(
   return discoverByDeviceClass(hass, ["sensor"], ["power"], opts);
 }
 
+/** Soil moisture sensors, for the plant card (#165). */
+export async function discoverMoistureEntities(
+  hass: HomeAssistant,
+  opts: DiscoverPowerOptions,
+): Promise<string[]> {
+  return discoverByDeviceClass(hass, ["sensor"], ["moisture"], opts);
+}
+
 export async function discoverBatteryEntities(
   hass: HomeAssistant,
   opts: DiscoverPowerOptions,

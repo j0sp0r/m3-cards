@@ -57,6 +57,8 @@ export const frenchCardDescriptions = new Map([
   ["m3-supply-card", "Consommables du foyer : quantité restante, autonomie estimée, réapprovisionnement en un appui et liste de courses."],
   ["m3-system-card", "Stockage, CPU, RAM et température de l'hôte Home Assistant via l'intégration System Monitor."],
   ["m3-tariff-card", "Consommation et coût de l'électricité sur deux tarifs ou plus (heures pleines / heures creuses), avec indication du tarif actif."],
+  ["m3-dynamic-tariff-card", "Prix dynamiques de l'électricité (Tibber, Nord Pool, EPEX Spot, aWATTar) : aujourd'hui et demain, le niveau actuel et le créneau le moins cher."],
+  ["m3-plant-card", "Les plantes et l'humidité de leur sol : les plus assoiffées en haut, depuis quand elles sont au sec, et une vanne pour les arroser."],
   ["m3-time-card", "Un sélecteur d'heure pour les entrées input_datetime : champs pas à pas à la place du sélecteur natif du navigateur, avec un bouton Appliquer."],
   ["m3-timer-card", "Les minuteurs d'une liste de minuteurs (Home Assistant 2026.12), comme ceux d'un assistant vocal : temps restant, barre de progression ondulée, pause, +1 min et annulation."],
   ["m3-todo-card", "Listes de courses et de tâches : ajout rapide, cochage avec animation de transformation et section repliable des éléments terminés."],

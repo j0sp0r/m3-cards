@@ -2921,6 +2921,143 @@ export interface M3TariffCardConfig extends DetailModeConfig, NotifyConfigBase {
   card_version?: string;
 }
 
+export interface PlantEntryConfig {
+  /** A soil moisture sensor, or a `plant.*` entity. */
+  entity: string;
+  name?: string;
+  icon?: string;
+  /** Overrides `moisture_threshold`. */
+  threshold?: number;
+  /** Overrides `moisture_max`. */
+  max?: number;
+  /** Overrides `overdue_after` (hours). */
+  overdue_after?: number;
+  /** The area, where the sensor has none. */
+  area?: string;
+  /** A valve, switch or script that waters this plant. */
+  valve?: string;
+}
+
+export interface PlantAreaConfig {
+  area: string;
+  /** Waters the whole area: "Water all" in its heading. */
+  valve?: string;
+}
+
+/** A list of plants with watering hints (#165). */
+export interface M3PlantCardConfig extends DetailModeConfig, NotifyConfigBase {
+  type: string;
+  plants?: PlantEntryConfig[];
+  /** Every soil moisture sensor, narrowed by the filters; `plants` still sets names and thresholds. */
+  auto_discover?: boolean;
+  include_area?: string[];
+  exclude_area?: string[];
+  include_floor?: string[];
+  exclude_floor?: string[];
+  include_label?: string[];
+  exclude_label?: string[];
+  exclude_entities?: string[];
+  /** Percent; below it a plant needs water. @default 30 */
+  moisture_threshold?: number;
+  /** Percent; above it a plant is too wet. Off unless set. */
+  moisture_max?: number;
+  /** Hours below the minimum before a plant counts as overdue. @default 24 */
+  overdue_after?: number;
+  /** @default thirst */
+  sort?: "thirst" | "name" | "area" | "moisture";
+  /** @default none */
+  group_by?: "none" | "area" | "floor";
+  /** Temperature and humidity of the area in its heading (grouped). @default true */
+  show_environment?: boolean;
+  /** Rows shown before "N more"; 0 all. @default 0 */
+  max_visible?: number;
+  areas?: PlantAreaConfig[];
+  /** Ask before a valve starts. @default true */
+  confirm_watering?: boolean;
+  /** As on the waste and solar battery cards. @default full */
+  layout?: "full" | "row" | "tile" | "pill";
+  expand_on_tap?: boolean;
+  tap_action?: HaActionConfig;
+  name?: string;
+  icon?: string;
+  ok_color?: string;
+  dry_color?: string;
+  overdue_color?: string;
+  wet_color?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_background?: string;
+  animation?: "auto" | "on" | "off";
+  glass_background?: boolean;
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_version?: string;
+}
+
+export type DynamicTariffView = "today" | "tomorrow" | "next_24h";
+
+/**
+ * Dynamic electricity prices (#170): Tibber, Nord Pool, EPEX Spot, aWATTar —
+ * the day's prices as a chart, the current one, the cheapest window.
+ */
+export interface M3DynamicTariffCardConfig extends DetailModeConfig, NotifyConfigBase {
+  type: string;
+  /** The price sensor: its state is the current price, its attributes the day's list. */
+  entity?: string;
+  /** Or a service that returns the prices, e.g. `tibber.get_prices`. */
+  service?: string;
+  service_data?: Record<string, unknown>;
+  /** Own attribute names for today's and tomorrow's list, where they are not the usual ones. */
+  today_attribute?: string;
+  tomorrow_attribute?: string;
+  /** Own key names within a list item. */
+  price_key?: string;
+  start_key?: string;
+  /** Multiplies every price; default 100 for €/kWh (shown as ct), else 1. */
+  price_factor?: number;
+  /** The label after the number; default ct for €/kWh, else the sensor's unit. */
+  unit?: string;
+  decimals?: number;
+  /** @default "today" */
+  default_view?: DynamicTariffView;
+  /** Hours of the cheapest window; 0 hides it. @default 3 */
+  cheapest_window?: number;
+  /** @default true */
+  show_peak?: boolean;
+  /** @default true */
+  show_legend?: boolean;
+  /** @default true */
+  show_average?: boolean;
+  /** `relative` to the day's average (± `level_percent`), or `fixed` thresholds. @default relative */
+  levels?: "relative" | "fixed";
+  /** @default 10 */
+  level_percent?: number;
+  /** In the shown unit. */
+  cheap_below?: number;
+  expensive_above?: number;
+  cheap_color?: string;
+  average_color?: string;
+  expensive_color?: string;
+  negative_color?: string;
+  /** As on the waste and solar battery cards. @default full */
+  layout?: "full" | "row" | "tile" | "pill";
+  expand_on_tap?: boolean;
+  tap_action?: HaActionConfig;
+  /** The notification: minutes before the cheapest window starts; 0 at the start. */
+  notify_advance?: number;
+  name?: string;
+  icon?: string;
+  accent_color?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_background?: string;
+  animation?: "auto" | "on" | "off";
+  glass_background?: boolean;
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_version?: string;
+}
+
 export type EnergyUsagePeriodKind = "day" | "week" | "month" | "year";
 
 export interface M3EnergyUsageCardConfig extends DetailModeConfig, NotifyConfigBase {

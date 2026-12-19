@@ -57,6 +57,8 @@ export const chineseCardDescriptions = new Map([
   ["m3-supply-card", "家庭用品管理：剩余量、可用时长、一键补货与购物清单。"],
   ["m3-system-card", "通过 System Monitor 集成显示 Home Assistant 主机的存储、CPU、内存和温度。"],
   ["m3-tariff-card", "两个及以上电价（峰/谷）下的用电与费用，并标出当前电价。"],
+  ["m3-dynamic-tariff-card", "来自 Tibber、Nord Pool、EPEX Spot 或 aWATTar 的动态电价：今天和明天、当前等级以及最便宜的时段。"],
+  ["m3-plant-card", "植物及其土壤湿度：最缺水的在最上面、已干燥多久，以及浇水阀门。"],
   ["m3-time-card", "为 input_datetime 辅助元素选择时间，用步进字段代替浏览器时间框并可应用。"],
   ["m3-timer-card", "定时器列表里的计时器，如语音助手的：剩余时间、波浪进度、暂停、+1 分钟与取消。"],
   ["m3-todo-card", "购物与待办清单：快速添加、勾选带变形动画、已完成区可折叠。"],

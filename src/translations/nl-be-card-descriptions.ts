@@ -57,6 +57,8 @@ export const dutchBeCardDescriptions = new Map([
   ["m3-supply-card", "Verbruiksartikelen: resterende voorraad, geschatte duur, bijvullen met één tik en toevoegen aan boodschappenlijst."],
   ["m3-system-card", "Opslag, CPU, RAM en temperatuur van je Home Assistant-server via System Monitor."],
   ["m3-tariff-card", "Verbruik en kosten over meerdere elektriciteitstarieven met aanduiding van het actieve tarief."],
+  ["m3-dynamic-tariff-card", "Dynamische stroomprijzen van Tibber, Nord Pool, EPEX Spot of aWATTar: vandaag en morgen, het huidige niveau en het goedkoopste tijdvenster."],
+  ["m3-plant-card", "Planten en hun bodemvocht: de dorstigste bovenaan, hoe lang ze al droog staan, en een klep om water te geven."],
   ["m3-time-card", "Tijdskiezer voor een input_datetime-helper met plus- en minknoppen en bevestigingsknop."],
   ["m3-todo-card", "Taken- en boodschappenlijsten met snelle toevoegchips, geanimeerde vinkjes en inklapbare voltooide items."],
   ["m3-top-consumers-card", "Ranglijst van de grootste stroomverbruikers op basis van het energiedashboard."],

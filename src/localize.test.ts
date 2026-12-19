@@ -81,6 +81,11 @@ const SUBSTITUTED_ELSEWHERE = new Map<string, string>([
   ["editor_tariff_notify_now", "tariffNotifyParts()"],
   ["editor_tariff_notify_until", "tariffNotifyParts()"],
   ["editor_tariff_notify_soon", "tariffNotifyParts()"],
+  // Handed to dynamicTariffNotifyParts, which fills {n}, {von}, {bis}, {preis}, {minuten}.
+  ["editor_dt_notify_now", "dynamicTariffNotifyParts()"],
+  ["editor_dt_notify_soon", "dynamicTariffNotifyParts()"],
+  // Handed to plantNotifyParts, which fills {pflanze}, {feuchte}, {min}, {stunden}.
+  ["editor_plant_notify_text", "plantNotifyParts()"],
 ]);
 
 /**

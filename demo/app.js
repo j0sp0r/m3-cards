@@ -235,6 +235,7 @@ function views() {
             { name: t("Low rate", "Niedertarif"), short: "NT", energy: "sensor.energy_night", price: "sensor.price_night" },
           ],
           schedule: [{ tariff: "NT", from: "22:00", to: "06:00" }] },
+        { type: "custom:m3-dynamic-tariff-card", entity: "sensor.electricity_price" },
         { type: "custom:m3-cost-card", price_source: "energy_dashboard", period: "month" },
       ]],
       [t("Production", "Erzeugung"), [
@@ -248,6 +249,23 @@ function views() {
       ]],
     ],
     household: [
+      [t("Plants", "Pflanzen"), [
+        { type: "custom:m3-plant-card", auto_discover: true, max_visible: 6,
+          plants: [
+            { entity: "sensor.calathea_moisture", threshold: 40 },
+            { entity: "sensor.fern_moisture", threshold: 35 },
+            { entity: "sensor.tomatoes_moisture", valve: "valve.tomatoes_drip" },
+            { entity: "sensor.lemon_moisture", valve: "valve.lemon_drip" },
+          ] },
+        { type: "custom:m3-plant-card", auto_discover: true, group_by: "area", sort: "area", layout: "row", expand_on_tap: true,
+          plants: [
+            { entity: "sensor.calathea_moisture", threshold: 40 },
+            { entity: "sensor.fern_moisture", threshold: 35 },
+            { entity: "sensor.tomatoes_moisture", valve: "valve.tomatoes_drip" },
+            { entity: "sensor.lemon_moisture", valve: "valve.lemon_drip" },
+          ],
+          areas: [{ area: "garden", valve: "valve.garden_zone" }] },
+      ]],
       [t("Bins", "Müll"), (() => {
         const bins = ["sensor.waste_recycling", "sensor.waste_paper", "sensor.waste_organic", "sensor.waste_residual"];
         return [

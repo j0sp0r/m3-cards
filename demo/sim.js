@@ -778,6 +778,8 @@ export class Sim {
       if (id.includes("outdoor")) return round(9 + 5 * Math.sin(((h - 9) / 24) * 2 * Math.PI) + noise(1) * 0.6, 1);
       return round(now + 0.8 * Math.sin(((h - 15) / 24) * 2 * Math.PI) + noise(2) * 0.25 - 0.3, 1);
     }
+    // Soil dries out a little every hour since it was last watered.
+    if (dc === "moisture") return round(Math.min(72, now + ((Date.now() - t) / 3600e3) * 0.6));
     if (dc === "humidity") return round(now + 4 * Math.sin(((h - 5) / 24) * 2 * Math.PI) + noise(3) * 1.5);
     if (dc === "battery") return round(Math.min(100, now + (Date.now() - t) / DAY * 0.4), 1);
     if (dc === "power") {

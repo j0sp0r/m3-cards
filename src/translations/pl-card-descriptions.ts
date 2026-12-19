@@ -59,6 +59,8 @@ export const polishCardDescriptions = new Map([
   ["m3-supply-card", "Materiały eksploatacyjne: pozostały zapas, szacowany czas, uzupełnianie jednym dotknięciem i dodawanie do listy zakupów."],
   ["m3-system-card", "Pamięć, CPU, RAM i temperatura serwera Home Assistant przez System Monitor."],
   ["m3-tariff-card", "Zużycie i koszty w kilku taryfach energii z oznaczeniem aktywnej taryfy."],
+  ["m3-dynamic-tariff-card", "Dynamiczne ceny energii z Tibber, Nord Pool, EPEX Spot lub aWATTar: dziś i jutro, bieżący poziom i najtańsze okno czasowe."],
+  ["m3-plant-card", "Rośliny i wilgotność ich gleby: najbardziej spragnione na górze, jak długo są suche i zawór do podlewania."],
   ["m3-time-card", "Wybór godziny dla pomocnika input_datetime z przyciskami plus i minus oraz przyciskiem zatwierdzenia."],
   ["m3-todo-card", "Listy zadań i zakupów z szybkim dodawaniem, animowanym odhaczaniem i zwijaną listą wykonanych."],
   ["m3-top-consumers-card", "Ranking największych odbiorców energii na podstawie panelu energii."],

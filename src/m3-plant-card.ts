@@ -1,0 +1,1076 @@
+import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
+import { customElement, property, state } from "lit/decorators.js";
+import { repeat } from "lit/directives/repeat.js";
+import type {
+  HaActionConfig,
+  HomeAssistant,
+  LovelaceCard,
+  LovelaceCardEditor,
+  LovelaceGridOptions,
+  M3PlantCardConfig,
+  PlantEntryConfig,
+} from "./types";
+import {
+  CARD_VERSION,
+  DEFAULT_PLANT_ICON,
+  DEFAULT_PLANT_OVERDUE_HOURS,
+  DEFAULT_PLANT_RADIUS,
+  DEFAULT_PLANT_THRESHOLD,
+  PLANT_COLORS,
+  PLANT_HISTORY_DAYS,
+  PLANT_HISTORY_REFRESH_MS,
+  PLANT_TILE_MIN_HEIGHT_PX,
+  PLANT_WELL_PX,
+  resolveCornerRadius,
+} from "./const";
+import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
+import { glassCardClass, glassCardStyles } from "./shared/glass-card";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
+import { isReducedMotion, shouldAnimate } from "./shared/animation";
+import { localize, type TranslationKey } from "./localize";
+import { TemplatedCard } from "./shared/templated-card";
+import { openEntityDetail } from "./shared/entity-detail";
+import { navigateTo, runHaAction } from "./shared/actions";
+import { activateOnKey } from "./shared/a11y";
+import { formatNumber } from "./shared/formatting";
+import { shapePath, fittedRadius, type ShapeName } from "./shared/shapes";
+import { discoverMoistureEntities, areaInfo, areaOrder, floorName } from "./shared/ha-registry";
+import { areaFloorOpts, areaFloorId, entityAreaId } from "./shared/area-floor";
+import { discoveryChangeMatters } from "./shared/should-update";
+import { formatHeldFor, type HistoryRow } from "./shared/state-since";
+import { captureRowRects, flipRows } from "./shared/list-row";
+import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from "./shared/confirm-dialog";
+import { syncDialogOpenState } from "./shared/popup-card";
+import {
+  drySince,
+  isWatering,
+  moistureOf,
+  plantState,
+  sortPlants,
+  waterService,
+  wateringMinutesLeft,
+  type PlantState,
+} from "./shared/plants";
+
+console.info(
+  `%c M3-PLANT-CARD %c v${CARD_VERSION} `,
+  "color: #222; background: #81c784; font-weight: 700; border-radius: 4px 0 0 4px;",
+  "color: #81c784; background: #222; font-weight: 700; border-radius: 0 4px 4px 0;",
+);
+
+const DASH = "–";
+const HOUR_MS = 3_600_000;
+
+/** Each state reads by shape and words as well as colour. */
+const STATE_SHAPE: Record<PlantState, ShapeName> = { ok: "squircle", dry: "cookie", overdue: "flower", wet: "scallop", unknown: "squircle" };
+
+interface PlantRow {
+  entity: string;
+  name: string;
+  icon: string;
+  areaId?: string;
+  areaName?: string;
+  areaIcon?: string;
+  floorId?: string;
+  moisture?: number;
+  threshold: number;
+  ownThreshold: boolean;
+  state: PlantState;
+  drySince?: number;
+  valve?: string;
+}
+
+interface Group {
+  key: string;
+  name: string;
+  icon?: string;
+  areaId?: string;
+  rows: PlantRow[];
+}
+
+/**
+ * Plants and their soil moisture (#165): a list like the climate overview,
+ * the thirstiest on top. Dry, overdue and too wet read by shape, colour and
+ * words; a valve waters from the row. Compact sizes as on the waste card.
+ */
+@customElement("m3-plant-card")
+export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  @property({ attribute: false }) public hass?: HomeAssistant;
+
+  @state() private _config?: M3PlantCardConfig;
+  @state() private _discovered: string[] = [];
+  /** entity → when it went dry, from the recorder. */
+  @state() private _drySince = new Map<string, number>();
+  @state() private _expanded = false;
+  @state() private _showFull = false;
+  @state() private _confirm?: ConfirmRequest;
+  @state() private _now = Date.now();
+  private _discoverKey?: string;
+  private _historyKey?: string;
+  private _historyAt = 0;
+  private _timer?: number;
+  private _rowRects?: Map<string, DOMRect>;
+
+  public setConfig(config: M3PlantCardConfig): void {
+    if (!config) throw new Error("Invalid configuration");
+    this._config = config;
+    this._discoverKey = undefined;
+    this._historyKey = undefined;
+  }
+
+  public static async getConfigElement(): Promise<LovelaceCardEditor> {
+    await import("./m3-plant-card-editor");
+    return document.createElement("m3-plant-card-editor") as unknown as LovelaceCardEditor;
+  }
+
+  public static getStubConfig(): M3PlantCardConfig {
+    return { type: "custom:m3-plant-card", auto_discover: true, glass_background: true };
+  }
+
+  private get _layout(): "full" | "row" | "tile" | "pill" {
+    const l = this._config?.layout;
+    return l === "row" || l === "tile" || l === "pill" ? l : "full";
+  }
+
+  public getCardSize(): number {
+    const l = this._layout;
+    if (l === "row" || l === "pill") return this._showFull ? 5 : 1;
+    if (l === "tile") return this._showFull ? 5 : 3;
+    return 2 + Math.min(8, this._plantIds().length);
+  }
+
+  public getGridOptions(): LovelaceGridOptions {
+    const l = this._showFull ? "full" : this._layout;
+    if (l === "row") return { columns: 12, rows: 1, min_columns: 6 };
+    if (l === "tile") return { columns: 6, rows: 3, min_columns: 4 };
+    if (l === "pill") return { columns: 6, rows: 1, min_columns: 3 };
+    return { columns: 12, rows: "auto", min_columns: 6 };
+  }
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    this._timer = window.setInterval(() => {
+      this._now = Date.now();
+      if (this._now - this._historyAt > PLANT_HISTORY_REFRESH_MS) this._historyKey = undefined;
+    }, 60_000);
+  }
+
+  public disconnectedCallback(): void {
+    super.disconnectedCallback();
+    if (this._timer) window.clearInterval(this._timer);
+  }
+
+  private get _language(): string {
+    return this.hass?.locale?.language ?? this.hass?.language ?? "en";
+  }
+
+  private _t(key: TranslationKey): string {
+    return localize(key, this._language);
+  }
+
+  // ---- sources ---------------------------------------------------------------
+
+  private _plantIds(): string[] {
+    const cfg = this._config;
+    if (!cfg) return [];
+    const own = (cfg.plants ?? []).map((p) => p.entity).filter(Boolean);
+    if (!cfg.auto_discover) return own;
+    const excluded = new Set(cfg.exclude_entities ?? []);
+    return [...new Set([...own, ...this._discovered.filter((id) => !excluded.has(id))])];
+  }
+
+  private _entry(id: string): PlantEntryConfig | undefined {
+    return this._config?.plants?.find((p) => p.entity === id);
+  }
+
+  private _valveIds(): string[] {
+    const cfg = this._config;
+    return [...(cfg?.plants ?? []).map((p) => p.valve), ...(cfg?.areas ?? []).map((a) => a.valve)].filter((v): v is string => !!v);
+  }
+
+  private _envIds(): string[] {
+    if (!this.hass || this._config?.group_by !== "area" && this._config?.group_by !== "floor") return [];
+    const out: string[] = [];
+    for (const id of this._plantIds()) {
+      const area = this._entry(id)?.area ?? entityAreaId(this.hass, id);
+      const info = area ? areaInfo(this.hass, area) : undefined;
+      if (info?.temperatureEntity) out.push(info.temperatureEntity);
+      if (info?.humidityEntity) out.push(info.humidityEntity);
+    }
+    return out;
+  }
+
+  protected shouldUpdate(changed: PropertyValues): boolean {
+    return discoveryChangeMatters(changed, this.hass, [...this._plantIds(), ...this._valveIds(), ...this._envIds()]);
+  }
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate?.(changed);
+    this._maybeDiscover();
+    this._rowRects = captureRowRects(this.renderRoot);
+  }
+
+  protected updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this._maybeHistory();
+    if (shouldAnimate(this._config?.animation) && this._rowRects) flipRows(this.renderRoot, this._rowRects, 400);
+    syncDialogOpenState(this.renderRoot.querySelector("dialog.m3-confirm") as HTMLDialogElement | null, this._confirm !== undefined);
+  }
+
+  private _maybeDiscover(): void {
+    const cfg = this._config;
+    if (!this.hass || !cfg?.auto_discover) return;
+    const key = JSON.stringify([cfg.include_area, cfg.exclude_area, cfg.include_floor, cfg.exclude_floor, cfg.include_label, cfg.exclude_label, cfg.exclude_entities]);
+    if (key === this._discoverKey) return;
+    this._discoverKey = key;
+    void discoverMoistureEntities(this.hass, {
+      ...areaFloorOpts(cfg),
+      includeLabels: cfg.include_label,
+      excludeLabels: cfg.exclude_label,
+      excludeEntities: cfg.exclude_entities,
+    })
+      .then((ids) => (this._discovered = ids))
+      .catch((e) => console.error("m3-plant-card: discovery failed", e));
+  }
+
+  private _threshold(id: string): number {
+    return this._entry(id)?.threshold ?? this._config?.moisture_threshold ?? DEFAULT_PLANT_THRESHOLD;
+  }
+
+  /**
+   * "Dry since" for the plants below their minimum, in one recorder call;
+   * asked again when one goes dry or recovers, and every half hour.
+   */
+  private _maybeHistory(): void {
+    const hass = this.hass;
+    if (!hass || !this._config) return;
+    const dry = this._plantIds().filter((id) => {
+      const m = moistureOf(hass.states[id]);
+      return m !== undefined && m < this._threshold(id);
+    });
+    const key = JSON.stringify(dry.map((id) => [id, this._threshold(id)]));
+    if (key === this._historyKey) return;
+    this._historyKey = key;
+    this._historyAt = Date.now();
+    if (!dry.length) {
+      this._drySince = new Map();
+      return;
+    }
+    const windowStart = Date.now() - PLANT_HISTORY_DAYS * 86_400_000;
+    // A plant entity keeps moisture in an attribute: its history needs them.
+    const attrs = dry.some((id) => id.startsWith("plant."));
+    void hass
+      .callWS<Record<string, (HistoryRow & { a?: Record<string, unknown> })[]>>({
+        type: "history/history_during_period",
+        start_time: new Date(windowStart).toISOString(),
+        entity_ids: dry,
+        minimal_response: !attrs,
+        no_attributes: !attrs,
+        significant_changes_only: false,
+      })
+      .then((res) => {
+        const out = new Map<string, number>();
+        for (const id of dry) {
+          const rows = (res?.[id] ?? []).map((r) => (id.startsWith("plant.") ? { s: String(r.a?.moisture ?? ""), lc: r.lc, lu: r.lu } : r));
+          out.set(id, drySince(rows, this._threshold(id), windowStart));
+        }
+        this._drySince = out;
+      })
+      .catch((e) => console.warn("m3-plant-card: history failed", e));
+  }
+
+  // ---- model -------------------------------------------------------------------
+
+  private _rows(): PlantRow[] {
+    const hass = this.hass!;
+    const cfg = this._config!;
+    const overdueDefault = cfg.overdue_after ?? DEFAULT_PLANT_OVERDUE_HOURS;
+    const rows = this._plantIds().map((id): PlantRow => {
+      const st = hass.states[id];
+      const e = this._entry(id);
+      const areaId = e?.area ?? entityAreaId(hass, id);
+      const area = areaId ? areaInfo(hass, areaId) : undefined;
+      const moisture = moistureOf(st);
+      const threshold = this._threshold(id);
+      const since = this._drySince.get(id);
+      const state = plantState({
+        moisture,
+        threshold,
+        max: e?.max ?? cfg.moisture_max,
+        drySince: moisture !== undefined && moisture < threshold ? since : undefined,
+        overdueAfterMs: (e?.overdue_after ?? overdueDefault) * HOUR_MS,
+        now: this._now,
+      });
+      return {
+        entity: id,
+        name: e?.name || (st?.attributes.friendly_name as string | undefined) || id,
+        icon: e?.icon || (st?.attributes.icon as string | undefined) || "mdi:sprout-outline",
+        areaId,
+        areaName: area?.name,
+        areaIcon: area?.icon,
+        floorId: areaId ? areaFloorId(hass, areaId) : undefined,
+        moisture,
+        threshold,
+        ownThreshold: e?.threshold !== undefined,
+        state,
+        drySince: state === "dry" || state === "overdue" ? since : undefined,
+        valve: e?.valve,
+      };
+    });
+    return sortPlants(rows, cfg.sort ?? "thirst", areaOrder(hass));
+  }
+
+  private _groups(rows: PlantRow[]): Group[] {
+    const hass = this.hass!;
+    const by = this._config?.group_by;
+    if (by !== "area" && by !== "floor") return [{ key: "all", name: "", rows }];
+    const map = new Map<string, Group>();
+    for (const r of rows) {
+      const key = by === "area" ? (r.areaId ?? "") : (r.floorId ?? "");
+      let g = map.get(key);
+      if (!g) {
+        const name = by === "area" ? (r.areaName ?? this._t("plant_no_area")) : (floorName(hass, r.floorId) ?? this._t("plant_no_floor"));
+        g = { key, name, icon: by === "area" ? r.areaIcon : "mdi:home-floor-1", areaId: by === "area" ? r.areaId : undefined, rows: [] };
+        map.set(key, g);
+      }
+      g.rows.push(r);
+    }
+    const order = areaOrder(hass);
+    // Groups follow their most urgent plant, as the rows inside do, unless sorted by area.
+    const groups = [...map.values()];
+    if (this._config?.sort === "area" || this._config?.sort === "name") return groups.sort((a, b) => (by === "area" ? order(a.areaId, b.areaId) : a.name.localeCompare(b.name)));
+    return groups;
+  }
+
+  private _colors(): Record<PlantState, string> {
+    const cfg = this._config!;
+    const own = (v: string | undefined, d: string) => (v ? resolveThemeColor(v) : d);
+    return {
+      ok: own(cfg.ok_color, PLANT_COLORS.ok),
+      dry: own(cfg.dry_color, PLANT_COLORS.dry),
+      overdue: own(cfg.overdue_color, PLANT_COLORS.overdue),
+      wet: own(cfg.wet_color, PLANT_COLORS.wet),
+      unknown: PLANT_COLORS.unknown,
+    };
+  }
+
+  // ---- actions -----------------------------------------------------------------
+
+  private _run(action: HaActionConfig | undefined): void {
+    if (!this.hass) return;
+    runHaAction(this.hass, action ?? { action: "none" }, {
+      fireMoreInfo: (id) => id && openEntityDetail(this, id),
+      navigate: (path) => navigateTo(this, path),
+      source: this,
+    });
+  }
+
+  private _water(valve: string, label: string): void {
+    const hass = this.hass;
+    if (!hass) return;
+    const running = isWatering(hass.states[valve]);
+    const go = () => {
+      const { domain, service } = waterService(valve, !running);
+      void hass.callService(domain, service, { entity_id: valve });
+    };
+    if (running || this._config?.confirm_watering === false) {
+      go();
+      return;
+    }
+    this._confirm = {
+      title: this._t("plant_water_confirm").replace("{name}", label),
+      confirmLabel: this._t("plant_water"),
+      cancelLabel: this._t("plant_cancel"),
+      icon: "mdi:watering-can-outline",
+      destructive: false,
+      onConfirm: () => {
+        this._confirm = undefined;
+        go();
+      },
+    };
+  }
+
+  // ---- text --------------------------------------------------------------------
+
+  private _pct(v: number | undefined): string {
+    return v === undefined ? DASH : formatNumber(this._language, v, { maximumFractionDigits: 0 });
+  }
+
+  private _statusText(r: PlantRow): string {
+    switch (r.state) {
+      case "overdue":
+        return this._t("plant_overdue").replace("{t}", r.drySince ? formatHeldFor(r.drySince, this._now, this._language) : DASH);
+      case "dry":
+        return r.drySince ? this._t("plant_dry_since").replace("{t}", formatHeldFor(r.drySince, this._now, this._language)) : this._t("plant_dry");
+      case "wet":
+        return this._t("plant_wet");
+      case "ok":
+        return this._t("plant_ok");
+      default:
+        return this._t("plant_unknown");
+    }
+  }
+
+  // ---- pieces ------------------------------------------------------------------
+
+  /**
+   * The moisture well: the state's shape, filled from the bottom to the
+   * moisture with a wavy surface, a dashed line at the minimum, the plant's
+   * icon on top. Overdue is solid, with a warning glyph.
+   */
+  private _well(r: PlantRow, colors: Record<PlantState, string>, size = PLANT_WELL_PX): TemplateResult {
+    const color = colors[r.state];
+    const shape = STATE_SHAPE[r.state];
+    const rad = fittedRadius(size, shape, 1);
+    const path = shape === "squircle" ? "" : shapePath(shape, size / 2, size / 2, rad);
+    const clipId = `pw-${r.entity.replace(/[^a-z0-9]/gi, "")}-${size}`;
+    const overdue = r.state === "overdue";
+    const solid = fillColor(this, color);
+    const level = Math.max(0, Math.min(100, r.moisture ?? 0));
+    const y = size * (1 - level / 100);
+    const amp = level > 2 && level < 98 ? 1.6 : 0;
+    let wave = `M0 ${y}`;
+    for (let x = 0; x <= size; x += 2) wave += ` L${x} ${(y + Math.sin((x / size) * Math.PI * 3) * amp).toFixed(2)}`;
+    wave += ` L${size} ${size} L0 ${size} Z`;
+    const ty = size * (1 - r.threshold / 100);
+    const bg = tintOn(this, color, undefined, overdue ? 100 : 18);
+    const sq = Math.round(size * 0.36);
+    return html`<span class="well ${r.state}" style=${`width: ${size}px; height: ${size}px;`}>
+      <svg viewBox=${`0 0 ${size} ${size}`} aria-hidden="true">
+        ${svg`
+          <defs><clipPath id=${clipId}>${shape === "squircle" ? svg`<rect width=${size} height=${size} rx=${sq} ry=${sq}></rect>` : svg`<path d=${path}></path>`}</clipPath></defs>
+          <g clip-path=${`url(#${clipId})`}>
+            <rect width=${size} height=${size} fill=${overdue ? solid : bg}></rect>
+            ${overdue ? nothing : svg`<path d=${wave} fill=${color} opacity="0.55"></path>`}
+            ${overdue ? nothing : svg`<line x1="0" x2=${size} y1=${ty} y2=${ty} stroke=${color} stroke-width="1.2" stroke-dasharray="3 2.5"></line>`}
+          </g>
+        `}
+      </svg>
+      <ha-icon
+        icon=${overdue ? "mdi:water-alert" : r.icon}
+        style=${`color: ${overdue ? inkOn(solid) : foregroundOn(color, bg, 3, this)}; --mdc-icon-size: ${Math.round(size * 0.5)}px;`}
+      ></ha-icon>
+    </span>`;
+  }
+
+  private _renderRow(r: PlantRow, colors: Record<PlantState, string>, showArea: boolean): TemplateResult {
+    const color = colors[r.state];
+    const valveSt = r.valve ? this.hass!.states[r.valve] : undefined;
+    const running = isWatering(valveSt);
+    const left = running ? wateringMinutesLeft(valveSt, this._now) : undefined;
+    const rowBg = r.state === "overdue" ? tintOn(this, color, undefined, 14) : tintOn(this, "var(--primary-text-color)", undefined, 6);
+    const ink = foregroundOn(color, rowBg, 4.5, this);
+    const status = running ? this._t("plant_watering") : this._statusText(r);
+    const open = () => openEntityDetail(this, r.entity);
+    return html`
+      <div
+        class="prow ${r.state}"
+        data-row-key=${r.entity}
+        style=${`background: ${rowBg}; --ink: ${ink};`}
+        role="button"
+        tabindex="0"
+        aria-label=${`${r.name}: ${this._pct(r.moisture)} %, ${status}`}
+        @click=${open}
+        @keydown=${activateOnKey(open)}
+      >
+        ${this._well(r, colors)}
+        <div class="mid">
+          <div class="name">${r.name}</div>
+          <div class="sub">
+            ${showArea && r.areaName
+              ? html`<span class="area"><ha-icon icon=${r.areaIcon || "mdi:texture-box"}></ha-icon>${r.areaName}</span><span class="sep">·</span>`
+              : nothing}
+            <span class="status ${running ? "watering" : r.state}">${status}</span>
+          </div>
+        </div>
+        <div class="right">
+          <div class="pct">${this._pct(r.moisture)}<span class="pct-u">%</span></div>
+          <div class="min ${r.ownThreshold ? "own" : ""}">min ${this._pct(r.threshold)} %</div>
+        </div>
+        ${r.valve
+          ? html`<button
+              class="valve ${running ? "on" : ""}"
+              aria-label=${running ? this._t("plant_stop") : this._t("plant_water")}
+              aria-pressed=${running ? "true" : "false"}
+              @click=${(e: Event) => {
+                e.stopPropagation();
+                this._water(r.valve!, r.name);
+              }}
+              @keydown=${(e: KeyboardEvent) => e.stopPropagation()}
+            >
+              <ha-icon icon=${running ? "mdi:water" : "mdi:watering-can-outline"}></ha-icon>
+              ${running && left !== undefined ? html`<span>${left} min</span>` : nothing}
+            </button>`
+          : nothing}
+      </div>
+    `;
+  }
+
+  private _renderGroupHead(g: Group): TemplateResult {
+    const hass = this.hass!;
+    const cfg = this._config!;
+    const info = g.areaId ? areaInfo(hass, g.areaId) : undefined;
+    const env = cfg.show_environment !== false && info;
+    const temp = env && info.temperatureEntity ? hass.states[info.temperatureEntity] : undefined;
+    const hum = env && info.humidityEntity ? hass.states[info.humidityEntity] : undefined;
+    const valve = g.areaId ? cfg.areas?.find((a) => a.area === g.areaId)?.valve : undefined;
+    const running = valve ? isWatering(hass.states[valve]) : false;
+    const num = (s: typeof temp, digits: number) => (s && Number.isFinite(parseFloat(s.state)) ? formatNumber(this._language, parseFloat(s.state), { maximumFractionDigits: digits, minimumFractionDigits: digits }) : undefined);
+    const t = num(temp, 1);
+    const h = num(hum, 0);
+    return html`<div class="group-head">
+      <ha-icon icon=${g.icon || "mdi:texture-box"}></ha-icon>
+      <span class="group-name">${g.name}</span>
+      ${t ? html`<span class="env"><ha-icon icon="mdi:thermometer"></ha-icon>${t} ${temp!.attributes.unit_of_measurement ?? "°C"}</span>` : nothing}
+      ${h ? html`<span class="env"><ha-icon icon="mdi:water-percent"></ha-icon>${h} %</span>` : nothing}
+      ${valve
+        ? html`<button class="water-all ${running ? "on" : ""}" @click=${() => this._water(valve, g.name)}>
+            <ha-icon icon=${running ? "mdi:water" : "mdi:sprinkler-variant"}></ha-icon>${running ? this._t("plant_watering") : this._t("plant_water_all")}
+          </button>`
+        : nothing}
+    </div>`;
+  }
+
+  // ---- render ------------------------------------------------------------------
+
+  protected render() {
+    const cfg = this._config;
+    if (!cfg || !this.hass) return nothing;
+    const rows = this._rows();
+    const colors = this._colors();
+    const thirsty = rows.filter((r) => r.state === "dry" || r.state === "overdue");
+    const overdue = rows.filter((r) => r.state === "overdue");
+    const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
+    const accent = thirsty.length ? colors[overdue.length ? "overdue" : "dry"] : colors.ok;
+    const iconWell = tintOn(this, colors.ok, undefined, 18);
+    const overdueChip = tintOn(this, colors.overdue, undefined, 20);
+    const cssVars = buildCssVars({
+      "m3p-icon-color": foregroundOn(colors.ok, iconWell),
+      "m3p-icon-bg": iconWell,
+      "m3p-text": textColorCss,
+      "m3p-secondary-text": secondaryTextColorCss,
+      "pl-sub": thirsty.length ? foregroundColor(this, accent) : secondaryTextColorCss ?? "var(--secondary-text-color)",
+      "pl-chip-bg": overdueChip,
+      "pl-chip-fg": foregroundOn(colors.overdue, overdueChip, 3),
+      "pl-valve-bg": tintOn(this, colors.wet, undefined, 22),
+      "pl-valve-fg": foregroundOn(colors.wet, tintOn(this, colors.wet, undefined, 22), 3),
+      "pl-valve-on": fillColor(this, colors.wet),
+      "pl-valve-on-fg": inkOn(fillColor(this, colors.wet)),
+    });
+    const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_PLANT_RADIUS, cfg.corners);
+    const animate = shouldAnimate(cfg.animation) && !isReducedMotion();
+    const name = cfg.name || this._t("plant_title");
+
+    if (this._layout !== "full" && !this._showFull) {
+      return html`${this._renderCompact(this._layout, { name, rows, thirsty, overdue, colors, cssVars, radius, cardBackgroundCss, animate })}${this._renderDialog()}`;
+    }
+
+    const subtitle = !rows.length
+      ? this._t("plant_none")
+      : thirsty.length
+        ? this._t("plant_need_water").replace("{n}", String(thirsty.length)).replace("{total}", String(rows.length))
+        : this._t("plant_all_fine").replace("{total}", String(rows.length));
+    const grouped = cfg.group_by === "area" || cfg.group_by === "floor";
+    const groups = this._groups(rows);
+    const max = cfg.max_visible ?? 0;
+    const limit = max > 0 && !this._expanded ? max : Infinity;
+    let shown = 0;
+    const onHeader = () => (this._showFull ? (this._showFull = false) : this._run(cfg.tap_action));
+
+    return html`
+      <ha-card style=${`${cssVars} border-radius: ${radius};`}>
+        <div
+          class="card-inner ${glassCardClass(cfg.glass_background)} ${animate ? "" : "no-animations"}"
+          style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
+        >
+          ${renderCardHeader({
+            icon: cfg.icon || DEFAULT_PLANT_ICON,
+            name,
+            subtitle: html`<span class="subline">${subtitle}${grouped && cfg.group_by === "area" ? ` · ${this._t("plant_areas").replace("{n}", String(groups.length))}` : ""}</span>`,
+            onClick: cfg.tap_action || this._showFull ? onHeader : undefined,
+            right: overdue.length
+              ? html`<span class="overdue-chip"><ha-icon icon="mdi:water-alert"></ha-icon>${this._t("plant_overdue_count").replace("{n}", String(overdue.length))}</span>`
+              : undefined,
+          })}
+          ${rows.length
+            ? html`<div class="list">
+                ${groups.map((g) => {
+                  const visible = g.rows.filter(() => shown++ < limit);
+                  if (!visible.length) return nothing;
+                  return html`
+                    ${grouped ? this._renderGroupHead(g) : nothing}
+                    ${repeat(visible, (r) => r.entity, (r) => this._renderRow(r, colors, !grouped))}
+                  `;
+                })}
+              </div>`
+            : nothing}
+          ${max > 0 && rows.length > max
+            ? html`<button class="more ${this._expanded ? "open" : ""}" @click=${() => (this._expanded = !this._expanded)}>
+                <ha-icon icon="mdi:chevron-down"></ha-icon>
+                ${this._expanded ? this._t("plant_show_less") : this._t("plant_show_more").replace("{n}", String(rows.length - max))}
+              </button>`
+            : nothing}
+        </div>
+      </ha-card>
+      ${this._renderDialog()}
+    `;
+  }
+
+  private _renderDialog(): TemplateResult {
+    return renderConfirmDialog({
+      request: this._confirm,
+      host: this,
+      onCancel: () => {
+        this._confirm = undefined;
+      },
+    });
+  }
+
+  /**
+   * `row`, `tile`, `pill`: quiet when all is fine, tinted when one is dry, the
+   * chip filled when one is overdue. With a single plant, that plant.
+   */
+  private _renderCompact(
+    layout: "row" | "tile" | "pill",
+    c: {
+      name: string;
+      rows: PlantRow[];
+      thirsty: PlantRow[];
+      overdue: PlantRow[];
+      colors: Record<PlantState, string>;
+      cssVars: string;
+      radius: string;
+      cardBackgroundCss?: string;
+      animate: boolean;
+    },
+  ): TemplateResult {
+    const cfg = this._config!;
+    const single = c.rows.length === 1 ? c.rows[0] : undefined;
+    const worst: PlantState = c.overdue.length ? "overdue" : c.thirsty.length ? "dry" : "ok";
+    const color = c.colors[worst];
+    // Without an action of its own, a tap opens the list: the compact sizes
+    // only summarise it.
+    const open = () => {
+      if (cfg.expand_on_tap || (!cfg.tap_action && !single)) {
+        this._showFull = true;
+        return;
+      }
+      if (cfg.tap_action) this._run(cfg.tap_action);
+      else if (single) openEntityDetail(this, single.entity);
+    };
+    const chipFill = fillColor(this, color);
+    const chipTint = tintOn(this, color, undefined, 22);
+    const chipStyle = worst === "overdue" ? `background: ${chipFill}; color: ${inkOn(chipFill)};` : `background: ${chipTint}; color: ${foregroundOn(color, chipTint, 3)};`;
+    const cardTint = worst === "ok" ? c.cardBackgroundCss : tintOn(this, color, undefined, worst === "overdue" ? 14 : 10);
+    const wells = (n: number) =>
+      html`<span class="wells">${(c.thirsty.length ? c.thirsty : c.rows).slice(0, n).map((r) => this._well(r, c.colors, layout === "pill" ? 34 : 40))}</span>`;
+    const names = c.thirsty.map((r) => (r.state === "overdue" ? `${r.name} ${this._statusText(r)}` : r.name)).join(" · ");
+    const driest = [...c.rows].filter((r) => r.moisture !== undefined).sort((a, b) => (a.moisture! - a.threshold) - (b.moisture! - b.threshold))[0];
+    let body: TemplateResult;
+    let label: string;
+    if (layout === "row") {
+      const title = single ? single.name : c.thirsty.length ? this._t("plant_n_need_water").replace("{n}", String(c.thirsty.length)) : c.name;
+      const sub = single
+        ? this._statusText(single)
+        : c.thirsty.length
+          ? names
+          : driest
+            ? this._t("plant_all_moist_driest").replace("{total}", String(c.rows.length)).replace("{name}", driest.name).replace("{p}", this._pct(driest.moisture))
+            : this._t("plant_none");
+      label = `${title}: ${sub}`;
+      body = html`
+        ${single ? this._well(single, c.colors, 40) : wells(3)}
+        <div class="c-text"><div class="c-name">${title}</div><div class="c-sub">${sub}</div></div>
+        <span class="c-chip" style=${chipStyle}>
+          <ha-icon icon=${worst === "ok" ? "mdi:check" : worst === "overdue" ? "mdi:water-alert" : "mdi:water-outline"}></ha-icon>${single ? `${this._pct(single.moisture)} %` : worst === "ok" ? c.rows.length : c.thirsty.length}
+        </span>
+      `;
+    } else if (layout === "tile") {
+      const big = single ? this._pct(single.moisture) : String(c.thirsty.length);
+      const unit = single ? "%" : this._t("plant_need_water_short");
+      const sub = single ? this._statusText(single) : c.overdue.length ? `${c.overdue[0].name} · ${this._statusText(c.overdue[0])}` : c.thirsty.length ? names : this._t("plant_all_moist").replace("{total}", String(c.rows.length));
+      label = `${c.name}: ${big} ${unit}, ${sub}`;
+      body = html`
+        <div class="c-top">${single ? this._well(single, c.colors, 40) : wells(3)}</div>
+        <div class="c-bottom">
+          <div class="c-big" style=${`color: ${worst === "ok" && !single ? "var(--m3p-text)" : foregroundColor(this, single ? c.colors[single.state] : color)};`}>
+            <span class="c-num">${worst === "ok" && !single ? "✓" : big}</span><span class="c-unit">${worst === "ok" && !single ? this._t("plant_all_fine_short") : unit}</span>
+          </div>
+          <div class="c-sub">${sub}</div>
+        </div>
+      `;
+    } else {
+      const text = single
+        ? `${single.name} ${this._pct(single.moisture)} %`
+        : c.thirsty.length
+          ? this._t("plant_n_dry").replace("{n}", String(c.thirsty.length))
+          : this._t("plant_all_fine_short");
+      label = text;
+      body = html`${single ? this._well(single, c.colors, 34) : wells(1)}<span class="c-pill-label" style=${worst === "ok" ? "" : `color: ${foregroundColor(this, color)};`}>${text}</span>`;
+    }
+    const shape = layout === "pill" ? "999px" : c.radius;
+    return html`
+      <ha-card class="compact-host ${layout}" style=${`${c.cssVars} border-radius: ${shape};`}>
+        <div
+          class="card-inner compact ${layout} ${glassCardClass(cfg.glass_background)} ${c.animate ? "" : "no-animations"}"
+          style=${`border-radius: ${shape};${cardTint ? ` background: ${cardTint};` : ""}`}
+          role="button"
+          tabindex="0"
+          aria-label=${label}
+          aria-expanded=${cfg.expand_on_tap || (!cfg.tap_action && !single) ? "false" : nothing}
+          @click=${open}
+          @keydown=${activateOnKey(open)}
+        >
+          ${body}
+        </div>
+      </ha-card>
+    `;
+  }
+
+  static styles = [
+    confirmDialogStyles,
+    glassCardStyles,
+    cardHeaderStyles,
+    css`
+      .card-inner {
+        gap: var(--m3-card-gap, 12px);
+      }
+      .subline {
+        color: var(--pl-sub);
+      }
+      .overdue-chip {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 16px;
+        font-size: 14px;
+        font-weight: 700;
+        background: var(--pl-chip-bg);
+        color: var(--pl-chip-fg);
+        --mdc-icon-size: 18px;
+      }
+      .list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .prow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 64px;
+        padding: 8px 10px 8px 10px;
+        border-radius: 18px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .prow:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+      }
+      .well {
+        position: relative;
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+      }
+      .well svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .well ha-icon {
+        position: relative;
+      }
+      .mid {
+        flex: 1;
+        min-width: 0;
+      }
+      .name {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--m3p-text, var(--primary-text-color));
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sub {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 13px;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+        white-space: nowrap;
+        overflow: hidden;
+        --mdc-icon-size: 14px;
+      }
+      .area {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        flex: 0 1 auto;
+        max-width: 45%;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .sep {
+        flex: 0 0 auto;
+      }
+      .status {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .status.dry,
+      .status.overdue,
+      .status.wet,
+      .status.watering {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .status.watering {
+        color: var(--pl-valve-fg);
+      }
+      .right {
+        flex: 0 0 auto;
+        text-align: right;
+      }
+      .pct {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .prow.ok .pct,
+      .prow.unknown .pct {
+        color: var(--m3p-text, var(--primary-text-color));
+      }
+      .pct-u {
+        font-size: 13px;
+        margin-left: 1px;
+      }
+      .min {
+        font-size: 12px;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+      }
+      .min.own {
+        font-weight: 700;
+      }
+      .valve {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 44px;
+        height: 44px;
+        padding: 0 10px;
+        border: none;
+        border-radius: 22px;
+        background: var(--pl-valve-bg);
+        color: var(--pl-valve-fg);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        --mdc-icon-size: 22px;
+        transition: border-radius 250ms cubic-bezier(0.2, 0, 0, 1), background 250ms;
+      }
+      .valve.on {
+        border-radius: 14px;
+        background: var(--pl-valve-on);
+        color: var(--pl-valve-on-fg);
+      }
+      .group-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 4px 2px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--m3p-text, var(--primary-text-color));
+        --mdc-icon-size: 18px;
+      }
+      .group-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .env {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        height: 26px;
+        padding: 0 9px;
+        border-radius: 13px;
+        font-size: 12px;
+        font-weight: 600;
+        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+        --mdc-icon-size: 14px;
+      }
+      .water-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 28px;
+        padding: 0 11px;
+        border: none;
+        border-radius: 14px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        background: var(--pl-valve-bg);
+        color: var(--pl-valve-fg);
+        --mdc-icon-size: 15px;
+      }
+      .water-all.on {
+        background: var(--pl-valve-on);
+        color: var(--pl-valve-on-fg);
+      }
+      .more {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 40px;
+        border: none;
+        border-radius: 20px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+        color: var(--m3p-text, var(--primary-text-color));
+        --mdc-icon-size: 20px;
+      }
+      .more ha-icon {
+        transition: transform 250ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      .more.open ha-icon {
+        transform: rotate(180deg);
+      }
+
+      /* ---- compact layouts ---- */
+      .card-inner.compact {
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .card-inner.compact:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -2px;
+      }
+      .card-inner.compact.row {
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+      }
+      .wells {
+        display: flex;
+        flex: 0 0 auto;
+      }
+      .wells .well + .well {
+        margin-left: -10px;
+      }
+      .c-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .c-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--m3p-text, var(--primary-text-color));
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .c-sub {
+        font-size: 13px;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .c-chip {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 18px;
+        font-size: 15px;
+        font-weight: 700;
+        --mdc-icon-size: 18px;
+      }
+      .card-inner.compact.tile {
+        min-height: ${unsafeCSS(PLANT_TILE_MIN_HEIGHT_PX)}px;
+        justify-content: space-between;
+      }
+      .c-top {
+        display: flex;
+      }
+      .c-big {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        line-height: 1.05;
+      }
+      .c-num {
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .c-unit {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      ha-card.compact-host.pill {
+        width: fit-content;
+        max-width: 100%;
+      }
+      .card-inner.compact.pill {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 18px 6px 6px;
+      }
+      .c-pill-label {
+        font-size: 15px;
+        font-weight: 700;
+        white-space: nowrap;
+        color: var(--m3p-text, var(--primary-text-color));
+      }
+      .no-animations .valve,
+      .no-animations .more ha-icon {
+        transition: none;
+      }
+    `,
+  ];
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "m3-plant-card": M3PlantCard;
+  }
+}
+
+const windowWithCards = window as unknown as { customCards: Array<Record<string, unknown>> };
+windowWithCards.customCards = windowWithCards.customCards || [];
+windowWithCards.customCards.push({
+  type: "m3-plant-card",
+  name: "M3 Plant Card",
+  description: "Plants and their soil moisture: the thirstiest on top, how long they have been dry, and a valve to water them.",
+  preview: false,
+  documentationURL: "https://github.com/j0sp0r/m3-cards",
+});
