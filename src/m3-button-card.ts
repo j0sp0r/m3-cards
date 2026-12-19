@@ -54,9 +54,8 @@ import {
   chipConditionEntities,
 } from "./shared/chip-buttons";
 import { TapHoldGesture } from "./shared/gestures";
-import { editDashboard, openActionUrl, toggleSidebar } from "./shared/actions";
+import { handleAction } from "./shared/actions";
 import { SUPPORTS_CONTAINER_UNITS } from "./shared/css-support";
-import { openEntityDetail } from "./shared/entity-detail";
 import { SliderIntent, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 
 const HOLD_DURATION_MS = 500;
@@ -312,66 +311,12 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
     return Math.min(info.max, Math.max(info.min, stepped));
   }
 
-  private _fireMoreInfo(entityId?: string): void {
-    openEntityDetail(this, entityId);
-  }
-
-  private _navigate(path: string): void {
-    const event = new CustomEvent("location-changed", {
-      bubbles: true,
-      composed: true,
-      detail: { replace: false },
-    });
-    window.history.pushState(null, "", path);
-    this.dispatchEvent(event);
-  }
-
   private _handleAction(action: HaActionConfig | undefined): void {
-    if (!this.hass || !this._config) return;
-    const entityId = this._config.entity;
-    const cfg = action ?? { action: "more-info" };
-
-    switch (cfg.action) {
-      case "none":
-        return;
-      case "toggle":
-        if (!entityId) return;
-        this.hass.callService("homeassistant", "toggle", {
-          entity_id: entityId,
-        });
-        return;
-      case "more-info":
-        this._fireMoreInfo(entityId);
-        return;
-      case "call-service":
-      case "perform-action": {
-        const serviceStr = cfg.perform_action ?? cfg.service;
-        if (!serviceStr) return;
-        const [domain, service] = serviceStr.split(".");
-        this.hass.callService(domain, service, {
-          ...(entityId ? { entity_id: entityId } : {}),
-          ...(cfg.target ?? {}),
-          ...(cfg.data ?? cfg.service_data ?? {}),
-        });
-        return;
-      }
-      case "navigate":
-        if (cfg.navigation_path) this._navigate(cfg.navigation_path);
-        return;
-      case "url":
-        // This card still runs its own copy of the action switch (see the note
-        // in shared/actions.ts); the URL guard is shared, not copied.
-        openActionUrl(cfg.url_path, cfg.new_tab !== false);
-        return;
-      case "sidebar":
-        toggleSidebar(this);
-        return;
-      case "edit-dashboard":
-        editDashboard();
-        return;
-      default:
-        return;
-    }
+    if (!this._config) return;
+    // The shared handler, not a copy: the copy this card used to carry skipped
+    // `confirmation` and sent the card's own entity along with an explicit
+    // service target.
+    handleAction(this, this.hass, action, this._config.entity);
   }
 
   private _onPointerDown = (e: PointerEvent): void => {

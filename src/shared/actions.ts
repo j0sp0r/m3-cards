@@ -4,13 +4,9 @@ import { openEntityDetail } from "./entity-detail";
 // The tap/hold/double-tap action config every Lovelace card understands, run
 // from one place.
 //
-// The button card has carried its own copy of this since it was the only card
-// that needed more than `more-info`. The status card needs the same seven
-// branches — toggle above all, which is what makes a "medication given" card
-// tappable — so the logic moved here rather than being written twice. The
-// button card still has its own copy; it is the most-used card in the suite and
-// not worth destabilising for a refactor, but it should adopt this next time it
-// is touched.
+// The button card carried its own copy of this until 2.20.1; the copy had
+// drifted (no `confirmation`, the card's entity sent alongside an explicit
+// target), so it now runs through here like the others.
 
 /**
  * The URL a `url` action may open, or undefined when it may not be opened.
