@@ -6,6 +6,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [2.20.0] – 2026-12-19
+
 ### Added
 
 - **Dynamic tariff card** (new) — hourly prices from Tibber, Nord Pool, EPEX

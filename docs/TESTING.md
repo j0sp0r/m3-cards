@@ -54,7 +54,7 @@ Beide Fehler ließen die Seite besser aussehen, als sie war.
 - Ein Handy oder ein per DevTools emuliertes Touch-Gerät für alle Drag-Interaktionen
   (Wave-Slider, Wischen) — Maus-Events allein decken `touch-action`-Konflikte nicht ab.
 
-## Cross-Cutting-Checkliste (für jede der 67 Karten)
+## Cross-Cutting-Checkliste (für jede der 69 Karten)
 
 Diese Punkte gelten kartenübergreifend, weil sie über gemeinsame `shared/*`-Module
 implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichzeitig.
@@ -1605,6 +1605,48 @@ Getestet in Home Assistant 2026.12 mit `input_datetime`-, `input_number`- und
 | Benachrichtigungen | im Editor einschalten und speichern (Admin) | Eine Automation wird angelegt; „Test senden“ schickt die Tageszusammenfassung |
 | Kein Einstellknopf | Karte ansehen | Im Kopf nur Name, Stimmung und nächste Fütterung, kein Regler-Symbol |
 
+## M3 Dynamic Tariff Card
+
+Getestet in Home Assistant 2026.12 mit einem Skript als Dienst-Quelle
+(48 erfundene Stundenpreise, zwei davon negativ, `response_variable`), auf
+der Testansicht in voller Größe, als Zeile, Kachel und Pille in Handybreite
+(390-px-iframe), und in der Demo (Ansichten „Energie“ und „Neu“).
+
+| Test | Schritte | Erwartung |
+|---|---|---|
+| Sensor-Quelle | `entity` mit `today`/`tomorrow` (Tibber/Nord-Pool-Form) | Preis jetzt, Stufe, „bis HH:MM“, Diagramm mit günstigstem Fenster, Spitze und Schnitt |
+| Dienst-Quelle | `service` mit Antwort `{prices: [{start, price}]}` | Wie oben; ohne Einheit liest die Karte ct, wenn die Preise ≤ 5 sind |
+| Morgen / 24 h | Segmente umschalten | Diagramm wechselt; ohne Preise für morgen ist „Morgen“ ausgegraut |
+| Negativ | Stunde mit Preis < 0 | Balken unter der Nulllinie, Text „negativ“ |
+| Balken antippen | eine Stunde antippen | Hinweis mit Uhrzeit und Preis über dem Diagramm, innerhalb der Karte |
+| Feste Stufen | `levels: fixed` mit `cheap_below` / `expensive_above` | Farben folgen den Grenzen statt dem Tagesschnitt |
+| 12/24 Stunden | Profil → Zeitformat 12 h bzw. 24 h | Uhrzeiten folgen dem Profil, nicht der Sprache |
+| Kompakt | `layout: row / tile / pill`, `expand_on_tap` | Kompakte Größe; Antippen öffnet die volle Karte an Ort und Stelle, Kopf antippen schließt; die Ecken bleiben rund, keine Ei-Form |
+| Halbe Spalte | Karte in 6 Spalten auf dem Handy | Nichts läuft über; Symbole und Sparhinweis fallen weg, der Text bleibt |
+| Benachrichtigung | im Editor einschalten und speichern (Admin) | Eine Automation wird angelegt; sie meldet das günstigste Fenster beim Beginn |
+
+## M3 Plant Card
+
+Getestet in Home Assistant 2026.12 mit zwei echten Bodenfeuchtesensoren,
+vier Template-Sensoren mit gesetzten Werten und einem `input_boolean` als
+Ventil, als Zeile, Kachel und Pille in Handybreite (390-px-iframe), und in
+der Demo (Ansicht „Haushalt“, Abschnitt „Pflanzen“).
+
+| Test | Schritte | Erwartung |
+|---|---|---|
+| Automatisch erkennen | `auto_discover: true`, ohne `plants` | Alle Sensoren mit `device_class: moisture`, die durstigste oben |
+| Trocken seit | Sensor unter `threshold` fallen lassen | „Seit N Std. trocken“ ab dem Unterschreiten; ein neuer Sensor ohne Verlauf zählt ab seinem ersten Wert |
+| Überfällig | `overdue_after` überschreiten | Rote Form mit Ausrufezeichen, „jetzt gießen“, Chip „N überfällig“ im Kopf |
+| Zu nass | Wert über `moisture_max` | Blau, „Zu nass“ |
+| Kein Wert | Sensor `unavailable` | „Kein Messwert“, „–“, nie 0 % |
+| Ventil | `valve` an einer Pflanze, Gießknopf | Rückfrage, dann Ventil auf, Zeile „Wird gegossen“; mit `end_time` ein Countdown |
+| Nach Raum | `group_by: area` | Ein Abschnitt je Bereich mit seinem Klima |
+| Mehr anzeigen | `max_visible: 3` bei sechs Pflanzen | „N weitere“ klappt weich auf und zu |
+| Kompakt | `layout: row / tile / pill`, `expand_on_tap` | Formen nebeneinander, keine Überlappung; Antippen öffnet die volle Karte an Ort und Stelle, Kopf antippen schließt; keine Ei-Form beim Öffnen oder Schließen |
+| Nachbar in der Reihe | Kachel und Pille nebeneinander, Pille aufklappen | Die Kachel behält ihre Höhe |
+| Halbe Spalte | Karte in 6 Spalten auf dem Handy | Bereich und Minimum fallen weg, Text bleibt lesbar |
+| Benachrichtigung | im Editor einschalten und speichern (Admin) | Eine Automation wird angelegt; sie meldet Pflanzen, die zu lange trocken sind |
+
 ## M3 Badge
 
 | Test | Schritte | Erwartung |
@@ -1632,7 +1674,7 @@ kleiner konfigurierte Kachel angehoben und nicht abgeschnitten wird.
 1. Alle Cross-Cutting-Punkte (C1–C15) auf mindestens 3 unterschiedlichen Karten
    durchgehen (eine einfache, eine mit Editor-Unterinhalten wie Battery/Power-List,
    eine mit Animation wie Progress/Light).
-2. Jede der 67 Karten mindestens einmal mit einer Minimal-Config und einmal mit
+2. Jede der 69 Karten mindestens einmal mit einer Minimal-Config und einmal mit
    einer voll ausgereizten Config (alle Farben/Optionen gesetzt) rendern.
 3. `CHANGELOG.md` gegen die tatsächlich getesteten Änderungen abgleichen.
 4. Die Kartenzahl abgleichen. Zwei der vier Stellen zählen sich seit der
