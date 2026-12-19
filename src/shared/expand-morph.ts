@@ -71,10 +71,23 @@ export async function playExpandMorph(root: ParentNode, before: MorphSnapshot | 
     from.width = `${before.width}px`;
     to.width = `${r.width}px`;
   }
+  // Measured before the frame starts moving, at its final size.
+  const inner = card.querySelector(".card-inner");
+  const ir = inner?.getBoundingClientRect();
+  const innerRadius = inner && ir ? visibleRadius(getComputedStyle(inner).borderRadius, ir.width, ir.height) : radius;
   card.animate([from, to], { duration: EXPAND_MORPH_MS, easing: EMPHASIZED_DECELERATE });
 
+  // The surface itself is often .card-inner, with its own 999px for a pill:
+  // stretched over the growing or shrinking frame, that radius drew an egg
+  // while the frame's corners were right. It eases with the frame.
+  if (inner instanceof HTMLElement && typeof inner.animate === "function") {
+    inner.animate([{ borderRadius: before.radius }, { borderRadius: innerRadius }], {
+      duration: EXPAND_MORPH_MS,
+      easing: EMPHASIZED_DECELERATE,
+    });
+  }
+
   // The blocks of the new render: each fades in from a little above, in order.
-  const inner = card.querySelector(".card-inner");
   const blocks = inner ? Array.from(inner.children) : [];
   const growing = r.height > before.height;
   blocks.forEach((block, i) => {
