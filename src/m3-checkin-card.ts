@@ -1,3 +1,4 @@
+import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
@@ -436,7 +437,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
   /** "14:02" today, "Sat 14:02" within the week, a date beyond. */
   private _clock(at: number): string {
     const lang = this._language;
-    const time = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(at);
+    const time = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", hour12: uses12Hour(this.hass) }).format(at);
     const day = new Date(at);
     const today = new Date(this._now);
     if (day.toDateString() === today.toDateString()) return time;
@@ -466,7 +467,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
     if (since === undefined) return bare;
     const duration = this._duration(since);
     if (!duration) return `${bare} · ${this._t("checkin_just_now")}`;
-    const time = new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit" }).format(since);
+    const time = new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit", hour12: uses12Hour(this.hass) }).format(since);
     const template = shown === "in" ? (cfg.status_in ?? this._t("checkin_status_in")) : (cfg.status_out ?? this._t("checkin_status_out"));
     return fillStatus(template, duration, time);
   }

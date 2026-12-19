@@ -1,3 +1,4 @@
+import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
@@ -1285,7 +1286,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   private _time(ms: number): string {
-    return new Date(ms).toLocaleTimeString(this._lang, { hour: "2-digit", minute: "2-digit" });
+    return new Date(ms).toLocaleTimeString(this._lang, { hour: "2-digit", minute: "2-digit", hour12: uses12Hour(this.hass) });
   }
 
   private _ago(ms: number): string {

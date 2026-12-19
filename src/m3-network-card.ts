@@ -1,3 +1,4 @@
+import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -616,7 +617,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   private _dateTime(ms: number): string {
-    return new Intl.DateTimeFormat(this._language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
+    return new Intl.DateTimeFormat(this._language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: uses12Hour(this.hass) }).format(new Date(ms));
   }
 
   private _connectionText(row: Row): string {

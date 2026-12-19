@@ -1,3 +1,4 @@
+import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -371,7 +372,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   private _clock(d: Date): string {
-    return new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit" }).format(d);
+    return new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit", hour12: uses12Hour(this.hass) }).format(d);
   }
 
   // ---- render ----------------------------------------------------------------
@@ -402,7 +403,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       const unit = bucketOf(b.period.kind);
       const fmt = new Intl.DateTimeFormat(
         lang,
-        unit === "hour" ? { hour: "2-digit", minute: "2-digit" } : unit === "day" ? { weekday: "short", day: "numeric", month: "short" } : { month: "long", year: "numeric" },
+        unit === "hour" ? { hour: "2-digit", minute: "2-digit", hour12: uses12Hour(this.hass) } : unit === "day" ? { weekday: "short", day: "numeric", month: "short" } : { month: "long", year: "numeric" },
       );
       const next = (d: Date): Date => {
         const x = new Date(d);

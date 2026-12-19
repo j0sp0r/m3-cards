@@ -199,6 +199,14 @@ describe("axisLabels", () => {
     expect(labels.slice(0, -1).every((l) => /AM|PM/.test(l.label))).toBe(true);
   });
 
+  it("follows the profile's 12/24-hour setting over the language", () => {
+    const t1 = new Date(2026, 10, 5, 23, 30).getTime();
+    const us24 = axisLabels("24h", t1 - 24 * H, t1, "en-US", "now", undefined, false);
+    expect(us24.slice(0, -1).some((l) => /AM|PM/.test(l.label))).toBe(false);
+    const de12 = axisLabels("24h", t1 - 24 * H, t1, "de", "jetzt", undefined, true);
+    expect(de12.slice(0, -1).every((l) => /AM|PM/i.test(l.label))).toBe(true);
+  });
+
   it("labels a week with weekdays", () => {
     const t1 = new Date(2026, 10, 5, 12, 0).getTime();
     const labels = axisLabels("7d", t1 - 7 * 24 * H, t1, "de", "jetzt");

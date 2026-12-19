@@ -333,6 +333,7 @@ export function axisLabels(
   language: string,
   nowLabel: string,
   dateFormat?: string,
+  hour12?: boolean,
 ): AxisLabel[] {
   const span = t1 - t0;
   const times: number[] = [];
@@ -353,7 +354,8 @@ export function axisLabels(
   }
 
   const labels: AxisLabel[] = [];
-  const hourFmt = new Intl.DateTimeFormat(language, { hour: "numeric" });
+  // `hour12` is the profile's 12/24-hour setting; without it the language decides.
+  const hourFmt = new Intl.DateTimeFormat(language, { hour: "numeric", hour12 });
   // A 24-hour clock writes "0 Uhr", "6 Uhr": the unit once is enough. A
   // 12-hour clock needs its AM/PM on every label.
   const twelveHour = hourFmt.formatToParts(new Date(t0)).some((p) => p.type === "dayPeriod");

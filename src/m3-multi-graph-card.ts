@@ -1,3 +1,4 @@
+import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
@@ -578,8 +579,8 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
   private _timeLabel(t: number, range: MultiGraphRange): string {
     const short = MULTI_GRAPH_RANGE_MS[range] <= MULTI_GRAPH_HISTORY_MAX_MS / 2;
     const opts: Intl.DateTimeFormatOptions = short
-      ? { hour: "numeric", minute: "2-digit" }
-      : { weekday: "short", hour: "numeric", minute: "2-digit" };
+      ? { hour: "numeric", minute: "2-digit", hour12: uses12Hour(this.hass) }
+      : { weekday: "short", hour: "numeric", minute: "2-digit", hour12: uses12Hour(this.hass) };
     return new Intl.DateTimeFormat(this._language, opts).format(new Date(t));
   }
 
@@ -729,7 +730,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
     const yTicks = Math.max(1, Math.min(10, Math.round(cfg.y_ticks ?? 3)));
     const grid =
       scale && horizontal ? niceTicks(scale.lo, scale.hi, yTicks).filter((v) => v > scale.lo && v < scale.hi) : [];
-    const labels = axisLabels(range, t0, t1, this._language, this._t("multigraph_now"), this.hass?.locale?.date_format);
+    const labels = axisLabels(range, t0, t1, this._language, this._t("multigraph_now"), this.hass?.locale?.date_format, uses12Hour(this.hass));
     const verticalAt = vertical ? labels.filter((l) => l.at > 0 && l.at < 1).map((l) => l.at * plotW) : [];
     // A value label too close to a high/low pill would sit on it.
     const extremesShown = cfg.show_extremes !== false && !!scale && scrub === undefined;
