@@ -33,7 +33,9 @@ export function drySince(rows: HistoryRow[], threshold: number, windowStart: num
     if (v >= threshold) return since ?? (Number.isFinite(at) ? at : windowStart);
     if (Number.isFinite(at)) since = at;
   }
-  return windowStart;
+  // Dry for as long as there is history: since the first reading, which for
+  // a sensor older than the window is the window's start.
+  return since ?? windowStart;
 }
 
 export interface PlantStateInput {

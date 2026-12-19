@@ -25,8 +25,9 @@ describe("drySince", () => {
   it("is when it went below and stayed there", () => {
     expect(drySince(rows, 30, 0)).toBe(3_000_000);
   });
-  it("is the window's start when it never was above", () => {
-    expect(drySince([{ s: "20", lu: 5 }], 30, 1234)).toBe(1234);
+  it("is the first reading when it never was above", () => {
+    expect(drySince([{ s: "20", lu: 5 }], 30, 1234)).toBe(5000);
+    expect(drySince([{ s: "20" }], 30, 1234)).toBe(1234);
   });
 });
 

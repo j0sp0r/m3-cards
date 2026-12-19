@@ -241,7 +241,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
   private _unit(): { factor: number; unit: string } {
     const cfg = this._config!;
     const st = cfg.entity ? this.hass?.states[cfg.entity] : undefined;
-    return displayUnit(st?.attributes.unit_of_measurement as string | undefined, { factor: cfg.price_factor, unit: cfg.unit });
+    return displayUnit(st?.attributes.unit_of_measurement as string | undefined, { factor: cfg.price_factor, unit: cfg.unit }, this._slots());
   }
 
   private _rule(factor: number): LevelRule {

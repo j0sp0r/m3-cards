@@ -5,7 +5,7 @@ import { DEFAULT_DYNAMIC_TARIFF_RADIUS, DEFAULT_DYNAMIC_TARIFF_WINDOW } from "./
 import { localize, type TranslationKey } from "./localize";
 import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
-import { defaultDecimals, displayUnit, slotsFromAttributes } from "./shared/dynamic-prices";
+import { defaultDecimals, displayUnit, slotsFromAttributes, slotsFromResponse, type PriceSlot } from "./shared/dynamic-prices";
 import { dynamicTariffNotifyParts } from "./shared/dynamic-tariff-notify";
 import {
   notifyServiceSchema,
@@ -282,8 +282,17 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
     this._notifyDetail = "";
     try {
       const st = cfg.entity ? hass.states[cfg.entity] : undefined;
-      const { factor, unit } = displayUnit(st?.attributes.unit_of_measurement as string | undefined, { factor: cfg.price_factor, unit: cfg.unit });
-      const decimals = cfg.decimals ?? defaultDecimals(slotsFromAttributes(st?.attributes, Date.now()), factor);
+      let slots: PriceSlot[] = slotsFromAttributes(st?.attributes, Date.now());
+      const [domain, service] = (cfg.service ?? "").split(".", 2);
+      if (!slots.length && domain && service) {
+        // The prices come from the service: ask it once, for the unit and decimals.
+        const res = await hass
+          .callWS<{ response?: unknown }>({ type: "call_service", domain, service, service_data: cfg.service_data ?? {}, return_response: true })
+          .catch(() => undefined);
+        slots = slotsFromResponse(res?.response, Date.now(), { priceKey: cfg.price_key, startKey: cfg.start_key });
+      }
+      const { factor, unit } = displayUnit(st?.attributes.unit_of_measurement as string | undefined, { factor: cfg.price_factor, unit: cfg.unit }, slots);
+      const decimals = cfg.decimals ?? defaultDecimals(slots, factor);
       const parts = dynamicTariffNotifyParts({
         entity: cfg.entity,
         service: cfg.service,

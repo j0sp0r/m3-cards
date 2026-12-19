@@ -262,10 +262,21 @@ export function levelRunEnd(slots: PriceSlot[], levels: PriceLevel[], index: num
  * How to show the sensor's prices: €/kWh as cents, everything else as given.
  * `factor` multiplies the raw price, `unit` is the short label after the number.
  */
-export function displayUnit(sensorUnit: string | undefined, override?: { factor?: number; unit?: string }): { factor: number; unit: string } {
+export function displayUnit(
+  sensorUnit: string | undefined,
+  override?: { factor?: number; unit?: string },
+  slots?: PriceSlot[],
+): { factor: number; unit: string } {
   const u = (sensorUnit ?? "").trim();
   const perKwh = u.replace(/\s*\/\s*kwh$/i, "");
-  const auto = /^(eur|€)$/i.test(perKwh) ? { factor: 100, unit: "ct" } : { factor: 1, unit: perKwh || u };
+  let auto = /^(eur|€)$/i.test(perKwh) ? { factor: 100, unit: "ct" } : { factor: 1, unit: perKwh || u };
+  // A service's response carries no unit: read it from the size of the
+  // prices — under 5 a price per kWh (Tibber), over 20 one per MWh (Nord Pool).
+  if (!u && slots?.length) {
+    const top = Math.max(...slots.map((s) => Math.abs(s.price)));
+    if (top <= 5) auto = { factor: 100, unit: "ct" };
+    else if (top >= 20) auto = { factor: 0.1, unit: "ct" };
+  }
   return { factor: override?.factor ?? auto.factor, unit: override?.unit ?? auto.unit };
 }
 

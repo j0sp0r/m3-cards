@@ -134,6 +134,12 @@ describe("display", () => {
     expect(displayUnit("SEK/kWh")).toEqual({ factor: 1, unit: "SEK" });
     expect(displayUnit("EUR/kWh", { factor: 1, unit: "€" })).toEqual({ factor: 1, unit: "€" });
   });
+  it("reads a service's missing unit from the size of the prices", () => {
+    expect(displayUnit(undefined, undefined, hours([0.21, 0.34]))).toEqual({ factor: 100, unit: "ct" });
+    expect(displayUnit(undefined, undefined, hours([85, 120]))).toEqual({ factor: 0.1, unit: "ct" });
+    expect(displayUnit(undefined, undefined, hours([8, 12]))).toEqual({ factor: 1, unit: "" });
+    expect(displayUnit(undefined, { factor: 1, unit: "€" }, hours([0.2]))).toEqual({ factor: 1, unit: "€" });
+  });
   it("picks decimals from the size of the price", () => {
     expect(defaultDecimals(hours([0.25]), 100)).toBe(1);
     expect(defaultDecimals(hours([0.25]), 1)).toBe(3);
