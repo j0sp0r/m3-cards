@@ -49,8 +49,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
-- **Waste card, solar battery card** — a pill beside a taller card in the
-  same grid row was stretched to that card's height; it keeps its own.
+- **Waste card, solar battery card** — a pill or tile beside a taller card
+  in the same grid row, one opened in place included, was stretched to
+  that card's height; it keeps its own.
 - **Timer card** — with `hide_when_empty` it stays visible while the
   dashboard is edited, as the media card does (#174).
 - **Camera card** — live keeps playing when going full screen in the Android

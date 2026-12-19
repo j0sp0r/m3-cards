@@ -1205,6 +1205,11 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         outline: 2px solid var(--dt-text, var(--primary-text-color));
         outline-offset: 1px;
       }
+      /* A compact tile keeps its own height too: beside a card that opens
+         in the same grid row, it would otherwise grow with it. */
+      ha-card.compact-host.tile {
+        height: auto;
+      }
       ha-card.compact-host.pill {
         width: fit-content;
         max-width: 100%;

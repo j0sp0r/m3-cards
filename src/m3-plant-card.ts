@@ -1062,6 +1062,11 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         font-size: 17px;
         font-weight: 600;
       }
+      /* A compact tile keeps its own height too: beside a card that opens
+         in the same grid row, it would otherwise grow with it. */
+      ha-card.compact-host.tile {
+        height: auto;
+      }
       ha-card.compact-host.pill {
         width: fit-content;
         max-width: 100%;

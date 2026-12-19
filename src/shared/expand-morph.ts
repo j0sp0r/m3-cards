@@ -21,7 +21,7 @@ export const EXPAND_MORPH_MS = 420;
 /** M3's emphasized decelerate: quick out of the tap, a long settle. */
 const EMPHASIZED_DECELERATE = "cubic-bezier(0.05, 0.7, 0.1, 1)";
 const BLOCK_RISE_PX = 10;
-const BLOCK_STAGGER_MS = 40;
+const BLOCK_STAGGER_MS = 30;
 const BLOCK_MAX_STEPS = 6;
 
 /** Reads the card's frame. Call before the switch renders (in `willUpdate`). */
@@ -30,7 +30,19 @@ export function snapshotCard(root: ParentNode): MorphSnapshot | undefined {
   if (!(card instanceof HTMLElement)) return undefined;
   const r = card.getBoundingClientRect();
   if (!r.width || !r.height) return undefined;
-  return { width: r.width, height: r.height, radius: getComputedStyle(card).borderRadius };
+  return { width: r.width, height: r.height, radius: visibleRadius(getComputedStyle(card).borderRadius, r.width, r.height) };
+}
+
+/**
+ * The corner radius as it shows. A pill is drawn with 999px, which the
+ * browser caps at half its height; eased from 999px to 28px on a growing
+ * frame, the corners pass through hundreds of pixels and the card turns
+ * into an egg. Easing between the shown radii keeps a pill a pill.
+ */
+function visibleRadius(css: string, width: number, height: number): string {
+  const px = parseFloat(css);
+  if (!Number.isFinite(px)) return css;
+  return `${Math.min(px, width / 2, height / 2)}px`;
 }
 
 /**
@@ -51,7 +63,7 @@ export async function playExpandMorph(root: ParentNode, before: MorphSnapshot | 
   if (!card.isConnected) return;
   const r = card.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  const radius = getComputedStyle(card).borderRadius;
+  const radius = visibleRadius(getComputedStyle(card).borderRadius, r.width, r.height);
   const widthChanges = Math.abs(r.width - before.width) > 1;
   const from: Keyframe = { height: `${before.height}px`, borderRadius: before.radius, overflow: "hidden" };
   const to: Keyframe = { height: `${r.height}px`, borderRadius: radius, overflow: "hidden" };
@@ -73,8 +85,10 @@ export async function playExpandMorph(root: ParentNode, before: MorphSnapshot | 
         { opacity: 1, transform: "none" },
       ],
       {
-        duration: EXPAND_MORPH_MS * 0.8,
-        delay: 60 + Math.min(i, BLOCK_MAX_STEPS) * BLOCK_STAGGER_MS,
+        // The first block starts with the frame, so the surface is never
+        // an empty shape while it grows.
+        duration: EXPAND_MORPH_MS * 0.7,
+        delay: Math.min(i, BLOCK_MAX_STEPS) * BLOCK_STAGGER_MS,
         easing: STANDARD_EASING,
         fill: "backwards",
       },
