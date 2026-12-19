@@ -442,9 +442,10 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
   /**
    * The moisture well: the state's shape, filled from the bottom to the
    * moisture with a wavy surface, a dashed line at the minimum, the plant's
-   * icon on top. Overdue is solid, with a warning glyph.
+   * icon on top. Overdue is solid, with a warning glyph. A compact well
+   * leaves the dashed line out: at that size it only crosses the icon.
    */
-  private _well(r: PlantRow, colors: Record<PlantState, string>, size = PLANT_WELL_PX): TemplateResult {
+  private _well(r: PlantRow, colors: Record<PlantState, string>, size = PLANT_WELL_PX, compact = false): TemplateResult {
     const color = colors[r.state];
     const shape = STATE_SHAPE[r.state];
     const rad = fittedRadius(size, shape, 1);
@@ -468,7 +469,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
           <g clip-path=${`url(#${clipId})`}>
             <rect width=${size} height=${size} fill=${overdue ? solid : bg}></rect>
             ${overdue ? nothing : svg`<path d=${wave} fill=${color} opacity="0.55"></path>`}
-            ${overdue ? nothing : svg`<line x1="0" x2=${size} y1=${ty} y2=${ty} stroke=${color} stroke-width="1.2" stroke-dasharray="3 2.5"></line>`}
+            ${overdue || compact ? nothing : svg`<line x1="0" x2=${size} y1=${ty} y2=${ty} stroke=${color} stroke-width="1.2" stroke-dasharray="3 2.5"></line>`}
           </g>
         `}
       </svg>
@@ -693,7 +694,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     const chipStyle = worst === "overdue" ? `background: ${chipFill}; color: ${inkOn(chipFill)};` : `background: ${chipTint}; color: ${foregroundOn(color, chipTint, 3)};`;
     const cardTint = worst === "ok" ? c.cardBackgroundCss : tintOn(this, color, undefined, worst === "overdue" ? 14 : 10);
     const wells = (n: number) =>
-      html`<span class="wells">${(c.thirsty.length ? c.thirsty : c.rows).slice(0, n).map((r) => this._well(r, c.colors, layout === "pill" ? 34 : 40))}</span>`;
+      html`<span class="wells">${(c.thirsty.length ? c.thirsty : c.rows).slice(0, n).map((r) => this._well(r, c.colors, layout === "pill" ? 34 : 40, true))}</span>`;
     const names = c.thirsty.map((r) => (r.state === "overdue" ? `${r.name} ${this._statusText(r)}` : r.name)).join(" · ");
     const driest = [...c.rows].filter((r) => r.moisture !== undefined).sort((a, b) => (a.moisture! - a.threshold) - (b.moisture! - b.threshold))[0];
     let body: TemplateResult;
@@ -709,7 +710,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
             : this._t("plant_none");
       label = `${title}: ${sub}`;
       body = html`
-        ${single ? this._well(single, c.colors, 40) : wells(3)}
+        ${single ? this._well(single, c.colors, 40, true) : wells(3)}
         <div class="c-text"><div class="c-name">${title}</div><div class="c-sub">${sub}</div></div>
         <span class="c-chip" style=${chipStyle}>
           <ha-icon icon=${worst === "ok" ? "mdi:check" : worst === "overdue" ? "mdi:water-alert" : "mdi:water-outline"}></ha-icon>${single ? `${this._pct(single.moisture)} %` : worst === "ok" ? c.rows.length : c.thirsty.length}
@@ -721,7 +722,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       const sub = single ? this._statusText(single) : c.overdue.length ? `${c.overdue[0].name} · ${this._statusText(c.overdue[0])}` : c.thirsty.length ? names : this._t("plant_all_moist").replace("{total}", String(c.rows.length));
       label = `${c.name}: ${big} ${unit}, ${sub}`;
       body = html`
-        <div class="c-top">${single ? this._well(single, c.colors, 40) : wells(3)}</div>
+        <div class="c-top">${single ? this._well(single, c.colors, 40, true) : wells(3)}</div>
         <div class="c-bottom">
           <div class="c-big" style=${`color: ${worst === "ok" && !single ? "var(--m3p-text)" : foregroundColor(this, single ? c.colors[single.state] : color)};`}>
             <span class="c-num">${worst === "ok" && !single ? "✓" : big}</span><span class="c-unit">${worst === "ok" && !single ? this._t("plant_all_fine_short") : unit}</span>
@@ -736,7 +737,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
           ? this._t("plant_n_dry").replace("{n}", String(c.thirsty.length))
           : this._t("plant_all_fine_short");
       label = text;
-      body = html`${single ? this._well(single, c.colors, 34) : wells(1)}<span class="c-pill-label" style=${worst === "ok" ? "" : `color: ${foregroundColor(this, color)};`}>${text}</span>`;
+      body = html`${single ? this._well(single, c.colors, 34, true) : wells(1)}<span class="c-pill-label" style=${worst === "ok" ? "" : `color: ${foregroundColor(this, color)};`}>${text}</span>`;
     }
     const shape = layout === "pill" ? "999px" : c.radius;
     return html`
@@ -1002,12 +1003,12 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         gap: 14px;
       }
+      /* Side by side, not stacked: the tinted wells are see-through, and
+         overlapped they ran into one muddy shape. */
       .wells {
         display: flex;
         flex: 0 0 auto;
-      }
-      .wells .well + .well {
-        margin-left: -10px;
+        gap: 6px;
       }
       .c-text {
         flex: 1;
