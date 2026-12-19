@@ -202,7 +202,10 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         const icon = this._iconFor(name, c.icon);
         const seen = st ? lastSeen(hass, c.entity, [c.battery_entity], [c.last_seen_entity]) : undefined;
         let rowState: RowState;
-        if (!st || st.state === "unavailable") rowState = "unavailable";
+        // `unknown` (a sensor that has not reported since HA started, or never)
+        // proves nothing either way: calling it dry would be the one false
+        // all-clear a leak card must not give.
+        if (!st || st.state === "unavailable" || st.state === "unknown") rowState = "unavailable";
         else if (st.state === "on") rowState = "wet";
         // Silence counts only where it can be proven (#25): an unchanged dry
         // sensor is the normal case, not a fault. `activity` lets the author
