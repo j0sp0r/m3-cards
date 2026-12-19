@@ -1178,6 +1178,65 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
           background: var(--ha-card-background, var(--card-background-color));
         }
       }
+      /* The full card in a narrow slot — a half column on a phone, or a
+         compact card opened in place. */
+      .card-inner:not(.compact) {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .head-icon,
+        .save-pill,
+        .seg ha-icon,
+        .seg-hint {
+          display: none;
+        }
+        .header {
+          align-items: flex-start;
+          gap: 8px;
+        }
+        .subtitle {
+          white-space: normal;
+        }
+        .hero {
+          font-size: 26px;
+        }
+        .hero-sym {
+          font-size: 13px;
+        }
+        .active {
+          gap: 10px;
+          padding: 10px;
+        }
+        .seg {
+          padding: 0 2px;
+          font-size: 12px;
+        }
+        .legend {
+          gap: 4px 10px;
+        }
+        /* The tooltip spans the chart: a 170px bubble beside a bar would
+           leave the card. Inline left/right place it otherwise. */
+        .tip {
+          left: 0 !important;
+          right: 0 !important;
+          min-width: 0;
+        }
+        .chip {
+          flex-wrap: wrap;
+          column-gap: 6px;
+          row-gap: 0;
+          padding: 6px 10px;
+        }
+      }
+      /* A compact row in a half column keeps its text and drops the chip. */
+      .card-inner.compact.row {
+        container-type: inline-size;
+      }
+      @container (max-width: 240px) {
+        .card-inner.compact.row .c-chip {
+          display: none;
+        }
+      }
     `,
   ];
 }

@@ -480,6 +480,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
             ${showArea && r.areaName
               ? html`<span class="area"><ha-icon icon=${r.areaIcon || "mdi:texture-box"}></ha-icon>${r.areaName}</span><span class="sep">·</span>`
               : nothing}
+            <span class="pct-inline">${this._pct(r.moisture)} %</span><span class="sep pct-inline">·</span>
             <span class="status ${running ? "watering" : r.state}">${status}</span>
           </div>
         </div>
@@ -499,7 +500,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
               @keydown=${(e: KeyboardEvent) => e.stopPropagation()}
             >
               <ha-icon icon=${running ? "mdi:water" : "mdi:watering-can-outline"}></ha-icon>
-              ${running && left !== undefined ? html`<span>${left} min</span>` : nothing}
+              ${running && left !== undefined ? html`<span class="valve-left">${left} min</span>` : nothing}
             </button>`
           : nothing}
       </div>
@@ -589,7 +590,10 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
             subtitle: html`<span class="subline">${subtitle}${grouped && cfg.group_by === "area" ? ` · ${this._t("plant_areas").replace("{n}", String(groups.length))}` : ""}</span>`,
             onClick: cfg.tap_action || this._showFull ? onHeader : undefined,
             right: overdue.length
-              ? html`<span class="overdue-chip"><ha-icon icon="mdi:water-alert"></ha-icon>${this._t("plant_overdue_count").replace("{n}", String(overdue.length))}</span>`
+              ? html`<span class="overdue-chip" title=${this._t("plant_overdue_count").replace("{n}", String(overdue.length))}
+                  ><ha-icon icon="mdi:water-alert"></ha-icon><span class="chip-full">${this._t("plant_overdue_count").replace("{n}", String(overdue.length))}</span
+                  ><span class="chip-short">${overdue.length}</span></span
+                >`
               : undefined,
           })}
           ${rows.length
@@ -734,9 +738,6 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     css`
       .card-inner {
         gap: var(--m3-card-gap, 12px);
-      }
-      .subline {
-        color: var(--pl-sub);
       }
       .overdue-chip {
         flex: 0 0 auto;
@@ -1054,6 +1055,82 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       .no-animations .valve,
       .no-animations .more ha-icon {
         transition: none;
+      }
+      /* The full card in a narrow slot — a half column on a phone, or a
+         compact card opened in place — drops what it can live without. */
+      .card-inner:not(.compact) {
+        container-type: inline-size;
+      }
+      .chip-short,
+      .pct-inline {
+        display: none;
+      }
+      @container (max-width: 320px) {
+        .area,
+        .area + .sep,
+        .min {
+          display: none;
+        }
+        .prow {
+          gap: 10px;
+        }
+      }
+      @container (max-width: 260px) {
+        .m3-icon-swatch,
+        .chip-full,
+        .right,
+        .valve-left {
+          display: none;
+        }
+        .chip-short,
+        .pct-inline {
+          display: inline;
+        }
+        .overdue-chip {
+          padding: 0 10px;
+        }
+        .prow {
+          gap: 8px;
+          padding: 8px;
+        }
+        .valve {
+          min-width: 38px;
+          height: 38px;
+          padding: 0 8px;
+        }
+        .sub {
+          flex-wrap: wrap;
+          white-space: normal;
+          row-gap: 0;
+        }
+        .status {
+          flex: 1 1 100%;
+          white-space: nowrap;
+        }
+        .pct-inline + .sep {
+          display: none;
+        }
+        .pct-inline {
+          font-weight: 700;
+          color: var(--ink);
+        }
+        .prow.ok .pct-inline,
+        .prow.unknown .pct-inline {
+          color: var(--m3p-text, var(--primary-text-color));
+        }
+      }
+      .subline {
+        color: var(--pl-sub);
+      }
+      /* A compact row in a half column keeps its text and drops the chip. */
+      .card-inner.compact.row {
+        container-type: inline-size;
+      }
+      @container (max-width: 240px) {
+        .wells .well + .well,
+        .card-inner.compact.row .c-chip {
+          display: none;
+        }
       }
     `,
   ];
