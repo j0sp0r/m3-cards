@@ -66,7 +66,7 @@ import { handleAction } from "./shared/actions";
 import { activateOnKey } from "./shared/a11y";
 import { formatNumber } from "./shared/formatting";
 import { localize, type TranslationKey } from "./localize";
-import { hassChangeMatters } from "./shared/should-update";
+import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import {
@@ -166,7 +166,8 @@ export class M3RouterDiagnosticsCard
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
-    return hassChangeMatters(changed, this.hass, this._watched());
+    // It discovers its own entities: one appearing has to repaint too.
+    return discoveryChangeMatters(changed, this.hass, this._watched());
   }
 
   protected willUpdate(changed: PropertyValues): void {

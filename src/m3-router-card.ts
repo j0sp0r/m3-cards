@@ -62,7 +62,7 @@ import { handleAction } from "./shared/actions";
 import { activateOnKey } from "./shared/a11y";
 import { formatNumber } from "./shared/formatting";
 import { localize, type TranslationKey } from "./localize";
-import { hassChangeMatters } from "./shared/should-update";
+import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import {
   DEFAULT_NR_RSRP_THRESHOLDS,
@@ -185,7 +185,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
   protected shouldUpdate(changed: PropertyValues): boolean {
     // The discovered set is derived from the whole entity list, so a new
     // entity appearing has to repaint even though no watched state changed.
-    return hassChangeMatters(changed, this.hass, this._watched());
+    return discoveryChangeMatters(changed, this.hass, this._watched());
   }
 
   protected willUpdate(changed: PropertyValues): void {

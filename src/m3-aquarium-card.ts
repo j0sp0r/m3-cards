@@ -1,3 +1,4 @@
+import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -294,6 +295,10 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       this._config?.feeding_entity,
       this._config?.camera_entity,
       this._config?.schedule_entity,
+      // The device tiles: without them a pump or light switching was missed
+      // until some other watched entity happened to change.
+      ...FIXED_SLOTS.map((slot) => (this._config?.[slot.key as keyof M3AquariumCardConfig] as AquariumDeviceConfig | undefined)?.entity),
+      ...(this._config?.extra_devices ?? []).map((d) => d?.entity),
     ]);
   }
 
@@ -417,7 +422,9 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
 
   private _buildSlotTile(slot: AquariumSlotDef, cfg: AquariumDeviceConfig | undefined): AquariumTile | undefined {
     if (!cfg?.entity || !this.hass) return undefined;
-    return this._buildTile(cfg, slot.fallbackName, slot.fallbackIcon, slot.defaultColor);
+    // The slot's name in the user's language; it used to be German for everyone.
+    const name = this._t(`aq_slot_${slot.key}` as TranslationKey);
+    return this._buildTile(cfg, name, slot.fallbackIcon, slot.defaultColor);
   }
 
   // `fallbackName` wins over the entity's own friendly_name for the fixed
@@ -468,7 +475,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       tiles.push(
         this._buildTile(
           { entity: this._config.cleaning_entity },
-          "Säubern",
+          this._t("aq_clean"),
           "mdi:water-sync",
           DEFAULT_AQUARIUM_DEVICE_COLORS.cleaning,
         ),
@@ -506,7 +513,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   private _clock(d: Date): string {
-    return new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit" }).format(d);
+    return new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit", hour12: uses12Hour(this.hass) }).format(d);
   }
 
   private _waterTemp(): { value: number; unavailable: boolean } | undefined {
