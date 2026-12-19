@@ -8,6 +8,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Power list card** — `energy_untracked` (with `source: energy`): a device
+  the Energy dashboard has others included in, a main plug with single plugs
+  behind it, shows only the power those leave untracked (#185).
 - **Room card** — `categories[].add_entities` brings devices of any kind,
   from other rooms too, into a tile: a heater on a smart plug under climate.
   With a name of its own in `extra_domains`, a category of your own (#171).

@@ -25,6 +25,8 @@ interface DeviceConsumption {
   name?: string;
   /** The device's power sensor, where the Energy dashboard has one. */
   stat_rate?: string;
+  /** The statistic of the device this one is included in (#185). */
+  included_in_stat?: string;
 }
 
 /** The Energy dashboard's individual devices: statistic, display name, power sensor (#111). */
@@ -32,6 +34,8 @@ export interface EnergyDevice {
   stat: string;
   name?: string;
   power?: string;
+  /** The statistic of the device it is included in (#185). */
+  parent?: string;
 }
 
 export async function getEnergyDevices(hass: HomeAssistant): Promise<EnergyDevice[] | undefined> {
@@ -41,7 +45,12 @@ export async function getEnergyDevices(hass: HomeAssistant): Promise<EnergyDevic
     if (devices.length === 0) return undefined;
     return devices
       .filter((d) => !!d.stat_consumption)
-      .map((d) => ({ stat: d.stat_consumption, name: d.name || undefined, power: d.stat_rate || undefined }));
+      .map((d) => ({
+        stat: d.stat_consumption,
+        name: d.name || undefined,
+        power: d.stat_rate || undefined,
+        parent: d.included_in_stat || undefined,
+      }));
   } catch (e) {
     console.warn("m3 cards: failed to load energy preferences", e);
     return undefined;

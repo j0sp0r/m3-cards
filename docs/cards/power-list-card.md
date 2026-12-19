@@ -33,6 +33,20 @@ name: Smart Plugs
 - **`auto_discover: true`**: automatically picks up every `sensor` entity
   with `device_class: power`, optionally restricted to `include_area` /
   `include_label`, plus `exclude_entities` to exclude specific ones.
+- **`source: energy`**: the power sensors of the Energy dashboard's
+  individual devices, named as there. Where the Energy dashboard has a device
+  *included in* another one — single plugs behind a main plug —
+  `energy_untracked: true` shows the main device's row as its untracked rest:
+  its power minus what the devices included in it draw, never below 0. The
+  row reads "Name · untracked", and the header total no longer counts those
+  devices twice. Only devices with a power sensor of their own can be
+  subtracted; an excluded one still is.
+
+```yaml
+type: custom:m3-power-list-card
+source: energy
+energy_untracked: true
+```
 
 ### Sorting, threshold, producers
 
@@ -54,6 +68,7 @@ name: Smart Plugs
 |---|---|---|---|
 | `entities` | list | – | Manual sensor list (ignored if `auto_discover: true`) |
 | `source` | `energy` | – | The power sensors the Energy dashboard has for its individual devices, named as there; `exclude_entities` still applies |
+| `energy_untracked` | boolean | `false` | With `source: energy`: a device others are included in shows only what they leave untracked |
 | `auto_discover` | boolean | `false` | Automatically pick up all sensors with `device_class: power` |
 | `include_area` / `include_label` | string[] | – | Only for `auto_discover` — restrict to areas/labels |
 | `exclude_area` | list\<string\> | – | Areas left out of discovery |

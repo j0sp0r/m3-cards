@@ -650,6 +650,8 @@ export interface M3PowerListCardConfig extends NotifyConfigBase, DetailModeConfi
   entities?: PowerListEntity[];
   /** "energy": the power sensors of the Energy dashboard's devices, named as there (#111). */
   source?: "energy";
+  /** With source: energy, a device others are included in shows only what they leave untracked (#185). */
+  energy_untracked?: boolean;
   auto_discover?: boolean;
   include_area?: string[];
   /** Nothing in these areas (#135, #147). */

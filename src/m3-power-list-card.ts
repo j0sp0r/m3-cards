@@ -39,6 +39,7 @@ import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { discoverPowerEntities, areaFloorOpts } from "./shared/ha-registry";
 import { renderListRow, captureRowRects, flipRows, listRowStyles } from "./shared/list-row";
 import { getEnergyDevices } from "./shared/ha-energy";
+import { childPowerSensors, untrackedPower } from "./shared/untracked-power";
 import { localize, type TranslationKey } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { discoveryChangeMatters } from "./shared/should-update";
@@ -146,12 +147,15 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
   /** source: energy (#111) — the power sensors of the Energy dashboard's devices, with their names there. */
   private _energyList?: PowerListEntity[];
   private _energyFetched = false;
+  /** Parent power sensor → its children's, from the Energy dashboard's nesting (#185). */
+  private _energyChildren = new Map<string, string[]>();
 
   private async _loadEnergyList(): Promise<void> {
     if (!this.hass || this._energyFetched) return;
     this._energyFetched = true;
     const devices = await getEnergyDevices(this.hass);
     this._energyList = (devices ?? []).flatMap((d) => (d.power ? [{ entity: d.power, ...(d.name ? { name: d.name } : {}) }] : []));
+    this._energyChildren = childPowerSensors(devices ?? []);
     this.requestUpdate();
   }
 
@@ -162,6 +166,12 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
       return (this._energyList ?? []).filter((e) => !excl.has(e.entity));
     }
     return cfg.auto_discover ? this._discovered.map((entity) => ({ entity })) : (cfg.entities ?? []);
+  }
+
+  /** Parents whose rows show only their untracked rest — empty unless energy_untracked is on (#185). */
+  private _untrackedChildren(): Map<string, string[]> {
+    const cfg = this._config;
+    return cfg?.source === "energy" && cfg.energy_untracked ? this._energyChildren : new Map();
   }
 
   private _maybeDiscover(): void {
@@ -204,15 +214,21 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
     const threshold = this._config.threshold ?? DEFAULT_POWER_LIST_THRESHOLD;
 
     const sourceEntities = this._sourceList();
+    const untracked = this._untrackedChildren();
+    const read = (id: string): number => {
+      const v = parseFloat(this.hass!.states[id]?.state ?? "");
+      return Number.isNaN(v) ? 0 : v;
+    };
 
     return sourceEntities.map((entry): PowerRow => {
       const state = this.hass!.states[entry.entity];
-      const power = state ? parseFloat(state.state) : NaN;
-      const safePower = Number.isNaN(power) ? 0 : power;
+      const children = untracked.get(entry.entity);
+      const safePower = children ? untrackedPower(read(entry.entity), children.map(read)) : read(entry.entity);
+      const baseName = entry.name || state?.attributes.friendly_name || entry.entity;
       return {
         key: entry.entity,
         entity: entry.entity,
-        name: entry.name || state?.attributes.friendly_name || entry.entity,
+        name: children ? `${baseName} · ${this._t("power_list_untracked")}` : baseName,
         icon: entry.icon || state?.attributes.icon || "mdi:power-plug",
         type: entry.type ?? "consumer",
         power: safePower,
@@ -236,7 +252,10 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
 
   private _watchedEntities(): string[] {
     if (!this._config) return [];
-    return this._sourceList().map((e) => e.entity);
+    const own = this._sourceList().map((e) => e.entity);
+    // A parent's rest moves with its children, excluded ones included.
+    const children = [...this._untrackedChildren().values()].flat();
+    return children.length ? [...new Set([...own, ...children])] : own;
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {

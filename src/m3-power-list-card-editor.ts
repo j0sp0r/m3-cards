@@ -177,6 +177,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
   private _entitiesSchema(): SchemaEntry[] {
     const schema: SchemaEntry[] = [{ name: "source_energy", selector: { boolean: {} } }];
     if (this._config?.source === "energy") {
+      schema.push({ name: "energy_untracked", selector: { boolean: {} } });
       schema.push({
         name: "exclude_entities",
         selector: { entity: { domain: "sensor", device_class: "power", multiple: true } },
@@ -276,12 +277,17 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
   /** The explanation belongs on the field, not in a paragraph under the
    *  form: what people miss is that the rest stays reachable. */
   private _computeHelper = (schema: SchemaEntry): string | undefined =>
-    schema.name === "max_visible" ? this._t("editor_max_visible_helper") : undefined;
+    schema.name === "max_visible"
+      ? this._t("editor_max_visible_helper")
+      : schema.name === "energy_untracked"
+        ? this._t("editor_power_list_energy_untracked_helper")
+        : undefined;
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       auto_discover: "editor_power_list_auto_discover",
       source_energy: "editor_power_list_source_energy",
+      energy_untracked: "editor_power_list_energy_untracked",
       include_area: "editor_power_list_include_area",
       exclude_area: "editor_exclude_area",
       include_floor: "editor_include_floor",
@@ -349,6 +355,11 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       const { source_energy: on, source: _s, ...rest } = this._config as typeof this._config & { source_energy?: boolean };
       this._config = on ? { ...rest, source: "energy" } : rest;
     }
+    const cfg = this._config!;
+    if (cfg.source !== "energy" || cfg.energy_untracked === false) {
+      const { energy_untracked: _u, ...rest } = cfg;
+      this._config = rest;
+    }
     fireEvent(this, "config-changed", { config: this._config });
   }
 
@@ -404,6 +415,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
 
     const entitiesData = {
       source_energy: this._config.source === "energy",
+      energy_untracked: this._config.energy_untracked ?? false,
       auto_discover: this._config.auto_discover ?? false,
       include_area: this._config.include_area ?? [],
       exclude_area: this._config.exclude_area ?? [],
