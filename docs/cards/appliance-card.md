@@ -688,7 +688,7 @@ does nothing. Notifications need an entity, so the editor blocks them here.
 | `show_status_line` | `true` | The line under the name: the state while running, "Since 2 h" when idle, "Done 12 min ago" when done |
 | `status_line` | — | Own text for that line, in every phase; a template works too |
 | `show_status_chip` | `true` | The pill on the right of an idle or finished machine ("Ready", "Done"). Without it a folding card keeps its arrow |
-| `status_chip` | — | Own text for the pill; a template works too |
+| `status_chip` | — | Own text for the pill; a template works too. A running machine shows it too while it has no remaining time, so an entity that is never idle (a fridge's temperature) still gets its pill |
 | `cards` | — | Other cards drawn inside, under the readings — written as in a view; the `cards` block, which folds with the rest |
 | `layout` | all five | Which blocks, in which order |
 | `collapsible` | `false` | A chevron in the header that folds the blocks away |

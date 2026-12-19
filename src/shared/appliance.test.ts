@@ -5,6 +5,7 @@ import {
   prettifyState,
   remainingMinutes,
   resolveSliderRange,
+  showsStatusChip,
   snapToRange,
   splitDuration,
   visibleOptions,
@@ -277,5 +278,22 @@ describe("doneMoment", () => {
   });
   it("falls back to the remembered moment when the sensor has none", () => {
     expect(doneMoment(NaN, { at: now - h, lastSeen: now - h })).toBe(now - h);
+  });
+});
+
+describe("showsStatusChip", () => {
+  it("shows the pill when ready or done unless it is switched off", () => {
+    expect(showsStatusChip("ready", {}, false)).toBe(true);
+    expect(showsStatusChip("done", { show_status_chip: false }, false)).toBe(false);
+  });
+
+  it("shows own text on a running entity with no remaining time (#188)", () => {
+    expect(showsStatusChip("running", { status_chip: "120 W" }, false)).toBe(true);
+    expect(showsStatusChip("running", {}, false)).toBe(false);
+  });
+
+  it("keeps the remaining time on a running machine", () => {
+    expect(showsStatusChip("running", { status_chip: "120 W" }, true)).toBe(false);
+    expect(showsStatusChip("running", { status_chip: "120 W", show_status_chip: false }, false)).toBe(false);
   });
 });

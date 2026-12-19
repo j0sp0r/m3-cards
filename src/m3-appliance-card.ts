@@ -101,6 +101,7 @@ import {
   remainingMinutes,
   sinceParts,
   doneMoment,
+  showsStatusChip,
   resolveSliderRange,
   snapToRange,
   splitDuration,
@@ -920,7 +921,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
         : html`<span class="done-pill ${cls}"><ha-icon icon=${icon}></ha-icon>${text}</span>`;
     // Own text for the pill, or none: a card that folds keeps its arrow then (#184).
     const chipText = (fallback: string) => cfg.status_chip || fallback;
-    const noChip = cfg.show_status_chip === false;
+    const chip = showsStatusChip(phase, cfg, remaining !== undefined);
     const foldArrow = () =>
       foldable
         ? html`<div class="header-trailing">
@@ -928,7 +929,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
           </div>`
         : undefined;
     const trailing =
-      phase === "running"
+      phase === "running" && !chip
         ? remaining === undefined && !foldable
           ? undefined
           : html`<div class="header-trailing">
@@ -948,11 +949,13 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
                   })
                 : nothing}
             </div>`
-        : noChip
+        : !chip
           ? foldArrow()
           : phase === "done"
             ? pill("", "mdi:check", chipText(this._t("appliance_done")))
-            : pill(
+            : phase === "running"
+              ? pill("", rule?.icon ?? cfg.icon ?? DEFAULT_APPLIANCE_ICON, chipText(subtitle))
+              : pill(
                 unavailable ? "neutral" : "",
                 unavailable ? "mdi:lan-disconnect" : "mdi:power-standby",
                 chipText(subtitle),

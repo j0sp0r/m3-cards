@@ -6,6 +6,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Appliance card** — `status_chip` never showed for an entity that is never
+  idle or done, a fridge's temperature say: the card counts it as running, and
+  a running machine had no pill. It now gets one with the own text whenever
+  there is no remaining time to show there (#188).
+
 ## [2.20.0] – 2026-12-19
 
 ### Added
