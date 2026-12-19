@@ -1,4 +1,5 @@
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
+import { uses12Hour } from "./shared/ha-time";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   DynamicTariffView,
@@ -320,7 +321,8 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
   }
 
   private _clock(t: number): string {
-    return new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit" }).format(new Date(t));
+    // The profile's 12/24 h choice, not the language's: "en" alone read 09:00 PM.
+    return new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit", hour12: uses12Hour(this.hass) }).format(new Date(t));
   }
 
   private _span(start: number, end: number): string {
