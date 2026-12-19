@@ -209,6 +209,12 @@ export class M3VacuumMaintenanceCard
     return this._discovered;
   }
 
+  /** The volume, or "–" while the entity reports none (not a believable 0). */
+  private _volumeText(entityId: string): string {
+    const v = this._numeric(entityId);
+    return v === undefined ? "–" : formatNumber(this._language, v, { maximumFractionDigits: 0 });
+  }
+
   private _numeric(entityId: string | undefined): number | undefined {
     if (!entityId) return undefined;
     const value = parseFloat(this.hass?.states[entityId]?.state ?? "");
@@ -716,9 +722,7 @@ export class M3VacuumMaintenanceCard
           ? html`
               <button class="setting" @click=${() => this._fireMoreInfo(d.volume)}>
                 ${this._t("vacuum_volume")}:
-                ${formatNumber(this._language, this._numeric(d.volume) ?? 0, {
-                  maximumFractionDigits: 0,
-                })}
+                ${this._volumeText(d.volume)}
               </button>
             `
           : nothing}

@@ -289,8 +289,11 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
         : undefined;
       const rawA = entityA ? parseFloat(entityA.state) : NaN;
       const rawB = entityB ? parseFloat(entityB.state) : NaN;
-      a = isNaN(rawA) ? 0 : rawA;
-      b = isNaN(rawB) ? 0 : rawB;
+      // A configured side without a number makes the whole reading unknown:
+      // counting it as 0 showed the other side as the net, which looked real.
+      const missing = (!!this._config.value_a_entity && isNaN(rawA)) || (!!this._config.value_b_entity && isNaN(rawB));
+      a = missing || isNaN(rawA) ? 0 : rawA;
+      b = missing || isNaN(rawB) ? 0 : rawB;
       // source:entities isn't electricity-specific (e.g. comparing two gas
       // or water meters) — show whichever unit the configured entities
       // actually use instead of assuming kWh.

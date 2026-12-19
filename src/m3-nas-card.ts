@@ -618,7 +618,8 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       tiles.push({
         icon: "mdi:swap-vertical",
         label: unit || this._t("nas_network"),
-        value: `${(rx ?? 0).toFixed(digits)} / ${(tx ?? 0).toFixed(digits)}`,
+        // A side that reports nothing reads "–", not a believable 0.
+        value: `${rx !== undefined ? rx.toFixed(digits) : "–"} / ${tx !== undefined ? tx.toFixed(digits) : "–"}`,
       });
     }
 
