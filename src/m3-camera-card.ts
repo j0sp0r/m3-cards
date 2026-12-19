@@ -68,7 +68,7 @@ import { stopSwipe } from "./shared/swipe";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { hassChangeMatters } from "./shared/should-update";
-import { handleAction, navigateTo } from "./shared/actions";
+import { handleAction, navigateTo, safeActionUrl } from "./shared/actions";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { showSnackbar } from "./shared/snackbar";
 import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from "./shared/confirm-dialog";
@@ -1110,7 +1110,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const tap = cam.event_tap ?? "more-info";
     if (tap === "more-info") return this._moreInfo(event.entity);
     if ("url_template" in tap) {
-      const url = fillEventTemplate(tap.url_template, cam, event);
+      // Through the same gate as a url action: the template can come from a
+      // resolved config, and javascript: must never reach window.open.
+      const raw = fillEventTemplate(tap.url_template, cam, event);
+      const url = raw ? safeActionUrl(raw) : undefined;
       if (url) window.open(url, "_blank", "noopener");
       return;
     }
