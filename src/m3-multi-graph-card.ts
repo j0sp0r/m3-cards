@@ -542,8 +542,8 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
   // ---- render ----------------------------------------------------------------
 
   /** A value as the chips and pills write it: "21,4°", "48 %", "612 ppm". */
-  private _short(v: number): string {
-    return shortValue(this._fmt(v), this._class, this._unit);
+  private _short(v: number, unit = this._unit): string {
+    return shortValue(this._fmt(v), this._class, unit);
   }
 
   /** The header's texts by device class: its own for the common ones, a generic one otherwise. */
@@ -659,7 +659,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         ${rows.map((row, i) => {
           const v = scrub !== undefined ? row.values[scrub] : row.live;
           const hasData = row.live !== null || row.values.some((x) => x !== null);
-          const text = v === null || v === undefined ? "–" : this._short(v);
+          const text = v === null || v === undefined ? "–" : this._short(v, row.unit);
           const selected = i === focus;
           const dot = fillColor(this, row.color);
           const style = buildCssVars({

@@ -6,6 +6,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Multi graph card: on a temperature card, a chip of a sensor in another unit shows that unit (`26.0 %`, `699.0 W`) instead of a degree sign (#180).
+
 ## [2.19.0] – 2026-12-16
 
 ### Added

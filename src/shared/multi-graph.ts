@@ -118,7 +118,9 @@ export const MULTI_GRAPH_CLASSES = Object.keys(PROFILES);
  * anything else with its unit.
  */
 export function shortValue(text: string, deviceClass: string | undefined, unit: string): string {
-  if ((deviceClass ?? "temperature") === "temperature") return `${text}°`;
+  // The bare degree sign stands for °C or °F only: a sensor with another unit
+  // on a temperature card (a pump's % or W, #180) keeps its own.
+  if ((deviceClass ?? "temperature") === "temperature" && (!unit || unit === "°C" || unit === "°F")) return `${text}°`;
   return unit ? `${text}\u202f${unit}` : text;
 }
 

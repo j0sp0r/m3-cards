@@ -281,6 +281,11 @@ describe("device classes", () => {
     expect(shortValue("48", "humidity", "%")).toBe("48\u202f%");
     expect(shortValue("612", "carbon_dioxide", "ppm")).toBe("612\u202fppm");
     expect(shortValue("3", "something", "")).toBe("3");
+    // #180: on a temperature card, a sensor in another unit keeps its unit
+    expect(shortValue("70", "temperature", "°F")).toBe("70°");
+    expect(shortValue("21,4", "temperature", "")).toBe("21,4°");
+    expect(shortValue("26,0", "temperature", "%")).toBe("26,0\u202f%");
+    expect(shortValue("699", "temperature", "W")).toBe("699\u202fW");
   });
 
   it("reads the climate overview card's temp_* sort names as the value orders", () => {
