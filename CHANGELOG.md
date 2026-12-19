@@ -6,6 +6,31 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Button card: `confirmation` is honoured.** An action set to ask first ran
+  on the first tap; the card now asks, as the other cards already did. A
+  service call with an area, device or label `target` no longer switches the
+  card's own entity along with it.
+- **Leak card: a sensor reading `unknown` is no longer "dry".** After a
+  restart, or for a sensor that never reported, the row now reads n/a like an
+  unavailable one instead of giving an all-clear it cannot back.
+- **Climate card editor: the animation setting works.** It wrote the old
+  `animations` switch, which the card ignores once `animation` is set, so it
+  showed the wrong state and changing it did nothing. It is now the same
+  auto / on / off choice as on the other cards.
+- **Aquarium card (classic): device tiles follow their switches.** A pump or
+  light turning on or off was missed until another watched sensor changed.
+  The slot names and "Clean" are in the user's language instead of German.
+- **Router and router diagnostics cards** repaint when their entities appear
+  after the dashboard has loaded, instead of staying empty.
+- **"–" instead of a believable 0** for a missing reading: the gauge card with
+  `source: entities` when one of the two entities has no number, the NAS
+  card's network tile, the vacuum maintenance card's volume.
+- **Times follow the profile's 12/24-hour setting** in the camera and
+  doorbell, multi-graph, aquarium, tariff, check-in and network cards, which
+  went by the language.
+
 ## [2.20.0] – 2026-12-19
 
 ### Added
