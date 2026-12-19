@@ -26,6 +26,7 @@ import {
 import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
+import { snapshotCard, playExpandMorph, type MorphSnapshot } from "./shared/expand-morph";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -189,9 +190,44 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     return !!id && prev.states[id] !== hass.states[id];
   }
 
+  private _morph?: MorphSnapshot;
+  /** The chart the bars last grew in, so they grow once per appearance, not per update. */
+  private _grownChart?: Element;
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (this.hasUpdated && changed.has("_showFull")) this._morph = snapshotCard(this.renderRoot);
+  }
+
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     this._maybeFetch();
+    const motion = shouldAnimate(this._config?.animation);
+    if (this._morph) {
+      playExpandMorph(this.renderRoot, this._morph, motion);
+      this._morph = undefined;
+    }
+    this._growBars(motion);
+  }
+
+  /** When a chart appears — on load, or as the card opens — its bars rise from the baseline, left to right. */
+  private _growBars(motion: boolean): void {
+    const chart = this.renderRoot.querySelector(".chart");
+    if (!chart || chart === this._grownChart) return;
+    const bars = Array.from(chart.querySelectorAll<HTMLElement>(".bar"));
+    if (!bars.length) return;
+    this._grownChart = chart;
+    if (!motion) return;
+    const step = Math.min(18, 360 / bars.length);
+    bars.forEach((bar, i) => {
+      if (typeof bar.animate !== "function") return;
+      bar.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], {
+        duration: 520,
+        delay: 80 + i * step,
+        easing: "cubic-bezier(0.05, 0.7, 0.1, 1)",
+        fill: "backwards",
+      });
+    });
   }
 
   // ---- data ------------------------------------------------------------------
@@ -413,7 +449,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
             return html`<div class="col" style=${`left: ${(i / n) * 100}%; width: ${100 / n}%;`}>
               <div
                 class="bar lv-${level} ${past ? "past" : ""} ${i === m.now && view !== "tomorrow" ? "now" : ""} ${sel === i ? "sel" : ""}"
-                style=${`${pos} --bar: ${colors[level]};`}
+                style=${`${pos} --bar: ${colors[level]}; transform-origin: ${neg ? "top" : "bottom"};`}
               ></div>
               ${i === m.now && view !== "tomorrow" && sel === undefined
                 ? html`<span class="now-tag" style=${`bottom: calc(${neg ? base : base + h}% + 4px);`}>${this._t("dt_now_tag")}</span>`
@@ -914,6 +950,9 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         top: -18px;
         bottom: 0;
         border-radius: 12px;
+        transition:
+          left 400ms cubic-bezier(0.2, 0, 0, 1),
+          width 400ms cubic-bezier(0.2, 0, 0, 1);
       }
       .band.cheap {
         background: var(--dt-band);
@@ -948,6 +987,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         right: 0;
         border-top: 1.5px dashed color-mix(in srgb, var(--primary-text-color) 40%, transparent);
         pointer-events: none;
+        transition: bottom 400ms cubic-bezier(0.2, 0, 0, 1);
       }
       .zero {
         border-top-style: solid;
@@ -991,6 +1031,16 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
         pointer-events: none;
         --mdc-icon-size: 15px;
+        animation: dt-tip-in 160ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      @keyframes dt-tip-in {
+        from {
+          opacity: 0;
+          transform: translateY(4px) scale(0.96);
+        }
+      }
+      .no-animations .tip {
+        animation: none;
       }
       .tip-head {
         font-weight: 600;

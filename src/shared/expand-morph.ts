@@ -1,0 +1,76 @@
+// The move between a compact card (row, tile, pill) and the full card it
+// opens into with `expand_on_tap`, and back.
+//
+// The two are different renders, so the switch itself is instant. This plays
+// it back as one surface changing shape: the card's frame eases from the size
+// and corners it had to the new ones, the growing edge uncovers the content,
+// and the blocks inside come in one shortly after the other. Collapsing runs
+// the same way, smaller.
+
+import { STANDARD_EASING, isReducedMotion } from "./animation";
+
+/** The frame before the switch. */
+export interface MorphSnapshot {
+  width: number;
+  height: number;
+  radius: string;
+}
+
+/** How long the frame takes to reach its new shape. Longer than a fold: the change is larger. */
+export const EXPAND_MORPH_MS = 420;
+/** M3's emphasized decelerate: quick out of the tap, a long settle. */
+const EMPHASIZED_DECELERATE = "cubic-bezier(0.05, 0.7, 0.1, 1)";
+const BLOCK_RISE_PX = 10;
+const BLOCK_STAGGER_MS = 40;
+const BLOCK_MAX_STEPS = 6;
+
+/** Reads the card's frame. Call before the switch renders (in `willUpdate`). */
+export function snapshotCard(root: ParentNode): MorphSnapshot | undefined {
+  const card = root.querySelector("ha-card");
+  if (!(card instanceof HTMLElement)) return undefined;
+  const r = card.getBoundingClientRect();
+  if (!r.width || !r.height) return undefined;
+  return { width: r.width, height: r.height, radius: getComputedStyle(card).borderRadius };
+}
+
+/**
+ * Eases the new frame from the snapshot's shape to its own and lets its
+ * blocks come in. Call once the switch has rendered (in `updated`). Nothing
+ * moves under reduced motion or with `animation: off`.
+ */
+export function playExpandMorph(root: ParentNode, before: MorphSnapshot | undefined, allowed: boolean): void {
+  if (!before || !allowed || isReducedMotion()) return;
+  const card = root.querySelector("ha-card");
+  if (!(card instanceof HTMLElement) || typeof card.animate !== "function") return;
+  const r = card.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const radius = getComputedStyle(card).borderRadius;
+  const widthChanges = Math.abs(r.width - before.width) > 1;
+  const from: Keyframe = { height: `${before.height}px`, borderRadius: before.radius, overflow: "hidden" };
+  const to: Keyframe = { height: `${r.height}px`, borderRadius: radius, overflow: "hidden" };
+  if (widthChanges) {
+    from.width = `${before.width}px`;
+    to.width = `${r.width}px`;
+  }
+  card.animate([from, to], { duration: EXPAND_MORPH_MS, easing: EMPHASIZED_DECELERATE });
+
+  // The blocks of the new render: each fades in from a little above, in order.
+  const inner = card.querySelector(".card-inner");
+  const blocks = inner ? Array.from(inner.children) : [];
+  const growing = r.height > before.height;
+  blocks.forEach((block, i) => {
+    if (!(block instanceof HTMLElement) || typeof block.animate !== "function") return;
+    block.animate(
+      [
+        { opacity: 0, transform: growing ? `translateY(-${BLOCK_RISE_PX}px)` : "scale(0.96)" },
+        { opacity: 1, transform: "none" },
+      ],
+      {
+        duration: EXPAND_MORPH_MS * 0.8,
+        delay: 60 + Math.min(i, BLOCK_MAX_STEPS) * BLOCK_STAGGER_MS,
+        easing: STANDARD_EASING,
+        fill: "backwards",
+      },
+    );
+  });
+}

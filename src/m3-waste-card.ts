@@ -31,6 +31,7 @@ import {
 import { resolveThemeColor, buildCssVars, tintOn, tintInk, foregroundOn, resolveCommonColors, foregroundVars, inkOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { shouldAnimate, isReducedMotion } from "./shared/animation";
+import { snapshotCard, playExpandMorph, type MorphSnapshot } from "./shared/expand-morph";
 import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -135,9 +136,20 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (this._tick) clearInterval(this._tick);
   }
 
+  private _morph?: MorphSnapshot;
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (this.hasUpdated && changed.has("_showFull")) this._morph = snapshotCard(this.renderRoot);
+  }
+
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     this._maybeFetchCalendar();
+    if (this._morph) {
+      playExpandMorph(this.renderRoot, this._morph, shouldAnimate(this._config?.animation));
+      this._morph = undefined;
+    }
   }
 
   private get _language(): string {

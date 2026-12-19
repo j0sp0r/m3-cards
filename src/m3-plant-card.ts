@@ -27,6 +27,8 @@ import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveC
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
+import { snapshotCard, playExpandMorph, type MorphSnapshot } from "./shared/expand-morph";
+import { easeFoldHeight, foldBlocks, fadeInNewBlocks } from "./shared/fold-arrow";
 import { localize, type TranslationKey } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -102,6 +104,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
   /** entity → when it went dry, from the recorder. */
   @state() private _drySince = new Map<string, number>();
   @state() private _expanded = false;
+  private _morph?: MorphSnapshot;
+  private _fold?: { height: number; rows: Set<Element> };
   @state() private _showFull = false;
   @state() private _confirm?: ConfirmRequest;
   @state() private _now = Date.now();
@@ -208,12 +212,32 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     super.willUpdate?.(changed);
     this._maybeDiscover();
     this._rowRects = captureRowRects(this.renderRoot);
+    if (!this.hasUpdated) return;
+    if (changed.has("_showFull")) this._morph = snapshotCard(this.renderRoot);
+    if (changed.has("_expanded")) {
+      const inner = this.renderRoot.querySelector<HTMLElement>(".card-inner");
+      this._fold = { height: inner?.offsetHeight ?? 0, rows: foldBlocks(this.renderRoot.querySelector<HTMLElement>(".list")) };
+    }
   }
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     this._maybeHistory();
-    if (shouldAnimate(this._config?.animation) && this._rowRects) flipRows(this.renderRoot, this._rowRects, 400);
+    const motion = shouldAnimate(this._config?.animation);
+    if (this._morph) {
+      playExpandMorph(this.renderRoot, this._morph, motion);
+      // Opened: the rows follow the blocks in, one after the other.
+      const list = this.renderRoot.querySelector<HTMLElement>(".list");
+      if (list && this._showFull) fadeInNewBlocks(list, new Set([list]), motion);
+      this._morph = undefined;
+      this._rowRects = undefined;
+    }
+    if (this._fold) {
+      easeFoldHeight(this.renderRoot.querySelector<HTMLElement>(".card-inner"), this._fold.height, motion);
+      fadeInNewBlocks(this.renderRoot.querySelector<HTMLElement>(".list"), this._fold.rows, motion);
+      this._fold = undefined;
+    }
+    if (motion && this._rowRects) flipRows(this.renderRoot, this._rowRects, 400);
     syncDialogOpenState(this.renderRoot.querySelector("dialog.m3-confirm") as HTMLDialogElement | null, this._confirm !== undefined);
   }
 

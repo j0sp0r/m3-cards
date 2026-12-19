@@ -34,6 +34,7 @@ import {
 } from "./const";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
+import { snapshotCard, playExpandMorph, type MorphSnapshot } from "./shared/expand-morph";
 import {
   buildCssVars,
   fillColor,
@@ -164,6 +165,21 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     this._ticker.disconnect();
+  }
+
+  private _morph?: MorphSnapshot;
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (this.hasUpdated && changed.has("_showFull")) this._morph = snapshotCard(this.renderRoot);
+  }
+
+  protected updated(changed: PropertyValues): void {
+    super.updated(changed);
+    if (this._morph) {
+      playExpandMorph(this.renderRoot, this._morph, shouldAnimate(this._config?.animation));
+      this._morph = undefined;
+    }
   }
 
   protected firstUpdated(): void {
