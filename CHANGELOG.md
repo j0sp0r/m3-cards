@@ -49,6 +49,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Appliance card** — "Done 258 h ago" in a browser that had been closed
+  through the last run: it kept the moment from the run before. A
+  remembered moment now only counts if the browser was watching when the
+  sensor's timestamp moved.
 - **Waste card, solar battery card** — a pill or tile beside a taller card
   in the same grid row, one opened in place included, was stretched to
   that card's height; it keeps its own.

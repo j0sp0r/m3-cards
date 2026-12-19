@@ -264,3 +264,25 @@ export function sinceParts(since: number, now: number): { m: number } | { h: num
   const minutes = Math.max(0, Math.floor((now - since) / 60000));
   return minutes < 60 ? { m: minutes } : { h: Math.floor(minutes / 60) };
 }
+
+/** How long a browser may look away and still vouch for what it saw. */
+export const DONE_WATCH_GAP_MS = 15 * 60_000;
+
+/**
+ * When the machine finished, from the sensor's timestamp and what this
+ * browser remembers. The remembered moment wins when it is earlier — a
+ * Home Connect dryer resets its timestamps on every reconnect in its
+ * anti-crease phase — but only if this browser was watching when the
+ * sensor's timestamp moved. A browser closed for a week otherwise held
+ * the moment from the last run but one: "Done 258 h ago" on the PC while
+ * the phone said 3 h.
+ */
+export function doneMoment(
+  changed: number,
+  remembered: { at: number; lastSeen: number } | undefined,
+): number {
+  if (!remembered) return changed;
+  if (!Number.isFinite(changed)) return remembered.at;
+  const watched = changed - remembered.lastSeen <= DONE_WATCH_GAP_MS;
+  return watched && remembered.at < changed ? remembered.at : changed;
+}

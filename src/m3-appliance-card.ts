@@ -100,6 +100,7 @@ import {
   endTimeOf,
   remainingMinutes,
   sinceParts,
+  doneMoment,
   resolveSliderRange,
   snapToRange,
   splitDuration,
@@ -1108,12 +1109,9 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
         : source?.last_changed
           ? Date.parse(source.last_changed)
           : NaN;
-    // And the earliest moment this browser saw the machine done: a Home
-    // Connect dryer reconnects every few minutes in its anti-crease phase,
-    // each time resetting every timestamp it has, and "Done 40 min ago" fell
-    // back to "0 min" with each one.
-    const seen = this._doneSeen();
-    if (seen !== undefined && (!Number.isFinite(changed) || seen < changed)) changed = seen;
+    // And the earliest moment this browser saw the machine done, if it was
+    // watching throughout (see doneMoment).
+    changed = doneMoment(changed, this._doneSeen());
     if (Number.isFinite(changed)) this._rememberDone(changed);
     if (!Number.isFinite(changed)) return undefined;
     const parts = sinceParts(changed, this._now);
@@ -1137,10 +1135,12 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     return `m3-appliance-done:${this._config?.entity ?? ""}`;
   }
 
-  private _doneSeen(): number | undefined {
+  /** "at|lastSeen"; an older entry holds `at` alone and counts as last seen then. */
+  private _doneSeen(): { at: number; lastSeen: number } | undefined {
     try {
-      const v = Number(window.localStorage.getItem(this._doneKey));
-      return Number.isFinite(v) && v > 0 ? v : undefined;
+      const [a, b] = (window.localStorage.getItem(this._doneKey) ?? "").split("|").map(Number);
+      if (!Number.isFinite(a) || a <= 0) return undefined;
+      return { at: a, lastSeen: Number.isFinite(b) && b > 0 ? b : a };
     } catch {
       return undefined;
     }
@@ -1148,7 +1148,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
 
   private _rememberDone(at: number): void {
     try {
-      window.localStorage.setItem(this._doneKey, String(Math.round(at)));
+      window.localStorage.setItem(this._doneKey, `${Math.round(at)}|${Math.round(this._now)}`);
     } catch {
       /* private mode: the sensor's own timestamp has to do */
     }

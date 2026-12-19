@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  doneMoment,
   prettifyOption,
   prettifyState,
   remainingMinutes,
@@ -258,5 +259,23 @@ describe("sinceParts", () => {
     expect(sinceParts(t, t + 12 * 60000)).toEqual({ m: 12 });
     expect(sinceParts(t, t + 59 * 60000)).toEqual({ m: 59 });
     expect(sinceParts(t, t + 130 * 60000)).toEqual({ h: 2 });
+  });
+});
+
+describe("doneMoment", () => {
+  const h = 3_600_000;
+  const now = 1_000 * h;
+  it("takes the sensor's moment when nothing is remembered", () => {
+    expect(doneMoment(now - 3 * h, undefined)).toBe(now - 3 * h);
+  });
+  it("keeps the earlier remembered moment while this browser watched", () => {
+    // dryer reconnect: timestamp moved to 1 min ago, browser saw it 2 min ago
+    expect(doneMoment(now - 60_000, { at: now - 2 * h, lastSeen: now - 120_000 })).toBe(now - 2 * h);
+  });
+  it("drops a moment from an earlier run the browser did not watch end", () => {
+    expect(doneMoment(now - 3 * h, { at: now - 258 * h, lastSeen: now - 250 * h })).toBe(now - 3 * h);
+  });
+  it("falls back to the remembered moment when the sensor has none", () => {
+    expect(doneMoment(NaN, { at: now - h, lastSeen: now - h })).toBe(now - h);
   });
 });
