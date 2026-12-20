@@ -289,7 +289,7 @@ export class M3NetworkSheet extends M3SheetBase {
         gap: 12px;
         min-height: 46px;
         padding: 0 14px;
-        border-radius: 6px;
+        border-radius: 8px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
       }
       .fact:first-child {
@@ -365,7 +365,7 @@ export class M3NetworkSheet extends M3SheetBase {
       .field input,
       .icon-input {
         height: 48px;
-        border-radius: 14px;
+        border-radius: 16px;
         border: 1px solid color-mix(in srgb, var(--primary-text-color) 22%, transparent);
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), transparent);
         color: var(--primary-text-color);
@@ -399,7 +399,7 @@ export class M3NetworkSheet extends M3SheetBase {
       }
       .sicon {
         height: 44px;
-        border-radius: 14px;
+        border-radius: 16px;
         border: 1px solid color-mix(in srgb, var(--primary-text-color) 14%, transparent);
         background: transparent;
         color: var(--primary-text-color);
@@ -411,7 +411,7 @@ export class M3NetworkSheet extends M3SheetBase {
       }
       .sicon.on {
         border-color: transparent;
-        border-radius: 22px;
+        border-radius: 20px;
         background: var(--m3-icon-background, var(--ns-icon-bg));
         color: var(--ns-icon-fg);
       }

@@ -2155,7 +2155,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       /* Busy: a rounded square, so "running" reads at a glance. */
       .round-primary.busy {
-        border-radius: 18px;
+        border-radius: 16px;
       }
       .round-primary.pending {
         opacity: ${unsafeCSS(VACUUM_PENDING_OPACITY)};
@@ -2282,7 +2282,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: 8px 24px 24px 8px;
       }
       .group-btn:only-child {
-        border-radius: 24px;
+        border-radius: 20px;
       }
       /* Not ".primary": that is the full card's large button, and its size
          would come along. */
@@ -2297,7 +2297,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .group-btn:not(:disabled):active {
         flex-grow: 2.2;
-        border-radius: 24px;
+        border-radius: 20px;
       }
       /* Disabled as M3 has it: the container stays, the icon fades — a
          group with holes in it reads as broken, not as "not now". */

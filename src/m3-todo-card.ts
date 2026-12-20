@@ -976,7 +976,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
       .header-picker:focus-visible {
         outline: 2px solid var(--m3t-accent);
         outline-offset: 2px;
-        border-radius: 6px;
+        border-radius: 8px;
       }
 
       .header-picker-name {

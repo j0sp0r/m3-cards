@@ -11,6 +11,11 @@
 // silently forced onto this scale.
 
 // ---- Radius scale --------------------------------------------------------
+// The M3 shape scale. Every corner in the cards sits on one of these steps;
+// a radius of half its element's height (a pill, a circle) is the scale's
+// `full` step and keeps the exact half so press morphs start from it.
+export const SHAPE = [0, 4, 8, 12, 16, 20, 28, 32, 48] as const;
+
 export const RADIUS = {
   // Default outer card radius. Every card uses this except the two climate
   // cards, which use `cardHero`/`cardMini` for their larger hero shape.
@@ -21,15 +26,15 @@ export const RADIUS = {
   // was built with a squircle icon.
   squircle56: 20, // hero header icon (56px box) — weather/media
   squircle44: 16, // header icon-swatch (44px box)
-  squircle52: 19, // "hero" main icon (52px box) — cost/summary
+  squircle52: 20, // "hero" main icon (52px box) — cost/summary
   squircle32: 12, // list-row icon (32px box) — top-consumers/battery
-  squircle30: 11, // list-row icon (30px box) — power-list/cost-tariff
-  squircle28: 10, // metric-chip icon (28px box) — power-summary
+  squircle30: 12, // list-row icon (30px box) — power-list/cost-tariff
+  squircle28: 12, // metric-chip icon (28px box) — power-summary
   // List-row corner radius (resting / pressed-morph target).
-  row: 18,
-  rowActive: 11,
+  row: 16,
+  rowActive: 12,
   // Chip / pill radius, used by every small icon+text badge.
-  chip: 15,
+  chip: 16,
   // The inner corners of a connected control — the joints between its
   // parts. Its outer ends stay fully round (half its height); the joints are
   // squared off to this, so the parts read as one shape rather than as

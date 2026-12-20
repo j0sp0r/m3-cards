@@ -2248,7 +2248,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       /* The circle squares off under the finger, the house idiom for a press. */
       .sheet-close:active {
-        border-radius: 9px;
+        border-radius: 8px;
         transform: scale(0.9);
       }
 
@@ -2256,7 +2256,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
          thing that was pressed is visibly the thing that closed it. */
       .sheet.closing .sheet-close {
         transform: rotate(90deg) scale(0.8);
-        border-radius: 9px;
+        border-radius: 8px;
         opacity: 0;
       }
 

@@ -707,7 +707,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       .chip {
         flex: none;
         padding: 0 6px;
-        border-radius: 6px;
+        border-radius: 8px;
         border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
         line-height: 16px;
       }

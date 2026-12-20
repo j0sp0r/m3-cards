@@ -320,7 +320,7 @@ export const BUTTON_SHAPE_MS = 300;
  */
 export const SHAPE_OFF_TILE_RADIUS = 28;
 /** `shape_by_state` on a chip: its corner radius while the entity is on. */
-export const CHIP_SHAPE_ON_RADIUS = 10;
+export const CHIP_SHAPE_ON_RADIUS = 12;
 /**
  * How long a slider button holds the value it just set while the device has
  * not confirmed it. A Zigbee light answers in a few hundred ms, often through
@@ -573,10 +573,10 @@ export const POWER_LIST_ROW_HEIGHT = HEIGHT.rowStandard;
 export const POWER_LIST_ROW_RADIUS = RADIUS.row;
 export const POWER_LIST_ROW_RADIUS_ACTIVE = RADIUS.rowActive;
 export const POWER_LIST_IDLE_ROW_HEIGHT = 40;
-export const POWER_LIST_IDLE_ROW_RADIUS = 14;
+export const POWER_LIST_IDLE_ROW_RADIUS = 16;
 export const POWER_LIST_TOGGLE_HEIGHT = HEIGHT.toggle;
 export const POWER_LIST_TOGGLE_RADIUS = RADIUS.row;
-export const POWER_LIST_TOGGLE_RADIUS_OPEN = 14;
+export const POWER_LIST_TOGGLE_RADIUS_OPEN = 16;
 export const POWER_LIST_ICON_SIZE = 32;
 export const POWER_LIST_ICON_RADIUS = RADIUS.squircle32;
 export const POWER_LIST_ROW_GAP = SPACING.rowGap;
@@ -618,7 +618,7 @@ export const TOP_CONSUMERS_REST_ROW_HEIGHT = HEIGHT.toggle;
 export const TOP_CONSUMERS_REST_ROW_RADIUS = RADIUS.row;
 export const TOP_CONSUMERS_REST_ROW_RADIUS_OPEN = 12;
 export const TOP_CONSUMERS_COMPACT_ROW_HEIGHT = HEIGHT.rowCompact;
-export const TOP_CONSUMERS_COMPACT_ROW_RADIUS = 14;
+export const TOP_CONSUMERS_COMPACT_ROW_RADIUS = 16;
 export const TOP_CONSUMERS_FLIP_DURATION_MS = DURATION_MS.flip;
 export const TOP_CONSUMERS_REFRESH_MS = 15 * 60 * 1000;
 export const DEFAULT_TOP_CONSUMERS_NAME_STRIP = ["^Steckdose \\d+ - ", " Energie$"];
@@ -659,7 +659,7 @@ export const COST_TARIFF_ICON_RADIUS = RADIUS.squircle30;
 export const COST_STEPPER_WIDTH = 44;
 export const COST_STEPPER_HEIGHT = 52;
 export const COST_STEPPER_RADIUS_OUTER = 26;
-export const COST_STEPPER_RADIUS_INNER = 10;
+export const COST_STEPPER_RADIUS_INNER = 12;
 export const COST_REFRESH_MS = 15 * 60 * 1000;
 
 export const DEFAULT_LIGHT_RADIUS = RADIUS.card;
@@ -670,7 +670,7 @@ export const DEFAULT_LIGHT_ACCENT = "#ffc773";
 export const LIGHT_OFF_COLOR = PALETTE.off;
 export const LIGHT_POWER_BTN_SIZE = 44;
 export const LIGHT_POWER_BTN_RADIUS_ON = 22;
-export const LIGHT_POWER_BTN_RADIUS_OFF = 15;
+export const LIGHT_POWER_BTN_RADIUS_OFF = 16;
 export const LIGHT_WAVE_HEIGHT = 56;
 // Wave geometry mirrors the progress-card ("washing machine") bar so it reads
 // as a clean wave, not a thick lump: a slim 6px stroke over a 3.5px-amplitude,
@@ -728,10 +728,10 @@ export const BATTERY_ROW_GAP = SPACING.rowGap;
 export const BATTERY_FILL_TINT = TINT.medium;
 export const BATTERY_CHIP_RADIUS = RADIUS.chip;
 export const BATTERY_COMPACT_ROW_HEIGHT = HEIGHT.rowCompact;
-export const BATTERY_COMPACT_ROW_RADIUS = 14;
+export const BATTERY_COMPACT_ROW_RADIUS = 16;
 export const BATTERY_TOGGLE_HEIGHT = HEIGHT.toggle;
 export const BATTERY_TOGGLE_RADIUS = RADIUS.row;
-export const BATTERY_TOGGLE_RADIUS_OPEN = 14;
+export const BATTERY_TOGGLE_RADIUS_OPEN = 16;
 export const BATTERY_FLIP_DURATION_MS = DURATION_MS.flip;
 export const DEFAULT_BATTERY_NAME_STRIP = [
   " Battery Level$",
@@ -784,7 +784,7 @@ export const WEATHER_CHIP_RADIUS = RADIUS.chip;
 export const WEATHER_DAY_ROW_HEIGHT = 44;
 export const WEATHER_DAY_ROW_RADIUS = RADIUS.row;
 export const WEATHER_PRECIP_BAR_MAX_HEIGHT = 28;
-export const WEATHER_PRECIP_BAR_RADIUS = 6;
+export const WEATHER_PRECIP_BAR_RADIUS = 8;
 export const WEATHER_PRECIP_MIN_SCALE_MM = 1;
 export const WEATHER_CURVE_STROKE = 2.5;
 export const WEATHER_CURVE_DRAW_MS = 600;
@@ -794,7 +794,7 @@ export const WEATHER_CHART_HEIGHT = 130;
 export const WEATHER_DAILY_COLLAPSED_COUNT = 3;
 export const WEATHER_DAYS_TOGGLE_HEIGHT = HEIGHT.toggle;
 export const WEATHER_DAYS_TOGGLE_RADIUS = RADIUS.row;
-export const WEATHER_DAYS_TOGGLE_RADIUS_OPEN = 14;
+export const WEATHER_DAYS_TOGGLE_RADIUS_OPEN = 16;
 
 // ---- Presence card ------------------------------------------------------------
 export const DEFAULT_PRESENCE_RADIUS = RADIUS.card;
@@ -823,7 +823,7 @@ export const DEFAULT_CLIMATE_OVERVIEW_RADIUS = RADIUS.card;
 export const DEFAULT_CLIMATE_OVERVIEW_ICON = "mdi:thermometer";
 export const CLIMATE_OVERVIEW_GRID_GAP = 8;
 export const CLIMATE_OVERVIEW_GRID_MIN_COL = 104;
-export const CLIMATE_OVERVIEW_TILE_RADIUS = 18;
+export const CLIMATE_OVERVIEW_TILE_RADIUS = 16;
 export const DEFAULT_CLIMATE_OVERVIEW_TEMP_THRESHOLDS: Required<ClimateOverviewTempThresholds> = {
   cold: 19,
   cool: 20.5,
@@ -877,7 +877,7 @@ export const CLIMATE_OVERVIEW_LABEL_CHAR_PX = 6;
 export const CLIMATE_OVERVIEW_LABEL_MAX_PX = 70;
 export const CLIMATE_OVERVIEW_LABEL_GAP_PX = 8;
 export const CLIMATE_OVERVIEW_DOT_SIZE = 14;
-export const CLIMATE_OVERVIEW_DOT_RADIUS = 5;
+export const CLIMATE_OVERVIEW_DOT_RADIUS = 4;
 export const CLIMATE_OVERVIEW_DOT_TRANSITION_MS = DURATION_MS.flip;
 export const CLIMATE_OVERVIEW_CHIP_RADIUS = RADIUS.chip;
 export const CLIMATE_OVERVIEW_TREND_REFRESH_MS = 15 * 60 * 1000;
@@ -899,7 +899,7 @@ export const MEDIA_ARTWORK_RADIUS = 24;
 // an inline SVG (see shared/icons.ts), so the icon sizes are explicit here
 // rather than coming from --mdc-icon-size.
 export const MEDIA_PLAY_BTN_SIZE = 62;
-export const MEDIA_PLAY_BTN_RADIUS_PLAYING = 22;
+export const MEDIA_PLAY_BTN_RADIUS_PLAYING = 20;
 export const MEDIA_PLAY_BTN_RADIUS_PAUSED = MEDIA_PLAY_BTN_SIZE / 2;
 export const MEDIA_PLAY_ICON_SIZE = 30;
 export const MEDIA_TRANSPORT_BTN_SIZE = 48;
@@ -921,7 +921,7 @@ export const MEDIA_PROGRESS_AMPLITUDE = 2.6;
 export const MEDIA_PROGRESS_WAVELENGTH = 20;
 export const MEDIA_PROGRESS_GAP = 8;
 export const MEDIA_PROGRESS_DOT_RADIUS = 4;
-export const MEDIA_PROGRESS_HANDLE_RADIUS = 6;
+export const MEDIA_PROGRESS_HANDLE_RADIUS = 8;
 // Per-frame easing of the amplitude toward its target, matching the light
 // card's wave. Low enough that pausing reads as the wave settling flat rather
 // than snapping.
@@ -934,7 +934,7 @@ export const MEDIA_INDETERMINATE_CYCLE_MS = 2200;
 // Seeks are throttled while dragging so a scrub does not flood the player.
 export const MEDIA_SEEK_THROTTLE_MS = 200;
 // Every transport button briefly morphs to this radius when tapped.
-export const MEDIA_PRESS_RADIUS = 14;
+export const MEDIA_PRESS_RADIUS = 16;
 /** The tap's width pulse: how much wider the pressed button grows, and for how long it springs. */
 export const MEDIA_PRESS_PULSE_GROW = 0.12;
 export const MEDIA_PRESS_PULSE_MS = 420;
@@ -977,23 +977,23 @@ export const MEDIA_ACCENT_FADE_MS = 400;
 // chip (RADIUS.chip / 15px) — these sit directly under two text lines and a
 // full-height chip would crowd them.
 export const MEDIA_CHIP_HEIGHT = 24;
-export const MEDIA_CHIP_RADIUS = 9;
+export const MEDIA_CHIP_RADIUS = 8;
 
 // Browser section (queue + library). The toggle row is the same shape as the
 // list rows elsewhere in the suite; the tab pills morph to a tighter radius
 // when active, like the todo card's chips.
 export const MEDIA_BROWSE_TOGGLE_HEIGHT = 44;
-export const MEDIA_BROWSE_TOGGLE_RADIUS = 19;
+export const MEDIA_BROWSE_TOGGLE_RADIUS = 20;
 export const MEDIA_BROWSE_TAB_HEIGHT = 32;
 export const MEDIA_BROWSE_TAB_RADIUS = 16;
-export const MEDIA_BROWSE_TAB_RADIUS_ACTIVE = 10;
+export const MEDIA_BROWSE_TAB_RADIUS_ACTIVE = 12;
 export const MEDIA_BROWSE_ROW_HEIGHT = 46;
 // The compact playing layouts (#49): a 56px cover, the play button a size
 // down from the full layout's, its neighbours the pill buttons.
 export const MEDIA_COMPACT_ARTWORK_SIZE = 56;
-export const MEDIA_COMPACT_ARTWORK_RADIUS = 18;
+export const MEDIA_COMPACT_ARTWORK_RADIUS = 16;
 export const MEDIA_COMPACT_PLAY_SIZE = 48;
-export const MEDIA_COMPACT_PLAY_RADIUS_PLAYING = 17;
+export const MEDIA_COMPACT_PLAY_RADIUS_PLAYING = 16;
 export const MEDIA_COMPACT_BAR_HEIGHT = 4;
 // Slimmer volume row inside compact/mini layouts so opting into `show_volume`
 // keeps the card roughly half the height of `full`, while keeping viewBox ===
@@ -1032,14 +1032,14 @@ export const DEFAULT_AQUARIUM_CAMERA_REFRESH_S = 10;
 // 44/16) — the reference design's header icon is a size/radius pair unique
 // to this card.
 export const AQUARIUM_HEADER_ICON_SIZE = 46;
-export const AQUARIUM_HEADER_ICON_RADIUS = 17;
+export const AQUARIUM_HEADER_ICON_RADIUS = 16;
 export const AQUARIUM_TILE_GAP = 6;
 export const AQUARIUM_TILE_MIN_COL = 64;
 export const AQUARIUM_TILE_RADIUS_OFF = 19;
 export const AQUARIUM_TILE_RADIUS_ON = 13;
 export const AQUARIUM_TILE_ICON_BOX = 28;
 export const AQUARIUM_TILE_ICON_RADIUS_OFF = 14;
-export const AQUARIUM_TILE_ICON_RADIUS_ON = 9;
+export const AQUARIUM_TILE_ICON_RADIUS_ON = 8;
 export const AQUARIUM_TILE_MORPH_MS = 350;
 export const AQUARIUM_WATER_COLOR_OK = PALETTE.dryAuto;
 export const AQUARIUM_WATER_COLOR_BELOW = PALETTE.cool;
@@ -1063,13 +1063,13 @@ export const AQUARIUM_SCHEDULE_REFRESH_MS = 60 * 1000;
 export const AQUARIUM_CAMERA_BANNER_RADIUS = 20;
 export const AQUARIUM_CAMERA_BANNER_PADDING = 10;
 export const AQUARIUM_CAMERA_THUMB_SIZE = 56;
-export const AQUARIUM_CAMERA_THUMB_RADIUS = 19;
-export const AQUARIUM_CAMERA_THUMB_RADIUS_ACTIVE = 13;
+export const AQUARIUM_CAMERA_THUMB_RADIUS = 20;
+export const AQUARIUM_CAMERA_THUMB_RADIUS_ACTIVE = 12;
 export const AQUARIUM_CAMERA_LIVE_DOT_SIZE = 8;
 export const AQUARIUM_CAMERA_BADGE_HEIGHT = 24;
-export const AQUARIUM_CAMERA_BADGE_RADIUS = 9;
+export const AQUARIUM_CAMERA_BADGE_RADIUS = 8;
 export const AQUARIUM_CAMERA_CHIP_HEIGHT = 28;
-export const AQUARIUM_CAMERA_CHIP_RADIUS = 11;
+export const AQUARIUM_CAMERA_CHIP_RADIUS = 12;
 export const AQUARIUM_CHIP_HEIGHT = 28;
 export const AQUARIUM_CHIP_RADIUS = 14;
 export const AQUARIUM_CHIP_MAX = 4;
@@ -1103,15 +1103,15 @@ export const UPDATES_CHIP_RADIUS = 15;
 export const UPDATES_CORE_PADDING = 13;
 export const UPDATES_CORE_RADIUS = 20;
 export const UPDATES_CORE_ICON_SIZE = 38;
-export const UPDATES_CORE_ICON_RADIUS = 14;
+export const UPDATES_CORE_ICON_RADIUS = 16;
 export const UPDATES_ROW_HEIGHT = 48;
 export const UPDATES_ROW_RADIUS = 16;
 export const UPDATES_ROW_ICON_SIZE = 30;
-export const UPDATES_ROW_ICON_RADIUS = 11;
+export const UPDATES_ROW_ICON_RADIUS = 12;
 export const UPDATES_TOGGLE_HEIGHT = 44;
-export const UPDATES_TOGGLE_RADIUS = 18;
+export const UPDATES_TOGGLE_RADIUS = 16;
 export const UPDATES_COMPACT_ROW_HEIGHT = 36;
-export const UPDATES_COMPACT_ROW_RADIUS = 14;
+export const UPDATES_COMPACT_ROW_RADIUS = 16;
 // ---- M3 NAS Card ----------------------------------------------------
 export const DEFAULT_NAS_RADIUS = RADIUS.card;
 export const DEFAULT_NAS_ICON = "mdi:nas";
@@ -1130,7 +1130,7 @@ export const NAS_COLOR_OFFLINE = "#8fa3b8";
 export const NAS_COLOR_ACCENT = "#85b7eb";
 
 export const NAS_ROW_HEIGHT = 52;
-export const NAS_ROW_RADIUS = 18;
+export const NAS_ROW_RADIUS = 16;
 export const NAS_ROW_RADIUS_ACTIVE = 12;
 export const NAS_ICON_SIZE = 34;
 export const NAS_ICON_RADIUS = 12;
@@ -1138,7 +1138,7 @@ export const NAS_ROW_GAP = 6;
 export const NAS_TILE_RADIUS = 16;
 export const NAS_TILE_PADDING = 10;
 export const NAS_TOGGLE_HEIGHT = 44;
-export const NAS_TOGGLE_RADIUS = 18;
+export const NAS_TOGGLE_RADIUS = 16;
 export const DEFAULT_NAS_NOTIFY_DISK = 90;
 /** How long Glances must stay silent before the NAS counts as offline. */
 export const DEFAULT_NAS_OFFLINE_MINUTES = 10;
@@ -1167,7 +1167,7 @@ export const DEFAULT_SUPPLY_PACK_SIZE = 24;
 // Reference design: the hero header uses a slightly larger squircle than the
 // shared 44px card-header, matching the cost/summary "hero" scale.
 export const SUPPLY_HERO_ICON_SIZE = 46;
-export const SUPPLY_HERO_ICON_RADIUS = 17;
+export const SUPPLY_HERO_ICON_RADIUS = 16;
 export const SUPPLY_ROW_HEIGHT = 48;
 export const SUPPLY_ROW_RADIUS = 16;
 export const SUPPLY_ICON_SIZE = 30;
@@ -1186,10 +1186,10 @@ export const SUPPLY_ACTION_GAP = 8;
 export const SUPPLY_STEPPER_WIDTH = 56;
 // Asymmetric stepper corners, mirrored left/right around the centre button —
 // same shape language as the climate card's temperature stepper.
-export const SUPPLY_STEPPER_RADIUS_OUTER = 26;
-export const SUPPLY_STEPPER_RADIUS_INNER = 11;
-export const SUPPLY_REFILL_RADIUS = 11;
-export const SUPPLY_REFILL_RADIUS_ACTIVE = 22;
+export const SUPPLY_STEPPER_RADIUS_OUTER = 28;
+export const SUPPLY_STEPPER_RADIUS_INNER = 12;
+export const SUPPLY_REFILL_RADIUS = 12;
+export const SUPPLY_REFILL_RADIUS_ACTIVE = 20;
 export const SUPPLY_REFILL_MORPH_MS = 400;
 export const SUPPLY_REPEAT_MS = 300;
 export const SUPPLY_COLOR_OK = PALETTE.home;
@@ -1228,7 +1228,7 @@ export const DEFAULT_TODO_RADIUS = RADIUS.card;
 export const DEFAULT_TODO_ICON = "mdi:cart-outline";
 export const DEFAULT_TODO_ACCENT = PALETTE.dryAuto;
 export const TODO_HEADER_ICON_SIZE = 46;
-export const TODO_HEADER_ICON_RADIUS = 17;
+export const TODO_HEADER_ICON_RADIUS = 16;
 export const TODO_COUNT_CHIP_SIZE = 30;
 export const TODO_COUNT_CHIP_RADIUS = RADIUS.chip;
 // Input field and its add button share a height so the row reads as one unit.
@@ -1236,24 +1236,24 @@ export const TODO_INPUT_HEIGHT = 50;
 export const TODO_INPUT_RADIUS = 25;
 export const TODO_INPUT_RADIUS_FOCUS = 16;
 export const TODO_ADD_BUTTON_SIZE = 50;
-export const TODO_ADD_BUTTON_RADIUS = 18;
+export const TODO_ADD_BUTTON_RADIUS = 16;
 export const TODO_ADD_BUTTON_RADIUS_ACTIVE = 12;
 export const TODO_ROW_HEIGHT = 50;
-export const TODO_ROW_RADIUS = 17;
+export const TODO_ROW_RADIUS = 16;
 export const TODO_ROW_GAP = SPACING.rowGap;
 export const TODO_CHECK_SIZE = 24;
 // The checkbox morphs from a ring (circle) to a filled squircle when ticked.
 export const TODO_CHECK_RADIUS_OPEN = 12;
-export const TODO_CHECK_RADIUS_DONE = 7;
+export const TODO_CHECK_RADIUS_DONE = 8;
 export const TODO_CHECK_MORPH_MS = 350;
 export const TODO_TOGGLE_HEIGHT = 42;
-export const TODO_TOGGLE_RADIUS = 18;
+export const TODO_TOGGLE_RADIUS = 16;
 export const TODO_TOGGLE_RADIUS_OPEN = 12;
 export const TODO_DONE_ROW_HEIGHT = 40;
-export const TODO_DONE_ROW_RADIUS = 14;
+export const TODO_DONE_ROW_RADIUS = 16;
 export const TODO_QUICK_CHIP_HEIGHT = 30;
 export const TODO_QUICK_CHIP_RADIUS = RADIUS.chip;
-export const TODO_QUICK_CHIP_RADIUS_ACTIVE = 9;
+export const TODO_QUICK_CHIP_RADIUS_ACTIVE = 8;
 export const TODO_QUICK_MORPH_MS = 400;
 export const TODO_DEFAULT_MAX_QUICK_ADD = 4;
 // How long "clear completed" stays armed after the first tap before it
@@ -1270,7 +1270,7 @@ export const DEFAULT_TIME_ACCENT = PALETTE.home;
 export const DEFAULT_TIME_MINUTE_STEP = 5;
 export const TIME_MINUTE_STEPS = [1, 5, 10, 15, 30] as const;
 export const TIME_HEADER_ICON_SIZE = 42;
-export const TIME_HEADER_ICON_RADIUS = 15;
+export const TIME_HEADER_ICON_RADIUS = 16;
 // Stepper column: a short button, a tall value field, a short button. The
 // outer corners stay round while the inner ones tuck in, so the three read as
 // one control rather than three separate buttons.
@@ -1284,7 +1284,7 @@ export const TIME_DIGIT_FONT_SIZE = 30;
 export const TIME_SEPARATOR_FONT_SIZE = 26;
 export const TIME_APPLY_HEIGHT = 46;
 export const TIME_APPLY_RADIUS = 23;
-export const TIME_APPLY_RADIUS_ACTIVE = 14;
+export const TIME_APPLY_RADIUS_ACTIVE = 16;
 export const TIME_APPLY_MORPH_MS = 400;
 // Long press: steady at first, then faster once it is clearly a hold rather
 // than a slow tap.
@@ -1307,7 +1307,7 @@ export const TIME_COMPACT_RADIUS_INNER = 9;
 export const TIME_COMPACT_VALUE_FONT_SIZE = 20;
 export const TIME_PRESET_HEIGHT = 34;
 export const TIME_PRESET_RADIUS = 17;
-export const TIME_PRESET_RADIUS_ACTIVE = 11;
+export const TIME_PRESET_RADIUS_ACTIVE = 12;
 // The compact variant defaults to a bigger jump: it is the "set it roughly"
 // layout, where 5-minute steps would mean a lot of tapping.
 export const DEFAULT_TIME_MINUTE_STEP_COMPACT = 15;
@@ -1318,14 +1318,14 @@ export const TIME_WHEEL_HEIGHT = 132;
 export const TIME_WHEEL_RADIUS = 20;
 export const TIME_WHEEL_ITEM_HEIGHT = 40;
 export const TIME_WHEEL_PAD = 46;
-export const TIME_WHEEL_BAND_RADIUS = 14;
+export const TIME_WHEEL_BAND_RADIUS = 16;
 export const TIME_WHEEL_ACTIVE_FONT_SIZE = 22;
 export const TIME_WHEEL_IDLE_FONT_SIZE = 20;
 // How long the wheel must sit still before its position counts as a choice.
 export const TIME_WHEEL_SETTLE_MS = 140;
 // Counter card: the inline "correct the reading" editor.
 export const COUNTER_ADJUST_HEIGHT = 44;
-export const COUNTER_ADJUST_RADIUS = 14;
+export const COUNTER_ADJUST_RADIUS = 16;
 
 // ---- Occupancy card -------------------------------------------------------
 export const DEFAULT_OCCUPANCY_RADIUS = RADIUS.card;
@@ -1348,7 +1348,7 @@ export const OCCUPANCY_ROW_PADDING_Y = 11;
 export const OCCUPANCY_ROW_PADDING_X = 12;
 export const OCCUPANCY_ROW_GAP = SPACING.rowGap;
 export const OCCUPANCY_ICON_SIZE = 36;
-export const OCCUPANCY_ICON_RADIUS = 13;
+export const OCCUPANCY_ICON_RADIUS = 12;
 // The live dot that marks an occupied room, and its breathing animation.
 export const OCCUPANCY_DOT_SIZE = 9;
 export const OCCUPANCY_PULSE_MS = 2000;
@@ -1630,9 +1630,9 @@ export const STATUS_HERO_ICON = 34;
 export const STATUS_HERO_ICON_RADIUS = 12;
 export const STATUS_HERO_LABEL_SIZE = 12;
 export const STATUS_BADGE = 52;
-export const STATUS_BADGE_RADIUS = 19;
+export const STATUS_BADGE_RADIUS = 20;
 /** The badge morphs to this on a state change, so the switch is felt. */
-export const STATUS_BADGE_RADIUS_MORPH = 26;
+export const STATUS_BADGE_RADIUS_MORPH = 28;
 export const STATUS_BADGE_MORPH_MS = 420;
 export const STATUS_SECONDARY_SIZE = 11;
 
@@ -1649,7 +1649,7 @@ export const STATUS_UNIT_RATIO = 0.4;
 
 // Trend chip
 export const STATUS_TREND_HEIGHT = 24;
-export const STATUS_TREND_RADIUS = 9;
+export const STATUS_TREND_RADIUS = 8;
 export const STATUS_TREND_DEFAULT_HOURS = 24;
 /** Below this the two values count as unchanged — a 0.2% "rise" is noise. */
 export const STATUS_TREND_DEADBAND_PCT = 1;
@@ -1661,7 +1661,7 @@ export const STATUS_TILE_RADIUS = 16;
 export const STATUS_TILE_RADIUS_ACTIVE = 10;
 export const STATUS_TILE_MORPH_MS = DURATION_MS.roll;
 export const STATUS_TILE_ICON = 24;
-export const STATUS_TILE_ICON_RADIUS = 9;
+export const STATUS_TILE_ICON_RADIUS = 8;
 export const STATUS_TILE_VALUE_SIZE = 18;
 export const STATUS_TILE_LABEL_SIZE = 11;
 
@@ -1680,7 +1680,7 @@ export const STATUS_NARROW_PX = 200;
 export const DEFAULT_HEADING_COLOR = "primary";
 export const DEFAULT_HEADING_ICON = "mdi:format-title";
 export const HEADING_ICON = 30;
-export const HEADING_ICON_RADIUS = 11;
+export const HEADING_ICON_RADIUS = 12;
 export const HEADING_ICON_GLYPH = 16;
 export const HEADING_ICON_TINT = TINT.container;
 export const HEADING_TITLE_SIZE = 15;
@@ -1688,18 +1688,18 @@ export const HEADING_TITLE_SIZE_MIN = 12;
 export const HEADING_TITLE_SIZE_MAX = 22;
 
 export const HEADING_BADGE_HEIGHT = 24;
-export const HEADING_BADGE_RADIUS = 9;
+export const HEADING_BADGE_RADIUS = 8;
 export const HEADING_BADGE_TINT = TINT.container;
 
 export const HEADING_ACTION_HEIGHT = 30;
 export const HEADING_ACTION_RADIUS = 15;
-export const HEADING_ACTION_RADIUS_ACTIVE = 9;
+export const HEADING_ACTION_RADIUS_ACTIVE = 8;
 export const HEADING_ACTION_TINT = TINT.subtle;
 export const HEADING_ACTION_FEEDBACK_MS = 500;
 
 export const HEADING_ARROW = 26;
-export const HEADING_ARROW_RADIUS = 9;
-export const HEADING_ARROW_RADIUS_COLLAPSED = 13;
+export const HEADING_ARROW_RADIUS = 8;
+export const HEADING_ARROW_RADIUS_COLLAPSED = 12;
 export const HEADING_ARROW_TINT = TINT.faint;
 export const HEADING_COLLAPSE_MS = 350;
 
@@ -1781,11 +1781,11 @@ export const ROOM_POWER_THRESHOLD = 5;
 export const ROOM_TILE_MIN = 74;
 export const ROOM_TILE_GAP = 7;
 export const ROOM_TILE_RADIUS = 16;
-export const ROOM_TILE_RADIUS_ACTIVE = 10;
+export const ROOM_TILE_RADIUS_ACTIVE = 12;
 export const ROOM_TILE_TINT_ACTIVE = TINT.low;
 export const ROOM_TILE_TINT_IDLE = TINT.faint;
 export const ROOM_TILE_ICON = 36;
-export const ROOM_TILE_ICON_RADIUS = 13;
+export const ROOM_TILE_ICON_RADIUS = 12;
 export const ROOM_TILE_ICON_TINT_IDLE = TINT.low;
 export const ROOM_TILE_MORPH_MS = DURATION_MS.roll;
 
@@ -1829,7 +1829,7 @@ export const ROOM_FALLBACK_CATEGORY: Omit<RoomCategoryDef, "domain"> = {
 // ---- room card: the device picker -------------------------------------------
 export const ROOM_SHEET_RADIUS = 28;
 export const ROOM_SHEET_ROW_HEIGHT = 52;
-export const ROOM_SHEET_ROW_RADIUS = 18;
+export const ROOM_SHEET_ROW_RADIUS = 16;
 export const ROOM_SHEET_ROW_TINT = TINT.faint;
 export const ROOM_SHEET_ICON = 32;
 export const ROOM_SHEET_ICON_RADIUS = 12;
@@ -1901,7 +1901,7 @@ export const HUMIDIFIER_CAPTION_SIZE = 11;
 // Mode row.
 export const HUMIDIFIER_MODE_HEIGHT = 50;
 export const HUMIDIFIER_MODE_RADIUS = 25;
-export const HUMIDIFIER_MODE_RADIUS_ACTIVE = 15;
+export const HUMIDIFIER_MODE_RADIUS_ACTIVE = 16;
 export const HUMIDIFIER_MODE_TINT = TINT.subtle;
 /** Above this many modes the row becomes a dropdown on its own. */
 export const HUMIDIFIER_MODE_DROPDOWN_FROM = 5;
@@ -1909,7 +1909,7 @@ export const HUMIDIFIER_MODE_DROPDOWN_FROM = 5;
 // Fan row.
 export const HUMIDIFIER_FAN_HEIGHT = 44;
 export const HUMIDIFIER_FAN_RADIUS = 22;
-export const HUMIDIFIER_FAN_RADIUS_ACTIVE = 13;
+export const HUMIDIFIER_FAN_RADIUS_ACTIVE = 12;
 export const HUMIDIFIER_FAN_TINT = TINT.strong;
 export const HUMIDIFIER_BAR_WIDTH = 3;
 export const HUMIDIFIER_BAR_RADIUS = 1.5;
@@ -1918,7 +1918,7 @@ export const HUMIDIFIER_BAR_HEIGHTS = [8, 11, 14] as const;
 // Chips.
 export const HUMIDIFIER_CHIP_HEIGHT = 32;
 export const HUMIDIFIER_CHIP_RADIUS = RADIUS.chip + 1;
-export const HUMIDIFIER_CHIP_RADIUS_ACTIVE = 10;
+export const HUMIDIFIER_CHIP_RADIUS_ACTIVE = 12;
 export const HUMIDIFIER_CHIP_GAP = SPACING.rowGap;
 export const HUMIDIFIER_CHIP_TINT = TINT.subtle;
 
@@ -1992,7 +1992,7 @@ export const CALENDAR_SWITCH_BTN_RADIUS_ACTIVE = CALENDAR_SWITCH_BTN_RADIUS;
 export const CALENDAR_DAY_LABEL_SIZE = 12;
 export const CALENDAR_DAY_DATE_SIZE = 11;
 export const CALENDAR_ROW_RADIUS = 16;
-export const CALENDAR_ROW_RADIUS_ACTIVE = 9;
+export const CALENDAR_ROW_RADIUS_ACTIVE = 8;
 export const CALENDAR_ROW_TINT = TINT.faint;
 export const CALENDAR_TIME_COL = 44;
 /** "10:30 AM" does not fit the 24-hour column, and wrapped onto two lines. */
@@ -2013,7 +2013,7 @@ export const CALENDAR_FONT_SCALE_MAX = 2;
 
 // Month grid.
 export const CALENDAR_NAV_BTN = 32;
-export const CALENDAR_NAV_RADIUS = 11;
+export const CALENDAR_NAV_RADIUS = 12;
 export const CALENDAR_NAV_TINT = TINT.faint;
 export const CALENDAR_MONTH_TITLE_SIZE = 13;
 export const CALENDAR_WEEKDAY_SIZE = 11;
@@ -2022,11 +2022,11 @@ export const CALENDAR_CELL_NUM_SIZE = 12;
 export const CALENDAR_DOT_SIZE = 4;
 export const CALENDAR_DOTS_MAX = 3;
 export const CALENDAR_TODAY_TINT = TINT.medium;
-export const CALENDAR_TODAY_RADIUS = 14;
-export const CALENDAR_SELECTED_RADIUS = 10;
+export const CALENDAR_TODAY_RADIUS = 16;
+export const CALENDAR_SELECTED_RADIUS = 12;
 export const CALENDAR_ADJACENT_OPACITY = 0.3;
 export const CALENDAR_DAY_ROW_HEIGHT = 40;
-export const CALENDAR_DAY_ROW_RADIUS = 14;
+export const CALENDAR_DAY_ROW_RADIUS = 16;
 
 // ---- nav card --------------------------------------------------------------
 // A navigation bar rather than a data card: the numbers below are chrome
@@ -2083,7 +2083,7 @@ export const NAV_ITEM_TINT = TINT.medium;
 export const NAV_INDICATOR_WIDTH = 56;
 export const NAV_INDICATOR_HEIGHT = 32;
 export const NAV_INDICATOR_RADIUS = 16;
-export const NAV_INDICATOR_RADIUS_ACTIVE = 10;
+export const NAV_INDICATOR_RADIUS_ACTIVE = 12;
 
 /**
  * Smallest inset a docked bar treats as chrome rather than padding.
@@ -2174,7 +2174,7 @@ export const NAV_PAGE_OUT_SHARE = 0.35;
 /** `segmented` is one pill holding the entries, so its own frame is tighter. */
 export const NAV_SEGMENT_HEIGHT = 44;
 export const NAV_SEGMENT_RADIUS = 22;
-export const NAV_SEGMENT_ITEM_RADIUS = 18;
+export const NAV_SEGMENT_ITEM_RADIUS = 16;
 export const NAV_SEGMENT_PADDING = 4;
 
 /** `floating`/`sheet` detach from the view and keep this gap to its edges. */
@@ -2274,7 +2274,7 @@ export const NAV_BADGE_PADDING = 5;
 // Popup submenu.
 export const NAV_SUBMENU_RADIUS = 22;
 export const NAV_SUBMENU_ROW_HEIGHT = 44;
-export const NAV_SUBMENU_ROW_RADIUS = 15;
+export const NAV_SUBMENU_ROW_RADIUS = 16;
 export const NAV_SUBMENU_PADDING = 6;
 export const NAV_SUBMENU_MIN_WIDTH = 180;
 /** A tile in a grid submenu (submenu_style: grid), as wide as a sheet tile. */
@@ -2302,7 +2302,7 @@ export const NAV_MENU_STAGGER_MS = 45;
  * turning into a rounded square is the Material shape change that says the
  * button now closes rather than opens.
  */
-export const NAV_MENU_OPEN_RADIUS = 18;
+export const NAV_MENU_OPEN_RADIUS = 16;
 /** How far the entries rise as they appear. */
 export const NAV_MENU_RISE = 12;
 export const NAV_MENU_SCRIM_OPACITY = 0.45;
@@ -2554,11 +2554,11 @@ export const VACUUM_BATTERY_LOW = 15;
 
 /** Primary action button. Tall enough to be the obvious target on a phone. */
 export const VACUUM_PRIMARY_HEIGHT = 56;
-export const VACUUM_PRIMARY_RADIUS = 18;
+export const VACUUM_PRIMARY_RADIUS = 16;
 /** Pausing morphs the button rounder — the shape says "held", not "stopped". */
 export const VACUUM_PRIMARY_RADIUS_PAUSED = 28;
 export const VACUUM_SECONDARY_WIDTH = 60;
-export const VACUUM_SECONDARY_RADIUS = 26;
+export const VACUUM_SECONDARY_RADIUS = 28;
 export const VACUUM_SECONDARY_TINT = TINT.subtle;
 /** How far the primary button dims while it is showing a state the vacuum has
  *  not confirmed yet. Enough to read as "working on it", not as "disabled". */
@@ -2573,7 +2573,7 @@ export const VACUUM_MOP_ONLY_RADIUS_ACTIVE = 12;
 /** Room chips. */
 export const VACUUM_ROOM_HEIGHT = 32;
 export const VACUUM_ROOM_RADIUS = 16;
-export const VACUUM_ROOM_RADIUS_ACTIVE = 10;
+export const VACUUM_ROOM_RADIUS_ACTIVE = 12;
 
 /** Mop-intensity pills. Slightly shorter than the fan row: it is the second
  *  choice on the card, not a competing one. */
@@ -2603,7 +2603,7 @@ export const VACUUM_MAP_HEIGHT = 360;
 export const VACUUM_MEDIUM_MAP_HEIGHT = 150;
 /** How far a pinch may go before it stops being a map and starts being pixels. */
 export const VACUUM_MAP_MAX_ZOOM = 4;
-export const VACUUM_MAP_CHIP_RADIUS = 9;
+export const VACUUM_MAP_CHIP_RADIUS = 8;
 /** Tied to the integration's own polling cadence — refreshing faster only
  *  re-fetches the same picture. */
 export const VACUUM_MAP_REFRESH_MS = 30_000;
@@ -2632,10 +2632,10 @@ export const DEFAULT_VACUUM_MAINT_ICON = "mdi:robot-vacuum";
 /* Swatch size and radius come from the shared header, as on every other card. */
 
 export const VACUUM_PART_ROW_HEIGHT = 52;
-export const VACUUM_PART_ROW_RADIUS = 17;
+export const VACUUM_PART_ROW_RADIUS = 16;
 export const VACUUM_PART_ROW_TINT = TINT.faint;
 export const VACUUM_PART_ICON_SIZE = 30;
-export const VACUUM_PART_ICON_RADIUS = 11;
+export const VACUUM_PART_ICON_RADIUS = 12;
 export const VACUUM_PART_BAR_HEIGHT = 5;
 export const VACUUM_PART_BAR_RADIUS = 3;
 /** So a part at 0.4% is still a visible sliver rather than nothing at all. */
@@ -2701,11 +2701,11 @@ export const VACUUM_COUNTER_MAX = 100000;
 export const VACUUM_COUNTER_WAIT_MS = 4000;
 
 export const VACUUM_STATION_TILE_PADDING = 11;
-export const VACUUM_STATION_TILE_RADIUS = 18;
-export const VACUUM_STATION_TILE_RADIUS_ACTIVE = 11;
+export const VACUUM_STATION_TILE_RADIUS = 16;
+export const VACUUM_STATION_TILE_RADIUS_ACTIVE = 12;
 export const VACUUM_STATION_ICON_SIZE = 30;
 export const VACUUM_STATION_ICON_RADIUS = 15;
-export const VACUUM_STATION_ICON_RADIUS_ACTIVE = 9;
+export const VACUUM_STATION_ICON_RADIUS_ACTIVE = 8;
 export const VACUUM_STATION_TINT = TINT.low;
 
 export const VACUUM_STAT_PADDING = 11;
@@ -2726,8 +2726,8 @@ export const PRINTER_ICON_TINT = TINT.medium;
 /** Primary/secondary control row. Taller than the vacuum's, because a printer
  *  has four buttons where the vacuum has three. */
 export const PRINTER_BUTTON_HEIGHT = 50;
-export const PRINTER_PRIMARY_RADIUS = 17;
-export const PRINTER_SECONDARY_RADIUS = 25;
+export const PRINTER_PRIMARY_RADIUS = 16;
+export const PRINTER_SECONDARY_RADIUS = 28;
 /** Both morph to this while pressed — the suite's "list row pressed" value. */
 export const PRINTER_BUTTON_RADIUS_PRESSED = 12;
 export const PRINTER_BUTTON_PRESS_MS = 400;
@@ -2745,8 +2745,8 @@ export const PRINTER_CAMERA_RADIUS = 20;
 export const PRINTER_CAMERA_ASPECT = "16 / 10";
 export const PRINTER_CAMERA_BUTTON = 32;
 export const PRINTER_CAMERA_BUTTON_RADIUS = 16;
-export const PRINTER_CAMERA_BUTTON_RADIUS_ACTIVE = 10;
-export const PRINTER_CAMERA_BADGE_RADIUS = 9;
+export const PRINTER_CAMERA_BUTTON_RADIUS_ACTIVE = 12;
+export const PRINTER_CAMERA_BADGE_RADIUS = 8;
 /** Seconds between still refreshes. A printed layer takes longer than this. */
 export const PRINTER_CAMERA_REFRESH_S = 10;
 
@@ -2769,7 +2769,7 @@ export const PRINTER_AMS_PADDING = 9;
 export const PRINTER_AMS_RADIUS = 16;
 export const PRINTER_AMS_TINT = TINT.faint;
 export const PRINTER_AMS_SWATCH = 26;
-export const PRINTER_AMS_SWATCH_RADIUS = 10;
+export const PRINTER_AMS_SWATCH_RADIUS = 12;
 export const PRINTER_AMS_BAR_HEIGHT = 3;
 /** Below this percentage the remaining-filament bar turns amber. */
 export const PRINTER_FILAMENT_WARN = 40;
@@ -2780,8 +2780,8 @@ export const PRINTER_DETAIL_CHIP_RADIUS = 14;
 export const PRINTER_ACCESSORY_HEIGHT = 46;
 export const PRINTER_ACCESSORY_RADIUS = 16;
 export const PRINTER_ACCESSORY_ICON = 30;
-export const PRINTER_ACCESSORY_ICON_RADIUS = 14;
-export const PRINTER_ACCESSORY_ICON_RADIUS_ON = 9;
+export const PRINTER_ACCESSORY_ICON_RADIUS = 16;
+export const PRINTER_ACCESSORY_ICON_RADIUS_ON = 8;
 
 /** Below this the temperatures stack and the speed pills lose their labels. */
 export const PRINTER_NARROW_PX = 340;
@@ -2899,7 +2899,7 @@ export const ROUTER_HEADER_ICON_RADIUS = RADIUS.squircle44;
 
 /** The signal well: padding and radius from the design, tint share below. */
 export const ROUTER_SIGNAL_PADDING = 13;
-export const ROUTER_SIGNAL_RADIUS = 21;
+export const ROUTER_SIGNAL_RADIUS = 20;
 export const ROUTER_SIGNAL_TINT = TINT.low;
 
 /** Five bars, rising. Widths are equal; only the heights climb. */
@@ -2912,7 +2912,7 @@ export const ROUTER_BAR_COUNT = ROUTER_BAR_HEIGHTS.length;
 export const ROUTER_CHIP_HEIGHT = 28;
 export const ROUTER_CHIP_RADIUS = 14;
 
-export const ROUTER_TILE_RADIUS = 18;
+export const ROUTER_TILE_RADIUS = 16;
 export const ROUTER_TILE_PADDING_V = 11;
 export const ROUTER_TILE_PADDING_H = 12;
 export const ROUTER_TILE_TINT = TINT.low;
@@ -2934,7 +2934,7 @@ export const ROUTER_TEMP_ROW_HEIGHT = 44;
 export const ROUTER_TEMP_ROW_RADIUS = RADIUS.row; // 18 — the suite's row radius
 export const ROUTER_TEMP_ROW_TINT = TINT.faint;
 export const ROUTER_TEMP_ICON_SIZE = 26;
-export const ROUTER_TEMP_ICON_RADIUS = 9;
+export const ROUTER_TEMP_ICON_RADIUS = 8;
 export const ROUTER_TEMP_BAR_HEIGHT = 4;
 export const ROUTER_TEMP_BAR_RADIUS = 2;
 /** Full scale for a temperature bar. A modem throttles long before this. */
@@ -2942,7 +2942,7 @@ export const DEFAULT_ROUTER_TEMP_MAX = 85;
 export const DEFAULT_ROUTER_TEMP_WARN = 60;
 export const DEFAULT_ROUTER_TEMP_HOT = 70;
 
-export const ROUTER_INFO_CELL_RADIUS = 15;
+export const ROUTER_INFO_CELL_RADIUS = 16;
 export const ROUTER_INFO_CELL_PADDING_V = 9;
 export const ROUTER_INFO_CELL_PADDING_H = 11;
 export const ROUTER_INFO_CELL_TINT = TINT.faint;
@@ -2952,7 +2952,7 @@ export const ROUTER_CHECK_TILE_PADDING_V = 10;
 export const ROUTER_CHECK_TILE_PADDING_H = 6;
 export const ROUTER_CHECK_TILE_TINT = TINT.subtle;
 export const ROUTER_CHECK_ICON_SIZE = 26;
-export const ROUTER_CHECK_ICON_RADIUS = 9;
+export const ROUTER_CHECK_ICON_RADIUS = 8;
 export const ROUTER_CHECK_COLUMNS = 4;
 
 /** The reboot button, at rest and armed. */
@@ -2996,12 +2996,12 @@ export const REMOTE_POWER_RADIUS_ON = 16;
 export const REMOTE_POWER_RADIUS_OFF = 22;
 
 export const REMOTE_NOW_PLAYING_HEIGHT = 52;
-export const REMOTE_NOW_PLAYING_RADIUS = 18;
+export const REMOTE_NOW_PLAYING_RADIUS = 16;
 export const REMOTE_NOW_PLAYING_TINT = TINT.low;
 export const REMOTE_NOW_PLAYING_ART = 34;
 export const REMOTE_NOW_PLAYING_ART_RADIUS = 12;
 export const REMOTE_NOW_PLAYING_BUTTON = 34;
-export const REMOTE_NOW_PLAYING_BUTTON_RADIUS = 13;
+export const REMOTE_NOW_PLAYING_BUTTON_RADIUS = 12;
 
 /** The ring. 168px is the reference every other ratio was measured against. */
 export const DEFAULT_REMOTE_DPAD_SIZE = 168;
@@ -3017,14 +3017,14 @@ export const REMOTE_ROCKER_WIDTH = 52;
 export const REMOTE_ROCKER_END_HEIGHT = 52;
 export const REMOTE_ROCKER_MID_HEIGHT = 46;
 export const REMOTE_ROCKER_RADIUS_OUTER = 26;
-export const REMOTE_ROCKER_RADIUS_INNER = 10;
+export const REMOTE_ROCKER_RADIUS_INNER = 12;
 export const REMOTE_ROCKER_RADIUS_MUTED = 16;
 export const REMOTE_ROCKER_GAP = 4;
 export const REMOTE_ROCKER_WIDTH_NARROW = 46;
 
 export const REMOTE_ASSISTANT_SIZE = 56;
 export const REMOTE_ASSISTANT_RADIUS = 28;
-export const REMOTE_ASSISTANT_RADIUS_ACTIVE = 18;
+export const REMOTE_ASSISTANT_RADIUS_ACTIVE = 16;
 export const DEFAULT_REMOTE_ASSISTANT_TIMEOUT = 2200;
 /** Google's own four, in their own order. */
 export const REMOTE_ASSISTANT_GRADIENT =
@@ -3032,13 +3032,13 @@ export const REMOTE_ASSISTANT_GRADIENT =
 
 export const REMOTE_FUNCTION_HEIGHT = 46;
 export const REMOTE_FUNCTION_RADIUS = 23;
-export const REMOTE_FUNCTION_RADIUS_PRESSED = 13;
+export const REMOTE_FUNCTION_RADIUS_PRESSED = 12;
 
 export const REMOTE_CHIP_HEIGHT = 34;
 export const REMOTE_CHIP_RADIUS = 17;
-export const REMOTE_CHIP_RADIUS_PRESSED = 11;
+export const REMOTE_CHIP_RADIUS_PRESSED = 12;
 export const REMOTE_CHIP_TINT = TINT.low;
-export const REMOTE_TILE_RADIUS = 18;
+export const REMOTE_TILE_RADIUS = 16;
 export const REMOTE_TILE_RADIUS_PRESSED = 12;
 export const REMOTE_TILE_COLUMNS = 5;
 /** The outline on whichever app is in front. */
@@ -3047,7 +3047,7 @@ export const REMOTE_ACTIVE_TINT = TINT.container;
 
 export const REMOTE_NUMPAD_HEIGHT = 52;
 /** Pressed: the pill squares off to this. */
-export const REMOTE_NUMPAD_RADIUS = 14;
+export const REMOTE_NUMPAD_RADIUS = 16;
 
 /** How long a held direction waits before repeating, and then how often. */
 export const REMOTE_REPEAT_DELAY = 400;
@@ -3063,7 +3063,7 @@ export const DEFAULT_REMOTE_RADIUS = RADIUS.card;
 // ---- Detail card / sheet ----------------------------------------------------
 // The suite's own entity detail view (m3-detail-card), and the bottom sheet
 // that shows it in place of Home Assistant's more-info dialog.
-export const DETAIL_SHEET_RADIUS = 30;
+export const DETAIL_SHEET_RADIUS = 28;
 /** The soft edge the sheet's content fades out under when scrolled. */
 export const DETAIL_SHEET_SCROLL_FADE = 24;
 export const DETAIL_SHEET_MAX_WIDTH = 440;
@@ -3073,12 +3073,12 @@ export const DETAIL_GRIP_HEIGHT = 4;
 export const DETAIL_ICON_SIZE = 44;
 export const DETAIL_ICON_RADIUS = RADIUS.squircle44;
 export const DETAIL_BUTTON_SIZE = 34;
-export const DETAIL_SETTINGS_RADIUS = 13;
+export const DETAIL_SETTINGS_RADIUS = 12;
 // Half the button: a circle, against the settings button's squircle.
 export const DETAIL_CLOSE_RADIUS = DETAIL_BUTTON_SIZE / 2;
-export const DETAIL_BUTTON_RADIUS_PRESSED = 10;
+export const DETAIL_BUTTON_RADIUS_PRESSED = 12;
 export const DETAIL_TREND_HEIGHT = 26;
-export const DETAIL_TREND_RADIUS = 10;
+export const DETAIL_TREND_RADIUS = 12;
 export const DETAIL_CHART_HEIGHT = 170;
 // Room above the highest and below the lowest reading, as a share of the span,
 // so the extreme rings are never clipped by the plot's edge.
@@ -3238,9 +3238,9 @@ export const DETAIL_MAX_SHARES = 6;
 export const DETAIL_SEG_TIP_HALF = 110;
 export const DETAIL_DEFAULT_MAX_RELATED = 5;
 export const DETAIL_RELATED_ROW_HEIGHT = 44;
-export const DETAIL_RELATED_ROW_RADIUS = 15;
+export const DETAIL_RELATED_ROW_RADIUS = 16;
 export const DETAIL_RELATED_ICON_SIZE = 26;
-export const DETAIL_RELATED_ICON_RADIUS = 9;
+export const DETAIL_RELATED_ICON_RADIUS = 8;
 // The step sideways to a sibling: each half of the cross-fade.
 export const DETAIL_SWAP_MS = 160;
 // The timeline zooming from one period to the next.
@@ -3252,7 +3252,7 @@ export const DETAIL_TREND_MORPH_MS = 400;
 // The big switch at the top of a switch's view.
 export const DETAIL_BIG_TOGGLE_WIDTH = 128;
 export const DETAIL_BIG_TOGGLE_HEIGHT = 208;
-export const DETAIL_BIG_TOGGLE_RADIUS = 40;
+export const DETAIL_BIG_TOGGLE_RADIUS = 32;
 // How long the thumb waits for the entity to confirm before going back.
 export const DETAIL_TOGGLE_CONFIRM_MS = 5000;
 // localStorage key prefix: whether "history and details" was left open, per entity.
@@ -3310,7 +3310,7 @@ export const CHECKIN_NARROW_PX = 280;
  */
 export const CHECKIN_BUTTON_HEIGHT = CHECKIN_SEGMENT_HEIGHT + 2 * CHECKIN_SEGMENT_PAD;
 export const CHECKIN_BUTTON_RADIUS = CHECKIN_BUTTON_HEIGHT / 2;
-export const CHECKIN_BUTTON_RADIUS_PRESSED = 18;
+export const CHECKIN_BUTTON_RADIUS_PRESSED = 16;
 /** The running time: 26px bold in tabular figures, so it does not jitter. */
 export const CHECKIN_RUNNING_SIZE = 26;
 /** The live dot on the header icon while checked in, and its pulse. */
@@ -3324,7 +3324,7 @@ export const CHECKIN_PULSE_MS = 2000;
 export const CHECKIN_SWIPE_HEIGHT = 54;
 export const CHECKIN_SWIPE_PAD = 4;
 export const CHECKIN_SWIPE_HANDLE = CHECKIN_SWIPE_HEIGHT - 2 * CHECKIN_SWIPE_PAD;
-export const CHECKIN_SWIPE_HANDLE_RADIUS_HELD = 15;
+export const CHECKIN_SWIPE_HANDLE_RADIUS_HELD = 16;
 export const CHECKIN_SWIPE_SPRING_MS = 350;
 export const CHECKIN_SWIPE_SPRING_EASING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 /** Checking out by swipe: a warm orange, an act rather than a fault. */
@@ -3350,11 +3350,11 @@ export const ALARM_HEADER_ICON_RADIUS = RADIUS.squircle56;
 /** The connected mode buttons: 3px apart, 24px outer and 8px inner corners. */
 export const ALARM_MODE_HEIGHT = 64;
 export const ALARM_MODE_GAP = 3;
-export const ALARM_MODE_RADIUS_OUTER = 24;
+export const ALARM_MODE_RADIUS_OUTER = 20;
 export const ALARM_MODE_RADIUS_INNER = 8;
 /** The keypad's round keys, squaring off a little while pressed. */
 export const ALARM_KEY_SIZE = 56;
-export const ALARM_KEY_RADIUS_PRESSED = 14;
+export const ALARM_KEY_RADIUS_PRESSED = 16;
 export const ALARM_KEY_GAP = 8;
 /** The keypad fills the card up to this width, centred beyond it. */
 export const KEYPAD_MAX_WIDTH = 420;
@@ -3546,7 +3546,7 @@ export const AVAILABILITY_ROW_HEIGHT = 60;
 export const AVAILABILITY_ROW_RADIUS = RADIUS.row;
 export const AVAILABILITY_ROW_RADIUS_ACTIVE = RADIUS.rowActive;
 export const AVAILABILITY_ICON_SIZE = 40;
-export const AVAILABILITY_ICON_RADIUS = 14;
+export const AVAILABILITY_ICON_RADIUS = 16;
 export const AVAILABILITY_HEADER_ICON = 44;
 export const AVAILABILITY_HEADER_RADIUS = RADIUS.squircle44;
 export const AVAILABILITY_ROW_GAP = SPACING.rowGap;
@@ -3572,7 +3572,7 @@ export const DEFAULT_NETWORK_LATENCY_GOOD = 30;
 export const DEFAULT_NETWORK_LATENCY_FAIR = 80;
 export const NETWORK_ROW_HEIGHT = 60;
 export const NETWORK_ICON_SIZE = 40;
-export const NETWORK_ICON_RADIUS = 14;
+export const NETWORK_ICON_RADIUS = 16;
 export const NETWORK_TICK_MS = 60_000;
 /** Reconnect counts come from the history, asked at most this often. */
 export const NETWORK_HISTORY_MS = 10 * 60_000;
@@ -3653,7 +3653,7 @@ export const USAGE_STAGGER_TOTAL_MS = 240;
 // ---- m3-camera-card ----------------------------------------------------------
 
 export const DEFAULT_CAMERA_RADIUS = RADIUS.card;
-export const CAMERA_STAGE_RADIUS = 22;
+export const CAMERA_STAGE_RADIUS = 20;
 /**
  * How long after entering or leaving full screen a reported loss of
  * visibility is not believed: the Android app's WebView reports the page

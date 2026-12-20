@@ -1331,7 +1331,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         transition: border-radius 0.25s var(--pc-spring), background-color 0.2s ease;
       }
       .icon-btn.on {
-        border-radius: 14px;
+        border-radius: 16px;
         background: var(--pc-accent);
         color: var(--pc-accent-ink);
       }
@@ -1537,7 +1537,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         min-width: 0;
         height: 40px;
         padding: 0 10px;
-        border-radius: 10px;
+        border-radius: 12px;
         border: 1px solid color-mix(in srgb, var(--m3p-text, var(--primary-text-color)) 25%, transparent);
         background: transparent;
         color: inherit;
@@ -1747,7 +1747,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         color: var(--t-ink);
       }
       .check.urgent {
-        border-radius: 14px;
+        border-radius: 16px;
       }
       .tile:hover:not([aria-disabled="true"]) .check,
       .row:hover:not([aria-disabled="true"]) .check {
@@ -1755,7 +1755,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
       }
       .tile:active:not([aria-disabled="true"]) .check,
       .row:active:not([aria-disabled="true"]) .check {
-        border-radius: 6px;
+        border-radius: 8px;
         transform: scale(0.92);
       }
       .sprung .check {

@@ -158,7 +158,7 @@ export const detailStateStyles = css`
   .timeline {
     position: relative;
     height: 32px;
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
     background: var(--dc-button-bg);
     transition: opacity 300ms;
@@ -220,7 +220,7 @@ export const detailStateStyles = css`
     gap: 10px;
     min-height: 40px;
     padding: 0 14px;
-    border-radius: 15px;
+    border-radius: 16px;
     background: var(--dc-button-bg);
     font-size: 13px;
   }

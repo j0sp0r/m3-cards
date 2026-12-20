@@ -215,7 +215,7 @@ export const keypadStyles = css`
   }
 
   .keypad-close:active {
-    border-radius: 10px;
+    border-radius: 12px;
   }
 
   .keypad-field {

@@ -1050,7 +1050,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         min-height: 56px;
         padding: 8px 14px;
         border: none;
-        border-radius: 22px;
+        border-radius: 20px;
         font: inherit;
         text-align: left;
         cursor: pointer;
@@ -1152,7 +1152,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         opacity: 0.6;
       }
       .chip.active {
-        border-radius: 10px;
+        border-radius: 12px;
         border-color: transparent;
         background: color-mix(in srgb, var(--primary-color) 22%, var(--ha-card-background, var(--card-background-color)));
       }

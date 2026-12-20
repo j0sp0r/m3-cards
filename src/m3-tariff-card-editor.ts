@@ -427,7 +427,7 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
         width: 36px;
         height: 36px;
         border: none;
-        border-radius: 10px;
+        border-radius: 12px;
         background: transparent;
         color: var(--primary-text-color);
         cursor: pointer;

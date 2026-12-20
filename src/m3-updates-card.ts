@@ -1142,7 +1142,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         width: 30px;
         height: 30px;
         border: none;
-        border-radius: 11px;
+        border-radius: 12px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
@@ -1156,7 +1156,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .row-btn:active:not(:disabled) {
-        border-radius: 7px;
+        border-radius: 8px;
       }
 
       .row-btn.accent {

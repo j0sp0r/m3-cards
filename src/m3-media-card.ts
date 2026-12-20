@@ -2933,7 +2933,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         transition: border-radius 0.25s ease, opacity 0.25s ease;
       }
       button.icon-swatch.icon-toggle.is-off {
-        border-radius: 22px;
+        border-radius: 20px;
         opacity: 0.6;
       }
       button.icon-swatch.icon-toggle:disabled {
@@ -3014,7 +3014,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         width: 40px;
         height: 40px;
         border: none;
-        border-radius: 14px;
+        border-radius: 16px;
         background: var(--m3p-power-btn-bg);
         color: var(--mc-accent-fg, var(--mc-accent));
         cursor: pointer;
@@ -3488,7 +3488,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .live-chip {
         padding: 1px 7px;
-        border-radius: 7px;
+        border-radius: 8px;
         background: var(--m3p-icon-bg);
         color: var(--mc-chip-fg, var(--mc-accent));
         font-weight: 600;
@@ -4177,7 +4177,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       .source-pill.active {
         background: var(--m3p-source-active-bg);
         color: var(--mc-accent-fg, var(--mc-accent));
-        border-radius: 10px;
+        border-radius: 12px;
       }
 
       .card-inner.no-animations .source-pill {

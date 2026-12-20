@@ -1390,7 +1390,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     .mode-select {
       width: 100%;
       height: 40px;
-      border-radius: 14px;
+      border-radius: 16px;
       border: none;
       padding: 0 12px;
       font-family: inherit;

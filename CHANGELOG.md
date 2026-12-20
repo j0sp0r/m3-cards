@@ -73,6 +73,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   so strong it has no hue-keeping ink falls back to dark ink or white. The
   demo's light-theme audit went from 124 findings to 21 (the rest are
   measuring limits and a disabled button); dark is unchanged.
+- **Shape scale**: every corner now sits on the M3 shape scale (0, 4, 8, 12,
+  16, 20, 28, 32, 48 or full). 236 off-scale radii in CSS and `const.ts`
+  were rounded to the nearest step; pills keep their exact half height so
+  press morphs still start from them. A test keeps new radii on the scale.
+- **Leak card**: the last-seen line no longer wraps out of a narrow row.
 
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,

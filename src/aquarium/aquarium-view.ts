@@ -839,7 +839,7 @@ export class M3AquariumView extends LitElement {
         transition: border-radius 240ms ${EASING};
       }
       .round-btn:active {
-        border-radius: 14px;
+        border-radius: 16px;
       }
       .round-btn:focus-visible,
       .dev:focus-visible,
@@ -1039,7 +1039,7 @@ export class M3AquariumView extends LitElement {
 
       /* ---- lighting day ---- */
       .light {
-        border-radius: 22px;
+        border-radius: 20px;
         padding: 14px 16px 10px;
         background: var(--aq-neutral);
         display: flex;
@@ -1174,12 +1174,12 @@ export class M3AquariumView extends LitElement {
       /* Off: a long soft oval. On: a lighter, squarer tile — the shape says
          the state as plainly as the colour does. */
       .dev.on {
-        border-radius: 18px;
+        border-radius: 16px;
         background: var(--aq-accent-fill);
         color: var(--aq-accent-ink);
       }
       .dev:active:not(.unavailable) {
-        border-radius: 24px;
+        border-radius: 20px;
       }
       .dev.on:active:not(.unavailable) {
         border-radius: 12px;
@@ -1254,7 +1254,7 @@ export class M3AquariumView extends LitElement {
         flex: none;
         width: 40px;
         height: 40px;
-        border-radius: 14px;
+        border-radius: 16px;
         display: grid;
         place-items: center;
         color: var(--aq-accent-fg);

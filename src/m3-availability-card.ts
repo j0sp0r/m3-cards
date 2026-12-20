@@ -809,7 +809,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         opacity: 0.6;
       }
       .chip.active {
-        border-radius: 10px;
+        border-radius: 12px;
         border-color: transparent;
         background: color-mix(in srgb, var(--primary-color) 22%, var(--ha-card-background, var(--card-background-color)));
       }
@@ -972,7 +972,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         user-select: none;
       }
       .bell:active {
-        border-radius: 22px;
+        border-radius: 20px;
       }
 
       .more,
@@ -1018,7 +1018,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         gap: 10px;
         min-height: 44px;
         padding: 0 4px 0 12px;
-        border-radius: 14px;
+        border-radius: 16px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
         color: var(--av-secondary, var(--secondary-text-color));
         --mdc-icon-size: 18px;

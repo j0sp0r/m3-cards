@@ -243,7 +243,7 @@ export class M3Badge extends LitElement {
     }
 
     .badge.on .well {
-      border-radius: 10px;
+      border-radius: 12px;
     }
 
     /* The glyph's box is the well's centre, whatever element draws it:

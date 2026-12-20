@@ -672,7 +672,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         align-items: center;
         gap: 12px;
         padding: 10px 12px 10px 14px;
-        border-radius: 18px;
+        border-radius: 16px;
         background: var(--tf-active-bg);
         cursor: pointer;
         color: var(--tf-active-fg);
@@ -732,7 +732,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .tile {
         padding: 12px 14px;
-        border-radius: 18px;
+        border-radius: 16px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         cursor: pointer;
       }
@@ -801,7 +801,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .seg {
         min-height: 3px;
-        border-radius: 10px;
+        border-radius: 12px;
       }
       /* 24 hours or 31 days (#111): thin bars, close together. */
       .hist-bars.dense {
@@ -838,7 +838,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         z-index: 2;
         min-width: 170px;
         padding: 8px 10px;
-        border-radius: 14px;
+        border-radius: 16px;
         background: var(--m3-inverse-surface, #e6e1e5);
         color: var(--m3-inverse-on-surface, #313033);
         font-size: 12px;

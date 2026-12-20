@@ -1269,7 +1269,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: ${LIGHT_SCENE_CHIP_HEIGHT}px;
         padding: 0 14px;
         border: none;
-        border-radius: 17px;
+        border-radius: 16px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
@@ -1305,7 +1305,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
         width: 30px;
         height: 30px;
         border: none;
-        border-radius: 10px;
+        border-radius: 12px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--primary-text-color);
         display: flex;

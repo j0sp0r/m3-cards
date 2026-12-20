@@ -137,8 +137,8 @@ function narrowCompactCss(n: number, width: number): string {
     @container flow-card (max-width: ${width}px) {
       ${row} { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       ${n === 3 ? `${row} .ctile.home { grid-column: 1 / -1; }` : ""}
-      ${row} .ctile { padding: 6px 2px; border-radius: 14px; }
-      ${row} .cicon { width: 30px; height: 30px; border-radius: 11px; --mdc-icon-size: 17px; }
+      ${row} .ctile { padding: 6px 2px; border-radius: 16px; }
+      ${row} .cicon { width: 30px; height: 30px; border-radius: 12px; --mdc-icon-size: 17px; }
       ${row} .cvalue { font-size: 14px; }
       ${row} .carrow, ${row} .carrow-spacer { display: none; }
     }
@@ -1176,7 +1176,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         height: 10px;
       }
       .share-bar span {
-        border-radius: 5px;
+        border-radius: 4px;
         min-width: 6px;
       }
       .consumer {
@@ -1191,7 +1191,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         flex: 0 0 auto;
         width: 40px;
         height: 40px;
-        border-radius: 14px;
+        border-radius: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1275,7 +1275,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         gap: 2px;
         min-width: 0;
         padding: 8px 2px 6px;
-        border-radius: 18px;
+        border-radius: 16px;
       }
       .ctile.home {
         background: color-mix(in srgb, var(--m3p-accent) 10%, var(--ha-card-background, var(--card-background-color)));
@@ -1283,7 +1283,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       .cicon {
         width: 36px;
         height: 36px;
-        border-radius: 13px;
+        border-radius: 12px;
         display: grid;
         place-items: center;
         --mdc-icon-size: 20px;
@@ -1383,7 +1383,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
 
       .self-sufficiency-fill {
         height: 100%;
-        border-radius: 5px;
+        border-radius: 4px;
         transition: width 0.5s cubic-bezier(0.2, 0, 0, 1);
       }
 

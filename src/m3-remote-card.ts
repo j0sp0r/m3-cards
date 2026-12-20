@@ -1585,7 +1585,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .side-btn:active {
-        border-radius: 10px;
+        border-radius: 12px;
       }
 
       .side-btn ha-icon {
@@ -1930,7 +1930,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         flex-direction: column;
         gap: 14px;
         padding: 20px;
-        border-radius: 24px;
+        border-radius: 20px;
         background: var(--ha-card-background, var(--card-background-color, #1c1c1c));
         color: var(--m3rc-text, var(--primary-text-color));
         box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
@@ -1946,7 +1946,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         box-sizing: border-box;
         height: 48px;
         padding: 0 14px;
-        border-radius: 14px;
+        border-radius: 16px;
         border: 1px solid rgba(127, 127, 127, 0.45);
         background: transparent;
         color: inherit;

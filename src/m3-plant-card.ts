@@ -796,7 +796,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         gap: 12px;
         min-height: 64px;
         padding: 8px 10px 8px 10px;
-        border-radius: 18px;
+        border-radius: 16px;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
       }
@@ -917,7 +917,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         transition: border-radius 250ms cubic-bezier(0.2, 0, 0, 1), background 250ms;
       }
       .valve.on {
-        border-radius: 14px;
+        border-radius: 16px;
         background: var(--pl-valve-on);
         color: var(--pl-valve-on-fg);
       }

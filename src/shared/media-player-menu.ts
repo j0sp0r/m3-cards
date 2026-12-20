@@ -517,10 +517,10 @@ export class M3MediaPlayerMenu extends LitElement {
     .row.member .ic {
       width: 28px;
       height: 28px;
-      border-radius: 10px;
+      border-radius: 12px;
     }
     .row.sel .ic {
-      border-radius: 18px;
+      border-radius: 16px;
       background: var(--mpm-accent);
       color: #1c1c1c;
     }

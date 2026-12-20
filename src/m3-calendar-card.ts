@@ -1609,7 +1609,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       flex-direction: column;
       gap: 8px;
       padding: 14px;
-      border-radius: 22px;
+      border-radius: 20px;
       /* Painted in two layers, and it has to be. Taking the theme's card colour
          on its own is right for a card and wrong for a dialog: a glass theme
          makes that colour translucent on purpose, and a translucent panel laid
@@ -1650,7 +1650,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       align-items: center;
       justify-content: center;
       border: none;
-      border-radius: 11px;
+      border-radius: 12px;
       background: color-mix(in srgb, var(--m3c-secondary) 10%, transparent);
       color: var(--m3c-text);
       cursor: pointer;
@@ -1658,7 +1658,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     .sheet-close:active {
-      border-radius: 15px;
+      border-radius: 16px;
     }
 
     .sheet.closing .sheet-close {
@@ -1702,7 +1702,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       flex: 1;
       height: 38px;
       border: none;
-      border-radius: 14px;
+      border-radius: 16px;
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;

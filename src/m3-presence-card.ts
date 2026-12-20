@@ -806,7 +806,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
         bottom: -2px;
         width: ${PRESENCE_DOT_SIZE}px;
         height: ${PRESENCE_DOT_SIZE}px;
-        border-radius: 5px;
+        border-radius: 4px;
         background: var(--presence-color);
         border: 2px solid var(--card-background-color, #1c1c1e);
         display: flex;

@@ -969,7 +969,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       /* Pressed, any of the three squares up; doubled class to outrank the
          stacked and side-by-side corner rules. */
       .cbtn.cbtn:active:not(:disabled) {
-        border-radius: 6px;
+        border-radius: 8px;
       }
       .btn-stacked .cbtn {
         min-height: 30px;
@@ -978,7 +978,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 18px 18px 9px 9px;
       }
       .btn-stacked .cbtn.stop {
-        border-radius: 9px;
+        border-radius: 8px;
       }
       .btn-stacked .cbtn.close {
         border-radius: 9px 9px 18px 18px;
@@ -994,7 +994,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 18px 9px 9px 18px;
       }
       .btn-side .cbtn.stop {
-        border-radius: 9px;
+        border-radius: 8px;
       }
       .btn-side .cbtn.close {
         border-radius: 9px 18px 18px 9px;
@@ -1135,7 +1135,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       .grp-row {
         position: relative;
         min-height: 54px;
-        border-radius: 18px;
+        border-radius: 16px;
         padding: 8px 10px;
         display: flex;
         align-items: center;
@@ -1180,7 +1180,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       .btn-compact .cbtn {
         width: 40px;
         height: 42px;
-        border-radius: 7px;
+        border-radius: 8px;
       }
       .btn-compact .cbtn.open {
         border-radius: 20px 7px 7px 20px;

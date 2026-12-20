@@ -1345,7 +1345,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .chip.clickable:active {
-        border-radius: 10px;
+        border-radius: 12px;
       }
 
       .no-animations .bar-fill,

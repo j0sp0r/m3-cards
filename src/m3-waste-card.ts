@@ -867,7 +867,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       .hero-multi .mini {
         width: 26px;
         height: 26px;
-        border-radius: 9px;
+        border-radius: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -931,7 +931,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       .ack-btn.done {
         background: #81c784;
         color: #14201b;
-        border-radius: 15px;
+        border-radius: 16px;
       }
 
       .timeline-block {
@@ -963,7 +963,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         top: 50%;
         width: ${unsafeCSS(WASTE_TIMELINE_DOT_PX)}px;
         height: ${unsafeCSS(WASTE_TIMELINE_DOT_PX)}px;
-        border-radius: 5px;
+        border-radius: 4px;
       }
       .tl-axis {
         display: flex;
@@ -980,7 +980,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .waste-row {
         min-height: 56px;
-        border-radius: 18px;
+        border-radius: 16px;
         padding: 8px 12px;
         display: flex;
         align-items: center;
@@ -1029,7 +1029,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         width: 100%;
         height: 44px;
         border: none;
-        border-radius: 14px;
+        border-radius: 16px;
         cursor: pointer;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-secondary-text);
@@ -1088,7 +1088,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       .c-mini {
         width: 30px;
         height: 30px;
-        border-radius: 11px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1150,7 +1150,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       .c-ack.done {
         background: #81c784;
         color: #1c1c1c;
-        border-radius: 13px;
+        border-radius: 12px;
       }
 
       .card-inner.compact.row {

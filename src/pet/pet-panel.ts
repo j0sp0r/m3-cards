@@ -559,7 +559,7 @@ export class M3PetPanel extends LitElement {
       position: relative;
       width: 44px;
       height: 26px;
-      border-radius: 13px;
+      border-radius: 12px;
       background: color-mix(in srgb, var(--pp-text) 18%, transparent);
       transition: background-color 0.2s ease;
     }
@@ -599,7 +599,7 @@ export class M3PetPanel extends LitElement {
     .inline input {
       height: 32px;
       padding: 0 8px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid color-mix(in srgb, var(--pp-text) 25%, transparent);
       background: transparent;
       color: var(--pp-text);

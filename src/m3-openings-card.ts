@@ -705,7 +705,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .chip:active {
-        border-radius: 9px;
+        border-radius: 8px;
       }
 
       .chip:focus-visible {

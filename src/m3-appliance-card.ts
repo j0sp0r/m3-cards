@@ -2101,7 +2101,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     .dropdown {
       width: 100%;
       height: 40px;
-      border-radius: 14px;
+      border-radius: 16px;
       border: none;
       padding: 0 12px;
       display: flex;

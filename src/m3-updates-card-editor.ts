@@ -706,7 +706,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
         gap: 8px;
         height: 40px;
         padding: 0 10px;
-        border-radius: 10px;
+        border-radius: 12px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
       }
 

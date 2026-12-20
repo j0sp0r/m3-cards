@@ -1006,7 +1006,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         font-size: 11px;
         font-weight: 600;
         padding: 7px 10px;
-        border-radius: 13px;
+        border-radius: 12px;
         cursor: pointer;
         color: var(--warning-color, #f0a24a);
         background: color-mix(in srgb, var(--warning-color, #f0a24a) 15%, var(--ha-card-background, var(--card-background-color)));
@@ -1124,7 +1124,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
       .half {
         width: 44px;
         height: 30px;
-        border-radius: 15px;
+        border-radius: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1141,7 +1141,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .half.on {
-        border-radius: 9px;
+        border-radius: 8px;
         color: var(--m3ti-accent-fg, var(--m3ti-accent));
         background: color-mix(in srgb, var(--m3ti-accent) 20%, var(--ha-card-background, var(--card-background-color)));
       }

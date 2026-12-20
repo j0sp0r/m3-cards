@@ -827,7 +827,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         align-items: center;
         gap: 12px;
         padding: 10px 12px 10px 10px;
-        border-radius: 18px;
+        border-radius: 16px;
         background: var(--dt-active-bg);
       }
       .active-text {
@@ -1024,7 +1024,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         color: var(--dt-secondary, var(--secondary-text-color));
         background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c1c)) 70%, transparent);
         padding: 0 4px;
-        border-radius: 6px;
+        border-radius: 8px;
       }
       .axis {
         position: relative;
@@ -1048,7 +1048,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         z-index: 3;
         min-width: 170px;
         padding: 8px 10px;
-        border-radius: 14px;
+        border-radius: 16px;
         background: var(--m3-inverse-surface, #e6e1e5);
         color: var(--m3-inverse-on-surface, #313033);
         font-size: 12px;

@@ -679,7 +679,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
       .nav {
         width: 44px;
         height: 44px;
-        border-radius: 14px;
+        border-radius: 16px;
         border: 1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent);
         background: transparent;
         color: var(--eu-text, var(--primary-text-color));
@@ -689,7 +689,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         transition: border-radius 200ms ease;
       }
       .nav:active:not(:disabled) {
-        border-radius: 22px;
+        border-radius: 20px;
       }
       .nav:disabled {
         opacity: 0.35;
@@ -887,7 +887,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         z-index: 2;
         min-width: 170px;
         padding: 8px 10px;
-        border-radius: 14px;
+        border-radius: 16px;
         background: var(--m3-inverse-surface, #e6e1e5);
         color: var(--m3-inverse-on-surface, #313033);
         font-size: 12px;
@@ -922,7 +922,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         gap: 10px;
         min-height: 46px;
         padding: 0 14px;
-        border-radius: 6px;
+        border-radius: 8px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
       }
       .trow:first-child {

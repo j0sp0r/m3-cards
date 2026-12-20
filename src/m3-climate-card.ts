@@ -1842,7 +1842,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     }
 
     .fan-row .pill.active {
-      border-radius: 14px;
+      border-radius: 16px;
     }
 
     .fan-pill-label {
@@ -1905,7 +1905,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       gap: 6px;
       padding: 0 10px 0 12px;
       border: none;
-      border-radius: 14px;
+      border-radius: 16px;
       background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
       color: var(--primary-text-color);
       font: inherit;
@@ -2187,7 +2187,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     .style-expressive .icon-container {
       width: 40px;
       height: 40px;
-      border-radius: 14px;
+      border-radius: 16px;
     }
 
     .style-expressive .icon-container ha-icon {
@@ -2253,7 +2253,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         flex-direction: column;
         gap: 1px;
         padding: 0 4px;
-        border-radius: 14px;
+        border-radius: 16px;
         font-size: 11px;
       }
       .style-expressive .control-row .fan-button span,

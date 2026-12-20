@@ -357,7 +357,7 @@ export class M3DropdownMenu extends LitElement {
       height: 40px;
       flex-shrink: 0;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       background: transparent;
       color: var(--primary-text-color);
       font-family: inherit;

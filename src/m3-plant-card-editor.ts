@@ -624,7 +624,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
         border: 1px solid var(--divider-color);
         background: none;
         color: var(--primary-color);
-        border-radius: 18px;
+        border-radius: 16px;
         padding: 6px 14px;
         font: inherit;
         cursor: pointer;

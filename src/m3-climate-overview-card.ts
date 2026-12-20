@@ -1349,7 +1349,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
         width: 100%;
         height: 44px;
         border: none;
-        border-radius: 14px;
+        border-radius: 16px;
         cursor: pointer;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-secondary-text);
@@ -1476,7 +1476,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
 
       /* The circle squares off under the finger, the house idiom for a press. */
       .thermo-close:active {
-        border-radius: 9px;
+        border-radius: 8px;
         transform: scale(0.9);
       }
 
@@ -1484,7 +1484,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
          thing that was pressed is visibly the thing that closed it. */
       .thermo-sheet.closing .thermo-close {
         transform: rotate(90deg) scale(0.8);
-        border-radius: 9px;
+        border-radius: 8px;
         opacity: 0;
       }
 

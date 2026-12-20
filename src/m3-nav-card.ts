@@ -5994,7 +5994,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       flex-shrink: 0;
       width: 28px;
       height: 28px;
-      border-radius: 10px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;

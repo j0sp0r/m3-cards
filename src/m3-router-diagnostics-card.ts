@@ -782,7 +782,7 @@ export class M3RouterDiagnosticsCard
       }
 
       .temp-row:active {
-        border-radius: 11px;
+        border-radius: 12px;
       }
 
       .temp-row:focus-visible {

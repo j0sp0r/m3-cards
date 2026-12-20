@@ -796,7 +796,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         display: grid;
         place-items: center;
         cursor: pointer;
-        border-radius: 10px;
+        border-radius: 12px;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         --mdc-icon-size: 20px;
       }

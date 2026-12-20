@@ -838,7 +838,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         align-items: center;
         gap: 8px;
         height: 36px;
-        border-radius: 14px;
+        border-radius: 16px;
         padding: 0 12px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
         cursor: pointer;

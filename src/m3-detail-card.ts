@@ -2006,7 +2006,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         flex-direction: column;
         align-items: center;
         padding: 5px 10px;
-        border-radius: 10px;
+        border-radius: 12px;
         background: var(--ha-card-background, var(--card-background-color, #1c1c1c));
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
         font-size: 11px;
@@ -2641,7 +2641,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .timeline-placeholder {
         height: 32px;
-        border-radius: 10px;
+        border-radius: 12px;
         background: var(--dc-button-bg);
         opacity: 0.5;
       }

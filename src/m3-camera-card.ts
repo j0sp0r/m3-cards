@@ -2502,7 +2502,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         transition: border-radius 200ms ${unsafeCSS(STANDARD_EASING)}, background 200ms ease, transform 120ms ease;
       }
       .actions button:active {
-        border-radius: 14px;
+        border-radius: 16px;
       }
       .actions button[disabled] {
         opacity: 0.5;
@@ -2674,7 +2674,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         bottom: 14px;
         transform: translateX(-50%);
         padding: 8px 14px;
-        border-radius: 18px;
+        border-radius: 16px;
         font-size: 13px;
         font-weight: 600;
         color: #fff;
@@ -2971,7 +2971,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         --mdc-icon-size: 18px;
       }
       .chip.active {
-        border-radius: 10px;
+        border-radius: 12px;
         border-color: transparent;
         background: color-mix(in srgb, var(--primary-color) 22%, var(--ha-card-background, var(--card-background-color)));
       }
@@ -3022,7 +3022,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         position: relative;
         width: 92px;
         height: 56px;
-        border-radius: 14px;
+        border-radius: 16px;
         overflow: hidden;
         display: flex;
         align-items: center;

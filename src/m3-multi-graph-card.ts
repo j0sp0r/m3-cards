@@ -1108,7 +1108,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         left: 0;
         transform: translateY(-50%);
         padding: 2px 7px;
-        border-radius: 10px;
+        border-radius: 12px;
         background: color-mix(in srgb, var(--card-background-color, #1c1c1c) 80%, transparent);
         font-size: 11px;
         font-weight: 600;
@@ -1140,7 +1140,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         flex-direction: column;
         gap: 2px;
         padding: 8px 10px;
-        border-radius: 14px;
+        border-radius: 16px;
         background: color-mix(in srgb, var(--card-background-color, #1c1c1c) 92%, transparent);
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
         font-size: 12px;

@@ -140,7 +140,7 @@ export const popupCardStyles = css`
     /* Inherited rather than repeated, so a fullscreen dialog's chrome grows
        with it instead of staying capped at the default sheet height. */
     max-height: inherit;
-    border-radius: 24px;
+    border-radius: 20px;
     overflow: hidden;
     /* Without this the topbar is transparent, so the close button reads as
        a separate floating circle instead of part of the same sheet as the

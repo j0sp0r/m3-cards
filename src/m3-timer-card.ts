@@ -528,13 +528,13 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .round.primary {
-        border-radius: 14px;
+        border-radius: 16px;
         background: var(--m3t-color);
         color: #1c1c1c;
       }
 
       .round:active:not(:disabled) {
-        border-radius: 10px;
+        border-radius: 12px;
       }
 
       .chip {

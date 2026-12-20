@@ -996,7 +996,7 @@ export class M3VacuumMaintenanceCard
       }
 
       .setting.on {
-        border-radius: 11px;
+        border-radius: 12px;
         background: color-mix(in srgb, var(--m3vm-accent) 16%, transparent);
         color: var(--m3vm-accent);
       }
