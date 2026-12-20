@@ -72,10 +72,16 @@ export function from12Hour(display: number, pm: boolean): number {
   return pm ? base + 12 : base;
 }
 
-export function formatTime(hours: number, minutes: number, twelveHour: boolean): string {
+/** `halves` are the language's AM/PM words (clock_am / clock_pm). */
+export function formatTime(
+  hours: number,
+  minutes: number,
+  twelveHour: boolean,
+  halves: { am: string; pm: string } = { am: "AM", pm: "PM" },
+): string {
   if (!twelveHour) return `${pad2(hours)}:${pad2(minutes)}`;
   const { display, pm } = to12Hour(hours);
-  return `${display}:${pad2(minutes)} ${pm ? "PM" : "AM"}`;
+  return `${display}:${pad2(minutes)} ${pm ? halves.pm : halves.am}`;
 }
 
 /** Wraps hours 0..23 and minutes 0..59, carrying minutes over into hours. */

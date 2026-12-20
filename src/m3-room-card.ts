@@ -1297,10 +1297,10 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       <div class="sheet-foot">
         <span class="sheet-hint">${this._t("room_pick_hint")}</span>
         <button class="sheet-action" @click=${() => this._setAll(category, false)}>
-          ${this._t("room_all_off")}
+          ${this._t("room_turn_all_off")}
         </button>
         <button class="sheet-action" @click=${() => this._setAll(category, true)}>
-          ${this._t("room_all_on")}
+          ${this._t("room_turn_all_on")}
         </button>
       </div>
     `;

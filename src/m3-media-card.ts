@@ -1231,7 +1231,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     return buttons.map(
       (b) => html`<button
         class="${cls} custom-btn"
-        aria-label=${b.name ?? b.icon}
+        aria-label=${b.name ?? b.icon.replace(/^mdi:/, "").replace(/-/g, " ")}
         title=${b.name ?? nothing}
         @click=${(e: Event) => {
           e.stopPropagation();

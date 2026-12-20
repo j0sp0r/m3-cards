@@ -2,7 +2,7 @@ import type { LitElement, PropertyDeclaration, PropertyValues } from "lit";
 import { ConfigTemplateResolver } from "./config-templates";
 import type { HomeAssistant } from "../types";
 import { closeSheetOf, forwardHassToSheet } from "./entity-detail";
-import { setProfileNumberFormat } from "./formatting";
+import { setProfileNumberFormat, setProfileTimeFormat } from "./formatting";
 import { attachCardHaptics } from "./card-haptics";
 import { TRANSLATIONS_LOADED_EVENT } from "../localize";
 import { shouldAnimate, type AnimationMode } from "./animation";
@@ -129,6 +129,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
         const hass = (this as unknown as TemplatedCardHost).hass;
         forwardHassToSheet(this, hass);
         setProfileNumberFormat(hass?.locale?.number_format);
+        setProfileTimeFormat(hass?.locale?.time_format);
       }
     }
 

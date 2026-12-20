@@ -22,6 +22,20 @@ export function setProfileNumberFormat(format: string | undefined): void {
   separators.clear();
 }
 
+// The profile's "Time format" (hass.locale.time_format): "12", "24", or the
+// language's own ("language" / "system"). Set beside the number format, so a
+// clock any card prints follows it without each card passing it along.
+let profileHourCycle: Intl.DateTimeFormatOptions["hourCycle"];
+
+export function setProfileTimeFormat(format: string | undefined): void {
+  profileHourCycle = format === "12" ? "h12" : format === "24" ? "h23" : undefined;
+}
+
+/** The profile's 12/24-hour choice as an `hour12` option (undefined: the language decides). */
+export function profileHour12(): boolean | undefined {
+  return profileHourCycle === "h12" ? true : profileHourCycle === "h23" ? false : undefined;
+}
+
 /** The locale and options the profile's number format turns a language into. */
 function profileLocale(language: string, options?: Intl.NumberFormatOptions): [string | undefined, Intl.NumberFormatOptions | undefined] {
   switch (profileNumberFormat) {
@@ -124,7 +138,7 @@ export function formatClock(
   iso: string | undefined,
   language: string,
   now = Date.now(),
-  hourCycle?: Intl.DateTimeFormatOptions["hourCycle"],
+  hourCycle: Intl.DateTimeFormatOptions["hourCycle"] = profileHourCycle,
 ): string | undefined {
   if (!iso) return undefined;
   const when = Date.parse(iso);

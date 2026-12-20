@@ -880,7 +880,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
               @click=${() => this._setHalf(isPm)}
               @keydown=${activateOnKey(() => this._setHalf(isPm))}
             >
-              ${isPm ? "PM" : "AM"}
+              ${this._t(isPm ? "clock_pm" : "clock_am")}
             </div>
           `,
         )}

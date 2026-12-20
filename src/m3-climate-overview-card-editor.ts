@@ -136,9 +136,9 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
   // fixed constants on the card, so they are inlined here as literals.
   private _moldListTemplate(rooms: NotifyRoom[]): string {
     const unit = this.hass?.config?.unit_system?.temperature ?? "°C";
-    // German renders decimals with a comma; the digest is plain text, so the
-    // swap has to happen inside the template.
-    const decimal = this._language.toLowerCase().startsWith("de") ? " | replace('.', ',')" : "";
+    // A decimal-comma language (de, fr, nl, pl, pt, uk …) gets "21,5"; the
+    // digest is plain text, so the swap has to happen inside the template.
+    const decimal = (1.5).toLocaleString(this._language).includes(",") ? " | replace('.', ',')" : "";
     const pairs = JSON.stringify(
       rooms.map((r) => [r.name, r.temperatureEntity, r.humidityEntity]),
     );

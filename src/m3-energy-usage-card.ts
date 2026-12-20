@@ -34,7 +34,7 @@ import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
 import { localize, type TranslationKey } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
-import { formatNumber } from "./shared/formatting";
+import { formatNumber, profileHour12 } from "./shared/formatting";
 import { openEntityDetail } from "./shared/entity-detail";
 import { loadEnergySources, type Sources } from "./shared/energy-sources";
 import { formatCurrencyParts } from "./shared/pricing";
@@ -442,7 +442,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
               </button>
               ${open
                 ? html`<div class="tip ${i > usages.length / 2 ? "left" : ""}" role="status">
-                    <div class="tip-head">${starts[i].toLocaleString(this._language, p.kind === "day" ? { hour: "2-digit", minute: "2-digit" } : p.kind === "year" ? { month: "long" } : { weekday: "short", day: "numeric", month: "short" })}</div>
+                    <div class="tip-head">${starts[i].toLocaleString(this._language, p.kind === "day" ? { hour: "2-digit", minute: "2-digit", hour12: profileHour12() } : p.kind === "year" ? { month: "long" } : { weekday: "short", day: "numeric", month: "short" })}</div>
                     ${parts.map(([k, v]) =>
                       v > 0
                         ? html`<div class="tip-row"><span class="dot" style=${`background: ${colors[k]};`}></span>${this._t(`usage_${k}` as TranslationKey)}<b>${this._energy(v)}</b></div>`

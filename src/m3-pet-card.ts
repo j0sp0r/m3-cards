@@ -350,7 +350,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
 
   private _clock(ms: number): string {
     const d = new Date(ms);
-    return formatTime(d.getHours(), d.getMinutes(), uses12Hour(this.hass));
+    return formatTime(d.getHours(), d.getMinutes(), uses12Hour(this.hass), { am: this._t("clock_am"), pm: this._t("clock_pm") });
   }
 
   private _hm(value: string): string {

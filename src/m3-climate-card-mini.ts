@@ -583,7 +583,8 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
             <button
               class="power-btn ${active ? "active" : ""} ${this._config.shape_by_state === true ? "shaped" : ""}"
               ?disabled=${dimUnavailable}
-              aria-label="mdi:power"
+              aria-label=${this._t("common_power_toggle")}
+              aria-pressed=${active ? "true" : "false"}
               @click=${() => this._handlePowerToggle(dimUnavailable)}
             >
               <ha-icon icon="mdi:power"></ha-icon>

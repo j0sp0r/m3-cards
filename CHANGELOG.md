@@ -81,6 +81,20 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Solar battery card**: the `tile` layout no longer sits 12px lower than a
   neighbour of the same height. The flow tiles' padding rule also matched
   the card itself.
+- **Texts and formats** (review findings):
+  - Clocks follow the profile's 12/24-hour setting everywhere (openings,
+    vehicle, printer, detail, energy usage tooltip), set once like the
+    number format.
+  - The time and pet cards use the language's AM/PM words.
+  - The light and mini climate power buttons are announced as "Turn on/off"
+    with their state, not as "mdi:power"; media custom buttons without a
+    name read their icon name without the prefix.
+  - The aquarium says "All devices on" instead of "2 of 2 devices on".
+  - The room sheet's buttons say "Turn all on/off"; "All off" stays the
+    status.
+  - German gains the gauge's default name and five other missing texts.
+  - The climate overview's mold digest uses a decimal comma for every
+    language that writes one, not only German.
 
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,

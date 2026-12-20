@@ -686,7 +686,8 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
                     <button
                       class="power-btn ${effectiveOn ? "active" : ""}"
                       ?disabled=${unavailable}
-                      aria-label="mdi:power"
+                      aria-label=${this._t("common_power_toggle")}
+                      aria-pressed=${effectiveOn ? "true" : "false"}
                       @click=${(e: Event) => {
                         e.stopPropagation();
                         this._handlePowerToggle();
