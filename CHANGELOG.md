@@ -6,6 +6,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Lights overview card** — lights picked by hand in `include_entities` now
+  show even when they sit in no area, and an explicit entity list still
+  resolves with `auto_discover: false` instead of leaving the card empty
+  (#190).
+
 ## [2.20.0] – 2026-12-19
 
 ### Added

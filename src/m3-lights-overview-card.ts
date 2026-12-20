@@ -341,7 +341,18 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
   private _maybeDiscover(): void {
     const cfg = this._config;
-    if (!this.hass || !cfg || cfg.rooms?.length || !(cfg.auto_discover ?? true) || this._discoverInFlight) {
+    // An explicit `include_entities` list is a selection of its own, so it
+    // still resolves when `auto_discover` is off — otherwise picking lights
+    // by hand in the editor and switching discovery off showed an empty
+    // card (#190). The filter narrows discovery to just those entities.
+    const explicit = (cfg?.include_entities?.length ?? 0) > 0;
+    if (
+      !this.hass ||
+      !cfg ||
+      cfg.rooms?.length ||
+      (!(cfg.auto_discover ?? true) && !explicit) ||
+      this._discoverInFlight
+    ) {
       return;
     }
     const filter = configFilter(cfg);
@@ -399,12 +410,12 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
           };
         })
       : this._discovered.map((r) => ({
-          key: `area:${r.areaId}`,
+          key: r.areaId ? `area:${r.areaId}` : `solo:${r.entities[0]}`,
           name: r.name,
           icon: r.icon,
           entities: r.entities.filter(showState),
           toggleEntities: r.toggleEntities.filter(toggleState),
-          areaId: r.areaId as string | undefined,
+          areaId: r.areaId,
         }));
 
     if (view === "entities") {

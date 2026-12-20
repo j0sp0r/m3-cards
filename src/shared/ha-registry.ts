@@ -894,7 +894,8 @@ export interface DiscoverLightRoomsOptions {
 }
 
 export interface DiscoveredLightRoom {
-  areaId: string;
+  /** Absent for a light named in `include_entities` that sits in no area. */
+  areaId?: string;
   name: string;
   icon?: string;
   /** Lights shown on this room's tile, after the display filter. */
@@ -906,7 +907,10 @@ export interface DiscoveredLightRoom {
 // Groups light.* entities into rooms by Home Assistant area — unlike
 // discoverClimateRooms/discoverOccupancyRooms, a light with no area to switch
 // as a group isn't useful here, so device-only and area-less lights are
-// dropped rather than falling back to a solo room.
+// dropped rather than falling back to a solo room. The one exception is a
+// light named in `include_entities`: picking it by hand is explicit enough
+// that it shows under its own name even without an area (#190), the same way
+// a named hidden light shows and a named area-less sensor is taken.
 //
 // Two independent EntityFilterConfig predicates decide, per light, whether
 // it's *shown* on the tile and whether it's *switched* by tapping it — a
@@ -964,8 +968,12 @@ export async function discoverLightRooms(
 
   const { entryByEntityId, deviceById, areaById } = await getRegistries(hass);
 
-  const buckets = new Map<string, { shown: string[]; switchable: string[] }>();
+  const buckets = new Map<
+    string,
+    { areaId?: string; name: string; icon?: string; shown: string[]; switchable: string[] }
+  >();
   const named = new Set(opts.filter?.include_entities ?? []);
+  const toggleNamed = new Set(toggleFilter?.include_entities ?? []);
 
   for (const id of lightIds) {
     const entry = entryByEntityId.get(id);
@@ -974,7 +982,7 @@ export async function discoverLightRooms(
     const hidden = !named.has(id) && isHiddenEntity(hass, id, entry);
     const device = entry?.device_id ? deviceById.get(entry.device_id) : undefined;
     const areaId = entry?.area_id ?? device?.area_id ?? undefined;
-    if (!areaId) continue;
+    if (!areaId && !named.has(id) && !toggleNamed.has(id)) continue;
 
     const labels = [...(entry?.labels ?? []), ...(device?.labels ?? [])];
     const ctx = { entityId: id, areaId, labels };
@@ -982,23 +990,34 @@ export async function discoverLightRooms(
     const switchable = passesGrouping(id, toggleGroupHandling) && toggleEntity(ctx);
     if (!shown && !switchable) continue;
 
-    let bucket = buckets.get(areaId);
+    const bucketKey = areaId ? `area:${areaId}` : `solo:${id}`;
+    let bucket = buckets.get(bucketKey);
     if (!bucket) {
-      bucket = { shown: [], switchable: [] };
-      buckets.set(areaId, bucket);
+      const area = areaId ? areaById.get(areaId) : undefined;
+      bucket = {
+        areaId,
+        name:
+          area?.name ??
+          areaId ??
+          (hass.states[id]?.attributes.friendly_name as string | undefined) ??
+          id,
+        icon: area?.icon ?? undefined,
+        shown: [],
+        switchable: [],
+      };
+      buckets.set(bucketKey, bucket);
     }
     if (shown) bucket.shown.push(id);
     if (switchable) bucket.switchable.push(id);
   }
 
   const rooms: DiscoveredLightRoom[] = [];
-  for (const [areaId, bucket] of buckets) {
+  for (const bucket of buckets.values()) {
     if (bucket.shown.length === 0) continue;
-    const area = areaById.get(areaId);
     rooms.push({
-      areaId,
-      name: area?.name ?? areaId,
-      icon: area?.icon ?? undefined,
+      areaId: bucket.areaId,
+      name: bucket.name,
+      icon: bucket.icon,
       entities: bucket.shown.sort(),
       toggleEntities: bucket.switchable.sort(),
     });
