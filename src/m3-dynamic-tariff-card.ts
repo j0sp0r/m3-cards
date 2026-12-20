@@ -420,10 +420,14 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     const base = (-m.lo / range) * 100;
     const pct = (v: number) => (Math.abs(v) / range) * 100;
     const dense = n > 30;
+    // Where the "now" tag stands, if it does: the labels that share the top of
+    // the chart make way for it rather than run into it.
+    const nowShown = view !== "tomorrow" && m.now >= 0 && m.now < n && (this._sel === undefined || this._sel >= n);
+    const nowIn = (w: PriceWindow) => nowShown && m.now >= w.index && m.now < w.index + w.count;
     const band = (w: PriceWindow | undefined, cls: string, label: string) =>
       w
         ? html`<div class="band ${cls}" style=${`left: ${(w.index / n) * 100}%; width: ${(w.count / n) * 100}%;`}>
-            <span class="band-label">${cls === "cheap" ? html`<ha-icon icon="mdi:piggy-bank-outline"></ha-icon>` : nothing}${label}</span>
+            <span class="band-label ${nowIn(w) ? "hidden" : ""}">${cls === "cheap" ? html`<ha-icon icon="mdi:piggy-bank-outline"></ha-icon>` : nothing}${label}</span>
           </div>`
         : nothing;
     const hours = cfg.cheapest_window ?? DEFAULT_DYNAMIC_TARIFF_WINDOW;
@@ -457,7 +461,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
           ${band(m.peak, "peak", this._t("dt_peak"))}
           ${m.lo < 0 ? html`<div class="zero" style=${`bottom: ${base}%;`}></div>` : nothing}
           ${showAvg
-            ? html`<div class="avg" style=${`bottom: ${base + (m.average! / range) * 100}%;`}>
+            ? html`<div class="avg ${nowShown && m.now >= n / 2 ? "start" : ""}" style=${`bottom: ${base + (m.average! / range) * 100}%;`}>
                 <span>Ø ${this._num(m.average, factor, decimals)}</span>
               </div>`
             : nothing}
@@ -1005,6 +1009,14 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         color: var(--dt-band-fg);
         --mdc-icon-size: 13px;
       }
+      /* "now" stands inside this window: the chips below name it anyway. */
+      .band-label.hidden {
+        display: none;
+      }
+      .avg.start span {
+        right: auto;
+        left: 0;
+      }
       .band.peak .band-label {
         color: var(--dt-peak-line);
       }
@@ -1192,6 +1204,13 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       .card-inner.compact.tile {
         min-height: ${unsafeCSS(DYNAMIC_TARIFF_TILE_MIN_HEIGHT_PX)}px;
         justify-content: space-between;
+      }
+      /* A compact layout keeps its own padding inside a group card, which
+         zeroes --m3-group-padding: its rounded corner would clip the number
+         and the strip at the edge. */
+      .card-inner.compact.tile,
+      .card-inner.compact.row {
+        padding: 12px;
       }
       .c-top {
         display: flex;

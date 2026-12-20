@@ -850,8 +850,9 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .sub {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 4px;
+        gap: 0 4px;
         font-size: 13px;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
@@ -871,11 +872,19 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       .sep {
         flex: 0 0 auto;
       }
+      /* The status wants its whole text: too long beside the area, it takes
+         the next line rather than an ellipsis ("Dry for 16 h …" at 390px),
+         and a status longer than that line wraps once more before it is cut. */
       .status {
-        flex: 1 1 0;
+        flex: 0 1 auto;
+        max-width: 100%;
         min-width: 0;
         overflow: hidden;
-        text-overflow: ellipsis;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
       }
       .status.dry,
       .status.overdue,
@@ -1068,6 +1077,13 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       .card-inner.compact.tile {
         min-height: ${unsafeCSS(PLANT_TILE_MIN_HEIGHT_PX)}px;
         justify-content: space-between;
+      }
+      /* A compact layout keeps its own padding inside a group card, which
+         zeroes --m3-group-padding: its rounded corner would clip the number
+         and the strip at the edge. */
+      .card-inner.compact.tile,
+      .card-inner.compact.row {
+        padding: 12px;
       }
       .c-top {
         display: flex;

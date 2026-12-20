@@ -881,6 +881,13 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         min-height: ${unsafeCSS(SOLAR_BATTERY_TILE_MIN_HEIGHT_PX)}px;
         justify-content: space-between;
       }
+      /* A compact layout keeps its own padding inside a group card, which
+         zeroes --m3-group-padding: its rounded corner would clip the number
+         and the strip at the edge. */
+      .card-inner.compact.tile,
+      .card-inner.compact.row {
+        padding: 12px;
+      }
       .c-top {
         display: flex;
         align-items: flex-start;

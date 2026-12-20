@@ -179,6 +179,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Dynamic tariff card** — the average's "Ø" label and a window's "Peak"
+  label ran into the "now" tag over the bars. The average moves to the side
+  "now" is not on; a window that holds "now" drops its label in the chart
+  (the chips below name it with its hours).
+- **Compact tiles and rows in a group card** lost their padding, and the
+  rounded corner clipped the number and the price strip.
+- **Plant card** — the status was cut at 360–390px ("Dry for 16 h …"). It now
+  takes the next line, and wraps once more before it is cut.
 - **Remote card, keyboard** — Enter or Space on any focused key sent OK
   instead, and swallowed the key's own action: the card's arrow-key handler
   claimed them. It now leaves them to the focused key. The volume and channel
