@@ -2263,6 +2263,7 @@ const fr: Record<TranslationKey, string> = {
   editor_dt_advanced: "Avancé",
   editor_dt_today_attribute: "Attribut des prix d'aujourd'hui",
   editor_dt_tomorrow_attribute: "Attribut des prix de demain",
+  editor_dt_tomorrow_entity: "Capteur séparé pour demain (facultatif)",
   editor_dt_price_key: "Clé du prix dans une entrée",
   editor_dt_start_key: "Clé de l'heure de début dans une entrée",
   editor_dt_price_factor: "Facteur",

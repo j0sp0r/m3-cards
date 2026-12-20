@@ -146,3 +146,20 @@ describe("display", () => {
     expect(averagePrice([])).toBeUndefined();
   });
 });
+
+describe("Frank Energie lists (#191)", () => {
+  it("reads total_price_eur_kwh without price_key, before the parts", () => {
+    const now = Date.parse("2026-12-20T10:00:00+01:00");
+    const slots = slotsFromAttributes(
+      {
+        prices: [
+          { from: "2026-12-20T00:00:00+01:00", till: "2026-12-20T00:15:00+01:00", market_price: 0.14, energy_tax_price: 0.11, total_price_eur_kwh: 0.305 },
+          { from: "2026-12-20T00:15:00+01:00", till: "2026-12-20T00:30:00+01:00", market_price: 0.15, energy_tax_price: 0.11, total_price_eur_kwh: 0.309 },
+        ],
+      },
+      now,
+    );
+    expect(slots.map((s) => s.price)).toEqual([0.305, 0.309]);
+    expect(slots[0].end - slots[0].start).toBe(15 * 60_000);
+  });
+});

@@ -46,6 +46,7 @@ import {
   levelRunEnd,
   slotAt,
   slotsFromAttributes,
+  mergeSlots,
   slotsFromResponse,
   toHourly,
   viewSlots,
@@ -101,6 +102,11 @@ interface ViewModel {
  * EPEX Spot, aWATTar and the like as a bar chart, the current price and its
  * level, the cheapest window ahead. A sibling of the tariff card.
  */
+/** Whether a sensor's unit says its state is a price (a currency, per kWh), not a count. */
+function statesAPrice(unit: unknown): boolean {
+  return typeof unit === "string" && /\/|kwh|mwh|€|\$|£|¢|ct|eur|usd|gbp|chf|sek|nok|dkk|pln|czk|huf/i.test(unit);
+}
+
 @customElement("m3-dynamic-tariff-card")
 export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
@@ -267,14 +273,19 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
   private _slots(): PriceSlot[] {
     const cfg = this._config!;
     const st = cfg.entity ? this.hass?.states[cfg.entity] : undefined;
-    const fromAttrs = slotsFromAttributes(st?.attributes, this._now, {
+    const keys = {
       todayAttribute: cfg.today_attribute,
       tomorrowAttribute: cfg.tomorrow_attribute,
       priceKey: cfg.price_key,
       startKey: cfg.start_key,
-    });
-    const all = this._serviceSlots?.length ? [...fromAttrs, ...this._serviceSlots].sort((a, b) => a.start - b.start) : fromAttrs;
-    return all;
+    };
+    const fromAttrs = slotsFromAttributes(st?.attributes, this._now, keys);
+    // Some integrations keep tomorrow on a sensor of its own (#191). Its list
+    // carries its own dates, so it merges by start time like any other.
+    const tomorrowSt = cfg.tomorrow_entity ? this.hass?.states[cfg.tomorrow_entity] : undefined;
+    const fromTomorrow = tomorrowSt ? slotsFromAttributes(tomorrowSt.attributes, this._now, keys) : [];
+    const listed = fromTomorrow.length ? mergeSlots(fromAttrs, fromTomorrow) : fromAttrs;
+    return this._serviceSlots?.length ? mergeSlots(listed, this._serviceSlots) : listed;
   }
 
   private _unit(): { factor: number; unit: string } {
@@ -501,11 +512,13 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     const view: DynamicTariffView = this._view === "tomorrow" && !hasTomorrow ? "today" : this._view;
     const m = view === "today" ? today : this._model(all, view, factor);
 
-    // The current price: the sensor's state where it is one, else the running slot.
+    // The current price: the running slot where there is one, else the
+    // sensor's state if it reads as a price. Not every price sensor's state is
+    // the price — Frank Energie's counts the day's blocks, 96 (#191).
     const st = cfg.entity ? hass.states[cfg.entity] : undefined;
-    const stateNum = st ? parseFloat(st.state) : NaN;
+    const stateNum = st && statesAPrice(st.attributes.unit_of_measurement) ? parseFloat(st.state) : NaN;
     const nowIdx = today.now;
-    const current = Number.isFinite(stateNum) ? stateNum : nowIdx >= 0 ? today.slots[nowIdx].price : undefined;
+    const current = nowIdx >= 0 ? today.slots[nowIdx].price : Number.isFinite(stateNum) ? stateNum : undefined;
     const level: PriceLevel | undefined = current !== undefined ? levelOf(current, today.average, this._rule(factor)) : undefined;
 
     const base = cfg.accent_color ? resolveThemeColor(cfg.accent_color) : DEFAULT_DYNAMIC_TARIFF_BASE;

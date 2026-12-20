@@ -3010,6 +3010,8 @@ export interface M3DynamicTariffCardConfig extends DetailModeConfig, NotifyConfi
   /** Own attribute names for today's and tomorrow's list, where they are not the usual ones. */
   today_attribute?: string;
   tomorrow_attribute?: string;
+  /** A second sensor holding tomorrow's list, for integrations that split the days (#191). */
+  tomorrow_entity?: string;
   /** Own key names within a list item. */
   price_key?: string;
   start_key?: string;

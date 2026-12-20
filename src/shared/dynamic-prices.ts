@@ -40,6 +40,16 @@ function pick(obj: Record<string, unknown>, first: string | undefined, keys: str
   return undefined;
 }
 
+/**
+ * A price under a name the list above does not know — Frank Energie's
+ * `total_price_eur_kwh`, say (#191): a numeric field with "price" in its name,
+ * the all-in one ("total") before the parts (`market_price`, `energy_tax_price`).
+ */
+function guessPrice(o: Record<string, unknown>): unknown {
+  const named = Object.keys(o).filter((k) => /price/i.test(k) && Number.isFinite(toNumber(o[k])));
+  return o[named.find((k) => /total|all_?in/i.test(k)) ?? named[0]];
+}
+
 function toTime(v: unknown): number {
   if (typeof v === "number") return v < 1e12 ? v * 1000 : v;
   if (typeof v === "string") return Date.parse(v);
@@ -72,7 +82,7 @@ export function parsePriceList(list: unknown, dayStart: number, keys: PriceKeys 
     if (!item || typeof item !== "object") continue;
     const o = item as Record<string, unknown>;
     const start = toTime(pick(o, keys.startKey, START_KEYS));
-    const price = toNumber(pick(o, keys.priceKey, PRICE_KEYS));
+    const price = toNumber(pick(o, keys.priceKey, PRICE_KEYS) ?? guessPrice(o));
     if (!Number.isFinite(start) || !Number.isFinite(price)) continue;
     raw.push({ start, end: toTime(pick(o, undefined, END_KEYS)), price });
   }

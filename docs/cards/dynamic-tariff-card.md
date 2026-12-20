@@ -95,6 +95,7 @@ service, and fills the message with the window's start, end and average.
 | `service` | string | – | Or a service that returns the prices (`domain.service`), called with `return_response` |
 | `service_data` | object | – | Data for the service |
 | `today_attribute` / `tomorrow_attribute` | string | – | Own attribute names for the two lists |
+| `tomorrow_entity` | entity | – | A second sensor with tomorrow's list, for integrations that keep the days apart (Frank Energie) |
 | `start_key` / `price_key` | string | – | Own key names inside a list item |
 | `price_factor` | number | `100` for €/kWh, else `1` | Multiplies every price |
 | `unit` | string | `ct` for €/kWh, else the sensor's | The label after the number |

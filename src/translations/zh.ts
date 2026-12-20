@@ -2263,6 +2263,7 @@ const zh: Record<TranslationKey, string> = {
   editor_dt_advanced: "高级",
   editor_dt_today_attribute: "今天电价所在的属性",
   editor_dt_tomorrow_attribute: "明天电价所在的属性",
+  editor_dt_tomorrow_entity: "明天电价的独立传感器（可选）",
   editor_dt_price_key: "条目中价格的键",
   editor_dt_start_key: "条目中开始时间的键",
   editor_dt_price_factor: "系数",

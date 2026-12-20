@@ -6,6 +6,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- **Dynamic tariff card: `tomorrow_entity`**, a second sensor for tomorrow's
+  prices, for integrations that keep the days apart (#191).
+
 ### Changed
 
 - **Motion on M3's springs.** Folding, the compact-to-full expand and the
@@ -33,6 +38,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Dynamic tariff card** — a sensor whose state is not the price (Frank
+  Energie counts the day's 96 blocks) no longer shows that count as the
+  price: the running slot wins, and the state is used only when its unit is
+  a price. Prices under a name like `total_price_eur_kwh` are read without
+  `price_key` (#191).
 - **Appliance card: a `status_line` or `status_chip` template that renders
   empty hides the line or the pill** (`{{ … else '' }}`), instead of falling
   back to the default text (#192).

@@ -96,6 +96,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
       service: "editor_dt_service",
       today_attribute: "editor_dt_today_attribute",
       tomorrow_attribute: "editor_dt_tomorrow_attribute",
+      tomorrow_entity: "editor_dt_tomorrow_entity",
       price_key: "editor_dt_price_key",
       start_key: "editor_dt_start_key",
       price_factor: "editor_dt_price_factor",
@@ -135,6 +136,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
     return [
       { name: "entity", selector: { entity: { domain: "sensor" } } },
       { name: "service", selector: { text: {} } },
+      { name: "tomorrow_entity", selector: { entity: { domain: "sensor" } } },
     ];
   }
 
