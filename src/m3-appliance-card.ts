@@ -1,3 +1,4 @@
+import { isTemplate } from "./shared/template-sub";
 import {
   LitElement,
   html,
@@ -920,8 +921,16 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
           </button>`
         : html`<span class="done-pill ${cls}"><ha-icon icon=${icon}></ha-icon>${text}</span>`;
     // Own text for the pill, or none: a card that folds keeps its arrow then (#184).
+    // A template that renders empty means "none" (#192): `{{ … else '' }}` is
+    // how a user hides the line or the pill in some states. A plain empty
+    // string, as an editor may leave behind, still means "the default".
+    const rawCfg = this.rawConfig as { status_line?: unknown; status_chip?: unknown } | undefined;
+    const emptied = (key: "status_line" | "status_chip"): boolean => {
+      const source = rawCfg?.[key];
+      return typeof source === "string" && isTemplate(source) && !String(cfg[key] ?? "").trim();
+    };
     const chipText = (fallback: string) => cfg.status_chip || fallback;
-    const chip = showsStatusChip(phase, cfg, remaining !== undefined);
+    const chip = !emptied("status_chip") && showsStatusChip(phase, cfg, remaining !== undefined);
     const foldArrow = () =>
       foldable
         ? html`<div class="header-trailing">
@@ -962,7 +971,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
               );
     // The line under the name: own text, none, or what the phase says (#183).
     const statusLine =
-      cfg.show_status_line === false
+      cfg.show_status_line === false || emptied("status_line")
         ? ""
         : cfg.status_line || (doneSubtitle ?? (phase === "ready" ? (this._readySince() ?? "") : subtitle));
 

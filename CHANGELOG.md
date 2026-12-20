@@ -33,6 +33,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Appliance card: a `status_line` or `status_chip` template that renders
+  empty hides the line or the pill** (`{{ … else '' }}`), instead of falling
+  back to the default text (#192).
 - **Lights overview card** — lights picked by hand in `include_entities` now
   show even when they sit in no area, and an explicit entity list still
   resolves with `auto_discover: false` instead of leaving the card empty
