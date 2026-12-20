@@ -835,7 +835,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
           ? html`<button class="chip" @click=${() => this._refill()}>
                 <ha-icon icon="mdi:plus"></ha-icon><span>${this._t("pet_food_refill")}</span>
               </button>
-              <button class="icon-btn small" aria-label=${this._t("pet_food_edit")} title=${this._t("pet_food_edit")} @click=${() => this._openFoodEdit()}>
+              <button class="icon-btn small m3-target" aria-label=${this._t("pet_food_edit")} title=${this._t("pet_food_edit")} @click=${() => this._openFoodEdit()}>
                 <ha-icon icon="mdi:dots-horizontal"></ha-icon>
               </button>`
         : nothing}

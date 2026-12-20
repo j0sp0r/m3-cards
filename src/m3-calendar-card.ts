@@ -744,7 +744,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     return html`
       <div class="header-right">
         ${add
-          ? html`<button class="add-btn" aria-label=${this._t("calendar_add")} title=${this._t("calendar_add")}
+          ? html`<button class="add-btn m3-target" aria-label=${this._t("calendar_add")} title=${this._t("calendar_add")}
               @click=${() => this._openDraft(this._view === "month" ? this._selectedDay : undefined)}>
               <ha-icon icon="mdi:plus"></ha-icon>
             </button>`

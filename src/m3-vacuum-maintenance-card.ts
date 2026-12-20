@@ -478,7 +478,7 @@ export class M3VacuumMaintenanceCard
     const label = button ? this._t("vacuum_reset_part") : this._t("vacuum_reset_disabled");
     return html`
       <button
-        class="row-btn"
+        class="row-btn m3-target"
         ?disabled=${!button}
         aria-label=${label}
         title=${label}
@@ -586,7 +586,7 @@ export class M3VacuumMaintenanceCard
               ${state.acknowledgeable
                 ? html`
                     <button
-                      class="row-btn"
+                      class="row-btn m3-target"
                       aria-label=${this._t("vacuum_reminder_reset")}
                       title=${this._t("vacuum_reminder_reset")}
                       @click=${() => acknowledgeReminder(this.hass, state)}
@@ -868,6 +868,11 @@ export class M3VacuumMaintenanceCard
           var(--m3p-text, currentColor) ${unsafeCSS(VACUUM_PART_ROW_TINT * 2)}%,
           transparent
         );
+        transition: border-radius var(--m3-spring-fast-spatial-ms, 350ms) var(--m3-spring-fast-spatial, ease);
+      }
+
+      .row-btn:active:not([disabled]) {
+        border-radius: 8px;
       }
 
       .row-btn[disabled] {

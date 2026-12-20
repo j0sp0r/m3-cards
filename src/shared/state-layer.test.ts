@@ -1,0 +1,18 @@
+import { describe, expect, it } from "vitest";
+import { STATE_LAYER_CSS } from "./state-layer";
+
+describe("state layer", () => {
+  it("hovers only with a hovering pointer, and stays below every card rule", () => {
+    expect(STATE_LAYER_CSS).toMatch(/@media \(hover: hover\)/);
+    // Every selector is inside :where(), so a card's own rule always wins.
+    const css = STATE_LAYER_CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const rule of css.match(/^[^@{}\n][^{}]*\{/gm) ?? []) {
+      expect(rule.trim().startsWith(":where(")).toBe(true);
+    }
+  });
+  it("uses 8 % for hover and 10 % for focus and press", () => {
+    expect(STATE_LAYER_CSS).toMatch(/:hover\)[^}]*currentColor 8%/);
+    expect(STATE_LAYER_CSS).toMatch(/:focus-visible\)[^}]*currentColor 10%/);
+    expect(STATE_LAYER_CSS).toMatch(/:active\)[^}]*currentColor 10%/);
+  });
+});

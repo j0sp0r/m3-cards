@@ -1,3 +1,4 @@
+import { STATE_LAYER_CSS } from "./state-layer";
 // Motion as Material 3 defines it: springs, not fixed durations.
 //
 // M3 (and M3 Expressive) specify motion as six spring tokens. "Spatial"
@@ -238,7 +239,7 @@ function sharedStillSheet(): CSSStyleSheet | null {
   if (stillSheet !== undefined) return stillSheet;
   try {
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync(STILL_CSS);
+    sheet.replaceSync(STILL_CSS + STATE_LAYER_CSS);
     stillSheet = sheet;
   } catch {
     stillSheet = null; // No constructable sheets (Safari < 16.4): a <style> instead.
@@ -259,7 +260,7 @@ export function syncStill(host: HTMLElement, still: boolean): void {
     root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
   } else if (typeof document !== "undefined") {
     const style = document.createElement("style");
-    style.textContent = STILL_CSS;
+    style.textContent = STILL_CSS + STATE_LAYER_CSS;
     root.appendChild(style);
   }
 }

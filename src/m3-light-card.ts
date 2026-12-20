@@ -1016,6 +1016,11 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
           color 350ms ${EASING};
       }
 
+      /* Pressed, the button squares up (M3 Expressive shape morph). */
+      .power-btn:active:not(:disabled) {
+        border-radius: ${Math.round(LIGHT_POWER_BTN_SIZE / 4)}px;
+      }
+
       .power-btn:disabled {
         cursor: default;
       }

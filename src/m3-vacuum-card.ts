@@ -1283,7 +1283,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
           ? nothing
           : html`
               <button
-                class="map-btn map-zoom"
+                class="map-btn map-zoom m3-target"
                 aria-label=${this._t("vacuum_map_zoom")}
                 title=${this._t("vacuum_map_zoom")}
                 @click=${(e: Event) => {
@@ -1351,7 +1351,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
           ${view.scale > 1.001
             ? html`
                 <button
-                  class="map-btn"
+                  class="map-btn m3-target"
                   aria-label=${this._t("vacuum_map_reset")}
                   title=${this._t("vacuum_map_reset")}
                   @click=${() => this._mapPanZoom.reset()}
@@ -1361,7 +1361,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
               `
             : nothing}
           <button
-            class="map-btn"
+            class="map-btn m3-target"
             aria-label=${this._t("dialog_close")}
             title=${this._t("dialog_close")}
             @click=${() => this._closeMap()}

@@ -56,6 +56,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   number that matters stands out. Three buttons that fell back to the
   browser's 13.3 px font (humidifier modes, calendar days, media browse)
   take the card's font.
+- **Buttons answer hover, focus and press** in every card with M3's state
+  layer: a veil of the button's own colour, 8 % on hover (mouse only), 10 %
+  focused or pressed. Cards that style their own states keep them.
+- **Small buttons take a 48 px touch** without looking bigger: calendar add,
+  pet food edit, vacuum map, the updates and maintenance row buttons and the
+  navbar mini player.
+- **Press morph** on the cover buttons, the light's power button and the
+  updates and maintenance row buttons: pressed, they square up on a spring.
 
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,

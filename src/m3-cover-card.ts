@@ -962,7 +962,12 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: background 0.2s ease, color 0.2s ease;
+        transition: background 0.2s ease, color 0.2s ease, border-radius var(--m3-spring-fast-spatial-ms, 350ms) var(--m3-spring-fast-spatial, ease);
+      }
+      /* Pressed, any of the three squares up; doubled class to outrank the
+         stacked and side-by-side corner rules. */
+      .cbtn.cbtn:active:not(:disabled) {
+        border-radius: 6px;
       }
       .btn-stacked .cbtn {
         min-height: 30px;

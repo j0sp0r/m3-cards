@@ -775,7 +775,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         <div class="row-version" style=${`color: ${color};`}>${row.latest ?? ""}</div>
         ${isSkipped
           ? html`<button
-              class="row-btn"
+              class="row-btn m3-target"
               title=${this._t("updates_unskip")}
               @click=${this._clearSkipped(row.entity)}
             >
@@ -784,7 +784,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
           : nothing}
         ${inline
           ? html`<button
-              class="row-btn accent"
+              class="row-btn accent m3-target"
               ?disabled=${row.inProgress}
               title=${this._t("updates_install")}
               style=${`background: ${tintOn(this, color, undefined, TINT.container)}; color: ${tintInk(this, color, undefined, TINT.container)};`}
@@ -1148,6 +1148,11 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         font-size: 11px;
         font-weight: 700;
         cursor: pointer;
+        transition: border-radius var(--m3-spring-fast-spatial-ms, 350ms) var(--m3-spring-fast-spatial, ease);
+      }
+
+      .row-btn:active:not(:disabled) {
+        border-radius: 7px;
       }
 
       .row-btn.accent {

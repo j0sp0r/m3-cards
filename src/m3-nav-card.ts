@@ -4382,7 +4382,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
             : nothing}
         </div>
         <button
-          class="mini-btn"
+          class="mini-btn m3-target"
           aria-label=${others > 0 ? this._t("nav_media_players") : remote ? this._t("nav_media_remote") : this._t("nav_media_open")}
           @click=${(e: Event) => {
             if (others === 0 && remote) {
