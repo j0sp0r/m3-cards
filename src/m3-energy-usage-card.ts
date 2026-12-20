@@ -764,12 +764,12 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         gap: 8px;
       }
       .hero {
-        font-size: 40px;
+        font-size: 45px;
         font-weight: 700;
         line-height: 1;
-        letter-spacing: -0.02em;
         color: var(--eu-text, var(--primary-text-color));
         font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
       }
       .hero-unit {
         font-size: 18px;

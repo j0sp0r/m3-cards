@@ -797,11 +797,12 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .main-value {
-        font-size: 32px;
+        font-size: 45px;
         font-weight: 700;
         line-height: 1.15;
         color: var(--m3p-text);
         font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
       }
 
       .main-unit {

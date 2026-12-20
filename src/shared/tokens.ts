@@ -91,11 +91,18 @@ export const TINT = {
   strong: 28,
 } as const;
 
-// ---- Typography (reference only) ------------------------------------------
-// Already consistent across every card at the time of writing — documented
-// here for new cards to match, not mechanically wired into existing inline
-// CSS templates (which would churn a lot of diff for zero behavior change).
+// ---- Typography ---------------------------------------------------------------
+// The header and row sizes are what every card already uses. The hero values
+// follow M3's display scale: display-small 36 for a card's big number,
+// display-medium 45 for the hero cards and the big single-value cards,
+// display-large 57 for the detail sheet, aquarium and vehicle. Hero numbers
+// also take letter-spacing -0.02em and tabular figures. Nothing is smaller
+// than label-small, 11px (typography.test.ts).
 export const FONT = {
+  heroValue: 36,
+  heroValueLarge: 45,
+  heroValueXL: 57,
+  minSize: 11,
   headerName: { size: 15, weight: 700 },
   headerSubtitle: { size: 12, weight: 400, opacity: 0.65 },
   rowName: { size: 13, weight: 500 },

@@ -1060,9 +1060,10 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         line-height: 1.05;
       }
       .c-num {
-        font-size: 40px;
+        font-size: 36px;
         font-weight: 700;
         letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
       }
       .c-unit {
         font-size: 17px;

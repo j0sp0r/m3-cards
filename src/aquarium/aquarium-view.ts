@@ -924,13 +924,13 @@ export class M3AquariumView extends LitElement {
         gap: 12px;
       }
       .big {
-        font-size: 52px;
+        font-size: 57px;
         font-weight: 700;
         line-height: 1;
-        letter-spacing: -1.5px;
         font-variant-numeric: tabular-nums;
         color: var(--aq-accent-text);
         transition: color 400ms ${EASING};
+        letter-spacing: -0.02em;
       }
       .big.below,
       .big.above {

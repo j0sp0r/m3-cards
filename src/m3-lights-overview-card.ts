@@ -1162,12 +1162,12 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         min-width: 0;
       }
       .v-big {
-        font-size: 40px;
+        font-size: 45px;
         font-weight: 700;
         line-height: 1;
-        letter-spacing: -1px;
         font-variant-numeric: tabular-nums;
         color: var(--m3p-text);
+        letter-spacing: -0.02em;
       }
       .v-big.off {
         opacity: 0.55;

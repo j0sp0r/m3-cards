@@ -809,9 +809,11 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .hero-count {
-        font-size: 30px;
+        font-size: 45px;
         font-weight: 700;
         color: var(--m3s-accent-fg, var(--m3s-accent));
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
       }
 
       .hero-max {

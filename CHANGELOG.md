@@ -46,6 +46,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   speed labels on the printer, aquarium tiles, remote app tiles and some
   seventy other spots were 7–10 px. The weather card's hour axis shows the
   hour alone ("20" rather than "20 Uhr") so it still fits on a phone.
+- **Big numbers on M3's display scale**: 36 px for a card's big value, 45 px
+  for the hero cards (weather, cost, supply) and the single-value cards
+  (lights overview, heating, energy usage, multi-graph, status), 57 px for
+  the detail sheet, aquarium and vehicle — instead of six sizes from 30 to
+  52 px. All take tabular figures and the same tight letter-spacing.
 
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,

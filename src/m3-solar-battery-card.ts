@@ -888,9 +888,10 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         line-height: 1.05;
       }
       .c-num {
-        font-size: 40px;
+        font-size: 36px;
         font-weight: 700;
         letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
       }
       .c-unit {
         font-size: 18px;
@@ -958,12 +959,12 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .soc {
-        font-size: 32px;
+        font-size: 36px;
         font-weight: 700;
         line-height: 1;
-        letter-spacing: 0;
         font-variant-numeric: tabular-nums;
         color: var(--sb-soc);
+        letter-spacing: -0.02em;
       }
 
       .soc-unit {

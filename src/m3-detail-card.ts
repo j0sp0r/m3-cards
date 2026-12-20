@@ -2356,13 +2356,15 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         line-height: 1;
       }
       .value .number {
-        font-size: 52px;
+        font-size: 57px;
         font-weight: 700;
-        letter-spacing: -2.4px;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
       }
       .value.long .number {
-        font-size: 40px;
-        letter-spacing: -1.6px;
+        font-size: 45px;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
       }
       .value.text .number {
         font-size: 28px;

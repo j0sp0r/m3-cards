@@ -1,5 +1,5 @@
 import type { CornerRadiusConfig, HvacMode, WeatherChipType, ClimateOverviewTempThresholds } from "./types";
-import { RADIUS, HEIGHT, SPACING, DURATION_MS, PALETTE, TINT } from "./shared/tokens";
+import { RADIUS, HEIGHT, SPACING, DURATION_MS, PALETTE, TINT, FONT } from "./shared/tokens";
 import {
   LEVEL_EDGE_INSET,
   LEVEL_HANDLE_HEIGHT,
@@ -1639,8 +1639,8 @@ export const STATUS_SECONDARY_SIZE = 11;
 // Value sizing. "auto" walks down this ladder as the text gets longer, because
 // a 40px setting that fits "8.412" turns "Wird geliefert" into two clipped
 // lines. The thresholds are character counts of the *formatted* value.
-export const STATUS_VALUE_SIZE_NUMBER = 40;
-export const STATUS_VALUE_SIZE_TEXT = 34;
+export const STATUS_VALUE_SIZE_NUMBER = FONT.heroValueLarge;
+export const STATUS_VALUE_SIZE_TEXT = FONT.heroValue;
 export const STATUS_VALUE_SIZE_LONG = 26;
 export const STATUS_VALUE_LONG_CHARS = 12;
 export const STATUS_VALUE_LETTER_SPACING = -1.2;
@@ -2407,7 +2407,7 @@ export const STATUS_PILL_TINT = HUMIDIFIER_ICON_TINT;
 export const APPLIANCE_LABEL_SIZE = HUMIDIFIER_LABEL_SIZE;
 export const APPLIANCE_VALUE_SIZE = 22;
 /** The remaining time while a run is on: the figure the card is read for. */
-export const APPLIANCE_HERO_SIZE = 34;
+export const APPLIANCE_HERO_SIZE = FONT.heroValue;
 /** Minutes a run at 100 % may still claim and count as done. */
 export const APPLIANCE_DONE_SLACK_MIN = 2;
 /** How long a dropped connection shows the last reading instead of "unavailable". */
@@ -2824,7 +2824,7 @@ export const VEHICLE_COLOR_OK = PALETTE.ok;
 export const VEHICLE_COLOR_WARN = PALETTE.solar;
 export const VEHICLE_COLOR_NEUTRAL = PALETTE.off;
 /** The hero figure: large while charging, smaller beside the parked bar. */
-export const VEHICLE_HERO_SIZE = 52;
+export const VEHICLE_HERO_SIZE = FONT.heroValueXL;
 export const VEHICLE_HERO_SIZE_COMPACT = 30;
 export const VEHICLE_HERO_WEIGHT = 700;
 export const VEHICLE_BAR_HEIGHT = 8;
@@ -3441,7 +3441,7 @@ export const OPENINGS_CHIP_HEIGHT = 30;
 export const OPENINGS_CHIP_RADIUS = RADIUS.chip;
 export const OPENINGS_CHIP_TINT = TINT.low;
 /** The count of open sensors beside the header. */
-export const OPENINGS_HERO_SIZE = 34;
+export const OPENINGS_HERO_SIZE = FONT.heroValue;
 /** How far back the card looks for when a sensor really opened or closed. */
 export const OPENINGS_HISTORY_DAYS = 14;
 /**
@@ -3498,7 +3498,7 @@ export const MULTI_GRAPH_CHIP_HEIGHT = 34;
 /** A chip is a full pill; the focused one squares off to this. */
 export const MULTI_GRAPH_CHIP_RADIUS_FOCUS = RADIUS.segmentInner + 2;
 export const MULTI_GRAPH_CHIP_TINT = TINT.medium;
-export const MULTI_GRAPH_HERO_SIZE = 40;
+export const MULTI_GRAPH_HERO_SIZE = FONT.heroValueLarge;
 export const MULTI_GRAPH_SEGMENT_HEIGHT = 32;
 export const MULTI_GRAPH_SEGMENT_PADDING = 4;
 export const MULTI_GRAPH_MOTION_MS = 300;

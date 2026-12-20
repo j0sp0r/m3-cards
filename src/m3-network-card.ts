@@ -968,6 +968,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         font-weight: 700;
         line-height: 1;
         letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
       }
       .hero-unit {
         font-size: 15px;

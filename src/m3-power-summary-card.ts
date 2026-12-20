@@ -722,7 +722,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .main-value {
-        font-size: 32px;
+        font-size: 36px;
         font-weight: 700;
         line-height: 1.15;
         /* Number and unit stay on one line; at half width the unit was
@@ -730,6 +730,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
         white-space: nowrap;
         color: var(--ps-main-fg, var(--ps-main));
         font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
       }
 
       .main-unit {

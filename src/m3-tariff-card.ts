@@ -656,12 +656,12 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .hero {
         flex: 0 0 auto;
-        font-size: 34px;
+        font-size: 36px;
         font-weight: 700;
         line-height: 1;
-        letter-spacing: -0.02em;
         color: var(--tf-hero);
         font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
       }
       .hero-sym {
         font-size: 16px;

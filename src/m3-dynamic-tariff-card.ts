@@ -793,12 +793,12 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       }
       .hero {
         flex: 0 0 auto;
-        font-size: 34px;
+        font-size: 36px;
         font-weight: 700;
         line-height: 1;
-        letter-spacing: -0.02em;
         color: var(--dt-hero);
         font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
       }
       .hero-sym {
         font-size: 16px;
@@ -1198,9 +1198,10 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         line-height: 1.05;
       }
       .c-num {
-        font-size: 40px;
+        font-size: 36px;
         font-weight: 700;
         letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
       }
       .c-unit {
         font-size: 18px;

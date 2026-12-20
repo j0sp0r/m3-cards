@@ -761,6 +761,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         font-weight: 700;
         line-height: 1;
         letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
       }
       .hero-unit {
         font-size: 15px;

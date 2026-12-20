@@ -1037,10 +1037,12 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .header-temp {
-        font-size: 34px;
+        font-size: 45px;
         font-weight: 700;
         line-height: 1;
         color: var(--m3p-text);
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
       }
 
       .header-condition {

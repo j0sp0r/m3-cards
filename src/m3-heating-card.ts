@@ -813,11 +813,11 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .big {
-        font-size: 40px;
+        font-size: 45px;
         font-weight: 700;
         line-height: 1;
-        letter-spacing: -1px;
         font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
       }
 
       .big.off {
