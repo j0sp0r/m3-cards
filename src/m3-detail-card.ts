@@ -63,7 +63,7 @@ import {
   DETAIL_TREND_UP_COLOR,
   resolveCornerRadius,
 } from "./const";
-import { PALETTE, RADIUS } from "./shared/tokens";
+import { PALETTE, RADIUS, TINT } from "./shared/tokens";
 import {
   buildCssVars,
   fillColor,
@@ -905,8 +905,8 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
             <span
               class="related-icon"
               style=${buildCssVars({
-                "ri-bg": tintOn(this, accent, undefined, 20),
-                "ri-ink": tintInk(this, accent, undefined, 20, 3),
+                "ri-bg": tintOn(this, accent, undefined, TINT.container),
+                "ri-ink": tintInk(this, accent, undefined, TINT.container, 3),
               })}
               ><ha-icon icon=${this._icon(sib, false)}></ha-icon
             ></span>
@@ -1309,8 +1309,8 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         class="trend ${stale ? "stale" : ""}"
         title=${this._t("detail_trend")}
         style=${buildCssVars({
-          "trend-bg": tintOn(this, color, undefined, 18),
-          "trend-ink": tintInk(this, color, undefined, 18),
+          "trend-bg": tintOn(this, color, undefined, TINT.container),
+          "trend-ink": tintInk(this, color, undefined, TINT.container),
           "trend-angle": `${angle}deg`,
         })}
       >
@@ -1591,7 +1591,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
           style=${buildCssVars({
             "bt-fill": fill,
             "bt-ink": inkOn(fill, this),
-            "bt-track-on": tintOn(this, accent, undefined, 30),
+            "bt-track-on": tintOn(this, accent, undefined, TINT.strong),
           })}
           @click=${() => this._flip(st)}
         >
@@ -1901,9 +1901,9 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     const cssVars = buildCssVars({
       "dc-text": textColorCss,
       "dc-secondary": secondaryTextColorCss,
-      "dc-icon-bg": tintOn(this, accent, undefined, 20),
-      "dc-icon-ink": tintInk(this, accent, undefined, 20, 3),
-      "dc-button-bg": tintOn(this, "var(--primary-text-color)", undefined, 5),
+      "dc-icon-bg": tintOn(this, accent, undefined, TINT.container),
+      "dc-icon-ink": tintInk(this, accent, undefined, TINT.container, 3),
+      "dc-button-bg": tintOn(this, "var(--primary-text-color)", undefined, TINT.faint),
     });
 
     return html`

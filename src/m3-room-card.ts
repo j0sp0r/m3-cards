@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { foldEaseMs } from "./shared/fold-arrow";
 import { springTransition } from "./shared/motion";
 import { iconWell, iconWellsOff } from "./shared/icon-well";
@@ -1548,7 +1549,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         : "";
     const inkSurface = cardBackgroundCss || surface || "var(--ha-card-background, var(--card-background-color))";
 
-    const headerBackground = tintOn(this, occupied && showPresence ? presenceColor : accent, undefined, 20);
+    const headerBackground = tintOn(this, occupied && showPresence ? presenceColor : accent, undefined, TINT.container);
 
     const cssVars = buildCssVars({
       "m3p-text": textColorCss,
@@ -1558,8 +1559,8 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         occupied && showPresence
           ? foregroundOn(presenceColor, inkSurface, 4.5, this)
           : "var(--m3p-secondary-text, var(--secondary-text-color))",
-      "room-action-bg": tintOn(this, accent, undefined, 12),
-      "room-action-ink": foregroundOn(accent, tintOn(this, accent, undefined, 12), 4.5, this),
+      "room-action-bg": tintOn(this, accent, undefined, TINT.low),
+      "room-action-ink": foregroundOn(accent, tintOn(this, accent, undefined, TINT.low), 4.5, this),
       "room-border": tinted
         ? tintOn(this, presenceColor, undefined, ROOM_PRESENCE_BORDER)
         : undefined,

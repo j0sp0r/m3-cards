@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
@@ -524,8 +525,8 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
 
     // Static CSS cannot run the contrast helpers, so the chip's tint and its
     // label colour are computed here.
-    const chipBgCss = tintOn(this, PRESENCE_COLOR_HOME, undefined, 20);
-    const iconWellCss = tintOn(this, "var(--primary-color)", undefined, 14);
+    const chipBgCss = tintOn(this, PRESENCE_COLOR_HOME, undefined, TINT.container);
+    const iconWellCss = tintOn(this, "var(--primary-color)", undefined, TINT.low);
     const cssVars = buildCssVars({
       "presence-chip-bg": chipBgCss,
       "presence-chip-ink": foregroundOn(PRESENCE_COLOR_HOME, chipBgCss, 4.5),
@@ -595,7 +596,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
   /** The colour variables and press handling every person element shares. */
   private _personStyle(row: PersonRow): string {
     const opacity = this._config?.presence_tint_opacity;
-    const base = `--presence-color: ${row.color}; --presence-tint: ${tintOn(this, row.color, opacity, 18)}; --presence-ink: ${tintInk(this, row.color, opacity, 18)};`;
+    const base = `--presence-color: ${row.color}; --presence-tint: ${tintOn(this, row.color, opacity, TINT.container)}; --presence-ink: ${tintInk(this, row.color, opacity, TINT.container)};`;
     if (!this._compact) return base;
     // The compact tile is the button card's: a neutral surface, and the
     // avatar well filled solid in the person's colour while they are home.

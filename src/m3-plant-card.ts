@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -463,7 +464,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     for (let x = 0; x <= size; x += 2) wave += ` L${x} ${(y + Math.sin((x / size) * Math.PI * 3) * amp).toFixed(2)}`;
     wave += ` L${size} ${size} L0 ${size} Z`;
     const ty = size * (1 - r.threshold / 100);
-    const bg = tintOn(this, color, undefined, overdue ? 100 : 18);
+    const bg = tintOn(this, color, undefined, overdue ? 100 : TINT.container);
     const sq = Math.round(size * 0.36);
     return html`<span class="well ${r.state}" style=${`width: ${size}px; height: ${size}px;`}>
       <svg viewBox=${`0 0 ${size} ${size}`} aria-hidden="true">
@@ -488,7 +489,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     const valveSt = r.valve ? this.hass!.states[r.valve] : undefined;
     const running = isWatering(valveSt);
     const left = running ? wateringMinutesLeft(valveSt, this._now) : undefined;
-    const rowBg = r.state === "overdue" ? tintOn(this, color, undefined, 14) : tintOn(this, "var(--primary-text-color)", undefined, 6);
+    const rowBg = r.state === "overdue" ? tintOn(this, color, undefined, TINT.low) : tintOn(this, "var(--primary-text-color)", undefined, TINT.faint);
     const ink = foregroundOn(color, rowBg, 4.5, this);
     const status = running ? this._t("plant_watering") : this._statusText(r);
     const open = () => openEntityDetail(this, r.entity);
@@ -573,8 +574,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     const overdue = rows.filter((r) => r.state === "overdue");
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const accent = thirsty.length ? colors[overdue.length ? "overdue" : "dry"] : colors.ok;
-    const iconWell = tintOn(this, colors.ok, undefined, 18);
-    const overdueChip = tintOn(this, colors.overdue, undefined, 20);
+    const iconWell = tintOn(this, colors.ok, undefined, TINT.container);
+    const overdueChip = tintOn(this, colors.overdue, undefined, TINT.container);
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(colors.ok, iconWell),
       "m3p-icon-bg": iconWell,
@@ -583,8 +584,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       "pl-sub": thirsty.length ? foregroundColor(this, accent) : secondaryTextColorCss ?? "var(--secondary-text-color)",
       "pl-chip-bg": overdueChip,
       "pl-chip-fg": foregroundOn(colors.overdue, overdueChip, 3),
-      "pl-valve-bg": tintOn(this, colors.wet, undefined, 22),
-      "pl-valve-fg": foregroundOn(colors.wet, tintOn(this, colors.wet, undefined, 22), 3),
+      "pl-valve-bg": tintOn(this, colors.wet, undefined, TINT.container),
+      "pl-valve-fg": foregroundOn(colors.wet, tintOn(this, colors.wet, undefined, TINT.container), 3),
       "pl-valve-on": fillColor(this, colors.wet),
       "pl-valve-on-fg": inkOn(fillColor(this, colors.wet)),
     });
@@ -694,7 +695,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       else if (single) openEntityDetail(this, single.entity);
     };
     const chipFill = fillColor(this, color);
-    const chipTint = tintOn(this, color, undefined, 22);
+    const chipTint = tintOn(this, color, undefined, TINT.container);
     const chipStyle = worst === "overdue" ? `background: ${chipFill}; color: ${inkOn(chipFill)};` : `background: ${chipTint}; color: ${foregroundOn(color, chipTint, 3)};`;
     const cardTint = worst === "ok" ? c.cardBackgroundCss : tintOn(this, color, undefined, worst === "overdue" ? 14 : 10);
     const wells = (n: number) =>

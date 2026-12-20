@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { syncStill } from "./shared/motion";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -109,12 +110,12 @@ export class M3Badge extends LitElement {
     const showState = cfg.show_state !== false;
 
     const color = resolveThemeColor(rule?.color ?? cfg.color ?? "primary");
-    const well = tintOn(this, color, undefined, 20);
+    const well = tintOn(this, color, undefined, TINT.container);
     const vars = buildCssVars({
       "m3b-color": color,
       "m3b-well": on ? color : well,
       "m3b-glyph": on ? inkOn(color, this) : foregroundOn(color, well, 3, this),
-      "m3b-surface": on ? tintOn(this, color, undefined, 14) : undefined,
+      "m3b-surface": on ? tintOn(this, color, undefined, TINT.low) : undefined,
       "m3b-value": foregroundColor(this, color),
     });
 

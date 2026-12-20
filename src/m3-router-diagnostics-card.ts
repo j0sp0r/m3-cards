@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
@@ -451,8 +452,8 @@ export class M3RouterDiagnosticsCard
       "m3r-accent": accentCss,
       "m3r-accent-tint": tintOn(this, accentCss, undefined, ROUTER_TEMP_ROW_TINT * 2),
       "m3r-verdict": verdictCss,
-      "m3r-verdict-tint": tintOn(this, verdictCss, undefined, 12),
-      "m3r-verdict-ink": foregroundOn(verdictCss, tintOn(this, verdictCss, undefined, 12), 3, this),
+      "m3r-verdict-tint": tintOn(this, verdictCss, undefined, TINT.low),
+      "m3r-verdict-ink": foregroundOn(verdictCss, tintOn(this, verdictCss, undefined, TINT.low), 3, this),
       "m3r-ok": okCss,
       "m3r-warn": warnCss,
       "m3r-hot": hotCss,

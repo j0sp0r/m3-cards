@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { springTransition } from "./shared/motion";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
@@ -1085,7 +1086,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
                   ${thumbnailMode
                     ? this._renderCameraThumbnail()
                     : html`
-                        <div class="icon-swatch" style=${`background: ${iconWell(tintOn(this, accentColor, this._config.accent_opacity, 18))}; color: ${tintInk(this, accentColor, this._config.accent_opacity, 18, 3)};`}>
+                        <div class="icon-swatch" style=${`background: ${iconWell(tintOn(this, accentColor, this._config.accent_opacity, TINT.container))}; color: ${tintInk(this, accentColor, this._config.accent_opacity, TINT.container, 3)};`}>
                           <ha-icon icon=${icon}></ha-icon>
                         </div>
                       `}
@@ -1137,7 +1138,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
     return html`
       <div
         class="tile ${tile.active ? "active" : ""} ${tile.unavailable ? "unavailable" : ""}"
-        style=${`--tile-color: ${tile.color}; --tile-icon-bg: ${tintOn(this, tile.color, this._config?.tile_tint_opacity, 22)}; --tile-icon-color: ${tintInk(this, tile.color, this._config?.tile_tint_opacity, 22, 3)}; border-radius: ${tile.active ? AQUARIUM_TILE_RADIUS_ON : AQUARIUM_TILE_RADIUS_OFF}px; background: ${tintOn(this, tile.color, this._config?.tile_tint_opacity, tile.active ? 17 : 6)};`}
+        style=${`--tile-color: ${tile.color}; --tile-icon-bg: ${tintOn(this, tile.color, this._config?.tile_tint_opacity, TINT.container)}; --tile-icon-color: ${tintInk(this, tile.color, this._config?.tile_tint_opacity, TINT.container, 3)}; border-radius: ${tile.active ? AQUARIUM_TILE_RADIUS_ON : AQUARIUM_TILE_RADIUS_OFF}px; background: ${tintOn(this, tile.color, this._config?.tile_tint_opacity, tile.active ? TINT.medium : TINT.faint)};`}
         role="button"
         tabindex="0"
         aria-label=${tile.name}

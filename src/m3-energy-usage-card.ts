@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
@@ -592,7 +593,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
     const hero = total ? scaleEnergy(total.total) : undefined;
     const animate = shouldAnimate(cfg.animation) && !isReducedMotion();
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
-    const okBg = tintOn(this, USAGE_BATTERY_COLOR, undefined, 20);
+    const okBg = tintOn(this, USAGE_BATTERY_COLOR, undefined, TINT.container);
     const cssVars = buildCssVars({
       "eu-text": textColorCss,
       "eu-secondary": secondaryTextColorCss,

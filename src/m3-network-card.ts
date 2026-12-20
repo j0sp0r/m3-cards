@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -589,7 +590,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
     sheet.view = {
       title: this._label(row),
       icon: row.icon,
-      tint: `--ns-icon-bg: ${tintOn(this, tone, undefined, 22)}; --ns-icon-fg: ${foregroundOn(tone, tintOn(this, tone, undefined, 22), 3, this)};`,
+      tint: `--ns-icon-bg: ${tintOn(this, tone, undefined, TINT.container)}; --ns-icon-fg: ${foregroundOn(tone, tintOn(this, tone, undefined, TINT.container), 3, this)};`,
       facts,
       name: e?.name ?? row.name ?? "",
       iconValue: e?.icon ?? "",
@@ -763,9 +764,9 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const ok = this._accent();
     const head = routerOffline ? NETWORK_BAD_COLOR : ok;
-    const headBg = tintOn(this, head, undefined, 22);
-    const newBg = tintOn(this, NETWORK_NEW_COLOR, undefined, 20);
-    const warnBg = tintOn(this, NETWORK_WARN_COLOR, undefined, 20);
+    const headBg = tintOn(this, head, undefined, TINT.container);
+    const newBg = tintOn(this, NETWORK_NEW_COLOR, undefined, TINT.container);
+    const warnBg = tintOn(this, NETWORK_WARN_COLOR, undefined, TINT.container);
     const cssVars = buildCssVars({
       "nw-text": textColorCss,
       "nw-secondary": secondaryTextColorCss,

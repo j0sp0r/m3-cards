@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -336,9 +337,9 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
     const secureFill = fillColor(this, accent);
     const openFill = fillColor(this, LOCK_OPEN_COLOR);
     const jamFill = fillColor(this, LOCK_JAMMED_COLOR);
-    const keyBg = tintOn(this, "var(--primary-text-color)", undefined, 8);
-    const warnTint = tintOn(this, LOCK_OPEN_COLOR, undefined, 18);
-    const errTint = tintOn(this, LOCK_JAMMED_COLOR, undefined, 18);
+    const keyBg = tintOn(this, "var(--primary-text-color)", undefined, TINT.subtle);
+    const warnTint = tintOn(this, LOCK_OPEN_COLOR, undefined, TINT.container);
+    const errTint = tintOn(this, LOCK_JAMMED_COLOR, undefined, TINT.container);
 
     const cssVars = buildCssVars({
       "m3p-text": textColorCss,
@@ -357,9 +358,9 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       "lock-warn-ink": foregroundOn(LOCK_OPEN_COLOR, warnTint, 4.5, this),
       "lock-err-bg": errTint,
       "lock-err-ink": foregroundOn(LOCK_JAMMED_COLOR, errTint, 4.5, this),
-      "lock-button-bg": tintOn(this, "var(--primary-text-color)", undefined, 6),
-      "lock-row-bg": tintOn(this, "var(--primary-text-color)", undefined, 4),
-      "lock-row-button-bg": tintOn(this, "var(--primary-text-color)", undefined, 9),
+      "lock-button-bg": tintOn(this, "var(--primary-text-color)", undefined, TINT.faint),
+      "lock-row-bg": tintOn(this, "var(--primary-text-color)", undefined, TINT.faint),
+      "lock-row-button-bg": tintOn(this, "var(--primary-text-color)", undefined, TINT.subtle),
       "lock-focus": foregroundOn(accent, "var(--card-background-color)", 3, this),
       // The keypad's own variables, under the names it reads.
       "alarm-key-bg": keyBg,

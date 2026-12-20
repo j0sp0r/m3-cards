@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing } from "lit";
 import type { PropertyValues } from "lit";
 import { hassChangeMatters } from "./shared/should-update";
@@ -372,7 +373,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "ps-accent": accentColor,
-      "ps-accent-bg": tintOn(this, accentColor, this._config.accent_opacity, 18),
+      "ps-accent-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.container),
       "ps-producer": producerColor,
       "ps-main": mainColor,
       ...foregroundVars(this, {
@@ -422,7 +423,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
           >
             <div
               class="main-icon"
-              style=${`background: ${iconWell(tintOn(this, mainColor, this._config.flow_tint_opacity, 18))}; color: ${foregroundColor(this, mainColor)};`}
+              style=${`background: ${iconWell(tintOn(this, mainColor, this._config.flow_tint_opacity, TINT.container))}; color: ${foregroundColor(this, mainColor)};`}
             >
               <ha-icon icon=${mainIcon}></ha-icon>
             </div>
@@ -555,7 +556,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
         : `${p.displayed.number} ${p.displayed.unit}`;
     const icon = consumptionMain ? "mdi:home-lightning-bolt-outline" : p.mainIcon;
     const color = consumptionMain ? "var(--primary-color)" : p.mainColor;
-    const iconBg = tintOn(this, color, cfg.flow_tint_opacity, 18);
+    const iconBg = tintOn(this, color, cfg.flow_tint_opacity, TINT.container);
     const vars = `${p.cssVars} --m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${foregroundOn(color, iconBg, 3, this)};`;
     const label = consumptionMain ? this._t("power_summary_short_consumption") : p.mainLabel;
 
@@ -587,15 +588,15 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
     const color = explicitColor ?? (isProducer ? producerColor : "var(--primary-text-color)");
     const flowTintOpacity = this._config?.flow_tint_opacity;
     const bg = explicitColor
-      ? tintOn(this, explicitColor, flowTintOpacity, 14)
+      ? tintOn(this, explicitColor, flowTintOpacity, TINT.low)
       : isProducer
-        ? tintOn(this, producerColor, flowTintOpacity, 14)
+        ? tintOn(this, producerColor, flowTintOpacity, TINT.low)
         : tintBackground("var(--primary-text-color)", undefined, 7);
     const iconColor = explicitColor ?? (isProducer ? producerColor : "var(--primary-text-color)");
     const iconBg = explicitColor
-      ? tintOn(this, explicitColor, flowTintOpacity, 24)
+      ? tintOn(this, explicitColor, flowTintOpacity, TINT.strong)
       : isProducer
-        ? tintOn(this, producerColor, flowTintOpacity, 24)
+        ? tintOn(this, producerColor, flowTintOpacity, TINT.strong)
         : tintBackground("var(--primary-text-color)", undefined, 12);
     const name = metric.name || state?.attributes.friendly_name || metric.entity;
     const icon = metric.icon || state?.attributes.icon || "mdi:power-plug";

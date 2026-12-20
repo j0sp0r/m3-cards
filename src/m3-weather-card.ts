@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -539,7 +540,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
     // condition_colors: the header's icon takes the colour of the weather it
     // shows; the curve and the rest keep the accent.
     const headerColor = (this._config.condition_colors && conditionColor(displayState, daytimeNow)) || accentColor;
-    const iconWellCss = tintOn(this, headerColor, this._config.accent_opacity, 18);
+    const iconWellCss = tintOn(this, headerColor, this._config.accent_opacity, TINT.container);
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(headerColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
@@ -548,9 +549,9 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       "wc-accent": accentColor,
       "wc-precip": precipColor,
       "wc-gradient": gradientColor,
-      "wc-days-toggle-bg": tintOn(this, accentColor, this._config.accent_opacity, 14),
+      "wc-days-toggle-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.low),
       // The label sits on that tint, not on the card.
-      "wc-days-toggle-ink": tintInk(this, accentColor, this._config.accent_opacity, 14),
+      "wc-days-toggle-ink": tintInk(this, accentColor, this._config.accent_opacity, TINT.low),
       // Fills keep the accent; these twins carry it where it is text.
       ...foregroundVars(this, {
         "m3p-icon-color": headerColor,

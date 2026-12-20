@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
@@ -629,19 +630,19 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, activeColor, this._config.accent_opacity, unavailable || !effectiveOn ? 14 : 20);
+    const iconWellCss = tintOn(this, activeColor, this._config.accent_opacity, unavailable || !effectiveOn ? TINT.low : TINT.container);
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(activeColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "lc-accent": activeColor,
-      "lc-accent-bg": tintOn(this, activeColor, this._config.accent_opacity, 20),
+      "lc-accent-bg": tintOn(this, activeColor, this._config.accent_opacity, TINT.container),
       "lc-track": trackColorCss,
       "lc-handle": handleColorCss,
       "lc-power-color": activeColor,
-      "lc-power-bg": tintOn(this, activeColor, this._config.accent_opacity, 14),
-      "lc-power-bg-active": tintOn(this, activeColor, this._config.accent_opacity, 20),
+      "lc-power-bg": tintOn(this, activeColor, this._config.accent_opacity, TINT.low),
+      "lc-power-bg-active": tintOn(this, activeColor, this._config.accent_opacity, TINT.container),
       "lr-row-height": `${LIGHT_MEMBER_ROW_HEIGHT}px`,
       // Fills keep the accent; these twins carry it where it is text.
       ...foregroundVars(this, {
@@ -957,7 +958,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
             key: id,
             icon: member.attributes.icon || DEFAULT_LIGHT_ICON,
             iconColor: memberUnavailable ? LIGHT_OFF_COLOR : memberOn ? "var(--lc-accent)" : LIGHT_OFF_COLOR,
-            iconBackground: tintOn(this, memberOn ? "var(--lc-accent)" : LIGHT_OFF_COLOR, this._config?.accent_opacity, 14),
+            iconBackground: tintOn(this, memberOn ? "var(--lc-accent)" : LIGHT_OFF_COLOR, this._config?.accent_opacity, TINT.low),
             middle: html`<div class="member-name">${member.attributes.friendly_name || id}</div>`,
             right: html`
               <button

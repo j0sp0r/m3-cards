@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type Te
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, HassEntity, M3AquariumCardConfig } from "../types";
 import { ACTIVE_STATES, resolveCornerRadius } from "../const";
-import { PALETTE, RADIUS } from "../shared/tokens";
+import { PALETTE, RADIUS, TINT } from "../shared/tokens";
 import { resolveThemeColor, resolveCommonColors, buildCssVars, tintOn, inkOn, foregroundOn, foregroundColor } from "../shared/color-config";
 import { glassCardStyles, glassCardClass } from "../shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "../shared/card-header";
@@ -438,12 +438,12 @@ export class M3AquariumView extends LitElement {
     const open = care.filter((r) => r.due).length;
     const compact = cfg.variant === "compact";
     const folded = !compact && this._fold.enabled && this._fold.folded;
-    const accentTint = tintOn(this, accent, cfg.accent_opacity, 18);
-    const coralTint = tintOn(this, CORAL, undefined, 20);
-    const warnTint = tintOn(this, WARN, undefined, 16);
-    const warnWell = tintOn(this, WARN, undefined, 30);
-    const coralWell = tintOn(this, CORAL, undefined, 30);
-    const neutral = tintOn(this, "var(--primary-text-color)", undefined, 7);
+    const accentTint = tintOn(this, accent, cfg.accent_opacity, TINT.container);
+    const coralTint = tintOn(this, CORAL, undefined, TINT.container);
+    const warnTint = tintOn(this, WARN, undefined, TINT.medium);
+    const warnWell = tintOn(this, WARN, undefined, TINT.strong);
+    const coralWell = tintOn(this, CORAL, undefined, TINT.strong);
+    const neutral = tintOn(this, "var(--primary-text-color)", undefined, TINT.faint);
     // Ink measured against what it sits on, so a light theme stays readable:
     // the plain hues are only used as fills.
     const vars = buildCssVars({

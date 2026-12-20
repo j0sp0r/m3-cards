@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { stateRadius } from "./shared/state-shape";
@@ -486,7 +487,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
     const colorOff = resolveThemeColor(cfg.color_off ?? CHECKIN_COLOR_OFF);
     const tone = checkedIn ? colorIn : colorOff;
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
-    const iconBg = tintOn(this, tone, undefined, checkedIn ? 20 : 12);
+    const iconBg = tintOn(this, tone, undefined, checkedIn ? TINT.container : TINT.low);
     const radius = resolveCornerRadius(stateRadius(cfg, checkedIn, DEFAULT_CHECKIN_RADIUS), cfg.corners);
     const name =
       cfg.name ?? (this._entity.attributes?.friendly_name as string | undefined) ?? this._t("checkin_default_name");

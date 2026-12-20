@@ -6,7 +6,7 @@
 // fetching for it; everything here is a pure function of what it is handed.
 
 import { css, html, nothing, type TemplateResult } from "lit";
-import { PALETTE } from "./tokens";
+import { PALETTE, TINT } from "./tokens";
 import { tintOn } from "./color-config";
 import { formatNumber, formatSpan, formatSpanParts } from "./formatting";
 import { parseColor } from "./contrast";
@@ -35,7 +35,7 @@ export function stateColors(
   twoState: boolean,
 ): Map<string, string> {
   const out = new Map<string, string>();
-  const neutral = tintOn(host, "var(--primary-text-color)", undefined, 22);
+  const neutral = tintOn(host, "var(--primary-text-color)", undefined, TINT.container);
   if (twoState) {
     for (const s of shares) out.set(s.state, isActiveState(s.state) ? accent : neutral);
     return out;

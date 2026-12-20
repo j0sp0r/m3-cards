@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { spring } from "./shared/motion";
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { CardFold } from "./shared/card-fold";
@@ -1524,19 +1525,19 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, 18);
+    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.container);
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "mc-accent": accentColor,
-      "m3p-power-btn-bg": tintOn(this, accentColor, this._config.accent_opacity, 14),
-      "m3p-artwork-bg": tintOn(this, accentColor, this._config.accent_opacity, 18),
-      "m3p-transport-btn-bg": tintOn(this, accentColor, this._config.accent_opacity, 8),
-      "m3p-pill-active-bg": tintOn(this, accentColor, this._config.accent_opacity, 24),
-      "m3p-mute-active-bg": tintOn(this, accentColor, this._config.accent_opacity, 20),
-      "m3p-source-active-bg": tintOn(this, accentColor, this._config.accent_opacity, 22),
+      "m3p-power-btn-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.low),
+      "m3p-artwork-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.container),
+      "m3p-transport-btn-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.subtle),
+      "m3p-pill-active-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.strong),
+      "m3p-mute-active-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.container),
+      "m3p-source-active-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.container),
       // Fills keep the accent; these twins carry it where it is text.
       ...foregroundVars(this, {
         "m3p-icon-color": accentColor,

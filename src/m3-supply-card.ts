@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -535,13 +536,13 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
 
   private _renderHero(entry: SupplyEntry): TemplateResult {
     const cfg: Partial<M3SupplyCardConfig> = this._config ?? {};
-    const tint = tintOn(this, entry.colorCss, cfg.accent_opacity, 18);
+    const tint = tintOn(this, entry.colorCss, cfg.accent_opacity, TINT.container);
     const dimmed = entry.available ? "" : "dimmed";
 
     return html`
       <div class="hero ${dimmed}" style=${`--m3s-accent: ${entry.colorCss};`}>
         <div class="hero-head">
-          <div class="hero-icon" style=${`background: ${iconWell(tintOn(this, entry.colorCss, undefined, 18))}; color: ${tintInk(this, entry.colorCss, undefined, 18, 3)};`}>
+          <div class="hero-icon" style=${`background: ${iconWell(tintOn(this, entry.colorCss, undefined, TINT.container))}; color: ${tintInk(this, entry.colorCss, undefined, TINT.container, 3)};`}>
             <ha-icon icon=${entry.icon}></ha-icon>
           </div>
           <div class="hero-text">
@@ -585,7 +586,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
             role="button"
             tabindex="0"
             aria-label=${this._t("supply_refill")}
-            style=${`background: ${tint}; color: ${tintInk(this, entry.colorCss, cfg.accent_opacity, 18)};`}
+            style=${`background: ${tint}; color: ${tintInk(this, entry.colorCss, cfg.accent_opacity, TINT.container)};`}
             @click=${() => this._refill(entry)}
             @keydown=${activateOnKey(() => this._refill(entry))}
           >
@@ -668,7 +669,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       key: entry.entityId,
       icon: entry.icon,
       iconColor: entry.colorCss,
-      iconBackground: tintOn(this, entry.colorCss, undefined, 18),
+      iconBackground: tintOn(this, entry.colorCss, undefined, TINT.container),
       barFraction: fraction,
       barColor: entry.colorCss,
       label: entry.name,

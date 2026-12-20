@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HassEntity, HomeAssistant, LovelaceCard, LovelaceCardEditor, LovelaceGridOptions, M3HeatingCardConfig } from "./types";
@@ -437,7 +438,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         ? this._t("heating_all_off")
         : this._t("heating_summary").replace("{n}", String(heatingCount)).replace("{m}", String(rooms.length));
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
-    const headerWell = heatingCount ? tintOn(this, heat, undefined, 24) : tintOn(this, heat, undefined, 14);
+    const headerWell = heatingCount ? tintOn(this, heat, undefined, TINT.strong) : tintOn(this, heat, undefined, TINT.low);
     const vars = buildCssVars({
       "m3p-icon-bg": headerWell,
       "m3p-icon-color": foregroundOn(heat, headerWell),
@@ -499,7 +500,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       heat = setpointColor(shown, room.st?.attributes?.temperature_unit as string | undefined);
     }
     const fillColor = tintOn(this, heat, undefined, room.heating ? HEATING_FILL_ACTIVE : HEATING_FILL_IDLE);
-    const wellBg = room.heating ? heat : active ? tintOn(this, heat, undefined, 20) : undefined;
+    const wellBg = room.heating ? heat : active ? tintOn(this, heat, undefined, TINT.container) : undefined;
     const vars = buildCssVars({
       "m3h-fill": fillColor,
       "m3h-well": wellBg,

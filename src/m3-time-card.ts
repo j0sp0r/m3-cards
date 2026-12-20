@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -477,9 +478,9 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const cssVars = buildCssVars({
       "m3ti-accent": accent,
-      "m3ti-accent-tint": tintOn(this, accent, cfg.accent_opacity, 18),
+      "m3ti-accent-tint": tintOn(this, accent, cfg.accent_opacity, TINT.container),
       // Chips drawn on that tint take their label colour from it.
-      "m3ti-accent-tint-ink": tintInk(this, accent, cfg.accent_opacity, 18),
+      "m3ti-accent-tint-ink": tintInk(this, accent, cfg.accent_opacity, TINT.container),
       "m3ti-text": textColorCss,
       "m3ti-secondary-text": secondaryTextColorCss,
       "m3ti-radius": resolveCornerRadius(cfg.radius ?? DEFAULT_TIME_RADIUS, cfg.corners),

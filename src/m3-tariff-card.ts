@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { uses12Hour } from "./shared/ha-time";
@@ -528,8 +529,8 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
     const animate = shouldAnimate(cfg.animation) && !isReducedMotion();
 
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
-    const iconWell = tintOn(this, base, undefined, 20);
-    const activeBg = tintOn(this, activeTariff ? strong[active.index] : base, undefined, 14);
+    const iconWell = tintOn(this, base, undefined, TINT.container);
+    const activeBg = tintOn(this, activeTariff ? strong[active.index] : base, undefined, TINT.low);
     const cssVars = buildCssVars({
       "tf-text": textColorCss,
       "tf-secondary": secondaryTextColorCss,
@@ -538,7 +539,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       "tf-hero": foregroundColor(this, base),
       "tf-active-bg": activeBg,
       "tf-active-fg": activeTariff ? foregroundOn(strong[active.index], activeBg, 3) : "var(--secondary-text-color)",
-      "tf-pill-bg": tintOn(this, base, undefined, 24),
+      "tf-pill-bg": tintOn(this, base, undefined, TINT.strong),
     });
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_TARIFF_RADIUS, cfg.corners);
     const periodLabel = this._linked

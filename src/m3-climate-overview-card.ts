@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -941,7 +942,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, 12);
+    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.low);
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
@@ -966,7 +967,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
                   ? html`
                       <div
                         class="outlier-chip"
-                        style=${`background: ${tintOn(this, outlier.tile.tempColor, this._config.tile_tint_opacity, 18)}; color: ${tintInk(this, outlier.tile.tempColor, this._config.tile_tint_opacity, 18)};`}
+                        style=${`background: ${tintOn(this, outlier.tile.tempColor, this._config.tile_tint_opacity, TINT.container)}; color: ${tintInk(this, outlier.tile.tempColor, this._config.tile_tint_opacity, TINT.container)};`}
                         role="button"
                         tabindex="0"
                         aria-label=${outlier.tile.name}
@@ -1105,7 +1106,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
         class="room-tile ${tile.temperatureUnavailable ? "unavailable" : ""} ${this._pressedKey === tile.key
           ? "pressed"
           : ""}"
-        style=${`--tile-color: ${tile.tempColor}; --tile-ink: ${tintInk(this, tile.tempColor, this._config?.tile_tint_opacity, 12)}; background: ${tintOn(this, tile.tempColor, this._config?.tile_tint_opacity, 12)};`}
+        style=${`--tile-color: ${tile.tempColor}; --tile-ink: ${tintInk(this, tile.tempColor, this._config?.tile_tint_opacity, TINT.low)}; background: ${tintOn(this, tile.tempColor, this._config?.tile_tint_opacity, TINT.low)};`}
         role="button"
         tabindex="0"
         aria-label=${tile.name}

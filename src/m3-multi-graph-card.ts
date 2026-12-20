@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { uses12Hour } from "./shared/ha-time";
@@ -607,7 +608,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
 
     const accent = resolveThemeColor(cfg.accent_color ?? "primary");
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
-    const iconBg = tintOn(this, accent, undefined, 20);
+    const iconBg = tintOn(this, accent, undefined, TINT.container);
     const segFill = fillColor(this, accent);
     const vars = buildCssVars({
       "m3p-icon-bg": iconBg,
@@ -617,7 +618,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
       "tg-hero": foregroundColor(this, accent, 3),
       "tg-seg-fill": segFill,
       "tg-seg-ink": inkOn(segFill, this),
-      "tg-seg-bg": tintOn(this, "var(--primary-text-color)", undefined, 6),
+      "tg-seg-bg": tintOn(this, "var(--primary-text-color)", undefined, TINT.faint),
     });
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_MULTI_GRAPH_RADIUS, cfg.corners);
     const animate = shouldAnimate(cfg.animation);

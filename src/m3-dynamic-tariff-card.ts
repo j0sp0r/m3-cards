@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { uses12Hour } from "./shared/ha-time";
@@ -527,10 +528,10 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     const base = cfg.accent_color ? resolveThemeColor(cfg.accent_color) : DEFAULT_DYNAMIC_TARIFF_BASE;
     const levelColor = level ? colors[level] : base;
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
-    const iconWell = tintOn(this, base, undefined, 20);
-    const activeBg = tintOn(this, levelColor, undefined, 14);
-    const cheapChip = tintOn(this, colors.cheap, undefined, 16);
-    const peakChip = tintOn(this, colors.expensive, undefined, 16);
+    const iconWell = tintOn(this, base, undefined, TINT.container);
+    const activeBg = tintOn(this, levelColor, undefined, TINT.low);
+    const cheapChip = tintOn(this, colors.cheap, undefined, TINT.medium);
+    const peakChip = tintOn(this, colors.expensive, undefined, TINT.medium);
     const cssVars = buildCssVars({
       "dt-text": textColorCss,
       "dt-secondary": secondaryTextColorCss,
@@ -538,13 +539,13 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       "dt-icon-fg": foregroundOn(base, iconWell),
       "dt-hero": foregroundColor(this, levelColor),
       "dt-active-bg": activeBg,
-      "dt-pill-bg": tintOn(this, levelColor, undefined, 26),
-      "dt-pill-fg": foregroundOn(levelColor, tintOn(this, levelColor, undefined, 26), 3),
+      "dt-pill-bg": tintOn(this, levelColor, undefined, TINT.strong),
+      "dt-pill-fg": foregroundOn(levelColor, tintOn(this, levelColor, undefined, TINT.strong), 3),
       "dt-cheap-bg": cheapChip,
       "dt-cheap-fg": foregroundOn(colors.cheap, cheapChip, 3),
       "dt-peak-bg": peakChip,
       "dt-peak-fg": foregroundOn(colors.expensive, peakChip, 3),
-      "dt-band": tintOn(this, colors.cheap, undefined, 14),
+      "dt-band": tintOn(this, colors.cheap, undefined, TINT.low),
       "dt-band-fg": foregroundColor(this, colors.cheap),
       "dt-peak-line": foregroundColor(this, colors.expensive),
     });
@@ -690,11 +691,11 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     const lvl = c.level ?? "average";
     // Cheap is the moment to act: its chip is filled. Expensive tints the card.
     const chipFill = fillColor(this, c.colors[lvl]);
-    const chipTint = tintOn(this, c.colors[lvl], undefined, 22);
+    const chipTint = tintOn(this, c.colors[lvl], undefined, TINT.container);
     const chipStyle = lvl === "cheap" || lvl === "negative"
       ? `background: ${chipFill}; color: ${inkOn(chipFill)};`
       : `background: ${chipTint}; color: ${foregroundOn(c.colors[lvl], chipTint, 3)};`;
-    const cardTint = lvl === "expensive" ? tintOn(this, c.colors.expensive, undefined, 12) : c.cardBackgroundCss;
+    const cardTint = lvl === "expensive" ? tintOn(this, c.colors.expensive, undefined, TINT.low) : c.cardBackgroundCss;
     const badge = this._badge(lvl, layout === "pill" ? 34 : 44, c.colors);
     let body: TemplateResult;
     if (layout === "row") {

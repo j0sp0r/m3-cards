@@ -15,7 +15,7 @@ import {
   WAVE_DOT_RADIUS,
   resolveCornerRadius,
 } from "./const";
-import { RADIUS } from "./shared/tokens";
+import { RADIUS, TINT } from "./shared/tokens";
 import { resolveThemeColor, buildCssVars, tintOn, foregroundOn, resolveCommonColors, tintBackground } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, glassBackground } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
@@ -233,7 +233,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
     const active = shown.filter((t) => t.status === "active").length;
     const anyDone = shown.some((t) => t.status === "finished");
     const headerColor = anyDone ? done : accent;
-    const well = tintOn(this, headerColor, undefined, active || anyDone ? 24 : 14);
+    const well = tintOn(this, headerColor, undefined, active || anyDone ? TINT.strong : TINT.low);
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const vars = buildCssVars({
       "m3p-icon-bg": well,

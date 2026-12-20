@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
@@ -613,7 +614,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
 
     const cssVars = buildCssVars({
       "m3t-accent": accent,
-      "m3t-accent-tint": tintOn(this, accent, cfg.accent_opacity, 18),
+      "m3t-accent-tint": tintOn(this, accent, cfg.accent_opacity, TINT.container),
       "m3t-text": textColorCss,
       "m3t-secondary-text": secondaryTextColorCss,
       "m3t-radius": resolveCornerRadius(cfg.radius ?? DEFAULT_TODO_RADIUS, cfg.corners),

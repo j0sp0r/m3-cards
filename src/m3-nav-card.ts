@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, svg, css, nothing, unsafeCSS } from "lit";
 import { safeImageUrl } from "./shared/css-safe";
 import { loadNavTemplate } from "./shared/nav-template";
@@ -4157,9 +4158,9 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     const states = this.hass?.states ?? {};
     const player = states[this._remoteFor.player];
     const tint = buildCssVars({
-      "pp-icon-bg": tintOn(this, "var(--primary-color)", undefined, 20),
-      "pp-icon-ink": tintInk(this, "var(--primary-color)", undefined, 20, 3),
-      "pp-button-bg": tintOn(this, "var(--primary-text-color)", undefined, 5),
+      "pp-icon-bg": tintOn(this, "var(--primary-color)", undefined, TINT.container),
+      "pp-icon-ink": tintInk(this, "var(--primary-color)", undefined, TINT.container, 3),
+      "pp-button-bg": tintOn(this, "var(--primary-text-color)", undefined, TINT.faint),
     });
     return html`<m3-popup-sheet
       .heading=${String(player?.attributes.friendly_name ?? this._remoteFor.player)}

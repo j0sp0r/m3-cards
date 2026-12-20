@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -374,14 +375,14 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
     // and the bar keep the level's colour, so a low battery on the charger
     // still reads as low.
     const charge = row.charging ? this._chargeColor() : undefined;
-    const chipBg = charge ? tintOn(this, charge, undefined, 22) : undefined;
+    const chipBg = charge ? tintOn(this, charge, undefined, TINT.container) : undefined;
     return renderListRow({
       host: this,
       key: row.key,
       label: row.name,
       icon: row.charging && !this._config?.entities?.some((e) => e.entity === row.entity && e.icon) ? "mdi:battery-charging" : row.icon,
       iconColor: color,
-      iconBackground: tintOn(this, color, this._config?.stage_tint_opacity, 18),
+      iconBackground: tintOn(this, color, this._config?.stage_tint_opacity, TINT.container),
       // The row itself fills to the charge, as the plug list fills to the
       // draw: a bar the width of the row reads at a glance, a thin one did not
       barFraction: barPct / 100,
@@ -480,10 +481,10 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, headerColor, this._config.stage_tint_opacity, 18);
+    const iconWellCss = tintOn(this, headerColor, this._config.stage_tint_opacity, TINT.container);
     // Static CSS cannot run the contrast helpers, so the expand toggle's
     // tint and its label colour are computed here instead.
-    const toggleBg = tintOn(this, BATTERY_COLOR_OK, undefined, 14);
+    const toggleBg = tintOn(this, BATTERY_COLOR_OK, undefined, TINT.low);
     const cssVars = buildCssVars({
       "bat-toggle-bg": toggleBg,
       "bat-toggle-ink": foregroundOn(BATTERY_COLOR_OK, toggleBg, 4.5),

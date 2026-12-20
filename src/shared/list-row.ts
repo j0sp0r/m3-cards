@@ -1,3 +1,4 @@
+import { TINT } from "./tokens";
 import { html, css, unsafeCSS, nothing, type TemplateResult } from "lit";
 import { STANDARD_EASING } from "./animation";
 import { activateOnKey } from "./a11y";
@@ -46,7 +47,7 @@ export interface ListRowParams {
  * light theme.
  */
 export function listRowSurface(host?: HTMLElement, override?: string): string {
-  return override ?? tintOn(host, "var(--primary-text-color)", undefined, 6);
+  return override ?? tintOn(host, "var(--primary-text-color)", undefined, TINT.faint);
 }
 
 export function renderListRow(p: ListRowParams): TemplateResult {
@@ -64,7 +65,7 @@ export function renderListRow(p: ListRowParams): TemplateResult {
       @keydown=${interactive && p.onClick ? activateOnKey(p.onClick) : nothing}
     >
       ${barPct !== undefined
-        ? html`<div class="lr-bar-fill" style=${`width: ${barPct}%; background: ${tintOn(p.host, p.barColor ?? p.iconColor, undefined, 16)};`}></div>`
+        ? html`<div class="lr-bar-fill" style=${`width: ${barPct}%; background: ${tintOn(p.host, p.barColor ?? p.iconColor, undefined, TINT.medium)};`}></div>`
         : nothing}
       <div
         class="lr-icon"

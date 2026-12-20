@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues, ty
 import { customElement, property, state } from "lit/decorators.js";
 import type { HassEntity, HomeAssistant, LovelaceCard, LovelaceCardEditor, LovelaceGridOptions, M3PetCardConfig, PetDeviceConfig } from "./types";
 import { CARD_VERSION, DEFAULT_PET_RADIUS, PET_COLORS, PET_ERROR_COLOR, PET_SNACKBAR_MS, PET_WARN_COLOR, resolveCornerRadius } from "./const";
-import { RADIUS } from "./shared/tokens";
+import { RADIUS, TINT } from "./shared/tokens";
 import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, glassBackground } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
@@ -606,8 +606,8 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
   private _palette(accent: string): string {
     const tone = (name: string, color: string): Record<string, string> => {
       const solid = fillColor(this, color);
-      const tile = tintOn(this, color, undefined, 12);
-      const well = tintOn(this, color, undefined, 24);
+      const tile = tintOn(this, color, undefined, TINT.low);
+      const well = tintOn(this, color, undefined, TINT.strong);
       return {
         [`pc-${name}`]: solid,
         [`pc-${name}-text`]: foregroundColor(this, color),

@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, svg, type SVGTemplateResult, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -321,7 +322,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, segmentAColor, this._config.segment_a_opacity, 18);
+    const iconWellCss = tintOn(this, segmentAColor, this._config.segment_a_opacity, TINT.container);
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(segmentAColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
@@ -442,8 +443,8 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
 
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const headColor = current?.color ?? neutral;
-    const iconWell = tintOn(this, headColor, undefined, 18);
-    const pillBg = tintOn(this, headColor, undefined, 20);
+    const iconWell = tintOn(this, headColor, undefined, TINT.container);
+    const pillBg = tintOn(this, headColor, undefined, TINT.container);
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(headColor, iconWell),
       "m3p-icon-bg": iconWell,

@@ -71,6 +71,26 @@ export const DURATION_MS = {
   roll: 350,
 } as const;
 
+// ---- Accent tints ------------------------------------------------------------
+// How much of an accent colour a tinted surface carries (tintOn / tintInk and
+// the *_TINT numbers in const.ts). Six steps instead of the two dozen
+// percentages the cards had grown; anything above 30 % is a fill or a line,
+// not a tint, and keeps its own value.
+export const TINT = {
+  // Barely there: a resting row or a track behind a value.
+  faint: 5,
+  // A quiet control or a secondary chip.
+  subtle: 8,
+  // Chips and tiles at rest.
+  low: 12,
+  // Icon wells and active chips.
+  medium: 16,
+  // The accent container: an icon or pill that carries the state.
+  container: 20,
+  // A strong, selected or pressed accent.
+  strong: 28,
+} as const;
+
 // ---- Typography (reference only) ------------------------------------------
 // Already consistent across every card at the time of writing — documented
 // here for new cards to match, not mechanically wired into existing inline

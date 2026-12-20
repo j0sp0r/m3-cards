@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { iconWell } from "./shared/icon-well";
 import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
@@ -635,7 +636,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
   private _renderTile(item: ResolvedItem): TemplateResult {
     const background = item.available
       ? tintOn(this, item.color, undefined, STATUS_TILE_TINT)
-      : tintOn(this, "var(--primary-text-color)", undefined, 6);
+      : tintOn(this, "var(--primary-text-color)", undefined, TINT.faint);
     const ink = item.available
       ? foregroundOn(item.color, background, 4.5, this)
       : "var(--primary-text-color)";
@@ -661,7 +662,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   private _renderRow(item: ResolvedItem): TemplateResult {
-    const background = tintOn(this, "var(--primary-text-color)", undefined, 6);
+    const background = tintOn(this, "var(--primary-text-color)", undefined, TINT.faint);
     const ink = item.available
       ? foregroundOn(item.color, background, 4.5, this)
       : "var(--primary-text-color)";

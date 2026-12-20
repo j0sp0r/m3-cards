@@ -10,7 +10,7 @@ import {
   BUTTON_SHAPE_MS,
   CHIP_SHAPE_ON_RADIUS,
 } from "../const";
-import { RADIUS } from "./tokens";
+import { RADIUS, TINT } from "./tokens";
 import { resolveThemeColor, tintOn, foregroundOn } from "./color-config";
 import { runHaAction, navigateTo, type RunActionContext } from "./actions";
 import { defaultEntityAction } from "./entity-actions";
@@ -185,7 +185,7 @@ function renderChipButton(
   // locked lock renders through the inactive branch.
   const highlighted = active || (!!stateColorOverride && !unavailable);
   const color = highlighted ? activeColor : inactiveColor;
-  const bg = tintOn(host, color, undefined, highlighted ? 20 : 8);
+  const bg = tintOn(host, color, undefined, highlighted ? TINT.container : TINT.subtle);
   const ink = foregroundOn(color, bg, 3, host);
   const name = button.name || entity?.attributes.friendly_name || button.entity || "";
   // A button, a scene or a script has no state worth reading — it is

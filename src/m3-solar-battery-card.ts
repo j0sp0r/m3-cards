@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { springTransition } from "./shared/motion";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
@@ -273,7 +274,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     const pillBg = tintOn(this, statusColor, undefined, STATUS_PILL_TINT);
     const batteryFill = fillColor(this, batteryColor);
     const solarFill = fillColor(this, solarColor);
-    const track = tintOn(this, "var(--primary-text-color)", undefined, 8);
+    const track = tintOn(this, "var(--primary-text-color)", undefined, TINT.subtle);
 
     const cssVars = buildCssVars({
       "m3p-text": textColorCss,
@@ -286,7 +287,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       "sb-fill": batteryFill,
       "sb-solar-fill": solarFill,
       "sb-track": track,
-      "sb-chip-bg": tintOn(this, "var(--primary-text-color)", undefined, 7),
+      "sb-chip-bg": tintOn(this, "var(--primary-text-color)", undefined, TINT.faint),
       "sb-solar-dot": foregroundColor(this, solarColor),
       "sb-house-dot": foregroundColor(this, houseColor),
       "sb-battery-dot": foregroundColor(this, batteryColor),

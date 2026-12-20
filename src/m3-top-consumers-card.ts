@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -145,7 +146,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
   // The row wash. Shared by render() (which publishes it as a variable) and by
   // the row builders, which need the resolved value to measure their ink.
   private _rowSurface(): string {
-    return tintOn(this, "var(--primary-text-color)", undefined, 6);
+    return tintOn(this, "var(--primary-text-color)", undefined, TINT.faint);
   }
 
   private _refreshTimer?: number;
@@ -424,7 +425,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, 18);
+    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.container);
     const rowSurfaceCss = this._rowSurface();
     const cssVars = buildCssVars({
       "tc-row-bg": rowSurfaceCss,
@@ -589,8 +590,8 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
         @keydown=${activateOnKey(this._moreInfo(row.entity))}
         title=${row.name}
       >
-        <div class="bar-fill" style=${`width: ${barPct}%; background: ${tintOn(this, row.color, undefined, 22)};`}></div>
-        <div class="icon-squircle" style=${`background: ${iconWell(tintOn(this, row.color, undefined, 20))}; color: ${tintInk(this, row.color, undefined, 20, 3)};`}>
+        <div class="bar-fill" style=${`width: ${barPct}%; background: ${tintOn(this, row.color, undefined, TINT.container)};`}></div>
+        <div class="icon-squircle" style=${`background: ${iconWell(tintOn(this, row.color, undefined, TINT.container))}; color: ${tintInk(this, row.color, undefined, TINT.container, 3)};`}>
           <ha-icon icon=${row.icon}></ha-icon>
         </div>
         <div class="row-text">
@@ -617,7 +618,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
         @keydown=${activateOnKey(this._moreInfo(row.entity))}
         title=${row.name}
       >
-        <div class="icon-squircle small" style=${`background: ${iconWell(tintOn(this, row.color, undefined, 20))}; color: ${tintInk(this, row.color, undefined, 20, 3)};`}>
+        <div class="icon-squircle small" style=${`background: ${iconWell(tintOn(this, row.color, undefined, TINT.container))}; color: ${tintInk(this, row.color, undefined, TINT.container, 3)};`}>
           <ha-icon icon=${row.icon}></ha-icon>
         </div>
         <div class="row-name">${row.name}</div>

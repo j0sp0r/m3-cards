@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -369,7 +370,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         this,
         iconColor === "var(--m3p-secondary-text)" ? "var(--primary-text-color)" : iconColor,
         undefined,
-        14,
+        TINT.low,
       ),
       label: r.name,
       extraClass,

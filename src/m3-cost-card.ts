@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -425,7 +426,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
             style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
           >
             <div class="main-row">
-              <div class="main-icon" style=${`background: ${iconWell(tintOn(this, accentColor, this._config.accent_opacity, 18))}; color: ${tintInk(this, accentColor, this._config.accent_opacity, 18, 3)};`}>
+              <div class="main-icon" style=${`background: ${iconWell(tintOn(this, accentColor, this._config.accent_opacity, TINT.container))}; color: ${tintInk(this, accentColor, this._config.accent_opacity, TINT.container, 3)};`}>
                 <ha-icon icon=${icon}></ha-icon>
               </div>
               <div class="main-text">
@@ -520,7 +521,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
           <div class="main-row">
             <div
               class="main-icon"
-              style=${`background: ${iconWell(tintOn(this, isCredit ? COST_BETTER_COLOR : accentColor, this._config.accent_opacity, 18))}; color: ${tintInk(this, isCredit ? COST_BETTER_COLOR : accentColor, this._config.accent_opacity, 18, 3)};`}
+              style=${`background: ${iconWell(tintOn(this, isCredit ? COST_BETTER_COLOR : accentColor, this._config.accent_opacity, TINT.container))}; color: ${tintInk(this, isCredit ? COST_BETTER_COLOR : accentColor, this._config.accent_opacity, TINT.container, 3)};`}
             >
               <ha-icon icon=${icon}></ha-icon>
             </div>
@@ -551,7 +552,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
                       ? html`
                           <div
                             class="chip"
-                            style=${`color: ${tintInk(this, comparison.color, undefined, 16)}; background: ${tintOn(this, comparison.color, undefined, 16)};`}
+                            style=${`color: ${tintInk(this, comparison.color, undefined, TINT.medium)}; background: ${tintOn(this, comparison.color, undefined, TINT.medium)};`}
                           >
                             <ha-icon icon=${comparison.isMore ? "mdi:arrow-up" : "mdi:arrow-down"}></ha-icon>
                             <span
@@ -617,7 +618,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
         <div class="nav-info">
           <div
             class="nav-icon"
-            style=${`background: ${iconWell(tintOn(this, accentColor, this._config?.accent_opacity, 20))}; color: ${tintInk(this, accentColor, this._config?.accent_opacity, 20)};`}
+            style=${`background: ${iconWell(tintOn(this, accentColor, this._config?.accent_opacity, TINT.container))}; color: ${tintInk(this, accentColor, this._config?.accent_opacity, TINT.container)};`}
           >
             <ha-icon icon="mdi:calendar-month-outline"></ha-icon>
           </div>
@@ -692,7 +693,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
           style=${`height: ${heightPx.toFixed(1)}px; ${
             isFuture
               ? `border-color: ${tintOn(this, accentColor, this._config?.accent_opacity, 55)};`
-              : `background: ${barValue < 0 ? tintOn(this, COST_BETTER_COLOR, undefined, 55) : isCurrent ? fillColor(this, accentColor) : tintOn(this, accentColor, this._config?.accent_opacity, 30)};`
+              : `background: ${barValue < 0 ? tintOn(this, COST_BETTER_COLOR, undefined, 55) : isCurrent ? fillColor(this, accentColor) : tintOn(this, accentColor, this._config?.accent_opacity, TINT.strong)};`
           }`}
           role="button"
           tabindex="0"
@@ -741,7 +742,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
       >
         <div
           class="tariff-icon"
-          style=${`background: ${iconWell(tintOn(this, accentColor, this._config.accent_opacity, 20))}; color: ${tintInk(this, accentColor, this._config.accent_opacity, 20)};`}
+          style=${`background: ${iconWell(tintOn(this, accentColor, this._config.accent_opacity, TINT.container))}; color: ${tintInk(this, accentColor, this._config.accent_opacity, TINT.container)};`}
         >
           <ha-icon icon="mdi:tag-outline"></ha-icon>
         </div>

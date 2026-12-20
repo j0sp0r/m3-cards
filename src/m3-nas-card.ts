@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { formatNumber } from "./shared/formatting";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -451,7 +452,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, statusColor, cfg.accent_opacity, 18);
+    const iconWellCss = tintOn(this, statusColor, cfg.accent_opacity, TINT.container);
     const cssVars = buildCssVars({
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -559,7 +560,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       label: row.name,
       icon: "mdi:harddisk",
       iconColor: color,
-      iconBackground: tintOn(this, color, undefined, 20),
+      iconBackground: tintOn(this, color, undefined, TINT.container),
       barFraction: row.percent / 100,
       barColor: color,
       onClick: this._moreInfo(row.percentEntity),

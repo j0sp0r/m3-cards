@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
@@ -911,7 +912,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, 18);
+    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.container);
     const cssVars = buildCssVars({
       "m3p-accent": accentColor,
       "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
@@ -973,7 +974,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
                     ? html`
                         <div
                           class="comparison-chip"
-                          style=${`color: ${tintInk(this, activeComparison.color, this._config.comparison_tint_opacity, 16)}; background: ${tintOn(this, activeComparison.color, this._config.comparison_tint_opacity, 16)};`}
+                          style=${`color: ${tintInk(this, activeComparison.color, this._config.comparison_tint_opacity, TINT.medium)}; background: ${tintOn(this, activeComparison.color, this._config.comparison_tint_opacity, TINT.medium)};`}
                         >
                           <ha-icon
                             icon=${activeComparison.isMore ? "mdi:arrow-up" : "mdi:arrow-down"}

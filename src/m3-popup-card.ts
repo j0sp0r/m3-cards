@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCard, LovelaceCardEditor, LovelaceGridOptions, M3PopupCardConfig } from "./types";
@@ -282,15 +283,15 @@ export class M3PopupCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (!this._config) return nothing;
     const hash = this._hash;
     const tint = buildCssVars({
-      "pp-icon-bg": tintOn(this, "var(--primary-color)", undefined, 20),
-      "pp-icon-ink": tintInk(this, "var(--primary-color)", undefined, 20, 3),
+      "pp-icon-bg": tintOn(this, "var(--primary-color)", undefined, TINT.container),
+      "pp-icon-ink": tintInk(this, "var(--primary-color)", undefined, TINT.container, 3),
       "pp-button-bg": this._ownColours
         ? // tintOn reads the dashboard's surface and text, which a popup with
           // colours of its own has replaced: mix the button from those instead
           `color-mix(in srgb, ${this._resolved("text_color") ?? "var(--primary-text-color)"} 8%, ${
             this._resolved("card_background") ?? "var(--ha-card-background, var(--card-background-color))"
           })`
-        : tintOn(this, "var(--primary-text-color)", undefined, 5),
+        : tintOn(this, "var(--primary-text-color)", undefined, TINT.faint),
     });
     return html`
       ${this._visible

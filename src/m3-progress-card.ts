@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, svg, type SVGTemplateResult, type PropertyValues } from "lit";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state, query } from "lit/decorators.js";
@@ -378,7 +379,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
       : accentColor;
     const iconBackgroundCss = this._config.icon_background
       ? this._resolveColor(this._config.icon_background)
-      : tintOn(this, iconColorCss, this._config.icon_background_opacity, 18);
+      : tintOn(this, iconColorCss, this._config.icon_background_opacity, TINT.container);
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(
       this._config,
     );

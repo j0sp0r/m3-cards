@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
@@ -518,14 +519,14 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, 18);
+    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.container);
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "counter-accent": accentColor,
-      "counter-frac-bg": tintOn(this, accentColor, this._config.accent_opacity, 18),
+      "counter-frac-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.container),
       "counter-cell-bg": cellBackgroundCss,
       "counter-cell-w": `${this._narrow ? COUNTER_CELL_NARROW_WIDTH : COUNTER_CELL_WIDTH}px`,
       "counter-cell-h": `${this._narrow ? COUNTER_CELL_NARROW_HEIGHT : COUNTER_CELL_HEIGHT}px`,
@@ -561,7 +562,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
                         ? html`
                             <div
                               class="power-chip"
-                              style=${`color: ${tintInk(this, this._powerChipColor(powerValue), this._config.power_chip_opacity, 18)}; background: ${tintOn(this, this._powerChipColor(powerValue), this._config.power_chip_opacity, 18)};`}
+                              style=${`color: ${tintInk(this, this._powerChipColor(powerValue), this._config.power_chip_opacity, TINT.container)}; background: ${tintOn(this, this._powerChipColor(powerValue), this._config.power_chip_opacity, TINT.container)};`}
                             >
                               <ha-icon icon="mdi:lightning-bolt"></ha-icon>
                               <span>${this._formatNumber(powerValue, 0)} W</span>

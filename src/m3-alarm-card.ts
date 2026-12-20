@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { springTransition } from "./shared/motion";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { stateRadius } from "./shared/state-shape";
@@ -317,7 +318,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
     const errorFill = fillColor(this, ALARM_ERROR_COLOR);
     const triggeredBg = tintOn(this, ALARM_ERROR_COLOR, undefined, ALARM_TRIGGERED_TINT);
     const surface = phase === "triggered" ? triggeredBg : undefined;
-    const keyBg = tintOn(this, "var(--primary-text-color)", undefined, 8);
+    const keyBg = tintOn(this, "var(--primary-text-color)", undefined, TINT.subtle);
     const confirmFill = phase === "triggered" || phase === "pending" ? errorFill : accentFill;
 
     const cssVars = buildCssVars({
@@ -336,12 +337,12 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
       "alarm-error-fill": errorFill,
       "alarm-error-ink": inkOn(errorFill, this),
       "alarm-error-fg": foregroundOn(ALARM_ERROR_COLOR, surface ?? "var(--card-background-color)", 4.5, this),
-      "alarm-mode-bg": tintOn(this, "var(--primary-text-color)", undefined, 6),
+      "alarm-mode-bg": tintOn(this, "var(--primary-text-color)", undefined, TINT.faint),
       "alarm-key-bg": keyBg,
       "alarm-confirm-bg": confirmFill,
       "alarm-confirm-ink": inkOn(confirmFill, this),
-      "alarm-sensor-warn-bg": tintOn(this, ALARM_WARNING_COLOR, undefined, 18),
-      "alarm-sensor-warn-ink": foregroundOn(ALARM_WARNING_COLOR, tintOn(this, ALARM_WARNING_COLOR, undefined, 18), 4.5, this),
+      "alarm-sensor-warn-bg": tintOn(this, ALARM_WARNING_COLOR, undefined, TINT.container),
+      "alarm-sensor-warn-ink": foregroundOn(ALARM_WARNING_COLOR, tintOn(this, ALARM_WARNING_COLOR, undefined, TINT.container), 4.5, this),
     });
 
     const name = cfg.name ?? (entity.attributes.friendly_name as string | undefined) ?? this._t("alarm_default_name");

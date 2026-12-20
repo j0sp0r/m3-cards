@@ -1,5 +1,5 @@
 import type { CornerRadiusConfig, HvacMode, WeatherChipType, ClimateOverviewTempThresholds } from "./types";
-import { RADIUS, HEIGHT, SPACING, DURATION_MS, PALETTE } from "./shared/tokens";
+import { RADIUS, HEIGHT, SPACING, DURATION_MS, PALETTE, TINT } from "./shared/tokens";
 import {
   LEVEL_EDGE_INSET,
   LEVEL_HANDLE_HEIGHT,
@@ -467,7 +467,7 @@ export const ENERGY_ICON_BY_DEVICE_CLASS: Record<string, string> = {
 export const DEFAULT_ENERGY_DAYS = 7;
 export const ENERGY_MIN_DAYS = 3;
 export const ENERGY_MAX_DAYS = 14;
-export const ENERGY_BAR_TINT_PERCENT = 28;
+export const ENERGY_BAR_TINT_PERCENT = TINT.strong;
 export const ENERGY_REFRESH_MS = 15 * 60 * 1000;
 
 export const DEFAULT_ENERGY_HOURS = 6;
@@ -484,7 +484,7 @@ export const ENERGY_Y_AXIS_GAP_PX = 6;
 export const ENERGY_Y_AXIS_UNIT_CHAR_PX = 5;
 export const ENERGY_Y_AXIS_UNIT_RISE_PX = 12;
 
-export const ENERGY_SOLAR_BAR_TINT_PERCENT = 30;
+export const ENERGY_SOLAR_BAR_TINT_PERCENT = TINT.strong;
 export const ENERGY_FORECAST_OUTLINE_OPACITY = 55;
 export const ENERGY_SOLAR_LABEL_STEP = 3;
 export const ENERGY_SOLAR_COMPARISON_DAYS = 7;
@@ -725,7 +725,7 @@ export const BATTERY_ICON_SIZE = 32;
 export const BATTERY_ICON_RADIUS = RADIUS.squircle32;
 export const BATTERY_ROW_GAP = SPACING.rowGap;
 /** How strongly a compact row fills to its charge; the full rows use the list row's own 16 %. */
-export const BATTERY_FILL_TINT = 16;
+export const BATTERY_FILL_TINT = TINT.medium;
 export const BATTERY_CHIP_RADIUS = RADIUS.chip;
 export const BATTERY_COMPACT_ROW_HEIGHT = HEIGHT.rowCompact;
 export const BATTERY_COMPACT_ROW_RADIUS = 14;
@@ -1352,8 +1352,8 @@ export const OCCUPANCY_ICON_RADIUS = 13;
 // The live dot that marks an occupied room, and its breathing animation.
 export const OCCUPANCY_DOT_SIZE = 9;
 export const OCCUPANCY_PULSE_MS = 2000;
-export const OCCUPANCY_TINT_OCCUPIED = 9;
-export const OCCUPANCY_TINT_FREE = 5;
+export const OCCUPANCY_TINT_OCCUPIED = TINT.subtle;
+export const OCCUPANCY_TINT_FREE = TINT.faint;
 /**
  * Ink for anything drawn on a row — a timeline segment, the well behind the
  * room icon — mixed into that row rather than into the card behind it.
@@ -1364,7 +1364,7 @@ export const OCCUPANCY_TINT_FREE = 5;
  * Building on the row instead makes the distance a fixed one, whatever the row
  * is doing and whatever the theme mixes underneath.
  */
-export const OCCUPANCY_TINT_ON_ROW = 12;
+export const OCCUPANCY_TINT_ON_ROW = TINT.low;
 export const OCCUPANCY_CHIP_RADIUS = RADIUS.chip;
 export const DEFAULT_OCCUPANCY_TIMELINE_HOURS = 3;
 export const DEFAULT_OCCUPANCY_TIMELINE_SEGMENTS = 24;
@@ -1517,14 +1517,14 @@ export const CLOCK_TILE_RADIUS = 30;
 export const CLOCK_TILE_DIGIT_SIZE = 54;
 /** Tint percentages, applied through tintOn so they resolve against the card
  *  surface in both themes rather than against whatever sits behind it. */
-export const CLOCK_TILE_ACCENT_TINT = 18;
-export const CLOCK_TILE_NEUTRAL_TINT = 8;
+export const CLOCK_TILE_ACCENT_TINT = TINT.container;
+export const CLOCK_TILE_NEUTRAL_TINT = TINT.subtle;
 export const CLOCK_COLON_SIZE = 7;
 export const CLOCK_COLON_RADIUS = 2;
 export const CLOCK_COLON_DIM = 0.25;
 export const CLOCK_SECONDS_BAR_HEIGHT = 6;
 export const CLOCK_SECONDS_BAR_RADIUS = 3;
-export const CLOCK_SECONDS_TRACK_TINT = 9;
+export const CLOCK_SECONDS_TRACK_TINT = TINT.subtle;
 /** Roll animation: the outgoing digit leaves, the incoming one follows late. */
 export const CLOCK_ROLL_MS = 400;
 export const CLOCK_ROLL_DELAY_MS = 200;
@@ -1554,7 +1554,7 @@ export const CLOCK_DIGIT_OVERLAP = -12;
 export const CLOCK_DIGIT_OVERLAP_MIN = -20;
 export const CLOCK_DIGIT_OVERLAP_MAX = 0;
 export const CLOCK_PAIR_GAP = 7;
-export const CLOCK_SHAPES_MINUTE_TINT = 22;
+export const CLOCK_SHAPES_MINUTE_TINT = TINT.container;
 export const CLOCK_DIGIT_POP_MS = 260;
 
 // ---- lockscreen style
@@ -1566,8 +1566,8 @@ export const CLOCK_LOCK_DECOR_OPACITY = 0.5;
 
 // ---- scallop style
 export const CLOCK_DIAL = 200;
-export const CLOCK_DIAL_OUTER_TINT = 16;
-export const CLOCK_DIAL_INNER_TINT = 10;
+export const CLOCK_DIAL_OUTER_TINT = TINT.medium;
+export const CLOCK_DIAL_INNER_TINT = TINT.subtle;
 export const CLOCK_HAND_HOUR = 11;
 export const CLOCK_HAND_MINUTE = 7;
 export const CLOCK_TICK_MAJOR_R = 4.5;
@@ -1582,7 +1582,7 @@ export const CLOCK_RING_SEGMENTS = 60;
 export const CLOCK_RING_OUTER = 88;
 export const CLOCK_RING_INNER = 78;
 export const CLOCK_RING_STROKE = 4;
-export const CLOCK_RING_TRACK_TINT = 9;
+export const CLOCK_RING_TRACK_TINT = TINT.subtle;
 export const CLOCK_RING_PAST_OPACITY = 0.75;
 export const CLOCK_RING_TIME_SIZE = 34;
 export const CLOCK_RING_SECONDS_SIZE = 13;
@@ -1599,12 +1599,12 @@ export const CLOCK_LOCK_INSET = 16;
 // ---- clock extras
 export const CLOCK_CHIP_HEIGHT = 26;
 export const CLOCK_CHIP_RADIUS = 13;
-export const CLOCK_CHIP_TINT = 12;
+export const CLOCK_CHIP_TINT = TINT.low;
 /** An alarm further out than this is not what the card is for. */
 export const CLOCK_ALARM_HORIZON_MS = 24 * 60 * 60 * 1000;
 export const CLOCK_PROGRESS_HEIGHT = 5;
 export const CLOCK_PROGRESS_RADIUS = 3;
-export const CLOCK_PROGRESS_TINT = 9;
+export const CLOCK_PROGRESS_TINT = TINT.subtle;
 
 // ---- status card -----------------------------------------------------------
 export const DEFAULT_STATUS_RADIUS = RADIUS.card;
@@ -1620,10 +1620,10 @@ export const STATUS_COLOR_BAD = PALETTE.heat;
 export const STATUS_COLOR_WARN = PALETTE.light;
 
 /** How much of the item colour washes the card (hero) and a tile (grid). */
-export const STATUS_CARD_TINT = 12;
-export const STATUS_TILE_TINT = 9;
-export const STATUS_ICON_TINT = 20;
-export const STATUS_CHIP_TINT = 16;
+export const STATUS_CARD_TINT = TINT.low;
+export const STATUS_TILE_TINT = TINT.subtle;
+export const STATUS_ICON_TINT = TINT.container;
+export const STATUS_CHIP_TINT = TINT.medium;
 
 // Hero
 export const STATUS_HERO_ICON = 34;
@@ -1682,25 +1682,25 @@ export const DEFAULT_HEADING_ICON = "mdi:format-title";
 export const HEADING_ICON = 30;
 export const HEADING_ICON_RADIUS = 11;
 export const HEADING_ICON_GLYPH = 16;
-export const HEADING_ICON_TINT = 20;
+export const HEADING_ICON_TINT = TINT.container;
 export const HEADING_TITLE_SIZE = 15;
 export const HEADING_TITLE_SIZE_MIN = 12;
 export const HEADING_TITLE_SIZE_MAX = 22;
 
 export const HEADING_BADGE_HEIGHT = 24;
 export const HEADING_BADGE_RADIUS = 9;
-export const HEADING_BADGE_TINT = 18;
+export const HEADING_BADGE_TINT = TINT.container;
 
 export const HEADING_ACTION_HEIGHT = 30;
 export const HEADING_ACTION_RADIUS = 15;
 export const HEADING_ACTION_RADIUS_ACTIVE = 9;
-export const HEADING_ACTION_TINT = 8;
+export const HEADING_ACTION_TINT = TINT.subtle;
 export const HEADING_ACTION_FEEDBACK_MS = 500;
 
 export const HEADING_ARROW = 26;
 export const HEADING_ARROW_RADIUS = 9;
 export const HEADING_ARROW_RADIUS_COLLAPSED = 13;
-export const HEADING_ARROW_TINT = 7;
+export const HEADING_ARROW_TINT = TINT.faint;
 export const HEADING_COLLAPSE_MS = 350;
 
 export const HEADING_RULE_STUB = 14;
@@ -1772,7 +1772,7 @@ export const ROOM_DOT_PULSE_MS = 2200;
 
 export const ROOM_CHIP_HEIGHT = 30;
 export const ROOM_CHIP_RADIUS = RADIUS.chip;
-export const ROOM_CHIP_TINT = 10;
+export const ROOM_CHIP_TINT = TINT.subtle;
 /** The chips a folded header shows (folded_sensors), two to a column beside the name. */
 export const ROOM_PEEK_CHIP_HEIGHT = 24;
 /** Watts under which the power chip says nothing worth the room it takes. */
@@ -1782,15 +1782,15 @@ export const ROOM_TILE_MIN = 74;
 export const ROOM_TILE_GAP = 7;
 export const ROOM_TILE_RADIUS = 16;
 export const ROOM_TILE_RADIUS_ACTIVE = 10;
-export const ROOM_TILE_TINT_ACTIVE = 14;
-export const ROOM_TILE_TINT_IDLE = 6;
+export const ROOM_TILE_TINT_ACTIVE = TINT.low;
+export const ROOM_TILE_TINT_IDLE = TINT.faint;
 export const ROOM_TILE_ICON = 36;
 export const ROOM_TILE_ICON_RADIUS = 13;
-export const ROOM_TILE_ICON_TINT_IDLE = 12;
+export const ROOM_TILE_ICON_TINT_IDLE = TINT.low;
 export const ROOM_TILE_MORPH_MS = DURATION_MS.roll;
 
 /** Card wash and border while the room is occupied. */
-export const ROOM_PRESENCE_TINT = 7;
+export const ROOM_PRESENCE_TINT = TINT.faint;
 export const ROOM_PRESENCE_BORDER = 25;
 
 /** How long a press counts as a hold rather than a tap. */
@@ -1830,7 +1830,7 @@ export const ROOM_FALLBACK_CATEGORY: Omit<RoomCategoryDef, "domain"> = {
 export const ROOM_SHEET_RADIUS = 28;
 export const ROOM_SHEET_ROW_HEIGHT = 52;
 export const ROOM_SHEET_ROW_RADIUS = 18;
-export const ROOM_SHEET_ROW_TINT = 6;
+export const ROOM_SHEET_ROW_TINT = TINT.faint;
 export const ROOM_SHEET_ICON = 32;
 export const ROOM_SHEET_ICON_RADIUS = 12;
 export const ROOM_SHEET_MS = 240;
@@ -1870,7 +1870,7 @@ export const CLIMATE_SHEET_MS = ROOM_SHEET_MS;
 // ---- m3-humidifier-card ---------------------------------------------------
 
 export const DEFAULT_HUMIDIFIER_RADIUS = RADIUS.card;
-export const HUMIDIFIER_ICON_TINT = 20;
+export const HUMIDIFIER_ICON_TINT = TINT.container;
 
 /** Fallback range when the entity reports no min/max, which many do not. */
 export const HUMIDIFIER_MIN_DEFAULT = 30;
@@ -1902,7 +1902,7 @@ export const HUMIDIFIER_CAPTION_SIZE = 10;
 export const HUMIDIFIER_MODE_HEIGHT = 50;
 export const HUMIDIFIER_MODE_RADIUS = 25;
 export const HUMIDIFIER_MODE_RADIUS_ACTIVE = 15;
-export const HUMIDIFIER_MODE_TINT = 8;
+export const HUMIDIFIER_MODE_TINT = TINT.subtle;
 /** Above this many modes the row becomes a dropdown on its own. */
 export const HUMIDIFIER_MODE_DROPDOWN_FROM = 5;
 
@@ -1910,7 +1910,7 @@ export const HUMIDIFIER_MODE_DROPDOWN_FROM = 5;
 export const HUMIDIFIER_FAN_HEIGHT = 44;
 export const HUMIDIFIER_FAN_RADIUS = 22;
 export const HUMIDIFIER_FAN_RADIUS_ACTIVE = 13;
-export const HUMIDIFIER_FAN_TINT = 28;
+export const HUMIDIFIER_FAN_TINT = TINT.strong;
 export const HUMIDIFIER_BAR_WIDTH = 3;
 export const HUMIDIFIER_BAR_RADIUS = 1.5;
 export const HUMIDIFIER_BAR_HEIGHTS = [8, 11, 14] as const;
@@ -1920,7 +1920,7 @@ export const HUMIDIFIER_CHIP_HEIGHT = 32;
 export const HUMIDIFIER_CHIP_RADIUS = RADIUS.chip + 1;
 export const HUMIDIFIER_CHIP_RADIUS_ACTIVE = 10;
 export const HUMIDIFIER_CHIP_GAP = SPACING.rowGap;
-export const HUMIDIFIER_CHIP_TINT = 10;
+export const HUMIDIFIER_CHIP_TINT = TINT.subtle;
 
 export const HUMIDIFIER_TANK_WARN = 70;
 export const HUMIDIFIER_TANK_FULL = 95;
@@ -1981,7 +1981,7 @@ export const CALENDAR_PALETTE = [
 // View switch.
 export const CALENDAR_SWITCH_RADIUS = 16;
 export const CALENDAR_SWITCH_PAD = 3;
-export const CALENDAR_SWITCH_TINT = 6;
+export const CALENDAR_SWITCH_TINT = TINT.faint;
 export const CALENDAR_SWITCH_BTN = 28;
 /** A button sits PAD inside the track, so its corners are the track's less
  *  PAD: concentric, selected or not. */
@@ -1993,7 +1993,7 @@ export const CALENDAR_DAY_LABEL_SIZE = 12;
 export const CALENDAR_DAY_DATE_SIZE = 10;
 export const CALENDAR_ROW_RADIUS = 16;
 export const CALENDAR_ROW_RADIUS_ACTIVE = 9;
-export const CALENDAR_ROW_TINT = 5;
+export const CALENDAR_ROW_TINT = TINT.faint;
 export const CALENDAR_TIME_COL = 44;
 /** "10:30 AM" does not fit the 24-hour column, and wrapped onto two lines. */
 export const CALENDAR_TIME_COL_12H = 62;
@@ -2004,7 +2004,7 @@ export const CALENDAR_BAR_RADIUS = 2;
 export const CALENDAR_TITLE_SIZE = 12;
 export const CALENDAR_LOCATION_SIZE = 10;
 export const CALENDAR_PAST_OPACITY = 0.45;
-export const CALENDAR_RUNNING_TINT = 12;
+export const CALENDAR_RUNNING_TINT = TINT.low;
 export const CALENDAR_NOW_BADGE_HEIGHT = 22;
 export const CALENDAR_NOW_BADGE_RADIUS = 8;
 // `font_scale` (#48): the event text from three quarters to twice its size.
@@ -2014,14 +2014,14 @@ export const CALENDAR_FONT_SCALE_MAX = 2;
 // Month grid.
 export const CALENDAR_NAV_BTN = 32;
 export const CALENDAR_NAV_RADIUS = 11;
-export const CALENDAR_NAV_TINT = 7;
+export const CALENDAR_NAV_TINT = TINT.faint;
 export const CALENDAR_MONTH_TITLE_SIZE = 13;
 export const CALENDAR_WEEKDAY_SIZE = 9;
 export const CALENDAR_GRID_GAP = 3;
 export const CALENDAR_CELL_NUM_SIZE = 12;
 export const CALENDAR_DOT_SIZE = 4;
 export const CALENDAR_DOTS_MAX = 3;
-export const CALENDAR_TODAY_TINT = 16;
+export const CALENDAR_TODAY_TINT = TINT.medium;
 export const CALENDAR_TODAY_RADIUS = 14;
 export const CALENDAR_SELECTED_RADIUS = 10;
 export const CALENDAR_ADJACENT_OPACITY = 0.3;
@@ -2073,7 +2073,7 @@ export const NAV_ITEM_LABEL_SIZE = 11;
  * somebody forgot to finish.
  */
 export const NAV_ITEM_LABEL_SIZE_BESIDE = 14;
-export const NAV_ITEM_TINT = 16;
+export const NAV_ITEM_TINT = TINT.medium;
 /**
  * The active pill hugs the glyph rather than filling the whole entry — a bar
  * across a wide screen otherwise lights up a third of it. Material's own
@@ -2281,7 +2281,7 @@ export const NAV_SUBMENU_MIN_WIDTH = 180;
 export const NAV_SUBMENU_TILE_WIDTH = 76;
 export const NAV_SUBMENU_TILE_GAP = 6;
 export const NAV_SUBMENU_MS = 300;
-export const NAV_SUBMENU_TINT = 10;
+export const NAV_SUBMENU_TINT = TINT.subtle;
 
 // ---- action button speed dial ----------------------------------------------
 /** Gap between the trigger and the first entry, and between entries. */
@@ -2292,7 +2292,7 @@ export const NAV_MENU_ROW_RADIUS = 24;
 /** Diameter of the tinted circle carrying an entry's icon. */
 export const NAV_MENU_GLYPH = 34;
 /** Background tint of an entry, in percent. */
-export const NAV_MENU_TINT = 22;
+export const NAV_MENU_TINT = TINT.container;
 /** The stronger tint of the icon circle sitting on that entry. */
 export const NAV_MENU_GLYPH_TINT = 34;
 /** Delay between one entry appearing and the next, in ms. */
@@ -2416,7 +2416,7 @@ export const APPLIANCE_UNAVAILABLE_GRACE_MS = 90_000;
 export const APPLIANCE_FINISH_HEIGHT = SUPPLY_ACTION_HEIGHT;
 export const APPLIANCE_FINISH_RADIUS = SUPPLY_REFILL_RADIUS;
 export const APPLIANCE_FINISH_RADIUS_ACTIVE = SUPPLY_REFILL_RADIUS_ACTIVE;
-export const APPLIANCE_FINISH_TINT = 18;
+export const APPLIANCE_FINISH_TINT = TINT.container;
 /** Height change between running, done and ready. */
 export const APPLIANCE_RESIZE_MS = DURATION_MS.flip;
 export const APPLIANCE_CAPTION_SIZE = HUMIDIFIER_CAPTION_SIZE;
@@ -2513,10 +2513,10 @@ export const DEFAULT_SEARCH_ASSIST_ICON = "mdi:microphone";
 /** Well behind the trailing Assist button — the same weight as the heading
  *  card's action button, which is the other "quiet button on a card" in the
  *  suite. */
-export const SEARCH_ACTION_TINT = 8;
+export const SEARCH_ACTION_TINT = TINT.subtle;
 /** The bar's own wash while a finger is down. Below the action tint, because
  *  it covers the whole bar rather than a 40px button. */
-export const SEARCH_PRESSED_TINT = 6;
+export const SEARCH_PRESSED_TINT = TINT.faint;
 /** How long the pressed wash stays after a tap that opens a dialog. The dialog
  *  takes the focus, so without a timer the bar would stay lit behind it. */
 export const SEARCH_FEEDBACK_MS = 180;
@@ -2532,7 +2532,7 @@ export const DEFAULT_VACUUM_ICON = "mdi:robot-vacuum";
 /* The header is the suite's shared one (shared/card-header.ts), so its
    swatch, name and subtitle sizes live there rather than here. Only the tint
    is the card's own, because the state colour it mixes is. */
-export const VACUUM_ICON_TINT = 16;
+export const VACUUM_ICON_TINT = TINT.medium;
 
 /* A camera map (Dreame) has no timestamp state to key the picture on, so the
    card refetches it: every few seconds while the robot is out, rarely while
@@ -2559,7 +2559,7 @@ export const VACUUM_PRIMARY_RADIUS = 18;
 export const VACUUM_PRIMARY_RADIUS_PAUSED = 28;
 export const VACUUM_SECONDARY_WIDTH = 60;
 export const VACUUM_SECONDARY_RADIUS = 26;
-export const VACUUM_SECONDARY_TINT = 8;
+export const VACUUM_SECONDARY_TINT = TINT.subtle;
 /** How far the primary button dims while it is showing a state the vacuum has
  *  not confirmed yet. Enough to read as "working on it", not as "disabled". */
 export const VACUUM_PENDING_OPACITY = 0.62;
@@ -2580,7 +2580,7 @@ export const VACUUM_ROOM_RADIUS_ACTIVE = 10;
 export const VACUUM_MOP_HEIGHT = 40;
 export const VACUUM_MOP_RADIUS = 20;
 export const VACUUM_MOP_RADIUS_ACTIVE = 12;
-export const VACUUM_MOP_TINT = 28;
+export const VACUUM_MOP_TINT = TINT.strong;
 
 /** Station chips. */
 /** Status chips: kept visibly shorter than the 34px chip buttons beside them. */
@@ -2633,7 +2633,7 @@ export const DEFAULT_VACUUM_MAINT_ICON = "mdi:robot-vacuum";
 
 export const VACUUM_PART_ROW_HEIGHT = 52;
 export const VACUUM_PART_ROW_RADIUS = 17;
-export const VACUUM_PART_ROW_TINT = 5;
+export const VACUUM_PART_ROW_TINT = TINT.faint;
 export const VACUUM_PART_ICON_SIZE = 30;
 export const VACUUM_PART_ICON_RADIUS = 11;
 export const VACUUM_PART_BAR_HEIGHT = 5;
@@ -2706,11 +2706,11 @@ export const VACUUM_STATION_TILE_RADIUS_ACTIVE = 11;
 export const VACUUM_STATION_ICON_SIZE = 30;
 export const VACUUM_STATION_ICON_RADIUS = 15;
 export const VACUUM_STATION_ICON_RADIUS_ACTIVE = 9;
-export const VACUUM_STATION_TINT = 11;
+export const VACUUM_STATION_TINT = TINT.low;
 
 export const VACUUM_STAT_PADDING = 11;
 export const VACUUM_STAT_RADIUS = 16;
-export const VACUUM_STAT_TINT = 5;
+export const VACUUM_STAT_TINT = TINT.faint;
 export const VACUUM_STAT_VALUE_SIZE = 17;
 export const VACUUM_STAT_LABEL_SIZE = 9;
 
@@ -2721,7 +2721,7 @@ export const VACUUM_STAT_LABEL_SIZE = 9;
 
 export const DEFAULT_PRINTER_RADIUS = RADIUS.card;
 export const DEFAULT_PRINTER_ICON = "mdi:printer-3d";
-export const PRINTER_ICON_TINT = 16;
+export const PRINTER_ICON_TINT = TINT.medium;
 
 /** Primary/secondary control row. Taller than the vacuum's, because a printer
  *  has four buttons where the vacuum has three. */
@@ -2731,8 +2731,8 @@ export const PRINTER_SECONDARY_RADIUS = 25;
 /** Both morph to this while pressed — the suite's "list row pressed" value. */
 export const PRINTER_BUTTON_RADIUS_PRESSED = 12;
 export const PRINTER_BUTTON_PRESS_MS = 400;
-export const PRINTER_SECONDARY_TINT = 8;
-export const PRINTER_STOP_TINT = 18;
+export const PRINTER_SECONDARY_TINT = TINT.subtle;
+export const PRINTER_STOP_TINT = TINT.container;
 /** How far a control dims while showing a state the printer has not confirmed. */
 export const PRINTER_PENDING_OPACITY = 0.62;
 
@@ -2753,7 +2753,7 @@ export const PRINTER_CAMERA_REFRESH_S = 10;
 /** Temperature tiles. */
 export const PRINTER_TEMP_PADDING = 9;
 export const PRINTER_TEMP_RADIUS = 16;
-export const PRINTER_TEMP_TINT = 8;
+export const PRINTER_TEMP_TINT = TINT.subtle;
 export const PRINTER_TEMP_VALUE_SIZE = 15;
 export const PRINTER_TEMP_LABEL_SIZE = 8;
 /** Below this much of the target, the value pulses as "still heating". */
@@ -2767,7 +2767,7 @@ export const PRINTER_SPEED_RADIUS_ACTIVE = 12;
 /** AMS tray tiles. */
 export const PRINTER_AMS_PADDING = 9;
 export const PRINTER_AMS_RADIUS = 16;
-export const PRINTER_AMS_TINT = 5;
+export const PRINTER_AMS_TINT = TINT.faint;
 export const PRINTER_AMS_SWATCH = 26;
 export const PRINTER_AMS_SWATCH_RADIUS = 10;
 export const PRINTER_AMS_BAR_HEIGHT = 3;
@@ -2817,7 +2817,7 @@ export const PRINTER_PROGRESS_PILL_RADIUS = VACUUM_BATTERY_RADIUS;
 // The wave, the buttons and the pills are the printer's, so the two read alike.
 export const DEFAULT_VEHICLE_RADIUS = RADIUS.card;
 export const DEFAULT_VEHICLE_ICON = "mdi:car";
-export const VEHICLE_ICON_TINT = 16;
+export const VEHICLE_ICON_TINT = TINT.medium;
 /** The car's own colour: green while all is well. */
 export const VEHICLE_COLOR_OK = PALETTE.ok;
 /** Amber: unlocked, low, an alert, stale data. */
@@ -2841,18 +2841,18 @@ export const VEHICLE_LIMIT_MARK_HEIGHT = 16;
 export const VEHICLE_LIMIT_MARK_WIDTH = 3;
 export const VEHICLE_PILL_HEIGHT = VACUUM_BATTERY_HEIGHT;
 export const VEHICLE_PILL_RADIUS = VACUUM_BATTERY_RADIUS;
-export const VEHICLE_PILL_TINT = 18;
+export const VEHICLE_PILL_TINT = TINT.container;
 export const VEHICLE_BUTTON_HEIGHT = PRINTER_BUTTON_HEIGHT;
 export const VEHICLE_PRIMARY_RADIUS = PRINTER_BUTTON_HEIGHT / 2;
 export const VEHICLE_SECONDARY_RADIUS = PRINTER_SECONDARY_RADIUS;
 export const VEHICLE_BUTTON_RADIUS_PRESSED = PRINTER_BUTTON_RADIUS_PRESSED;
 export const VEHICLE_BUTTON_PRESS_MS = PRINTER_BUTTON_PRESS_MS;
-export const VEHICLE_PRIMARY_TINT = 24;
+export const VEHICLE_PRIMARY_TINT = TINT.strong;
 export const VEHICLE_SECONDARY_TINT = PRINTER_SECONDARY_TINT;
 /** Active (the entity behind a button is on): the squircle closes in. */
 export const VEHICLE_BUTTON_RADIUS_ACTIVE = 16;
 export const VEHICLE_ALERT_RADIUS = 18;
-export const VEHICLE_ALERT_TINT = 14;
+export const VEHICLE_ALERT_TINT = TINT.low;
 export const VEHICLE_ALERT_MIN_HEIGHT = 48;
 export const VEHICLE_ALERT_ACTION_HEIGHT = 32;
 /** How long the charging ↔ parked change takes; the fold's duration. */
@@ -2867,13 +2867,13 @@ export const CONFIRM_DIALOG_RADIUS = RADIUS.card;
 export const CONFIRM_DIALOG_WIDTH = 340;
 export const CONFIRM_ICON = 44;
 export const CONFIRM_ICON_RADIUS = RADIUS.squircle44;
-export const CONFIRM_ICON_TINT = 16;
+export const CONFIRM_ICON_TINT = TINT.medium;
 export const CONFIRM_BUTTON_HEIGHT = 48;
 export const CONFIRM_BUTTON_RADIUS = 24;
 /** Morphs to this while pressed, like every other button in the suite. */
 export const CONFIRM_BUTTON_RADIUS_PRESSED = 12;
 export const CONFIRM_BUTTON_PRESS_MS = 400;
-export const CONFIRM_CANCEL_TINT = 8;
+export const CONFIRM_CANCEL_TINT = TINT.subtle;
 /** The red a destructive confirmation is painted in. */
 export const CONFIRM_DESTRUCTIVE_COLOR = "#e57368";
 
@@ -2900,7 +2900,7 @@ export const ROUTER_HEADER_ICON_RADIUS = RADIUS.squircle44;
 /** The signal well: padding and radius from the design, tint share below. */
 export const ROUTER_SIGNAL_PADDING = 13;
 export const ROUTER_SIGNAL_RADIUS = 21;
-export const ROUTER_SIGNAL_TINT = 12;
+export const ROUTER_SIGNAL_TINT = TINT.low;
 
 /** Five bars, rising. Widths are equal; only the heights climb. */
 export const ROUTER_BAR_WIDTH = 6;
@@ -2915,7 +2915,7 @@ export const ROUTER_CHIP_RADIUS = 14;
 export const ROUTER_TILE_RADIUS = 18;
 export const ROUTER_TILE_PADDING_V = 11;
 export const ROUTER_TILE_PADDING_H = 12;
-export const ROUTER_TILE_TINT = 12;
+export const ROUTER_TILE_TINT = TINT.low;
 
 export const ROUTER_SPARK_WIDTH = 160;
 export const ROUTER_SPARK_HEIGHT = 26;
@@ -2924,7 +2924,7 @@ export const ROUTER_SPARK_STROKE = 1.6;
 export const ROUTER_VOLUME_BAR_HEIGHT = 12;
 export const ROUTER_VOLUME_BAR_RADIUS = 6;
 export const ROUTER_VOLUME_BAR_GAP = 3;
-export const ROUTER_VOLUME_TRACK_TINT = 9;
+export const ROUTER_VOLUME_TRACK_TINT = TINT.subtle;
 export const ROUTER_LEGEND_SWATCH = 8;
 
 /** Diagnostics card. */
@@ -2932,7 +2932,7 @@ export const ROUTER_DIAG_ICON_SIZE = 44;
 export const ROUTER_DIAG_ICON_RADIUS = RADIUS.squircle44; // 16
 export const ROUTER_TEMP_ROW_HEIGHT = 44;
 export const ROUTER_TEMP_ROW_RADIUS = RADIUS.row; // 18 — the suite's row radius
-export const ROUTER_TEMP_ROW_TINT = 5;
+export const ROUTER_TEMP_ROW_TINT = TINT.faint;
 export const ROUTER_TEMP_ICON_SIZE = 26;
 export const ROUTER_TEMP_ICON_RADIUS = 9;
 export const ROUTER_TEMP_BAR_HEIGHT = 4;
@@ -2945,12 +2945,12 @@ export const DEFAULT_ROUTER_TEMP_HOT = 70;
 export const ROUTER_INFO_CELL_RADIUS = 15;
 export const ROUTER_INFO_CELL_PADDING_V = 9;
 export const ROUTER_INFO_CELL_PADDING_H = 11;
-export const ROUTER_INFO_CELL_TINT = 5;
+export const ROUTER_INFO_CELL_TINT = TINT.faint;
 
 export const ROUTER_CHECK_TILE_RADIUS = 16;
 export const ROUTER_CHECK_TILE_PADDING_V = 10;
 export const ROUTER_CHECK_TILE_PADDING_H = 6;
-export const ROUTER_CHECK_TILE_TINT = 8;
+export const ROUTER_CHECK_TILE_TINT = TINT.subtle;
 export const ROUTER_CHECK_ICON_SIZE = 26;
 export const ROUTER_CHECK_ICON_RADIUS = 9;
 export const ROUTER_CHECK_COLUMNS = 4;
@@ -2959,7 +2959,7 @@ export const ROUTER_CHECK_COLUMNS = 4;
 export const ROUTER_REBOOT_HEIGHT = 52;
 export const ROUTER_REBOOT_RADIUS = 26;
 export const ROUTER_REBOOT_RADIUS_ARMED = 16;
-export const ROUTER_REBOOT_TINT = 16;
+export const ROUTER_REBOOT_TINT = TINT.medium;
 /**
  * How long the armed button waits for the second tap.
  *
@@ -2997,7 +2997,7 @@ export const REMOTE_POWER_RADIUS_OFF = 22;
 
 export const REMOTE_NOW_PLAYING_HEIGHT = 52;
 export const REMOTE_NOW_PLAYING_RADIUS = 18;
-export const REMOTE_NOW_PLAYING_TINT = 11;
+export const REMOTE_NOW_PLAYING_TINT = TINT.low;
 export const REMOTE_NOW_PLAYING_ART = 34;
 export const REMOTE_NOW_PLAYING_ART_RADIUS = 12;
 export const REMOTE_NOW_PLAYING_BUTTON = 34;
@@ -3009,7 +3009,7 @@ export const REMOTE_DPAD_MIN = 140;
 export const REMOTE_DPAD_MAX = 220;
 export const REMOTE_DPAD_GAP_DEGREES = 8;
 /** Idle fill of a sector, as a percentage of white. */
-export const REMOTE_SECTOR_TINT = 16;
+export const REMOTE_SECTOR_TINT = TINT.medium;
 export const REMOTE_OK_RADIUS_PRESSED = 20;
 
 /** The volume rocker: outer ends round, inner joints square. */
@@ -3037,13 +3037,13 @@ export const REMOTE_FUNCTION_RADIUS_PRESSED = 13;
 export const REMOTE_CHIP_HEIGHT = 34;
 export const REMOTE_CHIP_RADIUS = 17;
 export const REMOTE_CHIP_RADIUS_PRESSED = 11;
-export const REMOTE_CHIP_TINT = 13;
+export const REMOTE_CHIP_TINT = TINT.low;
 export const REMOTE_TILE_RADIUS = 18;
 export const REMOTE_TILE_RADIUS_PRESSED = 12;
 export const REMOTE_TILE_COLUMNS = 5;
 /** The outline on whichever app is in front. */
 export const REMOTE_ACTIVE_OUTLINE = 1.5;
-export const REMOTE_ACTIVE_TINT = 22;
+export const REMOTE_ACTIVE_TINT = TINT.container;
 
 export const REMOTE_NUMPAD_HEIGHT = 52;
 /** Pressed: the pill squares off to this. */
@@ -3283,8 +3283,8 @@ export const DEFAULT_CHECKIN_ICON_OFF = "mdi:account-off";
 export const DEFAULT_CHECKIN_ICON_IN = "mdi:login";
 export const DEFAULT_CHECKIN_ICON_OUT = "mdi:logout";
 /** How much the whole card takes the state's colour. */
-export const CHECKIN_TINT_IN = 10;
-export const CHECKIN_TINT_OUT = 5;
+export const CHECKIN_TINT_IN = TINT.subtle;
+export const CHECKIN_TINT_OUT = TINT.faint;
 export const CHECKIN_TRANSITION_MS = 400;
 export const CHECKIN_OPTIMISTIC_MS = 5000;
 /** How far back the card looks for the real start of the current state. */
@@ -3366,9 +3366,9 @@ export const KEYPAD_STAGGER_MS = 40;
 export const ALARM_WARNING_COLOR = "var(--warning-color, #ffa600)";
 export const ALARM_ERROR_COLOR = "var(--error-color, #db4437)";
 export const ALARM_NEUTRAL_COLOR = "var(--secondary-text-color)";
-export const ALARM_ICON_TINT = 18;
+export const ALARM_ICON_TINT = TINT.container;
 /** How strongly a triggered alarm floods the card with the error colour. */
-export const ALARM_TRIGGERED_TINT = 22;
+export const ALARM_TRIGGERED_TINT = TINT.container;
 export const ALARM_PULSE_MS = 1400;
 export const ALARM_SHAKE_MS = 420;
 /** Default icons per mode, as buttons and as the armed header. */
@@ -3403,7 +3403,7 @@ export const LOCK_SECURE_COLOR = PALETTE.ok;
 export const LOCK_OPEN_COLOR = "var(--warning-color, #ffa600)";
 export const LOCK_JAMMED_COLOR = "var(--error-color, #db4437)";
 export const LOCK_NEUTRAL_COLOR = "var(--secondary-text-color)";
-export const LOCK_ICON_TINT = 18;
+export const LOCK_ICON_TINT = TINT.container;
 export const LOCK_PULSE_MS = 1400;
 /** A battery below this reads as low. */
 export const LOCK_BATTERY_LOW = 20;
@@ -3434,12 +3434,12 @@ export const OPENINGS_GROUP_RADIUS_INNER = RADIUS.segmentInner;
 export const OPENINGS_GROUP_RADIUS_PRESSED = RADIUS.rowActive;
 export const OPENINGS_GROUP_GAP = SPACING.segmentGap;
 /** The open rows' wash and the icon wells, as a share of the amber. */
-export const OPENINGS_ROW_TINT = 10;
-export const OPENINGS_ICON_TINT = 20;
+export const OPENINGS_ROW_TINT = TINT.subtle;
+export const OPENINGS_ICON_TINT = TINT.container;
 /** The closed and missing chips. */
 export const OPENINGS_CHIP_HEIGHT = 30;
 export const OPENINGS_CHIP_RADIUS = RADIUS.chip;
-export const OPENINGS_CHIP_TINT = 14;
+export const OPENINGS_CHIP_TINT = TINT.low;
 /** The count of open sensors beside the header. */
 export const OPENINGS_HERO_SIZE = 34;
 /** How far back the card looks for when a sensor really opened or closed. */
@@ -3497,7 +3497,7 @@ export const MULTI_GRAPH_TAP_LINGER_MS = 2000;
 export const MULTI_GRAPH_CHIP_HEIGHT = 34;
 /** A chip is a full pill; the focused one squares off to this. */
 export const MULTI_GRAPH_CHIP_RADIUS_FOCUS = RADIUS.segmentInner + 2;
-export const MULTI_GRAPH_CHIP_TINT = 16;
+export const MULTI_GRAPH_CHIP_TINT = TINT.medium;
 export const MULTI_GRAPH_HERO_SIZE = 40;
 export const MULTI_GRAPH_SEGMENT_HEIGHT = 32;
 export const MULTI_GRAPH_SEGMENT_PADDING = 4;
@@ -3518,10 +3518,10 @@ export const DEFAULT_SOLAR_BATTERY_IDLE_W = 10;
 export const DEFAULT_SOLAR_BATTERY_KW_THRESHOLD = 1000;
 export const DEFAULT_SOLAR_BATTERY_MPPT_MAX_W = 500;
 export const DEFAULT_SOLAR_BATTERY_ICON = "mdi:home-battery-outline";
-export const SOLAR_BATTERY_ICON_TINT = 18;
+export const SOLAR_BATTERY_ICON_TINT = TINT.container;
 /** The flow tiles, as the power summary's metric tiles. */
-export const SOLAR_BATTERY_TILE_TINT = 14;
-export const SOLAR_BATTERY_TILE_ICON_TINT = 24;
+export const SOLAR_BATTERY_TILE_TINT = TINT.low;
+export const SOLAR_BATTERY_TILE_ICON_TINT = TINT.strong;
 export const SOLAR_BATTERY_TILE_RADIUS = RADIUS.row;
 export const SOLAR_BATTERY_TILE_RADIUS_ACTIVE = RADIUS.rowActive;
 export const SOLAR_BATTERY_TILE_ICON = SUMMARY_METRIC_ICON_SIZE;

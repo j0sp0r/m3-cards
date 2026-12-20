@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
@@ -360,7 +361,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
     const pillWarnBg = tintOn(this, colorWarn, undefined, STATUS_PILL_TINT);
     const pillOkBg = tintOn(this, colorClosed, undefined, STATUS_PILL_TINT);
     const chipOkBg = tintOn(this, colorClosed, undefined, OPENINGS_CHIP_TINT);
-    const chipMissingBg = tintOn(this, "var(--primary-text-color)", undefined, 8);
+    const chipMissingBg = tintOn(this, "var(--primary-text-color)", undefined, TINT.subtle);
 
     const vars = buildCssVars({
       "m3p-icon-bg": iconBg,

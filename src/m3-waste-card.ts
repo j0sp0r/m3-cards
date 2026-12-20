@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, type PropertyValues, unsafeCSS } from "lit";
@@ -423,13 +424,13 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       const three = sameDayStreams.slice(0, 3);
       return html`<div class="hero-multi">
         ${three.map(
-          (s, i) => html`<div class="mini" style=${`background: ${tintOn(this, s.color, undefined, 22)}; color: ${tintInk(this, s.color, undefined, 22, 3)}; margin-left: ${i === 0 ? 0 : -8}px; z-index: ${3 - i};`}>
+          (s, i) => html`<div class="mini" style=${`background: ${tintOn(this, s.color, undefined, TINT.container)}; color: ${tintInk(this, s.color, undefined, TINT.container, 3)}; margin-left: ${i === 0 ? 0 : -8}px; z-index: ${3 - i};`}>
             ${this._glyph(s)}
           </div>`,
         )}
       </div>`;
     }
-    return html`<div class="hero-icon" style=${`background: ${iconWell(tintOn(this, primaryColor, undefined, 22))}; color: ${tintInk(this, primaryColor, undefined, 22, 3)};`}>
+    return html`<div class="hero-icon" style=${`background: ${iconWell(tintOn(this, primaryColor, undefined, TINT.container))}; color: ${tintInk(this, primaryColor, undefined, TINT.container, 3)};`}>
       ${this._glyph(sameDayStreams[0])}
     </div>`;
   }
@@ -569,7 +570,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (sameDay.length > 1) {
       return html`<div class="c-icons">
         ${sameDay.slice(0, 3).map(
-          (s, i) => html`<div class="c-mini" style=${`background: ${tintOn(this, s.color, undefined, 22)}; color: ${tintInk(this, s.color, undefined, 22, 3)}; z-index: ${3 - i};`}>
+          (s, i) => html`<div class="c-mini" style=${`background: ${tintOn(this, s.color, undefined, TINT.container)}; color: ${tintInk(this, s.color, undefined, TINT.container, 3)}; z-index: ${3 - i};`}>
             ${this._glyph(s)}
           </div>`,
         )}
@@ -577,7 +578,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
     }
     const s = sameDay[0];
     const color = s?.color ?? DEFAULT_WASTE_COLOR;
-    return html`<div class="c-icon" style=${`background: ${iconWell(tintOn(this, color, undefined, 22))}; color: ${tintInk(this, color, undefined, 22, 3)};`}>
+    return html`<div class="c-icon" style=${`background: ${iconWell(tintOn(this, color, undefined, TINT.container))}; color: ${tintInk(this, color, undefined, TINT.container, 3)};`}>
       ${this._glyph(s, fallbackIcon)}
     </div>`;
   }
@@ -629,7 +630,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       urgency === "today"
         ? `background: ${accent}; color: ${inkOn(accent, this)};`
         : urgency === "tomorrow"
-          ? `background: ${tintOn(this, accent, undefined, 24)}; color: ${foregroundOn(accent, tintOn(this, accent, undefined, 24), 4.5)};`
+          ? `background: ${tintOn(this, accent, undefined, TINT.strong)}; color: ${foregroundOn(accent, tintOn(this, accent, undefined, TINT.strong), 4.5)};`
           : "";
     // Several bins on one day: a tap asks which one rather than opening the
     // first and leaving the others out of reach.
@@ -781,9 +782,9 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       this,
       isNext ? s.color : "var(--primary-text-color)",
       undefined,
-      isNext ? 8 : 5,
+      isNext ? TINT.subtle : TINT.faint,
     );
-    const iconBgCss = tintOn(this, unknown ? "var(--primary-text-color)" : s.color, undefined, 14);
+    const iconBgCss = tintOn(this, unknown ? "var(--primary-text-color)" : s.color, undefined, TINT.low);
     const rowInkCss = unknown ? "var(--m3p-secondary-text)" : foregroundOn(s.color, rowBgCss, 4.5);
     const iconInkCss = unknown ? "var(--m3p-secondary-text)" : foregroundOn(s.color, iconBgCss);
     return html`

@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -324,7 +325,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, 18);
+    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.container);
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
@@ -478,12 +479,12 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
       label: row.name,
       icon: row.icon,
       iconColor: this._producerColor(),
-      iconBackground: tintOn(this, this._producerColor(), this._config?.producer_opacity, 24),
+      iconBackground: tintOn(this, this._producerColor(), this._config?.producer_opacity, TINT.strong),
       middle: html`<div class="row-name">${row.name}</div>`,
       right: html`<div class="row-value producer-value">${this._formatNumber(row.power)} W</div>`,
       onClick: this._moreInfo(row.entity),
       extraClass: "producer-row",
-      style: `--lr-row-bg: ${tintOn(this, this._producerColor(), this._config?.producer_opacity, 14)};`,
+      style: `--lr-row-bg: ${tintOn(this, this._producerColor(), this._config?.producer_opacity, TINT.low)};`,
     });
   }
 
@@ -494,7 +495,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
       label: row.name,
       icon: row.icon,
       iconColor: this._accentColor(),
-      iconBackground: tintOn(this, this._accentColor(), this._config?.accent_opacity, 20),
+      iconBackground: tintOn(this, this._accentColor(), this._config?.accent_opacity, TINT.container),
       middle: html`<div class="row-name">${row.name}</div>`,
       right: html`<div class="row-value consumer-value">${this._formatNumber(row.power)} W</div>`,
       onClick: this._moreInfo(row.entity),
@@ -512,7 +513,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
       label: row.name,
       icon: "mdi:power-plug-off",
       iconColor: "var(--m3p-secondary-text)",
-      iconBackground: tintOn(this, "var(--primary-text-color)", undefined, 10),
+      iconBackground: tintOn(this, "var(--primary-text-color)", undefined, TINT.subtle),
       middle: html`<div class="row-name idle-name">${row.name}</div>`,
       right: html`<div class="row-value idle-value">${this._formatNumber(row.power)} W</div>`,
       onClick: this._moreInfo(row.entity),

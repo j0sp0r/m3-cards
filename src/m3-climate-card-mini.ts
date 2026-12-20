@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -259,8 +260,8 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
     const color = this._modeColor(boundMode(bound));
     return {
       ink: foregroundColor(this, color),
-      bg: tintOn(this, color, undefined, 22),
-      on: tintInk(this, color, undefined, 22),
+      bg: tintOn(this, color, undefined, TINT.container),
+      on: tintInk(this, color, undefined, TINT.container),
     };
   }
 
@@ -471,26 +472,26 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
     const iconInactiveBg = tintOn(this, 
       iconInactiveColor,
       this._config.icon_inactive_opacity,
-      14,
+      TINT.low,
     );
     const iconActiveBg = tintOn(this, 
       iconActiveColor,
       this._config.icon_active_opacity,
-      22,
+      TINT.container,
     );
     const powerInactiveBg = tintOn(this, 
       powerInactiveColor,
       this._config.power_inactive_opacity,
-      14,
+      TINT.low,
     );
     // power_fill: solid — the button cards' solid icon well: the colour on
     // the button and dark ink on it, rather than a wash with a coloured glyph.
     const solidPower = this._config.power_fill === "solid";
     const powerActiveBg = solidPower
       ? fillColor(this, powerActiveColor)
-      : tintOn(this, powerActiveColor, this._config.power_active_opacity, 30);
-    const minusBg = tintOn(this, minusColor, this._config.minus_opacity, 8);
-    const plusBg = tintOn(this, plusColor, this._config.plus_opacity, 20);
+      : tintOn(this, powerActiveColor, this._config.power_active_opacity, TINT.strong);
+    const minusBg = tintOn(this, minusColor, this._config.minus_opacity, TINT.subtle);
+    const plusBg = tintOn(this, plusColor, this._config.plus_opacity, TINT.container);
 
     const hvacModesRaw: string[] = Array.isArray(attrs.hvac_modes)
       ? attrs.hvac_modes

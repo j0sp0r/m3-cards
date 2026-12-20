@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { stopSwipe } from "./shared/swipe";
 import { customElement, property, state } from "lit/decorators.js";
@@ -799,12 +800,12 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     const ruleColor = this._iconRule()?.color;
     const accent = ruleColor ? resolveThemeColor(ruleColor) : this._accent();
     // Resolved rather than a CSS mix, so the glyph on it can be measured.
-    const iconWellCss = tintOn(this, accent, undefined, 20);
+    const iconWellCss = tintOn(this, accent, undefined, TINT.container);
     // The buttons and the tilt value fall back to the icon colour; with a rule
     // they keep the colour they had without one.
     const baseAccent = this._accent();
     const cssVars = buildCssVars({
-      "cv-accent": ruleColor ? foregroundOn(baseAccent, tintOn(this, baseAccent, undefined, 20)) : undefined,
+      "cv-accent": ruleColor ? foregroundOn(baseAccent, tintOn(this, baseAccent, undefined, TINT.container)) : undefined,
       "m3p-icon-color": foregroundOn(accent, iconWellCss),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,

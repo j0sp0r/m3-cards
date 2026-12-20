@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -551,8 +552,8 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
     const crit = cfg.critical_color ? resolveThemeColor(cfg.critical_color) : AVAILABILITY_CRITICAL_COLOR;
     const ok = cfg.accent_color && cfg.accent_color !== NEW_CARD_ACCENT ? resolveThemeColor(cfg.accent_color) : AVAILABILITY_OK_COLOR;
     const headColor = allOk ? ok : criticalCount ? crit : warn;
-    const warnRow = tintOn(this, warn, undefined, 12);
-    const critRow = tintOn(this, crit, undefined, 14);
+    const warnRow = tintOn(this, warn, undefined, TINT.low);
+    const critRow = tintOn(this, crit, undefined, TINT.low);
     const cssVars = buildCssVars({
       "av-text": textColorCss,
       "av-secondary": secondaryTextColorCss,
@@ -560,17 +561,17 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
       "av-crit": crit,
       "av-ok": ok,
       "av-head": headColor,
-      "av-head-bg": tintOn(this, headColor, undefined, 22),
-      "av-head-fg": foregroundOn(headColor, tintOn(this, headColor, undefined, 22), 3, this),
+      "av-head-bg": tintOn(this, headColor, undefined, TINT.container),
+      "av-head-fg": foregroundOn(headColor, tintOn(this, headColor, undefined, TINT.container), 3, this),
       "av-head-text": foregroundColor(this, headColor),
       "av-warn-row": warnRow,
       "av-crit-row": critRow,
       "av-warn-fg": foregroundOn(warn, warnRow, 4.5, this),
       "av-crit-fg": foregroundOn(crit, critRow, 4.5, this),
-      "av-warn-icon": tintOn(this, warn, undefined, 22),
-      "av-crit-icon": tintOn(this, crit, undefined, 24),
-      "av-ok-bg": tintOn(this, ok, undefined, 20),
-      "av-ok-fg": foregroundOn(ok, tintOn(this, ok, undefined, 20), 4.5, this),
+      "av-warn-icon": tintOn(this, warn, undefined, TINT.container),
+      "av-crit-icon": tintOn(this, crit, undefined, TINT.strong),
+      "av-ok-bg": tintOn(this, ok, undefined, TINT.container),
+      "av-ok-fg": foregroundOn(ok, tintOn(this, ok, undefined, TINT.container), 4.5, this),
       "av-row-h": `${AVAILABILITY_ROW_HEIGHT}px`,
       "av-row-r": `${AVAILABILITY_ROW_RADIUS}px`,
       "av-row-r-in": `${Math.round(AVAILABILITY_ROW_RADIUS_ACTIVE / 2)}px`,

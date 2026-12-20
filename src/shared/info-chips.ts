@@ -1,3 +1,4 @@
+import { TINT } from "./tokens";
 import { css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
 import type { ApplianceChipConfig, HassEntity, HaActionConfig, HomeAssistant, InfoChipHeading } from "../types";
 import {
@@ -167,8 +168,8 @@ function renderInfoChip(cfg: InfoChipConfig, ctx: InfoChipContext): TemplateResu
     "m3a-tile-ink": iconWellsOff(host) ? foregroundColor(host, color) : inkOn(color, host),
     // The tile's well, as the button card's: a wash of the colour carrying the
     // colour as its glyph, and the solid colour with dark or white ink once on.
-    "m3a-well": tintOn(host, color, undefined, 20),
-    "m3a-well-ink": foregroundOn(color, tintOn(host, color, undefined, 20), 3, host),
+    "m3a-well": tintOn(host, color, undefined, TINT.container),
+    "m3a-well-ink": foregroundOn(color, tintOn(host, color, undefined, TINT.container), 3, host),
   });
   const tile = ctx.style === "tile";
   // Anything with an on and an off reads that way, whether or not the tile can

@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -435,7 +436,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
 
     const cssVars = buildCssVars({
       "m3o-accent": accent,
-      "m3o-accent-tint": tintOn(this, accent, cfg.accent_opacity, 18),
+      "m3o-accent-tint": tintOn(this, accent, cfg.accent_opacity, TINT.container),
       "m3o-text": textColorCss,
       "m3o-secondary-text": secondaryTextColorCss,
       "m3o-radius": resolveCornerRadius(cfg.radius ?? DEFAULT_OCCUPANCY_RADIUS, cfg.corners),

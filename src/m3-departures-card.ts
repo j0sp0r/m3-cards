@@ -17,7 +17,7 @@ import {
   TRANSIT_TYPE_ICONS,
   resolveCornerRadius,
 } from "./const";
-import { PALETTE, RADIUS } from "./shared/tokens";
+import { PALETTE, RADIUS, TINT } from "./shared/tokens";
 import {
   buildCssVars,
   foregroundColor,
@@ -251,7 +251,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
 
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const headColor = all[0] ? (all[0].color ?? TRANSIT_TYPE_COLORS[all[0].type]) : ACCENT;
-    const well = tintOn(this, headColor, undefined, 18);
+    const well = tintOn(this, headColor, undefined, TINT.container);
     const vars = buildCssVars({
       "m3p-icon-bg": well,
       "m3p-icon-color": foregroundOn(headColor, well, 3, this),
@@ -260,9 +260,9 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       "m3d-accent": foregroundColor(this, ACCENT),
       "m3d-late": foregroundColor(this, PALETTE.heat),
       "m3d-ok": foregroundColor(this, PALETTE.ok),
-      "m3d-hero-bg": tintOn(this, ACCENT, undefined, 9),
-      "m3d-go-bg": tintOn(this, PALETTE.ok, undefined, 16),
-      "m3d-go-ink": tintInk(this, PALETTE.ok, undefined, 16),
+      "m3d-hero-bg": tintOn(this, ACCENT, undefined, TINT.subtle),
+      "m3d-go-bg": tintOn(this, PALETTE.ok, undefined, TINT.medium),
+      "m3d-go-ink": tintInk(this, PALETTE.ok, undefined, TINT.medium),
     });
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_DEPARTURES_RADIUS, cfg.corners);
 
@@ -348,7 +348,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       >
         <div
           class="hero-icon"
-          style=${`background: ${iconWell(tintOn(this, color, undefined, 22))}; color: ${tintInk(this, color, undefined, 22, 3)};`}
+          style=${`background: ${iconWell(tintOn(this, color, undefined, TINT.container))}; color: ${tintInk(this, color, undefined, TINT.container, 3)};`}
         >
           <ha-icon icon=${this._config!.icon ?? TRANSIT_TYPE_ICONS[d.type]}></ha-icon>
         </div>

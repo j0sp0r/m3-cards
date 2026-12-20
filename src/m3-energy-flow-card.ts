@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import {
   LitElement,
   html,
@@ -795,7 +796,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, textColorCss, this._config.text_opacity, 12);
+    const iconWellCss = tintOn(this, textColorCss, this._config.text_opacity, TINT.low);
     const cssVars = buildCssVars({
       "m3p-accent": homeColor,
       "m3p-icon-color": foregroundOn(textColorCss, iconWellCss),
@@ -1040,7 +1041,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   private _renderNode(node: FlowNodeData, nodeTintOpacity: number | undefined): SVGTemplateResult {
-    const fill = tintOn(this, node.color, nodeTintOpacity, 18);
+    const fill = tintOn(this, node.color, nodeTintOpacity, TINT.container);
     const size = node.size ?? FLOW_NODE_SIZE;
     const half = size / 2;
     const scale = size / FLOW_NODE_SIZE;
@@ -1077,7 +1078,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
    * and sized as a share of its width, it lands in the same spot everywhere.
    */
   private _renderNodeIcon(node: FlowNodeData, viewHeight: number, nodeTintOpacity: number | undefined): TemplateResult {
-    const fill = tintOn(this, node.color, nodeTintOpacity, 18);
+    const fill = tintOn(this, node.color, nodeTintOpacity, TINT.container);
     const size = node.size ?? FLOW_NODE_SIZE;
     const half = size / 2;
     const iconSize = 22 * Math.sqrt(size / FLOW_NODE_SIZE);

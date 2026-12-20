@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { iconWellsOff } from "./shared/icon-well";
 import { LitElement, html, css, nothing, type PropertyValues, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -633,7 +634,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
       ? rawActiveColor
       : rawInactiveColor;
     const sliderFillBg = tintOn(this, color, this._config.color_opacity, 45);
-    const iconBgInactive = tintOn(this, inactiveColor, this._config.inactive_opacity, 8);
+    const iconBgInactive = tintOn(this, inactiveColor, this._config.inactive_opacity, TINT.subtle);
     // Solid turns the pair inside out: the accent goes on the well and the
     // glyph is darkened against it, rather than a wash of accent carrying an
     // accent-coloured glyph. Louder, and the shape that reads first from a
@@ -641,14 +642,14 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
     const solidIcon = this._config.icon_fill === "solid";
     const iconBgActive = solidIcon
       ? fillColor(this, color)
-      : tintOn(this, color, this._config.color_opacity, 20);
+      : tintOn(this, color, this._config.color_opacity, TINT.container);
     // In slider mode the fill runs behind the icon chip; a translucent chip
     // would double-tint over it into a muddy blob. This opaque variant (the
     // same tint mixed into the card surface instead of transparency) covers
     // the fill so the chip reads as its own surface.
     const iconBgActiveSolid = solidIcon
       ? fillColor(this, color)
-      : tintOn(this, color, this._config.color_opacity, 20);
+      : tintOn(this, color, this._config.color_opacity, TINT.container);
     // The glyph sits in the well, so it is measured against the well rather
     // than against the card — otherwise an active button shows an accent icon
     // on an accent-tinted ground and the glyph disappears.

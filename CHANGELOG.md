@@ -39,6 +39,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   percentages: `--m3-tone-low` (4 %), `--m3-tone` (6 %), `--m3-tone-high`
   (8 %) and `--m3-tone-highest` (12 %). Rows, wells and chips that were a
   shade apart now match, and a theme can set any level for every card at once.
+- **Accent tints follow one scale** (`TINT` in `shared/tokens.ts`: 5, 8, 12,
+  16, 20, 28 %) instead of two dozen percentages: icon wells, pills and
+  chips that carry the same role carry the same strength in every card.
 
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,

@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -730,7 +731,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     const radius = resolveCornerRadius(this._config.radius ?? DEFAULT_LIGHTS_OVERVIEW_RADIUS, this._config.corners);
     const animClass = shouldAnimate(this._config.animation) ? "" : "no-animations";
 
-    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, 12);
+    const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.low);
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
@@ -974,7 +975,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
           : ""} ${on ? "is-on" : ""} ${this._pressedKey === tile.key ? "pressed" : ""} ${this._config?.shape_by_state === true
           ? "shaped"
           : ""} ${slider ? `slider-tile ${SWIPE_PLUGIN_SKIP}` : ""} ${slider && this._config?.slider_direction === "vertical" ? "vertical" : ""}"
-        style=${`--tile-color: ${color}; --tile-ink: ${tintInk(this, color, this._config?.tile_tint_opacity, on && !slider ? 20 : 10, 3)}; background: ${tintOn(this, color, this._config?.tile_tint_opacity, on && !slider ? 20 : 10)};${
+        style=${`--tile-color: ${color}; --tile-ink: ${tintInk(this, color, this._config?.tile_tint_opacity, on && !slider ? TINT.container : TINT.subtle, 3)}; background: ${tintOn(this, color, this._config?.tile_tint_opacity, on && !slider ? TINT.container : TINT.subtle)};${
           slider ? ` --fill: ${tintOn(this, color, undefined, 34)};` : ""
         }`}
         role="button"

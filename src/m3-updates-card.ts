@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -477,7 +478,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
 
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
-    const iconWellCss = tintOn(this, statusColor, this._config.accent_opacity, 18);
+    const iconWellCss = tintOn(this, statusColor, this._config.accent_opacity, TINT.container);
     const cssVars = buildCssVars({
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -485,8 +486,8 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       "m3p-icon-bg": iconWellCss,
       "upd-status": statusColor,
       "upd-accent": updColor,
-      "upd-core-bg": tintOn(this, updColor, undefined, 9),
-      "upd-core-icon-bg": tintOn(this, updColor, undefined, 20),
+      "upd-core-bg": tintOn(this, updColor, undefined, TINT.subtle),
+      "upd-core-icon-bg": tintOn(this, updColor, undefined, TINT.container),
       // Fills keep the accent; these twins carry it where it is text.
       ...foregroundVars(this, {
         "m3p-icon-color": statusColor,
@@ -618,7 +619,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
     if (days === undefined) {
       return html`<div
         class="backup-chip"
-        style=${`background: ${tintOn(this, UPDATES_COLOR_BACKUP_MISSING, undefined, 20)}; color: ${tintInk(this, UPDATES_COLOR_BACKUP_MISSING, undefined, 20)};`}
+        style=${`background: ${tintOn(this, UPDATES_COLOR_BACKUP_MISSING, undefined, TINT.container)}; color: ${tintInk(this, UPDATES_COLOR_BACKUP_MISSING, undefined, TINT.container)};`}
         @click=${this._moreInfo(this._config.backup_entity)}
       >
         <ha-icon icon="mdi:backup-restore"></ha-icon>
@@ -634,7 +635,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
           : this._t("updates_backup_days_ago").replace("{n}", String(days));
     return html`<div
       class="backup-chip"
-      style=${`background: ${tintOn(this, color, undefined, 20)}; color: ${tintInk(this, color, undefined, 20)};`}
+      style=${`background: ${tintOn(this, color, undefined, TINT.container)}; color: ${tintInk(this, color, undefined, TINT.container)};`}
       @click=${this._moreInfo(this._config.backup_entity)}
     >
       <ha-icon icon="mdi:backup-restore"></ha-icon>
@@ -757,7 +758,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         @click=${this._moreInfo(row.entity)}
         @keydown=${activateOnKey(this._moreInfo(row.entity))}
       >
-        <div class="row-icon" style=${`background: ${iconWell(tintOn(this, color, undefined, 20))}; color: ${tintInk(this, color, undefined, 20, 3)};`}>
+        <div class="row-icon" style=${`background: ${iconWell(tintOn(this, color, undefined, TINT.container))}; color: ${tintInk(this, color, undefined, TINT.container, 3)};`}>
           ${row.picture
             ? html`<img src=${row.picture} alt="" />`
             : html`<ha-icon icon=${GROUP_ICONS[row.group]}></ha-icon>`}
@@ -786,7 +787,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
               class="row-btn accent"
               ?disabled=${row.inProgress}
               title=${this._t("updates_install")}
-              style=${`background: ${tintOn(this, color, undefined, 22)}; color: ${tintInk(this, color, undefined, 22)};`}
+              style=${`background: ${tintOn(this, color, undefined, TINT.container)}; color: ${tintInk(this, color, undefined, TINT.container)};`}
               @click=${(e: Event) => {
                 e.stopPropagation();
                 this._install(row);

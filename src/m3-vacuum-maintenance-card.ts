@@ -50,7 +50,7 @@ import { formatNumber } from "./shared/formatting";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { hassChangeMatters } from "./shared/should-update";
-import { PALETTE } from "./shared/tokens";
+import { PALETTE, TINT } from "./shared/tokens";
 import { TemplatedCard } from "./shared/templated-card";
 import { discoverVacuum, type DiscoveredVacuum } from "./shared/vacuum";
 import {
@@ -337,7 +337,7 @@ export class M3VacuumMaintenanceCard
     return html`
       <ha-card
         style=${(() => {
-          const iconBg = tintOn(this, accent, this._config!.accent_opacity, 14);
+          const iconBg = tintOn(this, accent, this._config!.accent_opacity, TINT.low);
           return (
             `--m3vm-accent: ${accent}; --m3vm-icon-bg: ${iconBg}; ` +
             `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${accent}; ` +

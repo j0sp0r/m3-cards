@@ -1,4 +1,4 @@
-import { RADIUS } from "./shared/tokens";
+import { RADIUS, TINT } from "./shared/tokens";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { CardFold } from "./shared/card-fold";
 import { stateFill, stateRadius } from "./shared/state-shape";
@@ -899,7 +899,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
     return html`
       <ha-card
-        style=${`--m3-mode-color: ${v.modeColor}; --m3-icon-color: ${v.iconColor}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-bg: ${tintOn(this, v.iconColor, config.icon_opacity, 18)}; --m3-plus-bg: ${tintOn(this, plusColor, config.plus_opacity, 20)}; --m3-minus-bg: ${tintOn(this, minusColor, config.minus_opacity, 8)}; border-radius: ${v.radius};`}
+        style=${`--m3-mode-color: ${v.modeColor}; --m3-icon-color: ${v.iconColor}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-bg: ${tintOn(this, v.iconColor, config.icon_opacity, TINT.container)}; --m3-plus-bg: ${tintOn(this, plusColor, config.plus_opacity, TINT.container)}; --m3-minus-bg: ${tintOn(this, minusColor, config.minus_opacity, TINT.subtle)}; border-radius: ${v.radius};`}
         class=${v.dimUnavailable ? "unavailable" : ""}
       >
         <div
@@ -1310,7 +1310,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
     return html`
       <ha-card
-        style=${`--m3-mode-color: ${v.modeColor}; --m3-icon-color: ${v.iconColor}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-bg: ${tintOn(this, v.iconColor, config.icon_opacity, 8)}; --m3-plus-bg: ${tintOn(this, plusColor, config.plus_opacity, 20)}; --m3-minus-bg: ${tintOn(this, minusColor, config.minus_opacity, 8)}; --m3-setpoint-bg: ${setpoint.bg}; --m3-setpoint-ink: ${setpoint.ink}; --m3-setpoint-line: ${setpoint.line}; --m3-mode-pill-bg: ${modePill.bg}; --m3-mode-pill-ink: ${modePill.ink}; --m3-mode-pill-line: ${modePill.line}; --m3-hero-ink: ${heroInk}; border-radius: ${v.radius};`}
+        style=${`--m3-mode-color: ${v.modeColor}; --m3-icon-color: ${v.iconColor}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-bg: ${tintOn(this, v.iconColor, config.icon_opacity, TINT.subtle)}; --m3-plus-bg: ${tintOn(this, plusColor, config.plus_opacity, TINT.container)}; --m3-minus-bg: ${tintOn(this, minusColor, config.minus_opacity, TINT.subtle)}; --m3-setpoint-bg: ${setpoint.bg}; --m3-setpoint-ink: ${setpoint.ink}; --m3-setpoint-line: ${setpoint.line}; --m3-mode-pill-bg: ${modePill.bg}; --m3-mode-pill-ink: ${modePill.ink}; --m3-mode-pill-line: ${modePill.line}; --m3-hero-ink: ${heroInk}; border-radius: ${v.radius};`}
         class=${v.dimUnavailable ? "unavailable" : ""}
       >
         <div
