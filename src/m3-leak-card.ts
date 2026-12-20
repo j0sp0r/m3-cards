@@ -614,7 +614,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         align-items: center;
         gap: 12px;
         padding: 13px;
-        border-radius: 22px;
+        border-radius: 20px;
         background: color-mix(in srgb, var(--m3p-icon-color) 14%, var(--ha-card-background, var(--card-background-color)));
       }
       .banner.alarm {
@@ -624,7 +624,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         flex-shrink: 0;
         width: 48px;
         height: 48px;
-        border-radius: 17px;
+        border-radius: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -759,10 +759,15 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+      /* One line, like the name: in a narrow column "last seen 12 hours ago"
+         wrapped word by word and spilled out of the fixed-height row. */
       .lr-sub {
         font-size: 11px;
         opacity: 0.55;
         color: var(--m3p-secondary-text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .lr-sub.stale {
         color: var(--leak-stale-fg, var(--leak-stale));
@@ -811,7 +816,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         width: 100%;
         height: 44px;
         border: none;
-        border-radius: 14px;
+        border-radius: 16px;
         cursor: pointer;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-secondary-text);
