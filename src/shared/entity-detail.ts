@@ -3,9 +3,9 @@ import type { DetailMode, DetailModeConfig } from "../types";
 // The one door to an entity's detail view.
 //
 // Every card opens "details" through here instead of firing `hass-more-info`
-// itself, so what that means is decided in one place: Home Assistant's
-// more-info dialog by default, the suite's own detail sheet for a card whose
-// config says `detail_mode: sheet`. `entity-detail.test.ts` fails if a card
+// itself, so what that means is decided in one place: the suite's own detail
+// sheet by default (since 3.0), Home Assistant's more-info dialog for a card
+// whose config says `detail_mode: more_info`. `entity-detail.test.ts` fails if a card
 // goes back to dispatching the event directly.
 //
 // The sheet is not imported here. It is a Lit element that pulls in a whole
@@ -48,7 +48,9 @@ export function closeSheetOf(host: HTMLElement): void {
  */
 export function detailModeOf(host: EventTarget): DetailMode {
   const mode: unknown = (host as { _config?: DetailModeConfig })._config?.detail_mode;
-  return mode === "sheet" ? "sheet" : "more_info";
+  // The M3 sheet by default since 3.0; Home Assistant's dialog only when the
+  // card asks for it. Anything else in a hand-written YAML means the default.
+  return mode === "more_info" ? "more_info" : "sheet";
 }
 
 export function openEntityDetail(host: EventTarget, entityId: string | undefined): void {

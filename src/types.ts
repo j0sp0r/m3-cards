@@ -5651,8 +5651,8 @@ export type DetailMode = "more_info" | "sheet";
 
 /**
  * Every card that opens an entity's details takes `detail_mode`: `more_info`
- * (Home Assistant's dialog, the default) or `sheet` (the suite's own detail
- * sheet). The cards that never open details — the list is
+ * (Home Assistant's dialog) or `sheet` (the suite's own detail sheet, the
+ * default since 3.0). The cards that never open details — the list is
  * `NO_DETAIL_CARDS` in shared/appearance-editor.ts — do not extend this.
  */
 export interface DetailModeConfig {

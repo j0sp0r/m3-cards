@@ -38,7 +38,7 @@ states:
   - { label: Closed, icon: mdi:door-closed }
 ```
 
-A tap opens the entity's details, Home Assistant's dialog or, with `detail_mode: sheet`, the M3 detail sheet (#162); `tap_action` and `hold_action` change that.
+A tap opens the entity's details, the M3 detail sheet or, with `detail_mode: more_info`, Home Assistant's dialog (#162); `tap_action` and `hold_action` change that.
 
 <details>
 <summary>Configuration, examples & options</summary>
@@ -54,7 +54,7 @@ A tap opens the entity's details, Home Assistant's dialog or, with `detail_mode:
 | `show_state` | boolean | `true` | The value |
 | `show_icon` | boolean | `true` | The icon well |
 | `states` | list | – | Per-state `label`, `icon` and `color`, matched by `value`, `regex`, `above` or `below` |
-| `detail_mode` | string | `more_info` | `sheet` opens the M3 detail sheet instead of Home Assistant's dialog |
+| `detail_mode` | string | `sheet` | `more_info` opens Home Assistant's dialog instead of the M3 detail sheet |
 | `tap_action` | action | `more-info` | On a tap |
 | `hold_action` | action | – | On a long press |
 

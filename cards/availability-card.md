@@ -123,7 +123,7 @@ again. The message can be your own, with `{geraet}` for the device and
 | `notify_title` / `notify_message` | string | – | Your own title and offline text (`{geraet}`, `{minuten}`) |
 | `warn_color` / `critical_color` | string | amber / red | The two state colours |
 | `accent_color` | string | green | The "All online" colour |
-| `detail_mode` | `sheet` \| `more_info` | `more_info` | For users without admin rights a tap opens the device's main entity; admins go to the device page |
+| `detail_mode` | `sheet` \| `more_info` | `sheet` | For users without admin rights a tap opens the device's main entity; admins go to the device page |
 | `glass_background`, `radius`, `corners`, `text_color`, `secondary_text_color`, `card_background`, `animation` | | | As on every card |
 
 A tap on a row opens the device page in Home Assistant's settings for an

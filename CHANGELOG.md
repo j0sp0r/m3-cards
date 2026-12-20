@@ -8,6 +8,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **The M3 detail sheet is the default.** A tap that would open Home
+  Assistant's more-info dialog now opens the suite's own detail sheet on every
+  card, without `detail_mode` set. `detail_mode: more_info` keeps the dialog;
+  entities the sheet cannot show (updates, buttons, scripts, scenes) open the
+  dialog as before.
 - **An action's `confirmation` asks in the cards' own dialog** instead of the
   browser's plain confirm box: the question as the title, Cancel and Confirm,
   in the theme's colours and the user's language. Every card that runs

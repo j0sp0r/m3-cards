@@ -140,7 +140,7 @@ tape" player shared in #97, which in turn builds on
 
 `custom_buttons` puts buttons beside the playback controls: an icon and a
 `tap_action` each. With `show_in: details` or `both` a button also shows in
-the detail sheet (`detail_mode: sheet`).
+the detail sheet (`detail_mode: sheet`, the default).
 
 ```yaml
 type: custom:m3-media-card

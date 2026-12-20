@@ -190,7 +190,7 @@ export function renderDetailModeField(params: DetailModeFieldParams): TemplateRe
   return html`
     <ha-form
       .hass=${hass}
-      .data=${{ detail_mode: config.detail_mode ?? "more_info" }}
+      .data=${{ detail_mode: config.detail_mode ?? "sheet" }}
       .schema=${[
         {
           name: "detail_mode",
@@ -198,8 +198,8 @@ export function renderDetailModeField(params: DetailModeFieldParams): TemplateRe
             select: {
               mode: "dropdown",
               options: [
-                { value: "more_info", label: localize("editor_detail_mode_more_info", language) },
                 { value: "sheet", label: localize("editor_detail_mode_sheet", language) },
+                { value: "more_info", label: localize("editor_detail_mode_more_info", language) },
               ],
             },
           },
@@ -209,7 +209,7 @@ export function renderDetailModeField(params: DetailModeFieldParams): TemplateRe
       .computeHelper=${() => localize("editor_detail_mode_helper", language)}
       @value-changed=${onValueChanged}
     ></ha-form>
-    ${config.detail_mode === "sheet" && sheetMayShowLight(config) ? renderSheetLightField(params) : nothing}
+    ${config.detail_mode !== "more_info" && sheetMayShowLight(config) ? renderSheetLightField(params) : nothing}
   `;
 }
 

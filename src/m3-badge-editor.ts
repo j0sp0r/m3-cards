@@ -73,7 +73,7 @@ export class M3BadgeEditor extends LitElement {
     const next = { ...this._config, ...(ev.detail.value as Record<string, unknown>) } as M3BadgeConfig;
     for (const key of ["name", "icon", "color"] as const) if (!next[key]) delete next[key];
     if (next.layout === "stacked") delete next.layout;
-    if (next.detail_mode === "more_info") delete next.detail_mode;
+    if (next.detail_mode === "sheet") delete next.detail_mode;
     for (const key of ["show_name", "show_state", "show_icon"] as const) if (next[key] === true) delete next[key];
     this._config = next;
     fireEvent(this, "config-changed", { config: next });

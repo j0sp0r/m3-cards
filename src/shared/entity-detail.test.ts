@@ -61,11 +61,18 @@ describe("openEntityDetail", () => {
     openEntityDetail(host, "update.core");
     expect(fired).toHaveBeenCalledTimes(1);
 
-    // No option set: the sheet is never asked.
+    // No option set: the sheet is the default since 3.0.
     const plain = new EventTarget();
     plain.addEventListener("hass-more-info", fired);
     openEntityDetail(plain, "sensor.y");
-    expect(opened).not.toContain("sensor.y");
+    expect(opened).toContain("sensor.y");
+    expect(fired).toHaveBeenCalledTimes(1);
+
+    // `more_info` opts out: the sheet is never asked.
+    const dialog = Object.assign(new EventTarget(), { _config: { detail_mode: "more_info" } });
+    dialog.addEventListener("hass-more-info", fired);
+    openEntityDetail(dialog, "sensor.z");
+    expect(opened).not.toContain("sensor.z");
     expect(fired).toHaveBeenCalledTimes(2);
   });
 

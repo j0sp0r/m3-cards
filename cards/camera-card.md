@@ -382,7 +382,7 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `live_idle_timeout` | number | `60` | Seconds without a touch before live stops |
 | `live_audio` | string | `off` | `off`, `button` (speaker button, starts muted) or `on` (sound when started by a tap) |
 | `snapshot_refresh` | number | `10` | Seconds between stills at rest; `0` only on an event |
-| `detail_mode` | `more-info` \| `sheet` | `more-info` | Where the camera and event details open |
+| `detail_mode` | `more_info` \| `sheet` | `sheet` | Where the camera and event details open |
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message` | — | — | The notification above. Off until switched on in the editor. |
 | `notify_detections` | boolean | `false` | Also notify for a person or a parcel |
 | `notify_cooldown` | number | `5` | Minutes between two detection messages |

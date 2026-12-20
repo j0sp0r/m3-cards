@@ -300,7 +300,7 @@ actions:
 | `devices` | list | – | Feeders, litter boxes, fountains, see above |
 | `collapsible` | boolean | `false` | A chevron in the header that folds the card |
 | `default_collapsed` | boolean | `false` | Start folded |
-| `detail_mode` | string | `more_info` | `sheet` opens the M3 detail sheet instead of Home Assistant's dialog |
+| `detail_mode` | string | `sheet` | `more_info` opens Home Assistant's dialog instead of the M3 detail sheet |
 | `show_header` | boolean | `true` | The header |
 | `glass_background` | boolean | `true` | Frosted glass |
 | `radius` | number | `28` | The card's corner radius |

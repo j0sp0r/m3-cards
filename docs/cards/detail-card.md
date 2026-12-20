@@ -16,9 +16,10 @@ the same device, and a tap on one steps the view to it.
 
 <img src="../images/detail-card.png" alt="M3 Detail Card — an outdoor temperature over 24 hours, a band behind the curve keeps the short peaks" width="440">
 
-The same view can replace Home Assistant's more-info dialog for the suite's
-own cards: set `detail_mode: sheet` on a card, and a tap that would have
-opened more-info opens this as a bottom sheet instead. The sheet is frosted
+The same view replaces Home Assistant's more-info dialog for the suite's own
+cards: a tap that would have opened more-info opens this as a bottom sheet
+instead. Since 3.0 that is the default; `detail_mode: more_info` on a card
+keeps Home Assistant's dialog. The sheet is frosted
 glass like the card it opened from; a card with `glass_background: false`
 opens a solid one.
 
@@ -47,13 +48,13 @@ the whole frontend. What there is, in order of how much it reaches:
 
 | Way | Reaches | Needs |
 | --- | --- | --- |
-| **`detail_mode: sheet`** on any M3 card | Every tap in that card that would open more-info | Nothing |
+| **`detail_mode: sheet`** on any M3 card (the default) | Every tap in that card that would open more-info | Nothing |
 | **The card itself** in a popup — browser_mod, bubble-card, or the suite's own `popup` with `mode: custom` | Any card that can open such a popup, the suite's or not | The popup's integration |
 | **The card on a dashboard** | A view of its own, for one entity | Nothing |
 
 `detail_mode` is in the appearance section of every M3 editor whose card
-can open details. It defaults to `more_info`, so nothing changes until it is
-set. Entities the view has nothing for keep opening the dialog: an `update`
+can open details. It defaults to `sheet` since 3.0 (before, to `more_info`).
+Entities the view has nothing for keep opening the dialog: an `update`
 (its release notes live there), a button, a script or a scene.
 
 `detail_options` hands the sheet's card options of its own, as on this card.
@@ -176,6 +177,6 @@ And on every other M3 card that can open details:
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `detail_mode` | `more_info` \| `sheet` | `more_info` | What a tap that would open more-info opens |
+| `detail_mode` | `more_info` \| `sheet` | `sheet` | What a tap that would open more-info opens |
 
 </details>
