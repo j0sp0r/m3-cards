@@ -19,7 +19,7 @@ import {
   initAppearanceState,
   radiusPresetPatch,
   cornerPresetPatch,
-  renderAppearanceSection,
+  renderAppearanceSection, renderAnimationPanel,
   type AppearanceState,
 } from "./shared/appearance-editor";
 
@@ -322,6 +322,7 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
           this._displaySchema(),
           (e) => this._valueChanged(e),
         )}
+        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
         ${renderAppearanceSection({
           hass: this.hass,
           language: this._language,

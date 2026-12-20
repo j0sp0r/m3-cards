@@ -1,3 +1,4 @@
+import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -245,6 +246,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
   }
 
   public setConfig(config: M3LightsOverviewCardConfig): void {
+    config = filterAliases(config, "include_labels");
     this._config = {
       glass_background: true,
       animation: "auto",

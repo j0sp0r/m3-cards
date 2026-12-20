@@ -1,3 +1,4 @@
+import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -133,6 +134,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public setConfig(config: M3OpeningsCardConfig): void {
+    config = filterAliases(config, "include_label");
     this._fold.configure(config, foldKey(config));
     if (!config) throw new Error("m3-openings-card: " + localizeConfigError("config_invalid", this.hass));
     // As on the battery card: no list means "find them", a list means "these".

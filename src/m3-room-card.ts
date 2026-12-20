@@ -1,3 +1,4 @@
+import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { foldEaseMs } from "./shared/fold-arrow";
 import { springTransition } from "./shared/motion";
@@ -216,6 +217,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   public setConfig(config: M3RoomCardConfig): void {
+    config = filterAliases(config, "include_labels", "excluded_entities");
     if (!config.area) throw new Error("m3-room-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "area"));
     this._config = { glass_background: true, animation: "auto", show_sensors: true, ...config };
     this._folded = this._config.collapsible ? readCollapsed(this.hass, this._foldTarget) : false;

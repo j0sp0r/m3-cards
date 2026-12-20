@@ -1,3 +1,4 @@
+import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
@@ -122,6 +123,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _rowRects?: Map<string, DOMRect>;
 
   public setConfig(config: M3PlantCardConfig): void {
+    config = filterAliases(config, "include_label");
     if (!config) throw new Error("Invalid configuration");
     this._config = config;
     this._discoverKey = undefined;

@@ -162,6 +162,18 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   press (chip buttons, scenes, multi-graph series, waste pickups) are 36px.
   Single-line list rows are 52px (updates, supply, status, to-do) and every
   list row has the same corner.
+- **Every editor offers `animation`.** Twenty-two editors had no field for it
+  although every card reads it, among them alarm, availability, camera,
+  doorbell, departures, dynamic tariff, heading, heating, lock, nav, network,
+  pet, plant, printer, router, solar battery, tariff, timer and vacuum
+  maintenance.
+- **The December cards' editors gain the appearance section**: departures,
+  heating, timer, doorbell and pet now set the radius, single corners, the
+  detail view and haptics without YAML; their glass switch moves there.
+- **Filter options accept both spellings**: `include_label` and
+  `include_labels` (and `exclude_…`), `include_areas`/`include_floors` beside
+  `include_area`/`include_floor`, `excluded_entities` beside
+  `exclude_entities`. Nothing is renamed; existing YAML keeps working.
 - **Compact layouts share their sizes**: a pill is 50px and a row 70px tall in
   the plant, waste, solar battery and dynamic tariff cards.
 

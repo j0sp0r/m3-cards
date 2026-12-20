@@ -1,3 +1,4 @@
+import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -124,6 +125,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public setConfig(config: M3PresenceCardConfig): void {
+    config = filterAliases(config, "include_label");
     this._fold.configure(config, foldKey(config));
     this._config = {
       glass_background: true,

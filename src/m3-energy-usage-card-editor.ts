@@ -26,7 +26,7 @@ import {
   initAppearanceState,
   radiusPresetPatch,
   cornerPresetPatch,
-  renderAppearanceSection,
+  renderAppearanceSection, renderAnimationPanel,
   type AppearanceState,
 } from "./shared/appearance-editor";
 
@@ -306,6 +306,7 @@ export class M3EnergyUsageCardEditor extends LitElement implements LovelaceCardE
             ></ha-form>
           </div>
         </ha-expansion-panel>
+        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
         ${renderAppearanceSection({
           hass: this.hass,
           language: this._language,

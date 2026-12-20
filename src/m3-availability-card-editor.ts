@@ -35,7 +35,7 @@ import {
   initAppearanceState,
   radiusPresetPatch,
   cornerPresetPatch,
-  renderAppearanceSection,
+  renderAppearanceSection, renderAnimationPanel,
   type AppearanceState,
 } from "./shared/appearance-editor";
 
@@ -419,6 +419,7 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
         ${this._panel("editor_avail_stale", "mdi:clock-alert-outline", stale, this._staleSchema(), (e) => this._valueChanged(e), false, this._t("editor_avail_stale_hint"))}
         ${this._panel("editor_avail_display", "mdi:view-dashboard-outline", display, this._displaySchema(), (e) => this._valueChanged(e))}
         ${this._renderNotify()}
+        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
         ${renderAppearanceSection({
           hass: this.hass,
           language: this._language,

@@ -18,7 +18,7 @@ import {
   NAV_SIZE_MIN,
 } from "./const";
 import { dashboardViews, viewPath, type LovelaceViewLike } from "./shared/dashboard-views";
-import { renderDetailModeField } from "./shared/appearance-editor";
+import { renderAnimationPanel, renderDetailModeField } from "./shared/appearance-editor";
 import { localize, type TranslationKey } from "./localize";
 import { SLIDE_IN_MS } from "./shared/nav-swipe";
 import {
@@ -1752,6 +1752,8 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               </ha-expansion-panel>
             `
           : nothing}
+
+        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config!, onValueChanged: this._rootChanged })}
 
         <ha-expansion-panel outlined .header=${this._t("editor_nav_appearance")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>

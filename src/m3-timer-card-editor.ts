@@ -1,15 +1,19 @@
+import { DEFAULT_TIMER_RADIUS } from "./const";
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3TimerCardConfig } from "./types";
 import { localize, type TranslationKey } from "./localize";
+import { initAppearanceState, renderSimpleAppearance, type AppearanceState } from "./shared/appearance-editor";
 import { fireEvent, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 
 @customElement("m3-timer-card-editor")
 export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<M3TimerCardConfig> {
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: M3TimerCardConfig;
+  @state() private _appearance: AppearanceState = { showCustomRadius: false, showCorners: false, cornerCustom: {} };
 
   public setConfig(config: M3TimerCardConfig): void {
+    this._appearance = initAppearanceState(config, DEFAULT_TIMER_RADIUS);
     this._config = config;
   }
 
@@ -43,7 +47,6 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
           },
         },
       },
-      { name: "glass_background", selector: { boolean: {} } },
     ];
   }
 
@@ -85,7 +88,6 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
       hide_when_empty: c.hide_when_empty ?? false,
       show_header: c.show_header ?? true,
       wave_style: c.wave_style ?? "wavy",
-      glass_background: c.glass_background ?? true,
     };
     return html`
       <ha-form
@@ -96,6 +98,20 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
         @value-changed=${this._valueChanged}
       ></ha-form>
       <p class="hint">${this._t("editor_timer_hint")}</p>
+      ${renderSimpleAppearance({
+        hass: this.hass,
+        language: this._language,
+        config: this._config,
+        defaultRadius: DEFAULT_TIMER_RADIUS,
+        state: this._appearance,
+        setState: (state) => (this._appearance = state),
+        write: (config) => {
+          this._config = config as M3TimerCardConfig;
+          fireEvent(this, "config-changed", { config: this._config });
+        },
+        computeLabel: this._computeLabel,
+        onValueChanged: this._valueChanged.bind(this),
+      })}
     `;
   }
 

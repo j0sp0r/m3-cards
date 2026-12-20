@@ -18,7 +18,7 @@ import {
   initAppearanceState,
   radiusPresetPatch,
   cornerPresetPatch,
-  renderAppearanceSection,
+  renderAppearanceSection, renderAnimationPanel,
   type AppearanceState,
 } from "./shared/appearance-editor";
 import {
@@ -490,6 +490,8 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
         </ha-expansion-panel>
+
+        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
 
         ${renderAppearanceSection({
           hass: this.hass,

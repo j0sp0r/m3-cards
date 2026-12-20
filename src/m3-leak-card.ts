@@ -1,3 +1,4 @@
+import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -98,6 +99,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
   private _discoverInFlight = false;
 
   public setConfig(config: M3LeakCardConfig): void {
+    config = filterAliases(config, "include_label");
     this._fold.configure(config, foldKey(config));
     this._config = config;
   }

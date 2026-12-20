@@ -16,7 +16,7 @@ import {
   initAppearanceState,
   radiusPresetPatch,
   cornerPresetPatch,
-  renderAppearanceSection,
+  renderAppearanceSection, renderAnimationPanel,
   type AppearanceState,
 } from "./shared/appearance-editor";
 
@@ -603,6 +603,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
             <p class="hint">${notifyTokenHint(this._language, ["kamera", "ereignis"])}</p>
           `,
         )}
+        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
         ${renderAppearanceSection({
           hass: this.hass,
           language: this._language,

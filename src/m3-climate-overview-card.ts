@@ -1,3 +1,4 @@
+import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues, type TemplateResult } from "lit";
@@ -194,6 +195,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
   }
 
   public setConfig(config: M3ClimateOverviewCardConfig): void {
+    config = filterAliases(config, "include_labels");
     this._config = {
       glass_background: true,
       animation: "auto",

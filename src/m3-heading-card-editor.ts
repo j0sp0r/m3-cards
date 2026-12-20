@@ -1,5 +1,5 @@
 import { LitElement, html, css, nothing } from "lit";
-import { renderHapticsField } from "./shared/appearance-editor";
+import { renderAnimationPanel, renderHapticsField } from "./shared/appearance-editor";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -279,6 +279,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
               </ha-expansion-panel>
             `
           : nothing}
+        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged })}
       </div>
     `;
   }

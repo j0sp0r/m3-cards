@@ -1,3 +1,4 @@
+import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -178,6 +179,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
   }
 
   public setConfig(config: M3TopConsumersCardConfig): void {
+    config = filterAliases(config, "include_label");
     this._fold.configure(config, foldKey(config));
     this._config = {
       glass_background: true,

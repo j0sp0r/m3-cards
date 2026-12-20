@@ -1,7 +1,9 @@
+import { DEFAULT_DEPARTURES_RADIUS } from "./const";
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3DeparturesCardConfig } from "./types";
 import { localize, type TranslationKey } from "./localize";
+import { initAppearanceState, renderSimpleAppearance, type AppearanceState } from "./shared/appearance-editor";
 import { fireEvent, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { PRESETS, TRANSIT_TYPES } from "./shared/transit";
 
@@ -21,8 +23,10 @@ const LIST_FIELDS = ["lines", "exclude_destinations"] as const;
 export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEditor<M3DeparturesCardConfig> {
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: M3DeparturesCardConfig;
+  @state() private _appearance: AppearanceState = { showCustomRadius: false, showCorners: false, cornerCustom: {} };
 
   public setConfig(config: M3DeparturesCardConfig): void {
+    this._appearance = initAppearanceState(config, DEFAULT_DEPARTURES_RADIUS);
     this._config = config;
   }
 
@@ -104,7 +108,6 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       { name: "show_delay", selector: { boolean: {} } },
       { name: "show_notes", selector: { boolean: {} } },
       { name: "show_arrival_options", selector: { boolean: {} } },
-      { name: "glass_background", selector: { boolean: {} } },
     ];
   }
 
@@ -195,7 +198,6 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       show_delay: c.show_delay ?? true,
       show_notes: c.show_notes ?? true,
       show_arrival_options: c.show_arrival_options ?? false,
-      glass_background: c.glass_background ?? true,
     };
     return html`
       <ha-form
@@ -206,6 +208,20 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
         @value-changed=${this._valueChanged}
       ></ha-form>
       <p class="hint">${this._t("editor_departures_hint")}</p>
+      ${renderSimpleAppearance({
+        hass: this.hass,
+        language: this._language,
+        config: this._config,
+        defaultRadius: DEFAULT_DEPARTURES_RADIUS,
+        state: this._appearance,
+        setState: (state) => (this._appearance = state),
+        write: (config) => {
+          this._config = config as M3DeparturesCardConfig;
+          fireEvent(this, "config-changed", { config: this._config });
+        },
+        computeLabel: this._computeLabel,
+        onValueChanged: this._valueChanged.bind(this),
+      })}
     `;
   }
 

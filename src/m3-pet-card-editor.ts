@@ -1,3 +1,5 @@
+import { initAppearanceState, renderSimpleAppearance, type AppearanceState } from "./shared/appearance-editor";
+import { DEFAULT_PET_RADIUS } from "./const";
 import { LitElement, html, css, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3PetCardConfig, PetDeviceConfig, PetFoodConfig, PetSlotConfig, PetTaskConfig } from "./types";
@@ -21,10 +23,12 @@ type Moved = CustomEvent<{ oldIndex: number; newIndex: number }>;
 export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3PetCardConfig> {
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: M3PetCardConfig;
+  @state() private _appearance: AppearanceState = { showCustomRadius: false, showCorners: false, cornerCustom: {} };
   @state() private _creating = false;
 
   public setConfig(config: M3PetCardConfig): void {
     this._config = config;
+    this._appearance = initAppearanceState(config, DEFAULT_PET_RADIUS);
     // The automation's id is fixed the first time the editor sees the card, so
     // renaming the card or swapping a helper later keeps the same automation.
     if (!config.notify_automation_id && this.hass) {
@@ -560,14 +564,12 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
         this._form(
           {
             show_header: c.show_header !== false,
-            glass_background: c.glass_background !== false,
             collapsible: c.collapsible === true,
             default_collapsed: c.default_collapsed === true,
             scroll_on_expand: c.scroll_on_expand === true,
           },
           [
             { name: "show_header", selector: { boolean: {} } },
-            { name: "glass_background", selector: { boolean: {} } },
             // The chevron sits in the header: no header, nothing to fold with.
             ...(c.show_header !== false ? [{ name: "collapsible", selector: { boolean: {} } }] : []),
             ...(c.show_header !== false && c.collapsible
@@ -582,7 +584,6 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
             const folds = v.collapsible && v.show_header;
             this._patch({
               show_header: v.show_header ? undefined : false,
-              glass_background: v.glass_background ? undefined : false,
               collapsible: folds ? true : undefined,
               default_collapsed: folds && v.default_collapsed ? true : undefined,
               scroll_on_expand: folds && v.scroll_on_expand ? true : undefined,
@@ -590,6 +591,21 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
           },
         ),
       )}
+      ${renderSimpleAppearance({
+        hass: this.hass,
+        language: this._language,
+        config: c,
+        defaultRadius: DEFAULT_PET_RADIUS,
+        state: this._appearance,
+        setState: (state) => (this._appearance = state),
+        write: (config) => this._write(config as M3PetCardConfig),
+        computeLabel: (schema) => schema.name,
+        // Defaults stay out of the YAML: glass is on unless it is turned off.
+        onValueChanged: (e: CustomEvent) => {
+          const v = e.detail.value as Record<string, unknown>;
+          this._patch(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "glass_background" && x === true ? undefined : x])) as Partial<M3PetCardConfig>);
+        },
+      })}
     </div>`;
   }
 

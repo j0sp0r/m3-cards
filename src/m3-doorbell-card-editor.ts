@@ -1,8 +1,9 @@
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3DoorbellCardConfig } from "./types";
-import { DEFAULT_CAMERA_EVENTS_HOURS } from "./const";
+import { DEFAULT_CAMERA_EVENTS_HOURS, DEFAULT_CAMERA_RADIUS } from "./const";
 import { localize, type TranslationKey } from "./localize";
+import { initAppearanceState, renderSimpleAppearance, type AppearanceState } from "./shared/appearance-editor";
 import { fireEvent, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 
 /** Labels by schema name: the camera card's own words, where it has them. */
@@ -28,8 +29,10 @@ const LABELS: Record<string, TranslationKey> = {
 export class M3DoorbellCardEditor extends LitElement implements LovelaceCardEditor {
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: M3DoorbellCardConfig;
+  @state() private _appearance: AppearanceState = { showCustomRadius: false, showCorners: false, cornerCustom: {} };
 
   public setConfig(config: M3DoorbellCardConfig): void {
+    this._appearance = initAppearanceState(config, DEFAULT_CAMERA_RADIUS);
     this._config = config;
   }
 
@@ -109,6 +112,20 @@ export class M3DoorbellCardEditor extends LitElement implements LovelaceCardEdit
           .computeLabel=${this._computeLabel}
           @value-changed=${this._valueChanged}
         ></ha-form>
+      ${renderSimpleAppearance({
+        hass: this.hass,
+        language: this.hass?.locale?.language ?? this.hass?.language ?? "en",
+        config: this._config,
+        defaultRadius: DEFAULT_CAMERA_RADIUS,
+        state: this._appearance,
+        setState: (state) => (this._appearance = state),
+        write: (config) => {
+          this._config = config as M3DoorbellCardConfig;
+          fireEvent(this, "config-changed", { config: this._config });
+        },
+        computeLabel: this._computeLabel,
+        onValueChanged: this._valueChanged.bind(this),
+      })}
       </div>
     `;
   }

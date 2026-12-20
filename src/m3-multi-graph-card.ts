@@ -1,3 +1,4 @@
+import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -168,6 +169,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   public setConfig(config: M3MultiGraphCardConfig): void {
+    config = filterAliases(config, "include_labels");
     this._fold.configure(config, foldKey(config));
     if (!config) throw new Error("m3-multi-graph-card: " + localizeConfigError("config_invalid", this.hass));
     if (config.rooms !== undefined && !Array.isArray(config.rooms)) {

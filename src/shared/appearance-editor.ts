@@ -451,3 +451,98 @@ export function renderAppearanceSection(params: RadiusCornerFieldsParams): Templ
     </ha-expansion-panel>
   `;
 }
+
+/**
+ * The `animation` panel: auto (follows the system's reduced-motion setting),
+ * on or off. Every card reads the option (templated-card.ts stops its
+ * transitions when it is off); the editors that had no panel of their own use
+ * this one, worded like the forty that do.
+ */
+export function renderAnimationPanel(params: DetailModeFieldParams): TemplateResult {
+  const { hass, language, config, onValueChanged } = params;
+  const t = (key: TranslationKey) => localize(key, language);
+  const value = (config as { animation?: string }).animation ?? "auto";
+  return html`
+    <ha-expansion-panel outlined .header=${t("editor_progress_animation")}>
+      <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
+      <div class="panel-content">
+        <ha-form
+          .hass=${hass}
+          .data=${{ animation: value }}
+          .schema=${[
+            {
+              name: "animation",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "auto", label: t("editor_progress_animation_auto") },
+                    { value: "on", label: t("editor_progress_animation_on") },
+                    { value: "off", label: t("editor_progress_animation_off") },
+                  ],
+                },
+              },
+            },
+          ]}
+          .computeLabel=${() => t("editor_progress_animation")}
+          @value-changed=${onValueChanged}
+        ></ha-form>
+        <div class="hint">${t("editor_progress_animation_reduced_motion_hint")}</div>
+      </div>
+    </ha-expansion-panel>
+  `;
+}
+
+export interface SimpleAppearanceParams {
+  hass?: HomeAssistant;
+  language: string;
+  config: AppearanceConfigBase;
+  defaultRadius: number;
+  state: AppearanceState;
+  setState: (state: AppearanceState) => void;
+  /** Stores and announces the next config (the editor's `config-changed`). */
+  write: (config: AppearanceConfigBase) => void;
+  computeLabel: (schema: SchemaEntry) => string;
+  onValueChanged: (ev: CustomEvent) => void;
+}
+
+/**
+ * The animation panel and the appearance section for an editor that has
+ * neither, with the radius and corner handlers built in — the December cards
+ * had a single flat form and no way to set a radius without YAML.
+ */
+export function renderSimpleAppearance(p: SimpleAppearanceParams): TemplateResult {
+  const { config, state, setState, write } = p;
+  const corners = (key: string, px: number) => write({ ...config, corners: { ...(config.corners ?? {}), [key]: px } });
+  return html`
+    ${renderAnimationPanel(p)}
+    ${renderAppearanceSection({
+      hass: p.hass,
+      language: p.language,
+      config,
+      defaultRadius: p.defaultRadius,
+      state,
+      computeLabel: p.computeLabel,
+      onValueChanged: p.onValueChanged,
+      onRadiusPresetChanged: (ev) => {
+        const patch = radiusPresetPatch(ev.detail.value.radius_preset as string);
+        setState({ ...state, showCustomRadius: patch.showCustomRadius });
+        if (patch.radius !== undefined) write({ ...config, radius: patch.radius });
+      },
+      onCornersToggleChanged: (ev) => {
+        const showCorners = ev.detail.value.use_corners as boolean;
+        setState({ ...state, showCorners });
+        if (!showCorners) {
+          const { corners: _removed, ...rest } = config;
+          write(rest);
+        }
+      },
+      onCornerPresetChanged: (key, ev) => {
+        const patch = cornerPresetPatch(ev.detail.value[key] as string);
+        setState({ ...state, cornerCustom: { ...state.cornerCustom, [key]: patch.custom } });
+        if (patch.px !== undefined) corners(key, patch.px);
+      },
+      onCornerValueChanged: (key, ev) => corners(key, ev.detail.value[key] as number),
+    })}
+  `;
+}

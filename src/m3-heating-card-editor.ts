@@ -1,15 +1,19 @@
+import { DEFAULT_HEATING_RADIUS } from "./const";
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3HeatingCardConfig } from "./types";
 import { localize, type TranslationKey } from "./localize";
+import { initAppearanceState, renderSimpleAppearance, type AppearanceState } from "./shared/appearance-editor";
 import { fireEvent, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 
 @customElement("m3-heating-card-editor")
 export class M3HeatingCardEditor extends LitElement implements LovelaceCardEditor<M3HeatingCardConfig> {
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: M3HeatingCardConfig;
+  @state() private _appearance: AppearanceState = { showCustomRadius: false, showCorners: false, cornerCustom: {} };
 
   public setConfig(config: M3HeatingCardConfig): void {
+    this._appearance = initAppearanceState(config, DEFAULT_HEATING_RADIUS);
     this._config = config;
   }
 
@@ -54,7 +58,6 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
         },
       },
       ...this._foldSchema(),
-      { name: "glass_background", selector: { boolean: {} } },
     ];
   }
 
@@ -164,7 +167,6 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       collapsible: c.collapsible ?? false,
       default_collapsed: c.default_collapsed ?? false,
       collapse_memory: c.collapse_memory ?? "device",
-      glass_background: c.glass_background ?? true,
     };
     return html`
       <ha-form
@@ -175,6 +177,20 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
         @value-changed=${this._valueChanged}
       ></ha-form>
       <p class="hint">${this._t("editor_heating_hint")}</p>
+      ${renderSimpleAppearance({
+        hass: this.hass,
+        language: this._language,
+        config: this._config,
+        defaultRadius: DEFAULT_HEATING_RADIUS,
+        state: this._appearance,
+        setState: (state) => (this._appearance = state),
+        write: (config) => {
+          this._config = config as M3HeatingCardConfig;
+          fireEvent(this, "config-changed", { config: this._config });
+        },
+        computeLabel: this._computeLabel,
+        onValueChanged: this._valueChanged.bind(this),
+      })}
     `;
   }
 

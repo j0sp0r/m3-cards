@@ -1,3 +1,4 @@
+import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -195,6 +196,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public setConfig(config: M3UpdatesCardConfig): void {
+    config = filterAliases(config, "include_label");
     this._fold.configure(config, foldKey(config));
     this._config = {
       auto_discover: true,

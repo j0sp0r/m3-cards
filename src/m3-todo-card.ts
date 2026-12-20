@@ -1,3 +1,4 @@
+import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
@@ -145,6 +146,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   public setConfig(config: M3TodoCardConfig): void {
+    config = filterAliases(config, "include_labels");
     this._config = {
       glass_background: true,
       animation: "auto",
