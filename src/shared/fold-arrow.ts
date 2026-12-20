@@ -150,12 +150,15 @@ export function easeFoldHeight(inner: HTMLElement | null, before: number, allowe
   if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   const after = inner.offsetHeight;
   if (!after || Math.abs(after - before) < 2) return;
+  // Growing may overshoot a little — that is the spring. Shrinking may not:
+  // below its end height a clipped box cuts into what stays (a heading, a
+  // card's own header), so it closes on the effects spring, which never does.
   inner.animate(
     [
       { height: `${before}px`, overflow: "hidden" },
       { height: `${after}px`, overflow: "hidden" },
     ],
-    spring("default-spatial", inner),
+    spring(after > before ? "default-spatial" : "slow-effects", inner),
   );
 }
 

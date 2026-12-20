@@ -1,3 +1,5 @@
+import { foldEaseMs } from "./shared/fold-arrow";
+import { springTransition } from "./shared/motion";
 import { iconWell, iconWellsOff } from "./shared/icon-well";
 import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
@@ -61,7 +63,6 @@ import {
   ROOM_ARROW,
   ROOM_ARROW_RADIUS,
   ROOM_ARROW_RADIUS_FOLDED,
-  ROOM_FOLD_MS,
   ROOM_CARD_SCAN_DEPTH,
   ROOM_TILE_TINT_IDLE,
   resolveCornerRadius,
@@ -430,7 +431,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       // card is fully visible, which is what the first aim achieves whenever
       // there was room for it.
       if (!folded) this._scrollIntoView(0);
-    }, ROOM_FOLD_MS + 40);
+    }, foldEaseMs(this) + 40);
 
     // Alongside the fold rather than after it. Waiting for the animation to
     // finish and only then scrolling reads as two separate movements with a
@@ -2020,11 +2021,11 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         align-items: center;
         justify-content: center;
         --mdc-icon-size: 18px;
-        transition: border-radius ${unsafeCSS(ROOM_FOLD_MS)}ms ${EASING};
+        transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
       }
 
       .fold ha-icon {
-        transition: transform ${unsafeCSS(ROOM_FOLD_MS)}ms ${EASING};
+        transition: ${unsafeCSS(springTransition(["transform"], "fast-spatial"))};
       }
 
       .fold.folded {
@@ -2113,7 +2114,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       .body {
         overflow: hidden;
         min-height: 0;
-        transition: height ${unsafeCSS(ROOM_FOLD_MS)}ms ${EASING};
+        transition: ${unsafeCSS(springTransition(["height"], "default-spatial"))};
       }
 
       .body-inner {

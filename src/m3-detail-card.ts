@@ -1,3 +1,4 @@
+import { spring } from "./shared/motion";
 import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { DetailStat, HomeAssistant, HassEntity, LovelaceCard, LovelaceCardEditor, M3DetailCardConfig } from "./types";
@@ -38,7 +39,6 @@ import {
   DETAIL_BIG_TOGGLE_WIDTH,
   DETAIL_BIG_TOGGLE_HEIGHT,
   DETAIL_BIG_TOGGLE_RADIUS,
-  DETAIL_DETAILS_MS,
   DETAIL_WIPE_MS,
   DETAIL_TREND_MORPH_MS,
   DETAIL_TOOLTIP_LINGER_MS,
@@ -931,8 +931,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     const full = { height: `${height}px`, opacity: 1, overflow: "hidden", marginTop: "0px" };
     await el
       .animate(opening ? [shut, full] : [full, shut], {
-        duration: DETAIL_DETAILS_MS,
-        easing: STANDARD_EASING,
+        ...spring("default-spatial", this),
         fill: opening ? "none" : "forwards",
       })
       .finished.catch(() => undefined);

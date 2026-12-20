@@ -1,3 +1,4 @@
+import { springTransition } from "./shared/motion";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
@@ -10,7 +11,6 @@ import type {
 } from "./types";
 import {
   ALARM_ERROR_COLOR,
-  ALARM_FOLD_MS,
   ALARM_HEADER_ICON,
   ALARM_HEADER_ICON_RADIUS,
   ALARM_ICON_TINT,
@@ -674,7 +674,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
       .fold {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows ${unsafeCSS(ALARM_FOLD_MS)}ms ${EASING};
+        transition: ${unsafeCSS(springTransition(["grid-template-rows"], "default-spatial"))};
       }
 
       .fold.open {

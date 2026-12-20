@@ -1,3 +1,5 @@
+import { easeFoldHeight, fadeInNewBlocks } from "./shared/fold-arrow";
+import { spring } from "./shared/motion";
 import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -38,7 +40,7 @@ import {
   HEADING_TITLE_SIZE_MIN,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
+import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { handleAction, isActionable } from "./shared/actions";
 import {
@@ -157,7 +159,8 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     // only on a tap.
     const wanted = this._readCollapsed();
     if (wanted !== this._collapsed) this._collapsed = wanted;
-    this._applyCollapse();
+    // A tap's own fold runs its animation and applies the state itself.
+    if (!this._folding) this._applyCollapse();
   }
 
   private get _language(): string {
@@ -268,23 +271,81 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     this._restoreHidden();
     if (!this._collapsed || this._editing) return;
 
-    for (let el = start.nextElementSibling; el; el = el.nextElementSibling) {
-      // The run ends at the next heading, which is what makes several headings
-      // on one view each own the cards below them.
-      if (el.querySelector("m3-heading-card")) break;
-      const html = el as HTMLElement;
+    for (const html of this._below(start)) {
       html.style.display = "none";
       this._hidden.push(html);
     }
   }
 
+  /** The cards this heading owns: its siblings up to the next heading. */
+  private _below(start: HTMLElement): HTMLElement[] {
+    const out: HTMLElement[] = [];
+    for (let el = start.nextElementSibling; el; el = el.nextElementSibling) {
+      // The run ends at the next heading, which is what makes several headings
+      // on one view each own the cards below them.
+      if (el.querySelector("m3-heading-card")) break;
+      out.push(el as HTMLElement);
+    }
+    return out;
+  }
+
+  /** Set while a tap's fold animates, so `updated` leaves the cards to it. */
+  private _folding = false;
+  private _foldRun = 0;
+
   private _toggleCollapsed = (e: Event): void => {
     e.stopPropagation();
     const next = !this._collapsed;
+    const start = this._gridItem();
+    const box = start?.parentElement;
+    const animate =
+      !!start &&
+      !!box &&
+      !this._editing &&
+      this._config?.style === "collapsible" &&
+      shouldAnimate(this._config?.animation) &&
+      !isReducedMotion();
     this._collapsed = next;
     this._writeCollapsed(next);
-    this._applyCollapse();
+    if (!animate) {
+      this._applyCollapse();
+      return;
+    }
+    void this._animateFold(next, start!, box!);
   };
+
+  /**
+   * A tap's fold, moving: closing, the cards fade out and the section then
+   * eases up to the heading; opening, the section eases down and the cards
+   * come in one after another — the same springs as a card's own fold.
+   * A second tap mid-way takes over from wherever the first one was.
+   */
+  private async _animateFold(collapsing: boolean, start: HTMLElement, box: HTMLElement): Promise<void> {
+    const run = ++this._foldRun;
+    this._folding = true;
+    try {
+      if (collapsing) {
+        const leaving = this._below(start).filter((el) => el.style.display !== "none");
+        const fx = spring("fast-effects", this);
+        const fades = leaving.map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { ...fx, fill: "forwards" }));
+        await Promise.all(fades.map((a) => a.finished.catch(() => undefined)));
+        if (run !== this._foldRun) return;
+        const before = box.offsetHeight;
+        this._applyCollapse();
+        for (const a of fades) a.cancel();
+        easeFoldHeight(box, before, true);
+      } else {
+        const stayed = new Set<Element>(Array.from(box.children).filter((el) => !this._hidden.includes(el as HTMLElement)));
+        for (const el of this._hidden) el.getAnimations().forEach((a) => a.cancel());
+        const before = box.offsetHeight;
+        this._applyCollapse();
+        easeFoldHeight(box, before, true);
+        fadeInNewBlocks(box, stayed, true);
+      }
+    } finally {
+      if (run === this._foldRun) this._folding = false;
+    }
+  }
 
   // ---- status variant ------------------------------------------------------
 

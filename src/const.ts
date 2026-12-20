@@ -891,8 +891,6 @@ export const CLIMATE_OVERVIEW_MOLD_TEMP_THRESHOLD = 18;
 export const DEFAULT_MEDIA_RADIUS = RADIUS.card;
 export const DEFAULT_MEDIA_ACCENT = PALETTE.media;
 export const MEDIA_ARTWORK_SIZE = 88;
-/** The media card's library unfolding and folding. */
-export const MEDIA_BROWSE_FOLD_MS = 320;
 /** How long the play button shows a tap's answer before the player has reported it. */
 export const MEDIA_PLAY_PENDING_MS = 4000;
 export const MEDIA_ARTWORK_RADIUS = 24;
@@ -1068,7 +1066,6 @@ export const AQUARIUM_CAMERA_THUMB_SIZE = 56;
 export const AQUARIUM_CAMERA_THUMB_RADIUS = 19;
 export const AQUARIUM_CAMERA_THUMB_RADIUS_ACTIVE = 13;
 export const AQUARIUM_CAMERA_LIVE_DOT_SIZE = 8;
-export const AQUARIUM_CAMERA_EXPAND_MS = 350;
 export const AQUARIUM_CAMERA_BADGE_HEIGHT = 24;
 export const AQUARIUM_CAMERA_BADGE_RADIUS = 9;
 export const AQUARIUM_CAMERA_CHIP_HEIGHT = 28;
@@ -1840,8 +1837,6 @@ export const ROOM_SHEET_MS = 240;
 /** Above this many devices the list scrolls rather than growing the sheet. */
 export const ROOM_SHEET_MAX_HEIGHT = 60;
 
-/** Folding a room card down to its header. */
-export const ROOM_FOLD_MS = HEADING_COLLAPSE_MS;
 /** How many elements the search for a docked bar is willing to look at. */
 export const DOCK_SCAN_BUDGET = 4000;
 /** A docked bar has to cover at least this share of the window's width. */
@@ -3260,8 +3255,6 @@ export const DETAIL_BIG_TOGGLE_HEIGHT = 208;
 export const DETAIL_BIG_TOGGLE_RADIUS = 40;
 // How long the thumb waits for the entity to confirm before going back.
 export const DETAIL_TOGGLE_CONFIRM_MS = 5000;
-// "History and details" folding open or shut.
-export const DETAIL_DETAILS_MS = 380;
 // localStorage key prefix: whether "history and details" was left open, per entity.
 export const DETAIL_OPEN_STORAGE_PREFIX = "m3-detail-open:";
 // How long a reading under a lifted finger stays on screen.
@@ -3378,7 +3371,6 @@ export const ALARM_ICON_TINT = 18;
 export const ALARM_TRIGGERED_TINT = 22;
 export const ALARM_PULSE_MS = 1400;
 export const ALARM_SHAKE_MS = 420;
-export const ALARM_FOLD_MS = 280;
 /** Default icons per mode, as buttons and as the armed header. */
 export const ALARM_MODE_ICONS: Record<string, string> = {
   disarmed: "mdi:shield-off-outline",

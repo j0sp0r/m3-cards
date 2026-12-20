@@ -1,3 +1,4 @@
+import { spring } from "./shared/motion";
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { CardFold } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -89,7 +90,6 @@ import {
   NAV_MINI_TITLE_END_HOLD_MS,
   NAV_MINI_TITLE_SPEED,
   MEDIA_PLAY_PENDING_MS,
-  MEDIA_BROWSE_FOLD_MS,
   DETAIL_SHEET_SCROLL_FADE,
 } from "./const";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn , foregroundVars} from "./shared/color-config";
@@ -1858,7 +1858,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
               { height: `${h}px`, marginTop: "0px", opacity: 1 },
               { height: "0px", marginTop: `${-gap}px`, opacity: 0 },
             ],
-            { duration: MEDIA_BROWSE_FOLD_MS, easing: STANDARD_EASING, fill: "forwards" },
+            { ...spring("default-spatial", this), fill: "forwards" },
           )
           .finished.then(() => (this._browseOpen = false))
           .catch(() => (this._browseOpen = false));
@@ -1883,7 +1883,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
             { clipPath: "inset(0 0 100% 0)", opacity: 0 },
             { clipPath: "inset(0 0 0 0)", opacity: 1 },
           ],
-          { duration: MEDIA_BROWSE_FOLD_MS, easing: STANDARD_EASING },
+          spring("default-spatial", this),
         );
       }
       // Unfolded below the fold of a sheet, the library would stay out of

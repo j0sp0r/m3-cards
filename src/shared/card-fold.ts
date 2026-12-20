@@ -1,7 +1,7 @@
 import { html, nothing, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from "lit";
 import type { HomeAssistant } from "../types";
 import { foldOnIdle, readCollapsed, writeCollapsed, type CollapseMemory, type CollapseTarget } from "./collapse-state";
-import { renderFoldArrow } from "./fold-arrow";
+import { fadeInNewBlocks, foldBlocks, renderFoldArrow } from "./fold-arrow";
 import { ScrollReveal, easeAndReveal } from "./scroll-reveal";
 import { shouldAnimate } from "./animation";
 import { resolveThemeColor } from "./color-config";
@@ -96,17 +96,22 @@ export class CardFold implements ReactiveController {
     e.stopPropagation();
     const inner = this._host.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
+    const blocks = foldBlocks(inner);
     this.folded = !this.folded;
     writeCollapsed(this._host.hass, this._target, this.folded);
     const opening = !this.folded;
     this._host.requestUpdate();
-    void this._host.updateComplete.then(() =>
+    void this._host.updateComplete.then(() => {
+      const animate = shouldAnimate(this._cfg?.animation);
       easeAndReveal(this._reveal, inner, before, opening, {
-        animate: shouldAnimate(this._cfg?.animation),
+        animate,
         scroll: this._cfg?.scroll_on_expand === true,
         duration: this._cfg?.scroll_duration,
-      }),
-    );
+      });
+      // The blocks an unfold brings back come in one after another rather
+      // than stand there finished while the edge uncovers them.
+      if (opening) fadeInNewBlocks(inner, blocks, animate);
+    });
   };
 
   /**

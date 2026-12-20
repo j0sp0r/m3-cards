@@ -212,18 +212,23 @@ export function springTransition(properties: string[], token: SpringToken): stri
 // A transition that *is* information — the check-in card's hold-to-confirm
 // fill — opts out with the `m3-keep-motion` class.
 
+// Keyframe animations are not switched off but run in an instant: a fill of
+// `forwards` still lands, so an entrance from opacity 0 ends visible, and a
+// loop (a pulse, a spinner) plays once and stops.
+const STILL_RULES = `
+  transition: none !important;
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+`;
 const STILL_CSS = `
 :host([m3-still]) :not(.m3-keep-motion),
 :host([m3-still]) :not(.m3-keep-motion)::before,
-:host([m3-still]) :not(.m3-keep-motion)::after {
-  transition: none !important;
-}
+:host([m3-still]) :not(.m3-keep-motion)::after {${STILL_RULES}}
 @media (prefers-reduced-motion: reduce) {
   :host :not(.m3-keep-motion),
   :host :not(.m3-keep-motion)::before,
-  :host :not(.m3-keep-motion)::after {
-    transition: none !important;
-  }
+  :host :not(.m3-keep-motion)::after {${STILL_RULES}}
 }
 `;
 

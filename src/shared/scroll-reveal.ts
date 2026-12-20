@@ -2,7 +2,6 @@ import {
   DOCK_MAX_HEIGHT_SHARE,
   DOCK_MIN_WIDTH_SHARE,
   DOCK_SCAN_BUDGET,
-  ROOM_FOLD_MS,
   ROOM_SCROLL_MARGIN,
   ROOM_SCROLL_MAX_MS,
   ROOM_SCROLL_MS,
@@ -173,7 +172,7 @@ export class ScrollReveal {
 
     // Out of room for now means the fold is what is holding the scroll back,
     // so the scroll keeps pace with it and the two land together.
-    const span = Math.abs(reachable() - desired) > 1 ? Math.max(duration, ROOM_FOLD_MS) : duration;
+    const span = Math.abs(reachable() - desired) > 1 ? Math.max(duration, foldEaseMs()) : duration;
 
     const started = performance.now();
     const step = (now: number): void => {

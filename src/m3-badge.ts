@@ -1,3 +1,4 @@
+import { syncStill } from "./shared/motion";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, M3BadgeConfig } from "./types";
@@ -33,6 +34,12 @@ const ON_OFF_DOMAINS = new Set([
 
 @customElement("m3-badge")
 export class M3Badge extends LitElement {
+  // No animation option of its own; the shared still sheet makes its
+  // transitions follow the system's reduced-motion setting (shared/motion.ts).
+  protected firstUpdated(): void {
+    syncStill(this, false);
+  }
+
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: M3BadgeConfig;
   @state() private _pressed = false;

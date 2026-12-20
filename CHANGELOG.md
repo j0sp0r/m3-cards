@@ -36,9 +36,20 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   updates, NAS, occupancy, to-do, leak, waste, availability, network and
   climate overview cards the extra rows no longer appear in one frame: the
   card eases to its new height and the rows fade in.
-- **`animation: off` stops every transition in a card**, and reduced motion
-  does the same: before, some parts (the fold arrow, info chips, the detail
-  sheet) kept moving.
+- **The heading card's fold moves.** A tap fades the cards below out and
+  eases the section up to the heading, or eases it down and lets the cards
+  come in one after another, instead of hiding them in one frame.
+- **Every fold closes without undershoot and opens with the fold's fade.**
+  A shrinking card or section closes on a spring that never dips below its
+  end height (which clipped the header for a moment); cards that fold through
+  the shared controller let their blocks come in one after another on opening.
+  Room, alarm, aquarium camera, detail and media folds use the M3 springs.
+- **`animation: off` stops every transition and keyframe animation in a
+  card**, and reduced motion does the same: before, some parts (the fold
+  arrow, info chips, the detail sheet, pulses and spinners) kept moving. A
+  keyframe animation runs in an instant, so it still ends where it should.
+  The calendar's event dialog no longer waits out a closing animation it
+  does not play, and the badge follows reduced motion too.
 - **The M3 detail sheet is the default.** A tap that would open Home
   Assistant's more-info dialog now opens the suite's own detail sheet on every
   card, without `detail_mode` set. `detail_mode: more_info` keeps the dialog;

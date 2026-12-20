@@ -1,3 +1,4 @@
+import { springTransition } from "./shared/motion";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -49,7 +50,6 @@ import {
   AQUARIUM_CAMERA_THUMB_RADIUS,
   AQUARIUM_CAMERA_THUMB_RADIUS_ACTIVE,
   AQUARIUM_CAMERA_LIVE_DOT_SIZE,
-  AQUARIUM_CAMERA_EXPAND_MS,
   AQUARIUM_CAMERA_BADGE_HEIGHT,
   AQUARIUM_CAMERA_BADGE_RADIUS,
   AQUARIUM_CAMERA_CHIP_HEIGHT,
@@ -1519,7 +1519,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       .camera-expand-wrap {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows ${AQUARIUM_CAMERA_EXPAND_MS}ms ${EASING};
+        transition: ${unsafeCSS(springTransition(["grid-template-rows"], "default-spatial"))};
       }
 
       .card-inner.no-animations .camera-expand-wrap {

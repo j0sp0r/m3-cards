@@ -72,7 +72,7 @@ import {
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { stopSwipe } from "./shared/swipe";
-import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
+import { isReducedMotion, shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { VisibleTicker } from "./shared/visible-ticker";
 import {
@@ -645,10 +645,13 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     if (!this._dialogEvent) return;
     this._dialogClosing = true;
     window.clearTimeout(this._dialogTimer);
+    // The closing animation's length; with animation off or reduced motion
+    // there is none to wait for.
+    const wait = shouldAnimate(this._config?.animation) && !isReducedMotion() ? 220 : 0;
     this._dialogTimer = window.setTimeout(() => {
       this._dialogEvent = undefined;
       this._dialogClosing = false;
-    }, 220);
+    }, wait);
   };
 
   private _navigate(): void {
