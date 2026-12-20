@@ -4365,6 +4365,8 @@ const fr: Record<TranslationKey, string> = {
   editor_pet_exclude: "Exclure",
   pet_short_min: "{n} min",
   pet_short_h: "{n} h",
+  unit_hours: "{n} h",
+  unit_hour_symbol: "h",
   pet_short_d: "{n} j",
   pet_next: "{slot} {time}",
   pet_snack_done: "{task} : fait",

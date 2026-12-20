@@ -24,6 +24,12 @@ describe("glossary", () => {
   it("German text says Entität and Aktion", () => {
     expect(offenders(de, (v) => /\bEntit(y|ies)\b|\bService\b/.test(v))).toEqual([]);
   });
+  it("German says Symbol, as Home Assistant does", () => {
+    expect(offenders(de, (v) => /Icon/.test(v))).toEqual([]);
+  });
+  it("German hours are Std.", () => {
+    expect(offenders(de, (v) => /(\d|\}) h\b/.test(v))).toEqual([]);
+  });
   it("a missing value is a dash, not n/a", () => {
     expect(offenders({ ...en, ...de }, (v) => /^n\/a$/i.test(v.trim()))).toEqual([]);
   });

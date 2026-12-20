@@ -29,7 +29,7 @@ import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveC
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
 import { snapshotCard, playExpandMorph, type MorphSnapshot } from "./shared/expand-morph";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { navigateTo, runHaAction } from "./shared/actions";
@@ -450,7 +450,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
           @touchmove=${stopSwipe}
           @mousedown=${stopSwipe}
         >
-          ${hours > 0 ? band(m.cheapest, "cheap", `${hours} h`) : nothing}
+          ${hours > 0 ? band(m.cheapest, "cheap", localizeCount("unit_hours", hours, this._language)) : nothing}
           ${band(m.peak, "peak", this._t("dt_peak"))}
           ${m.lo < 0 ? html`<div class="zero" style=${`bottom: ${base}%;`}></div>` : nothing}
           ${showAvg

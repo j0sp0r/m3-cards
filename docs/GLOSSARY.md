@@ -17,7 +17,8 @@ Home Assistant has one. `src/glossary.test.ts` checks the rules it can.
 | Template | template | Template | Jinja2 templates. |
 | Action | action | Aktion | Home Assistant renamed services in 2024.8; never "service". |
 | Percent | 5 % | 5 % | A space before %, in both. |
-| Hours / minutes | h / min | Std. / Min. | Abbreviated in chips and status lines. |
+| Icon | icon | Symbol | As in Home Assistant; compounds too („Symbolfarbe“). |
+| Hours / minutes | h / min | Std. / Min. | Abbreviated in chips and status lines, everywhere in German. Departure times keep „min“, as on a station display. |
 | Spelling (EN) | color, gray | – | US English. |
 | Quotes | "…" | „…“ | German uses „…“, never straight quotes. |
 | Ellipsis | Loading… | Lädt… | One character (…), directly after the word. |

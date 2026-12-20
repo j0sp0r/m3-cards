@@ -4366,6 +4366,8 @@ const zh: Record<TranslationKey, string> = {
   editor_pet_exclude: "排除",
   pet_short_min: "{n} 分钟",
   pet_short_h: "{n} 小时",
+  unit_hours: "{n} 小时",
+  unit_hour_symbol: "小时",
   pet_short_d: "{n} 天",
   pet_snack_done: "{task}已完成",
   pet_snack_fed: "已喂食",

@@ -423,7 +423,7 @@ export class M3VacuumMaintenanceCard
     const value =
       hours <= 0
         ? this._t("vacuum_part_overdue")
-        : `${formatNumber(this._language, hours, { maximumFractionDigits: 0 })} h`;
+        : localizeCount("unit_hours", Math.round(hours), this._language);
 
     return html`
       <div
@@ -647,7 +647,7 @@ export class M3VacuumMaintenanceCard
     if (time !== undefined) {
       stats.push({
         value: formatNumber(this._language, time, { maximumFractionDigits: 0 }),
-        unit: "h",
+        unit: this._t("unit_hour_symbol"),
         label: "vacuum_total_time",
       });
     }

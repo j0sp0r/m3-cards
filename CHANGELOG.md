@@ -38,7 +38,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,
   „anzeigen“ and typographic quotes; English is US English throughout
-  ("color") and writes "5 %" like the rest of the cards.
+  ("color") and writes "5 %" like the rest of the cards. German says
+  „Symbol“ like Home Assistant, and „Std.“ for hours everywhere.
 
 - **Motion on M3's springs.** Folding, the compact-to-full expand and the
   blocks that come in with them now move on Material 3's spring tokens instead
