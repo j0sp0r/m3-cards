@@ -14,6 +14,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   theme that sets `--m3-motion: standard`. The springs are also published as
   `--m3-spring-*` custom properties for themes and card styles. Browsers
   without CSS `linear()` (Safari before 17.2) keep the previous curve.
+- **"Show more" moves.** In the battery, power list, top consumers, weather,
+  updates, NAS, occupancy, to-do, leak, waste, availability, network and
+  climate overview cards the extra rows no longer appear in one frame: the
+  card eases to its new height and the rows fade in.
 - **`animation: off` stops every transition in a card**, and reduced motion
   does the same: before, some parts (the fold arrow, info chips, the detail
   sheet) kept moving.

@@ -1,3 +1,4 @@
+import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -84,6 +85,13 @@ function stripCategory(summary: string, label?: string): string {
 
 @customElement("m3-todo-card")
 export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
+  protected readonly _moreMotion = new ShowMoreMotion(
+    this,
+    () => this._expanded,
+    () => shouldAnimate(this._config?.animation),
+  );
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3TodoCardConfig;

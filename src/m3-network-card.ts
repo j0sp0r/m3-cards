@@ -1,3 +1,4 @@
+import { ShowMoreMotion } from "./shared/show-more";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -106,6 +107,13 @@ interface RouterView {
  */
 @customElement("m3-network-card")
 export class M3NetworkCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
+  protected readonly _moreMotion = new ShowMoreMotion(
+    this,
+    () => this._showAll,
+    () => shouldAnimate(this._config?.animation),
+  );
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3NetworkCardConfig;

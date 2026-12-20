@@ -1,3 +1,4 @@
+import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, type PropertyValues, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -66,6 +67,13 @@ interface WasteStream {
 
 @customElement("m3-waste-card")
 export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
+  protected readonly _moreMotion = new ShowMoreMotion(
+    this,
+    () => this._expanded,
+    () => shouldAnimate(this._config?.animation),
+  );
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3WasteCardConfig;

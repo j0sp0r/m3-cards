@@ -1,3 +1,4 @@
+import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -67,6 +68,13 @@ interface LeakRow {
 
 @customElement("m3-leak-card")
 export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
+  protected readonly _moreMotion = new ShowMoreMotion(
+    this,
+    () => `${this._expanded}|${this._showAll}`,
+    () => shouldAnimate(this._config?.animation),
+  );
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3LeakCardConfig;
