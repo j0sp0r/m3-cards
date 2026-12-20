@@ -208,11 +208,14 @@
   .wn-item[hidden] { display: none; }
   .wn-dot { flex: none; width: 12px; height: 12px; margin-top: 5px; border-radius: 6px; background: var(--primary-color); }
   .wn-item-body { min-width: 0; }
-  .wn-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-  .wn-version { display: inline-flex; align-items: center; gap: 2px; color: var(--primary-text-color); text-decoration: none;
-    font: 700 16px "Roboto Flex", Roboto, sans-serif; --mdc-icon-size: 14px; }
-  .wn-version ha-icon { color: var(--primary-color); }
+  .wn-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+  .wn-version { color: var(--primary-text-color); text-decoration: none; font: 700 16px "Roboto Flex", Roboto, sans-serif; }
   .wn-version:hover { text-decoration: underline; }
+  .wn-notes { display: inline-flex; color: var(--primary-color); --mdc-icon-size: 16px; align-self: center; }
+  .wn-item.wn-focus .wn-item-body { margin: -6px -10px; padding: 6px 10px; border-radius: 16px;
+    background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
+  .wn-item.wn-focus .wn-dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary-color) 30%, transparent); }
+  .whats-new.wn-focus { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   .wn-item-meta { font: 500 13px "Roboto Flex", Roboto, sans-serif; color: var(--secondary-text-color); }
   .wn-item p { margin: 4px 0 0; max-width: 900px; font: 400 14px/1.45 "Roboto Flex", Roboto, sans-serif; color: var(--secondary-text-color); }
   .wn-more { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 16px; border: none; border-radius: 20px; cursor: pointer;
@@ -315,6 +318,11 @@
 </header>
 <main id="view-root"></main>
 <div id="phone-host"></div>
-<script type="module" src="./app.js"></script>
+<script type="module">
+  // From the site's first path segment (/demo/ here, /m3-cards/ on Pages), not
+  // relative to the page: a path two deep — a release, /new/2.19, or a bar
+  // style, /new/x2 — would otherwise look for app.js one folder too far down.
+  import(`/${location.pathname.split("/")[1]}/app.js`);
+</script>
 </body>
 </html>

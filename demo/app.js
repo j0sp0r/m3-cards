@@ -744,6 +744,36 @@ function whatsNewHead() {
   return head;
 }
 
+/** "2.19.0" → "2.19"; a patch release keeps its third number. */
+const shortVersion = (v) => v.replace(/\.0$/, "");
+
+/**
+ * The release a path names, /new/2.19 or /new/2.19.0, if it is one in the
+ * list (or the latest): a link to a release someone wants to point at.
+ */
+function releaseFromPath() {
+  const rest = location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) : "";
+  const m = /^new\/v?(\d+\.\d+(?:\.\d+)?)\/?$/.exec(rest);
+  if (!m) return undefined;
+  const asked = m[1].split(".").length === 2 ? `${m[1]}.0` : m[1];
+  return [WHATS_NEW.version, ...HISTORY.map((r) => r.version)].find((v) => v === asked);
+}
+
+/** Opens the list at the release the path names and points at it. */
+function focusRelease() {
+  const version = releaseFromPath();
+  if (!version) return;
+  const target =
+    version === WHATS_NEW.version
+      ? root.querySelector(".whats-new")
+      : root.querySelector(`.wn-item[data-version="${version}"]`);
+  if (!target) return;
+  root.querySelector(".wn-history")?.dispatchEvent(new CustomEvent("wn-open"));
+  root.querySelectorAll(".wn-focus").forEach((el) => el.classList.remove("wn-focus"));
+  target.classList.add("wn-focus");
+  requestAnimationFrame(() => target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }));
+}
+
 /**
  * The releases before the latest, newest first: a few days away can mean
  * several releases missed. Three show; the rest behind a toggle.
@@ -761,16 +791,28 @@ function whatsNewHistory() {
       de ? `${features} Funktionen` : `${features} features`,
     ].filter(Boolean).join(" · ");
   wrap.innerHTML = `<h2>${de ? "Frühere Releases" : "Earlier releases"}</h2><ol class="wn-list"></ol>`;
+  wrap.addEventListener("click", (e) => {
+    const a = e.target.closest?.(".wn-version");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    history.pushState(null, "", a.getAttribute("href"));
+    focusRelease();
+  });
   const list = wrap.querySelector("ol");
   HISTORY.forEach((r, i) => {
     const li = document.createElement("li");
     li.className = "wn-item";
+    li.dataset.version = r.version;
     if (i >= SHOWN) li.hidden = true;
+    // The number is this release's own address in the demo (/new/2.19), to
+    // link to; the icon beside it goes to the release notes.
     li.innerHTML = `
       <div class="wn-dot"></div>
       <div class="wn-item-body">
         <div class="wn-item-head">
-          <a class="wn-version" target="_blank" rel="noopener" href="https://github.com/j0sp0r/m3-cards/releases/tag/v${r.version}">${r.version}<ha-icon icon="mdi:arrow-top-right"></ha-icon></a>
+          <a class="wn-version" href="${nav(`new/${shortVersion(r.version)}`)}">${r.version}</a>
+          <a class="wn-notes" target="_blank" rel="noopener" href="https://github.com/j0sp0r/m3-cards/releases/tag/v${r.version}"
+            aria-label="${de ? `Release-Notes ${r.version}` : `Release notes ${r.version}`}"><ha-icon icon="mdi:arrow-top-right"></ha-icon></a>
           <span class="wn-item-meta"></span>
         </div>
         <p></p>
@@ -787,12 +829,14 @@ function whatsNewHistory() {
     let open = false;
     more.innerHTML = `<span></span><ha-icon icon="mdi:chevron-down"></ha-icon>`;
     more.querySelector("span").textContent = label(false);
-    more.addEventListener("click", () => {
-      open = !open;
+    const setOpen = (next) => {
+      open = next;
       list.querySelectorAll(".wn-item").forEach((li, i) => (li.hidden = !open && i >= SHOWN));
       more.querySelector("span").textContent = label(open);
       more.classList.toggle("open", open);
-    });
+    };
+    more.addEventListener("click", () => setOpen(!open));
+    wrap.addEventListener("wn-open", () => setOpen(true));
     wrap.appendChild(more);
   }
   return wrap;
@@ -948,7 +992,10 @@ function render(force = false) {
   // A change of hash only (a popup opening) is not a change of view.
   // A change of hash (a popup) or of a path below the view (the New view's
   // demo bars, /new/x2) is not a change of view.
-  if (!force && key === shown?.key) return;
+  if (!force && key === shown?.key) {
+    if (key === "new") focusRelease();
+    return;
+  }
   shown = { key, path: location.pathname };
   // The household runs once in fast forward the first time its page opens,
   // so the appliances move and their notifications come beside them.
@@ -977,6 +1024,7 @@ function render(force = false) {
   placeNav(view, makeCard(navCard()));
   root.replaceChildren(view);
   masonry(grid, groups);
+  if (key === "new") focusRelease();
   document.title = `${(sim.language === "de" ? TITLES_DE[key] : VIEWS.find((v) => v.key === key).title)} · M3 Cards demo`;
 }
 
