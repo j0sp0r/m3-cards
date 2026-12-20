@@ -78,6 +78,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   were rounded to the nearest step; pills keep their exact half height so
   press morphs still start from them. A test keeps new radii on the scale.
 - **Leak card**: the last-seen line no longer wraps out of a narrow row.
+- **Solar battery card**: the `tile` layout no longer sits 12px lower than a
+  neighbour of the same height. The flow tiles' padding rule also matched
+  the card itself.
 
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,

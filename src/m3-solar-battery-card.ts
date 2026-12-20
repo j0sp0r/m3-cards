@@ -641,7 +641,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     const run = () => this._run(tile.action, tile.entity);
     return html`
       <div
-        class="tile ${tile.dim ? "dim" : ""}"
+        class="flow-tile ${tile.dim ? "dim" : ""}"
         style=${`background: var(--sb-tile-${tile.key}-bg);`}
         role="button"
         tabindex="0"
@@ -800,7 +800,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .header:focus-visible,
-      .tile:focus-visible,
+      .flow-tile:focus-visible,
       .column:focus-visible,
       .chip:focus-visible,
       .extra:focus-visible {
@@ -1063,7 +1063,10 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         min-width: 0;
       }
 
-      .tile {
+      /* Not ".tile": the compact layout puts that class on ha-card and
+         .card-inner too, and this padding pushed the tile layout 12px down
+         beside a neighbour in the same row. */
+      .flow-tile {
         flex: 1 1 0;
         min-width: 0;
         padding: 12px 10px;
@@ -1073,11 +1076,11 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         transition: border-radius 350ms ${EASING}, opacity 300ms ${EASING};
       }
 
-      .tile:active {
+      .flow-tile:active {
         border-radius: ${unsafeCSS(SOLAR_BATTERY_TILE_RADIUS_ACTIVE)}px;
       }
 
-      .tile.dim {
+      .flow-tile.dim {
         opacity: 0.55;
       }
 
@@ -1351,7 +1354,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       .no-animations .bar-fill,
       .no-animations .column-fill,
       .no-animations .extra-fill,
-      .no-animations .tile,
+      .no-animations .flow-tile,
       .no-animations .pill {
         transition: none;
       }
@@ -1372,7 +1375,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         .bar-fill,
         .column-fill,
         .extra-fill,
-        .tile,
+        .flow-tile,
         .pill {
           transition: none;
         }
