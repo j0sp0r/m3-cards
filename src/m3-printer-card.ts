@@ -1658,8 +1658,8 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         line-height: ${unsafeCSS(PRINTER_PROGRESS_PILL_HEIGHT)}px;
         color: var(--m3pr-accent-fg, var(--m3pr-accent));
         background: color-mix(in srgb, var(--m3pr-accent) 14%, transparent);
-        font-size: 14px;
-        font-weight: 700;
+        font-size: 13px;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
 
@@ -1780,7 +1780,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         padding: 0 9px;
         border-radius: ${unsafeCSS(PRINTER_CAMERA_BADGE_RADIUS)}px;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: 0.04em;
         line-height: 1;
         color: #fff;
@@ -2190,7 +2190,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         gap: 6px;
         font-size: 11px;
-        font-weight: 500;
+        font-weight: 600;
         --mdc-icon-size: 14px;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         background: transparent;

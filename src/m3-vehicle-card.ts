@@ -804,7 +804,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
         background: var(--m3v-pill);
         color: var(--m3v-pill-ink);
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
         white-space: nowrap;
         --mdc-icon-size: 16px;
         transition: background 0.3s ${unsafeCSS(STANDARD_EASING)}, color 0.3s ${unsafeCSS(STANDARD_EASING)};

@@ -2190,7 +2190,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: ${APPLIANCE_PILL_RADIUS}px;
         line-height: 1;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
       }
       .power-pill ha-icon {
         display: flex;

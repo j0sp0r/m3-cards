@@ -25,6 +25,8 @@ import {
   DYNAMIC_TARIFF_TICK_MS,
   DYNAMIC_TARIFF_TILE_MIN_HEIGHT_PX,
   resolveCornerRadius,
+  COMPACT_ROW_MIN_HEIGHT_PX,
+  COMPACT_PILL_MIN_HEIGHT_PX,
 } from "./const";
 import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
@@ -772,22 +774,24 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         place-items: center;
         background: var(--m3-icon-background, var(--dt-icon-bg));
         color: var(--dt-icon-fg);
-        --mdc-icon-size: 24px;
+        --mdc-icon-size: 22px;
       }
       .head-text {
         flex: 1;
         min-width: 0;
       }
       .title {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 700;
+        line-height: 1.2;
         color: var(--dt-text, var(--primary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .subtitle {
-        font-size: 13px;
+        font-size: 12px;
+        opacity: 0.65;
         color: var(--dt-secondary, var(--secondary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1146,6 +1150,8 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         flex-direction: row;
         align-items: center;
         gap: 14px;
+        box-sizing: border-box;
+        min-height: ${unsafeCSS(COMPACT_ROW_MIN_HEIGHT_PX)}px;
       }
       .c-text {
         flex: 1;
@@ -1241,6 +1247,8 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         height: auto;
       }
       .card-inner.compact.pill {
+        box-sizing: border-box;
+        min-height: ${unsafeCSS(COMPACT_PILL_MIN_HEIGHT_PX)}px;
         flex-direction: row;
         align-items: center;
         gap: 10px;

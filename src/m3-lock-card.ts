@@ -620,7 +620,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         justify-content: center;
         background: var(--lock-icon-bg);
         color: var(--lock-icon-ink);
-        --mdc-icon-size: 24px;
+        --mdc-icon-size: 22px;
         transition: background-color 300ms ${EASING}, color 300ms ${EASING};
       }
       .pulse {
@@ -643,7 +643,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         gap: 2px;
       }
       .title {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 700;
         line-height: 1.2;
         color: var(--m3p-text, var(--primary-text-color));
@@ -652,7 +652,8 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         white-space: nowrap;
       }
       .subtitle {
-        font-size: 13px;
+        font-size: 12px;
+        opacity: 0.65;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;

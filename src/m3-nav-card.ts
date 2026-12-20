@@ -4967,7 +4967,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       align-items: center;
       justify-content: center;
       font-size: ${NAV_BADGE_FONT}px;
-      font-weight: 700;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
       pointer-events: none;
     }

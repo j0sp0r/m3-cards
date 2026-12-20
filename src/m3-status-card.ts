@@ -922,7 +922,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
         align-items: center;
         gap: 4px;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 600;
         --mdc-icon-size: 14px;
       }
 

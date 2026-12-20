@@ -1743,7 +1743,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       padding: 6px 12px;
       border-radius: 16px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       color: var(--primary-text-color);
     }
@@ -1984,7 +1984,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       color: var(--primary-text-color);
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .sensor-chip ha-icon {

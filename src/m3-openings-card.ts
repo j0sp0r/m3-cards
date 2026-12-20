@@ -617,7 +617,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
         border-radius: ${APPLIANCE_PILL_HEIGHT / 2}px;
         line-height: 1;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         white-space: nowrap;
         box-sizing: border-box;
       }

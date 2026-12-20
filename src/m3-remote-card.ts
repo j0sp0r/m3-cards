@@ -1349,7 +1349,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .swatch ha-icon {
-        --mdc-icon-size: 24px;
+        --mdc-icon-size: 22px;
       }
 
       .m3-subtitle.accent {
@@ -1841,7 +1841,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         background: rgba(128, 128, 128, 0.16);
         color: var(--m3rc-text);
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         font-family: inherit;
         cursor: pointer;
         transition:

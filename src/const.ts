@@ -700,7 +700,7 @@ export const LIGHT_COLOR_TEMP_PRESET_COLD = 6500;
 export const LIGHT_WHEEL_SIZE = 160;
 export const LIGHT_WHEEL_HANDLE_SIZE = 22;
 export const LIGHT_PALETTE_SWATCH_SIZE = 32;
-export const LIGHT_SCENE_CHIP_HEIGHT = 34;
+export const LIGHT_SCENE_CHIP_HEIGHT = HEIGHT.chipAction;
 export const LIGHT_MEMBER_ROW_HEIGHT = 44;
 
 export const DEFAULT_BATTERY_RADIUS = RADIUS.card;
@@ -1098,14 +1098,14 @@ export const UPDATES_COLOR_REMOTE = "#8fa3b8";
 export const UPDATES_COLOR_BACKUP_WARN = "#f0a24a";
 export const UPDATES_COLOR_BACKUP_MISSING = "#e57368";
 
-export const UPDATES_CHIP_HEIGHT = 30;
-export const UPDATES_CHIP_RADIUS = 15;
+export const UPDATES_CHIP_HEIGHT = HEIGHT.chip;
+export const UPDATES_CHIP_RADIUS = HEIGHT.chip / 2;
 export const UPDATES_CORE_PADDING = 13;
 export const UPDATES_CORE_RADIUS = 20;
 export const UPDATES_CORE_ICON_SIZE = 38;
 export const UPDATES_CORE_ICON_RADIUS = 16;
-export const UPDATES_ROW_HEIGHT = 48;
-export const UPDATES_ROW_RADIUS = 16;
+export const UPDATES_ROW_HEIGHT = HEIGHT.rowStandard;
+export const UPDATES_ROW_RADIUS = RADIUS.row;
 export const UPDATES_ROW_ICON_SIZE = 30;
 export const UPDATES_ROW_ICON_RADIUS = 12;
 export const UPDATES_TOGGLE_HEIGHT = 44;
@@ -1168,8 +1168,8 @@ export const DEFAULT_SUPPLY_PACK_SIZE = 24;
 // shared 44px card-header, matching the cost/summary "hero" scale.
 export const SUPPLY_HERO_ICON_SIZE = 46;
 export const SUPPLY_HERO_ICON_RADIUS = 16;
-export const SUPPLY_ROW_HEIGHT = 48;
-export const SUPPLY_ROW_RADIUS = 16;
+export const SUPPLY_ROW_HEIGHT = HEIGHT.rowStandard;
+export const SUPPLY_ROW_RADIUS = RADIUS.row;
 export const SUPPLY_ICON_SIZE = 30;
 export const SUPPLY_ICON_RADIUS = RADIUS.squircle30;
 export const SUPPLY_ROW_GAP = SPACING.rowGap;
@@ -1227,8 +1227,8 @@ export const SUPPLY_CHIP_RADIUS = RADIUS.chip;
 export const DEFAULT_TODO_RADIUS = RADIUS.card;
 export const DEFAULT_TODO_ICON = "mdi:cart-outline";
 export const DEFAULT_TODO_ACCENT = PALETTE.dryAuto;
-export const TODO_HEADER_ICON_SIZE = 46;
-export const TODO_HEADER_ICON_RADIUS = 16;
+export const TODO_HEADER_ICON_SIZE = 44;
+export const TODO_HEADER_ICON_RADIUS = RADIUS.squircle44;
 export const TODO_COUNT_CHIP_SIZE = 30;
 export const TODO_COUNT_CHIP_RADIUS = RADIUS.chip;
 // Input field and its add button share a height so the row reads as one unit.
@@ -1238,8 +1238,8 @@ export const TODO_INPUT_RADIUS_FOCUS = 16;
 export const TODO_ADD_BUTTON_SIZE = 50;
 export const TODO_ADD_BUTTON_RADIUS = 16;
 export const TODO_ADD_BUTTON_RADIUS_ACTIVE = 12;
-export const TODO_ROW_HEIGHT = 50;
-export const TODO_ROW_RADIUS = 16;
+export const TODO_ROW_HEIGHT = HEIGHT.rowStandard;
+export const TODO_ROW_RADIUS = RADIUS.row;
 export const TODO_ROW_GAP = SPACING.rowGap;
 export const TODO_CHECK_SIZE = 24;
 // The checkbox morphs from a ring (circle) to a filled squircle when ticked.
@@ -1269,8 +1269,8 @@ export const DEFAULT_TIME_ICON = "mdi:clock-outline";
 export const DEFAULT_TIME_ACCENT = PALETTE.home;
 export const DEFAULT_TIME_MINUTE_STEP = 5;
 export const TIME_MINUTE_STEPS = [1, 5, 10, 15, 30] as const;
-export const TIME_HEADER_ICON_SIZE = 42;
-export const TIME_HEADER_ICON_RADIUS = 16;
+export const TIME_HEADER_ICON_SIZE = 44;
+export const TIME_HEADER_ICON_RADIUS = RADIUS.squircle44;
 // Stepper column: a short button, a tall value field, a short button. The
 // outer corners stay round while the inner ones tuck in, so the three read as
 // one control rather than three separate buttons.
@@ -1457,7 +1457,7 @@ export const WASTE_TIMELINE_DAYS = 14;
  * and the CSS has to agree with it. */
 export const WASTE_TIMELINE_DOT_PX = 15;
 /** Compact layouts: the bin's icon well, and the tile's height. */
-export const WASTE_COMPACT_ICON_PX = 48;
+export const WASTE_COMPACT_ICON_PX = 44;
 export const WASTE_TILE_MIN_HEIGHT_PX = 160;
 /** While a reminder is escalating the hero stops wearing the bin's own colour
  * and wears this instead. A grey Restmüll bin gave "put it out now" a grey
@@ -1666,8 +1666,8 @@ export const STATUS_TILE_VALUE_SIZE = 18;
 export const STATUS_TILE_LABEL_SIZE = 11;
 
 // Row
-export const STATUS_ROW_HEIGHT = 48;
-export const STATUS_ROW_RADIUS = 16;
+export const STATUS_ROW_HEIGHT = HEIGHT.rowStandard;
+export const STATUS_ROW_RADIUS = RADIUS.row;
 
 /** Under this width the hero drops a size step and the grid goes one column. */
 export const STATUS_NARROW_PX = 200;
@@ -1770,7 +1770,7 @@ export const ROOM_HEADER_ICON_RADIUS_NARROW = RADIUS.squircle44;
 export const ROOM_DOT = 10;
 export const ROOM_DOT_PULSE_MS = 2200;
 
-export const ROOM_CHIP_HEIGHT = 30;
+export const ROOM_CHIP_HEIGHT = HEIGHT.chip;
 export const ROOM_CHIP_RADIUS = RADIUS.chip;
 export const ROOM_CHIP_TINT = TINT.subtle;
 /** The chips a folded header shows (folded_sensors), two to a column beside the name. */
@@ -2361,7 +2361,7 @@ export const NAV_DRAG_THROTTLE_MS = 16;
 // point — a row of chips and a lights tile should measure like their siblings.
 
 export const DEFAULT_CHIP_BUTTONS_RADIUS = RADIUS.card;
-export const CHIP_BUTTON_HEIGHT = 34;
+export const CHIP_BUTTON_HEIGHT = HEIGHT.chipAction;
 export const CHIP_BUTTON_ICON_SIZE = 18;
 
 export const DEFAULT_LIGHTS_OVERVIEW_RADIUS = RADIUS.card;
@@ -2541,8 +2541,8 @@ export const VACUUM_CAMERA_MAP_ACTIVE_MS = 5000;
 export const VACUUM_CAMERA_MAP_IDLE_MS = 60000;
 
 /** Battery chip in the header's trailing slot. */
-export const VACUUM_BATTERY_HEIGHT = 30;
-export const VACUUM_BATTERY_RADIUS = 15;
+export const VACUUM_BATTERY_HEIGHT = HEIGHT.chip;
+export const VACUUM_BATTERY_RADIUS = HEIGHT.chip / 2;
 /** The "Done" pill: the vacuum card's battery pill, so their corners match. */
 export const APPLIANCE_PILL_HEIGHT = VACUUM_BATTERY_HEIGHT;
 export const APPLIANCE_PILL_RADIUS = VACUUM_BATTERY_RADIUS;
@@ -3390,7 +3390,7 @@ export const LOCK_HEADER_ICON_RADIUS = RADIUS.squircle44;
 export const LOCK_ROW_ICON = 36;
 export const LOCK_ROW_ICON_RADIUS = 12;
 /** Each lock's plate when the card holds several. */
-export const LOCK_ROW_RADIUS = 20;
+export const LOCK_ROW_RADIUS = RADIUS.row;
 /** The connected action buttons, as the alarm card's modes but lower. */
 export const LOCK_BUTTON_HEIGHT = 56;
 export const LOCK_ROW_BUTTON_HEIGHT = 40;
@@ -3437,7 +3437,7 @@ export const OPENINGS_GROUP_GAP = SPACING.segmentGap;
 export const OPENINGS_ROW_TINT = TINT.subtle;
 export const OPENINGS_ICON_TINT = TINT.container;
 /** The closed and missing chips. */
-export const OPENINGS_CHIP_HEIGHT = 30;
+export const OPENINGS_CHIP_HEIGHT = HEIGHT.chip;
 export const OPENINGS_CHIP_RADIUS = RADIUS.chip;
 export const OPENINGS_CHIP_TINT = TINT.low;
 /** The count of open sensors beside the header. */
@@ -3494,7 +3494,9 @@ export const MULTI_GRAPH_REFRESH_MS = 10 * 60_000;
 export const MULTI_GRAPH_HISTORY_MAX_MS = 48 * 3_600_000;
 /** A tap on the graph shows its reading this long. */
 export const MULTI_GRAPH_TAP_LINGER_MS = 2000;
-export const MULTI_GRAPH_CHIP_HEIGHT = 34;
+export const MULTI_GRAPH_CHIP_HEIGHT = HEIGHT.chipAction;
+/** The waste card's pickup chips, a pill like every chip you press. */
+export const WASTE_CHIP_HEIGHT = HEIGHT.chipAction;
 /** A chip is a full pill; the focused one squares off to this. */
 export const MULTI_GRAPH_CHIP_RADIUS_FOCUS = RADIUS.segmentInner + 2;
 export const MULTI_GRAPH_CHIP_TINT = TINT.medium;
@@ -3623,6 +3625,9 @@ export const PLANT_HISTORY_DAYS = 14;
 /** "Dry since" is asked again this often, and whenever a plant goes dry or recovers. */
 export const PLANT_HISTORY_REFRESH_MS = 30 * 60_000;
 export const PLANT_TILE_MIN_HEIGHT_PX = 160;
+/** Every compact row and pill stands as tall as the others (tokens.ts). */
+export const COMPACT_ROW_MIN_HEIGHT_PX = HEIGHT.compactRow;
+export const COMPACT_PILL_MIN_HEIGHT_PX = HEIGHT.compactPill;
 export const TARIFF_REFRESH_MS = 5 * 60_000;
 
 // ---- Energy usage card ------------------------------------------------------

@@ -61,6 +61,19 @@ export const HEIGHT = {
   // A connected control (see RADIUS.segmentInner). Below a standard row,
   // above a compact one: it holds a 22px setpoint numeral with a caption.
   segmented: 42,
+  // A status or count chip: a pill that says something, at rest in a header
+  // or a row (updates, occupancy, cost, the appliance-style pills).
+  chip: 30,
+  // A chip you press to pick or run something (chip buttons, scenes, the
+  // multi-graph series, the waste pickups). Taller than a status chip so the
+  // two roles read apart; the 48px target comes from its padding.
+  chipAction: 36,
+  // The compact layouts (#176), one size each across the cards that have
+  // them: a pill is a 36px icon in 6px of padding and the card's 1px border;
+  // a row holds a 44px icon beside a name and a status line in the card's
+  // 12px padding.
+  compactPill: 50,
+  compactRow: 70,
 } as const;
 
 // ---- Spacing ---------------------------------------------------------------

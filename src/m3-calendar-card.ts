@@ -1366,7 +1366,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       padding: 0 10px;
       border-radius: ${CALENDAR_NOW_BADGE_RADIUS}px;
       font-size: calc(10px * var(--m3c-scale, 1));
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.4px;
       background: var(--m3c-bar);

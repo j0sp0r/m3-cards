@@ -1322,7 +1322,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
         align-items: center;
         gap: 4px;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
         cursor: pointer;
       }
 

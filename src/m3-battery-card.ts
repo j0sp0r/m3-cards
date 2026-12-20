@@ -586,7 +586,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         background: color-mix(in srgb, ${CRITICAL_COLOR_CSS} 18%, var(--ha-card-background, var(--card-background-color)));
         color: var(--bat-critical-fg, ${CRITICAL_COLOR_CSS});
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .critical-chip ha-icon {

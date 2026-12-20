@@ -747,7 +747,7 @@ export class M3RouterDiagnosticsCard
         background: var(--m3r-verdict-tint);
         color: var(--m3r-verdict-ink);
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .verdict-chip ha-icon {

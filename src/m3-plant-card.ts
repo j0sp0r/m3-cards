@@ -24,6 +24,8 @@ import {
   PLANT_TILE_MIN_HEIGHT_PX,
   PLANT_WELL_PX,
   resolveCornerRadius,
+  COMPACT_ROW_MIN_HEIGHT_PX,
+  COMPACT_PILL_MIN_HEIGHT_PX,
 } from "./const";
 import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
@@ -789,11 +791,11 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        height: 32px;
+        height: 30px;
         padding: 0 12px;
-        border-radius: 16px;
-        font-size: 14px;
-        font-weight: 700;
+        border-radius: 15px;
+        font-size: 13px;
+        font-weight: 600;
         background: var(--pl-chip-bg);
         color: var(--pl-chip-fg);
         --mdc-icon-size: 18px;
@@ -1020,6 +1022,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         flex-direction: row;
         align-items: center;
         gap: 14px;
+        box-sizing: border-box;
+        min-height: ${unsafeCSS(COMPACT_ROW_MIN_HEIGHT_PX)}px;
       }
       /* Side by side, not stacked: the tinted wells are see-through, and
          overlapped they ran into one muddy shape. */
@@ -1095,6 +1099,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: auto;
       }
       .card-inner.compact.pill {
+        box-sizing: border-box;
+        min-height: ${unsafeCSS(COMPACT_PILL_MIN_HEIGHT_PX)}px;
         flex-direction: row;
         align-items: center;
         gap: 10px;

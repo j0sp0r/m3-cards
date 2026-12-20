@@ -1827,7 +1827,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         align-items: center;
         gap: 14px;
         padding: 14px;
-        border-radius: ${RADIUS.row + 4}px;
+        border-radius: ${RADIUS.row}px;
         background: color-mix(in srgb, var(--m3p-text, var(--primary-text-color)) 5%, ${glassBackground});
         transition: transform 0.2s ease;
       }

@@ -34,6 +34,8 @@ import {
   SOLAR_BATTERY_TILE_TINT,
   STATUS_PILL_TINT,
   resolveCornerRadius,
+  COMPACT_ROW_MIN_HEIGHT_PX,
+  COMPACT_PILL_MIN_HEIGHT_PX,
 } from "./const";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
@@ -379,7 +381,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
           <div class="title">${name}</div>
           ${subtitle ? html`<div class="subtitle">${subtitle}</div>` : nothing}
         </div>
-        <span class="pill phase-${phase}" role="status" aria-live="polite">
+        <span class="phase-pill phase-${phase}" role="status" aria-live="polite">
           <ha-icon icon=${pillIcon}></ha-icon>${phaseText}
         </span>
       </div>
@@ -438,7 +440,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       this._run(cfg.tap_action, cfg.soc);
     };
     const icon = html`<div class="squircle c-icon"><ha-icon icon=${this._batteryIcon(soc, phase)}></ha-icon></div>`;
-    const pill = html`<span class="pill phase-${phase}" role="status"><ha-icon icon=${this._pillIcon(phase)}></ha-icon>${status}</span>`;
+    const pill = html`<span class="phase-pill phase-${phase}" role="status"><ha-icon icon=${this._pillIcon(phase)}></ha-icon>${status}</span>`;
     let body: TemplateResult;
     if (layout === "row") {
       body = html`
@@ -802,7 +804,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         justify-content: center;
         background: var(--sb-icon-bg);
         color: var(--sb-icon-ink);
-        --mdc-icon-size: 24px;
+        --mdc-icon-size: 22px;
       }
 
       .header:focus-visible,
@@ -853,6 +855,8 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         flex-direction: row;
         align-items: center;
         gap: 14px;
+        box-sizing: border-box;
+        min-height: ${unsafeCSS(COMPACT_ROW_MIN_HEIGHT_PX)}px;
       }
       .c-text {
         flex: 1;
@@ -916,6 +920,8 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         height: auto;
       }
       .card-inner.compact.pill {
+        box-sizing: border-box;
+        min-height: ${unsafeCSS(COMPACT_PILL_MIN_HEIGHT_PX)}px;
         flex-direction: row;
         align-items: center;
         gap: 10px;
@@ -934,7 +940,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         color: var(--sb-soc);
       }
 
-      .pill {
+      .phase-pill {
         flex-shrink: 0;
         display: inline-flex;
         align-items: center;
@@ -944,8 +950,8 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         border-radius: 15px;
         background: var(--sb-pill-bg);
         color: var(--sb-pill-ink);
-        font-size: 14px;
-        font-weight: 700;
+        font-size: 13px;
+        font-weight: 600;
         white-space: nowrap;
         --mdc-icon-size: 15px;
         transition: background-color 300ms ${EASING}, color 300ms ${EASING};
@@ -1361,7 +1367,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       .no-animations .column-fill,
       .no-animations .extra-fill,
       .no-animations .flow-tile,
-      .no-animations .pill {
+      .no-animations .phase-pill {
         transition: none;
       }
 
@@ -1382,7 +1388,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         .column-fill,
         .extra-fill,
         .flow-tile,
-        .pill {
+        .phase-pill {
           transition: none;
         }
         .bar-fill.striped,

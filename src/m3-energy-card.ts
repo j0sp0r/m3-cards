@@ -1244,7 +1244,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         padding: 0 10px;
         border-radius: 14px;
         font-size: 12px;
-        font-weight: 500;
+        font-weight: 600;
       }
 
       .comparison-chip.neutral {

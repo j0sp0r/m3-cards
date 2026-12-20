@@ -2786,7 +2786,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         align-items: center;
         gap: 6px;
         font-size: 11px;
-        font-weight: 500;
+        font-weight: 600;
         --mdc-icon-size: 15px;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         background: transparent;

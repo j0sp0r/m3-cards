@@ -813,6 +813,12 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
         transition: color ${CHECKIN_TRANSITION_MS}ms ${EASING};
       }
 
+      /* The accent status line is measured at full strength (foregroundOn), as
+         the router's is; the header's 0.65 would take it below 4.5:1. */
+      .card-inner.in .m3-subtitle {
+        opacity: 1;
+      }
+
       .m3-icon-swatch {
         transition:
           background ${CHECKIN_TRANSITION_MS}ms ${EASING},

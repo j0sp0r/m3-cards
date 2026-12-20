@@ -567,7 +567,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     .name {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       line-height: 1.2;
       overflow: hidden;
@@ -577,7 +577,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     .status {
-      font-size: 13px;
+      font-size: 12px;
       opacity: 0.65;
       overflow: hidden;
       text-overflow: ellipsis;

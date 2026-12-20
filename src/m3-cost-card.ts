@@ -831,7 +831,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
         padding: 0 12px;
         border-radius: ${COST_CHIP_RADIUS}px;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .chip ha-icon {
@@ -841,7 +841,6 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
       .chip.neutral {
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-secondary-text);
-        font-weight: 500;
       }
 
       .bar-row {

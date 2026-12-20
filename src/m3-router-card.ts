@@ -851,7 +851,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .router-swatch ha-icon {
-        --mdc-icon-size: 24px;
+        --mdc-icon-size: 22px;
       }
 
       .m3-subtitle.status {
@@ -871,7 +871,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
         background: var(--m3r-status-tint);
         color: var(--m3r-status-ink);
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .status-chip ha-icon {

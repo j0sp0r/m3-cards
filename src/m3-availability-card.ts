@@ -724,22 +724,24 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         place-items: center;
         background: var(--m3-icon-background, var(--av-head-bg));
         color: var(--av-head-fg, var(--av-head));
-        --mdc-icon-size: 24px;
+        --mdc-icon-size: 22px;
       }
       .head-text {
         flex: 1;
         min-width: 0;
       }
       .title {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 700;
+        line-height: 1.2;
         color: var(--av-text, var(--primary-text-color));
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       .subtitle {
-        font-size: 13px;
+        font-size: 12px;
+        opacity: 0.65;
         color: var(--av-secondary, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;

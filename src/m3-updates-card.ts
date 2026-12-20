@@ -846,7 +846,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         background: var(--m3-icon-background, var(--m3p-icon-bg));
         color: var(--upd-chip-fg, var(--m3p-icon-color));
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .count-chip ha-icon {

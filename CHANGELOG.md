@@ -154,9 +154,24 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   browser's plain confirm box: the question as the title, Cancel and Confirm,
   in the theme's colours and the user's language. Every card that runs
   configured tap, hold or double-tap actions uses it.
+- **One header, one chip, one row.** The cards that drew their own header
+  (availability, dynamic tariff, lock, network, tariff, progress, time, to-do)
+  now match the shared one: 44px icon with a 22px glyph, name 15px bold,
+  subtitle 12px at the same softness. Remote, router and solar battery glyphs
+  follow. Status and count chips are 30px with one weight (600); chips you
+  press (chip buttons, scenes, multi-graph series, waste pickups) are 36px.
+  Single-line list rows are 52px (updates, supply, status, to-do) and every
+  list row has the same corner.
+- **Compact layouts share their sizes**: a pill is 50px and a row 70px tall in
+  the plant, waste, solar battery and dynamic tariff cards.
 
 ### Fixed
 
+- **Solar battery card** — the compact pill rendered 30px tall, a pill inside
+  a pill: the status chip's `.pill` rule also matched the card's own pill
+  layout. The chip is now `.phase-pill`.
+- **Check-in card** — the green "checked in" status line dropped below 4.5:1
+  in the light theme, softened a second time by the header's subtitle style.
 - **Dynamic tariff card** — a sensor whose state is not the price (Frank
   Energie counts the day's 96 blocks) no longer shows that count as the
   price: the running slot wins, and the state is used only when its unit is

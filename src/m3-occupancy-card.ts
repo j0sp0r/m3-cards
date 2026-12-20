@@ -607,7 +607,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
 
       .header-sub {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: 0.65;
         color: var(--m3o-secondary-text);
       }
 
@@ -620,7 +620,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
         padding: 0 12px;
         border-radius: ${OCCUPANCY_CHIP_RADIUS}px;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3o-chip-fg, var(--m3o-accent));
         background: var(--m3o-accent-tint);
       }

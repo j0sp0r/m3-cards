@@ -30,6 +30,9 @@ import {
   WASTE_ESCALATE_COLOR,
   WASTE_COMPACT_ICON_PX,
   WASTE_TILE_MIN_HEIGHT_PX,
+  WASTE_CHIP_HEIGHT,
+  COMPACT_ROW_MIN_HEIGHT_PX,
+  COMPACT_PILL_MIN_HEIGHT_PX,
 } from "./const";
 import { resolveThemeColor, buildCssVars, tintOn, tintInk, foregroundOn, resolveCommonColors, foregroundVars, inkOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
@@ -1077,7 +1080,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         justify-content: center;
       }
       .c-icon ha-icon {
-        --mdc-icon-size: 24px;
+        --mdc-icon-size: 22px;
       }
       .c-icons {
         flex-shrink: 0;
@@ -1122,9 +1125,9 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .c-chip {
         flex-shrink: 0;
-        height: 34px;
+        height: ${WASTE_CHIP_HEIGHT}px;
         padding: 0 14px;
-        border-radius: 17px;
+        border-radius: ${WASTE_CHIP_HEIGHT / 2}px;
         display: flex;
         align-items: center;
         font-size: 14px;
@@ -1157,6 +1160,8 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         flex-direction: row;
         align-items: center;
         gap: 14px;
+        box-sizing: border-box;
+        min-height: ${unsafeCSS(COMPACT_ROW_MIN_HEIGHT_PX)}px;
       }
 
       .card-inner.compact.tile {
@@ -1207,6 +1212,8 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: auto;
       }
       .card-inner.compact.pill {
+        box-sizing: border-box;
+        min-height: ${unsafeCSS(COMPACT_PILL_MIN_HEIGHT_PX)}px;
         flex-direction: row;
         align-items: center;
         gap: 10px;
@@ -1219,6 +1226,9 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .card-inner.compact.pill .c-icon ha-icon {
         --mdc-icon-size: 20px;
+      }
+      .card-inner.compact.pill .c-icons {
+        height: 36px;
       }
       .card-inner.compact.pill .c-mini {
         width: 26px;

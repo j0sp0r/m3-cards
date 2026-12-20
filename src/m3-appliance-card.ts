@@ -1747,7 +1747,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       border-radius: ${APPLIANCE_PILL_RADIUS}px;
       line-height: 1;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--m3a-pill-ink);
       background: var(--m3a-pill-bg);
     }

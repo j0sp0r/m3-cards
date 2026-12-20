@@ -974,7 +974,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .header-name {
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 700;
         line-height: 1.2;
         color: var(--m3ti-text);
@@ -984,8 +984,8 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .header-sub {
-        font-size: 11px;
-        opacity: 0.6;
+        font-size: 12px;
+        opacity: 0.65;
         color: var(--m3ti-secondary-text);
       }
 

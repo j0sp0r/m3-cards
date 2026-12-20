@@ -2053,7 +2053,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         border-radius: ${unsafeCSS(APPLIANCE_PILL_RADIUS)}px;
         line-height: 1;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         background: color-mix(in srgb, var(--m3p-secondary-text, var(--secondary-text-color)) 14%, transparent);
       }

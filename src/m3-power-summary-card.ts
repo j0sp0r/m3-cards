@@ -750,8 +750,8 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
         border-radius: ${SUMMARY_CHIP_RADIUS}px;
         background: var(--ps-accent-bg);
         color: var(--ps-accent-fg, var(--ps-accent));
-        font-size: 14px;
-        font-weight: 700;
+        font-size: 13px;
+        font-weight: 600;
       }
 
       .self-sufficiency-chip ha-icon {

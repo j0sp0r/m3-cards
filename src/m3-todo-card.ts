@@ -944,7 +944,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .header-icon ha-icon {
-        --mdc-icon-size: 24px;
+        --mdc-icon-size: 22px;
       }
 
       .header-text {
@@ -1009,7 +1009,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .header-sub {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: 0.65;
         color: var(--m3t-secondary-text);
       }
 
@@ -1024,7 +1024,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         justify-content: center;
         box-sizing: border-box;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3t-chip-fg, var(--m3t-accent));
         background: var(--m3t-accent-tint);
       }
@@ -1124,7 +1124,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         box-sizing: border-box;
         border-radius: ${TODO_QUICK_CHIP_RADIUS}px;
         font-size: 12px;
-        font-weight: 500;
+        font-weight: 600;
         cursor: pointer;
         user-select: none;
         color: var(--m3t-text);

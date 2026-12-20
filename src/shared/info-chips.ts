@@ -414,7 +414,7 @@ export const infoChipStyles = css`
     border-radius: ${APPLIANCE_CHIP_RADIUS}px;
     font-family: inherit;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--m3a-chip-text, var(--m3p-secondary-text));
     background: transparent;
     transition:
