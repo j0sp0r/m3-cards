@@ -666,7 +666,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         padding: 0 10px;
         border-radius: 14px;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .power-chip ha-icon {

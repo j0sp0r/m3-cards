@@ -789,7 +789,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
       .status {
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3p-secondary-text);
         opacity: 0.7;
       }

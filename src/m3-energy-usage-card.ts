@@ -673,7 +673,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         overflow: hidden;
         text-align: center;
         font-size: 17px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--eu-text, var(--primary-text-color));
       }
       .nav {

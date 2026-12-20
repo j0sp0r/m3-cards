@@ -562,7 +562,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
         position: relative;
         flex-shrink: 0;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .producer-value {

@@ -849,7 +849,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         display: flex;
         align-items: center;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         background: var(--dt-pill-bg);
         color: var(--dt-pill-fg);
       }
@@ -990,7 +990,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         right: 0;
         text-align: center;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 600;
         white-space: nowrap;
         display: flex;
         align-items: center;
@@ -1173,7 +1173,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         padding: 0 14px;
         border-radius: 18px;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         --mdc-icon-size: 18px;
       }
       .c-chip.small {
@@ -1246,7 +1246,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       }
       .c-pill-label {
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         white-space: nowrap;
         color: var(--dt-hero);
       }

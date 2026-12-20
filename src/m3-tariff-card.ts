@@ -699,7 +699,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         display: flex;
         align-items: center;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         background: var(--tf-pill-bg);
         color: var(--tf-text, var(--primary-text-color));
       }
@@ -828,7 +828,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         color: var(--tf-secondary, var(--secondary-text-color));
       }
       .hist-col.today .hist-label {
-        font-weight: 700;
+        font-weight: 600;
         color: var(--tf-text, var(--primary-text-color));
       }
       .tip {

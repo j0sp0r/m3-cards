@@ -698,7 +698,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         background: var(--m3-icon-background, var(--m3p-icon-bg));
         color: var(--m3p-icon-color-fg, var(--m3p-icon-color));
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .fill-chip ha-icon {
@@ -760,7 +760,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
 
       .stat-value {
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3p-text);
         white-space: nowrap;
       }
@@ -868,7 +868,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       .sync-value {
         flex-shrink: 0;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 600;
         min-width: 46px;
         text-align: right;
       }

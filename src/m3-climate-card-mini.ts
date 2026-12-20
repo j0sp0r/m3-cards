@@ -842,7 +842,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
       background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
       text-align: center;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--primary-text-color);
       cursor: pointer;
       overflow: hidden;

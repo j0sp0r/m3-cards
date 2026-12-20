@@ -3488,7 +3488,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 7px;
         background: var(--m3p-icon-bg);
         color: var(--mc-accent-fg, var(--mc-accent));
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: 0.04em;
       }
 
@@ -3865,6 +3865,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .browse-toggle {
+        font: inherit;
         display: flex;
         align-items: center;
         gap: 10px;

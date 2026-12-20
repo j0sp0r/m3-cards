@@ -1972,7 +1972,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .tile-name {
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 500;
         color: var(--m3p-text, var(--primary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;
@@ -2377,7 +2377,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       .sheet-state {
         flex-shrink: 0;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 

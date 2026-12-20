@@ -923,7 +923,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
       .c-pill-label {
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         white-space: nowrap;
         color: var(--sb-soc);
       }
@@ -1094,7 +1094,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
 
       .tile-value {
         font-size: 17px;
-        font-weight: 700;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
         overflow: hidden;

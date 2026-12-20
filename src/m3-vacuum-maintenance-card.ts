@@ -755,7 +755,7 @@ export class M3VacuumMaintenanceCard
         align-items: center;
         gap: 4px;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         --mdc-icon-size: 15px;
         background: color-mix(in srgb, var(--m3vm-accent) 16%, transparent);
         color: var(--m3vm-accent);
@@ -830,7 +830,7 @@ export class M3VacuumMaintenanceCard
       .part-value {
         flex: 0 0 auto;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         white-space: nowrap;
       }
 

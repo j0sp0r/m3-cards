@@ -106,7 +106,11 @@ export const FONT = {
   headerName: { size: 15, weight: 700 },
   headerSubtitle: { size: 12, weight: 400, opacity: 0.65 },
   rowName: { size: 13, weight: 500 },
-  rowValue: { size: 14, weight: 700 },
+  rowValue: { size: 14, weight: 600 },
+  // Chips and pills: one weight for the role (it was 500, 600 or 700).
+  chip: { weight: 600 },
+  // Hero numbers and titles keep 700; nothing else is bold.
+  emphasis: { weight: 700 },
 } as const;
 
 // ---- Color palette ----------------------------------------------------------

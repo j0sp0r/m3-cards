@@ -1230,7 +1230,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       }
       .consumer-value {
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3p-text);
         white-space: nowrap;
       }
@@ -1241,7 +1241,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
 
       .node-value {
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
         fill: var(--m3p-text);
         font-family: inherit;
       }
@@ -1299,7 +1299,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       }
       .cvalue {
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3p-text);
         white-space: nowrap;
         line-height: 1.2;
@@ -1375,7 +1375,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
 
       .self-sufficiency-value {
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .self-sufficiency-track {

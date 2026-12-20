@@ -876,7 +876,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .pct {
         font-size: 20px;
-        font-weight: 700;
+        font-weight: 600;
         line-height: 1.1;
         color: var(--ink);
         font-variant-numeric: tabular-nums;
@@ -1043,7 +1043,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding: 0 14px;
         border-radius: 18px;
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         --mdc-icon-size: 18px;
       }
       .card-inner.compact.tile {
@@ -1089,7 +1089,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .c-pill-label {
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         white-space: nowrap;
         color: var(--m3p-text, var(--primary-text-color));
       }
@@ -1152,7 +1152,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
           display: none;
         }
         .pct-inline {
-          font-weight: 700;
+          font-weight: 600;
           color: var(--ink);
         }
         .prow.ok .pct-inline,

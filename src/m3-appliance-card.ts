@@ -1849,7 +1849,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     .block-value {
       flex-shrink: 0;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--m3a-accent);
       font-variant-numeric: tabular-nums;
     }

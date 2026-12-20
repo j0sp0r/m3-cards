@@ -669,7 +669,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         background: var(--lock-pill-bg);
         color: var(--lock-pill-ink);
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
         --mdc-icon-size: 16px;
       }
       .chip {

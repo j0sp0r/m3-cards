@@ -892,7 +892,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
         padding: 3px 8px;
         border-radius: 8px;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 600;
         background: var(--primary-text-color);
         color: var(--primary-background-color, #1c1c1c);
         z-index: 1;
@@ -990,7 +990,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .nav-value {
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3p-text);
       }
 
@@ -1040,7 +1040,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .tariff-value {
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3p-text);
       }
 

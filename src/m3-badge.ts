@@ -290,7 +290,7 @@ export class M3Badge extends LitElement {
 
     .value {
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--primary-text-color);
       white-space: nowrap;
       overflow: hidden;

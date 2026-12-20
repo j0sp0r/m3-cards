@@ -604,7 +604,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .net-value {
         font-size: 26px;
-        font-weight: 700;
+        font-weight: 600;
         line-height: 1.1;
         color: var(--m3p-text);
       }
@@ -659,7 +659,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         align-items: center;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
       }
       .range-pill.neutral {
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));

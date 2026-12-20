@@ -1028,7 +1028,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
       .row-value {
         flex-shrink: 0;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
 

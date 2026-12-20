@@ -2835,7 +2835,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .slide-label {
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--cam-text);
         opacity: calc(0.9 - var(--p) * 1.3);
         overflow: hidden;

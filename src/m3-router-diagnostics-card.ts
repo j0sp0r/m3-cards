@@ -916,7 +916,7 @@ export class M3RouterDiagnosticsCard
 
       .info-value {
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--m3r-text);
         white-space: nowrap;

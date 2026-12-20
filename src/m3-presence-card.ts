@@ -714,7 +714,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
         display: flex;
         align-items: center;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       /* "Nobody home" in words where there is room; in a narrow card (a
@@ -911,7 +911,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
 
       .pill-initials {
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--presence-ink, var(--presence-color));
       }
 
@@ -957,7 +957,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
       /* Name and state as on the button card. */
       .pill-name {
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3p-text);
       }
 

@@ -886,7 +886,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
 
       .range-value {
         font-size: 20px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3p-text);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -960,7 +960,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
       .hybrid-value {
         min-width: 44px;
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
 

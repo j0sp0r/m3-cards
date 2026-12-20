@@ -51,6 +51,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   (lights overview, heating, energy usage, multi-graph, status), 57 px for
   the detail sheet, aquarium and vehicle — instead of six sizes from 30 to
   52 px. All take tabular figures and the same tight letter-spacing.
+- **Calmer weights**: only hero numbers, titles and the selected state stay
+  bold (700). Row values and chips are 600, row and tile names 500, so the
+  number that matters stands out. Three buttons that fell back to the
+  browser's 13.3 px font (humidifier modes, calendar days, media browse)
+  take the card's font.
 
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,

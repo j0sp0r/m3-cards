@@ -1009,7 +1009,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .row-name {
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 500;
         color: var(--m3p-text);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1128,7 +1128,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         align-items: center;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         white-space: nowrap;
         color: var(--m3p-text);
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
@@ -1227,7 +1227,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .c-pill-label {
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         white-space: nowrap;
         color: var(--m3p-text);
       }

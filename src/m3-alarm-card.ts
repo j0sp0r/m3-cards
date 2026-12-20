@@ -628,7 +628,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
         background: var(--alarm-pill-bg);
         color: var(--alarm-pill-ink);
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
         --mdc-icon-size: 16px;
       }
 

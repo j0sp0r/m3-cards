@@ -1017,7 +1017,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .row-count {
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .row-max {

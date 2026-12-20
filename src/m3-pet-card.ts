@@ -1795,7 +1795,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         display: grid;
         place-items: center;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 600;
         letter-spacing: -0.2px;
         white-space: nowrap;
         font-variant-numeric: tabular-nums;

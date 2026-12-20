@@ -779,7 +779,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         display: flex;
         align-items: center;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
         background: var(--av-ok-bg);
         color: var(--av-ok-fg, var(--av-ok));
       }

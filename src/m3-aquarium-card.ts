@@ -1233,7 +1233,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
 
       .water-value {
         font-size: 21px;
-        font-weight: 700;
+        font-weight: 600;
         line-height: 1;
       }
 
@@ -1411,7 +1411,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
         color: white;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .camera-badge-live {

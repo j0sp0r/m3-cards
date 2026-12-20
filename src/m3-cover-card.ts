@@ -861,7 +861,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         background: color-mix(in srgb, var(--m3p-icon-color) 20%, var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-icon-color-fg, var(--m3p-icon-color));
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       .single-body {
@@ -1084,7 +1084,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         min-width: 46px;
         text-align: center;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--cv-accent, var(--m3p-icon-color));
       }
 

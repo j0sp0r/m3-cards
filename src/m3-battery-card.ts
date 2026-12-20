@@ -608,7 +608,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         min-width: 42px;
         text-align: right;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       /* Charging: a chip instead of bare figures, a bolt that breathes. */
@@ -620,7 +620,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         padding: 0 10px 0 6px;
         border-radius: 14px;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         white-space: nowrap;
       }
 
@@ -758,7 +758,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         min-width: 34px;
         text-align: right;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
       }
 
       /* Safari gained color-mix() in 16.2, and an iPod touch 7 or an iPad Air 2

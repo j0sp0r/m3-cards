@@ -1872,7 +1872,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       .bar-value {
         flex-shrink: 0;
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3pr-accent);
         font-variant-numeric: tabular-nums;
       }
@@ -2087,7 +2087,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
 
       .ams-name {
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 500;
         opacity: 0.85;
         white-space: nowrap;
         overflow: hidden;
@@ -2269,7 +2269,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       .accessory-value {
         flex: 0 0 auto;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         opacity: 0.55;
       }
 

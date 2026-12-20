@@ -837,7 +837,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
 
       .metric-value {
         font-size: 17px;
-        font-weight: 700;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
 

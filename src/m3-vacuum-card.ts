@@ -2584,7 +2584,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       .mode-value {
         min-width: 0;
         text-align: right;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3v-accent);
         overflow: hidden;
         text-overflow: ellipsis;

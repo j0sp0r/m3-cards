@@ -1000,7 +1000,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
       .tvalue {
         margin-top: 2px;
         font-size: 18px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--nw-text, var(--primary-text-color));
         white-space: nowrap;
         overflow: hidden;

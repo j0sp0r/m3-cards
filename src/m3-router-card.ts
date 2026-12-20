@@ -971,7 +971,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .chip-value {
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--m3r-text);
       }

@@ -2252,7 +2252,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         overflow: hidden;
         text-overflow: ellipsis;
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
       }

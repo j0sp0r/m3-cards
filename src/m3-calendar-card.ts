@@ -1451,7 +1451,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       border-radius: 12px;
       background: transparent;
       color: var(--m3c-text);
-      font-family: inherit;
+      font: inherit;
       cursor: pointer;
       transition: border-radius 0.35s ${EASING}, background 0.35s ${EASING};
     }
@@ -1476,7 +1476,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     .cell.today .num {
-      font-weight: 700;
+      font-weight: 600;
       color: var(--m3c-accent);
     }
 
@@ -1486,7 +1486,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     .cell.selected .num {
-      font-weight: 700;
+      font-weight: 600;
       color: var(--m3c-ink);
     }
 

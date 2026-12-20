@@ -1230,7 +1230,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
 
     .block-value {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--m3h-accent);
       font-variant-numeric: tabular-nums;
     }
@@ -1326,6 +1326,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     }
 
     .mode-pill {
+      font: inherit;
       flex-direction: column;
       gap: 2px;
       height: ${HUMIDIFIER_MODE_HEIGHT}px;

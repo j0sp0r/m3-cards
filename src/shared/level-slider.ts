@@ -240,7 +240,7 @@ export const levelSliderStyles = css`
      nine pixels squeezed into a pill. */
   .level-value {
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--level-accent, var(--primary-color));
     white-space: nowrap;
     overflow: hidden;

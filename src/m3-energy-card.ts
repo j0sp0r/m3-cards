@@ -1317,7 +1317,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         padding: 3px 8px;
         border-radius: 8px;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--m3p-text);
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--card-background-color, #1c1c1c) 88%);
         pointer-events: none;

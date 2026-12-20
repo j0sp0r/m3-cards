@@ -382,7 +382,7 @@ export const infoChipStyles = css`
 
   .tile-name {
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--m3p-text, var(--primary-text-color));
     white-space: nowrap;
     overflow: hidden;
