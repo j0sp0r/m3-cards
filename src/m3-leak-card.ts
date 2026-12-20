@@ -1,3 +1,4 @@
+import { clickOnKey } from "./shared/a11y";
 import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
@@ -397,7 +398,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     return html`<div
       class="valve-chip ${open ? "open" : "closed"}"
       role="button"
-      tabindex="0"
+      tabindex="0" @keydown=${clickOnKey}
       @click=${() => this._moreInfo(valve)}
     >
       ${open ? this._t("leak_valve_open") : this._t("leak_valve_closed")}
@@ -413,7 +414,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     if (isNaN(ts)) return nothing;
     const overdue = this._now - ts > days * 86400_000;
     if (!overdue) return nothing;
-    return html`<div class="test-chip" role="button" tabindex="0" @click=${() => this._setTestDate()}>
+    return html`<div class="test-chip" role="button" tabindex="0" @keydown=${clickOnKey} @click=${() => this._setTestDate()}>
       <ha-icon icon="mdi:test-tube"></ha-icon>${this._t("leak_test_due")}
     </div>`;
   }

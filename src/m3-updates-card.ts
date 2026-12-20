@@ -55,7 +55,7 @@ import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, 
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
-import { activateOnKey } from "./shared/a11y";
+import { activateOnKey, clickOnKey } from "./shared/a11y";
 import { localize, type TranslationKey, localizeCount } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -626,7 +626,10 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       return html`<div
         class="backup-chip"
         style=${`background: ${tintOn(this, UPDATES_COLOR_BACKUP_MISSING, undefined, TINT.container)}; color: ${tintInk(this, UPDATES_COLOR_BACKUP_MISSING, undefined, TINT.container)};`}
+        role="button"
+        tabindex="0"
         @click=${this._moreInfo(this._config.backup_entity)}
+        @keydown=${clickOnKey}
       >
         <ha-icon icon="mdi:backup-restore"></ha-icon>
         <span>${this._t("updates_backup_missing")}</span>
@@ -642,7 +645,10 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
     return html`<div
       class="backup-chip"
       style=${`background: ${tintOn(this, color, undefined, TINT.container)}; color: ${tintInk(this, color, undefined, TINT.container)};`}
+      role="button"
+      tabindex="0"
       @click=${this._moreInfo(this._config.backup_entity)}
+      @keydown=${clickOnKey}
     >
       <ha-icon icon="mdi:backup-restore"></ha-icon>
       <span>${this._t("updates_backup").replace("{age}", age)}</span>

@@ -1,3 +1,4 @@
+import { clickOnKey } from "./shared/a11y";
 import { TINT } from "./shared/tokens";
 import { formatNumber } from "./shared/formatting";
 import { CardFold, foldKey } from "./shared/card-fold";
@@ -594,7 +595,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       row.state === "idle" || row.state === "paused" ? formatBytes(row.bytes, this._language) : `${Math.round(row.completion * 100)} %`;
 
     return html`
-      <div class="sync-row" role="button" tabindex="0" @click=${this._moreInfo(row.entity)}>
+      <div class="sync-row" role="button" tabindex="0" @keydown=${clickOnKey} @click=${this._moreInfo(row.entity)}>
         <ha-icon class="sync-icon" icon=${icon} style=${`color: ${color};`}></ha-icon>
         <span class="sync-name">${row.name}</span>
         <span class="sync-state">${this._t(`nas_sync_state_${row.state}` as TranslationKey)}</span>
@@ -658,7 +659,11 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
           (t) => html`
             <div
               class="stat-tile ${t.entity ? "tappable" : ""}"
+              role=${t.entity ? "button" : nothing}
+              tabindex=${t.entity ? "0" : nothing}
+              aria-label=${t.entity ? `${t.label}: ${t.value}` : nothing}
               @click=${t.entity ? this._moreInfo(t.entity) : undefined}
+              @keydown=${t.entity ? clickOnKey : nothing}
             >
               <ha-icon icon=${t.icon} style=${t.color ? `color: ${foregroundColor(this, t.color, 3)};` : ""}></ha-icon>
               <div class="stat-value" style=${t.color ? `color: ${foregroundColor(this, t.color)};` : ""}>${t.value}</div>

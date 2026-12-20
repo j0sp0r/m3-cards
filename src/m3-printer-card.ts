@@ -104,7 +104,7 @@ import {
   type PrinterState,
 } from "./shared/printer";
 import { openEntityDetail } from "./shared/entity-detail";
-import { activateOnKey } from "./shared/a11y";
+import { activateOnKey, clickOnKey } from "./shared/a11y";
 
 /**
  * A 3D printer as one card instead of sixteen tiles.
@@ -1065,7 +1065,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
             <div
               class="ams-slot ${empty ? "empty" : ""}"
               role=${slot.entity ? "button" : nothing}
-              tabindex=${slot.entity ? "0" : nothing}
+              tabindex=${slot.entity ? "0" : nothing} @keydown=${clickOnKey}
               @click=${() => this._fireMoreInfo(slot.entity)}
             >
               <div

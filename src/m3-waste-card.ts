@@ -1,3 +1,4 @@
+import { clickOnKey } from "./shared/a11y";
 import { TINT } from "./shared/tokens";
 import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -519,7 +520,11 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         >
           <div
             class="hero ${escalate ? "escalate" : ""} ${this._showFull ? "folds" : ""}"
+            role=${this._showFull ? "button" : nothing}
+            tabindex=${this._showFull ? "0" : nothing}
+            aria-expanded=${this._showFull ? "true" : nothing}
             @click=${this._showFull ? () => (this._showFull = false) : nothing}
+            @keydown=${this._showFull ? clickOnKey : nothing}
           >
             ${this._renderHeroIcon(sameDay.length ? sameDay : [{ icon: this._config.icon || DEFAULT_WASTE_ICON } as WasteStream], primaryColor, heroIconMode)}
             <div class="hero-text">
@@ -531,7 +536,11 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
               ? html`<div class="count-chip">${this._t("waste_count").replace("{n}", String(sameDay.length))}</div>`
               : nothing}
             ${escalate
-              ? html`<button class="ack-btn ${acked ? "done" : ""}" @click=${() => this._ack(ackKey)} aria-label=${this._t("waste_ack")}>
+              ? html`<button class="ack-btn ${acked ? "done" : ""}" @click=${(e: Event) => {
+                  // The hero folds back on a tap; acknowledging is not one.
+                  e.stopPropagation();
+                  this._ack(ackKey);
+                }} aria-label=${this._t("waste_ack")}>
                   <ha-icon icon="mdi:check"></ha-icon>
                 </button>`
               : nothing}
@@ -795,7 +804,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         class="waste-row ${isNext ? "next" : ""} ${unknown ? "unknown" : ""}"
         style=${`--row-color: ${s.color}; --row-bg: ${rowBgCss};`}
         role="button"
-        tabindex="0"
+        tabindex="0" @keydown=${clickOnKey}
         @click=${() => this._moreInfo(s.entity)}
       >
         <div class="row-icon" style=${`background: ${iconWell(iconBgCss)}; color: ${iconInkCss};`}>

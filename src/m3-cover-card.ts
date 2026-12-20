@@ -1,3 +1,4 @@
+import { clickOnKey } from "./shared/a11y";
 import { TINT, UNAVAILABLE_OPACITY } from "./shared/tokens";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { stopSwipe } from "./shared/swipe";
@@ -736,7 +737,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         ${barPct !== undefined
           ? html`<div class="grp-bar" style=${`width: ${barPct}%;`}></div>`
           : nothing}
-        <div class="grp-text" role="button" tabindex="0" @click=${onName}>
+        <div class="grp-text" role="button" tabindex="0" @keydown=${clickOnKey} @click=${onName}>
           <div class="grp-name">${m.name}</div>
           ${(() => {
             const s = this._statusText(m);

@@ -179,6 +179,17 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Remote card, keyboard** — Enter or Space on any focused key sent OK
+  instead, and swallowed the key's own action: the card's arrow-key handler
+  claimed them. It now leaves them to the focused key. The volume and channel
+  rockers and the ring's arrows, which only listened for a pointer, answer
+  the keyboard too.
+- **Keyboard on every button-like element**: counter adjust buttons, the cover
+  group's names, the leak card's valve and test chips, the NAS sync row and
+  stat tiles, printer AMS slots, waste rows and its fold-back header, and the
+  updates card's backup chip now answer Enter and Space. A test keeps it so.
+- **Waste card** — acknowledging a pickup in the opened compact card also
+  folded it back.
 - **Documented options that did nothing now work**:
   - Heading: `scroll_on_expand`, `scroll_duration` and `collapse_memory`, also
     in the editor.

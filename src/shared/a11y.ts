@@ -10,3 +10,10 @@ export function activateOnKey(onClick: (e: Event) => void): (e: KeyboardEvent) =
     }
   };
 }
+
+/**
+ * Enter and Space on an element with the button role click it, running whatever its
+ * `@click` does — for elements whose click handler is written inline, so the
+ * keyboard path cannot drift from the pointer path.
+ */
+export const clickOnKey = activateOnKey((e) => (e.currentTarget as HTMLElement).click());

@@ -38,7 +38,7 @@ import {
 } from "./const";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, foregroundOn , foregroundVars, tintBackground } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
-import { activateOnKey } from "./shared/a11y";
+import { activateOnKey, clickOnKey } from "./shared/a11y";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate } from "./shared/animation";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
@@ -402,7 +402,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         <div
           class="adjust-btn save"
           role="button"
-          tabindex="0"
+          tabindex="0" @keydown=${clickOnKey}
           @click=${(e: Event) => {
             const input = (e.currentTarget as HTMLElement)
               .parentElement?.querySelector<HTMLInputElement>(".adjust-input");
@@ -414,7 +414,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         <div
           class="adjust-btn"
           role="button"
-          tabindex="0"
+          tabindex="0" @keydown=${clickOnKey}
           @click=${() => (this._adjusting = false)}
         >
           ${this._t("counter_adjust_cancel")}

@@ -146,6 +146,13 @@ function appColor(name: string, explicit?: string): string | undefined {
   return explicit ?? APP_COLORS[name.trim().toLowerCase()];
 }
 
+/** Whether a key event started on a button inside the card, not on the card itself. */
+function isOwnControl(ev: KeyboardEvent): boolean {
+  const origin = ev.composedPath()[0];
+  if (!(origin instanceof Element) || origin === ev.currentTarget) return false;
+  return origin.closest("button, [role='button'], input, select, textarea") !== null;
+}
+
 @customElement("m3-remote-card")
 export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceCard {
   /** Fires its own haptics, tuned per key; the shared tap haptic stays out. */
@@ -429,6 +436,10 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
     if (this._keyboardOpen) return;
     const hit = keyToDirection(ev.key);
     if (!hit) return;
+    // Enter and Space on a focused button belong to that button: sending OK
+    // as well — and cancelling the button's own click — made every key on
+    // the remote an OK key for keyboard users.
+    if (hit === "ok" && isOwnControl(ev)) return;
     const key: RemoteKey = hit === "ok" ? "ok" : hit;
     if (!this._canSend(key)) return;
     ev.preventDefault();
@@ -439,6 +450,24 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       if (this._pressed === `dpad-${hit}`) this._pressed = undefined;
     }, 160);
   };
+
+  /**
+   * Enter or Space on a key that sends on pointerdown (rocker, ring): one
+   * press, flashed like a tap; the system's key repeat repeats it.
+   */
+  private _keySend(key: RemoteKey, id: string) {
+    return (ev: KeyboardEvent) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (!this._canSend(key)) return;
+      this._send(key);
+      this._press(id);
+      window.setTimeout(() => {
+        if (this._pressed === id) this._pressed = undefined;
+      }, 160);
+    };
+  }
 
   // ---- render ---------------------------------------------------------------
 
@@ -780,6 +809,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         aria-label=${label}
         ?disabled=${!this._canSend(key)}
         @pointerdown=${() => this._holdStart(key, id)}
+        @keydown=${this._keySend(key, id)}
         @pointerup=${() => this._release()}
         @pointercancel=${() => this._release()}
         @pointerleave=${() => this._release()}
@@ -831,6 +861,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
                 ev.preventDefault();
                 this._holdStart(key, `dpad-${d}`);
               }}
+              @keydown=${this._keySend(key, `dpad-${d}`)}
               @pointerup=${() => this._release()}
               @pointercancel=${() => this._release()}
               @pointerleave=${() => this._release()}
