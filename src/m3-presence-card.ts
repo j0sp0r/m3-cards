@@ -830,7 +830,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .person-status {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.55;
         color: var(--m3p-text);
         overflow: hidden;
@@ -840,7 +840,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .person-since {
-        font-size: 9px;
+        font-size: 11px;
         opacity: 0.45;
         color: var(--m3p-text);
       }

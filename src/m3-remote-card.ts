@@ -1445,7 +1445,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .np-meta {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.5;
         color: var(--m3rc-secondary-text);
         overflow: hidden;
@@ -1568,7 +1568,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .rocker-label {
-        font-size: 8px;
+        font-size: 11px;
         letter-spacing: 0.08em;
         opacity: 0.45;
         color: var(--m3rc-secondary-text);
@@ -1877,7 +1877,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: ${REMOTE_TILE_RADIUS}px;
         background: rgba(128, 128, 128, 0.16);
         color: var(--m3rc-text);
-        font-size: 8px;
+        font-size: 11px;
         font-weight: 600;
         font-family: inherit;
         cursor: pointer;

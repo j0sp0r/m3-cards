@@ -1221,7 +1221,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
       }
 
       .tile-name {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.7;
         color: var(--m3p-text);
         overflow: hidden;
@@ -1273,7 +1273,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
         display: flex;
         align-items: center;
         gap: 3px;
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 500;
       }
 

@@ -42,6 +42,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Accent tints follow one scale** (`TINT` in `shared/tokens.ts`: 5, 8, 12,
   16, 20, 28 %) instead of two dozen percentages: icon wells, pills and
   chips that carry the same role carry the same strength in every card.
+- **No text below 11 px**, M3's smallest type role: axis labels, AMS and
+  speed labels on the printer, aquarium tiles, remote app tiles and some
+  seventy other spots were 7–10 px. The weather card's hour axis shows the
+  hour alone ("20" rather than "20 Uhr") so it still fits on a phone.
 
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,

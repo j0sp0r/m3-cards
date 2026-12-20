@@ -1108,7 +1108,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
 
       .tile-label {
         margin-top: 2px;
-        font-size: 10px;
+        font-size: 11px;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;
@@ -1262,7 +1262,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .column-label {
-        font-size: 10px;
+        font-size: 11px;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;

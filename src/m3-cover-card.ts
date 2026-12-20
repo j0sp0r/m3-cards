@@ -1161,7 +1161,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         white-space: nowrap;
       }
       .grp-status {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.5;
         color: var(--m3p-secondary-text);
       }

@@ -968,7 +968,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       .tl-axis {
         display: flex;
         justify-content: space-between;
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.5;
         color: var(--m3p-secondary-text);
       }

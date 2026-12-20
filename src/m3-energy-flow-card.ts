@@ -1159,7 +1159,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         font-size: 16px;
       }
       .column-heading {
-        font-size: 10px;
+        font-size: 11px;
         fill: var(--m3p-secondary-text);
         opacity: 0.7;
         font-family: inherit;
@@ -1254,7 +1254,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       }
 
       .node-sub {
-        font-size: 10px;
+        font-size: 11px;
       }
 
       /* layout: compact (#54) */
@@ -1305,7 +1305,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         line-height: 1.2;
       }
       .cunit {
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 600;
         margin-left: 2px;
         opacity: 0.7;
@@ -1313,7 +1313,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       .cname,
       .cnote {
         max-width: 100%;
-        font-size: 10.5px;
+        font-size: 11px;
         color: var(--m3p-secondary-text);
         white-space: nowrap;
         overflow: hidden;

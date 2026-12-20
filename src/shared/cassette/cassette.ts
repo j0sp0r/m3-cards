@@ -299,7 +299,7 @@ export class M3Cassette extends LitElement {
       fill: #24211c;
     }
     .sub {
-      font-size: 8.5px;
+      font-size: 11px;
       fill: #4d463c;
     }
     .side {

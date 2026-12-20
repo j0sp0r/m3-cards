@@ -906,7 +906,7 @@ export class M3RouterDiagnosticsCard
       }
 
       .info-label {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.55;
         color: var(--m3r-secondary-text);
         overflow: hidden;
@@ -968,7 +968,7 @@ export class M3RouterDiagnosticsCard
       }
 
       .check-name {
-        font-size: 9px;
+        font-size: 11px;
         font-weight: 600;
         color: var(--m3r-text);
         text-align: center;

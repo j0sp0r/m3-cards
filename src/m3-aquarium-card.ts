@@ -1244,7 +1244,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .water-label {
-        font-size: 9px;
+        font-size: 11px;
         opacity: 0.5;
         color: var(--m3p-secondary-text);
         margin-top: 2px;
@@ -1332,7 +1332,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       .schedule-hour-labels {
         display: flex;
         justify-content: space-between;
-        font-size: 9px;
+        font-size: 11px;
         opacity: 0.35;
         color: var(--m3p-text);
       }
@@ -1598,7 +1598,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .tile-label {
-        font-size: 9px;
+        font-size: 11px;
         font-weight: 600;
         color: var(--m3p-text);
         text-align: center;
@@ -1609,7 +1609,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .tile-secondary {
-        font-size: 8px;
+        font-size: 11px;
         opacity: 0.6;
         color: var(--m3p-secondary-text);
         text-align: center;

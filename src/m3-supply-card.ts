@@ -822,7 +822,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .hero-unit {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.5;
         color: var(--m3s-secondary-text);
       }

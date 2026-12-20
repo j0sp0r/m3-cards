@@ -941,7 +941,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .signal-unit {
-        font-size: 9px;
+        font-size: 11px;
         opacity: 0.6;
         color: var(--m3r-secondary-text);
         white-space: nowrap;
@@ -1005,7 +1005,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
         align-items: center;
         gap: 5px;
         color: var(--m3r-rate);
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 600;
       }
 

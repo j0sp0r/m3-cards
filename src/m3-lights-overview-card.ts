@@ -1263,7 +1263,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       }
 
       .tile-name {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.7;
         color: var(--m3p-text);
         overflow: hidden;
@@ -1291,7 +1291,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       }
 
       .tile-count {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.55;
         color: var(--m3p-secondary-text);
       }

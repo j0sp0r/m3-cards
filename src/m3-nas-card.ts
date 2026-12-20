@@ -766,7 +766,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       }
 
       .stat-label {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.5;
         color: var(--m3p-secondary-text);
         white-space: nowrap;
@@ -860,7 +860,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
 
       .sync-state {
         flex-shrink: 0;
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.45;
         color: var(--m3p-secondary-text);
       }

@@ -868,7 +868,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .adjust-caution {
-        font-size: 10px;
+        font-size: 11px;
         line-height: 1.35;
         opacity: 0.6;
         color: var(--m3p-secondary-text, var(--secondary-text-color));

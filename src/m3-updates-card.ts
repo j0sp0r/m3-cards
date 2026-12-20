@@ -927,7 +927,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         flex-shrink: 0;
         border-radius: 8px;
         padding: 1px 6px;
-        font-size: 9px;
+        font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.04em;
         background: var(--upd-core-icon-bg);
@@ -1067,7 +1067,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .row-type {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.5;
         color: var(--m3p-secondary-text);
         display: flex;
@@ -1145,7 +1145,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         justify-content: center;
         font-family: inherit;
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 700;
         cursor: pointer;
       }
@@ -1206,7 +1206,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
 
       .compact-version {
         flex-shrink: 0;
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.6;
         color: var(--m3p-secondary-text);
       }

@@ -2286,7 +2286,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .crumb {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.45;
         color: var(--dc-secondary);
         white-space: nowrap;
@@ -2499,7 +2499,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         stroke-dasharray: 2 4;
       }
       .ytick {
-        font-size: 9px;
+        font-size: 11px;
         fill: currentColor;
         fill-opacity: 0.35;
         font-variant-numeric: tabular-nums;
@@ -2517,7 +2517,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         position: relative;
         height: 14px;
         margin-top: -6px;
-        font-size: 9px;
+        font-size: 11px;
         opacity: 0.35;
         font-variant-numeric: tabular-nums;
       }
@@ -2616,7 +2616,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         transition: color 400ms ${EASING};
       }
       .tile-unit {
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 400;
         margin-left: 2px;
         opacity: 0.8;
@@ -2631,7 +2631,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         display: none;
       }
       .tile-label {
-        font-size: 9px;
+        font-size: 11px;
         opacity: 0.42;
         margin-top: 2px;
         color: var(--dc-secondary);

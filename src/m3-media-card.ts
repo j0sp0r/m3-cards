@@ -3394,7 +3394,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       .cp-time {
         flex-shrink: 0;
         min-width: 28px;
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.55;
         color: var(--m3p-text);
         font-variant-numeric: tabular-nums;
@@ -3528,7 +3528,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       .progress-times {
         display: flex;
         justify-content: space-between;
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.55;
         color: var(--m3p-text);
       }

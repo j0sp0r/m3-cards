@@ -824,7 +824,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
          wide as the numbers. */
       .yaxis .unit {
         transform: translateY(-6px);
-        font-size: 9px;
+        font-size: 11px;
         opacity: 0.8;
       }
       .grid-lines {

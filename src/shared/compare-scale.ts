@@ -315,7 +315,7 @@ export function compareScaleStyles(params: {
 
     .compare-label {
       position: absolute;
-      font-size: 9px;
+      font-size: 11px;
       color: var(--m3p-secondary-text);
       white-space: nowrap;
       transform: translateX(-50%);

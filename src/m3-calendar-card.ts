@@ -1253,7 +1253,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     .day-date {
-      font-size: calc(${CALENDAR_DAY_DATE_SIZE}px * var(--m3c-scale, 1));
+      font-size: max(11px, calc(${CALENDAR_DAY_DATE_SIZE}px * var(--m3c-scale, 1)));
       opacity: 0.4;
       color: var(--m3c-secondary);
     }
@@ -1313,12 +1313,12 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     .time-end {
-      font-size: calc(${CALENDAR_TIME_END_SIZE}px * var(--m3c-scale, 1));
+      font-size: max(11px, calc(${CALENDAR_TIME_END_SIZE}px * var(--m3c-scale, 1)));
       opacity: 0.4;
     }
 
     .all-day {
-      font-size: calc(${CALENDAR_TIME_END_SIZE}px * var(--m3c-scale, 1));
+      font-size: max(11px, calc(${CALENDAR_TIME_END_SIZE}px * var(--m3c-scale, 1)));
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.3px;
@@ -1350,7 +1350,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     .sub {
-      font-size: calc(${CALENDAR_LOCATION_SIZE}px * var(--m3c-scale, 1));
+      font-size: max(11px, calc(${CALENDAR_LOCATION_SIZE}px * var(--m3c-scale, 1)));
       opacity: 0.45;
       color: var(--m3c-secondary);
       overflow: hidden;
@@ -1504,7 +1504,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     .plus {
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 700;
       line-height: ${CALENDAR_DOT_SIZE}px;
       opacity: 0.7;

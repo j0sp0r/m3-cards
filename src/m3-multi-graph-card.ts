@@ -1097,7 +1097,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         position: absolute;
         left: 2px;
         transform: translateY(-110%);
-        font-size: 10px;
+        font-size: 11px;
         font-variant-numeric: tabular-nums;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         opacity: 0.8;

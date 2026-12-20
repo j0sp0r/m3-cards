@@ -461,11 +461,17 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
     return format === "12" || (format === "auto" && uses12Hour(this.hass));
   }
 
+  // The hour axis has a column of ~27px per hour on a phone: only the hour
+  // and, on a 12-hour clock, its AM/PM — German's "20 Uhr" drops the "Uhr".
   private _formatHour(date: Date): string {
-    return new Intl.DateTimeFormat(this._language, {
-      hour: "numeric",
-      hour12: this._use12Hour(),
-    }).format(date);
+    const twelve = this._use12Hour();
+    const parts = new Intl.DateTimeFormat(this._language, {
+      hour: twelve ? "numeric" : "2-digit",
+      hour12: twelve,
+    }).formatToParts(date);
+    const keep = parts.filter((p) => p.type === "hour" || p.type === "dayPeriod");
+    if (!keep.length) return parts.map((p) => p.value).join("");
+    return keep.map((p) => p.value).join(keep.length > 1 ? " " : "");
   }
 
   /** The ink for a forecast icon with `condition_colors`, kept readable on the card; none without. */
@@ -1179,7 +1185,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .hour-temp {
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 700;
         color: var(--m3p-text);
       }
@@ -1232,7 +1238,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         position: absolute;
         left: 2px;
         transform: translateY(-50%);
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 600;
         color: var(--m3p-secondary-text);
         background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color)) 75%, transparent);
@@ -1260,13 +1266,13 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .precip-label {
-        font-size: 9px;
+        font-size: 11px;
         opacity: 0.65;
         color: var(--m3p-text);
       }
 
       .hour-label {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.55;
         color: var(--m3p-text);
         white-space: nowrap;

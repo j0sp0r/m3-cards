@@ -849,7 +849,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
 
       .metric-name {
         margin-top: 2px;
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.55;
         overflow: hidden;
         text-overflow: ellipsis;

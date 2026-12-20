@@ -478,10 +478,10 @@ export const ENERGY_REFRESH_HOUR_MS = 5 * 60 * 1000;
 // dropped to avoid the hour view becoming unreadably cramped.
 export const ENERGY_DENSE_BAR_THRESHOLD = 12;
 /** The optional y-axis: its column is sized from the longest label. */
-export const ENERGY_Y_AXIS_CHAR_PX = 6;
+export const ENERGY_Y_AXIS_CHAR_PX = 7;
 export const ENERGY_Y_AXIS_GAP_PX = 6;
 /** The unit, small above the top number: its width per letter and its rise. */
-export const ENERGY_Y_AXIS_UNIT_CHAR_PX = 5;
+export const ENERGY_Y_AXIS_UNIT_CHAR_PX = 6;
 export const ENERGY_Y_AXIS_UNIT_RISE_PX = 12;
 
 export const ENERGY_SOLAR_BAR_TINT_PERCENT = TINT.strong;
@@ -870,10 +870,10 @@ export const DEFAULT_MULTI_GRAPH_NAME_STRIP = [
 export const CLIMATE_OVERVIEW_SCALE_MIN_SPAN = 8;
 /**
  * Label sizing for the comparison scale. Widths are estimated rather than
- * measured per label: at 9px the average glyph is about 5px, and the estimate
+ * measured per label: at 11px the average glyph is about 6px, and the estimate
  * only has to be good enough to decide whether two names collide.
  */
-export const CLIMATE_OVERVIEW_LABEL_CHAR_PX = 5;
+export const CLIMATE_OVERVIEW_LABEL_CHAR_PX = 6;
 export const CLIMATE_OVERVIEW_LABEL_MAX_PX = 70;
 export const CLIMATE_OVERVIEW_LABEL_GAP_PX = 8;
 export const CLIMATE_OVERVIEW_DOT_SIZE = 14;
@@ -1663,7 +1663,7 @@ export const STATUS_TILE_MORPH_MS = DURATION_MS.roll;
 export const STATUS_TILE_ICON = 24;
 export const STATUS_TILE_ICON_RADIUS = 9;
 export const STATUS_TILE_VALUE_SIZE = 18;
-export const STATUS_TILE_LABEL_SIZE = 9;
+export const STATUS_TILE_LABEL_SIZE = 11;
 
 // Row
 export const STATUS_ROW_HEIGHT = 48;
@@ -1896,7 +1896,7 @@ export const HUMIDIFIER_HANDLE_HEIGHT = 26;
 export const HUMIDIFIER_HANDLE_RADIUS = 2.5;
 export const HUMIDIFIER_LABEL_SIZE = 11;
 export const HUMIDIFIER_VALUE_SIZE = 26;
-export const HUMIDIFIER_CAPTION_SIZE = 10;
+export const HUMIDIFIER_CAPTION_SIZE = 11;
 
 // Mode row.
 export const HUMIDIFIER_MODE_HEIGHT = 50;
@@ -1990,7 +1990,7 @@ export const CALENDAR_SWITCH_BTN_RADIUS_ACTIVE = CALENDAR_SWITCH_BTN_RADIUS;
 
 // Agenda.
 export const CALENDAR_DAY_LABEL_SIZE = 12;
-export const CALENDAR_DAY_DATE_SIZE = 10;
+export const CALENDAR_DAY_DATE_SIZE = 11;
 export const CALENDAR_ROW_RADIUS = 16;
 export const CALENDAR_ROW_RADIUS_ACTIVE = 9;
 export const CALENDAR_ROW_TINT = TINT.faint;
@@ -1998,11 +1998,11 @@ export const CALENDAR_TIME_COL = 44;
 /** "10:30 AM" does not fit the 24-hour column, and wrapped onto two lines. */
 export const CALENDAR_TIME_COL_12H = 62;
 export const CALENDAR_TIME_SIZE = 12;
-export const CALENDAR_TIME_END_SIZE = 9;
+export const CALENDAR_TIME_END_SIZE = 11;
 export const CALENDAR_BAR_WIDTH = 4;
 export const CALENDAR_BAR_RADIUS = 2;
 export const CALENDAR_TITLE_SIZE = 12;
-export const CALENDAR_LOCATION_SIZE = 10;
+export const CALENDAR_LOCATION_SIZE = 11;
 export const CALENDAR_PAST_OPACITY = 0.45;
 export const CALENDAR_RUNNING_TINT = TINT.low;
 export const CALENDAR_NOW_BADGE_HEIGHT = 22;
@@ -2016,7 +2016,7 @@ export const CALENDAR_NAV_BTN = 32;
 export const CALENDAR_NAV_RADIUS = 11;
 export const CALENDAR_NAV_TINT = TINT.faint;
 export const CALENDAR_MONTH_TITLE_SIZE = 13;
-export const CALENDAR_WEEKDAY_SIZE = 9;
+export const CALENDAR_WEEKDAY_SIZE = 11;
 export const CALENDAR_GRID_GAP = 3;
 export const CALENDAR_CELL_NUM_SIZE = 12;
 export const CALENDAR_DOT_SIZE = 4;
@@ -2268,7 +2268,7 @@ export const NAV_AUTOHIDE_THRESHOLD_PX = 12;
 export const NAV_BADGE_DOT = 8;
 export const NAV_BADGE_HEIGHT = 16;
 export const NAV_BADGE_RADIUS = 8;
-export const NAV_BADGE_FONT = 10;
+export const NAV_BADGE_FONT = 11;
 export const NAV_BADGE_PADDING = 5;
 
 // Popup submenu.
@@ -2712,7 +2712,7 @@ export const VACUUM_STAT_PADDING = 11;
 export const VACUUM_STAT_RADIUS = 16;
 export const VACUUM_STAT_TINT = TINT.faint;
 export const VACUUM_STAT_VALUE_SIZE = 17;
-export const VACUUM_STAT_LABEL_SIZE = 9;
+export const VACUUM_STAT_LABEL_SIZE = 11;
 
 // ---- m3-printer-card --------------------------------------------------------
 // A printer is a control surface with a long-running job on it, so the sizes
@@ -2755,7 +2755,7 @@ export const PRINTER_TEMP_PADDING = 9;
 export const PRINTER_TEMP_RADIUS = 16;
 export const PRINTER_TEMP_TINT = TINT.subtle;
 export const PRINTER_TEMP_VALUE_SIZE = 15;
-export const PRINTER_TEMP_LABEL_SIZE = 8;
+export const PRINTER_TEMP_LABEL_SIZE = 11;
 /** Below this much of the target, the value pulses as "still heating". */
 export const PRINTER_HEATING_DELTA = 5;
 

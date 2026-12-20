@@ -657,7 +657,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
       padding: 0 8px;
       display: inline-flex;
       align-items: center;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }

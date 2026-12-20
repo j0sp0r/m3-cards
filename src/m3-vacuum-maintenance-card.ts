@@ -899,7 +899,7 @@ export class M3VacuumMaintenanceCard
         align-items: center;
         gap: 6px;
         font-family: inherit;
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 600;
         cursor: pointer;
         /* Both shapes tighten together while it runs — the dock takes minutes,

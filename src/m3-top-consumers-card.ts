@@ -742,7 +742,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .row-percent {
-        font-size: 10px;
+        font-size: 11px;
         opacity: 0.5;
         color: var(--m3p-secondary-text);
       }

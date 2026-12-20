@@ -5223,7 +5223,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       padding: 0 4px;
       box-sizing: border-box;
       border-radius: 8px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       line-height: 16px;
     }

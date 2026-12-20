@@ -2475,7 +2475,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     /* Only present on a band's two stacked rows, where a bare reading would
        leave the pair ambiguous about which bound is which. */
     .style-expressive .setpoint .caption {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.02em;
       opacity: 0.7;

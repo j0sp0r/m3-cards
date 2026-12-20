@@ -1346,7 +1346,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     }
 
     .pill-label {
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 600;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1361,7 +1361,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     }
 
     .fan-pill .pill-label {
-      font-size: 10px;
+      font-size: 11px;
     }
 
     .fan-pill.active {

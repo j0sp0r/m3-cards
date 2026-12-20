@@ -816,14 +816,14 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
       .axis {
         display: flex;
         justify-content: space-between;
-        font-size: 9px;
+        font-size: 11px;
         opacity: 0.35;
         color: var(--m3o-secondary-text);
         padding: 0 ${OCCUPANCY_ROW_PADDING_X}px;
       }
 
       .row-status {
-        font-size: 10px;
+        font-size: 11px;
         color: var(--m3o-secondary-text);
         opacity: 0.7;
         overflow: hidden;

@@ -1776,7 +1776,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         height: 24px;
         padding: 0 9px;
         border-radius: ${unsafeCSS(PRINTER_CAMERA_BADGE_RADIUS)}px;
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.04em;
         line-height: 1;
@@ -1955,7 +1955,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .temp-unit {
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 600;
         opacity: 0.7;
         margin-left: 1px;
@@ -2029,7 +2029,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .speed-label {
-        font-size: 8px;
+        font-size: 11px;
         font-weight: 600;
         max-width: 100%;
         white-space: nowrap;
@@ -2086,7 +2086,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .ams-name {
-        font-size: 9px;
+        font-size: 11px;
         font-weight: 700;
         opacity: 0.85;
         white-space: nowrap;
@@ -2099,7 +2099,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
          runs down from 100 to 99 to 9. */
       .ams-remaining {
         flex: 0 0 auto;
-        font-size: 9px;
+        font-size: 11px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         opacity: 0.6;
@@ -2114,7 +2114,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
 
       .ams-unit {
         margin-left: 1px;
-        font-size: 7px;
+        font-size: 11px;
         opacity: 0.75;
       }
 
