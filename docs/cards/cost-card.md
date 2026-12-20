@@ -106,7 +106,7 @@ The "next" arrow is disabled once the current (running) period is reached.
 | `budget` | number | – | Optional budget for the budget chip |
 | `name` | string | "Cost" | Displayed name |
 | `icon` | string | `mdi:cash-multiple` | Icon in the icon tile |
-| `subtitle` | string | "Cost in {month}" (period-dependent) | Subtitle override |
+| `subtitle` | string | "Cost in {month}" (period-dependent) | Replaces the period's name under the amount. A credit still reads as one |
 | `accent_color` | string | `#f0a24a`; `primary` on a card added from the card picker | Accent color |
 | `text_color` / `secondary_text_color` | string | theme default | Amount / label & footer |
 | `card_background` | string | glass/solid background | Card background |

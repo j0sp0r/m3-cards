@@ -185,12 +185,17 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   /** `object-view-box` cropping the map to its floor plan, and the src it is for. */
   @state() private _mapInset?: string;
   private _mapInsetFor?: string;
-  private _mapPanZoom = new PanZoom({
-    max: VACUUM_MAP_MAX_ZOOM,
-    onChange: (view) => {
-      this._mapView = view;
-    },
-  });
+  private _mapPanZoom = this._makePanZoom(VACUUM_MAP_MAX_ZOOM);
+
+  /** `map_max_zoom`: how far the enlarged map's pinch may go. */
+  private _makePanZoom(max: number): PanZoom {
+    return new PanZoom({
+      max,
+      onChange: (view) => {
+        this._mapView = view;
+      },
+    });
+  }
   private _chipGestures = new TapHoldGesture();
   /** Edge hints, smart widths and sliding labels on the free-button row,
    * shared with the chip-buttons card. */
@@ -199,9 +204,16 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   /** The speed to return to when "mop only" is switched back off. */
   private _lastRealSpeed?: string;
 
-  private _optimistic = new OptimisticActivity(VACUUM_OPTIMISTIC_MS, () => {
-    this._tick++;
-  });
+  private _optimistic = this._makeOptimistic(VACUUM_OPTIMISTIC_MS);
+  private _optimisticMs = VACUUM_OPTIMISTIC_MS;
+  private _maxZoom = VACUUM_MAP_MAX_ZOOM;
+
+  /** `optimistic_timeout`: how long a tapped state waits for the integration. */
+  private _makeOptimistic(ms: number): OptimisticActivity {
+    return new OptimisticActivity(ms, () => {
+      this._tick++;
+    });
+  }
   private _discovered?: DiscoveredVacuum;
   private _discoveredFor?: string;
   private _fanSettle?: number;
@@ -231,6 +243,16 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     this._discovered = undefined;
     this._discoveredFor = undefined;
     this._optimistic.clear();
+    const ms = config.optimistic_timeout && config.optimistic_timeout > 0 ? config.optimistic_timeout : VACUUM_OPTIMISTIC_MS;
+    if (ms !== this._optimisticMs) {
+      this._optimisticMs = ms;
+      this._optimistic = this._makeOptimistic(ms);
+    }
+    const zoom = config.map_max_zoom && config.map_max_zoom >= 1 ? config.map_max_zoom : VACUUM_MAP_MAX_ZOOM;
+    if (zoom !== this._maxZoom) {
+      this._maxZoom = zoom;
+      this._mapPanZoom = this._makePanZoom(zoom);
+    }
     this._folded = config.collapsible ? readCollapsed(this.hass, this._foldTarget) : false;
   }
 

@@ -233,6 +233,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       rsrp: this._slot("rsrp", c.rsrp_entity),
       rsrq: this._slot("rsrq", c.rsrq_entity),
       snr: this._slot("snr", c.snr_entity),
+      rssi: this._slot("rssi", c.rssi_entity),
       nrRsrp: this._slot("nr_rsrp", c.nr_rsrp_entity),
       nrSnr: this._slot("nr_snr", c.nr_snr_entity),
       opticalRx: this._slot("optical_rx", c.optical_rx_entity),
@@ -610,6 +611,10 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
         colorCss: GRADE_COLORS[gradeBy(rsrq, this._thresholds(cfg.rsrq_thresholds, DEFAULT_RSRQ_THRESHOLDS))],
       });
     }
+    // RSSI is a raw received level, interference included, with no grading
+    // that holds across bands; shown as read, without a colour.
+    const rssi = normalizeNegativeDb(this._num(e.rssi));
+    if (rssi !== undefined) chips.push({ label: "RSSI", value: `${withMinusSign(String(rssi))} dBm` });
     const snr = this._num(e.snr);
     if (snr !== undefined) {
       chips.push({

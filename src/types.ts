@@ -3610,6 +3610,12 @@ export interface M3HeadingCardConfig {
   default_collapsed?: boolean;
   /** Collapsible only: an input_boolean holding the state, instead of localStorage. */
   collapse_state_entity?: string;
+  /** Collapsible only: where the fold is remembered without a helper. */
+  collapse_memory?: "device" | "session";
+  /** Collapsible only: scroll the opened section into view. */
+  scroll_on_expand?: boolean;
+  /** Milliseconds for that scroll; 0 jumps. */
+  scroll_duration?: number;
   animation?: "auto" | "on" | "off";
   card_version?: string;
 }

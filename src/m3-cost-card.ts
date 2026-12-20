@@ -472,7 +472,8 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
               "{month}",
               new Intl.DateTimeFormat(this._language, { month: "long" }).format(window.start) + viewedYearSuffix,
             );
-    const label = isCredit ? this._t("cost_credit_label") : periodLabel;
+    // `subtitle` replaces the period's name; a credit still says it is one.
+    const label = isCredit ? this._t("cost_credit_label") : this._config.subtitle || periodLabel;
 
     const showProjection = this._config.show_projection !== false && !window.complete;
     const showFirstBucketHint = showProjection && elapsed <= 1;

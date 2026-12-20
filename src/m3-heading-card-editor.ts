@@ -119,6 +119,24 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
         name: "collapse_state_entity",
         selector: { entity: { domain: "input_boolean" } },
       },
+      // A helper holds the state itself; the memory only matters without one.
+      ...(this._config?.collapse_state_entity
+        ? []
+        : [
+            {
+              name: "collapse_memory",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "device", label: this._t("editor_vacuum_collapse_device") },
+                    { value: "session", label: this._t("editor_vacuum_collapse_session") },
+                  ],
+                },
+              },
+            },
+          ]),
+      { name: "scroll_on_expand", selector: { boolean: {} } },
     ];
   }
 
@@ -129,6 +147,9 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
     for (const key of ["title", "label", "icon", "badge", "subtitle", "collapse_state_entity"]) {
       if (next[key] === "") delete next[key];
     }
+    // Defaults stay out of the YAML.
+    if (next.collapse_memory === "device") delete next.collapse_memory;
+    if (next.scroll_on_expand === false) delete next.scroll_on_expand;
     if (Array.isArray(next.count_entities) && next.count_entities.length === 0) {
       delete next.count_entities;
     }
@@ -175,6 +196,8 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
       name: "editor_heading_action_name",
       default_collapsed: "editor_heading_default_collapsed",
       collapse_state_entity: "editor_heading_collapse_entity",
+      collapse_memory: "editor_vacuum_collapse_memory",
+      scroll_on_expand: "editor_room_scroll_on_expand",
     };
     const key = labelMap[schema.name];
     return key ? this._t(key) : schema.name;
@@ -269,6 +292,8 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
                     .data=${{
                       default_collapsed: cfg.default_collapsed ?? false,
                       collapse_state_entity: cfg.collapse_state_entity ?? "",
+                      collapse_memory: cfg.collapse_memory ?? "device",
+                      scroll_on_expand: cfg.scroll_on_expand ?? false,
                     }}
                     .schema=${this._behaviorSchema()}
                     .computeLabel=${this._computeLabel}

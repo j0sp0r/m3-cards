@@ -179,6 +179,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Documented options that did nothing now work**:
+  - Heading: `scroll_on_expand`, `scroll_duration` and `collapse_memory`, also
+    in the editor.
+  - Cost: `subtitle` replaces the period's name.
+  - Vacuum: `optimistic_timeout` and `map_max_zoom`.
+  - Router: `rssi_entity` adds an RSSI chip; a discovered RSSI sensor shows
+    too.
+  - Vacuum maintenance: `tap_action` runs on the header.
+  - Counter: `power_entities` was never an option there and leaves the docs.
 - **Solar battery card** — the compact pill rendered 30px tall, a pill inside
   a pill: the status chip's `.pill` rule also matched the card's own pill
   layout. The chip is now `.phase-pill`.

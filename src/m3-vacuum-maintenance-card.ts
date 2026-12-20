@@ -1,3 +1,4 @@
+import { handleAction, isActionable } from "./shared/actions";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { customElement, property, state } from "lit/decorators.js";
@@ -411,11 +412,15 @@ export class M3VacuumMaintenanceCard
         : nothing}
     `;
 
+    // `tap_action` on the header, when one is set; the parts keep their own
+    // taps, each opening its sensor.
+    const action = cfg.tap_action;
     return renderCardHeader({
       icon: cfg.icon ?? DEFAULT_VACUUM_MAINT_ICON,
       name,
       subtitle,
       right: trailing,
+      onClick: action && isActionable(action) ? () => handleAction(this, this.hass, action, cfg.entity) : undefined,
     });
   }
 

@@ -50,6 +50,7 @@ import {
   tintOn,
 } from "./shared/color-config";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { ScrollReveal } from "./shared/scroll-reveal";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { iconWell } from "./shared/icon-well";
@@ -194,6 +195,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
       entity: this._config?.collapse_state_entity,
       storageKey: this._storageKey,
       defaultCollapsed: this._config?.default_collapsed,
+      memory: this._config?.collapse_memory,
     };
   }
 
@@ -308,11 +310,25 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     this._collapsed = next;
     this._writeCollapsed(next);
     if (!animate) {
+      const before = box?.offsetHeight ?? 0;
       this._applyCollapse();
+      if (!next && box) this._reveal(box, box.offsetHeight - before, false);
       return;
     }
     void this._animateFold(next, start!, box!);
   };
+
+  private _scroll?: ScrollReveal;
+
+  /**
+   * `scroll_on_expand`: the section that just opened is brought into view,
+   * aimed at its final height while it is still growing into it.
+   */
+  private _reveal(box: HTMLElement, growth: number, animate: boolean): void {
+    if (this._config?.scroll_on_expand !== true || this._editing) return;
+    if (!this._scroll) this._scroll = new ScrollReveal(box);
+    this._scroll.reveal(growth, { duration: this._config.scroll_duration, animate });
+  }
 
   /**
    * A tap's fold, moving: closing, the cards fade out and the section then
@@ -339,8 +355,10 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
         for (const el of this._hidden) el.getAnimations().forEach((a) => a.cancel());
         const before = box.offsetHeight;
         this._applyCollapse();
+        const after = box.offsetHeight;
         easeFoldHeight(box, before, true);
         fadeInNewBlocks(box, stayed, true);
+        this._reveal(box, after - before, true);
       }
     } finally {
       if (run === this._foldRun) this._folding = false;
