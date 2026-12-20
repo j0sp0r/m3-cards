@@ -35,6 +35,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
+  says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,
+  „anzeigen“ and typographic quotes; English is US English throughout
+  ("color") and writes "5 %" like the rest of the cards.
+
 - **Motion on M3's springs.** Folding, the compact-to-full expand and the
   blocks that come in with them now move on Material 3's spring tokens instead
   of fixed durations: the expressive scheme by default, the standard one for a

@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { builtInTranslations } from "./localize";
+
+// The checkable rules of docs/GLOSSARY.md. Each failure names the keys.
+const { en, de } = builtInTranslations;
+const offenders = (table: Record<string, string>, test: (v: string) => boolean) =>
+  Object.entries(table)
+    .filter(([, v]) => typeof v === "string" && test(v))
+    .map(([k]) => k);
+
+describe("glossary", () => {
+  it("English is US English", () => {
+    expect(offenders(en, (v) => /colour/i.test(v))).toEqual([]);
+  });
+  it("German writes z. B. with a space", () => {
+    expect(offenders(de, (v) => /z\.B\./.test(v))).toEqual([]);
+  });
+  it("German says An, not Ein, for on", () => {
+    expect(offenders(de, (v) => v === "Ein")).toEqual([]);
+  });
+  it("an ellipsis is one character", () => {
+    expect(offenders({ ...en, ...de }, (v) => /\w\.\.\.(\s|$|\))/.test(v))).toEqual([]);
+  });
+  it("German text says Entität and Aktion", () => {
+    expect(offenders(de, (v) => /\bEntit(y|ies)\b|\bService\b/.test(v))).toEqual([]);
+  });
+  it("German quotes are typographic", () => {
+    expect(offenders(de, (v) => /"[^"{}`]+"/.test(v) && !/[{`]/.test(v))).toEqual([]);
+  });
+});
