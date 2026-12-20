@@ -255,6 +255,8 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     const soc = pack.soc !== undefined ? clampPercent(pack.soc) : undefined;
     const net = batteryNet(cfg, states);
     const phase = batteryPhase(net, soc, chargeLimit, idle);
+    // Neither a charge level nor a power reading: "Ready" would be a guess.
+    this._unread = soc === undefined && net === undefined;
     const forecast =
       cfg.show_forecast === false
         ? undefined
@@ -332,7 +334,11 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     return `mdi:battery-${step}`;
   }
 
+  /** Set by render: nothing about the battery could be read. */
+  private _unread = false;
+
   private _phaseText(phase: SolarBatteryPhase): string {
+    if (this._unread) return this._t("unavailable");
     return this._t(
       phase === "charging" ? "sb_charging" : phase === "discharging" ? "sb_supplying" : phase === "full" ? "sb_full" : "sb_ready",
     );

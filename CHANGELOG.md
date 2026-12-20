@@ -95,6 +95,25 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   - German gains the gauge's default name and five other missing texts.
   - The climate overview's mold digest uses a decimal comma for every
     language that writes one, not only German.
+- **Unavailable is not "all good"**: cards no longer claim a good state
+  when their entities cannot be read.
+  - Plants: "No reading" (and "· 3 without a reading" for a partial
+    outage) instead of "All 9 well watered" and a check mark.
+  - Pet: "Unavailable" instead of "is content" when no feeding could be
+    read.
+  - Vacuum maintenance: "Unavailable" instead of "All good" when no part
+    has a number.
+  - Progress: an unavailable or unknown status is no longer "Ready".
+  - To-do: an unavailable list shows no stale entries and no "nothing to
+    do".
+  - Network: every source unavailable reads "Unavailable", not "0 devices
+    online · All 0 · Offline 11".
+  - Solar battery: neither charge nor power reads "Unavailable", not
+    "Ready".
+- **One word for unavailable**: lock, alarm, vacuum, remote, occupancy,
+  camera and timer say "Unavailable" like Home Assistant; "Unreachable" is
+  kept for network reachability (NAS, leak sensors). Dimmed controls share
+  one opacity (0.4).
 
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,

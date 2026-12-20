@@ -628,6 +628,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
 
   private _subtitle(mood: Mood, open: number): string {
     const pets = petNames(this._config?.pets);
+    if (mood === "unknown") return this._t("unavailable");
     if (mood !== "happy") return localizeCount("pet_open", open, this._language);
     if (!pets.length) return this._t("pet_all_done");
     if (pets.length === 1) return this._t("pet_content_one").replace("{name}", pets[0]);
@@ -666,7 +667,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
     const type = petType(cfg);
     const accent = this._accent();
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
-    const moodTone: ToneName = mood === "happy" ? "accent" : mood === "warn" ? "warn" : "error";
+    const moodTone: ToneName = mood === "happy" || mood === "unknown" ? "accent" : mood === "warn" ? "warn" : "error";
     const vars = buildCssVars({ "m3p-text": textColorCss, "m3p-secondary-text": secondaryTextColorCss });
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_PET_RADIUS, cfg.corners);
     const feeding = views.find((v) => v.task.feeding)!;

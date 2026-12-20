@@ -333,6 +333,12 @@ export class M3VacuumMaintenanceCard
       if (hours === undefined) return false;
       return this._partTone(this._fraction(p.key, hours, p.cfg), hours) !== "ok";
     }).length + this._reminders().filter((r) => r.due).length;
+    // No part with a number and no reminder to read: "All good" would be a
+    // guess. Say so instead.
+    const vacuumState = this._config.entity ? this.hass?.states[this._config.entity]?.state : undefined;
+    const unread = parts.length
+      ? parts.every((p) => this._numeric(p.entity) === undefined)
+      : this._reminders().length === 0 && (vacuumState === "unavailable" || vacuumState === "unknown");
 
     return html`
       <ha-card
@@ -351,7 +357,7 @@ export class M3VacuumMaintenanceCard
             colors.cardBackgroundCss ? ` background: ${colors.cardBackgroundCss};` : ""
           }`}
         >
-          ${this._renderHeader(due)}
+          ${this._renderHeader(due, unread)}
           ${hidden("parts") || !parts.length
             ? nothing
             : html`<div class="parts">${parts.map((p) => this._renderPart(p))}</div>`}
@@ -375,12 +381,14 @@ export class M3VacuumMaintenanceCard
 
   /** The suite's shared header, with the due-count chip and the fold arrow in
    *  its trailing slot. */
-  private _renderHeader(due: number) {
+  private _renderHeader(due: number, unread = false) {
     const cfg = this._config!;
     const name = cfg.name ?? this._t("vacuum_maint_title");
     const subtitle =
       due === 0
-        ? this._t("vacuum_maint_all_ok")
+        ? unread
+          ? this._t("unavailable")
+          : this._t("vacuum_maint_all_ok")
         : localizeCount("vacuum_maint_due", due, this._language);
 
     const trailing = html`

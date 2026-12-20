@@ -1,4 +1,4 @@
-import { TINT } from "./shared/tokens";
+import { TINT, UNAVAILABLE_OPACITY } from "./shared/tokens";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { stopSwipe } from "./shared/swipe";
 import { customElement, property, state } from "lit/decorators.js";
@@ -1004,7 +1004,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         color: #14201b;
       }
       .cbtn:disabled {
-        opacity: 0.35;
+        opacity: ${UNAVAILABLE_OPACITY};
         cursor: default;
       }
       .cbtn ha-icon {

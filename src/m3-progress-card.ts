@@ -41,7 +41,7 @@ console.info(
   "color: #5dcaa5; background: #222; font-weight: 700; border-radius: 0 4px 4px 0;",
 );
 
-type StatusCategory = "running" | "preparing" | "done" | "ready";
+type StatusCategory = "running" | "preparing" | "done" | "ready" | "unavailable";
 
 const BAR_SVG_HEIGHT = 24;
 const AMPLITUDE_LERP = 0.12;
@@ -186,6 +186,8 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
 
   private _classifyStatus(rawState: string): StatusCategory {
     const s = rawState.toLowerCase();
+    // An unreadable status is not "Ready": everything unmatched fell there.
+    if (s === "unavailable" || s === "unknown" || s === "") return "unavailable";
     const running = this._config?.running_states ?? DEFAULT_RUNNING_STATES;
     const preparing =
       this._config?.preparing_states ?? DEFAULT_PREPARING_STATES;
@@ -245,6 +247,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
         this._config?.status_text_done ?? this._t("progress_status_done")
       );
     }
+    if (category === "unavailable") return this._t("unavailable");
     return this._config?.status_text_ready ?? this._t("progress_status_ready");
   }
 
@@ -362,7 +365,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
       remaining === undefined ? undefined : String(Math.round(remaining)),
     );
 
-    const showBar = category !== "ready";
+    const showBar = category !== "ready" && category !== "unavailable";
     const isIndeterminate =
       (category === "running" || category === "preparing") && !hasPercent;
     const displayPercent = category === "done" ? 100 : hasPercent ? percentage! : 0;
@@ -408,7 +411,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
       (category === "running" || category === "preparing");
     this._indeterminateActive = this._phaseAnimating && isIndeterminate;
     this._targetAmplitude =
-      forceFlat || category === "done" || category === "ready"
+      forceFlat || category === "done" || category === "ready" || category === "unavailable"
         ? 0
         : WAVE_AMPLITUDE;
 

@@ -760,6 +760,16 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
     const problemCount = counts.problems;
     const routerOffline = router?.online === false;
     const noSource = !cfg.device_trackers?.length && !cfg.integrations?.length && this._listSources().length === 0;
+    // Every tracker and client list unavailable: "0 devices online, 11
+    // offline" would be a reading the card does not have.
+    const sourceIds = [...this._trackerIds(), ...this._listSources().map((x) => x.entity)];
+    const unreadable =
+      !noSource &&
+      sourceIds.length > 0 &&
+      sourceIds.every((id) => {
+        const st = hass.states[id]?.state;
+        return st === undefined || st === "unavailable" || st === "unknown";
+      });
 
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const ok = this._accent();
@@ -795,7 +805,9 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
     });
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_NETWORK_RADIUS, cfg.corners);
     const title = cfg.router?.name || cfg.title || this._t("net_title");
-    const subtitle = routerOffline
+    const subtitle = unreadable
+      ? this._t("unavailable")
+      : routerOffline
       ? this._t("net_router_offline")
       : [router?.connection, router?.since ? this._t("net_online_since").replace("{t}", this._duration(router.since)) : undefined].filter(Boolean).join(" · ");
 
@@ -827,7 +839,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
               <div class="title">${title}</div>
               ${subtitle ? html`<div class="subtitle">${subtitle}</div>` : nothing}
             </div>
-            ${noSource
+            ${noSource || unreadable
               ? nothing
               : html`<div class="hero" aria-label=${`${onlineCount} ${this._t("net_devices")} ${this._t("net_online")}`}>
                   <div class="hero-line"><span class="hero-n">${onlineCount}</span><span class="hero-unit">${this._t("net_devices")}</span></div>
@@ -854,6 +866,8 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
 
           ${noSource
             ? html`<div class="empty">${this._t("net_no_source")}</div>`
+            : unreadable
+            ? nothing
             : html`
                 ${cfg.show_search !== false
                   ? html`<label class="search">
@@ -870,8 +884,10 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
                         : nothing}
                     </label>`
                   : nothing}
-                ${cfg.show_filters !== false
-                  ? html`<div class="chips" role="tablist">
+                ${cfg.show_filters !== false && rows.length
+                  ? // No device read at all: a lone "All 0" chip read like a
+                    // verdict. The empty line below says it plainly.
+                    html`<div class="chips" role="tablist">
                       ${FILTERS.filter((f) => f === "all" || counts[f] > 0).map(
                         (f) => html`<button
                           class="chip ${filter === f ? "active" : ""}"

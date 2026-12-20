@@ -1,3 +1,4 @@
+import { UNAVAILABLE_OPACITY } from "./shared/tokens";
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { CardFold } from "./shared/card-fold";
@@ -1318,7 +1319,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       ha-card.unavailable .body {
-        opacity: 0.3;
+        opacity: ${UNAVAILABLE_OPACITY};
         pointer-events: none;
       }
 

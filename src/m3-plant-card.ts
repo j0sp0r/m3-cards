@@ -597,11 +597,17 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       return html`${this._renderCompact(this._layout, { name, rows, thirsty, overdue, colors, cssVars, radius, cardBackgroundCss, animate })}${this._renderDialog()}`;
     }
 
+    // A plant without a reading is not a well-watered one: "All 9 well
+    // watered" with every sensor unavailable claimed a good state.
+    const unread = rows.filter((r) => r.state === "unknown").length;
     const subtitle = !rows.length
       ? this._t("plant_none")
       : thirsty.length
         ? this._t("plant_need_water").replace("{n}", String(thirsty.length)).replace("{total}", String(rows.length))
-        : this._t("plant_all_fine").replace("{total}", String(rows.length));
+        : unread === rows.length
+          ? this._t("plant_unknown")
+          : this._t("plant_all_fine").replace("{total}", String(rows.length - unread)) +
+            (unread ? ` · ${localizeCount("plant_no_reading_count", unread, this._language)}` : "");
     const grouped = cfg.group_by === "area" || cfg.group_by === "floor";
     const groups = this._groups(rows);
     const max = cfg.max_visible ?? 0;
@@ -682,6 +688,9 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     const cfg = this._config!;
     const single = c.rows.length === 1 ? c.rows[0] : undefined;
     const worst: PlantState = c.overdue.length ? "overdue" : c.thirsty.length ? "dry" : "ok";
+    const known = c.rows.filter((r) => r.state !== "unknown").length;
+    // Every sensor silent: say so instead of a check mark.
+    const noReading = !c.thirsty.length && c.rows.length > 0 && known === 0;
     const color = c.colors[worst];
     // Without an action of its own, a tap opens the list: the compact sizes
     // only summarise it.
@@ -710,27 +719,29 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         ? this._statusText(single)
         : c.thirsty.length
           ? names
+          : noReading
+            ? this._t("plant_unknown")
           : driest
-            ? this._t("plant_all_moist_driest").replace("{total}", String(c.rows.length)).replace("{name}", driest.name).replace("{p}", this._pct(driest.moisture))
+            ? this._t("plant_all_moist_driest").replace("{total}", String(known)).replace("{name}", driest.name).replace("{p}", this._pct(driest.moisture))
             : this._t("plant_none");
       label = `${title}: ${sub}`;
       body = html`
         ${single ? this._well(single, c.colors, 40, true) : wells(3)}
         <div class="c-text"><div class="c-name">${title}</div><div class="c-sub">${sub}</div></div>
         <span class="c-chip" style=${chipStyle}>
-          <ha-icon icon=${worst === "ok" ? "mdi:check" : worst === "overdue" ? "mdi:water-alert" : "mdi:water-outline"}></ha-icon>${single ? `${this._pct(single.moisture)} %` : worst === "ok" ? c.rows.length : c.thirsty.length}
+          <ha-icon icon=${noReading ? "mdi:help" : worst === "ok" ? "mdi:check" : worst === "overdue" ? "mdi:water-alert" : "mdi:water-outline"}></ha-icon>${single ? `${this._pct(single.moisture)} %` : noReading ? "—" : worst === "ok" ? known : c.thirsty.length}
         </span>
       `;
     } else if (layout === "tile") {
       const big = single ? this._pct(single.moisture) : String(c.thirsty.length);
       const unit = single ? "%" : this._t("plant_need_water_short");
-      const sub = single ? this._statusText(single) : c.overdue.length ? `${c.overdue[0].name} · ${this._statusText(c.overdue[0])}` : c.thirsty.length ? names : this._t("plant_all_moist").replace("{total}", String(c.rows.length));
+      const sub = single ? this._statusText(single) : c.overdue.length ? `${c.overdue[0].name} · ${this._statusText(c.overdue[0])}` : c.thirsty.length ? names : noReading ? this._t("plant_unknown") : this._t("plant_all_moist").replace("{total}", String(known));
       label = `${c.name}: ${big} ${unit}, ${sub}`;
       body = html`
         <div class="c-top">${single ? this._well(single, c.colors, 40, true) : wells(3)}</div>
         <div class="c-bottom">
           <div class="c-big" style=${`color: ${worst === "ok" && !single ? "var(--m3p-text)" : foregroundColor(this, single ? c.colors[single.state] : color)};`}>
-            <span class="c-num">${worst === "ok" && !single ? "✓" : big}</span><span class="c-unit">${worst === "ok" && !single ? this._t("plant_all_fine_short") : unit}</span>
+            <span class="c-num">${noReading && !single ? "—" : worst === "ok" && !single ? "✓" : big}</span><span class="c-unit">${noReading && !single ? "" : worst === "ok" && !single ? this._t("plant_all_fine_short") : unit}</span>
           </div>
           <div class="c-sub">${sub}</div>
         </div>
@@ -740,7 +751,9 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         ? `${single.name} ${this._pct(single.moisture)} %`
         : c.thirsty.length
           ? this._t("plant_n_dry").replace("{n}", String(c.thirsty.length))
-          : this._t("plant_all_fine_short");
+          : noReading
+            ? this._t("plant_unknown")
+            : this._t("plant_all_fine_short");
       label = text;
       body = html`${single ? this._well(single, c.colors, 34, true) : wells(1)}<span class="c-pill-label" style=${worst === "ok" ? "" : `color: ${foregroundColor(this, color)};`}>${text}</span>`;
     }

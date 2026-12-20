@@ -42,6 +42,12 @@ export const RADIUS = {
   segmentInner: 8,
 } as const;
 
+// ---- Unavailable --------------------------------------------------------
+// One look for "the entity cannot be read": the card's controls (or the whole
+// card, where nothing in it works) at this opacity, and the status word from
+// the `unavailable` key. Most cards already used 0.4; 0.3 and 0.35 move to it.
+export const UNAVAILABLE_OPACITY = 0.4;
+
 // ---- Height scale ---------------------------------------------------------
 export const HEIGHT = {
   // Single-line list row (power-list, top-consumers, cost tariff row).

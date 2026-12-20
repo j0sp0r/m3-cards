@@ -383,7 +383,7 @@ export function intervalState(last: number | undefined, now: number, days: numbe
 
 // ---- the whole card ------------------------------------------------------------
 
-export type Mood = "happy" | "warn" | "error";
+export type Mood = "happy" | "warn" | "error" | "unknown";
 
 export interface MoodInput {
   slots: SlotStatus[];
@@ -403,7 +403,10 @@ export function petMood(input: MoodInput): { mood: Mood; open: number } {
     input.rings.filter((r) => r.tone === "due").length +
     input.intervals.filter((r) => r.tone === "due").length;
   const overdue = input.rings.some((r) => r.overdue && r.tone === "due") || input.intervals.some((r) => r.overdue);
-  const mood: Mood = open === 0 ? "happy" : open > 2 || overdue ? "error" : "warn";
+  // Nothing open because nothing could be read is not contentment: with the
+  // feedings list unavailable every slot is "unknown" and the card said happy.
+  const known = input.slots.some((s) => s !== "unknown" && s !== "unlinked") || input.rings.length > 0 || input.intervals.length > 0;
+  const mood: Mood = open === 0 ? (known || !input.slots.length ? "happy" : "unknown") : open > 2 || overdue ? "error" : "warn";
   return { mood, open };
 }
 

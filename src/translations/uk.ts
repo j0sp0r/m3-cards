@@ -1461,7 +1461,7 @@ const uk: CustomTranslations = {
   occupancy_occupied: "зайнятий",
   occupancy_since: "для {dauer}",
   occupancy_free_since: "ясно для {dauer}",
-  occupancy_unavailable: "Недосяжний",
+  occupancy_unavailable: "Недоступно",
   occupancy_never: "немає даних",
   occupancy_minutes: "{n} хв",
   occupancy_hours: "{n} год",

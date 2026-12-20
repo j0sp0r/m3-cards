@@ -149,6 +149,10 @@ describe("mood", () => {
     expect(petMood({ slots: ["done"], rings: [due], intervals: [] })).toEqual({ mood: "warn", open: 1 });
     expect(petMood({ slots: ["due"], rings: [due, due], intervals: [] })).toEqual({ mood: "error", open: 3 });
     expect(petMood({ slots: [], rings: [overdue], intervals: [] }).mood).toBe("error");
+    // Nothing open because nothing could be read is not contentment.
+    expect(petMood({ slots: ["unknown", "unknown"], rings: [], intervals: [] }).mood).toBe("unknown");
+    expect(petMood({ slots: ["unknown", "done"], rings: [], intervals: [] }).mood).toBe("happy");
+    expect(petMood({ slots: [], rings: [], intervals: [] }).mood).toBe("happy");
     expect(petMood({ slots: ["missed"], rings: [{ ...ok, tone: "warn" }], intervals: [] }).mood).toBe("happy");
   });
 });

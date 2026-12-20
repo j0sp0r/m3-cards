@@ -634,19 +634,24 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         <div
           class="card-inner ${glassCardClass(cfg.glass_background)} ${shouldAnimate(cfg.animation) ? "" : "no-animations"}"
         >
-          ${this._renderHeader(open.length, done.length)}
-          ${available ? this._renderInput() : html`<div class="hint">${this._t("todo_unavailable")}</div>`}
-          ${available ? this._renderQuickAdd() : nothing}
-          ${open.length
-            ? this._renderOpen(open)
-            : html`<div class="empty">${this._t("todo_empty")}</div>`}
-          ${cfg.show_completed !== false && done.length ? this._renderDone(done) : nothing}
+          ${this._renderHeader(open.length, done.length, available)}
+          ${available
+            ? html`
+                ${this._renderInput()} ${this._renderQuickAdd()}
+                ${open.length
+                  ? this._renderOpen(open)
+                  : html`<div class="empty">${this._t("todo_empty")}</div>`}
+                ${cfg.show_completed !== false && done.length ? this._renderDone(done) : nothing}
+              `
+            : // An unavailable list is not an empty one, and a stale copy of
+              // it cannot be ticked off: the header says so, nothing below.
+              nothing}
         </div>
       </ha-card>
     `;
   }
 
-  private _renderHeader(openCount: number, doneCount: number): TemplateResult {
+  private _renderHeader(openCount: number, doneCount: number, available = true): TemplateResult {
     const cfg = this._config!;
     const entityId = this._entityId ?? "";
     const picker = this._lists.length > 1;
@@ -676,14 +681,16 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
               </button>`
             : html`<div class="header-name">${name}</div>`}
           <div class="header-sub">
-            ${this._t("todo_open_done", { offen: openCount, erledigt: doneCount })}
+            ${available ? this._t("todo_open_done", { offen: openCount, erledigt: doneCount }) : this._t("todo_unavailable")}
           </div>
         </div>
-        <div class="count-chip ${openCount === 0 ? "clear" : ""}">
-          ${openCount === 0
-            ? html`<ha-icon icon="mdi:check"></ha-icon>`
-            : html`<span>${openCount}</span>`}
-        </div>
+        ${available
+          ? html`<div class="count-chip ${openCount === 0 ? "clear" : ""}">
+              ${openCount === 0
+                ? html`<ha-icon icon="mdi:check"></ha-icon>`
+                : html`<span>${openCount}</span>`}
+            </div>`
+          : nothing}
       </div>
     `;
   }
