@@ -38,12 +38,7 @@ import {
   FLOW_COMPACT_NARROW_4,
   resolveCornerRadius,
 } from "./const";
-import {
-  resolveThemeColor,
-  buildCssVars,
-  resolveCommonColors,
-  tintOn, foregroundOn, fillColor, foregroundColor,
-} from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, fillColor, foregroundColor, tintInk } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate } from "./shared/animation";
@@ -680,7 +675,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
           const color = s.index < 0 ? OTHER_COLOR : this._deviceColor(s.index);
           const secondary = s.index < 0 ? this._t("flow_other_hint") : this._deviceSecondary(s.index);
           return html`<div class="consumer">
-            <span class="consumer-icon" style=${`background: color-mix(in srgb, ${color} 22%, transparent); color: ${color};`}>
+            <span class="consumer-icon" style=${`background: color-mix(in srgb, ${color} 22%, transparent); color: ${tintInk(this, color, undefined, TINT.container, 3)};`}>
               <ha-icon icon=${this._deviceIcon(s.index)}></ha-icon>
             </span>
             <span class="consumer-text">
@@ -990,7 +985,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
               class="ctile ${t.side === "home" ? "home" : ""} ${t.value > 0 ? "" : "idle"}"
               title=${`${t.name}${t.soc !== undefined ? ` ${Math.round(t.soc)} %` : ""}: ${this._formatNumber(t.value)} ${this._unitLabel}`}
             >
-              <div class="cicon" style=${`background: ${iconWell(fill)}; color: ${foregroundOn(t.color, fill)};`}>
+              <div class="cicon" style=${`background: ${iconWell(fill)}; color: ${foregroundOn(t.color, fill, 3, this)};`}>
                 <ha-icon icon=${t.icon}></ha-icon>
               </div>
               <div class="cvalue">

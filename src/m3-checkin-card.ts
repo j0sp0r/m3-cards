@@ -500,7 +500,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
       "ci-status": checkedIn ? foregroundOn(colorIn, iconBg, 4.5, this) : "var(--m3p-secondary-text)",
       "ci-on": colorIn,
       "ci-on-ink": inkOn(colorIn, this),
-      "ci-running": checkedIn ? foregroundColor(this, colorIn, 3) : "var(--m3p-text, var(--primary-text-color))",
+      "ci-running": checkedIn ? foregroundColor(this, colorIn) : "var(--m3p-text, var(--primary-text-color))",
       "m3p-icon-bg": iconBg,
       "m3p-icon-color": checkedIn ? foregroundOn(colorIn, iconBg, 3, this) : colorOff,
       "m3p-text": textColorCss,

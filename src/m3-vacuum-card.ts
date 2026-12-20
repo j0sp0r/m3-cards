@@ -68,7 +68,7 @@ import { contentInset, insetCss } from "./shared/image-crop";
 import { acknowledgeReminder, reminderStates } from "./shared/vacuum-reminders";
 import { stopSwipe } from "./shared/swipe";
 import { activateOnKey } from "./shared/a11y";
-import { RADIUS } from "./shared/tokens";
+import { RADIUS, TINT } from "./shared/tokens";
 import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
 import {
   renderLevelSlider,
@@ -96,7 +96,7 @@ import { TapHoldGesture } from "./shared/gestures";
 import { findStateRule } from "./shared/state-rules";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
-import { foregroundOn, resolveCommonColors, resolveThemeColor, tintOn, inkOn } from "./shared/color-config";
+import { foregroundOn, resolveCommonColors, resolveThemeColor, tintOn, inkOn, tintInk } from "./shared/color-config";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import {
@@ -546,7 +546,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   private _batteryPillStyle(level: number): string {
     const base = level > VACUUM_BATTERY_OK ? this._accent(this._activity().activity) : this._batteryColor(level);
     const bg = tintOn(this, base, undefined, STATUS_PILL_TINT);
-    return `background: ${bg}; color: ${foregroundOn(base, bg, 3, this)};`;
+    return `background: ${bg}; color: ${foregroundOn(base, bg, 4.5, this)};`;
   }
 
   private _batteryIcon(level: number | undefined, charging: boolean): string {
@@ -586,8 +586,8 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     const cardStyle = (() => {
       const iconBg = tintOn(this, accent, this._config!.accent_opacity, VACUUM_ICON_TINT);
       return (
-        `--m3v-accent: ${accent}; --m3v-icon-bg: ${iconBg}; ` +
-        `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${accent}; ` +
+        `--m3v-accent: ${accent}; --m3v-accent-fg: ${tintInk(this, accent, undefined, TINT.low)}; --m3v-icon-bg: ${iconBg}; ` +
+        `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${foregroundOn(accent, iconBg, 3, this)}; ` +
         `--m3v-ink: ${inkOn(accent, this)}; border-radius: ${radius};`
       );
     })();
@@ -620,8 +620,8 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
           // The shared header reads --m3p-icon-*, so the state colour is
           // handed over in the suite's own variables rather than in ours.
           return (
-            `--m3v-accent: ${accent}; --m3v-icon-bg: ${iconBg}; ` +
-            `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${accent}; ` +
+            `--m3v-accent: ${accent}; --m3v-accent-fg: ${tintInk(this, accent, undefined, TINT.low)}; --m3v-icon-bg: ${iconBg}; ` +
+            `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${foregroundOn(accent, iconBg, 3, this)}; ` +
             `--m3v-ink: ${inkOn(accent, this)}; border-radius: ${radius};`
           );
         })()}
@@ -1719,7 +1719,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
           class="pick-sheet"
           style=${(() => {
             const accent = this._accent(this._activity().activity);
-            return `--m3v-accent: ${accent}; --m3v-ink: ${inkOn(accent, this)};`;
+            return `--m3v-accent: ${accent}; --m3v-accent-fg: ${tintInk(this, accent, undefined, TINT.low)}; --m3v-ink: ${inkOn(accent, this)};`;
           })()}
         >
           <h2 class="pick-title">${picker.title}</h2>
@@ -2218,7 +2218,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         display: grid;
         place-items: center;
         background: var(--m3v-icon-bg);
-        color: var(--m3v-accent);
+        color: var(--m3v-accent-fg, var(--m3v-accent));
         --mdc-icon-size: 24px;
       }
       /* The tile has room beside its well for the whole pill, icon included,
@@ -2267,7 +2267,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         display: grid;
         place-items: center;
         background: color-mix(in srgb, var(--m3v-accent) ${unsafeCSS(VACUUM_SECONDARY_TINT)}%, transparent);
-        color: var(--m3v-accent);
+        color: var(--m3v-accent-fg, var(--m3v-accent));
         cursor: pointer;
         --mdc-icon-size: 22px;
         transition:
@@ -2439,7 +2439,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
           var(--m3v-accent) ${unsafeCSS(VACUUM_SECONDARY_TINT)}%,
           transparent
         );
-        color: var(--m3v-accent);
+        color: var(--m3v-accent-fg, var(--m3v-accent));
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2458,6 +2458,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         flex: 1;
         min-width: 0;
         --level-accent: var(--m3v-accent);
+        --level-accent-fg: var(--m3v-accent-fg, var(--m3v-accent));
         --level-ink: var(--m3v-ink);
       }
 
@@ -2485,7 +2486,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       .mop-only.active {
         border-radius: 12px;
         background: color-mix(in srgb, var(--m3v-accent) 16%, transparent);
-        color: var(--m3v-accent);
+        color: var(--m3v-accent-fg, var(--m3v-accent));
       }
 
       .map {
@@ -2585,7 +2586,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         min-width: 0;
         text-align: right;
         font-weight: 600;
-        color: var(--m3v-accent);
+        color: var(--m3v-accent-fg, var(--m3v-accent));
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -2716,6 +2717,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .scale-row {
         --level-accent: var(--m3v-accent);
+        --level-accent-fg: var(--m3v-accent-fg, var(--m3v-accent));
         --level-ink: var(--m3v-ink);
       }
 

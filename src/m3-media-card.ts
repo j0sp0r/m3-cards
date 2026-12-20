@@ -1529,6 +1529,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
+      // Chip text on the well: measured against the well, 4.5.
+      "m3p-chip-fg": foregroundOn(accentColor, iconWellCss, 4.5, this),
+      "mc-chip-fg": foregroundOn(accentColor, iconWellCss, 4.5, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "mc-accent": accentColor,
@@ -2917,7 +2920,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         justify-content: center;
         background: var(--m3-icon-background, var(--m3p-icon-bg));
-        color: var(--m3p-icon-color-fg, var(--m3p-icon-color));
+        color: var(--m3p-chip-fg, var(--m3p-icon-color-fg, var(--m3p-icon-color)));
       }
 
       /* icon_toggle: the icon is the power switch — a button, squared while
@@ -3195,7 +3198,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .meta-chip.accent {
         background: var(--m3p-icon-bg);
-        color: var(--mc-accent-fg, var(--mc-accent));
+        color: var(--mc-chip-fg, var(--mc-accent));
       }
 
       .meta-chip ha-icon {
@@ -3487,7 +3490,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding: 1px 7px;
         border-radius: 7px;
         background: var(--m3p-icon-bg);
-        color: var(--mc-accent-fg, var(--mc-accent));
+        color: var(--mc-chip-fg, var(--mc-accent));
         font-weight: 600;
         letter-spacing: 0.04em;
       }
@@ -4046,7 +4049,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: ${MEDIA_BROWSE_ROW_ICON_SIZE}px;
         border-radius: ${MEDIA_BROWSE_ROW_ICON_RADIUS}px;
         background: var(--m3p-icon-bg);
-        color: var(--mc-accent-fg, var(--mc-accent));
+        color: var(--mc-chip-fg, var(--mc-accent));
         display: flex;
         align-items: center;
         justify-content: center;

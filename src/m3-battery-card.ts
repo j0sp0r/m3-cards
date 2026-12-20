@@ -44,7 +44,7 @@ import {
   DEFAULT_BATTERY_NAME_STRIP,
   resolveCornerRadius,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, tintInk } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
@@ -488,6 +488,8 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
     const cssVars = buildCssVars({
       "bat-toggle-bg": toggleBg,
       "bat-toggle-ink": foregroundOn(BATTERY_COLOR_OK, toggleBg, 4.5),
+      // The critical chip's label and glyph on its 18 % tint.
+      "bat-critical-fg": tintInk(this, BATTERY_COLOR_CRITICAL, undefined, TINT.container),
       "m3p-icon-color": foregroundOn(headerColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
@@ -582,7 +584,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         gap: 4px;
         background: color-mix(in srgb, ${CRITICAL_COLOR_CSS} 18%, var(--ha-card-background, var(--card-background-color)));
-        color: ${CRITICAL_COLOR_CSS};
+        color: var(--bat-critical-fg, ${CRITICAL_COLOR_CSS});
         font-size: 13px;
         font-weight: 700;
       }

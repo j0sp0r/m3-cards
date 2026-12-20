@@ -596,7 +596,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
   /** The colour variables and press handling every person element shares. */
   private _personStyle(row: PersonRow): string {
     const opacity = this._config?.presence_tint_opacity;
-    const base = `--presence-color: ${row.color}; --presence-tint: ${tintOn(this, row.color, opacity, TINT.container)}; --presence-ink: ${tintInk(this, row.color, opacity, TINT.container)};`;
+    const base = `--presence-color: ${row.color}; --presence-tint: ${tintOn(this, row.color, opacity, TINT.container)}; --presence-ink: ${tintInk(this, row.color, opacity, TINT.container)}; --presence-dot-ink: ${inkOn(row.color, this)};`;
     if (!this._compact) return base;
     // The compact tile is the button card's: a neutral surface, and the
     // avatar well filled solid in the person's colour while they are home.
@@ -816,7 +816,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
 
       .status-dot ha-icon {
         --mdc-icon-size: 9px;
-        color: white;
+        color: var(--presence-dot-ink, white);
       }
 
       .person-name {

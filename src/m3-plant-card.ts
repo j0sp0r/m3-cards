@@ -583,9 +583,9 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       "m3p-secondary-text": secondaryTextColorCss,
       "pl-sub": thirsty.length ? foregroundColor(this, accent) : secondaryTextColorCss ?? "var(--secondary-text-color)",
       "pl-chip-bg": overdueChip,
-      "pl-chip-fg": foregroundOn(colors.overdue, overdueChip, 3),
+      "pl-chip-fg": foregroundOn(colors.overdue, overdueChip, 4.5),
       "pl-valve-bg": tintOn(this, colors.wet, undefined, TINT.container),
-      "pl-valve-fg": foregroundOn(colors.wet, tintOn(this, colors.wet, undefined, TINT.container), 3),
+      "pl-valve-fg": foregroundOn(colors.wet, tintOn(this, colors.wet, undefined, TINT.container), 4.5),
       "pl-valve-on": fillColor(this, colors.wet),
       "pl-valve-on-fg": inkOn(fillColor(this, colors.wet)),
     });
@@ -696,7 +696,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     };
     const chipFill = fillColor(this, color);
     const chipTint = tintOn(this, color, undefined, TINT.container);
-    const chipStyle = worst === "overdue" ? `background: ${chipFill}; color: ${inkOn(chipFill)};` : `background: ${chipTint}; color: ${foregroundOn(color, chipTint, 3)};`;
+    const chipStyle = worst === "overdue" ? `background: ${chipFill}; color: ${inkOn(chipFill)};` : `background: ${chipTint}; color: ${foregroundOn(color, chipTint, 4.5)};`;
     const cardTint = worst === "ok" ? c.cardBackgroundCss : tintOn(this, color, undefined, worst === "overdue" ? 14 : 10);
     const wells = (n: number) =>
       html`<span class="wells">${(c.thirsty.length ? c.thirsty : c.rows).slice(0, n).map((r) => this._well(r, c.colors, layout === "pill" ? 34 : 40, true))}</span>`;

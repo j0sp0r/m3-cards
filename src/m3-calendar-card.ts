@@ -62,13 +62,7 @@ import {
   CALENDAR_DAY_ROW_RADIUS,
   resolveCornerRadius,
 } from "./const";
-import {
-  resolveThemeColor,
-  buildCssVars,
-  resolveCommonColors,
-  tintOn,
-  inkOn,
-} from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, inkOn, tintInk, foregroundColor } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { stopSwipe } from "./shared/swipe";
@@ -673,6 +667,8 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
     const cssVars = buildCssVars({
       "m3c-accent": accent,
+      // The accent as text: on the card, and on the today/icon tint.
+      "m3c-accent-fg": tintInk(this, accent, undefined, CALENDAR_TODAY_TINT),
       "m3c-ink": inkOn(accent, this),
       "m3c-icon-bg": iconBg,
       "m3c-text": textColorCss,
@@ -908,6 +904,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
         class="event ${past ? "past" : ""} ${running ? "running" : ""} ${compact ? "compact" : ""}"
         style=${buildCssVars({
           "m3c-bar": color,
+          "m3c-bar-fg": foregroundColor(this, color, 3),
           "m3c-run-tint": running ? tintOn(this, color, undefined, CALENDAR_RUNNING_TINT) : undefined,
           "m3c-run-ink": running ? inkOn(color, this) : undefined,
           "m3c-title": calendar?.textColor,
@@ -1049,6 +1046,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
               class="day-row"
               style=${buildCssVars({
                 "m3c-bar": calendar?.color ?? this._colorOf(event.calendarId),
+                "m3c-bar-fg": foregroundColor(this, calendar?.color ?? this._colorOf(event.calendarId), 3),
                 "m3c-title": calendar?.textColor,
               })}
               role="button"
@@ -1134,7 +1132,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
     .m3-icon-swatch {
       background: var(--m3-icon-background, var(--m3c-icon-bg));
-      color: var(--m3c-accent);
+      color: var(--m3c-accent-fg, var(--m3c-accent));
     }
 
     .warn {
@@ -1173,7 +1171,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       border-radius: 13px;
       font-size: 11px;
       font-weight: 600;
-      color: var(--m3c-accent);
+      color: var(--m3c-accent-fg, var(--m3c-accent));
       background: var(--m3c-today-tint);
     }
 
@@ -1249,7 +1247,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     .day-label.today {
-      color: var(--m3c-accent);
+      color: var(--m3c-accent-fg, var(--m3c-accent));
     }
 
     .day-date {
@@ -1477,7 +1475,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
     .cell.today .num {
       font-weight: 600;
-      color: var(--m3c-accent);
+      color: var(--m3c-accent-fg, var(--m3c-accent));
     }
 
     .cell.selected {
@@ -1556,7 +1554,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       line-height: 1;
     }
     ha-icon.label {
-      color: var(--m3c-bar);
+      color: var(--m3c-bar-fg, var(--m3c-bar));
     }
     img.label.pic {
       width: 1.25em;
@@ -1670,7 +1668,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     .sheet-when {
       font-size: 12px;
       font-weight: 600;
-      color: var(--m3c-accent);
+      color: var(--m3c-accent-fg, var(--m3c-accent));
     }
 
     .sheet-row {

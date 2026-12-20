@@ -461,7 +461,7 @@ export class M3AquariumView extends LitElement {
       "aq-accent-fill": accent,
       "aq-accent-ink": inkOn(accent, this),
       "aq-accent-tint": accentTint,
-      "aq-accent-fg": foregroundOn(accent, accentTint, 3, this),
+      "aq-accent-fg": foregroundOn(accent, accentTint, 4.5, this),
       "aq-coral": CORAL,
       "aq-coral-tint": coralTint,
       "aq-coral-well": coralWell,
@@ -473,6 +473,9 @@ export class M3AquariumView extends LitElement {
       "aq-neutral": neutral,
       "aq-day": DAY,
       "aq-night": NIGHT,
+      // The sun and moon glyphs sit on the card: icons, 3:1.
+      "aq-day-fg": foregroundColor(this, DAY, 3),
+      "aq-night-fg": foregroundColor(this, NIGHT, 3),
       "aq-co2": CO2,
     });
     const banner = !compact && !folded && cameraMode(cfg) === "banner" && !this._bannerFailed ? this._bannerUrl() : undefined;
@@ -1050,10 +1053,10 @@ export class M3AquariumView extends LitElement {
         --mdc-icon-size: 20px;
       }
       .is-day .light-head ha-icon {
-        color: var(--aq-day);
+        color: var(--aq-day-fg, var(--aq-day));
       }
       .is-night .light-head ha-icon {
-        color: var(--aq-night);
+        color: var(--aq-night-fg, var(--aq-night));
       }
       .light-phase {
         font-size: 15px;

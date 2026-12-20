@@ -47,7 +47,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn , foregroundVars} from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundVars, foregroundOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { activateOnKey } from "./shared/a11y";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
@@ -615,6 +615,8 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
     const cssVars = buildCssVars({
       "m3t-accent": accent,
       "m3t-accent-tint": tintOn(this, accent, cfg.accent_opacity, TINT.container),
+      // The count on that tint is text: measured against the tint, not the card.
+      "m3t-chip-fg": foregroundOn(accent, tintOn(this, accent, cfg.accent_opacity, TINT.container), 4.5, this),
       "m3t-text": textColorCss,
       "m3t-secondary-text": secondaryTextColorCss,
       "m3t-radius": resolveCornerRadius(cfg.radius ?? DEFAULT_TODO_RADIUS, cfg.corners),
@@ -1016,7 +1018,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         box-sizing: border-box;
         font-size: 13px;
         font-weight: 700;
-        color: var(--m3t-accent-fg, var(--m3t-accent));
+        color: var(--m3t-chip-fg, var(--m3t-accent));
         background: var(--m3t-accent-tint);
       }
 

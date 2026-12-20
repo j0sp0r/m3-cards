@@ -72,7 +72,7 @@ import {
 import { hassChangeMatters } from "./shared/should-update";
 import { formatNumber } from "./shared/formatting";
 import { renderMissingEntity } from "./shared/glass-card";
-import { tintOn, foregroundColor , resolveThemeColor } from "./shared/color-config";
+import { tintOn, foregroundColor, resolveThemeColor, inkOn } from "./shared/color-config";
 import { shouldAnimate } from "./shared/animation";
 import { migrateAnimationsField } from "./shared/config-migration";
 import { activateOnKey } from "./shared/a11y";
@@ -914,7 +914,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
               return html`
                 <button
                   class="pill ${active ? "active" : ""}"
-                  style=${`--pill-color: ${this._modeColor(mode)};`}
+                  style=${`--pill-color: ${this._modeColor(mode)}; --pill-ink: ${inkOn(this._modeColor(mode), this)}; --pill-fg: ${foregroundColor(this, this._modeColor(mode), 3)};`}
                   ?disabled=${v.dimUnavailable}
                   aria-label=${this._t(mode as TranslationKey)}
                   title=${this._t(mode as TranslationKey)}
@@ -1548,7 +1548,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
           return html`
             <button
               class="pill fan-pill ${active ? "active" : ""}"
-              style=${`--pill-color: ${color};`}
+              style=${`--pill-color: ${color}; --pill-ink: ${inkOn(color, this)}; --pill-fg: ${foregroundColor(this, color, 3)};`}
               ?disabled=${v.dimUnavailable}
               aria-label=${label}
               aria-pressed=${String(active)}
@@ -1579,7 +1579,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     const fan = v.showFanModes
       ? html`<button
           class="air-button ${v.currentFanMode && v.currentFanMode !== "off" ? "moving" : ""}"
-          style=${`--pill-color: ${color};`}
+          style=${`--pill-color: ${color}; --pill-ink: ${inkOn(color, this)}; --pill-fg: ${foregroundColor(this, color, 3)};`}
           ?disabled=${v.dimUnavailable}
           aria-label=${`${this._t("fan_mode")}: ${this._fanModeLabel(v.currentFanMode)}`}
           title=${`${this._t("fan_mode")}: ${this._fanModeLabel(v.currentFanMode)}`}
@@ -1599,7 +1599,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
           const title = `${this._t(SWING_AXES[row.axis].titleKey)}: ${this._swingModeLabel(row.axis, row.current)}`;
           return html`<button
             class="air-button ${row.current && row.current !== "off" ? "moving" : ""}"
-            style=${`--pill-color: ${color};`}
+            style=${`--pill-color: ${color}; --pill-ink: ${inkOn(color, this)}; --pill-fg: ${foregroundColor(this, color, 3)};`}
             ?disabled=${v.dimUnavailable}
             aria-label=${title}
             title=${title}
@@ -1828,8 +1828,10 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       gap: clamp(4px, 2.5cqi, 8px);
     }
 
+    /* The glyph on the filled pill: the house ink pair, so it reads on any
+       mode colour in either theme (a darker shade of the fill did not). */
     .pill.active ha-icon {
-      color: color-mix(in srgb, var(--pill-color) 65%, black 35%);
+      color: var(--pill-ink, color-mix(in srgb, var(--pill-color) 65%, black 35%));
     }
 
     /* Fan speeds: a lower row than the HVAC modes above it, the second
@@ -1935,7 +1937,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
     /* The fan turning or the vanes swinging: the glyph takes the fan colour. */
     .air-button.moving ha-icon:not(.air-caret) {
-      color: var(--pill-color);
+      color: var(--pill-fg, var(--pill-color));
       opacity: 1;
     }
 

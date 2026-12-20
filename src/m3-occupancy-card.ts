@@ -48,7 +48,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn , foregroundVars} from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundVars, foregroundOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { activateOnKey } from "./shared/a11y";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
@@ -437,6 +437,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
     const cssVars = buildCssVars({
       "m3o-accent": accent,
       "m3o-accent-tint": tintOn(this, accent, cfg.accent_opacity, TINT.container),
+      "m3o-chip-fg": foregroundOn(accent, tintOn(this, accent, cfg.accent_opacity, TINT.container), 4.5, this),
       "m3o-text": textColorCss,
       "m3o-secondary-text": secondaryTextColorCss,
       "m3o-radius": resolveCornerRadius(cfg.radius ?? DEFAULT_OCCUPANCY_RADIUS, cfg.corners),
@@ -620,7 +621,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
         border-radius: ${OCCUPANCY_CHIP_RADIUS}px;
         font-size: 13px;
         font-weight: 700;
-        color: var(--m3o-accent-fg, var(--m3o-accent));
+        color: var(--m3o-chip-fg, var(--m3o-accent));
         background: var(--m3o-accent-tint);
       }
 

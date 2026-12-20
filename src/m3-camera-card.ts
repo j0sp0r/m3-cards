@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { stateRadius } from "./shared/state-shape";
@@ -55,7 +56,7 @@ import {
   STATUS_PILL_TINT,
   resolveCornerRadius,
 } from "./const";
-import { buildCssVars, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
+import { buildCssVars, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn, tintInk } from "./shared/color-config";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { foldEaseMs, easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
 import { ScrollReveal } from "./shared/scroll-reveal";
@@ -1440,7 +1441,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     // names an accent, so a column of status pills is one green.
     const accent = resolveThemeColor(cfg.accent_color ?? "primary");
     const bg = tintOn(this, accent, undefined, STATUS_PILL_TINT);
-    const ink = foregroundOn(accent, bg, 3, this);
+    const ink = foregroundOn(accent, bg, 4.5, this);
     const style = `background: ${bg}; color: ${ink};`;
     const body = html`<ha-icon icon="mdi:power"></ha-icon>${text}`;
     return cfg.collapsible
@@ -2155,7 +2156,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         ${events.slice(0, max).map((e) => {
           const preview = cam.snapshot_url_template ? fillEventTemplate(cam.snapshot_url_template, cam, e) : undefined;
           return html`<button class="event" role="listitem" @click=${() => this._openEvent(cam, e)} aria-label=${`${this._kindLabel(e.kind)} ${this._time(e.at)}`}>
-            <span class="thumb" style=${`--kind: ${KIND_COLOR[e.kind]};`}>
+            <span class="thumb" style=${`--kind: ${KIND_COLOR[e.kind]}; --kind-fg: ${tintInk(this, KIND_COLOR[e.kind], undefined, TINT.container, 3)};`}>
               <ha-icon class="big" icon=${KIND_ICON[e.kind]}></ha-icon>
               ${preview
                 ? html`<img src=${preview} alt="" loading="lazy" @error=${(ev: Event) => ((ev.target as HTMLElement).parentElement!.classList.remove("has-picture"))} @load=${(ev: Event) => (ev.target as HTMLElement).parentElement!.classList.add("has-picture")} />
@@ -3048,7 +3049,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .thumb .big {
         --mdc-icon-size: 26px;
-        color: var(--kind);
+        color: var(--kind-fg, var(--kind));
       }
       .badge {
         position: absolute;

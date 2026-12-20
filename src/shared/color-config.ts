@@ -153,6 +153,13 @@ const foregroundCache = new Map<string, string>();
 // recognisably itself: the same colour lands on #0b6ed5.
 const SATURATION_BOOST = 1.25;
 
+// The surface a helper measures against is the card's; what is really behind
+// a label is often a shade darker in a light theme — a row at 8 %, a glass
+// card over a pale wallpaper. Measured on the demo, results aimed at exactly
+// 4.5 landed at 4.0–4.45 on the page. 15 % headroom keeps them above
+// the line without visibly darkening anything that already passes.
+const CONTRAST_HEADROOM = 1.15;
+
 function readableCached(colorCss: string, surface: string, target: number): string {
   const key = `${colorCss}|${surface}|${target}`;
   let out = foregroundCache.get(key);
@@ -161,7 +168,7 @@ function readableCached(colorCss: string, surface: string, target: number): stri
     const ground = parseColor(surface);
     out =
       color && ground
-        ? toHex(vividOn(color, ground, target, SATURATION_BOOST))
+        ? toHex(vividOn(color, ground, target * CONTRAST_HEADROOM, SATURATION_BOOST))
         : colorCss;
     foregroundCache.set(key, out);
   }
@@ -362,7 +369,15 @@ export function foregroundOn(
   // The host is optional but matters: without it a colour given as a custom
   // property cannot be parsed, and this silently hands back the input — the
   // same quiet no-op that left the waste card's rows uncorrected.
-  return readableCached(resolveVarCss(host, colorCss), surfaceCss, target);
+  const out = readableCached(resolveVarCss(host, colorCss), surfaceCss, target);
+  // A tint strong enough to be nearly a fill (a light theme's 28 % amber is
+  // #f4a100) can leave the search no hue-keeping answer, and it came back
+  // white at 2:1. When the result misses its target, the house ink pair is
+  // the honest answer: whichever of dark ink and white reads on that surface.
+  const fg = parseColor(out);
+  const ground = parseColor(resolveVarCss(host, surfaceCss));
+  if (fg && ground && contrastRatio(fg, ground) < target - 0.05) return inkOn(surfaceCss, host);
+  return out;
 }
 
 /**

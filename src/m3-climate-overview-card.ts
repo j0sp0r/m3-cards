@@ -44,7 +44,7 @@ import {
   CLIMATE_OVERVIEW_MOLD_TEMP_THRESHOLD,
   resolveCornerRadius,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, foregroundOn } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, foregroundOn, foregroundColor } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
@@ -1047,7 +1047,9 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
         ? html`<ha-icon class="trend-icon humidity-trend" icon=${trend > 0 ? "mdi:arrow-up-thin" : "mdi:arrow-down-thin"}></ha-icon>`
         : nothing}
     `;
-    const style = `color: ${humidity.color}; opacity: ${humidity.opacity};`;
+    // Small text on a tinted tile of another hue: aim above 4.5 so the tint
+    // underneath does not pull it below.
+    const style = `color: ${foregroundColor(this, humidity.color, 5.5)}; opacity: ${humidity.opacity};`;
 
     if (!this._humidityTappable(tile)) {
       return html`<div class="tile-humidity" style=${style}>${body}</div>`;

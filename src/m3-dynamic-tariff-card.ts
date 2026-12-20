@@ -536,15 +536,17 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       "dt-text": textColorCss,
       "dt-secondary": secondaryTextColorCss,
       "dt-icon-bg": iconWell,
-      "dt-icon-fg": foregroundOn(base, iconWell),
+      "dt-icon-fg": foregroundOn(base, iconWell, 3, this),
+      // The selected segment's label on the same well: text, 4.5.
+      "dt-seg-fg": foregroundOn(base, iconWell, 4.5, this),
       "dt-hero": foregroundColor(this, levelColor),
       "dt-active-bg": activeBg,
       "dt-pill-bg": tintOn(this, levelColor, undefined, TINT.strong),
-      "dt-pill-fg": foregroundOn(levelColor, tintOn(this, levelColor, undefined, TINT.strong), 3),
+      "dt-pill-fg": foregroundOn(levelColor, tintOn(this, levelColor, undefined, TINT.strong), 4.5),
       "dt-cheap-bg": cheapChip,
-      "dt-cheap-fg": foregroundOn(colors.cheap, cheapChip, 3),
+      "dt-cheap-fg": foregroundOn(colors.cheap, cheapChip, 4.5),
       "dt-peak-bg": peakChip,
-      "dt-peak-fg": foregroundOn(colors.expensive, peakChip, 3),
+      "dt-peak-fg": foregroundOn(colors.expensive, peakChip, 4.5),
       "dt-band": tintOn(this, colors.cheap, undefined, TINT.low),
       "dt-band-fg": foregroundColor(this, colors.cheap),
       "dt-peak-line": foregroundColor(this, colors.expensive),
@@ -694,7 +696,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     const chipTint = tintOn(this, c.colors[lvl], undefined, TINT.container);
     const chipStyle = lvl === "cheap" || lvl === "negative"
       ? `background: ${chipFill}; color: ${inkOn(chipFill)};`
-      : `background: ${chipTint}; color: ${foregroundOn(c.colors[lvl], chipTint, 3)};`;
+      : `background: ${chipTint}; color: ${foregroundOn(c.colors[lvl], chipTint, 4.5)};`;
     const cardTint = lvl === "expensive" ? tintOn(this, c.colors.expensive, undefined, TINT.low) : c.cardBackgroundCss;
     const badge = this._badge(lvl, layout === "pill" ? 34 : 44, c.colors);
     let body: TemplateResult;
@@ -887,7 +889,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       .seg.on {
         border-radius: 20px;
         background: var(--dt-icon-bg);
-        color: var(--dt-icon-fg);
+        color: var(--dt-seg-fg, var(--dt-icon-fg));
       }
       .seg:disabled {
         cursor: default;

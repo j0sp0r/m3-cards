@@ -241,7 +241,8 @@ export const levelSliderStyles = css`
   .level-value {
     font-size: 13px;
     font-weight: 600;
-    color: var(--level-accent, var(--primary-color));
+    /* A label: a readable twin of the accent when the host provides one. */
+    color: var(--level-accent-fg, var(--level-accent, var(--primary-color)));
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

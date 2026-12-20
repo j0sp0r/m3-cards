@@ -371,7 +371,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
       "m3v-warn": VEHICLE_COLOR_WARN,
       "m3v-warn-fill": fillColor(this, VEHICLE_COLOR_WARN),
       // The figure and the charge line are the accent as text on the card.
-      "m3v-ink": foregroundColor(this, accent, 3),
+      "m3v-ink": foregroundColor(this, accent),
       "m3v-warn-ink": foregroundColor(this, VEHICLE_COLOR_WARN, 3),
       "m3p-icon-bg": iconBg,
       "m3p-icon-color": foregroundOn(accent, iconBg, 3, this),

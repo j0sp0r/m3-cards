@@ -368,7 +368,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
       "m3p-icon-color": foregroundOn(tone, iconBg, 3, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
-      "op-hero": foregroundColor(this, colorOpen, 3),
+      "op-hero": foregroundColor(this, colorOpen),
       "op-row-bg": rowBg,
       "op-duration-warn": foregroundOn(colorOpen, rowBg, 4.5, this),
       "op-pill-warn-bg": pillWarnBg,

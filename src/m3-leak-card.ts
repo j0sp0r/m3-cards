@@ -34,7 +34,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors , tintOn, foregroundOn, foregroundVars, tintBackground } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, foregroundVars, tintBackground, tintInk } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { shouldAnimate, isReducedMotion } from "./shared/animation";
 import { renderListRow, listRowStyles , listRowSurface} from "./shared/list-row";
@@ -444,7 +444,11 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     const bannerColor = state === "alarm" ? LEAK_ALARM_COLOR : state === "stale" ? LEAK_STALE_COLOR : accent;
     const cssVars = buildCssVars({
       "m3p-icon-color": bannerColor,
+      // The open valve's blue as a label on its 20 % tint.
+      "leak-valve-fg": tintInk(this, "#6ba7dc", undefined, TINT.container),
       "m3p-icon-bg": tintBackground(bannerColor, undefined, 18),
+      // Chip text on the well: measured against the well, 4.5.
+      "m3p-chip-fg": foregroundOn(bannerColor, tintBackground(bannerColor, undefined, 18), 4.5, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "leak-alarm": LEAK_ALARM_COLOR,
@@ -625,7 +629,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         align-items: center;
         justify-content: center;
         background: var(--m3-icon-background, color-mix(in srgb, var(--m3p-icon-color) 22%, var(--ha-card-background, var(--card-background-color))));
-        color: var(--m3p-icon-color-fg, var(--m3p-icon-color));
+        color: var(--m3p-chip-fg, var(--m3p-icon-color-fg, var(--m3p-icon-color)));
       }
       .banner-icon ha-icon {
         --mdc-icon-size: 26px;
@@ -673,7 +677,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
       .valve-chip.open {
         background: color-mix(in srgb, #6ba7dc 20%, var(--ha-card-background, var(--card-background-color)));
-        color: #6ba7dc;
+        color: var(--leak-valve-fg, #6ba7dc);
       }
       .valve-chip.closed {
         background: color-mix(in srgb, var(--leak-stale) 20%, var(--ha-card-background, var(--card-background-color)));

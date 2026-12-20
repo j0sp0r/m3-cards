@@ -71,13 +71,7 @@ import {
   resolveCornerRadius,
   THEME_PRIMARY,
 } from "./const";
-import {
-  buildCssVars,
-  inkOn,
-  resolveCommonColors,
-  resolveThemeColor,
-  tintOn,
-} from "./shared/color-config";
+import { buildCssVars, inkOn, resolveCommonColors, resolveThemeColor, tintOn, tintInk } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { cardHeaderStyles } from "./shared/card-header";
 import { handleAction } from "./shared/actions";
@@ -1156,6 +1150,8 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       ? buildCssVars({
           "m3rc-app": resolveThemeColor(colorCss),
           "m3rc-app-tint": tintOn(this, resolveThemeColor(colorCss), undefined, active ? REMOTE_ACTIVE_TINT : REMOTE_CHIP_TINT),
+          // The brand colour as the label and glyph on that tint.
+          "m3rc-app-fg": tintInk(this, resolveThemeColor(colorCss), undefined, active ? REMOTE_ACTIVE_TINT : REMOTE_CHIP_TINT),
         })
       : "";
     return html`
@@ -1854,7 +1850,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .app-chip.branded {
         background: var(--m3rc-app-tint);
-        color: var(--m3rc-app);
+        color: var(--m3rc-app-fg, var(--m3rc-app));
       }
 
       .app-chip.pressed {
@@ -1887,7 +1883,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .app-tile.branded {
         background: var(--m3rc-app-tint);
-        color: var(--m3rc-app);
+        color: var(--m3rc-app-fg, var(--m3rc-app));
       }
 
       .app-tile.pressed {

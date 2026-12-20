@@ -40,7 +40,7 @@ import {
   NAS_TOGGLE_RADIUS,
   resolveCornerRadius,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn , foregroundVars} from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, foregroundVars, foregroundColor } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { renderListRow, listRowStyles } from "./shared/list-row";
@@ -459,6 +459,8 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       "m3p-icon-color": foregroundOn(statusColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
       "nas-status": statusColor,
+      // The fill chip's percentage sits on the icon well: text against it.
+      "nas-chip-fg": foregroundOn(statusColor, iconWellCss, 4.5, this),
       "lr-row-height": `${NAS_ROW_HEIGHT}px`,
       "lr-row-radius": `${NAS_ROW_RADIUS}px`,
       "lr-row-radius-active": `${NAS_ROW_RADIUS_ACTIVE}px`,
@@ -568,7 +570,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         <div class="disk-name">${row.name}</div>
         ${detail ? html`<div class="disk-detail">${detail}</div>` : nothing}
       `,
-      right: html`<span class="disk-percent" style=${`color: ${color};`}
+      right: html`<span class="disk-percent" style=${`color: ${foregroundColor(this, color)};`}
         >${this._fmt(row.percent, 0)} %</span
       >`,
     });
@@ -658,8 +660,8 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
               class="stat-tile ${t.entity ? "tappable" : ""}"
               @click=${t.entity ? this._moreInfo(t.entity) : undefined}
             >
-              <ha-icon icon=${t.icon} style=${t.color ? `color: ${t.color};` : ""}></ha-icon>
-              <div class="stat-value" style=${t.color ? `color: ${t.color};` : ""}>${t.value}</div>
+              <ha-icon icon=${t.icon} style=${t.color ? `color: ${foregroundColor(this, t.color, 3)};` : ""}></ha-icon>
+              <div class="stat-value" style=${t.color ? `color: ${foregroundColor(this, t.color)};` : ""}>${t.value}</div>
               <div class="stat-label">${t.label}</div>
             </div>
           `,
@@ -696,7 +698,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         padding: 0 10px;
         border-radius: 15px;
         background: var(--m3-icon-background, var(--m3p-icon-bg));
-        color: var(--m3p-icon-color-fg, var(--m3p-icon-color));
+        color: var(--nas-chip-fg, var(--m3p-icon-color));
         font-size: 13px;
         font-weight: 600;
       }

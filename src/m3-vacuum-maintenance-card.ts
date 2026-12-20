@@ -45,7 +45,7 @@ import { syncDialogOpenState } from "./shared/popup-card";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { foldArrowStyles, renderFoldArrow } from "./shared/fold-arrow";
-import { resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
+import { resolveCommonColors, resolveThemeColor, tintOn, foregroundOn } from "./shared/color-config";
 import { formatNumber } from "./shared/formatting";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
@@ -340,7 +340,7 @@ export class M3VacuumMaintenanceCard
           const iconBg = tintOn(this, accent, this._config!.accent_opacity, TINT.low);
           return (
             `--m3vm-accent: ${accent}; --m3vm-icon-bg: ${iconBg}; ` +
-            `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${accent}; ` +
+            `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${foregroundOn(accent, iconBg, 3, this)}; ` +
             `border-radius: ${radius};`
           );
         })()}

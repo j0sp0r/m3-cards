@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { stopSwipe } from "./shared/swipe";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -62,14 +63,7 @@ import {
   HUMIDIFIER_MODE_PALETTE,
   resolveCornerRadius,
 } from "./const";
-import {
-  resolveThemeColor,
-  buildCssVars,
-  resolveCommonColors,
-  tintOn,
-  foregroundOn,
-  inkOn,
-} from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, inkOn, tintInk } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, isReducedMotion, STANDARD_EASING } from "./shared/animation";
@@ -769,6 +763,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     const iconBg = tintOn(this, accent, undefined, HUMIDIFIER_ICON_TINT);
     const cssVars = buildCssVars({
       "m3h-accent": accent,
+      "m3h-accent-fg": tintInk(this, accent, undefined, TINT.low),
       "m3h-ink": inkOn(accent, this),
       "m3h-icon-bg": iconBg,
       "m3h-icon-fg": foregroundOn(accent, iconBg, 3, this),
@@ -1194,7 +1189,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     .reading-value {
       font-size: ${HUMIDIFIER_VALUE_SIZE}px;
       font-weight: 700;
-      color: var(--m3h-accent);
+      color: var(--m3h-accent-fg, var(--m3h-accent));
       font-variant-numeric: tabular-nums;
     }
 
@@ -1231,7 +1226,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     .block-value {
       font-size: 13px;
       font-weight: 600;
-      color: var(--m3h-accent);
+      color: var(--m3h-accent-fg, var(--m3h-accent));
       font-variant-numeric: tabular-nums;
     }
 
@@ -1368,7 +1363,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     .fan-pill.active {
       border-radius: ${HUMIDIFIER_FAN_RADIUS_ACTIVE}px;
       background: var(--m3h-fan-tint);
-      color: var(--m3h-accent);
+      color: var(--m3h-accent-fg, var(--m3h-accent));
     }
 
     .bars {

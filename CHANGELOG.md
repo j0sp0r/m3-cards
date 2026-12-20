@@ -64,6 +64,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   navbar mini player.
 - **Press morph** on the cover buttons, the light's power button and the
   updates and maintenance row buttons: pressed, they square up on a spring.
+- **Light theme contrast**: the pastel accents no longer serve as text or
+  icon colour on light surfaces — printer, updates, NAS, calendar, vacuum,
+  progress, humidifier, camera and doorbell, leak valve, climate, remote app
+  tiles, battery, energy flow, presence, aquarium and more now take a
+  readable twin of their accent. Labels on tints are held to 4.5:1 (count
+  chips, segment labels, pills), the helpers keep 15 % headroom, and a tint
+  so strong it has no hue-keeping ink falls back to dark ink or white. The
+  demo's light-theme audit went from 124 findings to 21 (the rest are
+  measuring limits and a disabled button); dark is unchanged.
 
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,

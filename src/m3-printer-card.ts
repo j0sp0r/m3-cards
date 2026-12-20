@@ -1,3 +1,4 @@
+import { TINT } from "./shared/tokens";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { stateFill, stateRadius } from "./shared/state-shape";
@@ -76,7 +77,7 @@ import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
 import { runHaAction, isActionable } from "./shared/actions";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
-import { foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
+import { foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintInk, tintOn } from "./shared/color-config";
 import { endTimeOf, remainingMinutes, splitDuration } from "./shared/appliance";
 import { formatClock, formatDuration, formatNumber } from "./shared/formatting";
 import { buildWavePath } from "./shared/wave";
@@ -932,8 +933,8 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
               @click=${settable ? open : nothing}
               @keydown=${settable ? activateOnKey(open) : nothing}
             >
-              <ha-icon style=${`color: ${tile.color};`} icon=${tile.icon}></ha-icon>
-              <div class="temp-value ${heating ? "heating" : ""}" style=${`color: ${tile.color};`}>
+              <ha-icon style=${`color: ${tintInk(this, tile.color, undefined, PRINTER_TEMP_TINT)};`} icon=${tile.icon}></ha-icon>
+              <div class="temp-value ${heating ? "heating" : ""}" style=${`color: ${tintInk(this, tile.color, undefined, PRINTER_TEMP_TINT)};`}>
                 ${formatNumber(this._language, tile.value!, { maximumFractionDigits: 0 })}<span
                   class="temp-unit"
                   >°C</span
@@ -1345,9 +1346,11 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
           // The appliance look takes the appliance card's icon well too (#145).
           const applianceLook = this._config!.layout === "appliance";
           const iconBg = tintOn(this, accent, this._config!.accent_opacity, applianceLook ? APPLIANCE_ICON_TINT : PRINTER_ICON_TINT);
-          const iconInk = applianceLook ? foregroundOn(accent, iconBg, 3, this) : accent;
+          const iconInk = foregroundOn(accent, iconBg, 3, this);
           return (
             `--m3pr-accent: ${accent}; --m3pr-ink: ${inkOn(accent, this)}; ` +
+            // The accent as text, readable on the card and the light tints on it.
+            `--m3pr-accent-fg: ${tintInk(this, accent, undefined, TINT.low)}; ` +
             `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${iconInk}; ` +
             `border-radius: ${radius};`
           );
@@ -1653,7 +1656,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: baseline;
         justify-content: center;
         line-height: ${unsafeCSS(PRINTER_PROGRESS_PILL_HEIGHT)}px;
-        color: var(--m3pr-accent);
+        color: var(--m3pr-accent-fg, var(--m3pr-accent));
         background: color-mix(in srgb, var(--m3pr-accent) 14%, transparent);
         font-size: 14px;
         font-weight: 700;
@@ -1873,7 +1876,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         flex-shrink: 0;
         font-size: 15px;
         font-weight: 600;
-        color: var(--m3pr-accent);
+        color: var(--m3pr-accent-fg, var(--m3pr-accent));
         font-variant-numeric: tabular-nums;
       }
 
@@ -1885,7 +1888,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       .reading-value {
         font-size: ${unsafeCSS(APPLIANCE_HERO_SIZE)}px;
         font-weight: 700;
-        color: var(--m3pr-accent);
+        color: var(--m3pr-accent-fg, var(--m3pr-accent));
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }

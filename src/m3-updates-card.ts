@@ -50,7 +50,7 @@ import {
   UPDATES_CONFIRM_TIMEOUT_MS,
   resolveCornerRadius,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, foregroundOn , foregroundVars} from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, foregroundOn, foregroundVars, foregroundColor } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
@@ -493,6 +493,10 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         "m3p-icon-color": statusColor,
         "upd-accent": updColor,
       }),
+      // The "up to date" green as text: on the toggle's 14 % tint and on the card.
+      "upd-ok-fg": tintInk(this, okColor, undefined, TINT.low),
+      // The pending count on the icon well: text against the well.
+      "upd-chip-fg": foregroundOn(statusColor, iconWellCss, 4.5, this),
     });
 
     return html`
@@ -772,7 +776,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
             ${isSkipped ? html`· ${this._t("updates_skipped")}` : nothing}
           </div>
         </div>
-        <div class="row-version" style=${`color: ${color};`}>${row.latest ?? ""}</div>
+        <div class="row-version" style=${`color: ${foregroundColor(this, color)};`}>${row.latest ?? ""}</div>
         ${isSkipped
           ? html`<button
               class="row-btn m3-target"
@@ -840,7 +844,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         padding: 0 10px;
         border-radius: ${UPDATES_CHIP_RADIUS}px;
         background: var(--m3-icon-background, var(--m3p-icon-bg));
-        color: var(--m3p-icon-color-fg, var(--m3p-icon-color));
+        color: var(--upd-chip-fg, var(--m3p-icon-color));
         font-size: 13px;
         font-weight: 700;
       }
@@ -1167,7 +1171,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
 
       .uptodate-toggle {
         background: color-mix(in srgb, ${unsafeCSS(UPDATES_COLOR_OK)} 14%, var(--ha-card-background, var(--card-background-color)));
-        color: ${unsafeCSS(UPDATES_COLOR_OK)};
+        color: var(--upd-ok-fg, ${unsafeCSS(UPDATES_COLOR_OK)});
       }
 
       .uptodate-toggle .ok-check {
@@ -1196,7 +1200,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       .compact-row .ok-check {
         flex-shrink: 0;
         --mdc-icon-size: 15px;
-        color: ${unsafeCSS(UPDATES_COLOR_OK)};
+        color: var(--upd-ok-fg, ${unsafeCSS(UPDATES_COLOR_OK)});
       }
 
       .compact-name {

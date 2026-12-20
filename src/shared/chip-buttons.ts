@@ -186,7 +186,8 @@ function renderChipButton(
   const highlighted = active || (!!stateColorOverride && !unavailable);
   const color = highlighted ? activeColor : inactiveColor;
   const bg = tintOn(host, color, undefined, highlighted ? TINT.container : TINT.subtle);
-  const ink = foregroundOn(color, bg, 3, host);
+  // The ink carries the label as well as the glyph, so it is text: 4.5.
+  const ink = foregroundOn(color, bg, 4.5, host);
   const name = button.name || entity?.attributes.friendly_name || button.entity || "";
   // A button, a scene or a script has no state worth reading — it is
   // "unknown" until pressed and a timestamp after, and neither is news. So

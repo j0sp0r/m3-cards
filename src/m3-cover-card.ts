@@ -808,6 +808,8 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       "cv-accent": ruleColor ? foregroundOn(baseAccent, tintOn(this, baseAccent, undefined, TINT.container)) : undefined,
       "m3p-icon-color": foregroundOn(accent, iconWellCss),
       "m3p-icon-bg": iconWellCss,
+      // Chip text on the well: measured against the well, 4.5.
+      "m3p-chip-fg": foregroundOn(accent, iconWellCss, 4.5, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
     });
@@ -859,7 +861,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         align-items: center;
         background: color-mix(in srgb, var(--m3p-icon-color) 20%, var(--ha-card-background, var(--card-background-color)));
-        color: var(--m3p-icon-color-fg, var(--m3p-icon-color));
+        color: var(--m3p-chip-fg, var(--m3p-icon-color-fg, var(--m3p-icon-color)));
         font-size: 14px;
         font-weight: 600;
       }

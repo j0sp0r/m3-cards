@@ -29,7 +29,7 @@ import {
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { buildWavePath } from "./shared/wave";
-import { resolveCommonColors, tintOn, foregroundOn , tintBackground , resolveThemeColor } from "./shared/color-config";
+import { resolveCommonColors, tintOn, foregroundOn, tintBackground, resolveThemeColor, tintInk } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { TemplatedCard } from "./shared/templated-card";
 import { remainingMinutes } from "./shared/appliance";
@@ -420,7 +420,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
 
     return html`
       <ha-card
-        style=${`--m3p-accent: ${accentColor}; --m3p-track: ${trackColorCss}; --m3p-dot: ${dotColorCss}; --m3p-icon-color: ${foregroundOn(iconColorCss, iconBackgroundCss)}; --m3p-icon-bg: ${iconBackgroundCss}; --m3p-text: ${textColorCss}; --m3p-secondary-text: ${secondaryTextColorCss}; border-radius: ${radius};`}
+        style=${`--m3p-accent: ${accentColor}; --m3p-accent-fg: ${tintInk(this, accentColor, undefined, TINT.low)}; --m3p-track: ${trackColorCss}; --m3p-dot: ${dotColorCss}; --m3p-icon-color: ${foregroundOn(iconColorCss, iconBackgroundCss)}; --m3p-icon-bg: ${iconBackgroundCss}; --m3p-text: ${textColorCss}; --m3p-secondary-text: ${secondaryTextColorCss}; border-radius: ${radius};`}
       >
         <div
           class="card-inner ${glassCardClass(this._config.glass_background)}"
@@ -619,7 +619,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
       flex-shrink: 0;
       font-size: 15px;
       font-weight: 700;
-      color: var(--m3p-accent);
+      color: var(--m3p-accent-fg, var(--m3p-accent));
     }
   `,
   ];

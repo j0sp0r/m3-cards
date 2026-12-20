@@ -550,6 +550,8 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(headerColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
+      // Chip text on the well: measured against the well, 4.5.
+      "m3p-chip-fg": foregroundOn(headerColor, iconWellCss, 4.5, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "wc-accent": accentColor,
@@ -1021,7 +1023,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         justify-content: center;
         background: var(--m3-icon-background, var(--m3p-icon-bg));
-        color: var(--m3p-icon-color-fg, var(--m3p-icon-color));
+        color: var(--m3p-chip-fg, var(--m3p-icon-color-fg, var(--m3p-icon-color)));
       }
 
       .header-icon-swatch ha-icon {
@@ -1349,7 +1351,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       .day-icon {
         flex-shrink: 0;
         --mdc-icon-size: 20px;
-        color: var(--m3p-icon-color-fg, var(--m3p-icon-color));
+        color: var(--m3p-chip-fg, var(--m3p-icon-color-fg, var(--m3p-icon-color)));
       }
 
       .day-pop {
