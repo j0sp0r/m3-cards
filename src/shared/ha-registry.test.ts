@@ -72,6 +72,40 @@ describe("discoverLightRooms", () => {
     expect(await discoverLightRooms(hass, {})).toEqual([]);
   });
 
+  it("shows an area-less light named in include_entities under its own name (#190)", async () => {
+    const hass = hassFromFixture({
+      states: {
+        "light.led_smart_5": { state: "on", attributes: { friendly_name: "LED Smart 5" } },
+        "light.canape_2": { state: "off", attributes: { friendly_name: "Canapé 2" } },
+        "light.orphan": { state: "on" },
+      },
+      entities: [
+        { entity_id: "light.led_smart_5" },
+        { entity_id: "light.canape_2" },
+        { entity_id: "light.orphan" },
+      ],
+    });
+    const rooms = await discoverLightRooms(hass, {
+      filter: { include_entities: ["light.led_smart_5", "light.canape_2"] },
+    });
+    expect(rooms).toEqual([
+      {
+        areaId: undefined,
+        name: "LED Smart 5",
+        icon: undefined,
+        entities: ["light.led_smart_5"],
+        toggleEntities: ["light.led_smart_5"],
+      },
+      {
+        areaId: undefined,
+        name: "Canapé 2",
+        icon: undefined,
+        entities: ["light.canape_2"],
+        toggleEntities: ["light.canape_2"],
+      },
+    ]);
+  });
+
   it("applies a separate toggle filter independent of the display filter", async () => {
     const hass = hassFromFixture({
       states: { "light.a": { state: "on" }, "light.b": { state: "on" } },

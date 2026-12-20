@@ -33,6 +33,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Lights overview card** — lights picked by hand in `include_entities` now
+  show even when they sit in no area, and an explicit entity list still
+  resolves with `auto_discover: false` instead of leaving the card empty
+  (#190).
 - **Appliance card** — `status_chip` never showed for an entity that is never
   idle or done, a fridge's temperature say: the card counts it as running, and
   a running machine had no pill. It now gets one with the own text whenever
