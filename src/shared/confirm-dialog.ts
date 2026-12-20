@@ -1,4 +1,4 @@
-import { html, css, nothing, unsafeCSS, type TemplateResult } from "lit";
+import { html, css, nothing, render, unsafeCSS, type TemplateResult } from "lit";
 import {
   CONFIRM_BUTTON_HEIGHT,
   CONFIRM_BUTTON_PRESS_MS,
@@ -18,11 +18,12 @@ import { iconWell } from "./icon-well";
 
 // The "are you sure?" sheet.
 //
-// `shared/actions.ts` already gates a *configured* action behind
-// `window.confirm`, and that stays as it is: it is synchronous, so a decision
-// cannot race the action it guards. This module is for the other case — a
-// control the card draws itself, where the card knows what is about to be
-// thrown away and a native alert would say none of it.
+// Two ways in. A card that draws its own control renders the dialog in its
+// template (`renderConfirmDialog`) and can name what is about to be thrown
+// away. A *configured* action's `confirmation` (shared/actions.ts) has no
+// template to live in, so `openConfirmDialog` mounts the same dialog on the
+// page for the one question and removes it again — it used to be the
+// browser's native `window.confirm`, which looked like nothing else here.
 //
 // The pattern it replaces is the two-tap arm ("tap once to arm, again to
 // send"). That looked clever and failed the one job it had: on a phone, a
@@ -232,3 +233,28 @@ export const confirmDialogStyles = css`
     }
   }
 `;
+
+/**
+ * The same dialog for a caller with no template of its own: mounted on the
+ * page in a shadow root that carries the dialog's styles, opened modal, and
+ * removed again once answered. `onConfirm` runs only on the confirming button;
+ * Cancel, Escape and a backdrop tap just close it.
+ */
+export function openConfirmDialog(
+  host: HTMLElement,
+  request: Omit<ConfirmRequest, "onConfirm">,
+  onConfirm: () => void,
+): void {
+  const holder = document.createElement("div");
+  const root = holder.attachShadow({ mode: "open" });
+  if (confirmDialogStyles.styleSheet) root.adoptedStyleSheets = [confirmDialogStyles.styleSheet];
+  document.body.appendChild(holder);
+  let closed = false;
+  const close = (): void => {
+    if (closed) return;
+    closed = true;
+    holder.remove();
+  };
+  render(renderConfirmDialog({ host, request: { ...request, onConfirm }, onCancel: close }), root);
+  (root.querySelector("dialog.m3-confirm") as HTMLDialogElement | null)?.showModal();
+}

@@ -6,6 +6,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Changed
+
+- **An action's `confirmation` asks in the cards' own dialog** instead of the
+  browser's plain confirm box: the question as the title, Cancel and Confirm,
+  in the theme's colours and the user's language. Every card that runs
+  configured tap, hold or double-tap actions uses it.
+
 ### Fixed
 
 - **Button card: `confirmation` is honoured.** An action set to ask first ran

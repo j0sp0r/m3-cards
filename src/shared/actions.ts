@@ -1,5 +1,7 @@
 import type { HaActionConfig, HomeAssistant } from "../types";
 import { openEntityDetail } from "./entity-detail";
+import { openConfirmDialog } from "./confirm-dialog";
+import { localize } from "../localize";
 
 // The tap/hold/double-tap action config every Lovelace card understands, run
 // from one place.
@@ -71,22 +73,51 @@ function navigate(source: HTMLElement, path: string): void {
  */
 /**
  * Honours an action's `confirmation`, which Home Assistant's own action editor
- * offers and which this handler used to ignore — so a "restart Home Assistant"
- * action ran on the first tap, which is the one case it was configured not to.
+ * offers, then runs the action — at once when none is set.
  *
- * A native confirm is deliberate rather than a styled dialog: it is synchronous,
- * so the decision cannot race the action, and it works identically in every
- * context a card renders in. Home Assistant's own dialog is not reachable from
- * a custom card without depending on frontend internals.
+ * On the page the question is the suite's own M3 dialog (shared/confirm-dialog);
+ * the browser's native `window.confirm` it used to be looked like nothing else
+ * in the cards. Without a DOM to mount it in (unit tests in plain node) the
+ * native confirm is still the fallback.
  */
-function confirmed(action: HaActionConfig): boolean {
+function withConfirmation(
+  action: HaActionConfig,
+  source: EventTarget | undefined,
+  hass: HomeAssistant | undefined,
+  run: () => void,
+): void {
   const confirmation = action.confirmation;
-  if (!confirmation) return true;
+  if (!confirmation) {
+    run();
+    return;
+  }
+  const language = hass?.locale?.language ?? hass?.language;
   const text =
     typeof confirmation === "object" && confirmation.text
       ? confirmation.text
-      : "Are you sure?";
-  return window.confirm(text);
+      : localize("action_confirm_title", language);
+  const canMount =
+    typeof document !== "undefined" &&
+    typeof HTMLElement !== "undefined" &&
+    source instanceof HTMLElement &&
+    typeof HTMLDialogElement !== "undefined" &&
+    typeof HTMLDialogElement.prototype.showModal === "function";
+  if (canMount) {
+    openConfirmDialog(
+      source,
+      {
+        title: text,
+        confirmLabel: localize("action_confirm_ok", language),
+        cancelLabel: localize("action_confirm_cancel", language),
+        // A configured question is not necessarily a destructive one: the
+        // theme's primary, not the warning red.
+        destructive: false,
+      },
+      run,
+    );
+    return;
+  }
+  if (window.confirm(text)) run();
 }
 
 /**
@@ -189,8 +220,10 @@ export function handleAction(
 ): void {
   if (!hass) return;
   const cfg = action ?? { action: "more-info" as const };
-  if (!confirmed(cfg)) return;
+  withConfirmation(cfg, source, hass, () => runAction(source, hass, cfg, entityId));
+}
 
+function runAction(source: HTMLElement, hass: HomeAssistant, cfg: HaActionConfig, entityId?: string): void {
   switch (cfg.action) {
     case "none":
       return;
@@ -274,10 +307,13 @@ export function runHaAction(
   action: HaActionConfig | undefined,
   ctx: RunActionContext,
 ): void {
-  const cfg = action ?? { action: "more-info" };
+  const cfg: HaActionConfig = action ?? { action: "more-info" };
   // Same confirmation gate handleAction() applies — a "popup" or overridden
   // "toggle" is no less worth confirming than a service call.
-  if (!confirmed(cfg)) return;
+  withConfirmation(cfg, ctx.source, hass, () => runCtxAction(hass, cfg, ctx));
+}
+
+function runCtxAction(hass: HomeAssistant, cfg: HaActionConfig, ctx: RunActionContext): void {
   switch (cfg.action) {
     case "none":
       return;
