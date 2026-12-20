@@ -112,6 +112,27 @@ export const STATE_FOLD_OPTIONS: Record<string, { shape?: boolean; fill?: boolea
   "custom:m3-alarm-card": { shape: true },
   "custom:m3-lock-card": { shape: true },
   "custom:m3-camera-card": { shape: true },
+  // 3.0: list and data cards fold to their header, the hero reading kept (#179).
+  "custom:m3-battery-card": { collapsible: true, scroll: true },
+  "custom:m3-calendar-card": { collapsible: true, scroll: true },
+  "custom:m3-counter-card": { collapsible: true, scroll: true },
+  "custom:m3-energy-card": { collapsible: true, scroll: true },
+  "custom:m3-multi-graph-card": { collapsible: true, scroll: true },
+  "custom:m3-nas-card": { collapsible: true, scroll: true },
+  "custom:m3-openings-card": { collapsible: true, scroll: true },
+  "custom:m3-power-list-card": { collapsible: true, scroll: true },
+  "custom:m3-presence-card": { collapsible: true, scroll: true },
+  "custom:m3-updates-card": { collapsible: true, scroll: true },
+  "custom:m3-light-card": { collapsible: true, scroll: true },
+  "custom:m3-availability-card": { collapsible: true, scroll: true },
+  "custom:m3-network-card": { collapsible: true, scroll: true },
+  "custom:m3-tariff-card": { collapsible: true, scroll: true },
+  "custom:m3-occupancy-card": { collapsible: true, scroll: true },
+  "custom:m3-router-card": { collapsible: true, scroll: true },
+  "custom:m3-router-diagnostics-card": { collapsible: true, scroll: true },
+  "custom:m3-weather-card": { collapsible: true, scroll: true },
+  "custom:m3-top-consumers-card": { collapsible: true, scroll: true },
+  "custom:m3-leak-card": { collapsible: true, scroll: true },
 };
 
 function renderStateFoldFields(params: RadiusCornerFieldsParams): TemplateResult | typeof nothing {

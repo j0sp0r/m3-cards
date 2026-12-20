@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
@@ -107,6 +109,9 @@ interface RouterView {
  */
 @customElement("m3-network-card")
 export class M3NetworkCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-network-folded", () => false);
+
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
@@ -137,6 +142,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
   private _rects?: Map<string, DOMRect>;
 
   public setConfig(config: M3NetworkCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     if (!config) throw new Error(localizeConfigError("config_invalid", this.hass));
     this._config = config;
     this._signature = "";
@@ -826,7 +832,11 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
                   <div class="hero-line"><span class="hero-n">${onlineCount}</span><span class="hero-unit">${this._t("net_devices")}</span></div>
                   <div class="hero-of">${this._t("net_online")}</div>
                 </div>`}
+            ${this._fold.right(undefined, String(title)) ?? nothing}
           </div>
+          ${this._fold.folded
+            ? nothing
+            : html`
 
           ${tiles.length ? html`<div class="tiles" style=${`grid-template-columns: repeat(${tiles.length === 4 ? 2 : tiles.length}, minmax(0, 1fr));`}>${tiles}</div>` : nothing}
           ${router?.dataUsed ? html`<div class="chips-row"><span class="info-chip"><ha-icon icon="mdi:chart-donut"></ha-icon>${this._t("net_data_used")} ${router.dataUsed}</span></div>` : nothing}
@@ -891,6 +901,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
                     </button>`
                   : nothing}
               `}
+              `}
         </div>
       </ha-card>
       <m3-network-sheet></m3-network-sheet>
@@ -898,6 +909,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     css`
       .card-inner {

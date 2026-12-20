@@ -41,6 +41,14 @@ export function renderFoldArrow(options: FoldArrowOptions): TemplateResult {
 }
 
 export const foldArrowStyles = css`
+  /* A header's own trailing content with the chevron after it (CardFold.right). */
+  .m3-fold-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
   .m3-fold {
     flex: 0 0 auto;
     width: ${HEADING_ARROW}px;

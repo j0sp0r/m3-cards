@@ -212,6 +212,9 @@ more than enough to put a tariff warning on the wrong side of the line.
 | `value_map` | map | — | Raw state → label, applied before the built-in vocabulary table. |
 | `tap_action` | action | `more-info` | What a tap on the header does. |
 | `accent_color`, `download_color`, `upload_color`, `online_color`, `offline_color` | string | — | Colour overrides. |
+| `collapsible` | boolean | `false` | Folds the card to its header, with a chevron to open it again; the header keeps its reading. |
+| `default_collapsed`, `collapse_state_entity`, `collapse_memory` |  | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | An opening card scrolls itself into view, clear of a docked navbar |
 | `text_color`, `secondary_text_color`, `card_background`, `glass_background`, `radius`, `corners`, `card_version` | — | — | The usual shared appearance options. |
 
 ## What is deliberately not here

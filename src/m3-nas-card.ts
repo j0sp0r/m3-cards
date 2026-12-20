@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing , type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -100,6 +102,9 @@ function formatBytes(bytes: number): string {
 
 @customElement("m3-nas-card")
 export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-nas-folded", () => false);
+
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
@@ -118,6 +123,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
   private _registryLoaded = false;
 
   public setConfig(config: M3NasCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     this._config = {
       auto_discover: true,
       max_visible: DEFAULT_NAS_MAX_VISIBLE,
@@ -470,14 +476,16 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
             icon: cfg.icon ?? (offline ? "mdi:nas" : DEFAULT_NAS_ICON),
             name: cfg.name || this._t("nas_default_name"),
             subtitle,
-            right:
-              fullest !== undefined && !offline
+            right: this._fold.right(fullest !== undefined && !offline
                 ? html`<div class="fill-chip">
                     <ha-icon icon="mdi:harddisk"></ha-icon>
                     <span>${Math.round(fullest)} %</span>
                   </div>`
-                : undefined,
+                : undefined, String(cfg.name || this._t("nas_default_name"))),
           })}
+          ${this._fold.folded
+            ? nothing
+            : html`
 
           ${nothingFound
             ? html`<div class="empty-state">
@@ -522,6 +530,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
                 </div>
               </div>`
             : nothing}
+              `}
         </div>
       </ha-card>
     `;
@@ -652,6 +661,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     listRowStyles,

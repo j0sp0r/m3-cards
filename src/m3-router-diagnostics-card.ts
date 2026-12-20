@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -104,6 +106,9 @@ export class M3RouterDiagnosticsCard
   extends TemplatedCard(LitElement)
   implements LovelaceCard
 {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-router-diagnostics-folded", () => false);
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() protected _config?: M3RouterDiagnosticsCardConfig;
@@ -116,6 +121,7 @@ export class M3RouterDiagnosticsCard
   private _rebootTimer?: number;
 
   public setConfig(config: M3RouterDiagnosticsCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     this._config = {
       auto_discover: true,
       show_temperatures: true,
@@ -460,11 +466,15 @@ export class M3RouterDiagnosticsCard
       <ha-card style=${vars}>
         <div class="card-inner ${glassCardClass(cfg.glass_background)} ${shouldAnimate(cfg.animation) ? "" : "no-animations"}">
           ${this._renderHeader(findings)}
+          ${this._fold.folded
+            ? nothing
+            : html`
           ${cfg.show_temperatures === false ? nothing : this._renderTemperatures()}
           ${cfg.show_throttle === false ? nothing : this._renderThrottle()}
           ${cfg.show_info === false ? nothing : this._renderInfo()}
           ${cfg.show_checks === false ? nothing : this._renderChecks()}
           ${cfg.show_reboot === false ? nothing : this._renderReboot()}
+              `}
         </div>
       </ha-card>
     `;
@@ -506,6 +516,7 @@ export class M3RouterDiagnosticsCard
           <ha-icon icon=${findings === 0 ? "mdi:shield-check-outline" : "mdi:alert-outline"}></ha-icon>
           <span>${chipText}</span>
         </div>
+        ${this._fold.right(undefined, String(name)) ?? nothing}
       </div>
       ${extras.length
         ? html`<div class="chips">
@@ -689,6 +700,7 @@ export class M3RouterDiagnosticsCard
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     css`

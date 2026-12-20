@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -120,6 +122,9 @@ function cleanName(raw: string, patterns: string[]): string {
 
 @customElement("m3-top-consumers-card")
 export class M3TopConsumersCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-top-consumers-folded", () => false);
+
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
@@ -172,6 +177,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
   }
 
   public setConfig(config: M3TopConsumersCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     this._config = {
       glass_background: true,
       animation: "auto",
@@ -494,7 +500,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
             icon,
             name,
             subtitle,
-            right: costMode
+            right: this._fold.right(costMode
               ? html`
                   <div class="total-value">
                     <div class="total-number">${formatCurrency(total, currency, this._language)}</div>
@@ -505,8 +511,11 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
                     <div class="total-number">${this._formatKwh(total)}</div>
                     <div class="total-unit">${this._t("top_consumers_total_suffix")}</div>
                   </div>
-                `,
+                `, String(name)),
           })}
+          ${this._fold.folded
+            ? nothing
+            : html`
 
           ${allRows.length === 0
             ? html`<div class="empty-state">${this._t("top_consumers_empty").replace("{period}", periodLabel)}</div>`
@@ -549,6 +558,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
                         : nothing}
                     `
                   : nothing}
+              `}
               `}
         </div>
       </ha-card>
@@ -619,6 +629,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     css`

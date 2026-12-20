@@ -125,6 +125,9 @@ again. The message can be your own, with `{geraet}` for the device and
 | `accent_color` | string | green | The "All online" colour |
 | `detail_mode` | `sheet` \| `more_info` | `sheet` | For users without admin rights a tap opens the device's main entity; admins go to the device page |
 | `glass_background`, `radius`, `corners`, `text_color`, `secondary_text_color`, `card_background`, `animation` | | | As on every card |
+| `collapsible` | boolean | `false` | Folds the card to its header, with a chevron to open it again; the header keeps its reading. |
+| `default_collapsed`, `collapse_state_entity`, `collapse_memory` |  | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | An opening card scrolls itself into view, clear of a docked navbar |
 
 A tap on a row opens the device page in Home Assistant's settings for an
 administrator, the detail of its main entity for everyone else.

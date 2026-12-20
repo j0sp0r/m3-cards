@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -155,6 +157,9 @@ function isoDate(d: Date): string {
 
 @customElement("m3-calendar-card")
 export class M3CalendarCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-calendar-folded", () => false);
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3CalendarCardConfig;
@@ -193,6 +198,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public setConfig(config: M3CalendarCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     if (!config?.entities?.length) throw new Error(localizeConfigError("config_calendar_required", this.hass));
     this._config = { glass_background: true, animation: "auto", ...config };
     this._hidden = new Set(config.show_calendar_filter ? readHidden(config) : []);
@@ -690,11 +696,15 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
             icon: cfg.icon ?? DEFAULT_CALENDAR_ICON,
             name: cfg.name ?? this._t("calendar_default_name"),
             subtitle: this._subtitle(),
-            right: this._renderHeaderRight(),
+            right: this._fold.right(this._renderHeaderRight(), String(cfg.name ?? this._t("calendar_default_name"))),
           })}
+          ${this._fold.folded
+            ? nothing
+            : html`
           ${this._failed.length ? html`<div class="warn">${this._failedText()}</div>` : nothing}
           ${this._renderFilter()}
           ${this._view === "month" ? this._renderMonth() : this._renderAgenda()}
+              `}
           ${this._renderDialog()} ${this._renderDraft()}
         </div>
       </ha-card>
@@ -1106,7 +1116,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     `;
   }
 
-  static styles = css`
+  static styles = [cardFoldStyles, css`
     ${glassCardStyles}
     ${cardHeaderStyles}
 
@@ -1835,7 +1845,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
         transform: scale(0.94);
       }
     }
-  `;
+  `];
 }
 
 declare global {

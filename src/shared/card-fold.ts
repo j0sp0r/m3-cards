@@ -1,9 +1,10 @@
-import type { ReactiveController, ReactiveControllerHost, TemplateResult } from "lit";
+import { html, nothing, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from "lit";
 import type { HomeAssistant } from "../types";
 import { foldOnIdle, readCollapsed, writeCollapsed, type CollapseMemory, type CollapseTarget } from "./collapse-state";
 import { renderFoldArrow } from "./fold-arrow";
 import { ScrollReveal, easeAndReveal } from "./scroll-reveal";
 import { shouldAnimate } from "./animation";
+import { resolveThemeColor } from "./color-config";
 
 // Folding for a card that did not fold before, the way the folding cards do
 // it: a chevron in the header, the body left out while folded, the height
@@ -21,6 +22,8 @@ export interface CardFoldConfig {
   scroll_duration?: number;
   fold_when_idle?: boolean;
   animation?: "auto" | "on" | "off";
+  /** Read only for the chevron's tint when the card passes none. */
+  accent_color?: string;
 }
 
 type Host = ReactiveControllerHost & HTMLElement & { hass?: HomeAssistant; renderRoot: HTMLElement | DocumentFragment };
@@ -32,12 +35,22 @@ export class CardFold implements ReactiveController {
   private _wasBusy?: boolean;
   private readonly _reveal: ScrollReveal;
 
+  /**
+   * `busy`, when given, lets the controller sync itself after every render —
+   * a card with no idle state of its own passes `() => false` and needs no
+   * `sync()` call in its `updated`.
+   */
   constructor(
     private readonly _host: Host,
     private readonly _prefix: string,
+    private readonly _busy?: () => boolean,
   ) {
     _host.addController(this);
     this._reveal = new ScrollReveal(_host);
+  }
+
+  hostUpdated(): void {
+    if (this._busy) this.sync(this._busy());
   }
 
   hostDisconnected(): void {
@@ -96,9 +109,29 @@ export class CardFold implements ReactiveController {
     );
   };
 
+  /**
+   * The header's right-hand slot with the chevron after it. What the card
+   * shows there — the hero reading, the chips — stays while folded, so a
+   * folded card still tells the one thing it is for (#179).
+   */
+  right(existing: unknown, label: string, accent?: string): TemplateResult | undefined {
+    const arrow = this.arrow(accent ?? resolveThemeColor(this._cfg?.accent_color || "primary"), label);
+    const has = existing !== undefined && existing !== null && existing !== nothing && existing !== "";
+    if (!arrow) return has ? html`${existing}` : undefined;
+    return has ? html`<div class="m3-fold-right">${existing}${arrow}</div>` : arrow;
+  }
+
   /** The chevron for the header, or nothing when the card does not fold. */
   arrow(accent: string, label: string): TemplateResult | undefined {
     if (!this.enabled) return undefined;
     return renderFoldArrow({ folded: this.folded, accent, host: this._host, label, onToggle: this.toggle });
   }
+}
+
+/** What tells two cards of one type apart in the fold's storage key. */
+export function foldKey(cfg: object): string {
+  const c = cfg as { entity?: unknown; title?: unknown; name?: unknown; entities?: unknown };
+  const first = Array.isArray(c.entities) ? c.entities[0] : undefined;
+  const id = typeof first === "string" ? first : (first as { entity?: unknown } | undefined)?.entity;
+  return String(c.entity ?? c.title ?? c.name ?? id ?? "");
 }

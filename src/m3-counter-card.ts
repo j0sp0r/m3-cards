@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -60,6 +62,9 @@ interface DigitCell {
 
 @customElement("m3-counter-card")
 export class M3CounterCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-counter-folded", () => false);
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3CounterCardConfig;
@@ -108,6 +113,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public setConfig(config: M3CounterCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     if (!config.entity) {
       throw new Error("m3-counter-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
     }
@@ -544,8 +550,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
             name,
             subtitle,
             onClick: moreInfo,
-            right:
-              // The blocker counts too: a blocked pencil is the whole point of
+            right: this._fold.right(// The blocker counts too: a blocked pencil is the whole point of
               // drawing one. Gating on the target alone meant `adjustable` on a
               // plain sensor still showed nothing at all — unless a power chip
               // happened to open the header for it.
@@ -566,8 +571,11 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
                       ${this._renderAdjustButton()}
                     </div>
                   `
-                : undefined,
+                : undefined, String(name)),
           })}
+          ${this._fold.folded
+            ? nothing
+            : html`
 
           <div
             class="digit-row ${unavailable ? "unavailable" : ""}"
@@ -597,6 +605,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
             : nothing}
 
           ${this._renderAdjust(rawValue)}
+              `}
         </div>
       </ha-card>
       <!-- Outside the card: a modal dialog is painted in the top layer, and
@@ -642,6 +651,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   static styles = [
+    cardFoldStyles,
     confirmDialogStyles,
     glassCardStyles,
     cardHeaderStyles,

@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
 import type {
@@ -88,6 +90,9 @@ interface PersonRow {
 
 @customElement("m3-presence-card")
 export class M3PresenceCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-presence-folded", () => false);
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3PresenceCardConfig;
@@ -118,6 +123,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public setConfig(config: M3PresenceCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     this._config = {
       glass_background: true,
       animation: "auto",
@@ -542,8 +548,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
             icon,
             name,
             subtitle,
-            right:
-              total > 0
+            right: this._fold.right(total > 0
                 ? html`
                     <div class="presence-chip ${homeCount === 0 ? "empty" : "some"}" title=${homeCount === 0 ? this._t("presence_nobody_home") : nothing}>
                       ${homeCount === 0
@@ -551,8 +556,11 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
                         : homeCount}
                     </div>
                   `
-                : undefined,
+                : undefined, String(name)),
           })}
+          ${this._fold.folded
+            ? nothing
+            : html`
 
           ${rows.length === 0
             ? html`<div class="empty-state">${this._t("presence_empty")}</div>`
@@ -561,6 +569,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
               : html`<div class="person-grid ${shaped}">${rows.map((r) => this._renderPerson(r))}</div>`}
 
           ${this._config.show_map && rows.length > 0 ? html`<div class="map-wrap"></div>` : nothing}
+              `}
         </div>
       </ha-card>
       ${this._renderPopup()}
@@ -681,6 +690,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     popupCardStyles,

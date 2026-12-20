@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -67,6 +69,9 @@ interface PowerRow {
 
 @customElement("m3-power-list-card")
 export class M3PowerListCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-power-list-folded", () => false);
+
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
@@ -102,6 +107,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
   }
 
   public setConfig(config: M3PowerListCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     this._config = {
       glass_background: true,
       animation: "auto",
@@ -356,13 +362,16 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
             icon,
             name,
             subtitle,
-            right: html`
+            right: this._fold.right(html`
               <div class="total-value">
                 <div class="total-number">${this._formatNumber(totalPower)}</div>
                 <div class="total-unit">${this._t("power_list_total_suffix")}</div>
               </div>
-            `,
+            `, String(name)),
           })}
+          ${this._fold.folded
+            ? nothing
+            : html`
 
           ${allRows.length === 0
             ? html`<div class="empty-state">${this._t("power_list_empty")}</div>`
@@ -430,6 +439,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
                         : nothing}
                     `
                   : nothing}
+              `}
               `}
         </div>
       </ha-card>
@@ -509,6 +519,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     listRowStyles,

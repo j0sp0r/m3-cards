@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, svg, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -120,6 +122,9 @@ const GRADE_LABELS: Record<SignalGrade, TranslationKey> = {
 
 @customElement("m3-router-card")
 export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-router-folded", () => false);
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() protected _config?: M3RouterCardConfig;
@@ -138,6 +143,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
   private _lastUpStamp?: string;
 
   public setConfig(config: M3RouterCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     this._config = {
       auto_discover: true,
       show_signal: true,
@@ -380,9 +386,13 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       <ha-card style=${vars} class=${offline ? "offline" : ""}>
         <div class="card-inner ${glassCardClass(cfg.glass_background)}">
           ${this._renderHeader(name, link)}
+          ${this._fold.folded
+            ? nothing
+            : html`
           ${cfg.show_signal === false ? nothing : this._renderSignal()}
           ${cfg.show_throughput === false ? nothing : this._renderThroughput()}
           ${cfg.show_data === false ? nothing : this._renderData()}
+              `}
         </div>
       </ha-card>
     `;
@@ -448,6 +458,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
           <ha-icon icon=${link === "online" ? "mdi:check" : "mdi:close"}></ha-icon>
           <span>${label}</span>
         </div>
+        ${this._fold.right(undefined, String(name)) ?? nothing}
       </div>
     `;
   }
@@ -800,6 +811,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     css`

@@ -5,6 +5,8 @@ import type { QuickBarMode } from "./shared/quick-bar";
 import type { CollapseMemory } from "./shared/collapse-state";
 import type { StateShapeConfig } from "./shared/state-shape";
 import type { CardFoldConfig } from "./shared/card-fold";
+/** The fold options a card that folds through CardFold adds to its config. */
+type CardFold = Omit<CardFoldConfig, "animation" | "accent_color">;
 import type { AlarmMode, AlarmModeConfig } from "./shared/alarm";
 import type { TransitFields, TransitSource, TransitType } from "./shared/transit";
 
@@ -382,7 +384,7 @@ export interface M3ProgressCardConfig extends NotifyConfigBase, StateShapeConfig
 
 export type EnergyNotifyMode = "day_end" | "month_end";
 
-export interface M3EnergyCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3EnergyCardConfig extends NotifyConfigBase, DetailModeConfig, CardFold {
   type: string;
   entity?: string;
   unit?: string;
@@ -595,7 +597,7 @@ export interface PowerThreshold {
   color: string;
 }
 
-export interface M3CounterCardConfig extends DetailModeConfig {
+export interface M3CounterCardConfig extends DetailModeConfig, CardFold {
   type: string;
   entity: string;
   power_entity?: string;
@@ -645,7 +647,7 @@ export interface PowerListEntity {
 
 export type PowerListSort = "power_desc" | "power_asc" | "name" | "config";
 
-export interface M3PowerListCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3PowerListCardConfig extends NotifyConfigBase, DetailModeConfig, CardFold {
   type: string;
   entities?: PowerListEntity[];
   /** "energy": the power sensors of the Energy dashboard's devices, named as there (#111). */
@@ -758,7 +760,7 @@ export interface TopConsumerEntityConfig {
 
 export type TopConsumersUnitMode = "energy" | "cost";
 
-export interface M3TopConsumersCardConfig extends PricingConfig, NotifyConfigBase, DetailModeConfig {
+export interface M3TopConsumersCardConfig extends PricingConfig, NotifyConfigBase, DetailModeConfig, CardFold {
   // notify_service / notify_mode / notify_time / notify_weekday /
   // notify_automation_id come from NotifyConfigBase — see
   // shared/notify-editor. The weekly digest only works for utility_meter
@@ -902,7 +904,7 @@ export interface LightSceneConfig {
   icon?: string;
 }
 
-export interface M3LightCardConfig extends DetailModeConfig {
+export interface M3LightCardConfig extends DetailModeConfig, CardFold {
   /** The outline follows the state: rounder while off, squarer while on. */
   shape_by_state?: boolean;
   /** Sliders send their value once, when let go, instead of while dragging. @default false */
@@ -975,7 +977,7 @@ export interface BatteryThresholds {
 
 export type BatteryNotifyMode = "daily" | "weekly" | "on_change";
 
-export interface M3BatteryCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3BatteryCardConfig extends NotifyConfigBase, DetailModeConfig, CardFold {
   type: string;
   entities?: BatteryEntityConfig[];
   auto_discover?: boolean;
@@ -1648,7 +1650,7 @@ export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig,
   card_version?: string;
 }
 
-export interface M3WeatherCardConfig extends DetailModeConfig {
+export interface M3WeatherCardConfig extends DetailModeConfig, CardFold {
   type: string;
   entity: string;
   name?: string;
@@ -1727,7 +1729,7 @@ export interface PresencePersonPopupConfig {
   content: Record<string, unknown>;
 }
 
-export interface M3PresenceCardConfig extends DetailModeConfig {
+export interface M3PresenceCardConfig extends DetailModeConfig, CardFold {
   type: string;
   entities?: string[];
   auto_discover?: boolean;
@@ -2250,7 +2252,7 @@ export interface NasDiskConfig {
 
 export type HostSource = "glances" | "systemmonitor" | "synology_dsm";
 
-export interface M3NasCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3NasCardConfig extends NotifyConfigBase, DetailModeConfig, CardFold {
   type: string;
   /** Which integration supplies the metrics. Defaults per card type. */
   source?: HostSource;
@@ -2304,7 +2306,7 @@ export interface M3NasCardConfig extends NotifyConfigBase, DetailModeConfig {
   card_version?: string;
 }
 
-export interface M3UpdatesCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3UpdatesCardConfig extends NotifyConfigBase, DetailModeConfig, CardFold {
   type: string;
   auto_discover?: boolean;
   entities?: string[];
@@ -2454,7 +2456,7 @@ export interface LeakSensorConfig {
  */
 export type LeakStaleCheck = "proof" | "activity" | "off";
 
-export interface M3LeakCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3LeakCardConfig extends NotifyConfigBase, DetailModeConfig, CardFold {
   type: string;
   auto_discover?: boolean;
   include_area?: string[];
@@ -2766,7 +2768,7 @@ export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase, 
   card_version?: string;
 }
 
-export interface M3NetworkCardConfig extends DetailModeConfig, NotifyConfigBase {
+export interface M3NetworkCardConfig extends DetailModeConfig, NotifyConfigBase, CardFold {
   type: string;
   title?: string;
   icon?: string;
@@ -2817,7 +2819,7 @@ export interface M3NetworkCardConfig extends DetailModeConfig, NotifyConfigBase 
   card_version?: string;
 }
 
-export interface M3AvailabilityCardConfig extends DetailModeConfig, NotifyConfigBase {
+export interface M3AvailabilityCardConfig extends DetailModeConfig, NotifyConfigBase, CardFold {
   type: string;
   /** @default "Erreichbarkeit" / "Availability" */
   title?: string;
@@ -2882,7 +2884,7 @@ export interface TariffScheduleConfig {
   days?: number[];
 }
 
-export interface M3TariffCardConfig extends DetailModeConfig, NotifyConfigBase {
+export interface M3TariffCardConfig extends DetailModeConfig, NotifyConfigBase, CardFold {
   type: string;
   title?: string;
   icon?: string;
@@ -3448,7 +3450,7 @@ export interface OccupancySensorConfig {
   timeout_entity?: string;
 }
 
-export interface M3OccupancyCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3OccupancyCardConfig extends NotifyConfigBase, DetailModeConfig, CardFold {
   /** A heading per floor, the rooms under it in the card's order (#143). */
   group_by_floor?: boolean;
   type: string;
@@ -3948,7 +3950,7 @@ export interface CalendarSourceConfig {
 
 export type CalendarView = "agenda" | "month";
 
-export interface M3CalendarCardConfig extends DetailModeConfig {
+export interface M3CalendarCardConfig extends DetailModeConfig, CardFold {
   type: string;
   /**
    * Calendars to merge. A bare entity id is accepted alongside the full object,
@@ -4900,7 +4902,7 @@ export interface OpeningsEntityConfig {
 }
 
 /** Windows and doors: what is open, for how long, and whether it matters. */
-export interface M3OpeningsCardConfig extends DetailModeConfig {
+export interface M3OpeningsCardConfig extends DetailModeConfig, CardFold {
   type: string;
   /** binary_sensors of class door, window, opening or garage_door; the bare id works too. */
   entities?: Array<string | OpeningsEntityConfig>;
@@ -4991,7 +4993,7 @@ export interface MultiGraphEntityConfig {
   color?: string;
 }
 
-export interface M3MultiGraphCardConfig extends EntityFilterConfig {
+export interface M3MultiGraphCardConfig extends EntityFilterConfig, CardFold {
   type: string;
   /**
    * What is compared: a sensor device class — temperature (the default),
@@ -5439,7 +5441,7 @@ export interface RouterEntityOverrides {
   connected_devices_entity?: string;
 }
 
-export interface M3RouterCardConfig extends RouterEntityOverrides, NotifyConfigBase, DetailModeConfig {
+export interface M3RouterCardConfig extends RouterEntityOverrides, NotifyConfigBase, DetailModeConfig, CardFold {
   type: string;
   /**
    * The connection entity — a `binary_sensor` with a connectivity class, or a
@@ -5521,7 +5523,7 @@ export interface RouterCheckConfig {
   ok_state?: string;
 }
 
-export interface M3RouterDiagnosticsCardConfig extends RouterEntityOverrides, NotifyConfigBase, DetailModeConfig {
+export interface M3RouterDiagnosticsCardConfig extends RouterEntityOverrides, NotifyConfigBase, DetailModeConfig, CardFold {
   type: string;
   /** The connection entity, used to tell when a reboot has completed. */
   entity?: string;

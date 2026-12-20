@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -68,6 +70,9 @@ interface LeakRow {
 
 @customElement("m3-leak-card")
 export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-leak-folded", () => false);
+
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
@@ -92,6 +97,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
   private _discoverInFlight = false;
 
   public setConfig(config: M3LeakCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     this._config = config;
   }
 
@@ -522,7 +528,11 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
             ${state === "ok"
               ? html`<div class="banner-right">${this._testDueChip()}${this._valveChip()}</div>`
               : nothing}
+            ${state === "alarm" ? nothing : (this._fold.right(undefined, String(title)) ?? nothing)}
           </div>
+          ${this._fold.folded && state !== "alarm"
+            ? nothing
+            : html`
 
           ${state === "alarm"
             ? html`
@@ -578,12 +588,14 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
                   : nothing}
               `
             : nothing}
+              `}
         </div>
       </ha-card>
     `;
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     listRowStyles,
     css`

@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -122,6 +124,9 @@ interface Loaded {
  */
 @customElement("m3-multi-graph-card")
 export class M3MultiGraphCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-multi-graph-folded", () => false);
+
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: M3MultiGraphCardConfig;
   @state() private _range?: MultiGraphRange;
@@ -162,6 +167,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   public setConfig(config: M3MultiGraphCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     if (!config) throw new Error("m3-multi-graph-card: " + localizeConfigError("config_invalid", this.hass));
     if (config.rooms !== undefined && !Array.isArray(config.rooms)) {
       throw new Error("m3-multi-graph-card: " + localizeConfigError("config_field_list", this.hass).replace("{field}", "rooms"));
@@ -641,18 +647,22 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
             icon: cfg.icon ?? classProfile(this._class).icon,
             name: cfg.name ?? this._classText("title"),
             subtitle,
-            right: html`<div class="hero">
+            right: this._fold.right(html`<div class="hero">
               <div class="hero-value">
                 <span class="hero-n">${summary.value === undefined ? "–" : this._fmt(summary.value)}</span><span class="hero-u"
                   >${heroUnit}</span
                 >
               </div>
               <div class="hero-l">${summary.label}</div>
-            </div>`,
+            </div>`, String(cfg.name ?? this._classText("title"))),
               })}
+          ${this._fold.folded
+            ? nothing
+            : html`
           ${rows.length && cfg.show_chips !== false ? this._renderChips(rows, focus, scrub) : nothing}
           ${rows.length ? this._renderChart(rows, focus, scrub, range, shown, t0, t1, n) : nothing}
           ${rows.length ? this._renderFooter(rows[focus], unit, range) : nothing}
+              `}
         </div>
       </ha-card>
     `;
@@ -914,6 +924,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     css`

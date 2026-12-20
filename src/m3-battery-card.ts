@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -95,6 +97,9 @@ const STAGE_ORDER: Record<BatteryStage, number> = {
 
 @customElement("m3-battery-card")
 export class M3BatteryCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-battery-folded", () => false);
+
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
@@ -129,6 +134,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public setConfig(config: M3BatteryCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     this._config = {
       glass_background: true,
       animation: "auto",
@@ -503,16 +509,18 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
             icon: headerIcon,
             name,
             subtitle,
-            right:
-              criticalCount > 0
+            right: this._fold.right(criticalCount > 0
                 ? html`
                     <div class="critical-chip">
                       <ha-icon icon="mdi:battery-alert-variant-outline"></ha-icon>
                       <span>${criticalCount}</span>
                     </div>
                   `
-                : undefined,
+                : undefined, String(name)),
           })}
+          ${this._fold.folded
+            ? nothing
+            : html`
 
           ${rows.length === 0
             ? html`<div class="empty-state">${this._t("battery_empty")}</div>`
@@ -552,12 +560,14 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
                     `
                   : nothing}
               `}
+              `}
         </div>
       </ha-card>
     `;
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     listRowStyles,

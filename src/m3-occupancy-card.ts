@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -85,6 +87,9 @@ interface OccupancyRow {
 
 @customElement("m3-occupancy-card")
 export class M3OccupancyCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-occupancy-folded", () => false);
+
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
@@ -118,6 +123,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
   }
 
   public setConfig(config: M3OccupancyCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     this._config = {
       glass_background: true,
       animation: "auto",
@@ -455,6 +461,9 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
           class="card-inner ${glassCardClass(cfg.glass_background)} ${shouldAnimate(cfg.animation) ? "" : "no-animations"}"
         >
           ${this._renderHeader(occupied, rows.length)}
+          ${this._fold.folded
+            ? nothing
+            : html`
           ${rows.length
             ? html`<div class="rows">
                   ${cfg.group_by_floor && this.hass
@@ -482,6 +491,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
                   : nothing}
                 ${cfg.show_timeline === false ? nothing : this._renderAxis()}`
             : html`<div class="empty">${this._t("occupancy_none_found")}</div>`}
+              `}
         </div>
       </ha-card>
     `;
@@ -506,6 +516,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
               <span>${occupied}</span>
             </div>`
           : nothing}
+        ${this._fold.right(undefined, String(cfg.name ?? this._t("occupancy_default_name"))) ?? nothing}
       </div>
     `;
   }
@@ -536,6 +547,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     floorHeadingStyles,
     css`

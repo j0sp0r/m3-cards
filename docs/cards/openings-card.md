@@ -96,5 +96,8 @@ A list turns discovery off; `auto_discover: true` turns it back on.
 | `color_open`, `color_warn`, `color_closed` | amber, red, green | The three states |
 | `card_background`, `text_color`, `secondary_text_color` | — | The card's own colours |
 | `animation`, `haptics`, `glass_background`, `radius`, `corners`, `detail_mode` | — | The usual shared options |
+| `collapsible` | `false` | Folds the card to its header, with a chevron to open it again; the header keeps its reading. |
+| `default_collapsed`, `collapse_state_entity`, `collapse_memory` | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |
+| `scroll_on_expand`, `scroll_duration` | `false`, `240` | An opening card scrolls itself into view, clear of a docked navbar |
 
 </details>

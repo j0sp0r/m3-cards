@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -90,6 +92,9 @@ function periodStart(period: "day" | "week" | "month", now: Date): Date {
  */
 @customElement("m3-tariff-card")
 export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-tariff-folded", () => false);
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3TariffCardConfig;
@@ -103,6 +108,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
   private _follow?: { stop: () => void };
 
   public setConfig(config: M3TariffCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     if (!config || !Array.isArray(config.tariffs) || config.tariffs.length < 1) {
       throw new Error(localizeConfigError("config_tariff_meter_required", this.hass));
     }
@@ -556,7 +562,11 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
             <div class="hero" aria-label=${`${this._t("tariff_total")} ${this._money(totalCost)}`}>
               ${hero ? html`${hero.number}<span class="hero-sym">${hero.symbol}</span>` : "–"}
             </div>
+            ${this._fold.right(undefined, String(cfg.title || this._t("tariff_title"))) ?? nothing}
           </div>
+          ${this._fold.folded
+            ? nothing
+            : html`
 
           ${cfg.active_tariff || cfg.schedule?.length
             ? html`<div class="active" role="button" tabindex="0"
@@ -601,12 +611,14 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
           </div>
 
           ${this._renderHistory(muted, strong)}
+              `}
         </div>
       </ha-card>
     `;
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     css`
       .card-inner {

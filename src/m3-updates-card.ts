@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing , type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -152,6 +154,9 @@ function updateName(attrs: Record<string, any>, id: string): string {
 
 @customElement("m3-updates-card")
 export class M3UpdatesCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-updates-folded", () => false);
+
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
@@ -189,6 +194,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public setConfig(config: M3UpdatesCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     this._config = {
       auto_discover: true,
       max_visible: DEFAULT_UPDATES_MAX_VISIBLE,
@@ -501,8 +507,11 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
             icon: this._config.icon ?? statusIcon,
             name: this._config.name || this._t("updates_default_name"),
             subtitle: installingOffline ? this._t("updates_offline_hint") : title,
-            right: headerChips,
+            right: this._fold.right(headerChips, String(this._config.name || this._t("updates_default_name"))),
           })}
+          ${this._fold.folded
+            ? nothing
+            : html`
 
           ${rows.length === 0
             ? html`<div class="empty-state">${this._t("updates_empty")}</div>`
@@ -590,6 +599,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
                   : nothing}
               `
             : nothing}
+              `}
         </div>
       </ha-card>
     `;
@@ -802,6 +812,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     css`

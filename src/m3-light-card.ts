@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
@@ -71,6 +73,9 @@ const DEFAULT_SLIDER_WIDTH = 220;
 
 @customElement("m3-light-card")
 export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-light-folded", () => false);
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3LightCardConfig;
@@ -139,6 +144,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   public setConfig(config: M3LightCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     if (!config.entity) {
       throw new Error(localizeConfigError("config_light_required", this.hass));
     }
@@ -689,8 +695,12 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
                     </button>
                   `,
                 }),
+            right: this._fold.right(undefined, String(name)),
           })}
           </div>
+          ${this._fold.folded
+            ? nothing
+            : html`
           ${hasBrightness ? this._renderWaveSlider(displayPct, unavailable, !effectiveOn) : nothing}
           ${this._config.show_color_temp !== false && supportsColorTemp
             ? this._renderColorTemp(entity, unavailable)
@@ -700,6 +710,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
             : nothing}
           ${this._config.scenes?.length ? this._renderScenes(unavailable) : nothing}
           ${this._config.show_members && isGroup ? this._renderMembers(memberIds) : nothing}
+              `}
         </div>
       </ha-card>
     `;
@@ -969,6 +980,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     listRowStyles,

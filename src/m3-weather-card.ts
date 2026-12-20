@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
@@ -205,6 +207,9 @@ function smoothCurvePath(points: { x: number; y: number }[]): string {
 
 @customElement("m3-weather-card")
 export class M3WeatherCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-weather-folded", () => false);
+
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
@@ -254,6 +259,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public setConfig(config: M3WeatherCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     if (!config.entity) {
       throw new Error(localizeConfigError("config_weather_required", this.hass));
     }
@@ -589,12 +595,17 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
                       `
                     : nothing}
                   ${chips.length > 0 ? html`<div class="header-chips">${chips.map((c) => this._renderChip(c, attrs, tempUnit))}</div>` : nothing}
+                  ${this._fold.right(undefined, String(name)) ?? nothing}
                 </div>
               `
             : nothing}
 
-          ${hours > 0 ? this._renderHourly(hours, accentColor, precipColor, gradientColor) : nothing}
-          ${days > 0 ? this._renderDaily(days) : nothing}
+          ${this._fold.folded
+            ? nothing
+            : html`
+                ${hours > 0 ? this._renderHourly(hours, accentColor, precipColor, gradientColor) : nothing}
+                ${days > 0 ? this._renderDaily(days) : nothing}
+              `}
         </div>
       </ha-card>
     `;
@@ -936,6 +947,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     css`
       /* Stretched by a taller card in the same row (#46), the content sits in

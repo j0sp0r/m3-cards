@@ -214,6 +214,9 @@ in Home Assistant, else the device class (none for %, ppm, lx, W).
 | `card_background` | glass/solid background | Card background |
 | `animation` | `auto` | `auto`/`on`/`off`; `auto` and `on` respect `prefers-reduced-motion` |
 | `glass_background` | `true` | Frosted glass background |
+| `collapsible` | `false` | Folds the card to its header, with a chevron to open it again; the header keeps its reading. |
+| `default_collapsed`, `collapse_state_entity`, `collapse_memory` | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |
+| `scroll_on_expand`, `scroll_duration` | `false`, `240` | An opening card scrolls itself into view, clear of a docked navbar |
 | `radius` / `corners` | `28` | Corner radius, optional per corner |
 
 Each curve's colour comes from a tonal palette that is lifted for dark cards

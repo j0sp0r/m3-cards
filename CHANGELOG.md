@@ -8,6 +8,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Twenty more cards fold to their header** (`collapsible`, off by default,
+  switch in the editor's appearance section): battery, calendar, counter,
+  energy, multi-graph, NAS, openings, power list, presence, updates, light,
+  availability, network, tariff, occupancy, router, router diagnostics,
+  weather, top consumers and leak. The header keeps its reading — the hero
+  number, the count chip — so a folded card still says the one thing it is
+  for. `default_collapsed`, `collapse_state_entity`, `collapse_memory` and
+  `scroll_on_expand` work as on the room card. The leak card opens itself
+  while a sensor is wet (#179).
 - **Dynamic tariff card: `tomorrow_entity`**, a second sensor for tomorrow's
   prices, for integrations that keep the days apart (#191).
 

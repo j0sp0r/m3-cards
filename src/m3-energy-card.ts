@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -88,6 +90,9 @@ interface BarValue {
 
 @customElement("m3-energy-card")
 export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-energy-folded", () => false);
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3EnergyCardConfig;
@@ -145,6 +150,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public setConfig(config: M3EnergyCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     const mode = config.mode ?? "consumption";
     const usesEnergyDashboard = mode === "solar" && config.source === "energy";
     if (!config.entity && !usesEnergyDashboard) {
@@ -934,7 +940,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
             onClick: this._config.entity
               ? () => openEntityDetail(this, this._config!.entity!)
               : undefined,
-            right: html`
+            right: this._fold.right(html`
               <div class="current-value">
                 <div class="current-number">${this._formatNumber(currentValue)}</div>
                 <div class="current-unit">
@@ -954,8 +960,11 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
                         `}
                 </div>
               </div>
-            `,
+            `, String(name)),
           })}
+          ${this._fold.folded
+            ? nothing
+            : html`
 
           ${activeComparison || activeAverage !== undefined
             ? html`
@@ -1107,6 +1116,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
                 </div>
               `
             : nothing}
+              `}
         </div>
       </ha-card>
     `;
@@ -1117,6 +1127,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     css`

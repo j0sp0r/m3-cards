@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -95,6 +97,9 @@ const STALE_SIGNATURE = "\u0000stale";
 
 @customElement("m3-availability-card")
 export class M3AvailabilityCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-availability-folded", () => false);
+
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
@@ -125,6 +130,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
   private _held = false;
 
   public setConfig(config: M3AvailabilityCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     if (!config) throw new Error(localizeConfigError("config_invalid", this.hass));
     this._config = config;
     this._indexKey = undefined;
@@ -620,7 +626,11 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
                   </div>
                   <div class="hero-of">${this._t("avail_of").replace("{n}", String(watched))}</div>
                 </div>`}
+            ${this._fold.right(undefined, String(title)) ?? nothing}
           </div>
+          ${this._fold.folded
+            ? nothing
+            : html`
 
           ${showChips
             ? html`<div class="chips" role="tablist">
@@ -687,12 +697,14 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
                   : nothing}
               `
             : nothing}
+              `}
         </div>
       </ha-card>
     `;
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     css`
       .card-inner {

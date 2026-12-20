@@ -1,3 +1,5 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -100,6 +102,9 @@ console.info(
 
 @customElement("m3-openings-card")
 export class M3OpeningsCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-openings-folded", () => false);
+
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private _config?: M3OpeningsCardConfig;
   @state() private _discovered?: string[];
@@ -127,6 +132,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public setConfig(config: M3OpeningsCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     if (!config) throw new Error("m3-openings-card: " + localizeConfigError("config_invalid", this.hass));
     // As on the battery card: no list means "find them", a list means "these".
     this._config = {
@@ -391,9 +397,13 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
             icon: this._headerIcon(summary, open[0]),
             name: title,
             subtitle: this._subtitle(summary, rows, closed, missing),
-            right: this._headerRight(summary, open.length),
+            right: this._fold.right(this._headerRight(summary, open.length), String(title)),
           })}
+          ${this._fold.folded
+            ? nothing
+            : html`
           ${this._renderOpen(open, colorOpen)} ${summary === "clear" && !cfg.show_chips_when_closed ? nothing : this._renderChips(missing, closed)}
+              `}
         </div>
       </ha-card>
     `;
@@ -553,6 +563,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     listRowStyles,
