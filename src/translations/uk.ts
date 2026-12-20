@@ -1528,6 +1528,7 @@ const uk: CustomTranslations = {
   editor_cover_buttons_side: "Поруч",
   editor_cover_slider_plain: "Звичайний",
   editor_cover_slider_wavy: "Хвилястий",
+  editor_cover_slider_expressive: "Виразний",
   editor_cover_show_master: "Показувати спільні елементи керування",
   editor_cover_row_tap: "Натискання назви",
   editor_cover_tap_moreinfo: "Діалог з додатковою інформацією",

@@ -1319,6 +1319,7 @@ const nlBe: CustomTranslations = {
   editor_cover_buttons_side: "Naast elkaar",
   editor_cover_slider_plain: "Eenvoudig",
   editor_cover_slider_wavy: "Golvend",
+  editor_cover_slider_expressive: "Expressief",
   editor_cover_show_master: "Hoofdbediening tonen",
   editor_cover_row_tap: "Tikken op naam",
   editor_cover_tap_moreinfo: "Meer-info-dialoogvenster",

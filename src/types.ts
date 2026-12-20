@@ -2417,7 +2417,7 @@ export interface M3CoverCardConfig extends DetailModeConfig {
    * side, or `auto` — side by side with a curtain preview, stacked otherwise.
    */
   button_layout?: "auto" | "stacked" | "side";
-  slider_style?: "plain" | "wavy";
+  slider_style?: "plain" | "wavy" | "expressive";
   show_master?: boolean;
   row_tap_action?: "more-info" | "toggle";
   invert_position?: boolean;

@@ -181,6 +181,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
               options: [
                 { value: "plain", label: this._t("editor_cover_slider_plain") },
                 { value: "wavy", label: this._t("editor_cover_slider_wavy") },
+                { value: "expressive", label: this._t("editor_cover_slider_expressive") },
               ],
             },
           },

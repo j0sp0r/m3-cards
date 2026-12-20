@@ -1790,6 +1790,7 @@ const fr: Record<TranslationKey, string> = {
   editor_cover_buttons_side: "Côte à côte",
   editor_cover_slider_plain: "Simple",
   editor_cover_slider_wavy: "Ondulé",
+  editor_cover_slider_expressive: "Expressif",
   editor_cover_show_master: "Afficher les commandes globales",
   editor_cover_row_tap: "Appui sur le nom",
   editor_cover_tap_moreinfo: "Boîte de dialogue d'infos",

@@ -1426,6 +1426,7 @@ const ptPt: CustomTranslations = {
   editor_cover_buttons_side: "Lado a lado",
   editor_cover_slider_plain: "Simples",
   editor_cover_slider_wavy: "Ondulado",
+  editor_cover_slider_expressive: "Expressivo",
   editor_cover_show_master: "Mostrar os controlos mestres",
   editor_cover_row_tap: "Toque no nome",
   editor_cover_tap_moreinfo: "Caixa de diálogo com mais informação",

@@ -53,7 +53,7 @@ entity: cover.living_room
 | `preview_style` | `auto` \| `shutter` \| `curtain` \| `curtain_split` | `auto` | How the preview draws the cover: `auto` by device class (a curtain from the side, everything else from the top), `shutter` from the top, `curtain` from one side, `curtain_split` two halves meeting in the middle. A curtain style also gives the curtain icon, and the open, stop and close buttons side by side, pointing to the side (`curtain`) or apart and together (`curtain_split`) |
 | `device_class` | string | the entity's | Overrides the device class, which decides the wording and the default icon |
 | `button_layout` | `auto` \| `stacked` \| `side` | `auto` | Open, stop and close above each other or side by side; `auto` puts them side by side with a curtain preview and stacks them otherwise |
-| `slider_style` | `plain` \| `wavy` | `plain` | Position slider style |
+| `slider_style` | `plain` \| `wavy` \| `expressive` | `plain` | Position slider style. `expressive` is M3 Expressive's slider: a thick track cut open either side of a straight handle, with a stop dot at the end |
 | `invert_position` | boolean | `false` | For integrations with reversed position |
 | `set_on_release` | boolean | `false` | Sends the position once, when the slider is let go, instead of while it is dragged. For shutters whose motor should not start and stop, or radio links that lose commands sent in quick succession |
 | `shape_by_state` | boolean | `false` | The header icon is a circle while closed and a rounded square while open (any position above 0); a group counts as open when one cover is |

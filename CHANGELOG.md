@@ -8,6 +8,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Cover card: `slider_style: expressive`** — M3 Expressive's slider for the
+  position: a 16px track cut open either side of a straight handle, a stop
+  dot at the closed end, and a handle that narrows while it is held. Opt-in
+  beside `plain` and `wavy`, in the editor.
+
 - **Counts read right for 1, and for the languages that count further**:
   "1 component up to date", "1 plant needs water", "Show 7 idle devices"
   rather than "1 components" and "7 show idle devices". Plurals follow the

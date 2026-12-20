@@ -1790,6 +1790,7 @@ const zh: Record<TranslationKey, string> = {
   editor_cover_buttons_side: "并排",
   editor_cover_slider_plain: "普通",
   editor_cover_slider_wavy: "波浪",
+  editor_cover_slider_expressive: "表现力",
   editor_cover_show_master: "显示主控",
   editor_cover_row_tap: "点击名称",
   editor_cover_tap_moreinfo: "更多信息对话框",

@@ -1455,6 +1455,7 @@ const pl: CustomTranslations = {
   editor_cover_buttons_side: "Obok siebie",
   editor_cover_slider_plain: "Prosty",
   editor_cover_slider_wavy: "Falisty",
+  editor_cover_slider_expressive: "Ekspresyjny",
   editor_cover_show_master: "Pokaż główne elementy sterujące",
   editor_cover_row_tap: "Kliknięcie w nazwę",
   editor_cover_tap_moreinfo: "Okno szczegółowych informacji",
