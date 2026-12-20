@@ -39,7 +39,7 @@ import { shouldAnimate, isReducedMotion } from "./shared/animation";
 import { renderListRow, listRowStyles , listRowSurface} from "./shared/list-row";
 import { formatSince } from "./shared/formatting";
 import { discoverLeakSensors, areaFloorOpts } from "./shared/ha-registry";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { lastSeen, deviceSiblings } from "./shared/last-seen";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -269,9 +269,9 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
   private _duration(iso?: string): string {
     return (
       formatSince(iso, {
-        minutes: this._t("leak_dur_minutes"),
-        hours: this._t("leak_dur_hours"),
-        days: this._t("leak_dur_days"),
+        minutes: (n) => localizeCount("leak_dur_minutes", n, this._language),
+        hours: (n) => localizeCount("leak_dur_hours", n, this._language),
+        days: (n) => localizeCount("leak_dur_days", n, this._language),
       }, this._now) ?? "—"
     );
   }
@@ -491,9 +491,9 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
       const newest = rows
         .map((r) => (r.lastSeen ? Date.parse(r.lastSeen) : 0))
         .reduce((a, b) => Math.max(a, b), 0);
-      subtitle = this._t("leak_ok_sub")
-        .replace("{n}", String(rows.length))
-        .replace("{t}", newest ? this._since(new Date(newest).toISOString()) : "—");
+      subtitle = localizeCount("leak_ok_sub", rows.length, this._language, {
+        t: newest ? this._since(new Date(newest).toISOString()) : "—",
+      });
     }
 
     const collapseOk = this._config.collapse_ok === true && state === "ok";
@@ -562,7 +562,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
           ${collapseOk
             ? html`<button class="collapse-toggle" @click=${() => (this._expanded = !this._expanded)}>
                 <ha-icon icon="mdi:water-check-outline"></ha-icon>
-                <span>${this._expanded ? this._t("leak_collapse") : this._t("leak_expand").replace("{n}", String(rows.length))}</span>
+                <span>${this._expanded ? this._t("leak_collapse") : localizeCount("leak_expand", rows.length, this._language)}</span>
                 <ha-icon class="chevron ${this._expanded ? "open" : ""}" icon="mdi:chevron-down"></ha-icon>
               </button>`
             : nothing}

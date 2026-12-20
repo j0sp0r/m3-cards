@@ -82,7 +82,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
 import {
   buildCssVars,
@@ -703,7 +703,7 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
         ? this._t("clock_day_done")
         : leftH <= 1
           ? this._t("clock_day_left_one")
-          : this._t("clock_day_left").replace("{n}", String(leftH));
+          : localizeCount("clock_day_left", leftH, this._language);
     return html`
       <div class="progress">
         <div class="progress-track">

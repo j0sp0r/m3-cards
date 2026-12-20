@@ -42,7 +42,7 @@ import {
   type SlotState,
 } from "./shared/pet-tasks";
 import { afterFeeding, afterRefill, defaultRefill, formatAmount, reachDays, readNumber } from "./shared/pet-food";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { SHAPE_PRESETS } from "./shared/shapes";
 import { CardFold } from "./shared/card-fold";
 import { foldArrowStyles } from "./shared/fold-arrow";
@@ -383,7 +383,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
   private _every(days: number): string {
     return days % 7 === 0 && days >= 14
       ? this._t("pet_every_weeks").replace("{n}", String(days / 7))
-      : this._t("pet_every_days").replace("{n}", String(days));
+      : localizeCount("pet_every_days", days, this._language);
   }
 
   // ---- food --------------------------------------------------------------------------
@@ -628,7 +628,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
 
   private _subtitle(mood: Mood, open: number): string {
     const pets = petNames(this._config?.pets);
-    if (mood !== "happy") return open === 1 ? this._t("pet_open_one") : this._t("pet_open_many").replace("{n}", String(open));
+    if (mood !== "happy") return localizeCount("pet_open", open, this._language);
     if (!pets.length) return this._t("pet_all_done");
     if (pets.length === 1) return this._t("pet_content_one").replace("{name}", pets[0]);
     const names = new Intl.ListFormat(this._language, { style: "long", type: "conjunction" }).format(pets);
@@ -781,7 +781,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
           ? this._t("pet_food_reach_less")
           : Math.round(reach) === 1
             ? this._t("pet_food_reach_one")
-            : this._t("pet_food_reach").replace("{n}", String(Math.floor(reach)));
+            : localizeCount("pet_food_reach", Math.floor(reach), this._language);
     const writable = this._foodWritable;
     if (this._foodEdit) {
       return html`<form

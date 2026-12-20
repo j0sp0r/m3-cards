@@ -29,7 +29,7 @@ import {
   STATUS_PILL_TINT,
   resolveCornerRadius,
 } from "./const";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import {
   buildCssVars,
@@ -515,9 +515,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
       )}
       ${ok
         ? html`<span class="sensor ok"
-            ><ha-icon icon="mdi:check-circle-outline"></ha-icon>${ok === 1
-              ? this._t("alarm_sensors_ok_one")
-              : this._t("alarm_sensors_ok").replace("{n}", String(ok))}</span
+            ><ha-icon icon="mdi:check-circle-outline"></ha-icon>${localizeCount("alarm_sensors_ok", ok, this._language)}</span
           >`
         : nothing}
     </div>`;

@@ -72,7 +72,7 @@ import {
 } from "./shared/popup-card";
 import { DetailCardController } from "./shared/detail-card";
 import type { CardTemplateTokens } from "./shared/card-template";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { CardFold } from "./shared/card-fold";
 import { foldArrowStyles } from "./shared/fold-arrow";
@@ -919,10 +919,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
     const subtitle =
       tiles.length === 0
         ? this._t("climate_overview_empty")
-        : (tiles.length === 1
-            ? this._t("climate_overview_subtitle_one")
-            : this._t("climate_overview_subtitle").replace("{n}", String(tiles.length))
-          ).replace("{temp}", avgTempText);
+        : localizeCount("climate_overview_subtitle", tiles.length, this._language, { temp: avgTempText });
 
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(this._config);
     const radius = resolveCornerRadius(this._config.radius ?? DEFAULT_CLIMATE_OVERVIEW_RADIUS, this._config.corners);

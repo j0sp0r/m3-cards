@@ -66,7 +66,7 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { swipeProgress } from "./shared/checkin";
 import { stopSwipe } from "./shared/swipe";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { hassChangeMatters } from "./shared/should-update";
 import { handleAction, navigateTo, safeActionUrl } from "./shared/actions";
@@ -2133,8 +2133,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const today = events.filter((e) => e.at >= midnight.getTime()).length;
     const heading =
       hours <= 24 && today === events.length
-        ? this._t("camera_events_today", { n: today })
-        : this._t("camera_events_hours", { h: hours, n: events.length });
+        ? localizeCount("camera_events_today", today, this._lang)
+        : localizeCount("camera_events_hours", events.length, this._lang, { h: hours });
     if (!events.length) return html``;
     const all = this._config?.events_all_action;
     return html`

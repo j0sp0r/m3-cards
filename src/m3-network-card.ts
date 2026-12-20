@@ -45,7 +45,7 @@ import { buildCssVars, foregroundColor, foregroundOn, resolveCommonColors, resol
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { captureRowRects, flipRows } from "./shared/list-row";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { showSnackbar } from "./shared/snackbar";
@@ -809,9 +809,9 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
 
     const hint =
       newCount > 0
-        ? { kind: "new", icon: "mdi:creation-outline", title: newCount === 1 ? this._t("net_new_title_one") : this._t("net_new_title_many").replace("{n}", String(newCount)), sub: this._t("net_new_sub"), filter: "new" as Filter }
+        ? { kind: "new", icon: "mdi:creation-outline", title: localizeCount("net_new_title", newCount, this._language), sub: this._t("net_new_sub"), filter: "new" as Filter }
         : problemCount > 0
-          ? { kind: "problem", icon: "mdi:alert-outline", title: problemCount === 1 ? this._t("net_problem_title_one") : this._t("net_problem_title_many").replace("{n}", String(problemCount)), sub: this._t("net_problem_sub"), filter: "problems" as Filter }
+          ? { kind: "problem", icon: "mdi:alert-outline", title: localizeCount("net_problem_title", problemCount, this._language), sub: this._t("net_problem_sub"), filter: "problems" as Filter }
           : undefined;
 
     return html`

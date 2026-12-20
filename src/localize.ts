@@ -1,3 +1,4 @@
+import { formatNumber } from "./shared/formatting";
 import type { HomeAssistant } from "./types";
 import fr from "./translations/fr";
 import nlBe from "./translations/nl-be";
@@ -273,13 +274,15 @@ const defaultTranslations = {
     updates_status_many: "{n} Updates verfügbar",
     updates_status_running: "{name} wird installiert",
     updates_uptodate: "{n} Komponenten aktuell",
-    updates_show_more: "weitere Updates anzeigen",
-    updates_show_more_one: "weiteres Update anzeigen",
-    updates_hide_more: "weitere Updates ausblenden",
-    updates_hide_more_one: "weiteres Update ausblenden",
+    updates_uptodate_one: "{n} Komponente aktuell",
+    updates_show_more: "{n} weitere Updates anzeigen",
+    updates_show_more_one: "{n} weiteres Update anzeigen",
+    updates_hide_more: "{n} weitere Updates ausblenden",
+    updates_hide_more_one: "{n} weiteres Update ausblenden",
     updates_readonly: "nur Anzeige",
     updates_empty: "Keine Update-Entitäten gefunden. Fehlt die Update-Integration bzw. HACS?",
     updates_unavailable: "{n} Komponenten nicht erreichbar",
+    updates_unavailable_one: "{n} Komponente nicht erreichbar",
     updates_group_core: "Home Assistant Core",
     updates_group_os: "Betriebssystem",
     updates_group_supervisor: "Supervisor",
@@ -748,10 +751,14 @@ const defaultTranslations = {
     power_list_total_suffix: "W gesamt",
     power_list_untracked: "nicht erfasst",
     power_list_empty: "Aktuell verbraucht nichts Strom",
-    power_list_show_idle: "inaktive Geräte anzeigen",
-    power_list_hide_idle: "inaktive Geräte ausblenden",
-    power_list_show_more: "weitere Geräte anzeigen",
-    power_list_hide_more: "weitere Geräte ausblenden",
+    power_list_show_idle: "{n} inaktive Geräte anzeigen",
+    power_list_show_idle_one: "{n} inaktives Gerät anzeigen",
+    power_list_hide_idle: "{n} inaktive Geräte ausblenden",
+    power_list_hide_idle_one: "{n} inaktives Gerät ausblenden",
+    power_list_show_more: "{n} weitere Geräte anzeigen",
+    power_list_show_more_one: "{n} weiteres Gerät anzeigen",
+    power_list_hide_more: "{n} weitere Geräte ausblenden",
+    power_list_hide_more_one: "{n} weiteres Gerät ausblenden",
     editor_power_list_entities: "Sensoren",
     editor_power_list_entities_helper: "Leistungssensoren (W) in Anzeigereihenfolge. Für Name-/Icon-/Typ-Overrides pro Eintrag direkt im YAML-Editor der Karte feinjustieren.",
     editor_power_list_auto_discover: "Automatisch erkennen (alle Leistungssensoren)",
@@ -831,9 +838,11 @@ const defaultTranslations = {
     top_consumers_period_week: "Letzte 7 Tage",
     top_consumers_period_month: "Diesen Monat",
     top_consumers_device_count: "{n} Geräte",
+    top_consumers_device_count_one: "{n} Gerät",
     top_consumers_total_suffix: "kWh gesamt",
     top_consumers_of_total: "vom Gesamtverbrauch",
     top_consumers_more_devices: "{n} weitere Geräte",
+    top_consumers_more_devices_one: "{n} weiteres Gerät",
     top_consumers_empty: "Noch keine Verbrauchsdaten für {period}",
     top_consumers_no_device_section: "Für dieses Energie-Dashboard ist keine Geräte-Sektion konfiguriert.",
     top_consumers_open_energy_settings: "Energie-Dashboard öffnen",
@@ -953,6 +962,7 @@ const defaultTranslations = {
     light_scene_unnamed: "Szene",
     battery_default_name: "Batterien",
     battery_subtitle_attention: "{n} brauchen Aufmerksamkeit",
+    battery_subtitle_attention_one: "{n} braucht Aufmerksamkeit",
     battery_subtitle_ok: "Alles in Ordnung",
     battery_empty: "Keine Batterie-Entities gefunden. Karte erkennt Sensoren mit device_class „battery“ automatisch (auto_discover) oder nimm sie manuell in „entities“ auf.",
     battery_value_unavailable: "—",
@@ -1623,6 +1633,7 @@ const defaultTranslations = {
     supply_critical: "Nur noch {n} – nachkaufen!",
     supply_of: "{n} von {max}",
     supply_range_days: "reicht noch ca. {n} Tage",
+    supply_range_days_one: "reicht noch ca. {n} Tag",
     supply_range_day: "reicht noch ca. 1 Tag",
     supply_range_weeks: "reicht noch ca. {n} Wochen",
     supply_range_week: "reicht noch ca. 1 Woche",
@@ -1695,7 +1706,9 @@ const defaultTranslations = {
     camera_fullscreen_exit: "Vollbild beenden",
     camera_more: "Weitere Aktionen",
     camera_events_today: "Heute · {n} Ereignisse",
+    camera_events_today_one: "Heute · {n} Ereignis",
     camera_events_hours: "{h} h · {n} Ereignisse",
+    camera_events_hours_one: "{h} h · {n} Ereignis",
     camera_events_all: "Alle",
     camera_kind_ring: "Klingel",
     camera_kind_door: "Tür geöffnet",
@@ -1783,6 +1796,7 @@ const defaultTranslations = {
     occupancy_minutes: "{n} Min.",
     occupancy_hours: "{n} Std.",
     occupancy_days: "{n} Tage",
+    occupancy_days_one: "{n} Tag",
     occupancy_none_found: "Keine Präsenz- oder Bewegungssensoren gefunden.",
     occupancy_axis_now: "jetzt",
     occupancy_axis_ago: "vor {n} Std.",
@@ -1823,6 +1837,7 @@ const defaultTranslations = {
     cover_tilt: "Lamellen",
     cover_all: "Alle",
     cover_group_subtitle: "{n} Fenster · {m} offen",
+    cover_group_subtitle_one: "{n} Fenster · {m} offen",
     editor_cover_mode: "Modus",
     editor_cover_mode_single: "Einzeln",
     editor_cover_mode_group: "Gruppe",
@@ -2054,6 +2069,7 @@ const defaultTranslations = {
     avail_dur_day: "1 Tag",
     avail_dur_days: "{n} Tagen",
     avail_ok_watched: "{n} Geräte überwacht",
+    avail_ok_watched_one: "{n} Gerät überwacht",
     avail_ok_pill: "Alle online",
     avail_more: "+{n} weitere",
     avail_less: "Weniger anzeigen",
@@ -2110,8 +2126,11 @@ const defaultTranslations = {
     leak_since_hours: "vor {n} Std.",
     leak_since_days: "vor {n} T.",
     leak_dur_minutes: "{n} Minuten",
+    leak_dur_minutes_one: "{n} Minute",
     leak_dur_hours: "{n} Std.",
+    leak_dur_hours_one: "{n} Std.",
     leak_dur_days: "{n} T.",
+    leak_dur_days_one: "{n} T.",
     leak_reported_since: "gemeldet {t}",
     leak_active_since: "zuletzt aktiv {t}",
     leak_unreachable: "Nicht erreichbar",
@@ -2125,6 +2144,7 @@ const defaultTranslations = {
     leak_stale_sub: "{name} seit {t} nicht erreichbar",
     leak_ok_title: "Alles trocken",
     leak_ok_sub: "{n} Sensoren · zuletzt geprüft {t}",
+    leak_ok_sub_one: "{n} Sensor · zuletzt geprüft {t}",
     leak_valve_open: "Ventil offen",
     leak_valve_closed: "Ventil geschlossen",
     leak_test_due: "Test fällig",
@@ -2138,6 +2158,7 @@ const defaultTranslations = {
     editor_leak_max_visible_helper: "Alles darüber liegt hinter „N weitere anzeigen\u201c. 0 zeigt alle. Im Alarmfall werden immer alle Sensoren gezeigt.",
     leak_collapse: "Einklappen",
     leak_expand: "{n} Sensoren anzeigen",
+    leak_expand_one: "{n} Sensor anzeigen",
     editor_leak_auto_discover: "Automatisch erkennen",
     editor_leak_manual_hint:
       "Bei ausgeschalteter Automatik werden nur die hier hinzugefügten Sensoren angezeigt.",
@@ -2241,6 +2262,7 @@ const defaultTranslations = {
     plant_all_fine: "Alle {total} gut versorgt",
     plant_none: "Keine Pflanzen gefunden",
     plant_areas: "{n} Bereiche",
+    plant_areas_one: "{n} Bereich",
     plant_overdue_count: "{n} überfällig",
     plant_ok: "Feucht",
     plant_dry: "Trocken",
@@ -2262,6 +2284,7 @@ const defaultTranslations = {
     plant_no_area: "Ohne Bereich",
     plant_no_floor: "Ohne Etage",
     plant_n_need_water: "{n} Pflanzen brauchen Wasser",
+    plant_n_need_water_one: "{n} Pflanze braucht Wasser",
     plant_need_water_short: "brauchen Wasser",
     plant_all_moist: "Alle {total} feucht",
     plant_all_moist_driest: "Alle {total} feucht · am trockensten {name} {p} %",
@@ -3243,6 +3266,7 @@ const defaultTranslations = {
     nav_template_missing: "config_from: Auf der Ansicht „{view}“ ist keine Navigationskarte.",
     nav_edit_label: "M3 Nav-Karte",
     nav_edit_entries: "{n} Einträge",
+    nav_edit_entries_one: "{n} Eintrag",
     nav_sheet_empty: "Die Schublade ist leer — ohne Kacheln, Karten oder Titel gibt es nichts aufzuziehen. Die Leiste wird deshalb als schwebende Leiste gezeichnet. Unter „Sheet“ Kacheln hinzufügen oder ein bestehendes Untermenü übernehmen.",
     nav_sheet_wrong_variant: "Die Schublade ist gefüllt, aber {where} benutzt eine Variante ohne Schublade — dort gibt es keinen Griff zum Aufziehen. Dort ebenfalls „Aufziehbares Sheet“ wählen oder die Variante dort leer lassen.",
     nav_sheet_expand: "Sheet ausklappen",
@@ -3955,8 +3979,10 @@ const defaultTranslations = {
     vacuum_reminder_since_runs: "seit {n} Fahrten",
     vacuum_reminder_since_hours: "seit {n} h",
     vacuum_reminder_in_runs: "in {n} Fahrten",
+    vacuum_reminder_in_runs_one: "in {n} Fahrt",
     vacuum_reminder_in_hours: "in {n} h",
     vacuum_reminder_every_runs: "alle {n} Fahrten",
+    vacuum_reminder_every_runs_one: "jede Fahrt",
     vacuum_reminder_every_hours: "alle {n} h",
     vacuum_reminder_done: "Erledigt",
     vacuum_reminder_reset: "Jetzt als erledigt eintragen",
@@ -4435,6 +4461,7 @@ const defaultTranslations = {
     pet_due_today: "Heute fällig",
     pet_overdue: "Überfällig",
     pet_every_days: "alle {n} Tage",
+    pet_every_days_one: "jeden Tag",
     pet_every_weeks: "alle {n} Wochen",
     pet_last_ago: "zuletzt {ago}",
     pet_ring_left: "noch {t}",
@@ -4881,13 +4908,15 @@ const defaultTranslations = {
     updates_status_many: "{n} updates available",
     updates_status_running: "Installing {name}",
     updates_uptodate: "{n} components up to date",
-    updates_show_more: "show more updates",
-    updates_show_more_one: "show 1 more update",
-    updates_hide_more: "hide more updates",
-    updates_hide_more_one: "hide 1 more update",
+    updates_uptodate_one: "{n} component up to date",
+    updates_show_more: "Show {n} more updates",
+    updates_show_more_one: "Show {n} more update",
+    updates_hide_more: "Hide {n} more updates",
+    updates_hide_more_one: "Hide {n} more update",
     updates_readonly: "view only",
     updates_empty: "No update entities found. Is the update integration or HACS missing?",
     updates_unavailable: "{n} components unreachable",
+    updates_unavailable_one: "{n} component unreachable",
     updates_group_core: "Home Assistant Core",
     updates_group_os: "Operating system",
     updates_group_supervisor: "Supervisor",
@@ -5357,10 +5386,14 @@ const defaultTranslations = {
     power_list_total_suffix: "W total",
     power_list_untracked: "untracked",
     power_list_empty: "Nothing is drawing power right now",
-    power_list_show_idle: "show idle devices",
-    power_list_hide_idle: "hide idle devices",
-    power_list_show_more: "show more devices",
-    power_list_hide_more: "hide more devices",
+    power_list_show_idle: "Show {n} idle devices",
+    power_list_show_idle_one: "Show {n} idle device",
+    power_list_hide_idle: "Hide {n} idle devices",
+    power_list_hide_idle_one: "Hide {n} idle device",
+    power_list_show_more: "Show {n} more devices",
+    power_list_show_more_one: "Show {n} more device",
+    power_list_hide_more: "Hide {n} more devices",
+    power_list_hide_more_one: "Hide {n} more device",
     editor_power_list_entities: "Sensors",
     editor_power_list_entities_helper: "Power sensors (W) in display order. For per-entry name/icon/type overrides, fine-tune directly in the card's YAML editor.",
     editor_power_list_auto_discover: "Auto-discover (all power sensors)",
@@ -5439,9 +5472,11 @@ const defaultTranslations = {
     top_consumers_period_week: "Last 7 days",
     top_consumers_period_month: "This month",
     top_consumers_device_count: "{n} devices",
+    top_consumers_device_count_one: "{n} device",
     top_consumers_total_suffix: "kWh total",
     top_consumers_of_total: "of total consumption",
     top_consumers_more_devices: "{n} more devices",
+    top_consumers_more_devices_one: "{n} more device",
     top_consumers_empty: "No consumption data yet for {period}",
     top_consumers_no_device_section: "This Energy dashboard has no individual devices section configured.",
     top_consumers_open_energy_settings: "Open Energy dashboard",
@@ -5561,6 +5596,7 @@ const defaultTranslations = {
     light_scene_unnamed: "Scene",
     battery_default_name: "Batteries",
     battery_subtitle_attention: "{n} need attention",
+    battery_subtitle_attention_one: "{n} needs attention",
     battery_subtitle_ok: "All good",
     battery_empty: "No battery entities found. The card auto-discovers sensors with device_class \"battery\" (auto_discover), or add them manually under \"entities\".",
     battery_value_unavailable: "—",
@@ -6230,6 +6266,7 @@ const defaultTranslations = {
     supply_critical: "Only {n} left – restock!",
     supply_of: "{n} of {max}",
     supply_range_days: "lasts about {n} more days",
+    supply_range_days_one: "lasts about {n} more day",
     supply_range_day: "lasts about 1 more day",
     supply_range_weeks: "lasts about {n} more weeks",
     supply_range_week: "lasts about 1 more week",
@@ -6302,7 +6339,9 @@ const defaultTranslations = {
     camera_fullscreen_exit: "Exit full screen",
     camera_more: "More actions",
     camera_events_today: "Today · {n} events",
+    camera_events_today_one: "Today · {n} event",
     camera_events_hours: "{h} h · {n} events",
+    camera_events_hours_one: "{h} h · {n} event",
     camera_events_all: "All",
     camera_kind_ring: "Doorbell",
     camera_kind_door: "Door opened",
@@ -6390,6 +6429,7 @@ const defaultTranslations = {
     occupancy_minutes: "{n} min",
     occupancy_hours: "{n} h",
     occupancy_days: "{n} d",
+    occupancy_days_one: "{n} d",
     occupancy_none_found: "No presence or motion sensors found.",
     occupancy_axis_now: "now",
     occupancy_axis_ago: "{n} h ago",
@@ -6430,6 +6470,7 @@ const defaultTranslations = {
     cover_tilt: "Tilt",
     cover_all: "All",
     cover_group_subtitle: "{n} windows · {m} open",
+    cover_group_subtitle_one: "{n} window · {m} open",
     editor_cover_mode: "Mode",
     editor_cover_mode_single: "Single",
     editor_cover_mode_group: "Group",
@@ -6661,6 +6702,7 @@ const defaultTranslations = {
     avail_dur_day: "1 day",
     avail_dur_days: "{n} days",
     avail_ok_watched: "{n} devices watched",
+    avail_ok_watched_one: "{n} device watched",
     avail_ok_pill: "All online",
     avail_more: "+{n} more",
     avail_less: "Show less",
@@ -6717,8 +6759,11 @@ const defaultTranslations = {
     leak_since_hours: "{n} h ago",
     leak_since_days: "{n} d ago",
     leak_dur_minutes: "{n} minutes",
+    leak_dur_minutes_one: "{n} minute",
     leak_dur_hours: "{n} hours",
+    leak_dur_hours_one: "{n} hour",
     leak_dur_days: "{n} days",
+    leak_dur_days_one: "{n} day",
     leak_reported_since: "reported {t}",
     leak_active_since: "last active {t}",
     leak_unreachable: "Unreachable",
@@ -6732,6 +6777,7 @@ const defaultTranslations = {
     leak_stale_sub: "{name} unreachable for {t}",
     leak_ok_title: "All dry",
     leak_ok_sub: "{n} sensors · last checked {t}",
+    leak_ok_sub_one: "{n} sensor · last checked {t}",
     leak_valve_open: "Valve open",
     leak_valve_closed: "Valve closed",
     leak_test_due: "Test due",
@@ -6745,6 +6791,7 @@ const defaultTranslations = {
     editor_leak_max_visible_helper: "Anything beyond that sits behind a \u201cshow N more\u201d toggle. 0 shows all. During an alarm every sensor is shown regardless.",
     leak_collapse: "Collapse",
     leak_expand: "Show {n} sensors",
+    leak_expand_one: "Show {n} sensor",
     editor_leak_auto_discover: "Auto-discover",
     editor_leak_manual_hint:
       "With automatic discovery off, only the sensors added here are shown.",
@@ -6848,6 +6895,7 @@ const defaultTranslations = {
     plant_all_fine: "All {total} well watered",
     plant_none: "No plants found",
     plant_areas: "{n} areas",
+    plant_areas_one: "{n} area",
     plant_overdue_count: "{n} overdue",
     plant_ok: "Moist",
     plant_dry: "Dry",
@@ -6869,6 +6917,7 @@ const defaultTranslations = {
     plant_no_area: "No area",
     plant_no_floor: "No floor",
     plant_n_need_water: "{n} plants need water",
+    plant_n_need_water_one: "{n} plant needs water",
     plant_need_water_short: "need water",
     plant_all_moist: "All {total} moist",
     plant_all_moist_driest: "All {total} moist · driest {name} {p} %",
@@ -7850,6 +7899,7 @@ const defaultTranslations = {
     nav_template_missing: "config_from: no nav card found on the view \"{view}\".",
     nav_edit_label: "M3 Nav Card",
     nav_edit_entries: "{n} entries",
+    nav_edit_entries_one: "{n} entry",
     nav_sheet_empty: "The drawer is empty — with no tiles, cards or title there is nothing to pull open, so the bar renders as a floating one instead. Add tiles under \"Sheet\", or take over an existing submenu.",
     nav_sheet_wrong_variant: "The drawer has content, but {where} uses a variant without one — there is no grip to pull there. Pick the pull-up sheet there too, or leave that variant unset.",
     nav_sheet_expand: "Expand the sheet",
@@ -8561,8 +8611,10 @@ const defaultTranslations = {
     vacuum_reminder_since_runs: "{n} runs ago",
     vacuum_reminder_since_hours: "{n} h ago",
     vacuum_reminder_in_runs: "in {n} runs",
+    vacuum_reminder_in_runs_one: "in {n} run",
     vacuum_reminder_in_hours: "in {n} h",
     vacuum_reminder_every_runs: "every {n} runs",
+    vacuum_reminder_every_runs_one: "every run",
     vacuum_reminder_every_hours: "every {n} h",
     vacuum_reminder_done: "Done",
     vacuum_reminder_reset: "Mark as done now",
@@ -9039,6 +9091,7 @@ const defaultTranslations = {
     pet_due_today: "Due today",
     pet_overdue: "Overdue",
     pet_every_days: "every {n} days",
+    pet_every_days_one: "every day",
     pet_every_weeks: "every {n} weeks",
     pet_last_ago: "last {ago}",
     pet_ring_left: "{t} left",
@@ -9318,6 +9371,64 @@ export function localize(key: TranslationKey, language?: string): string {
   if (custom !== undefined) return custom;
   const lang = resolveLang(language);
   return translations[lang][key] ?? defaultTranslations.en[key] ?? key;
+}
+
+/** One language's own text for a key, or undefined: no English fallback. */
+function ownString(key: string, lang: Lang, language?: string): string | undefined {
+  const custom = customString(key as TranslationKey, language);
+  if (custom !== undefined) return custom;
+  return (translations[lang] as Record<string, string | undefined>)[key];
+}
+
+const pluralRules = new Map<string, Intl.PluralRules>();
+function pluralCategory(lang: string, n: number): Intl.LDMLPluralRule {
+  let rules = pluralRules.get(lang);
+  if (!rules) {
+    try {
+      rules = new Intl.PluralRules(lang);
+    } catch {
+      rules = new Intl.PluralRules("en");
+    }
+    pluralRules.set(lang, rules);
+  }
+  return rules.select(n);
+}
+
+/**
+ * A text with a count in it, in the grammatical number the language wants
+ * for that count: "1 sensor", "2 sensors"; Polish and Ukrainian tell 2–4
+ * from 5+ as well.
+ *
+ * Keys follow the CLDR categories of Intl.PluralRules: `base_one`,
+ * `base_few`, `base_many`, `base_other`. Tried in order, in the language
+ * first and then in English: `base_<category>`, `base_other`, the older
+ * `base_many` (which meant "plural" before 3.0), and `base` itself — so a
+ * key that has always held the plural keeps working and only needs its
+ * `_one` added. `{n}` is filled with the count, formatted for the language,
+ * and `vars` fill any other placeholders.
+ */
+export function localizeCount(
+  base: string,
+  n: number,
+  language?: string,
+  vars: Record<string, string | number> = {},
+): string {
+  const lang = resolveLang(language);
+  const pick = (l: Lang, tag?: string): string | undefined => {
+    const cat = pluralCategory(l, n);
+    for (const key of [`${base}_${cat}`, `${base}_other`, `${base}_many`, base]) {
+      const v = l === "en" ? (customString(key as TranslationKey, tag) ?? (defaultTranslations.en as Record<string, string>)[key]) : ownString(key, l, tag);
+      // A "one" text without the number ("One sensor") is for exactly 1: in
+      // Ukrainian the category also holds 21, 31 …, which need the number.
+      if (v !== undefined && key === `${base}_one` && n !== 1 && !v.includes("{n}")) continue;
+      if (v !== undefined) return v;
+    }
+    return undefined;
+  };
+  const text = pick(lang, language) ?? (lang !== "en" ? pick("en") : undefined) ?? base;
+  let out = text.replace(/\{n\}/g, formatNumber(language ?? lang, n, { maximumFractionDigits: 2 }));
+  for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(String(v));
+  return out;
 }
 
 /** Home Assistant can validate a card before it assigns the hass object. */

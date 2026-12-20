@@ -38,7 +38,7 @@ import {
   VACUUM_STATION_TINT,
   CARD_VERSION,
 } from "./const";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
 import { activateOnKey } from "./shared/a11y";
 import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from "./shared/confirm-dialog";
 import { syncDialogOpenState } from "./shared/popup-card";
@@ -381,9 +381,7 @@ export class M3VacuumMaintenanceCard
     const subtitle =
       due === 0
         ? this._t("vacuum_maint_all_ok")
-        : due === 1
-          ? this._t("vacuum_maint_due_one")
-          : this._t("vacuum_maint_due_many").replace("{n}", String(due));
+        : localizeCount("vacuum_maint_due", due, this._language);
 
     const trailing = html`
       ${due > 0
@@ -539,25 +537,17 @@ export class M3VacuumMaintenanceCard
   private _renderReminder(state: ReminderState) {
     const color = state.due ? this._toneColor("alert") : this._toneColor("ok");
     const hours = state.basis === "hours";
-    const n = (value: number) =>
-      formatNumber(this._language, Math.abs(value), { maximumFractionDigits: 0 });
 
     let value: string;
     if (state.due) {
       value = this._t("vacuum_reminder_due");
     } else if (state.remaining !== undefined) {
-      value = this._t(hours ? "vacuum_reminder_in_hours" : "vacuum_reminder_in_runs").replace(
-        "{n}",
-        n(state.remaining),
-      );
+      value = localizeCount(hours ? "vacuum_reminder_in_hours" : "vacuum_reminder_in_runs", Math.round(Math.abs(state.remaining)), this._language);
     } else {
       // No counter helper, so there is no "since" to report — the interval is
       // the only honest thing to show.
       const every = hours ? state.config.every_hours : state.config.every_runs;
-      value = this._t(hours ? "vacuum_reminder_every_hours" : "vacuum_reminder_every_runs").replace(
-        "{n}",
-        n(every ?? 0),
-      );
+      value = localizeCount(hours ? "vacuum_reminder_every_hours" : "vacuum_reminder_every_runs", Math.round(every ?? 0), this._language);
     }
 
     return html`

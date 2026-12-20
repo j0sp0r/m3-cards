@@ -30,7 +30,7 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
 import { snapshotCard, playExpandMorph, type MorphSnapshot } from "./shared/expand-morph";
 import { easeFoldHeight, foldBlocks, fadeInNewBlocks } from "./shared/fold-arrow";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { navigateTo, runHaAction } from "./shared/actions";
@@ -617,7 +617,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
           ${renderCardHeader({
             icon: cfg.icon || DEFAULT_PLANT_ICON,
             name,
-            subtitle: html`<span class="subline">${subtitle}${grouped && cfg.group_by === "area" ? ` · ${this._t("plant_areas").replace("{n}", String(groups.length))}` : ""}</span>`,
+            subtitle: html`<span class="subline">${subtitle}${grouped && cfg.group_by === "area" ? ` · ${localizeCount("plant_areas", groups.length, this._language)}` : ""}</span>`,
             onClick: cfg.tap_action || this._showFull ? onHeader : undefined,
             right: overdue.length
               ? html`<span class="overdue-chip" title=${this._t("plant_overdue_count").replace("{n}", String(overdue.length))}
@@ -704,7 +704,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     let body: TemplateResult;
     let label: string;
     if (layout === "row") {
-      const title = single ? single.name : c.thirsty.length ? this._t("plant_n_need_water").replace("{n}", String(c.thirsty.length)) : c.name;
+      const title = single ? single.name : c.thirsty.length ? localizeCount("plant_n_need_water", c.thirsty.length, this._language) : c.name;
       const sub = single
         ? this._statusText(single)
         : c.thirsty.length

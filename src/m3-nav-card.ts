@@ -141,7 +141,7 @@ import {
   viewPath,
   type LovelaceViewLike,
 } from "./shared/dashboard-views";
-import { localize, TRANSLATIONS_LOADED_EVENT, type TranslationKey } from "./localize";
+import { localize, TRANSLATIONS_LOADED_EVENT, type TranslationKey, localizeCount } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { handleAction, isActionable } from "./shared/actions";
@@ -3883,7 +3883,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
           <span>${this._t("nav_edit_label")}</span>
           <span class="edit-meta">
             ${this._t(VARIANT_LABEL_KEYS[this._variant])} ·
-            ${this._t("nav_edit_entries").replace("{n}", String(items.length))}
+            ${localizeCount("nav_edit_entries", items.length, this._language)}
           </span>
         </div>
         ${this._variant === "sheet" && !this._sheetHasContent

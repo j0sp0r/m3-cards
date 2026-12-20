@@ -57,7 +57,7 @@ import { floorHeadingStyles, groupByFloor, renderFloorGroups } from "./shared/fl
 import { entityAreaId } from "./shared/area-floor";
 import { discoverOccupancyRooms, type DiscoveredOccupancyRoom, areaFloorOpts } from "./shared/ha-registry";
 import { fetchOccupancySegments } from "./shared/occupancy-history";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -404,7 +404,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
     const since = formatSince(row.since, {
       minutes: this._t("occupancy_minutes"),
       hours: this._t("occupancy_hours"),
-      days: this._t("occupancy_days"),
+      days: (n) => localizeCount("occupancy_days", n, this._language),
     });
     if (!since) return row.occupied ? this._t("occupancy_occupied") : this._t("occupancy_never");
     return row.occupied

@@ -54,7 +54,7 @@ import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -450,10 +450,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       : running
       ? this._t("updates_status_running").replace("{name}", running.name)
       : pending.length
-        ? this._t(pending.length === 1 ? "updates_status_one" : "updates_status_many").replace(
-            "{n}",
-            String(pending.length),
-          )
+        ? localizeCount("updates_status", pending.length, this._language)
         : this._t("updates_status_ok");
 
     const statusIcon = installingOffline
@@ -537,10 +534,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
                 >
                   <ha-icon icon="mdi:package-up"></ha-icon>
                   <span>
-                    ${overflow.length}
-                    ${this._expanded
-                      ? this._t(overflow.length === 1 ? "updates_hide_more_one" : "updates_hide_more")
-                      : this._t(overflow.length === 1 ? "updates_show_more_one" : "updates_show_more")}
+                    ${localizeCount(this._expanded ? "updates_hide_more" : "updates_show_more", overflow.length, this._language)}
                   </span>
                   <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
                 </button>
@@ -565,7 +559,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
                   @click=${() => (this._expandedOk = !this._expandedOk)}
                 >
                   <ha-icon class="ok-check" icon="mdi:check-circle-outline"></ha-icon>
-                  <span>${this._t("updates_uptodate").replace("{n}", String(upToDate.length))}</span>
+                  <span>${localizeCount("updates_uptodate", upToDate.length, this._language)}</span>
                   <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
                 </button>
                 ${this._expandedOk
@@ -584,7 +578,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
                 >
                   <ha-icon icon="mdi:cloud-off-outline"></ha-icon>
                   <span>
-                    ${this._t("updates_unavailable").replace("{n}", String(this._unavailableRows.length))}
+                    ${localizeCount("updates_unavailable", this._unavailableRows.length, this._language)}
                   </span>
                   <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
                 </button>

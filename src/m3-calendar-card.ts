@@ -88,7 +88,7 @@ import {
   dayIndexOf,
   type CalendarEvent,
 } from "./shared/ha-calendar";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -730,7 +730,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
   private _failedText(): string {
     return this._failed.length === 1
       ? this._t("calendar_unavailable")
-      : this._t("calendar_unavailable_many").replace("{n}", String(this._failed.length));
+      : localizeCount("calendar_unavailable_many", this._failed.length, this._language);
   }
 
   private _renderHeaderRight(): TemplateResult | undefined {

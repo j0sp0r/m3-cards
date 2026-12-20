@@ -1,3 +1,4 @@
+import { formatNumber } from "./shared/formatting";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -92,12 +93,13 @@ interface DiskRow {
 
 // Folder sizes span three orders of magnitude here (an empty ssl folder next
 // to 1.4 TB of media), so the unit follows the value.
-function formatBytes(bytes: number): string {
+function formatBytes(bytes: number, language: string): string {
   if (!bytes) return "0";
-  if (bytes >= 1e12) return `${(bytes / 1e12).toFixed(2)} TB`;
-  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
-  if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(0)} MB`;
-  return `${(bytes / 1e3).toFixed(0)} kB`;
+  const f = (v: number, d: number) => formatNumber(language, v, { minimumFractionDigits: d, maximumFractionDigits: d });
+  if (bytes >= 1e12) return `${f(bytes / 1e12, 2)} TB`;
+  if (bytes >= 1e9) return `${f(bytes / 1e9, 1)} GB`;
+  if (bytes >= 1e6) return `${f(bytes / 1e6, 0)} MB`;
+  return `${f(bytes / 1e3, 0)} kB`;
 }
 
 @customElement("m3-nas-card")
@@ -183,6 +185,11 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
 
   private _t(key: TranslationKey): string {
     return localize(key, this._language);
+  }
+
+  /** A number in the profile's format, with a fixed number of decimals. */
+  private _fmt(v: number, digits: number): string {
+    return formatNumber(this._language, v, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
 
   private _num(entityId?: string): number | undefined {
@@ -543,7 +550,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
     const unit = this._unit(row.sizeEntity) || this._unit(row.usedEntity);
     const detail =
       used !== undefined && size !== undefined
-        ? `${used.toFixed(0)} / ${size.toFixed(0)} ${unit}`
+        ? `${this._fmt(used, 0)} / ${this._fmt(size, 0)} ${unit}`
         : undefined;
 
     return renderListRow({
@@ -561,7 +568,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         ${detail ? html`<div class="disk-detail">${detail}</div>` : nothing}
       `,
       right: html`<span class="disk-percent" style=${`color: ${color};`}
-        >${row.percent.toFixed(0)} %</span
+        >${this._fmt(row.percent, 0)} %</span
       >`,
     });
   }
@@ -581,7 +588,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
     // column never falls back to the state text — that is the column next to
     // it, and printing it twice reads like a rendering bug.
     const right =
-      row.state === "idle" || row.state === "paused" ? formatBytes(row.bytes) : `${Math.round(row.completion * 100)} %`;
+      row.state === "idle" || row.state === "paused" ? formatBytes(row.bytes, this._language) : `${Math.round(row.completion * 100)} %`;
 
     return html`
       <div class="sync-row" role="button" tabindex="0" @click=${this._moreInfo(row.entity)}>
@@ -607,7 +614,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       tiles.push({
         icon: "mdi:cpu-64-bit",
         label: this._t("nas_cpu"),
-        value: `${cpu.toFixed(0)} %`,
+        value: `${this._fmt(cpu, 0)} %`,
         entity: this._byKey.cpu_usage?.[0]?.entityId,
       });
     }
@@ -615,7 +622,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       tiles.push({
         icon: "mdi:memory",
         label: this._t("nas_memory"),
-        value: `${mem.toFixed(0)} %`,
+        value: `${this._fmt(mem, 0)} %`,
         entity: this._byKey.memory_usage?.[0]?.entityId,
       });
     }
@@ -623,7 +630,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       tiles.push({
         icon: "mdi:thermometer",
         label: this._t("nas_temperature"),
-        value: `${temp.toFixed(0)} °C`,
+        value: `${this._fmt(temp, 0)} °C`,
         color: this._tempColor(temp),
       });
     }
@@ -636,7 +643,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         icon: "mdi:swap-vertical",
         label: unit || this._t("nas_network"),
         // A side that reports nothing reads "–", not a believable 0.
-        value: `${rx !== undefined ? rx.toFixed(digits) : "–"} / ${tx !== undefined ? tx.toFixed(digits) : "–"}`,
+        value: `${rx !== undefined ? this._fmt(rx, digits) : "–"} / ${tx !== undefined ? this._fmt(tx, digits) : "–"}`,
       });
     }
 

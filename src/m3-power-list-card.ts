@@ -43,7 +43,7 @@ import { discoverPowerEntities, areaFloorOpts } from "./shared/ha-registry";
 import { renderListRow, captureRowRects, flipRows, listRowStyles } from "./shared/list-row";
 import { getEnergyDevices } from "./shared/ha-energy";
 import { childPowerSensors, untrackedPower } from "./shared/untracked-power";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -396,14 +396,17 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
                         @click=${() => (this._expanded = !this._expanded)}
                       >
                         <span
-                          >${hiddenCount}
-                          ${overflowActive.length > 0
-                            ? this._expanded
-                              ? this._t("power_list_hide_more")
-                              : this._t("power_list_show_more")
-                            : this._expanded
-                              ? this._t("power_list_hide_idle")
-                              : this._t("power_list_show_idle")}</span
+                          >${localizeCount(
+                            overflowActive.length > 0
+                              ? this._expanded
+                                ? "power_list_hide_more"
+                                : "power_list_show_more"
+                              : this._expanded
+                                ? "power_list_hide_idle"
+                                : "power_list_show_idle",
+                            hiddenCount,
+                            this._language,
+                          )}</span
                         >
                         <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
                       </button>

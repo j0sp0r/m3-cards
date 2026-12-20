@@ -67,7 +67,7 @@ import { cardHeaderStyles } from "./shared/card-header";
 import { handleAction } from "./shared/actions";
 import { activateOnKey } from "./shared/a11y";
 import { formatNumber } from "./shared/formatting";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
@@ -488,7 +488,7 @@ export class M3RouterDiagnosticsCard
         ? this._t("router_diag_all_clear")
         : findings === 1
           ? this._t("router_diag_finding_one")
-          : this._t("router_diag_findings", { n: findings });
+          : localizeCount("router_diag_findings", findings, this._language);
     const chipText = findings === 0 ? this._t("router_diag_ok") : String(findings);
 
     const extras: Array<{ icon: string; text: string }> = [];

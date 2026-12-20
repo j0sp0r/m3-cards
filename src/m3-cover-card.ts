@@ -30,7 +30,7 @@ import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/g
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { buildWavePath } from "./shared/wave";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -761,9 +761,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       this._config?.icon ||
       COVER_DEVICE_ICONS[this._iconClass()] ||
       DEFAULT_COVER_ICON;
-    const subtitle = this._t("cover_group_subtitle")
-      .replace("{n}", String(models.length))
-      .replace("{m}", String(openCount));
+    const subtitle = localizeCount("cover_group_subtitle", models.length, this._language, { m: openCount });
     return html`
       ${renderCardHeader({ icon, name, subtitle, shape: this._config?.shape_by_state === true ? openCount > 0 : undefined })}
       ${this._config?.show_master !== false

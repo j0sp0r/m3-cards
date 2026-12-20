@@ -50,7 +50,7 @@ import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { renderListRow, captureRowRects, flipRows, listRowStyles, listRowSurface } from "./shared/list-row";
 import { discoverBatteryEntities, areaFloorOpts } from "./shared/ha-registry";
 import { activateOnKey } from "./shared/a11y";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -475,7 +475,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
 
     const subtitle =
       attentionCount > 0
-        ? this._t("battery_subtitle_attention").replace("{n}", String(attentionCount))
+        ? localizeCount("battery_subtitle_attention", attentionCount, this._language)
         : this._t("battery_subtitle_ok");
 
     // The glyph sits on this well, not on the card, so its contrast has to be

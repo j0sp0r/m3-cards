@@ -8,6 +8,38 @@
 // are each built once for the life of the page.
 const numberFormatters = new Map<string, Intl.NumberFormat>();
 
+// The profile's "Number format" (hass.locale.number_format): decimal comma or
+// point regardless of the language, the browser's own setting, or no
+// grouping. One user per page, so the cards set it once from their `hass`
+// (templated-card.ts) and every formatter follows it.
+let profileNumberFormat: string | undefined;
+
+/** From the card base on every `hass`; cheap when nothing changed. */
+export function setProfileNumberFormat(format: string | undefined): void {
+  if (format === profileNumberFormat) return;
+  profileNumberFormat = format;
+  numberFormatters.clear();
+  separators.clear();
+}
+
+/** The locale and options the profile's number format turns a language into. */
+function profileLocale(language: string, options?: Intl.NumberFormatOptions): [string | undefined, Intl.NumberFormatOptions | undefined] {
+  switch (profileNumberFormat) {
+    case "comma_decimal":
+      return ["en-US", options];
+    case "decimal_comma":
+      return ["de", options];
+    case "space_comma":
+      return ["fr", options];
+    case "system":
+      return [undefined, options];
+    case "none":
+      return [language, { ...options, useGrouping: false }];
+    default:
+      return [language, options];
+  }
+}
+
 // Returns a cached formatter, or undefined for a locale/options combination
 // Intl rejects. Exposed so callers that need formatToParts (currency symbol
 // splitting) share the same cache instead of building their own.
@@ -19,7 +51,8 @@ export function getNumberFormat(
   const cached = numberFormatters.get(key);
   if (cached) return cached;
   try {
-    const fmt = new Intl.NumberFormat(language, options);
+    const [locale, opts] = profileLocale(language, options);
+    const fmt = new Intl.NumberFormat(locale, opts);
     numberFormatters.set(key, fmt);
     return fmt;
   } catch {
@@ -59,20 +92,23 @@ export function decimalSeparator(language: string): string {
 // Coarse "how long ago" used by the occupancy card's status line: minutes up
 // to an hour, then hours up to a day, then days. Deliberately one unit and no
 // decimals — "seit 2 Std." is what a glance needs, "seit 2 Std. 14 Min." is
-// not. The caller supplies the localized unit strings.
+// not. The caller supplies the localized units: a "{n} min" string, or a
+// function of the count for units that need a singular ("1 minute").
+type SinceUnit = string | ((n: number) => string);
 export function formatSince(
   fromIso: string | undefined,
-  units: { minutes: string; hours: string; days: string },
+  units: { minutes: SinceUnit; hours: SinceUnit; days: SinceUnit },
   now = Date.now(),
 ): string | undefined {
   if (!fromIso) return undefined;
   const then = Date.parse(fromIso);
   if (isNaN(then)) return undefined;
+  const fill = (unit: SinceUnit, n: number) => (typeof unit === "function" ? unit(n) : unit.replace("{n}", String(n)));
   const minutes = Math.max(0, Math.floor((now - then) / 60000));
-  if (minutes < 60) return units.minutes.replace("{n}", String(minutes));
+  if (minutes < 60) return fill(units.minutes, minutes);
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return units.hours.replace("{n}", String(hours));
-  return units.days.replace("{n}", String(Math.floor(hours / 24)));
+  if (hours < 24) return fill(units.hours, hours);
+  return fill(units.days, Math.floor(hours / 24));
 }
 
 /**

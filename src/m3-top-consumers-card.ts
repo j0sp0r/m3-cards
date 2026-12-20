@@ -49,7 +49,7 @@ import { labelFilter } from "./shared/ha-registry";
 import { fetchPeriodChangeByEntity } from "./shared/ha-statistics";
 import { followEnergyPeriod, periodFor, periodLabel as energyPeriodLabel, type EnergyPeriod } from "./shared/energy-period";
 import { resolveEffectivePrice, formatCurrency } from "./shared/pricing";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -488,7 +488,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
 
     const subtitle =
       this._config.subtitle ||
-      `${periodLabel} · ${this._t("top_consumers_device_count").replace("{n}", String(allRows.length))}`;
+      `${periodLabel} · ${localizeCount("top_consumers_device_count", allRows.length, this._language)}`;
 
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
@@ -536,7 +536,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
                       >
                         <ha-icon icon="mdi:dots-horizontal"></ha-icon>
                         <span class="rest-label"
-                          >${this._t("top_consumers_more_devices").replace("{n}", String(restRows.length))}</span
+                          >${localizeCount("top_consumers_more_devices", restRows.length, this._language)}</span
                         >
                         <span class="rest-sum"
                           >${costMode

@@ -55,7 +55,7 @@ import { renderListRow, captureRowRects, flipRows, listRowStyles, listRowSurface
 import { repeat } from "lit/directives/repeat.js";
 import { activateOnKey } from "./shared/a11y";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
-import { localize, type TranslationKey } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { formatNumber } from "./shared/formatting";
 import { TemplatedCard } from "./shared/templated-card";
@@ -372,7 +372,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
   // range says "about 3 months" instead of "about 94 days".
   private _formatRange(days: number): string {
     if (days < 1.5) return this._t("supply_range_day");
-    if (days < 14) return this._t("supply_range_days", { n: Math.round(days) });
+    if (days < 14) return localizeCount("supply_range_days", Math.round(days), this._language);
     if (days < 21) return this._t("supply_range_week");
     if (days < 60) return this._t("supply_range_weeks", { n: Math.round(days / 7) });
     if (days < 75) return this._t("supply_range_month");

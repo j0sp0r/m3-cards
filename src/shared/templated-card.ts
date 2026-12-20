@@ -2,6 +2,7 @@ import type { LitElement, PropertyDeclaration, PropertyValues } from "lit";
 import { ConfigTemplateResolver } from "./config-templates";
 import type { HomeAssistant } from "../types";
 import { closeSheetOf, forwardHassToSheet } from "./entity-detail";
+import { setProfileNumberFormat } from "./formatting";
 import { attachCardHaptics } from "./card-haptics";
 import { TRANSLATIONS_LOADED_EVENT } from "../localize";
 import { shouldAnimate, type AnimationMode } from "./animation";
@@ -124,7 +125,11 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       newValue?: unknown,
     ): void {
       super.requestUpdate(name, oldValue, options, useNewValue, newValue);
-      if (name === "hass") forwardHassToSheet(this, (this as unknown as TemplatedCardHost).hass);
+      if (name === "hass") {
+        const hass = (this as unknown as TemplatedCardHost).hass;
+        forwardHassToSheet(this, hass);
+        setProfileNumberFormat(hass?.locale?.number_format);
+      }
     }
 
     // Before every render, and no card overrides it (unlike willUpdate, which

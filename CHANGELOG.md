@@ -8,6 +8,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Counts read right for 1, and for the languages that count further**:
+  "1 component up to date", "1 plant needs water", "Show 7 idle devices"
+  rather than "1 components" and "7 show idle devices". Plurals follow the
+  language's own rules (`localizeCount`, CLDR categories), so Polish and
+  Ukrainian translations can give their 2–4 and 5+ forms as `_few` and
+  `_many`.
+- **The profile's number format is followed**: a decimal point or comma, no
+  grouping, or the browser's setting, as set under Profile → Number format,
+  whatever the language. The NAS card's sizes and percentages too.
 - **`expand_mode: sheet`** for the compact waste, solar battery, plant and
   dynamic tariff cards: `expand_on_tap` opens the full card in the bottom
   sheet instead of growing it in place, so the cards around it stay where

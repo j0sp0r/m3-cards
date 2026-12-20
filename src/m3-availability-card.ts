@@ -38,7 +38,7 @@ import { buildCssVars, foregroundColor, foregroundOn, resolveCommonColors, resol
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { captureRowRects, flipRows } from "./shared/list-row";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { navigateTo } from "./shared/actions";
@@ -585,13 +585,11 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
     const watched = this._index.length;
 
     let subtitle: string;
-    if (allOk) subtitle = this._t("avail_ok_watched").replace("{n}", String(watched));
+    if (allOk) subtitle = localizeCount("avail_ok_watched", watched, this._language);
     else if (criticalCount)
       subtitle =
         criticalHours === 24
-          ? criticalCount === 1
-            ? this._t("avail_sub_critical_one")
-            : this._t("avail_sub_critical_many").replace("{n}", String(criticalCount))
+          ? localizeCount("avail_sub_critical", criticalCount, this._language)
           : this._t("avail_sub_critical_hours").replace("{n}", String(criticalCount)).replace("{h}", String(criticalHours));
     else if (!offlineVisible.length) subtitle = this._t("avail_sub_stale_only").replace("{n}", String(visible.length));
     else {
