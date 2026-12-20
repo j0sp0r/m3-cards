@@ -94,6 +94,7 @@ bin alone — a pill that only ever shows the paper — give it just that one.
 | `ack_entity` | string | – | `input_boolean`/`input_datetime` storing "put out" |
 | `notify_entities` | list | all bins | Which bins the reminder watches. **One** notification is sent either way, naming every bin that is due — not one per bin |
 | `notify_service` / `notify_enabled` | – | – | Optional put-out reminder push (off by default) |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 
 
 ### What the reminder actually sends

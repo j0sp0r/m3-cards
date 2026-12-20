@@ -174,6 +174,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   `include_labels` (and `exclude_…`), `include_areas`/`include_floors` beside
   `include_area`/`include_floor`, `excluded_entities` beside
   `exclude_entities`. Nothing is renamed; existing YAML keeps working.
+- **Docs: `animation` on every card page** that lacked it (20 pages), the
+  time card's options written out for the first time, and the button and
+  climate-mini pages moved from the old `animations` to `animation`.
 - **Compact layouts share their sizes**: a pill is 50px and a row 70px tall in
   the plant, waste, solar battery and dynamic tariff cards.
 

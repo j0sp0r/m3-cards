@@ -63,6 +63,7 @@ entity: cover.living_room
 | `chips` | list | – | Readings and buttons at the foot of the card, as on the appliance card: any entity, its state, its own rules and `tap_action` — an automation to switch on and off, a blocked motor in red. With `hide_unmatched: true` a chip shows only while one of its rules matches |
 | `chip_style` | `pill` \| `tile` | `pill` | How the chips show |
 | `tile_appearance` | `auto` \| `active` \| `inactive` | `auto` | How tiles show themselves, as on the appliance card |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 
 > **No cover integration?** A Home Assistant template cover can bundle two
 > switches into one `cover` entity, unlocking the position/preview features.

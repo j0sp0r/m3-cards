@@ -142,6 +142,7 @@ fan_steps:
 | `scroll_on_expand`, `scroll_duration` | `false`, `240` | An opening card scrolls itself into view, clear of a docked navbar |
 | `fold_when_idle` | `false` | Fold by itself when it is switched off, once |
 | `active_fill` | `false` | While it is on, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
+| `animation` | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 
 ### What it does when things are missing
 

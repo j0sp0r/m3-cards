@@ -126,6 +126,7 @@ default_collapsed: true
 | `collapse_state_entity` | string | – | An `input_boolean` holding the fold, the same on every device |
 | `scroll_on_expand` | boolean | `false` | Scroll the card into view when it unfolds |
 | `glass_background` | boolean | `true` | Frosted glass |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 | `radius` | number | `28` | The card's corner radius |
 
 </details>

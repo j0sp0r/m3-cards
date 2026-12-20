@@ -70,6 +70,7 @@ show_date: true
 | `progress_start` / `progress_end` | string | – | `HH:MM`, e.g. working hours |
 | `secondary_zones` | list | – | `{ label, time_zone }` entries shown as a compact row |
 | `accent_color` / `secondary_color` | string | – | |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 
 Setting `animation: off`, or the system's own reduced-motion preference, stops
 the shapes rather than removing them, switches digits without the pop and makes

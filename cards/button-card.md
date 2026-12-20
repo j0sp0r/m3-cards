@@ -61,7 +61,8 @@ hold_action:
 | `radius` | number (px) | `28` | Card corner radius. In the editor as a preset ("Square" 8px / "Slightly rounded" 16px / "Round" 28px) or freely chosen |
 | `corners` | object | – | Optional per-corner override: `top_left`, `top_right`, `bottom_right`, `bottom_left` (px) — for asymmetric Material 3 Expressive shapes, e.g. a button with only one rounded side |
 | `glass_background` | boolean | `true` | Frosted glass background |
-| `animations` | boolean | `true` | Press animation (slight sink-in on tap); `false` disables all transitions |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
+| `animation` | string | `auto` | Press animation (slight sink-in on tap). `auto` follows the system's reduce-motion setting; `off` stops every transition. The old `animations: false` still works and means `off` |
 | `tap_action` | Action | domain-dependent | Chosen sensibly by default: `automation.trigger`/`script.turn_on`/`scene.turn_on`/`button.press` for the respective domain, `toggle` for light/switch/etc., otherwise `more-info`. `action: sidebar` opens Home Assistant's sidebar |
 | `hold_action` | Action | `more-info` | Action on long-press (on the whole tile) — same as the native tile card |
 | `double_tap_action` | Action | `none` | Action on double-tap (on the whole tile) |

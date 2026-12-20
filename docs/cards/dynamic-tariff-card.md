@@ -116,5 +116,6 @@ service, and fills the message with the window's start, end and average.
 | `name` / `icon` | string | – | Header |
 | `notify_service` / `notify_enabled` / `notify_advance` | – | – | Optional notification when the cheapest window begins (off by default) |
 | `glass_background`, `radius`, `corners`, `card_background`, `text_color`, `secondary_text_color` | – | – | Appearance, as on the other cards |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 
 </details>

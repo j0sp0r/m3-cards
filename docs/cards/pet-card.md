@@ -303,6 +303,7 @@ actions:
 | `detail_mode` | string | `sheet` | `more_info` opens Home Assistant's dialog instead of the M3 detail sheet |
 | `show_header` | boolean | `true` | The header |
 | `glass_background` | boolean | `true` | Frosted glass |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 | `radius` | number | `28` | The card's corner radius |
 
 </details>

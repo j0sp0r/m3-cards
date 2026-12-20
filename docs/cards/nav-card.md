@@ -493,6 +493,7 @@ without a breaking config change.
 | `container_opacity` | `100` | Opacity of the bar, in percent |
 | `blur` | `20` | Backdrop blur in px |
 | `radius` | capsule | Corner radius of the bar. Left unset the ends are fully round whatever the bar's height, which is what the reference bars do; a number fixes it instead. Beware of a value just under half the bar's height (31 px unscaled) — that reads as a squashed capsule rather than as a rounded rectangle |
+| `animation` | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 | `submenu_trigger` | `tap` | `tap` or `hold` |
 | `submenu_style` | `list` | `list` (rows) or `grid` (tiles with the label under the icon, as the sheet's) |
 | `submenu_columns` | `3` | Grid only: tiles per row, 2–5 (fewer when there are fewer entries) |

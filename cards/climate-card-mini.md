@@ -53,10 +53,11 @@ enough. An unavailable sensor drops the segment rather than printing a dash.
 | `target_tap_action` | `edit` \| `more_info` | `edit` | A tap on the target temperature: a field to type the value, or `more_info` for the details as before |
 | `humidity_sensor` | string | – | Where that humidity comes from. Most thermostats report none of their own, so this is usually the room's sensor. Setting it turns the reading on by itself |
 | `glass_background` | boolean | `true` | Frosted glass background (off for solid themes) |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 | `shape_by_state` | boolean | `false` | While the thermostat is on, the corners tighten to the button cards' active shape, and the on/off button turns from a circle into a squircle, as their icon wells do |
 | `power_fill` | `tint` \| `solid` | `tint` | `solid` fills the on/off button with the colour while on, with dark ink, as the button cards' solid icon wells |
 | `active_fill` | boolean | `false` | While it is on, the card takes a wash of the mode's colour, like a lamp's brightness fill on a button card |
-| `animations` | boolean | `true` | Transitions for icon tile/on-off button/stepper; `false` disables them |
+| `animation` | string | `auto` | Transitions for icon tile, on/off button and stepper. `auto` follows the system's reduce-motion setting; `off` stops them. The old `animations: false` still works and means `off` |
 | `unavailable_style` | `dimmed` \| `normal` \| `hidden` | `dimmed` | Display when the entity is `unavailable`/`unknown` |
 | `radius` | number (px) | `28` | Card corner radius (editor offers Square/Slightly rounded/Round/Custom) |
 | `corners` | object | – | Optional per-corner override: `top_left`, `top_right`, `bottom_right`, `bottom_left` (px) |

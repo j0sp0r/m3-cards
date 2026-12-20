@@ -289,6 +289,7 @@ area_picture: banner
 | `folded_sensors` | boolean \| list | `false` | The room at a glance while folded. One kind (e.g. `[temperature]`) sits as a chip beside the name. More than one stay as a row under the header, folded or open; the other chips sit with the tiles and fold away with them. `true` keeps the whole row. Windows and doors show only while one is open. Kinds: `temperature`, `humidity`, `power`, `windows`, `doors`; needs `show_sensors` |
 | `collapse_state_entity` | string | – | An `input_boolean` holding the folded state |
 | `strip_area_name` | boolean | `false` | Remove the room's name from a single device's name. Off because it assumes a convention |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 
 The editor builds tiles from an entity picker — as a button, light, cover, media, compact climate or status card — and each row opens that card's own editor plus a visibility section (entity/state or Jinja2 template), so a nested card is as configurable as it is anywhere else. Any other Lovelace card can be added by hand and gets its own editor too.
 

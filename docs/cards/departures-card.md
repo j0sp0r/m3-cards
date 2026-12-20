@@ -171,6 +171,7 @@ fields:
 | `show_arrival_options` | boolean | `false` | Arrival stops and times for each displayed departure |
 | `name` / `icon` | string | the stop's | Header and hero |
 | `glass_background` | boolean | `true` | Frosted glass |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 | `radius` | number | `28` | The card's corner radius |
 
 A line's colour comes from the integration where it gives one (Berlin

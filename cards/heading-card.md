@@ -136,5 +136,6 @@ collapse_state_entity: input_boolean.media_section_collapsed
 | `scroll_duration` | number | `240` | How long that scroll takes, in milliseconds. `0` jumps straight there. The browser's own smooth scroll picks a duration from the distance and is slower than a tap wants to be, so the card drives it itself |
 | `collapse_memory` | string | `device` | `collapsible` only: where the fold is remembered. `device` keeps it for good, so a card left open is still open next time. `session` keeps it only while the app is running: it follows you around the dashboard and is gone at the next start, so every start shows the overview again. Ignored when `collapse_state_entity` is set — the helper is then the answer |
 | `collapse_state_entity` | string | – | `collapsible` only: an `input_boolean` holding the state |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 
 </details>

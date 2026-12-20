@@ -299,6 +299,7 @@ something.
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message` | — | — | The error notification above. Off until switched on. |
 | `accent_color` | string | the state colour | Pins the card to one colour instead of letting the state pick it. |
 | `text_color`, `secondary_text_color`, `card_background`, `glass_background`, `radius`, `corners`, `card_version` | — | — | The usual shared appearance options. |
+| `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 | `shape_by_state` | boolean | `false` | While it cleans or returns, the corners tighten to the button cards' active radius; off, the card keeps its own |
 | `active_fill` | boolean | `false` | While it cleans or returns, the card takes a wash of its colour, like a lamp's brightness fill on a button card |
 
