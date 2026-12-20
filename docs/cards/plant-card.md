@@ -95,6 +95,7 @@ save it again after adding a sensor.
 | `confirm_watering` | boolean | `true` | Ask before a valve opens |
 | `layout` | `full` \| `row` \| `tile` \| `pill` | `full` | Everything, or a count in a compact size |
 | `expand_on_tap` | boolean | `false` | With a compact layout, a tap opens the full card in place |
+| `expand_mode` | string | `inline` | Where `expand_on_tap` opens the full card: `inline` grows it in place, `sheet` opens it in the bottom sheet so the cards around it stay put (#179) |
 | `tap_action` | action | – | Otherwise what a tap on a compact card does |
 | `ok_color` / `dry_color` / `overdue_color` / `wet_color` | colour | – | The four states; `wet_color` also colours the water button |
 | `name` / `icon` | string | – | Header |

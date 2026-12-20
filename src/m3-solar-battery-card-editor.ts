@@ -35,6 +35,7 @@ const DEFAULTS: Partial<Record<string, unknown>> = {
   show_bar: true,
   layout: "full",
   expand_on_tap: false,
+  expand_mode: "inline",
   show_flow: true,
   show_mppt: true,
   show_forecast: true,
@@ -136,6 +137,7 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
       show_bar: "editor_sb_show_bar",
       layout: "editor_waste_layout",
       expand_on_tap: "editor_waste_expand_on_tap",
+      expand_mode: "editor_expand_mode",
       show_flow: "editor_sb_show_flow",
       show_mppt: "editor_sb_show_mppt",
       show_forecast: "editor_sb_show_forecast",
@@ -390,6 +392,7 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
               {
                 layout: cfg.layout ?? "full",
                 expand_on_tap: cfg.expand_on_tap ?? false,
+                expand_mode: cfg.expand_mode ?? "inline",
               },
               [
                 {
@@ -407,6 +410,22 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
                   },
                 },
                 ...(cfg.layout && cfg.layout !== "full" ? [{ name: "expand_on_tap", selector: { boolean: {} } }] : []),
+                ...(cfg.layout && cfg.layout !== "full" && cfg.expand_on_tap
+                  ? [
+                      {
+            name: "expand_mode",
+            selector: {
+              select: {
+                mode: "dropdown",
+                options: [
+                  { value: "inline", label: this._t("editor_expand_mode_inline") },
+                  { value: "sheet", label: this._t("editor_expand_mode_sheet") },
+                ],
+              },
+            },
+          },
+                    ]
+                  : []),
               ],
             )}
             ${this._form(

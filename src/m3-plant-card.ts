@@ -1,3 +1,4 @@
+import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -107,6 +108,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _morph?: MorphSnapshot;
   private _fold?: { height: number; rows: Set<Element> };
   @state() private _showFull = false;
+  /** `expand_mode: sheet`: the full card in the bottom sheet instead (#179). */
+  private readonly _expandSheet = new ExpandSheet(this, () => this._config);
   @state() private _confirm?: ConfirmRequest;
   @state() private _now = Date.now();
   private _discoverKey?: string;
@@ -683,7 +686,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     // only summarise it.
     const open = () => {
       if (cfg.expand_on_tap || (!cfg.tap_action && !single)) {
-        this._showFull = true;
+        if (opensInSheet(cfg)) void this._expandSheet.open();
+        else this._showFull = true;
         return;
       }
       if (cfg.tap_action) this._run(cfg.tap_action);

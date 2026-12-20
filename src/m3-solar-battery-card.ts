@@ -1,3 +1,4 @@
+import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { springTransition } from "./shared/motion";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -115,6 +116,8 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
   @state() private _barReady = false;
   /** A compact layout opened into the full card by a tap (`expand_on_tap`). */
   @state() private _showFull = false;
+  /** `expand_mode: sheet`: the full card in the bottom sheet instead (#179). */
+  private readonly _expandSheet = new ExpandSheet(this, () => this._config);
   private readonly _ticker = new VisibleTicker(this, (now) => {
     this._now = now;
   });
@@ -421,7 +424,8 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     const status = this._statusText(phase, net);
     const open = () => {
       if (cfg.expand_on_tap) {
-        this._showFull = true;
+        if (opensInSheet(cfg)) void this._expandSheet.open();
+        else this._showFull = true;
         return;
       }
       this._run(cfg.tap_action, cfg.soc);

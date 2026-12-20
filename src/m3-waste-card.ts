@@ -1,3 +1,4 @@
+import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, type PropertyValues, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -80,6 +81,8 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
   @state() private _expanded = false;
   /** A compact layout opened into the full card by a tap (`expand_on_tap`). */
   @state() private _showFull = false;
+  /** `expand_mode: sheet`: the full card in the bottom sheet instead (#179). */
+  private readonly _expandSheet = new ExpandSheet(this, () => this._config);
   @state() private _sessionAck?: string;
   @state() private _now = Date.now();
   @state() private _calendarStreams: WasteStream[] = [];
@@ -632,7 +635,8 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
     // first and leaving the others out of reach.
     const open = (e?: Event) => {
       if (cfg.expand_on_tap) {
-        this._showFull = true;
+        if (opensInSheet(cfg)) void this._expandSheet.open();
+        else this._showFull = true;
         return;
       }
       if (!next) return;

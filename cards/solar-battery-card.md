@@ -124,6 +124,7 @@ expand_on_tap: true
 | `soc` | string | – | State of charge in %. Required |
 | `layout` | `full` \| `row` \| `tile` \| `pill` | `full` | Everything, or only the charge and status in one of three compact sizes. See [Compact sizes](#compact-sizes) |
 | `expand_on_tap` | boolean | `false` | With a compact layout, a tap opens the full card in place and a tap on its header folds it back |
+| `expand_mode` | string | `inline` | Where `expand_on_tap` opens the full card: `inline` grows it in place, `sheet` opens it in the bottom sheet so the cards around it stay put (#179) |
 | `name` / `icon` | string | "Solar battery" / by charge | |
 | `mode` | string | – | An entity whose state (an operating mode) leads the subtitle |
 | `subtitle` | string | – | Fixed text or a template, when there is no `mode` |

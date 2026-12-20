@@ -162,6 +162,22 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
       ...(this._config?.layout && this._config.layout !== "full"
         ? [{ name: "expand_on_tap", selector: { boolean: {} } }]
         : []),
+      ...(this._config?.layout && this._config.layout !== "full" && this._config.expand_on_tap
+        ? [
+            {
+            name: "expand_mode",
+            selector: {
+              select: {
+                mode: "dropdown",
+                options: [
+                  { value: "inline", label: this._t("editor_expand_mode_inline") },
+                  { value: "sheet", label: this._t("editor_expand_mode_sheet") },
+                ],
+              },
+            },
+          },
+          ]
+        : []),
       {
         name: "hero_primary",
         selector: {
@@ -361,6 +377,7 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
       icon: "editor_icon",
       layout: "editor_waste_layout",
       expand_on_tap: "editor_waste_expand_on_tap",
+      expand_mode: "editor_expand_mode",
       hero_primary: "editor_waste_hero_primary",
       show_entity_picture: "editor_waste_show_entity_picture",
       hero_icon: "editor_waste_hero_icon",
@@ -380,6 +397,8 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
     const next = { ...this._config, ...(ev.detail.value as Record<string, unknown>) } as M3WasteCardConfig;
     // The old name goes once the new one is written, so the two cannot disagree.
     if ("max_visible" in (ev.detail.value as object)) delete next.max_rows;
+    // In place is the default: only "sheet" is worth a line in the YAML.
+    if (!next.expand_on_tap || next.expand_mode !== "sheet") delete next.expand_mode;
     this._emit(next);
   }
 
@@ -461,6 +480,7 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
       // stayed empty whatever was picked, though the pick was saved (#167).
       layout: layout === "row" || layout === "tile" || layout === "pill" ? layout : "full",
       expand_on_tap: this._config.expand_on_tap ?? false,
+      expand_mode: this._config.expand_mode ?? "inline",
       hero_primary: this._config.hero_primary ?? "days",
       show_entity_picture: this._config.show_entity_picture ?? false,
       hero_icon: this._config.hero_icon ?? "first",

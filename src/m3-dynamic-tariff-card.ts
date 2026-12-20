@@ -1,3 +1,4 @@
+import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { uses12Hour } from "./shared/ha-time";
 import { customElement, property, state } from "lit/decorators.js";
@@ -119,6 +120,8 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
   @state() private _serviceSlots?: PriceSlot[];
   /** A compact layout opened into the full card (`expand_on_tap`). */
   @state() private _showFull = false;
+  /** `expand_mode: sheet`: the full card in the bottom sheet instead (#179). */
+  private readonly _expandSheet = new ExpandSheet(this, () => this._config);
   private _timer?: number;
   private _serviceTimer?: number;
   private _serviceKey?: string;
@@ -678,7 +681,8 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     const then = c.afterRun !== undefined ? ` · ${this._t("dt_then").replace("{p}", `${this._num(c.afterRun, c.factor, c.decimals)} ${c.unit}`)}` : "";
     const open = () => {
       if (cfg.expand_on_tap) {
-        this._showFull = true;
+        if (opensInSheet(cfg)) void this._expandSheet.open();
+        else this._showFull = true;
         return;
       }
       this._run(cfg.tap_action);

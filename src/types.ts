@@ -2979,6 +2979,8 @@ export interface M3PlantCardConfig extends DetailModeConfig, NotifyConfigBase {
   /** As on the waste and solar battery cards. @default full */
   layout?: "full" | "row" | "tile" | "pill";
   expand_on_tap?: boolean;
+  /** Where `expand_on_tap` opens the full card: in place (default) or in the bottom sheet (#179). */
+  expand_mode?: "inline" | "sheet";
   tap_action?: HaActionConfig;
   name?: string;
   icon?: string;
@@ -3046,6 +3048,8 @@ export interface M3DynamicTariffCardConfig extends DetailModeConfig, NotifyConfi
   /** As on the waste and solar battery cards. @default full */
   layout?: "full" | "row" | "tile" | "pill";
   expand_on_tap?: boolean;
+  /** Where `expand_on_tap` opens the full card: in place (default) or in the bottom sheet (#179). */
+  expand_mode?: "inline" | "sheet";
   tap_action?: HaActionConfig;
   /** The notification: minutes before the cheapest window starts; 0 at the start. */
   notify_advance?: number;
@@ -3166,6 +3170,8 @@ export interface M3WasteCardConfig extends NotifyConfigBase, DetailModeConfig {
    * full card's header folds it back (#166). Off: a tap opens the details.
    */
   expand_on_tap?: boolean;
+  /** Where `expand_on_tap` opens the full card: in place (default) or in the bottom sheet (#179). */
+  expand_mode?: "inline" | "sheet";
   show_timeline?: boolean;
   timeline_days?: number;
   /** Rows shown at once, the rest behind "show more"; 0 = all. The name the
@@ -4699,6 +4705,8 @@ export interface M3SolarBatteryCardConfig extends DetailModeConfig {
   layout?: "full" | "row" | "tile" | "pill";
   /** A compact layout opens into the full card on a tap; a tap on its header folds it back. */
   expand_on_tap?: boolean;
+  /** Where `expand_on_tap` opens the full card: in place (default) or in the bottom sheet (#179). */
+  expand_mode?: "inline" | "sheet";
   name?: string;
   icon?: string;
   /** Fixed text or a template, after the mode. */

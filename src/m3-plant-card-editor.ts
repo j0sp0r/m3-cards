@@ -39,6 +39,7 @@ const DEFAULTS: Record<string, unknown> = {
   confirm_watering: true,
   layout: "full",
   expand_on_tap: false,
+  expand_mode: "inline",
 };
 
 type ColorField = "ok_color" | "dry_color" | "overdue_color" | "wet_color" | "text_color" | "secondary_text_color" | "card_background";
@@ -83,6 +84,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
       for (const k of ["include_area", "exclude_area", "include_floor", "exclude_floor", "include_label", "exclude_label", "exclude_entities"]) delete next[k];
     }
     if (next.layout === undefined) delete next.expand_on_tap;
+    if (!next.expand_on_tap) delete next.expand_mode;
     this._emit(next as unknown as M3PlantCardConfig);
   }
 
@@ -117,6 +119,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
       confirm_watering: "editor_plant_confirm_watering",
       layout: "editor_waste_layout",
       expand_on_tap: "editor_waste_expand_on_tap",
+      expand_mode: "editor_expand_mode",
       notify_service: "editor_notify_service",
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
@@ -194,6 +197,22 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
         },
       },
       ...(c.layout && c.layout !== "full" ? [{ name: "expand_on_tap", selector: { boolean: {} } }] : []),
+      ...(c.layout && c.layout !== "full" && c.expand_on_tap
+        ? [
+            {
+            name: "expand_mode",
+            selector: {
+              select: {
+                mode: "dropdown",
+                options: [
+                  { value: "inline", label: this._t("editor_expand_mode_inline") },
+                  { value: "sheet", label: this._t("editor_expand_mode_sheet") },
+                ],
+              },
+            },
+          },
+          ]
+        : []),
       {
         name: "sort",
         selector: {
@@ -491,6 +510,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
                 icon: c.icon ?? "",
                 layout: c.layout ?? "full",
                 expand_on_tap: c.expand_on_tap ?? false,
+                expand_mode: c.expand_mode ?? "inline",
                 sort: c.sort ?? "thirst",
                 group_by: c.group_by ?? "none",
                 show_environment: c.show_environment !== false,

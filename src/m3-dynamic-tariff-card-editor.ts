@@ -38,6 +38,7 @@ const DEFAULTS: Record<string, unknown> = {
   level_percent: 10,
   layout: "full",
   expand_on_tap: false,
+  expand_mode: "inline",
   notify_advance: 0,
 };
 
@@ -79,6 +80,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
       else next[key] = value;
     }
     if (next.layout === undefined) delete next.expand_on_tap;
+    if (!next.expand_on_tap) delete next.expand_mode;
     if (next.levels !== "fixed") {
       delete next.cheap_below;
       delete next.expensive_above;
@@ -106,6 +108,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
       icon: "editor_icon",
       layout: "editor_waste_layout",
       expand_on_tap: "editor_waste_expand_on_tap",
+      expand_mode: "editor_expand_mode",
       default_view: "editor_dt_default_view",
       cheapest_window: "editor_dt_cheapest_window",
       show_peak: "editor_dt_show_peak",
@@ -172,6 +175,22 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
         },
       },
       ...(c.layout && c.layout !== "full" ? [{ name: "expand_on_tap", selector: { boolean: {} } }] : []),
+      ...(c.layout && c.layout !== "full" && c.expand_on_tap
+        ? [
+            {
+            name: "expand_mode",
+            selector: {
+              select: {
+                mode: "dropdown",
+                options: [
+                  { value: "inline", label: this._t("editor_expand_mode_inline") },
+                  { value: "sheet", label: this._t("editor_expand_mode_sheet") },
+                ],
+              },
+            },
+          },
+          ]
+        : []),
       {
         name: "default_view",
         selector: {
@@ -433,6 +452,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
                 icon: c.icon ?? "",
                 layout: c.layout ?? "full",
                 expand_on_tap: c.expand_on_tap ?? false,
+                expand_mode: c.expand_mode ?? "inline",
                 default_view: c.default_view ?? "today",
                 cheapest_window: c.cheapest_window ?? DEFAULT_DYNAMIC_TARIFF_WINDOW,
                 show_peak: c.show_peak !== false,

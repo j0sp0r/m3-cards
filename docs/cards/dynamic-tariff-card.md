@@ -111,6 +111,7 @@ service, and fills the message with the window's start, end and average.
 | `cheap_color` / `average_color` / `expensive_color` / `negative_color` | colour | – | The four levels |
 | `layout` | `full` \| `row` \| `tile` \| `pill` | `full` | Everything, or the price now in a compact size |
 | `expand_on_tap` | boolean | `false` | With a compact layout, a tap opens the full card in place |
+| `expand_mode` | string | `inline` | Where `expand_on_tap` opens the full card: `inline` grows it in place, `sheet` opens it in the bottom sheet so the cards around it stay put (#179) |
 | `tap_action` | action | – | Otherwise what a tap on a compact card does |
 | `name` / `icon` | string | – | Header |
 | `notify_service` / `notify_enabled` / `notify_advance` | – | – | Optional notification when the cheapest window begins (off by default) |

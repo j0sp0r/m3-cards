@@ -89,7 +89,7 @@ export class M3PopupSheet extends M3SheetBase {
 
   protected renderContent() {
     return html`
-      <div class="header" style=${this.tint}>
+      <div class="header ${this.heading || this.icon ? "" : "bare"}" style=${this.tint}>
         ${this.icon ? html`<div class="icon"><ha-icon icon=${this.icon}></ha-icon></div>` : nothing}
         <div class="title">${this.heading ?? ""}</div>
         <button class="close" @click=${this._close} aria-label=${this.closeLabel}>
@@ -109,6 +109,12 @@ export class M3PopupSheet extends M3SheetBase {
         gap: 12px;
         min-width: 0;
         padding: 0 0 16px;
+      }
+
+      /* No title of its own: a card opened from its compact size (expand_mode:
+         sheet) brings its own header, so the sheet keeps only the close. */
+      .header.bare {
+        padding-bottom: 8px;
       }
 
       .icon {

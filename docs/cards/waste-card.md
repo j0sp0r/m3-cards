@@ -78,6 +78,7 @@ bin alone — a pill that only ever shows the paper — give it just that one.
 | `mode` | `info` \| `reminder` | `info` | Information only, or escalate + acknowledge |
 | `layout` | `full` \| `row` \| `tile` \| `pill` | `full` | Everything, or only the next collection in one of three compact sizes. See [Compact sizes](#compact-sizes) |
 | `expand_on_tap` | boolean | `false` | With a compact layout, a tap opens the full card in place and a tap on its header folds it back, instead of opening the details |
+| `expand_mode` | string | `inline` | Where `expand_on_tap` opens the full card: `inline` grows it in place, `sheet` opens it in the bottom sheet so the cards around it stay put (#179) |
 | `entities` | list | – | Sensors (days-until-collection): id or `{ entity, name, icon, color }` |
 | `calendar_entity` | string | – | A calendar with one event per collection, the event summary naming the bin. Merged with `entities`. |
 | `calendar_events` | list | – | Calendar events by their exact title (`match`, case ignored), renamed (`name`), with an `icon` and `color`, or left out (`hide: true`). Two events given the same name become one bin |

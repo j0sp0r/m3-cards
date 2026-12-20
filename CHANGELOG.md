@@ -8,6 +8,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **`expand_mode: sheet`** for the compact waste, solar battery, plant and
+  dynamic tariff cards: `expand_on_tap` opens the full card in the bottom
+  sheet instead of growing it in place, so the cards around it stay where
+  they are (#179).
 - **Twenty more cards fold to their header** (`collapsible`, off by default,
   switch in the editor's appearance section): battery, calendar, counter,
   energy, multi-graph, NAS, openings, power list, presence, updates, light,
