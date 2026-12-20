@@ -2058,7 +2058,7 @@ const zh: Record<TranslationKey, string> = {
   leak_unreachable: "无法连接",
   leak_status_wet: "漏水",
   leak_status_dry: "干燥",
-  leak_status_unavailable: "暂无",
+  leak_status_unavailable: "—",
   leak_alarm_title: "检测到漏水！",
   leak_alarm_since: "已持续 {t}",
   leak_alarm_multi: "{n} 个传感器受影响",

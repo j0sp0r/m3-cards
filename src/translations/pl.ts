@@ -1708,7 +1708,7 @@ const pl: CustomTranslations = {
   leak_unreachable: "Niedostępny",
   leak_status_wet: "MOKRO",
   leak_status_dry: "sucho",
-  leak_status_unavailable: "brak danych",
+  leak_status_unavailable: "—",
   leak_alarm_title: "Wykryto wodę!",
   leak_alarm_since: "od {t}",
   leak_alarm_multi: "dotyczy {n} czujników",

@@ -1679,7 +1679,7 @@ const ptPt: CustomTranslations = {
   leak_unreachable: "Inacessível",
   leak_status_wet: "MOLHADO",
   leak_status_dry: "seco",
-  leak_status_unavailable: "n/a",
+  leak_status_unavailable: "—",
   leak_alarm_title: "Água detectada!",
   leak_alarm_since: "para {t}",
   leak_alarm_multi: "Sensores {n} afetados",

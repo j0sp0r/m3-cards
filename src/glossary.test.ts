@@ -24,6 +24,9 @@ describe("glossary", () => {
   it("German text says Entität and Aktion", () => {
     expect(offenders(de, (v) => /\bEntit(y|ies)\b|\bService\b/.test(v))).toEqual([]);
   });
+  it("a missing value is a dash, not n/a", () => {
+    expect(offenders({ ...en, ...de }, (v) => /^n\/a$/i.test(v.trim()))).toEqual([]);
+  });
   it("German quotes are typographic", () => {
     expect(offenders(de, (v) => /"[^"{}`]+"/.test(v) && !/[{`]/.test(v))).toEqual([]);
   });

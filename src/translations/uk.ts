@@ -1679,7 +1679,7 @@ const uk: CustomTranslations = {
   leak_unreachable: "Недосяжний",
   leak_status_wet: "ПРОТІКАННЯ",
   leak_status_dry: "сухо",
-  leak_status_unavailable: "н/д",
+  leak_status_unavailable: "—",
   leak_alarm_title: "Виявлено воду!",
   leak_alarm_since: "для {t}",
   leak_alarm_multi: "Спрацювало датчиків: {n}",

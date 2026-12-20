@@ -2069,7 +2069,7 @@ window.m3CardsTranslations = {
     leak_unreachable: "Unreachable",
     leak_status_wet: "WET",
     leak_status_dry: "dry",
-    leak_status_unavailable: "n/a",
+    leak_status_unavailable: "—",
     leak_alarm_title: "Water detected!",
     leak_alarm_since: "for {t}",
     leak_alarm_multi: "{n} sensors affected",

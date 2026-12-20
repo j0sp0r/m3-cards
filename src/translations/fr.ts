@@ -2058,7 +2058,7 @@ const fr: Record<TranslationKey, string> = {
   leak_unreachable: "Injoignable",
   leak_status_wet: "HUMIDE",
   leak_status_dry: "sec",
-  leak_status_unavailable: "n/d",
+  leak_status_unavailable: "—",
   leak_alarm_title: "Eau détectée !",
   leak_alarm_since: "depuis {t}",
   leak_alarm_multi: "{n} capteurs concernés",

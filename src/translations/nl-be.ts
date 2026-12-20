@@ -1572,7 +1572,7 @@ const nlBe: CustomTranslations = {
   leak_unreachable: "Onbereikbaar",
   leak_status_wet: "NAT",
   leak_status_dry: "droog",
-  leak_status_unavailable: "n.v.t.",
+  leak_status_unavailable: "—",
   leak_alarm_title: "Water gedetecteerd!",
   leak_alarm_since: "al {t}",
   leak_alarm_multi: "{n} sensoren getroffen",
