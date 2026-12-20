@@ -569,7 +569,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
         : nothing}
       ${hasAction
         ? html`<button
-            class="action to-${target} ${armed ? "armed" : ""} ${this._holding === target ? "holding" : ""}"
+            class="action m3-keep-motion to-${target} ${armed ? "armed" : ""} ${this._holding === target ? "holding" : ""}"
             ?disabled=${!canSwitch}
             @click=${press.click}
             @pointerdown=${press.down}
@@ -749,7 +749,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
       const press = this._pressHandlers(target);
       return html`
         <button
-          class="seg ${active ? "active" : ""} ${armed ? "armed" : ""} ${this._holding === target ? "holding" : ""}"
+          class="seg m3-keep-motion ${active ? "active" : ""} ${armed ? "armed" : ""} ${this._holding === target ? "holding" : ""}"
           role="radio"
           aria-checked=${String(active)}
           aria-label=${armed ?? label}

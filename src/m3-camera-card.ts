@@ -57,7 +57,7 @@ import {
 } from "./const";
 import { buildCssVars, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
-import { FOLD_EASE_MS, easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
+import { foldEaseMs, easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
 import { ScrollReveal } from "./shared/scroll-reveal";
 import { loadingIndicatorStyles, renderLoadingIndicator } from "./shared/loading-indicator";
 import { sinceParts } from "./shared/appliance";
@@ -1418,7 +1418,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       this._revealTimer = window.setTimeout(() => {
         this._revealTimer = undefined;
         if (!this._folded) reveal(0);
-      }, FOLD_EASE_MS + 40);
+      }, foldEaseMs(this) + 40);
     });
   };
 

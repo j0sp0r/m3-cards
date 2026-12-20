@@ -7,7 +7,7 @@ import {
   ROOM_SCROLL_MAX_MS,
   ROOM_SCROLL_MS,
 } from "../const";
-import { FOLD_EASE_MS, easeFoldHeight } from "./fold-arrow";
+import { foldEaseMs, easeFoldHeight } from "./fold-arrow";
 
 // Bringing a card that has just unfolded into view, above whatever bar is
 // docked over the bottom of the screen. The room card worked this out first;
@@ -213,5 +213,5 @@ export function easeAndReveal(
   if (!opening || !options.scroll) return;
   const go = (growth: number) => reveal.reveal(growth, { duration: options.duration, animate: options.animate });
   go(after - before);
-  window.setTimeout(() => go(0), FOLD_EASE_MS + 40);
+  window.setTimeout(() => go(0), foldEaseMs() + 40);
 }

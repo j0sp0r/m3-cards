@@ -1,3 +1,4 @@
+import { springTransition } from "./shared/motion";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -1004,7 +1005,8 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         inset: 0 auto 0 0;
         border-radius: inherit;
         background-color: var(--sb-fill);
-        transition: width 900ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        /* A reading: it must not overshoot (64 % never shows 70 % on the way). */
+        transition: ${unsafeCSS(springTransition(["width"], "slow-effects"))};
       }
 
       .bar-fill.striped {
@@ -1243,7 +1245,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         max-height: calc(100% - 6px);
         border-radius: 8px;
         background: var(--sb-solar-fill);
-        transition: height 700ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        transition: ${unsafeCSS(springTransition(["height"], "slow-effects"))};
       }
 
       .column-value {

@@ -7,7 +7,8 @@
 // and the blocks inside come in one shortly after the other. Collapsing runs
 // the same way, smaller.
 
-import { STANDARD_EASING, isReducedMotion } from "./animation";
+import { isReducedMotion } from "./animation";
+import { spring } from "./motion";
 
 /** The frame before the switch. */
 export interface MorphSnapshot {
@@ -16,10 +17,8 @@ export interface MorphSnapshot {
   radius: string;
 }
 
-/** How long the frame takes to reach its new shape. Longer than a fold: the change is larger. */
-export const EXPAND_MORPH_MS = 420;
-/** M3's emphasized decelerate: quick out of the tap, a long settle. */
-const EMPHASIZED_DECELERATE = "cubic-bezier(0.05, 0.7, 0.1, 1)";
+// The frame moves on M3's default spatial spring, the blocks fade on the
+// default effects spring (shared/motion.ts).
 const BLOCK_RISE_PX = 10;
 const BLOCK_STAGGER_MS = 30;
 const BLOCK_MAX_STEPS = 6;
@@ -75,16 +74,15 @@ export async function playExpandMorph(root: ParentNode, before: MorphSnapshot | 
   const inner = card.querySelector(".card-inner");
   const ir = inner?.getBoundingClientRect();
   const innerRadius = inner && ir ? visibleRadius(getComputedStyle(inner).borderRadius, ir.width, ir.height) : radius;
-  card.animate([from, to], { duration: EXPAND_MORPH_MS, easing: EMPHASIZED_DECELERATE });
+  const frame = spring("default-spatial", card);
+  const fade = spring("default-effects", card);
+  card.animate([from, to], frame);
 
   // The surface itself is often .card-inner, with its own 999px for a pill:
   // stretched over the growing or shrinking frame, that radius drew an egg
   // while the frame's corners were right. It eases with the frame.
   if (inner instanceof HTMLElement && typeof inner.animate === "function") {
-    inner.animate([{ borderRadius: before.radius }, { borderRadius: innerRadius }], {
-      duration: EXPAND_MORPH_MS,
-      easing: EMPHASIZED_DECELERATE,
-    });
+    inner.animate([{ borderRadius: before.radius }, { borderRadius: innerRadius }], frame);
   }
 
   // The blocks of the new render: each fades in from a little above, in order.
@@ -92,19 +90,14 @@ export async function playExpandMorph(root: ParentNode, before: MorphSnapshot | 
   const growing = r.height > before.height;
   blocks.forEach((block, i) => {
     if (!(block instanceof HTMLElement) || typeof block.animate !== "function") return;
+    // The first block starts with the frame, so the surface is never an
+    // empty shape while it grows. Opacity on the effects spring (it must not
+    // overshoot), the small drop on the spatial one.
+    const delay = Math.min(i, BLOCK_MAX_STEPS) * BLOCK_STAGGER_MS;
+    block.animate([{ opacity: 0 }, { opacity: 1 }], { ...fade, delay, fill: "backwards" });
     block.animate(
-      [
-        { opacity: 0, transform: growing ? `translateY(-${BLOCK_RISE_PX}px)` : "scale(0.96)" },
-        { opacity: 1, transform: "none" },
-      ],
-      {
-        // The first block starts with the frame, so the surface is never
-        // an empty shape while it grows.
-        duration: EXPAND_MORPH_MS * 0.7,
-        delay: Math.min(i, BLOCK_MAX_STEPS) * BLOCK_STAGGER_MS,
-        easing: STANDARD_EASING,
-        fill: "backwards",
-      },
+      [{ transform: growing ? `translateY(-${BLOCK_RISE_PX}px)` : "scale(0.96)" }, { transform: "none" }],
+      { ...frame, delay, fill: "backwards" },
     );
   });
 }

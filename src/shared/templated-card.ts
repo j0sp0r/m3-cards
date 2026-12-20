@@ -4,6 +4,8 @@ import type { HomeAssistant } from "../types";
 import { closeSheetOf, forwardHassToSheet } from "./entity-detail";
 import { attachCardHaptics } from "./card-haptics";
 import { TRANSLATIONS_LOADED_EVENT } from "../localize";
+import { shouldAnimate, type AnimationMode } from "./animation";
+import { applyMotionScheme, syncStill } from "./motion";
 
 // Jinja2 in a card's own config, for every card at once.
 //
@@ -87,6 +89,8 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       // subscriptions closed on the way out.
       if (this._templates.active) this.requestUpdate();
       window.addEventListener(TRANSLATIONS_LOADED_EVENT, this._onTranslations);
+      // A theme with `--m3-motion: standard` gets the standard springs here.
+      applyMotionScheme(this);
       // A light vibration on every tap on a control (shared/card-haptics.ts).
       // `haptics: false` turns it off per card; a card that fires its own
       // haptics sets `ownHaptics` so a tap does not vibrate twice.
@@ -121,6 +125,15 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
     ): void {
       super.requestUpdate(name, oldValue, options, useNewValue, newValue);
       if (name === "hass") forwardHassToSheet(this, (this as unknown as TemplatedCardHost).hass);
+    }
+
+    // Before every render, and no card overrides it (unlike willUpdate, which
+    // a few cards replace without calling super): `animation: off` stops
+    // every CSS transition in the card (shared/motion.ts, syncStill).
+    protected update(changed: PropertyValues): void {
+      const mode = ((this as unknown as TemplatedCardHost)._config as { animation?: AnimationMode } | undefined)?.animation;
+      syncStill(this, !shouldAnimate(mode));
+      super.update(changed);
     }
 
     protected willUpdate(changed: PropertyValues): void {

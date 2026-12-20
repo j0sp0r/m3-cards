@@ -1,6 +1,6 @@
+import { spring, springTransition } from "./motion";
 import { html, css, unsafeCSS, type TemplateResult } from "lit";
-import { HEADING_ARROW, HEADING_ARROW_RADIUS, HEADING_ARROW_RADIUS_COLLAPSED, HEADING_ARROW_TINT, HEADING_COLLAPSE_MS } from "../const";
-import { STANDARD_EASING } from "./animation";
+import { HEADING_ARROW, HEADING_ARROW_RADIUS, HEADING_ARROW_RADIUS_COLLAPSED, HEADING_ARROW_TINT } from "../const";
 import { foregroundOn, tintOn } from "./color-config";
 
 // The chevron that says "this card folds".
@@ -53,13 +53,13 @@ export const foldArrowStyles = css`
     justify-content: center;
     cursor: pointer;
     --mdc-icon-size: 18px;
-    transition: border-radius ${HEADING_COLLAPSE_MS}ms ${unsafeCSS(STANDARD_EASING)};
+    transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
   }
 
   /* The icon turns, not the button — rotating the whole thing would carry the
      square's corners round with it and read as a spin rather than a fold. */
   .m3-fold ha-icon {
-    transition: transform ${HEADING_COLLAPSE_MS}ms ${unsafeCSS(STANDARD_EASING)};
+    transition: ${unsafeCSS(springTransition(["transform"], "fast-spatial"))};
   }
 
   .m3-fold.folded {
@@ -95,7 +95,7 @@ export const pillChevronStyles = css`
     height: 16px;
     margin-left: 2px;
     margin-right: -2px;
-    transition: transform 0.3s ${unsafeCSS(STANDARD_EASING)};
+    transition: ${unsafeCSS(springTransition(["transform"], "fast-spatial"))};
   }
 
   .pill-chevron.open {
@@ -118,8 +118,14 @@ export const pillChevronStyles = css`
   }
 `;
 
-/** How long the card takes to grow or shrink into its folded or open height. */
-export const FOLD_EASE_MS = 320;
+/**
+ * How long the card takes to grow or shrink into its folded or open height:
+ * the settle time of M3's default spatial spring, which the fold moves on
+ * (shared/motion.ts). For timers that wait for the fold to finish.
+ */
+export function foldEaseMs(host?: Element | null): number {
+  return spring("default-spatial", host).duration;
+}
 
 /**
  * Eases a card from the height it had before a fold to the one it has after.
@@ -141,7 +147,7 @@ export function easeFoldHeight(inner: HTMLElement | null, before: number, allowe
       { height: `${before}px`, overflow: "hidden" },
       { height: `${after}px`, overflow: "hidden" },
     ],
-    { duration: FOLD_EASE_MS, easing: STANDARD_EASING },
+    spring("default-spatial", inner),
   );
 }
 
@@ -165,17 +171,12 @@ export function fadeInNewBlocks(inner: HTMLElement | null, before: Set<Element>,
   let index = 0;
   for (const child of Array.from(inner.children)) {
     if (before.has(child) || !(child instanceof HTMLElement) || typeof child.animate !== "function") continue;
+    // Opacity on the effects spring (never overshoots), the drop on the spatial one.
+    const delay = Math.min(index, FOLD_FADE_MAX_STEPS) * FOLD_FADE_STAGGER_MS;
+    child.animate([{ opacity: 0 }, { opacity: 1 }], { ...spring("default-effects", inner), delay, fill: "backwards" });
     child.animate(
-      [
-        { opacity: 0, transform: `translateY(-${FOLD_FADE_RISE}px)` },
-        { opacity: 1, transform: "none" },
-      ],
-      {
-        duration: FOLD_EASE_MS,
-        delay: Math.min(index, FOLD_FADE_MAX_STEPS) * FOLD_FADE_STAGGER_MS,
-        easing: STANDARD_EASING,
-        fill: "backwards",
-      },
+      [{ transform: `translateY(-${FOLD_FADE_RISE}px)` }, { transform: "none" }],
+      { ...spring("default-spatial", inner), delay, fill: "backwards" },
     );
     index++;
   }

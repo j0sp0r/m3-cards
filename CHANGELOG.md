@@ -8,6 +8,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **Motion on M3's springs.** Folding, the compact-to-full expand and the
+  blocks that come in with them now move on Material 3's spring tokens instead
+  of fixed durations: the expressive scheme by default, the standard one for a
+  theme that sets `--m3-motion: standard`. The springs are also published as
+  `--m3-spring-*` custom properties for themes and card styles. Browsers
+  without CSS `linear()` (Safari before 17.2) keep the previous curve.
+- **`animation: off` stops every transition in a card**, and reduced motion
+  does the same: before, some parts (the fold arrow, info chips, the detail
+  sheet) kept moving.
 - **The M3 detail sheet is the default.** A tap that would open Home
   Assistant's more-info dialog now opens the suite's own detail sheet on every
   card, without `detail_mode` set. `detail_mode: more_info` keeps the dialog;
@@ -20,6 +29,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Solar battery card: the bars no longer overshoot** the reading on their
+  way to it.
 - **Button card: `confirmation` is honoured.** An action set to ask first ran
   on the first tap; the card now asks, as the other cards already did. A
   service call with an area, device or label `target` no longer switches the
