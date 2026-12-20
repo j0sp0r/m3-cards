@@ -197,6 +197,29 @@
   .whats-new p { margin: 14px 0 12px; max-width: 900px; font: 400 15px/1.5 "Roboto Flex", Roboto, sans-serif; color: var(--secondary-text-color); }
   .wn-link { display: inline-flex; align-items: center; gap: 4px; color: var(--primary-color); font: 600 14px "Roboto Flex", Roboto, sans-serif; text-decoration: none; --mdc-icon-size: 16px; }
   .wn-link:hover { text-decoration: underline; }
+  .wn-history { max-width: 1500px; margin: -12px auto 24px; box-sizing: border-box; padding: 20px 28px; border-radius: 28px;
+    background: color-mix(in srgb, var(--card-background-color) 70%, transparent); backdrop-filter: blur(16px); }
+  @media (max-width: 600px) { .wn-history { padding: 16px 18px; } }
+  .wn-history h2 { margin: 0 0 12px; font: 700 18px "Roboto Flex", Roboto, sans-serif; }
+  .wn-list { list-style: none; margin: 0; padding: 0; }
+  .wn-item { display: flex; gap: 14px; position: relative; padding-bottom: 14px; }
+  .wn-item:not(:last-child)::before { content: ""; position: absolute; left: 5px; top: 16px; bottom: 0; width: 2px; border-radius: 1px;
+    background: color-mix(in srgb, var(--primary-color) 25%, transparent); }
+  .wn-item[hidden] { display: none; }
+  .wn-dot { flex: none; width: 12px; height: 12px; margin-top: 5px; border-radius: 6px; background: var(--primary-color); }
+  .wn-item-body { min-width: 0; }
+  .wn-item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .wn-version { display: inline-flex; align-items: center; gap: 2px; color: var(--primary-text-color); text-decoration: none;
+    font: 700 16px "Roboto Flex", Roboto, sans-serif; --mdc-icon-size: 14px; }
+  .wn-version ha-icon { color: var(--primary-color); }
+  .wn-version:hover { text-decoration: underline; }
+  .wn-item-meta { font: 500 13px "Roboto Flex", Roboto, sans-serif; color: var(--secondary-text-color); }
+  .wn-item p { margin: 4px 0 0; max-width: 900px; font: 400 14px/1.45 "Roboto Flex", Roboto, sans-serif; color: var(--secondary-text-color); }
+  .wn-more { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 16px; border: none; border-radius: 20px; cursor: pointer;
+    background: color-mix(in srgb, var(--primary-color) 14%, transparent); color: var(--primary-color); font: 600 14px "Roboto Flex", Roboto, sans-serif; --mdc-icon-size: 18px; }
+  .wn-more ha-icon { transition: transform 200ms; }
+  .wn-more.open ha-icon { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { .wn-more ha-icon { transition: none; } }
   @media (max-width: 600px) {
     .whats-new { padding: 18px; gap: 12px; flex-direction: column; }
     .wn-icon { width: 44px; height: 44px; border-radius: 14px; --mdc-icon-size: 24px; }

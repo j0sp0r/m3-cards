@@ -6,7 +6,7 @@ import "./ha-shim.js";
 import { buildHome, NAMES_DE } from "./home.js";
 import { Sim } from "./sim.js";
 import { setupNotifications } from "./notify.js";
-import { WHATS_NEW } from "./whats-new.js";
+import { WHATS_NEW, HISTORY } from "./whats-new.js";
 
 // The released bundle sits next to the page on GitHub Pages; working in the
 // repository, the page takes the local build.
@@ -745,6 +745,60 @@ function whatsNewHead() {
 }
 
 /**
+ * The releases before the latest, newest first: a few days away can mean
+ * several releases missed. Three show; the rest behind a toggle.
+ */
+function whatsNewHistory() {
+  if (!HISTORY.length) return document.createDocumentFragment();
+  const de = sim.language === "de";
+  const SHOWN = 3;
+  const wrap = document.createElement("section");
+  wrap.className = "wn-history";
+  const fmt = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(de ? "de-DE" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const counts = ({ cards, features }) =>
+    [
+      cards ? (de ? `${cards} ${cards === 1 ? "Karte" : "Karten"}` : `${cards} card${cards === 1 ? "" : "s"}`) : "",
+      de ? `${features} Funktionen` : `${features} features`,
+    ].filter(Boolean).join(" · ");
+  wrap.innerHTML = `<h2>${de ? "Frühere Releases" : "Earlier releases"}</h2><ol class="wn-list"></ol>`;
+  const list = wrap.querySelector("ol");
+  HISTORY.forEach((r, i) => {
+    const li = document.createElement("li");
+    li.className = "wn-item";
+    if (i >= SHOWN) li.hidden = true;
+    li.innerHTML = `
+      <div class="wn-dot"></div>
+      <div class="wn-item-body">
+        <div class="wn-item-head">
+          <a class="wn-version" target="_blank" rel="noopener" href="https://github.com/j0sp0r/m3-cards/releases/tag/v${r.version}">${r.version}<ha-icon icon="mdi:arrow-top-right"></ha-icon></a>
+          <span class="wn-item-meta"></span>
+        </div>
+        <p></p>
+      </div>`;
+    li.querySelector(".wn-item-meta").textContent = `${fmt(r.date)} · ${counts(r.counts)}`;
+    li.querySelector("p").textContent = de ? r.summary.de : r.summary.en;
+    list.appendChild(li);
+  });
+  if (HISTORY.length > SHOWN) {
+    const more = document.createElement("button");
+    more.className = "wn-more";
+    const label = (open) =>
+      open ? (de ? "Weniger anzeigen" : "Show fewer") : de ? `Alle ${HISTORY.length} anzeigen` : `Show all ${HISTORY.length}`;
+    let open = false;
+    more.innerHTML = `<span></span><ha-icon icon="mdi:chevron-down"></ha-icon>`;
+    more.querySelector("span").textContent = label(false);
+    more.addEventListener("click", () => {
+      open = !open;
+      list.querySelectorAll(".wn-item").forEach((li, i) => (li.hidden = !open && i >= SHOWN));
+      more.querySelector("span").textContent = label(open);
+      more.classList.toggle("open", open);
+    });
+    wrap.appendChild(more);
+  }
+  return wrap;
+}
+
+/**
  * The bar where its style puts it: a header or an inline segmented bar
  * first in the view, the others last (they position themselves on screen).
  */
@@ -917,7 +971,7 @@ function render(force = false) {
   const groups = views()[key]
     .map(([title, cards]) => ({ title, cards: cards.filter((c) => !isPopup(c)).map((c) => withTitle(c, makeCard(c))) }))
     .filter((g) => g.cards.length);
-  if (key === "new") view.appendChild(whatsNewHead());
+  if (key === "new") view.append(whatsNewHead(), whatsNewHistory());
   view.appendChild(grid);
   view.append(...popups);
   placeNav(view, makeCard(navCard()));

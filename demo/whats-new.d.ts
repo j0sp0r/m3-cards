@@ -6,3 +6,9 @@ export declare const WHATS_NEW: {
   counts: { cards: number; features: number };
   sections: (t: (en: string, de: string) => string, nav: (key: string) => string) => [string, Record<string, unknown>[]][];
 };
+export declare const HISTORY: {
+  version: string;
+  date: string;
+  counts: { cards: number; features: number };
+  summary: { en: string; de: string };
+}[];

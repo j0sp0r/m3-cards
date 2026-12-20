@@ -59,3 +59,101 @@ export const WHATS_NEW = {
     ]],
   ],
 };
+
+/**
+ * Earlier releases, newest first, for the list under the latest one: someone
+ * away for a few days sees what they missed. On a release, move the entry
+ * above into this list before replacing it.
+ */
+export const HISTORY = [
+  {
+    version: "2.19.0",
+    date: "2026-12-16",
+    counts: { cards: 1, features: 18 },
+    summary: {
+      en: "A pet card for feedings, chores, the food stock and smart feeders. The navbar gets a mini player, with a television's remote one swipe from its player. The media card takes buttons of your own, the waste card unfolds on a tap, and the cards speak Simplified Chinese.",
+      de: "Eine Haustierkarte für Fütterungen, Aufgaben, den Futtervorrat und smarte Futterautomaten. Die Navbar bekommt einen Mini-Player, die Fernbedienung des Fernsehers liegt einen Wisch neben seinem Player. Die Medienkarte nimmt eigene Knöpfe, die Müllkarte klappt auf Antippen auf, und die Karten sprechen vereinfachtes Chinesisch.",
+    },
+  },
+  {
+    version: "2.18.0",
+    date: "2026-12-13",
+    counts: { cards: 0, features: 15 },
+    summary: {
+      en: "The printer card can take the appliance card's look, the openings card counts covers, the cover card says since when and takes icon rules and chips. Every card that gathers entities filters by area and floor.",
+      de: "Die Druckerkarte kann wie die Gerätekarte aussehen, die Öffnungskarte zählt Rollläden mit, die Rollladenkarte zeigt, seit wann, und bekommt Symbolregeln und Chips. Jede Karte, die Entitäten sammelt, filtert nach Bereich und Etage.",
+    },
+  },
+  {
+    version: "2.17.0",
+    date: "2026-12-10",
+    counts: { cards: 0, features: 14 },
+    summary: {
+      en: "The media card holds several players: hold it to switch between them and group them. The cost card subtracts what the export earned, the energy usage card shows each grid meter apart, a room category can follow its own entity, and labels filter every card that gathers entities.",
+      de: "Die Medienkarte hält mehrere Player: gedrückt halten, um zwischen ihnen zu wechseln und sie zu koppeln. Die Kostenkarte zieht ab, was die Einspeisung verdient hat, die Verbrauchskarte zeigt jeden Netzzähler einzeln, eine Raumkategorie kann einer eigenen Entität folgen, und Labels filtern jede Karte, die Entitäten sammelt.",
+    },
+  },
+  {
+    version: "2.16.0",
+    date: "2026-12-07",
+    counts: { cards: 1, features: 20 },
+    summary: {
+      en: "Card 66 shows a stop's live departures, the aquarium card is redesigned, and the vacuum comes in four smaller sizes. The media card can play a cassette and send the music to other speakers, the calendar filters and adds events, the energy cards follow the energy dashboard's period, and the battery card shows what is charging.",
+      de: "Karte 66 zeigt die Live-Abfahrten einer Haltestelle, die Aquariumkarte ist neu gestaltet, und den Sauger gibt es in vier kleineren Größen. Die Medienkarte spielt eine Kassette und schickt die Musik an andere Lautsprecher, der Kalender filtert und legt Termine an, die Energiekarten folgen dem Zeitraum des Energie-Dashboards, und die Akkukarte zeigt, was gerade lädt.",
+    },
+  },
+  {
+    version: "2.15.0",
+    date: "2026-12-05",
+    counts: { cards: 2, features: 16 },
+    summary: {
+      en: "Card 64 is the heating at a glance, card 65 the timers of a voice speaker (Home Assistant 2026.12), and there is a badge for the top of a view. A light's tile can be its own brightness slider, sideways or upwards, a media card just a volume control, the vacuum shows how far it has got, and the camera zooms in full screen.",
+      de: "Karte 64 zeigt die Heizung auf einen Blick, Karte 65 die Timer eines Sprachlautsprechers (Home Assistant 2026.12), und es gibt ein Badge für den Kopf einer Ansicht. Die Kachel einer Lampe kann ihr eigener Helligkeitsregler sein, seitlich oder nach oben, die Medienkarte nur eine Lautstärkeregelung, der Sauger zeigt, wie weit er ist, und die Kamera zoomt im Vollbild.",
+    },
+  },
+  {
+    version: "2.14.0",
+    date: "2026-12-01",
+    counts: { cards: 1, features: 6 },
+    summary: {
+      en: "Card 63 is a compact cover card. A camera can open two doors, the weather card colours its icons by the weather and knows night from the sun, the light card can drop its slider handle while off, and the detail card tells how long each state lasted.",
+      de: "Karte 63 ist eine kompakte Rollladenkarte. Eine Kamera kann zwei Türen öffnen, die Wetterkarte färbt ihre Symbole nach dem Wetter und kennt die Nacht von der Sonne, die Lichtkarte kann ihren Reglergriff ausblenden, solange sie aus ist, und die Detail-Karte sagt, wie lange jeder Zustand dauerte.",
+    },
+  },
+  {
+    version: "2.13.0",
+    date: "2026-12-01",
+    counts: { cards: 2, features: 12 },
+    summary: {
+      en: "Locks and doorbells get cards of their own: card 61 is a doorbell without video, card 62 shows door locks — one or several, with a keypad for a code. Cards can now square off and fill with their colour while on, more of them fold, the keypad is M3 Expressive, and the cards speak Polish and European Portuguese.",
+      de: "Schlösser und Türklingeln bekommen eigene Karten: Karte 61 ist eine Klingel ohne Video, Karte 62 zeigt Türschlösser — eins oder mehrere, mit Tastenfeld für einen Code. Karten können jetzt eckiger und farbig werden, solange sie an sind, mehr von ihnen klappen ein, das Tastenfeld ist M3 Expressive, und die Karten sprechen Polnisch und europäisches Portugiesisch.",
+    },
+  },
+  {
+    version: "2.12.0",
+    date: "2026-11-27",
+    counts: { cards: 1, features: 9 },
+    summary: {
+      en: "Cameras and doorbells: card 60 shows any camera, rings with the doorbell and opens the door with a slide or a lock that springs open and shuts again. Bins fit in a row, a tile or a pill, a folded room still shows its sensors, and the cards now speak Dutch as well.",
+      de: "Kameras und Türklingeln: Karte 60 zeigt jede Kamera, klingelt mit der Türklingel und öffnet die Tür per Schieber oder mit einem Schloss, das aufspringt und wieder zufällt. Die Müllabfuhr passt in eine Zeile, eine Kachel oder eine Pille, ein eingeklappter Raum zeigt weiter seine Sensoren, und die Karten sprechen jetzt auch Niederländisch.",
+    },
+  },
+  {
+    version: "2.11.0",
+    date: "2026-11-24",
+    counts: { cards: 0, features: 5 },
+    summary: {
+      en: "Navigation in motion: a tap slides the page over the way a swipe does, and the nav bar's pill can spring or stretch to the new entry, at a pace you set. Ukrainian joins German and English, and this live demo opens with it. Tap an entry in the bars below: all three pills move at once, each its own way, and the page stays.",
+      de: "Navigation in Bewegung: Ein Tipp schiebt die Seite herüber wie ein Wischen, und die Pille der Navbar federt oder dehnt sich zum neuen Eintrag, im Tempo deiner Wahl. Ukrainisch kommt zu Deutsch und Englisch dazu, und diese Live-Demo startet mit dem Release. Tipp unten einen Eintrag an: Alle drei Pillen wandern gleichzeitig, jede auf ihre Art, und die Seite bleibt.",
+    },
+  },
+  {
+    version: "2.10.0",
+    date: "2026-11-23",
+    counts: { cards: 1, features: 4 },
+    summary: {
+      en: "A new card for the home network — the router and every device on it, with the ones that need a look lit up. The detail card draws a second sensor and shows the peaks its curve smooths away; chips go frameless, the weather card takes decimals and a room card can keep to the devices you name.",
+      de: "Eine neue Karte fürs Heimnetz — der Router und jedes Gerät darin, auffällige hervorgehoben. Die Detailkarte zeichnet einen zweiten Sensor und zeigt die Spitzen, die ihre Kurve glättet; Chips gehen ohne Rahmen, die Wetterkarte kann Nachkommastellen und eine Raumkarte sich auf genannte Geräte beschränken.",
+    },
+  },
+];
