@@ -1043,7 +1043,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         font-family: inherit;
         color: var(--m3t-text);
         border-radius: ${TODO_INPUT_RADIUS}px;
-        background: color-mix(in srgb, var(--primary-text-color) 7%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         transition:
           border-radius 300ms ${EASING},
           background 300ms ${EASING};
@@ -1051,7 +1051,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .todo-input.focused {
         border-radius: ${TODO_INPUT_RADIUS_FOCUS}px;
-        background: color-mix(in srgb, var(--primary-text-color) 11%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
       }
 
       .card-inner.no-animations .todo-input {
@@ -1118,7 +1118,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         cursor: pointer;
         user-select: none;
         color: var(--m3t-text);
-        background: color-mix(in srgb, var(--primary-text-color) 7%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         transition:
           border-radius ${TODO_QUICK_MORPH_MS}ms ${EASING},
           background ${TODO_QUICK_MORPH_MS}ms ${EASING};
@@ -1160,7 +1160,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         box-sizing: border-box;
         border-radius: ${TODO_ROW_RADIUS}px;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
       }
 
       .row.pulse {
@@ -1170,7 +1170,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
       @keyframes pulse {
         0%,
         100% {
-          background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+          background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         }
         30% {
           background: var(--m3t-accent-tint);
@@ -1297,7 +1297,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         box-sizing: border-box;
         border-radius: ${TODO_TOGGLE_RADIUS}px;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         transition: border-radius ${TODO_CHECK_MORPH_MS}ms ${EASING};
       }
 

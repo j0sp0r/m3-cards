@@ -35,6 +35,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **Surfaces step through four named levels** instead of fifteen
+  percentages: `--m3-tone-low` (4 %), `--m3-tone` (6 %), `--m3-tone-high`
+  (8 %) and `--m3-tone-highest` (12 %). Rows, wells and chips that were a
+  shade apart now match, and a theme can set any level for every card at once.
+
 - **One word per concept** (`docs/GLOSSARY.md`, checked by a test): German
   says „An“ for on, „Entität“, „Aktion“ instead of Service, „z. B.“,
   „anzeigen“ and typographic quotes; English is US English throughout

@@ -713,7 +713,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         box-sizing: border-box;
         cursor: pointer;
         opacity: 0.7;
-        background: color-mix(in srgb, var(--primary-text-color) 4%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
       }
 
       .compact-row:focus-visible {

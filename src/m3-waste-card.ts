@@ -910,7 +910,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         font-size: 12px;
         font-weight: 600;
-        background: color-mix(in srgb, var(--primary-text-color) 10%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-secondary-text);
       }
       .ack-btn {
@@ -920,7 +920,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         border: none;
         border-radius: 23px;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 12%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
         align-items: center;
@@ -955,7 +955,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: 3px;
         transform: translateY(-50%);
         border-radius: 2px;
-        background: color-mix(in srgb, var(--primary-text-color) 12%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
       }
       .tl-dot {
         position: absolute;
@@ -1030,7 +1030,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         border: none;
         border-radius: 14px;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-secondary-text);
         display: flex;
         align-items: center;
@@ -1130,7 +1130,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         font-weight: 700;
         white-space: nowrap;
         color: var(--m3p-text);
-        background: color-mix(in srgb, var(--primary-text-color) 9%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       }
       .c-ack {
         flex-shrink: 0;
@@ -1142,7 +1142,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         align-items: center;
         justify-content: center;
-        background: color-mix(in srgb, var(--primary-text-color) 12%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         transition: border-radius 0.3s ease, background 0.3s ease;
       }

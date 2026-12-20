@@ -1494,7 +1494,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       "m3p-text": textColorCss,
       "m3p-icon-bg": stateColor
         ? `color-mix(in srgb, ${stateColor} 26%, transparent)`
-        : "color-mix(in srgb, var(--primary-text-color) 9%, transparent)",
+        : "color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent)",
       "m3p-icon-color": stateColor ?? textColorCss,
       // live_button_color (#105): the Watch live button's fill and its ink.
       "cam-live": cfg.live_button_color ? resolveThemeColor(cfg.live_button_color) : undefined,
@@ -2235,7 +2235,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         font-size: 13px;
         font-weight: 600;
         white-space: nowrap;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
       }
       .battery ha-icon {
         --mdc-icon-size: 18px;
@@ -2276,7 +2276,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         position: relative;
         aspect-ratio: 16 / 9;
         overflow: hidden;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
       }
       .stage:fullscreen {
         border-radius: 0 !important;
@@ -2537,7 +2537,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         color: var(--cam-live-ink, #1c1c1c);
       }
       .primary.on {
-        background: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent);
         color: var(--cam-text);
       }
       .tonal {
@@ -2557,10 +2557,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         align-items: center;
         justify-content: center;
         color: var(--cam-text);
-        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
       }
       .round:hover {
-        background: color-mix(in srgb, var(--primary-text-color) 13%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent);
       }
       .round.on {
         background: ${unsafeCSS(CAMERA_PERSON_COLOR)};
@@ -2584,7 +2584,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         gap: 2px;
         padding: 6px;
         border-radius: 50%;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
       }
       .pad-button {
         width: 44px;
@@ -2597,7 +2597,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         justify-content: center;
         cursor: pointer;
         color: var(--cam-text);
-        background: color-mix(in srgb, var(--primary-text-color) 9%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
         --mdc-icon-size: 26px;
         touch-action: none;
         user-select: none;
@@ -2615,7 +2615,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         height: 14px;
         margin: auto;
         border-radius: 50%;
-        background: color-mix(in srgb, var(--primary-text-color) 14%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent);
       }
       .presets {
         flex: 1 1 0;
@@ -2649,7 +2649,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         font-weight: 700;
         cursor: pointer;
         color: var(--cam-text);
-        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
         -webkit-tap-highlight-color: transparent;
         transition: border-radius 200ms ${unsafeCSS(STANDARD_EASING)}, background 200ms ease;
         overflow: hidden;
@@ -2660,7 +2660,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: 12px;
       }
       .preset:hover {
-        background: color-mix(in srgb, var(--primary-text-color) 13%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent);
       }
       .preset.active {
         background: ${unsafeCSS(CAMERA_PERSON_COLOR)};

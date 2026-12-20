@@ -872,7 +872,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         font-size: 14px;
         font-weight: 600;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
         color: var(--dt-text, var(--primary-text-color));
         --mdc-icon-size: 18px;
         transition: border-radius 200ms cubic-bezier(0.2, 0, 0, 1), background 200ms;

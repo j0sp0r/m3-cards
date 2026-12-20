@@ -1039,7 +1039,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         cursor: pointer;
         user-select: none;
         color: var(--m3ti-secondary-text);
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         transition: background 200ms ${EASING};
       }
 
@@ -1054,7 +1054,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .step-btn:active {
-        background: color-mix(in srgb, var(--primary-text-color) 14%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
       }
 
       .step-btn ha-icon {
@@ -1076,7 +1076,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
            not twitch as you step through it. */
         font-variant-numeric: tabular-nums;
         color: var(--m3ti-text);
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         transition:
           background 200ms ${EASING},
           color 200ms ${EASING};
@@ -1132,7 +1132,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         font-size: 12px;
         font-weight: 700;
         color: var(--m3ti-secondary-text);
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         transition:
           border-radius 250ms ${EASING},
           background 250ms ${EASING},
@@ -1155,7 +1155,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         gap: 4px;
         height: ${TIME_WHEEL_HEIGHT}px;
         border-radius: ${TIME_WHEEL_RADIUS}px;
-        background: color-mix(in srgb, var(--primary-text-color) 5%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
         overflow: hidden;
       }
 
@@ -1260,7 +1260,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         cursor: pointer;
         user-select: none;
         color: var(--m3ti-secondary-text);
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       }
 
       .nudge.minus {
@@ -1321,7 +1321,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--m3ti-text);
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         transition:
           border-radius 250ms ${EASING},
           background 250ms ${EASING},
@@ -1360,7 +1360,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         user-select: none;
         /* Resting state reads as a label, not a button: nothing to press yet. */
         color: color-mix(in srgb, var(--m3ti-text) 40%, var(--ha-card-background, var(--card-background-color)));
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         transition:
           border-radius ${TIME_APPLY_MORPH_MS}ms ${EASING},
           background 250ms ${EASING},
@@ -1389,7 +1389,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         justify-content: center;
         cursor: pointer;
         color: var(--m3ti-secondary-text);
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       }
 
       .revert ha-icon {

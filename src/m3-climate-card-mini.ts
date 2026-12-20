@@ -801,7 +801,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
       font-size: 18px;
       font-weight: 500;
       color: var(--primary-text-color);
-      background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -838,7 +838,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
       align-items: center;
       justify-content: center;
       border-radius: 8px;
-      background: color-mix(in srgb, var(--primary-text-color) 4%, var(--ha-card-background, var(--card-background-color)));
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
       text-align: center;
       font-size: 16px;
       font-weight: 700;
@@ -867,7 +867,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
       align-items: center;
       justify-content: center;
       border-radius: 8px;
-      background: color-mix(in srgb, var(--primary-text-color) 4%, var(--ha-card-background, var(--card-background-color)));
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
       font-family: inherit;
       font-size: 15px;
       font-weight: 700;

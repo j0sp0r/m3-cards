@@ -722,7 +722,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .split-seg.empty {
         flex: 1;
-        background: color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent);
       }
       .tiles {
         display: grid;
@@ -732,7 +732,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       .tile {
         padding: 12px 14px;
         border-radius: 18px;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         cursor: pointer;
       }
       .tile-name {

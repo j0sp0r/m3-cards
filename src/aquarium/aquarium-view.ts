@@ -1079,7 +1079,7 @@ export class M3AquariumView extends LitElement {
       .day-track {
         left: 0;
         right: 0;
-        background: color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent);
       }
       .seg.night {
         opacity: 0.35;
@@ -1088,7 +1088,7 @@ export class M3AquariumView extends LitElement {
         opacity: 0.85;
       }
       .seg.gap {
-        background: color-mix(in srgb, var(--primary-text-color) 10%, transparent) !important;
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent) !important;
         border-radius: 0;
       }
       .seg.co2 {

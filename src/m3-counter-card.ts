@@ -811,7 +811,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         cursor: pointer;
         opacity: 0.7;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         transition: opacity 200ms ease;
       }
 
@@ -844,7 +844,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         font-family: inherit;
         font-variant-numeric: tabular-nums;
         color: var(--m3p-text, var(--primary-text-color));
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       }
 
       .adjust-btn {
@@ -858,7 +858,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         font-weight: 600;
         cursor: pointer;
         color: var(--primary-text-color);
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       }
 
       .adjust-btn.save {

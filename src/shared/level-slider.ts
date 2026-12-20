@@ -302,7 +302,7 @@ export const levelSliderStyles = css`
   .level-rest {
     left: calc(var(--level-x) + ${LEVEL_TRACK_GAP}px);
     right: 0;
-    background: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+    background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent);
   }
 
   .level-stops {

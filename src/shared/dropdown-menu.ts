@@ -369,7 +369,7 @@ export class M3DropdownMenu extends LitElement {
     }
 
     .item:hover {
-      background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
     }
 
     .item:focus-visible {

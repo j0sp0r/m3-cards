@@ -661,7 +661,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
         font-weight: 700;
       }
       .range-pill.neutral {
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-secondary-text);
       }
       .dial {

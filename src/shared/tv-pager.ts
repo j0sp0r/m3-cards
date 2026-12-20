@@ -127,7 +127,7 @@ export class M3TvPager extends LitElement {
       padding: 4px;
       margin-bottom: 12px;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
     }
     .tabs button {
       flex: 1;

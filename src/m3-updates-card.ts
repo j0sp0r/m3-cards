@@ -1025,7 +1025,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         height: ${UPDATES_ROW_HEIGHT}px;
         border-radius: ${UPDATES_ROW_RADIUS}px;
         padding: 0 12px;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         cursor: pointer;
         min-width: 0;
       }
@@ -1089,7 +1089,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         height: ${UPDATES_TOGGLE_HEIGHT}px;
         border-radius: ${UPDATES_TOGGLE_RADIUS}px;
         border: none;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
         align-items: center;
@@ -1138,7 +1138,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         height: 30px;
         border: none;
         border-radius: 11px;
-        background: color-mix(in srgb, var(--primary-text-color) 10%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
         align-items: center;
@@ -1182,7 +1182,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         height: ${UPDATES_COMPACT_ROW_HEIGHT}px;
         border-radius: ${UPDATES_COMPACT_ROW_RADIUS}px;
         padding: 0 12px;
-        background: color-mix(in srgb, var(--primary-text-color) 4%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
         cursor: pointer;
         min-width: 0;
       }
@@ -1219,7 +1219,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         height: ${UPDATES_COMPACT_ROW_HEIGHT}px;
         border: none;
         border-radius: ${UPDATES_TOGGLE_RADIUS}px;
-        background: color-mix(in srgb, var(--primary-text-color) 5%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
         font-size: 12px;
         font-family: inherit;
         opacity: 0.6;

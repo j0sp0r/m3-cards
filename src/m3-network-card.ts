@@ -985,7 +985,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         min-width: 0;
         padding: 10px 12px;
         border-radius: 16px;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
       }
       .tlabel {
         display: flex;
@@ -1032,7 +1032,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         border-radius: 15px;
         font-size: 13px;
         font-weight: 600;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         color: var(--nw-secondary, var(--secondary-text-color));
         --mdc-icon-size: 16px;
       }
@@ -1091,7 +1091,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         height: 44px;
         padding: 0 6px 0 14px;
         border-radius: 22px;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         color: var(--nw-secondary, var(--secondary-text-color));
         --mdc-icon-size: 20px;
       }
@@ -1169,7 +1169,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         padding: 8px 8px 8px 10px;
         box-sizing: border-box;
         border-radius: var(--nw-row-r-in);
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         cursor: pointer;
         transition: border-radius 200ms ease;
         -webkit-tap-highlight-color: transparent;
@@ -1196,7 +1196,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         border-radius: var(--nw-icon-r);
         display: grid;
         place-items: center;
-        background: var(--m3-icon-background, color-mix(in srgb, var(--primary-text-color) 9%, var(--ha-card-background, var(--card-background-color))));
+        background: var(--m3-icon-background, color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color))));
         color: var(--nw-text, var(--primary-text-color));
         --mdc-icon-size: 22px;
       }

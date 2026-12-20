@@ -759,7 +759,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
         height: ${TOP_CONSUMERS_REST_ROW_HEIGHT}px;
         border-radius: ${TOP_CONSUMERS_REST_ROW_RADIUS}px;
         border: none;
-        background: color-mix(in srgb, var(--primary-text-color) 5%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
         align-items: center;

@@ -585,7 +585,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
         height: ${POWER_LIST_TOGGLE_HEIGHT}px;
         border-radius: ${POWER_LIST_TOGGLE_RADIUS}px;
         border: none;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
         align-items: center;

@@ -956,7 +956,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         flex: 1;
         border: none;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
         align-items: center;
@@ -1018,7 +1018,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         right: 0;
         height: 12px;
         border-radius: 6px;
-        background: color-mix(in srgb, var(--primary-text-color) 12%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
       }
       .slider-fill {
         position: absolute;
@@ -1066,7 +1066,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: 40px;
         border: none;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
         align-items: center;
@@ -1095,7 +1095,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: 54px;
         border: none;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
         align-items: center;
@@ -1132,7 +1132,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         align-items: center;
         gap: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         overflow: hidden;
       }
       .grp-row.dimmed {

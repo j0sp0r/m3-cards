@@ -700,7 +700,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         gap: ${USAGE_SEGMENT_GAP}px;
         padding: ${USAGE_SEGMENT_PAD}px;
         border-radius: ${USAGE_SEGMENT_RADIUS}px;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
       }
       .seg-btn {
         flex: 1;
@@ -922,7 +922,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         min-height: 46px;
         padding: 0 14px;
         border-radius: 6px;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
       }
       .trow:first-child {
         border-top-left-radius: 18px;

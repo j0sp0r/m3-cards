@@ -743,7 +743,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         gap: 2px;
         padding: ${NAS_TILE_PADDING}px 6px;
         border-radius: ${NAS_TILE_RADIUS}px;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         min-width: 0;
       }
 
@@ -837,7 +837,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         height: 36px;
         border-radius: 14px;
         padding: 0 12px;
-        background: color-mix(in srgb, var(--primary-text-color) 5%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
         cursor: pointer;
         min-width: 0;
       }

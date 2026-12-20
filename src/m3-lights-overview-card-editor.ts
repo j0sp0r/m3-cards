@@ -762,7 +762,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
         height: 40px;
         border: none;
         border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
         color: var(--primary-text-color);
         cursor: pointer;
         display: flex;
@@ -775,7 +775,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
         height: 40px;
         border: none;
         border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
         color: var(--primary-text-color);
         cursor: pointer;
         display: flex;

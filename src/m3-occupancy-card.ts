@@ -638,7 +638,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
         border: none;
         background: color-mix(
           in srgb,
-          var(--primary-text-color) 7%,
+          var(--primary-text-color) var(--m3-tone, 6%),
           var(--ha-card-background, var(--card-background-color))
         );
         color: var(--m3p-secondary-text);

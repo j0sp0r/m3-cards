@@ -1247,7 +1247,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .comparison-chip.neutral {
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-secondary-text);
       }
 
@@ -1318,7 +1318,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         font-size: 11px;
         font-weight: 700;
         color: var(--m3p-text);
-        background: color-mix(in srgb, var(--primary-text-color) 12%, var(--card-background-color, #1c1c1c) 88%);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--card-background-color, #1c1c1c) 88%);
         pointer-events: none;
         z-index: 1;
       }

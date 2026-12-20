@@ -1065,7 +1065,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         height: 30px;
         padding: 0 10px;
         border-radius: ${WEATHER_CHIP_RADIUS}px;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
         align-items: center;
@@ -1321,7 +1321,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       .day-row {
         height: ${WEATHER_DAY_ROW_HEIGHT}px;
         border-radius: ${WEATHER_DAY_ROW_RADIUS}px;
-        background: color-mix(in srgb, var(--primary-text-color) 5%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
         display: flex;
         align-items: center;
         gap: 10px;
@@ -1381,7 +1381,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         flex: 1;
         height: 4px;
         border-radius: 2px;
-        background: color-mix(in srgb, var(--primary-text-color) 10%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
       }
 
       .day-fill {

@@ -251,7 +251,7 @@ export const notifyStyles = css`
   }
 
   .notify-state.inactive {
-    background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+    background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
     color: var(--secondary-text-color, var(--primary-text-color));
   }
 

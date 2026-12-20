@@ -487,7 +487,7 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
         padding: 8px;
         margin-top: 8px;
         border-radius: 12px;
-        background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), transparent);
       }
 
       .list-item ha-form {

@@ -1381,7 +1381,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         margin-top: 6px;
         height: 10px;
         border-radius: 5px;
-        background: color-mix(in srgb, var(--primary-text-color) 10%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
         overflow: hidden;
       }
 

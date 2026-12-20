@@ -863,7 +863,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         background: var(--av-crit-row);
       }
       .row.stale {
-        background: color-mix(in srgb, var(--primary-text-color) 7%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
       }
       .row:active {
         border-radius: var(--av-row-r);
@@ -885,7 +885,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         color: var(--av-crit-fg, var(--av-crit));
       }
       .row.stale .ricon {
-        background: var(--m3-icon-background, color-mix(in srgb, var(--primary-text-color) 12%, var(--ha-card-background, var(--card-background-color))));
+        background: var(--m3-icon-background, color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color))));
         color: var(--av-secondary, var(--secondary-text-color));
       }
       .badge {
@@ -987,7 +987,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 7%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         color: var(--av-secondary, var(--secondary-text-color));
         --mdc-icon-size: 18px;
       }
@@ -1017,7 +1017,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         min-height: 44px;
         padding: 0 4px 0 12px;
         border-radius: 14px;
-        background: color-mix(in srgb, var(--primary-text-color) 5%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
         color: var(--av-secondary, var(--secondary-text-color));
         --mdc-icon-size: 18px;
       }

@@ -156,7 +156,7 @@ export const listRowStyles = css`
     overflow: hidden;
     cursor: pointer;
     box-sizing: border-box;
-    background: var(--lr-row-bg, color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color))));
+    background: var(--lr-row-bg, color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color))));
     transition: border-radius 350ms ${EASING};
   }
 

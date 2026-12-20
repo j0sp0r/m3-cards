@@ -731,7 +731,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         border: none;
         border-radius: 28px;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 10%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         display: flex;
         align-items: center;
@@ -808,7 +808,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         border: none;
         border-radius: 14px;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-secondary-text);
         display: flex;
         align-items: center;

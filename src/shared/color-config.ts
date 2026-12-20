@@ -12,6 +12,36 @@ import type { Rgb } from "./contrast";
 import { CARD_SURFACE_CSS, SUPPORTS_COLOR_MIX } from "./css-support";
 import { cssValue } from "./css-safe";
 
+/**
+ * The neutral surface levels: how much of the text colour is mixed into a
+ * surface that sits on the card. M3 names its container tones (lowest … highest)
+ * instead of letting every component pick a percentage; these are those steps.
+ * Each is a CSS custom property with its default, so a theme can set
+ * `--m3-tone-high: 10%` and every row, well and chip at that level follows.
+ *
+ * In CSS, mix with whatever the surface sits on, as before:
+ *   color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent)
+ *
+ * - low:     the quietest fill, a step off the card (wells behind a group)
+ * - tone:    a resting control or chip
+ * - high:    rows and tiles — the most common level
+ * - highest: a selected, raised or pressed surface
+ *
+ * Lines (borders, dividers, stripes) are not surfaces and keep their own
+ * values. `src/shared/surface-tones.test.ts` keeps free percentages out.
+ */
+export const SURFACE_TONE = {
+  low: "var(--m3-tone-low, 4%)",
+  tone: "var(--m3-tone, 6%)",
+  high: "var(--m3-tone-high, 8%)",
+  highest: "var(--m3-tone-highest, 12%)",
+} as const;
+
+/** A neutral surface at one of the named levels, mixed onto `base`. */
+export function surfaceTone(level: keyof typeof SURFACE_TONE, base = "transparent"): string {
+  return `color-mix(in srgb, var(--primary-text-color) ${SURFACE_TONE[level]}, ${base})`;
+}
+
 // Resolves a config color value against the curated HA/tile-card token list
 // (e.g. "red", "primary"); anything not found is used verbatim as a CSS
 // color (hex, rgb(), var(...), color-mix(...), ...).

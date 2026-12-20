@@ -839,7 +839,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
         min-width: 0;
         height: ${SUPPLY_DOT_HEIGHT}px;
         border-radius: ${SUPPLY_DOT_RADIUS}px;
-        background: color-mix(in srgb, var(--primary-text-color) 9%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         transition: background 300ms ${EASING};
       }
 
@@ -863,7 +863,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
         position: relative;
         height: ${SUPPLY_BAR_HEIGHT}px;
         border-radius: ${SUPPLY_BAR_RADIUS}px;
-        background: color-mix(in srgb, var(--primary-text-color) 9%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         overflow: hidden;
       }
 
@@ -926,7 +926,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
         cursor: pointer;
         user-select: none;
         color: var(--m3s-text);
-        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         transition: transform 150ms ${EASING};
       }
 

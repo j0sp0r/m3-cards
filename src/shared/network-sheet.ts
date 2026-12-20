@@ -290,7 +290,7 @@ export class M3NetworkSheet extends M3SheetBase {
         min-height: 46px;
         padding: 0 14px;
         border-radius: 6px;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
       }
       .fact:first-child {
         border-top-left-radius: 18px;
@@ -367,7 +367,7 @@ export class M3NetworkSheet extends M3SheetBase {
         height: 48px;
         border-radius: 14px;
         border: 1px solid color-mix(in srgb, var(--primary-text-color) 22%, transparent);
-        background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), transparent);
         color: var(--primary-text-color);
         font: inherit;
         font-size: 15px;

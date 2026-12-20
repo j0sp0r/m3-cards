@@ -3762,7 +3762,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         width: ${MEDIA_MUTE_BTN_HEIGHT}px;
         border: none;
         border-radius: 20px;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-secondary-text);
         cursor: pointer;
         display: flex;
@@ -3792,7 +3792,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: ${MEDIA_MUTE_BTN_HEIGHT}px;
         border: none;
         border-radius: 20px;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         cursor: pointer;
         display: flex;
@@ -4161,7 +4161,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding: 0 12px;
         border: none;
         border-radius: 15px;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
         font-size: 12px;
         font-family: inherit;

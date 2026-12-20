@@ -1744,7 +1744,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       border-radius: 16px;
       font-size: 13px;
       font-weight: 500;
-      background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       color: var(--primary-text-color);
     }
 
@@ -1784,7 +1784,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       justify-content: center;
       border: none;
       border-radius: 26px;
-      background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       color: var(--primary-text-color);
       cursor: pointer;
       padding: 0;
@@ -1904,7 +1904,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       padding: 0 10px 0 12px;
       border: none;
       border-radius: 14px;
-      background: color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
       color: var(--primary-text-color);
       font: inherit;
       font-size: 13px;
@@ -1915,7 +1915,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     }
 
     .air-button:hover:not([disabled]) {
-      background: color-mix(in srgb, var(--primary-text-color) 11%, transparent);
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent);
     }
 
     .air-button[aria-expanded="true"] {
@@ -1979,7 +1979,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       gap: 6px;
       padding: 0 14px;
       border-radius: 18px;
-      background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       color: var(--primary-text-color);
       font-size: 13px;
       font-weight: 500;
@@ -2000,7 +2000,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       gap: 8px;
       border: none;
       border-radius: 24px;
-      background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       color: var(--primary-text-color);
       font-size: 14px;
       font-weight: 600;
@@ -2041,7 +2041,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       font-size: 24px;
       font-weight: 500;
       color: var(--primary-text-color);
-      background: color-mix(in srgb, var(--primary-text-color) 8%, var(--ha-card-background, var(--card-background-color)));
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -2095,7 +2095,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       flex: 1;
       min-width: 0;
       border-radius: 12px;
-      background: color-mix(in srgb, var(--primary-text-color) 4%, var(--ha-card-background, var(--card-background-color)));
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
       display: flex;
       flex-direction: column;
       align-content: center;
@@ -2201,7 +2201,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
        primary status signal, so header chips stay a supporting voice rather
        than competing blocks of colour. */
     .style-expressive .status-chip {
-      background: color-mix(in srgb, var(--primary-text-color) 6%, var(--ha-card-background, var(--card-background-color)));
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
     }
 
     /* Operating mode and comfort preset share one row. They are the card's

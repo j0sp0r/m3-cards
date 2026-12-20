@@ -415,7 +415,7 @@ export class M3MediaPlayerMenu extends LitElement {
       border-radius: 28px;
       background: var(
         --m3-surface-container-high,
-        color-mix(in srgb, var(--primary-text-color) 9%, var(--card-background-color, #1e1f22))
+        color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--card-background-color, #1e1f22))
       );
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
       transform-origin: 24px 0;
@@ -497,7 +497,7 @@ export class M3MediaPlayerMenu extends LitElement {
       cursor: pointer;
     }
     .row:not(.sel) .pick:hover {
-      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
     }
     .pick:focus-visible,
     .toggle:focus-visible {
@@ -510,7 +510,7 @@ export class M3MediaPlayerMenu extends LitElement {
       width: 36px;
       height: 36px;
       border-radius: 12px;
-      background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
       flex: none;
       transition: border-radius 260ms cubic-bezier(0.34, 1.4, 0.64, 1);
     }
@@ -601,7 +601,7 @@ export class M3MediaPlayerMenu extends LitElement {
       margin: 8px 4px 4px;
       padding: 12px 14px;
       border-radius: 20px;
-      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+      background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
     }
     .gv-head {
       display: flex;

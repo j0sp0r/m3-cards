@@ -946,7 +946,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 13px;
         font-size: 12px;
         font-weight: 600;
-        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         --mdc-icon-size: 14px;
       }
@@ -982,7 +982,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         font-size: 14px;
         font-weight: 600;
         cursor: pointer;
-        background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
         color: var(--m3p-text, var(--primary-text-color));
         --mdc-icon-size: 20px;
       }
