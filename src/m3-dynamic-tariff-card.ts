@@ -581,7 +581,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
         <div
-          class="card-inner ${glassCardClass(cfg.glass_background)} ${animate ? "" : "no-animations"}"
+          class="card-inner ${glassCardClass(cfg.glass_background)} ${animate ? "" : "no-animations"} ${this._layout === "full" ? "" : "opened"}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
           <div class="header" role="button" tabindex="0" aria-expanded=${this._showFull ? "true" : nothing} @click=${onHeader} @keydown=${activateOnKey(onHeader)}>
@@ -908,6 +908,13 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+      /* Tomorrow before its prices arrive: the hint goes under the label, a
+         third of a phone's width holds one word, not both side by side. */
+      .seg:disabled {
+        flex-direction: column;
+        gap: 0;
+        line-height: 1.15;
+      }
       .seg-hint {
         font-size: 11px;
         font-weight: 400;
@@ -1209,7 +1216,8 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
          zeroes --m3-group-padding: its rounded corner would clip the number
          and the strip at the edge. */
       .card-inner.compact.tile,
-      .card-inner.compact.row {
+      .card-inner.compact.row,
+      .card-inner.opened {
         padding: 12px;
       }
       .c-top {

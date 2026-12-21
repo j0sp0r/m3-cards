@@ -622,7 +622,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
         <div
-          class="card-inner ${glassCardClass(cfg.glass_background)} ${animate ? "" : "no-animations"}"
+          class="card-inner ${glassCardClass(cfg.glass_background)} ${animate ? "" : "no-animations"} ${this._layout === "full" ? "" : "opened"}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
           ${renderCardHeader({
@@ -1082,7 +1082,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
          zeroes --m3-group-padding: its rounded corner would clip the number
          and the strip at the edge. */
       .card-inner.compact.tile,
-      .card-inner.compact.row {
+      .card-inner.compact.row,
+      .card-inner.opened {
         padding: 12px;
       }
       .c-top {
@@ -1183,7 +1184,6 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         }
         .status {
           flex: 1 1 100%;
-          white-space: nowrap;
         }
         .pct-inline + .sep {
           display: none;

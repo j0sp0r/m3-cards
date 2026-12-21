@@ -187,6 +187,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Compact cards opened inside a group card** (plant, waste, solar battery,
+  dynamic tariff) keep their 12px padding: the group zeroes it, and the
+  rounded corner cut off the header's first letter.
+- **Dynamic tariff:** "Tomorrow" before its prices arrive puts "from ~13:00"
+  under the label, instead of truncating both to "Tom… from ~13:…" on a phone.
+- **Plant card** in a narrow column: the status wraps to a second line too.
+
 - **Dynamic tariff card** — the average's "Ø" label and a window's "Peak"
   label ran into the "now" tag over the bars. The average moves to the side
   "now" is not on; a window that holds "now" drops its label in the chart
