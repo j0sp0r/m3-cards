@@ -6,6 +6,17 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- **Printer card, `camera_card`:** any card in the camera's place. Until now
+  the chamber view could only show a camera or image entity's picture, so a
+  stream served by go2rtc — the WebRTC Camera card's `url: bambu_x2d`, say —
+  had to sit in a card of its own beside the printer. The embedded card loses
+  its own frame, keeps the light button (moved top-left, clear of the WebRTC
+  card's stream label) and brings its own fullscreen; it is taken off the
+  page while the printer is offline or the camera is folded, so its stream
+  closes, and `finished_picture` still takes over once a job has finished.
+
 ## [2.20.0] – 2026-12-19
 
 ### Added
