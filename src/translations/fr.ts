@@ -3787,6 +3787,7 @@ const fr: Record<TranslationKey, string> = {
   editor_printer_finished_picture: "Image une fois l'impression terminée (entité image/camera ou URL)",
   editor_printer_camera_live_hint: "Désactivé par défaut pour une bonne raison : un flux consomme le processeur et la bande passante de l'imprimante tant qu'un tableau de bord est ouvert quelque part.",
   editor_printer_camera_refresh: "Actualisation de l'image (s)",
+  editor_printer_camera_card: "Carte à la place de l'image (YAML)",
   editor_printer_display: "Affichage",
   editor_printer_sensors: "Capteurs",
   editor_printer_sensors_hint: "Ne renseignez ces champs que lorsque la détection automatique s'est trompée.",
