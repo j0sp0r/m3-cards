@@ -257,6 +257,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
         name: "camera_refresh",
         selector: { number: { min: 2, max: 120, mode: "box", unit_of_measurement: this._t("editor_unit_second") } },
       },
+      { name: "camera_card", selector: { object: {} } },
     ];
   }
 
@@ -493,6 +494,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       camera_live: "editor_printer_camera_live",
       finished_picture: "editor_printer_finished_picture",
       camera_refresh: "editor_printer_camera_refresh",
+      camera_card: "editor_printer_camera_card",
       show_progress: "editor_printer_show_progress",
       layout: "editor_printer_layout",
       show_pause: "editor_printer_show_pause",
@@ -529,6 +531,11 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
     // exist.
     for (const [key, value] of Object.entries(next)) {
       if (value === "" || value === null) delete next[key];
+    }
+    // An emptied YAML box is no camera card, not an empty one.
+    const cameraCard = next.camera_card;
+    if (cameraCard !== undefined && (typeof cameraCard !== "object" || !Object.keys(cameraCard as object).length)) {
+      delete next.camera_card;
     }
     // The defaults stay out of the YAML (#145).
     if (next.layout === "classic") delete next.layout;
@@ -609,6 +616,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       camera_live: cfg.camera_live ?? false,
       finished_picture: cfg.finished_picture ?? "",
       camera_refresh: cfg.camera_refresh ?? PRINTER_CAMERA_REFRESH_S,
+      camera_card: cfg.camera_card,
     };
     const foldData = {
       collapsible: cfg.collapsible ?? false,

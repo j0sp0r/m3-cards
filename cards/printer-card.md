@@ -160,6 +160,7 @@ number their slots 1–4, and merging them would quietly hide half the filament.
 | `optimistic_timeout` | number | `35000` | How long a tapped state is shown before the card stops waiting for confirmation. |
 | `show_camera`, `camera_entity`, `camera_live`, `camera_refresh`, `light_entity` | — | — | The chamber view. A still by default — see below. |
 | `finished_picture` | string | — | Shown instead of the camera once a job has finished: an image or camera entity, or a URL. See below. |
+| `camera_card` | card | — | Any card, drawn in place of the still — a WebRTC card on a go2rtc stream, for one. See below. |
 | `show_progress`, `show_temps`, `show_speed`, `show_ams`, `show_details` | boolean | `true` | The blocks. Each also disappears on its own when its entities are missing. |
 | `wave_style` | string | `wavy` | `wavy` or `flat`: the progress as a wave or a plain line, as on the appliance card. |
 | `layout` | string | `classic` | `classic`: the wave, a percentage pill in the header, the time left under the wave. `appliance`: the appliance card's look: the time left large in the header with the end time under it, and a flat bar with the percentage beside it. |
@@ -318,6 +319,38 @@ then refetches exactly when there is something new and never otherwise.
 
 While the printer is offline the camera is left out: the still would be the
 last frame from before the power went off.
+
+## Another card in the camera's place
+
+`camera_card` takes any card config and draws it where the still would be.
+The usual reason is a stream the printer card does not play itself — the
+[WebRTC Camera](https://github.com/AlexxIT/WebRTC) card pointed at a go2rtc
+server, say:
+
+```yaml
+camera_card:
+  type: custom:webrtc-camera
+  url: bambu_x2d
+  ui: true
+```
+
+The embedded card keeps its own height and loses its own background, border
+and shadow, so it sits inside the camera's rounded frame. The light button stays
+on top of it, moved to the top-left corner: the WebRTC card shows its stream
+mode (*RTC*, *MSE*…) in the top-right, and that corner is kept clear for it.
+Leave its `title` unset, as it would be drawn in the top-left too.
+
+The *LIVE*/*STILL* badge and the fullscreen button are left out. The printer
+card cannot tell what the embedded card is showing, and the embedded card
+brings its own fullscreen — the WebRTC card's, with `ui: true`, enlarges the
+stream already playing rather than opening Home Assistant's camera dialog on
+another one. Without `ui`, the WebRTC card falls back to the browser's own
+video controls instead of its own.
+
+Nothing streams for longer than it is seen: while the printer is offline, or
+the camera is folded away, the embedded card is taken off the page and its
+stream closes with it. `finished_picture` still takes over once a job has
+finished, and the embedded card comes back when the printer leaves *finished*.
 
 ## What came of the job
 
