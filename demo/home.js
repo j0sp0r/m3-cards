@@ -344,7 +344,6 @@ function devices() {
       // An enclosed printer's heated chamber, also settable.
       sensor("sensor.printer_chamber_temperature", T(38), "Chamber"),
       ["number.printer_chamber_target_temperature", "40", { friendly_name: "Chamber Target", min: 0, max: 60, step: 1, mode: "slider", unit_of_measurement: "°C" }],
-      ["camera.printer_chamber", "idle", { friendly_name: "Printer Chamber", entity_picture: CAMERA_SCENES.chamber, supported_features: 2 }],
     ]],
 
     // The aquarium in Leo's room

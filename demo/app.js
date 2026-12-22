@@ -460,7 +460,7 @@ function views() {
       [t("Gadgets", "Technik"), [
         { type: "custom:m3-printer-card", entity: "sensor.printer_status", progress_entity: "sensor.printer_progress", remaining_entity: "sensor.printer_remaining",
           layer_entity: "sensor.printer_layer", total_layers_entity: "sensor.printer_total_layers", job_name_entity: "sensor.printer_job",
-          camera_entity: "camera.printer_chamber", camera_card: { type: "custom:webrtc-camera", url: "printer_chamber", ui: true }, show_ams: false },
+          show_camera: false, show_ams: false },
         { type: "custom:m3-aquarium-card", name: "Aquarium", subtitle: t("120 l · Guppies", "120 l · Guppys"),
           water_temperature_entity: "sensor.aquarium_temperature", target: 25.5, tolerance: 0.8,
           light_day: { entity: "switch.aquarium_light" }, light_night: { entity: "switch.aquarium_moonlight" },

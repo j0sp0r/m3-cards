@@ -163,27 +163,6 @@ class HaCameraStream extends HTMLElement {
 }
 customElements.define("ha-camera-stream", HaCameraStream);
 
-// AlexxIT's WebRTC Camera card, as much of it as the printer card's
-// `camera_card` needs: a card with its own frame, fed by hass, playing a
-// go2rtc stream by name. Here the stream is the fake one above, and its name
-// is the demo camera entity's object id.
-class WebRtcCamera extends HTMLElement {
-  setConfig(config) {
-    this._config = config;
-  }
-  set hass(h) {
-    if (!this._player) {
-      const card = document.createElement("ha-card");
-      this._player = document.createElement("ha-camera-stream");
-      this._player.style.aspectRatio = "16 / 9";
-      card.appendChild(this._player);
-      this.appendChild(card);
-    }
-    this._player.stateObj = h?.states?.[this._config?.entity ?? `camera.${this._config?.url}`];
-  }
-}
-customElements.define("webrtc-camera", WebRtcCamera);
-
 // Home Assistant's card factory, which the popup and the detail sheet use to
 // build the cards they hold.
 window.loadCardHelpers = async () => ({
