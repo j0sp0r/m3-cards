@@ -422,7 +422,13 @@ export function discoverVacuum(hass: HomeAssistant, vacuumEntityId: string): Dis
   // Dreame (Tasshack) has no image entity but cameras: the live `map`, a
   // `map_data` for other cards, saved `map_1`… and `wifi_map_1`…; only the
   // live one is the map the card means (#77).
-  found.map = inDomain("image")[0]?.entity_id ?? pickMapCamera(inDomain("camera"));
+  // Another integration's map (MQTT Vacuum Camera) sits on its own device with
+  // the vacuum's identifiers since Home Assistant 2026.8; asked second.
+  const twins = findTwinDevices(hass, deviceId);
+  const twinEntities = Object.values(registry).filter(
+    (e) => e.device_id && twins.has(e.device_id) && hass.states[e.entity_id],
+  );
+  found.map = pickMap(siblings) ?? pickMap(twinEntities);
 
   found.mopMode = pick("select", ["mop_mode"]);
   found.mopIntensity = pick("select", ["mop_intensity"]);
@@ -472,6 +478,23 @@ export function discoverVacuum(hass: HomeAssistant, vacuumEntityId: string): Dis
   found.dnd = pick("switch", ["dnd_switch", "do_not_disturb"]);
 
   return found;
+}
+
+/** An image entity, else the live map camera. */
+function pickMap(entries: RegistryEntry[]): string | undefined {
+  const inDomain = (domain: string) => entries.filter((e) => e.entity_id.startsWith(`${domain}.`));
+  return inDomain("image")[0]?.entity_id ?? pickMapCamera(inDomain("camera"));
+}
+
+/** Other devices carrying one of this device's identifiers: the same hardware. */
+function findTwinDevices(hass: HomeAssistant, deviceId: string): Set<string> {
+  const devices = (hass.devices ?? {}) as unknown as Record<string, { identifiers?: [string, string][] }>;
+  const own = new Set((devices[deviceId]?.identifiers ?? []).map((id) => JSON.stringify(id)));
+  return new Set(
+    Object.keys(devices).filter(
+      (id) => id !== deviceId && (devices[id].identifiers ?? []).some((i) => own.has(JSON.stringify(i))),
+    ),
+  );
 }
 
 /**

@@ -1048,6 +1048,9 @@ sieht aus wie ein Feature, das es nicht gibt.
 - [ ] `map_fit: plan` (Standard) gegen `picture`: `plan` schneidet den leeren
       Rand weg, der Grundriss füllt die Box. `picture` zeigt die Datei wie sie
       kommt
+- [ ] Valetudo mit MQTT Vacuum Camera, Home Assistant ab 2026.8, ohne
+      `map_entity`: die Karte zeigt das Bild der Kamera, obwohl diese auf einem
+      eigenen Gerät liegt
 - [ ] Karte im Firefox öffnen: ohne `object-view-box` erscheint das ganze Bild,
       ohne Fehler und ohne kaputtes Layout
 - [ ] **Die Karte selbst nimmt keine Pinch-Geste** — am Handy über die Karte

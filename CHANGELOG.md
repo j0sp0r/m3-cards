@@ -187,6 +187,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Vacuum card: no map from MQTT Vacuum Camera.** Since Home Assistant 2026.8
+  another integration's camera sits on its own device, and the card only looked
+  on the vacuum's. It now also looks on devices with the same identifiers
+  (#195).
 - **Compact cards opened inside a group card** (plant, waste, solar battery,
   dynamic tariff) keep their 12px padding: the group zeroes it, and the
   rounded corner cut off the header's first letter.

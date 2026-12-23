@@ -229,6 +229,33 @@ describe("discoverVacuum", () => {
     expect(pickMapCamera([{ entity_id: "camera.robot_floor" }])).toBe("camera.robot_floor");
   });
 
+  it("finds a map camera another integration added to the vacuum (#195)", () => {
+    // Home Assistant 2026.8+ gives each integration its own device, and the
+    // two carry the same identifiers.
+    const hass = fakeHass(
+      {
+        "vacuum.staubi": { device_id: "mqtt" },
+        "camera.staubi_map_data": { device_id: "mqtt" },
+        "camera.staubi_camera": { device_id: "cam" },
+        "image.other_map": { device_id: "other" },
+      },
+      { mqtt: "staubi", cam: "staubi", other: "somebody_else" },
+    );
+    expect(discoverVacuum(hass, "vacuum.staubi").map).toBe("camera.staubi_camera");
+  });
+
+  it("keeps the vacuum's own map over a same-identifier device's", () => {
+    const hass = fakeHass(
+      {
+        "vacuum.sushi": { device_id: "dev1" },
+        "camera.sushi_map": { device_id: "dev1" },
+        "image.sushi_copy": { device_id: "dev2" },
+      },
+      { dev1: "sushi", dev2: "sushi" },
+    );
+    expect(discoverVacuum(hass, "vacuum.sushi").map).toBe("camera.sushi_map");
+  });
+
   it("prefers an image entity over a camera", () => {
     const hass = fakeHass({
       "vacuum.sushi": { device_id: "dev1" },
