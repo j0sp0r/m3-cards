@@ -6,6 +6,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Vacuum card: no map from MQTT Vacuum Camera.** Since Home Assistant 2026.8
+  another integration's camera sits on its own device, and the card only looked
+  on the vacuum's. It now also looks on devices with the same identifiers
+  (#195).
+
 ## [2.20.0] – 2026-12-19
 
 ### Added

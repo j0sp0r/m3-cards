@@ -63,6 +63,11 @@ card a new picture is ready, so the card fetches it again every 5 seconds while
 the robot is out and once a minute while it is docked. `map_entity` names
 another one, for example a saved map.
 
+A map that another integration adds to the vacuum, such as MQTT Vacuum
+Camera's, is found too. Home Assistant 2026.8 and later list it on a separate
+device with the same identifiers as the vacuum's; the card looks there when the
+vacuum's own device has no map.
+
 ## The map is cropped to the floor plan
 
 A Roborock map is a picture of the robot's **whole coordinate space**, and a
