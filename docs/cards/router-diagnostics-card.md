@@ -107,8 +107,9 @@ in about 50 seconds and a Fritzbox in three minutes and a fixed wait would be
 wrong for both. A three-minute backstop ends it if the router never returns.
 
 `reboot_action` takes the usual action grammar. Left out, the card looks for a
-`button.*_reboot` or `button.*_restart` on the same prefix. Where the restart is
-a service rather than an entity:
+`button.*_reboot` or `button.*_restart` on the same prefix, or on the device of
+the connection entity; without either there is no restart button. Where the
+restart is a service rather than an entity:
 
 ```yaml
 reboot_action:

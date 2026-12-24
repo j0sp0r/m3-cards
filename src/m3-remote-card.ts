@@ -252,7 +252,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
    */
   private get _remoteEntity(): string | undefined {
     const e = this._config?.entity;
-    if (e?.startsWith("remote.")) return e;
+    if (e?.startsWith("remote.")) return !this.hass || this.hass.states[e] ? e : undefined;
     if (this._config?.media_entity && e && !e.startsWith("media_player.")) return e;
     return this._counterpart("remote.");
   }
@@ -519,7 +519,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
               </div>`}
         </div>
       </ha-card>
-      ${this._renderKeyboardDialog()}
+      ${this._renderKeyboardDialog(vars)}
     `;
   }
 
@@ -1242,14 +1242,16 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
    * leaving a black sheet with two buttons floating at the top of it. An
    * `<input>` the card styles itself has no such dependency.
    */
-  private _renderKeyboardDialog() {
+  private _renderKeyboardDialog(vars: string) {
     if (!this._keyboardOpen) return nothing;
+    // A <dialog>: Escape closes it from anywhere inside, and Tab stays in it.
+    // The colours are set on it because it stands beside the card, not in it.
     return html`
-      <div
+      <dialog
         class="kb-overlay"
-        role="dialog"
-        aria-modal="true"
+        style=${vars}
         aria-label=${this._t("remote_keyboard")}
+        @cancel=${this._closeKeyboard}
         @click=${(e: Event) => {
           // Only the backdrop closes; a click inside the sheet must not.
           if (e.target === e.currentTarget) this._closeKeyboard();
@@ -1282,7 +1284,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
             </button>
           </div>
         </div>
-      </div>
+      </dialog>
     `;
   }
 
@@ -1299,6 +1301,8 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
     // Focus the field as it appears, so the phone's keyboard comes up without
     // a second tap.
     if (changed.has("_keyboardOpen") && this._keyboardOpen) {
+      const dialog = this.renderRoot.querySelector<HTMLDialogElement>(".kb-overlay");
+      if (dialog && !dialog.open) dialog.showModal();
       const input = this.renderRoot.querySelector<HTMLInputElement>(".kb-input");
       input?.focus();
     }
@@ -1951,6 +1955,13 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         display: flex;
         align-items: center;
         justify-content: center;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        border: none;
+        box-sizing: border-box;
         padding: 16px;
         background: rgba(0, 0, 0, 0.6);
       }
@@ -2017,6 +2028,44 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       /* ---- narrow ---- */
+
+      /* By the card's own width: a half column on a phone is as narrow. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .controls {
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+        .card-inner .controls > :not(.side) {
+          order: -1;
+          flex: 1 1 100%;
+          display: flex;
+          justify-content: center;
+        }
+        .card-inner .dpad {
+          width: ${REMOTE_DPAD_MIN}px !important;
+          height: ${REMOTE_DPAD_MIN}px !important;
+        }
+        .card-inner .dpad svg {
+          width: 100%;
+          height: 100%;
+        }
+        .card-inner .side,
+        .card-inner .side.spacer {
+          width: ${REMOTE_ROCKER_WIDTH_NARROW}px;
+        }
+        .card-inner .side.spacer {
+          display: none;
+        }
+        .card-inner .row {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .card-inner .app-tiles {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
 
       @media (max-width: ${REMOTE_NARROW_WIDTH}px) {
         .side,

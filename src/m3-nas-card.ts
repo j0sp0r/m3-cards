@@ -599,7 +599,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       <div class="sync-row" role="button" tabindex="0" @keydown=${clickOnKey} @click=${this._moreInfo(row.entity)}>
         <ha-icon class="sync-icon" icon=${icon} style=${`color: ${color};`}></ha-icon>
         <span class="sync-name">${row.name}</span>
-        <span class="sync-state">${this._t(`nas_sync_state_${row.state}` as TranslationKey)}</span>
+        <span class="sync-state">${this._t(row.errors > 0 ? "nas_sync_state_error" : (`nas_sync_state_${row.state}` as TranslationKey))}</span>
         <span class="sync-value" style=${`color: ${color};`}>${right}</span>
       </div>
     `;
@@ -906,7 +906,26 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
           background: var(--ha-card-background, var(--card-background-color));
         }
       }
-      `,
+  
+      /* A half column: a folder's state takes a line under its name. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .sync-row {
+          flex-wrap: wrap;
+          height: auto;
+          padding: 8px 12px;
+          gap: 2px 8px;
+        }
+        .card-inner .sync-name {
+          flex: 1 1 60px;
+        }
+        .card-inner .sync-state {
+          flex: 1 1 auto;
+        }
+      }
+    `,
   ];
 }
 

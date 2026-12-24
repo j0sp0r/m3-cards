@@ -383,6 +383,8 @@ export function countReconnects(rows: { s: string }[] | undefined): number {
 // ---- view ------------------------------------------------------------------------
 
 export interface Row {
+  /** Hidden by the user ("Ignore"): only the filter of its own shows it. */
+  ignored?: boolean;
   device: NetDevice;
   name?: string;
   icon: string;
@@ -395,9 +397,11 @@ export interface Row {
   fixedIp: boolean;
 }
 
-export type Filter = "all" | "new" | "problems" | "wifi" | "lan" | "offline";
+export type Filter = "all" | "new" | "problems" | "wifi" | "lan" | "offline" | "ignored";
 
 export function matchesFilter(r: Row, f: Filter): boolean {
+  // Hidden by the user: under its own filter and nowhere else.
+  if (r.ignored || f === "ignored") return !!r.ignored && f === "ignored";
   switch (f) {
     case "new":
       return r.isNew;
@@ -428,11 +432,11 @@ export function sortRows(rows: Row[], collator: Intl.Collator): Row[] {
 }
 
 export function countFilters(rows: Row[]): Record<Filter, number> {
-  const out = { all: 0, new: 0, problems: 0, wifi: 0, lan: 0, offline: 0 } as Record<Filter, number>;
+  const out = { all: 0, new: 0, problems: 0, wifi: 0, lan: 0, offline: 0, ignored: 0 } as Record<Filter, number>;
   for (const r of rows) {
     for (const f of Object.keys(out) as Filter[]) if (matchesFilter(r, f)) out[f]++;
   }
   // "All" counts what is online and the new ones, not the offline tail.
-  out.all = rows.filter((r) => r.device.online).length;
+  out.all = rows.filter((r) => r.device.online && !r.ignored).length;
   return out;
 }

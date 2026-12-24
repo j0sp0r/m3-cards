@@ -263,6 +263,46 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Humidifier card** — the chosen fan step is readable on a light theme, and
   `mode_buttons` applies to the fan row in a narrow card too.
 - **Plant card, `layout: row`** — the headline is no longer cut on a phone.
+- **"Sure?" is no longer answered by a double tap.** The second tap counts only
+  half a second after the first: lock, updates, leak, router diagnostics,
+  availability, and clearing the done items of a list.
+- **Keyboard: a button inside a tappable header does its own thing.** Enter on
+  a light's power button or a fold arrow opened the details instead.
+- **Leak card** — "water shut off" follows the valve itself, so a valve opened
+  again later is no longer shown as shut; the button to acknowledge appears
+  only with something to acknowledge.
+- **Camera and doorbell** — ignoring a ring while talking ends the call; a ring
+  does not end while someone talks; scrolling the page with a finger on the
+  arrows no longer turns the camera; a clip that is gone says so; a door set to
+  `style: slide` always asks where it is drawn as a button.
+- **Alarm card** — can be disarmed during the entry delay; the keypad takes the
+  focus and answers to the keyboard.
+- **Router diagnostics** — restarts only a button of the same router; no
+  restart button without an action behind it.
+- **Network card** — hidden devices can be found and shown again, with the new
+  filter "Hidden".
+- **Light and cover sliders grabbed again right after letting go** no longer
+  freeze half way. The colour temperature slider and the colour wheel work with
+  the arrow keys. A cover that is unavailable no longer takes a new position.
+- **Expressive sliders** follow the finger without trailing behind it.
+- **Media card** — the volume no longer springs back while a slow player
+  answers; each press of an arrow key counts; moving the slider of a muted
+  player unmutes it with every `volume_style`; the title ends before the fold
+  arrow.
+- **Room card** — Enter on a tile with several devices opens the picker, as a
+  tap does, instead of switching all of them; the picker answers to Escape; a
+  folded card's tiles can no longer be reached with Tab.
+- **Collapsible heading** — tapped twice quickly, the cards below stayed
+  invisible; the next heading now moves with the fold instead of jumping.
+- **Chips and tiles** no longer fire when the mouse was pressed on another one.
+- **Button card** — `chip_buttons` no longer push the name out, and scroll;
+  `vertical: true` is tall enough for its icon and text.
+- **Remote card** — the text entry closes on Escape from anywhere and its Send
+  button has its colour.
+- **Details opened by holding a tile** no longer close as the finger lifts.
+- **Lights overview** — "1 room · 1 light on" instead of "1 rooms".
+- **Half-width cards**: lock, alarm, camera, updates, network, router, cover
+  group, remote, media and light fit a half column on a phone.
 - **Some 340 texts in Portuguese, Ukrainian, Polish, Dutch and Chinese were
   wrong or read badly** — "put out the bins" as putting out a fire, a volume slider
   labelled with a volume in litres, "for 5 min" as "in order to 5 minimum".

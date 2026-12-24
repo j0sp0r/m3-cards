@@ -225,9 +225,18 @@ export class M3DropdownMenu extends LitElement {
   }
 
   // A modal dialog reports clicks on its backdrop with the dialog itself as
-  // the target — the menu inside never lets a click through.
+  // the target — the menu inside never lets a click through. Only a press that
+  // began there counts: a menu opened by a long press is under the finger
+  // before it lifts, and the click of that lift closed it again.
+  private _pressedBackdrop = false;
+
+  private _handleDialogPress(event: PointerEvent): void {
+    this._pressedBackdrop = event.target === this._dialog;
+  }
+
   private _handleDialogClick(event: MouseEvent): void {
-    if (event.target === this._dialog) this.closeMenu();
+    if (event.target === this._dialog && this._pressedBackdrop) this.closeMenu();
+    this._pressedBackdrop = false;
   }
 
   private _handleSelect(value: string): void {
@@ -250,6 +259,7 @@ export class M3DropdownMenu extends LitElement {
   protected render(): TemplateResult {
     return html`
       <dialog
+        @pointerdown=${this._handleDialogPress}
         @click=${this._handleDialogClick}
         @close=${this._handleClose}
         @keydown=${this._handleKeydown}

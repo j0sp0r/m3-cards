@@ -27,7 +27,24 @@ export class M3Snackbar extends LitElement {
     if (this._timer) window.clearTimeout(this._timer);
     this._opts = opts;
     this._open = true;
+    this._raise();
     this._timer = window.setTimeout(() => this.hide(), opts.durationMs ?? DEFAULT_MS);
+  }
+
+  /**
+   * Above an open dialog too. A modal <dialog> lies in the browser's top
+   * layer, over any z-index, and a message sent from inside one was hidden
+   * behind it; as a popover, shown last, the bar lies on top.
+   */
+  private _raise(): void {
+    if (typeof this.showPopover !== "function") return;
+    try {
+      this.popover = "manual";
+      if (this.matches(":popover-open")) this.hidePopover();
+      this.showPopover();
+    } catch {
+      this.removeAttribute("popover");
+    }
   }
 
   public hide(): void {
@@ -45,7 +62,7 @@ export class M3Snackbar extends LitElement {
   protected render() {
     const o = this._opts;
     return html`
-      <div class="bar ${this._open ? "open" : ""} ${o?.tone === "error" ? "error" : ""}" role=${o?.tone === "error" ? "alert" : "status"} aria-live=${o?.tone === "error" ? "assertive" : "polite"}>
+      <div class="bar ${this._open ? "open" : ""} ${o?.action ? "with-action" : ""} ${o?.tone === "error" ? "error" : ""}" role=${o?.tone === "error" ? "alert" : "status"} aria-live=${o?.tone === "error" ? "assertive" : "polite"}>
         ${o
           ? html`<span class="msg">${o.message}</span>
               ${o.action && this._open
@@ -66,6 +83,16 @@ export class M3Snackbar extends LitElement {
       justify-content: center;
       pointer-events: none;
       z-index: 9;
+      /* What the browser gives a popover by default. */
+      top: auto;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      overflow: visible;
     }
     .bar {
       display: flex;
@@ -74,7 +101,7 @@ export class M3Snackbar extends LitElement {
       max-width: min(560px, calc(100vw - 32px));
       min-height: 48px;
       box-sizing: border-box;
-      padding: 6px 8px 6px 16px;
+      padding: 6px 16px;
       border-radius: 12px;
       background: var(--m3-inverse-surface, #e6e1e5);
       color: var(--m3-inverse-on-surface, #313033);
@@ -83,6 +110,9 @@ export class M3Snackbar extends LitElement {
       opacity: 0;
       transform: translateY(12px);
       transition: opacity 180ms ease, transform 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .bar.with-action {
+      padding-right: 8px;
     }
     .bar.error {
       background: var(--error-color, #db4437);

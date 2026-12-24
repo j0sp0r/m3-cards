@@ -232,8 +232,18 @@ export abstract class M3SheetBase extends LitElement {
 
   private _still = (): boolean => !this.animated || isReducedMotion();
 
+  /** The press began on the backdrop. A sheet opened by holding a tile is
+   *  under the finger before it lifts, and the click of that lift closed it. */
+  private _pressedBackdrop = false;
+
+  private _onPress(e: PointerEvent): void {
+    this._pressedBackdrop = e.target === e.currentTarget;
+  }
+
   private _onBackdrop(e: MouseEvent): void {
-    if (e.target !== e.currentTarget) return;
+    const pressed = this._pressedBackdrop;
+    this._pressedBackdrop = false;
+    if (e.target !== e.currentTarget || !pressed) return;
     // The tap that opened the sheet can land on the backdrop under the same
     // click; without the guard it closes what it just opened.
     if (Date.now() - this._openedAt < POPUP_CLICK_GUARD_MS) return;
@@ -248,7 +258,7 @@ export abstract class M3SheetBase extends LitElement {
 
   protected render(): TemplateResult {
     return html`
-      <dialog @click=${this._onBackdrop} @cancel=${this._onCancel}>
+      <dialog @pointerdown=${this._onPress} @click=${this._onBackdrop} @cancel=${this._onCancel}>
         <!-- showModal() focuses the first focusable thing inside, which is a
              header button, and draws a ring round it on opening. The sheet
              itself takes the focus instead; Tab still reaches every button. -->

@@ -292,6 +292,27 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     return out;
   }
 
+  /** What stands below this heading's cards: the next heading and all after it. */
+  private _followers(start: HTMLElement): HTMLElement[] {
+    const own = new Set(this._below(start));
+    const out: HTMLElement[] = [];
+    for (let el = start.nextElementSibling; el; el = el.nextElementSibling) {
+      if (!own.has(el as HTMLElement)) out.push(el as HTMLElement);
+    }
+    return out;
+  }
+
+  /** They move with the fold; only the section's own height eased, and they jumped. */
+  private _slideFollowers(moved: ReadonlyArray<readonly [HTMLElement, number]>): void {
+    for (const [el, top] of moved) {
+      const by = top - el.offsetTop;
+      if (Math.abs(by) < 2) continue;
+      // A transform would tie the fixed nav bar to its slot for that time.
+      if (el.querySelector("m3-nav-card")) continue;
+      el.animate([{ transform: `translateY(${by}px)` }, { transform: "none" }], spring(by > 0 ? "slow-effects" : "default-spatial", this));
+    }
+  }
+
   /** Set while a tap's fold animates, so `updated` leaves the cards to it. */
   private _folding = false;
   private _foldRun = 0;
@@ -337,6 +358,8 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
    * come in one after another — the same springs as a card's own fold.
    * A second tap mid-way takes over from wherever the first one was.
    */
+  private _fades: Animation[] = [];
+
   private async _animateFold(collapsing: boolean, start: HTMLElement, box: HTMLElement): Promise<void> {
     const run = ++this._foldRun;
     this._folding = true;
@@ -345,17 +368,30 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
         const leaving = this._below(start).filter((el) => el.style.display !== "none");
         const fx = spring("fast-effects", this);
         const fades = leaving.map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { ...fx, fill: "forwards" }));
+        this._fades = fades;
         await Promise.all(fades.map((a) => a.finished.catch(() => undefined)));
         if (run !== this._foldRun) return;
         const before = box.offsetHeight;
-        this._applyCollapse();
         for (const a of fades) a.cancel();
+        this._fades = [];
+        const moved = this._followers(start).map((el) => [el, el.offsetTop] as const);
+        this._applyCollapse();
+        this._slideFollowers(moved);
         easeFoldHeight(box, before, true);
       } else {
+        // Opened again before the cards had gone: their fade holds its end
+        // state, so it is taken back — left alone, they stayed invisible.
+        for (const a of this._fades) {
+          a.reverse();
+          a.finished.then(() => a.cancel()).catch(() => undefined);
+        }
+        this._fades = [];
         const stayed = new Set<Element>(Array.from(box.children).filter((el) => !this._hidden.includes(el as HTMLElement)));
         for (const el of this._hidden) el.getAnimations().forEach((a) => a.cancel());
         const before = box.offsetHeight;
+        const moved = this._followers(start).map((el) => [el, el.offsetTop] as const);
         this._applyCollapse();
+        this._slideFollowers(moved);
         const after = box.offsetHeight;
         easeFoldHeight(box, before, true);
         fadeInNewBlocks(box, stayed, true);

@@ -36,6 +36,8 @@ import {
   STATUS_PILL_TINT,
   resolveCornerRadius,
 } from "./const";
+import { ShowMoreMotion } from "./shared/show-more";
+import { ArmGuard } from "./shared/arm-guard";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import {
@@ -119,6 +121,13 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
   @state() private _confirm?: { entity: string; action: LockAction };
   @state() private _errors: Record<string, string> = {};
   private _confirmTimer?: number;
+  private readonly _armGuard = new ArmGuard();
+  // The code entry unfolds by itself; closing, the card eases back.
+  protected readonly _entryMotion = new ShowMoreMotion(
+    this,
+    () => !!this._entry,
+    () => shouldAnimate(this._config?.animation),
+  );
   private _errorTimers: Record<string, number> = {};
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
@@ -233,10 +242,12 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
     const confirmed = this._confirm?.entity === entity && this._confirm.action === action;
     if (wantsConfirm && !confirmed) {
       this._confirm = { entity, action };
+      this._armGuard.arm();
       window.clearTimeout(this._confirmTimer);
       this._confirmTimer = window.setTimeout(() => (this._confirm = undefined), LOCK_CONFIRM_MS);
       return;
     }
+    if (wantsConfirm && this._armGuard.tooSoon) return;
     this._confirm = undefined;
     window.clearTimeout(this._confirmTimer);
 
@@ -702,6 +713,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       .btn {
         flex: 1 1 0;
         min-width: 0;
+        overflow: hidden;
         height: ${unsafeCSS(LOCK_BUTTON_HEIGHT)}px;
         display: flex;
         align-items: center;
@@ -943,6 +955,54 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         border-radius: 12px;
         background: var(--lock-err-bg);
         color: var(--lock-err-ink);
+      }
+
+      /* A half column: three labels do not fit side by side, so the buttons
+         keep their icons, and the one that asks gets the whole row — its
+         neighbours fold away to nothing. In a list the buttons take a row of
+         their own under the name. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .buttons:not(.small) .btn {
+          padding: 0 4px;
+        }
+        .card-inner .buttons:not(.small) .btn:not(.confirming) .btn-label {
+          display: none;
+        }
+        .card-inner .buttons.asking .btn:not(.confirming) {
+          flex: 0 0 0px;
+          padding: 0;
+          opacity: 0;
+        }
+        .card-inner .buttons.asking {
+          gap: 0;
+        }
+        .card-inner .btn.confirming .btn-label {
+          font-size: 13px;
+        }
+        .card-inner .row-main {
+          flex-wrap: wrap;
+          row-gap: 10px;
+        }
+        .card-inner .row-main .row-text {
+          flex: 1 1 60px;
+        }
+        .card-inner .row-main.asking .row-text {
+          flex: 1 1 60px;
+          opacity: 1;
+          margin-right: 0;
+        }
+        .card-inner .row-main .buttons.small {
+          flex: 1 1 100%;
+        }
+        .card-inner .buttons.small .btn:not(.confirming) {
+          flex: 1 1 0;
+        }
+        .card-inner .buttons.small.asking .btn:not(.confirming) {
+          flex: 0 0 0px;
+        }
       }
 
       .no-animations *,

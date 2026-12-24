@@ -32,6 +32,8 @@ interface GestureState {
   tapTimer?: number;
   /** The pointer of the press in progress; a pointerup from any other is ignored. */
   pointerId?: number;
+  /** The element that press began on. */
+  pressed?: EventTarget | null;
 }
 
 // Tap / hold / double-tap over pointer events, for tile grids that need all
@@ -128,6 +130,7 @@ export class TapHoldGesture {
         this._state.startX = e.clientX;
         this._state.startY = e.clientY;
         this._state.pointerId = e.pointerId;
+        this._state.pressed = e.currentTarget;
         this._attachPageGuard(() => {
           this.cancel();
           this._state.held = false;
@@ -160,8 +163,14 @@ export class TapHoldGesture {
         }
       },
       "@pointerup": (e) => {
-        const ours = this._state.pointerId !== undefined && this._state.pointerId === e.pointerId;
+        // The same pointer on the same element: a mouse has one id for good, and
+        // pressed on one tile and released on the next it switched the next.
+        const ours =
+          this._state.pointerId !== undefined &&
+          this._state.pointerId === e.pointerId &&
+          this._state.pressed === e.currentTarget;
         this._state.pointerId = undefined;
+        this._state.pressed = undefined;
         this._detachPageGuard();
         if (!ours) {
           // No press of ours in progress: the system took it, or it was

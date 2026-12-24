@@ -115,13 +115,13 @@ describe("room category picker", () => {
     expect(card._toggleCategory).not.toHaveBeenCalled();
   });
 
-  it("preserves keyboard toggling when the picker is inline", () => {
+  it("opens the inline picker by keyboard, as a tap does", () => {
     const { card, category } = fixture();
     keyHandler(card._renderTile(category))({
-      key: "Enter", preventDefault: vi.fn(),
+      key: "Enter", preventDefault: vi.fn(), stopPropagation: vi.fn(),
     } as unknown as KeyboardEvent);
-    expect(card._toggleCategory).toHaveBeenCalledWith(category);
-    expect(card._sheet).toBeUndefined();
+    expect(card._toggleCategory).not.toHaveBeenCalled();
+    expect(card._sheet).toBe("light");
   });
 
   it.each(["Enter", " "])("keeps %s on the info button available to native keyboard activation", (key) => {

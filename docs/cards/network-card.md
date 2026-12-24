@@ -12,7 +12,9 @@ The router at the top — online since when, the connection type, download,
 upload and signal — and the devices on the network below it: what is **new**,
 what has **problems**, what is offline. New devices and problems light up a
 hint line; a tap on it filters to them. A new device is taken as known or
-given a name right in the row, with undo.
+given a name right in the row, with undo. Devices hidden from the row are kept
+under the filter **Hidden**, which appears once there is one, and can be shown
+again there.
 
 <img src="../images/network-card.png" alt="Network Card" width="440">
 

@@ -565,6 +565,11 @@ export class Sim {
         return;
       case "input_datetime":
         // A helper with date and time: the care list's "last fed" and undo.
+        if (service === "set_datetime" && data.timestamp !== undefined) {
+          const d = new Date(data.timestamp * 1000);
+          const two = (n) => String(n).padStart(2, "0");
+          return this.set(id, `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`, { timestamp: data.timestamp });
+        }
         if (service === "set_datetime" && (data.datetime || data.date)) {
           return this.set(id, data.datetime ?? `${data.date} ${data.time ?? "00:00:00"}`);
         }
@@ -585,7 +590,9 @@ export class Sim {
         // Android TV Remote starts an app from a link and then reports the
         // app's package as the current activity.
         if (service === "turn_on" && data.activity) return this.set(id, "on", { current_activity: APP_PACKAGES.find(([link]) => data.activity.startsWith(link))?.[1] ?? data.activity });
-        return this.set(id, service === "turn_off" ? "off" : service === "turn_on" ? "on" : s.state === "on" ? "off" : "on");
+        if (service === "turn_off" || service === "turn_on") return this.set(id, service === "turn_on" ? "on" : "off");
+        if (service === "toggle") return this.set(id, s.state === "on" ? "off" : "on");
+        return; // A key press changes nothing the remote reports.
       case "button":
       case "input_button":
         return this.set(id, new Date().toISOString());

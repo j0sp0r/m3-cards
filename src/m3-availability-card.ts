@@ -36,6 +36,7 @@ import {
   NEW_CARD_ACCENT,
   resolveCornerRadius,
 } from "./const";
+import { ArmGuard } from "./shared/arm-guard";
 import { buildCssVars, foregroundColor, foregroundOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate, STANDARD_EASING } from "./shared/animation";
@@ -130,6 +131,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
   private _rects?: Map<string, DOMRect>;
   private _holdTimer?: number;
   private _held = false;
+  private readonly _muteGuard = new ArmGuard();
 
   public setConfig(config: M3AvailabilityCardConfig): void {
     this._fold.configure(config, foldKey(config));
@@ -321,7 +323,6 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
   // ---- actions -------------------------------------------------------------
 
   private _open(f: FlaggedUnit): void {
-    if (this._held) return;
     if (f.unit.deviceId && this.hass?.user?.is_admin) {
       navigateTo(this, `/config/devices/device/${f.unit.deviceId}`);
     } else {
@@ -407,6 +408,10 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
       this._held = false;
       return;
     }
+    // The list closes up under the finger: the second tap of a double tap
+    // would mute the device that moved there.
+    if (this._muteGuard.tooSoon) return;
+    this._muteGuard.arm();
     this._mute(f, this._config?.mute_default ?? "24h");
   }
 
@@ -1069,6 +1074,49 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         .muted-chip,
         .muted-row {
           background: var(--ha-card-background, var(--card-background-color));
+        }
+      }
+
+      /* A half column: the row's second line wraps, the count goes under the title. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .header {
+          flex-wrap: wrap;
+          row-gap: 8px;
+        }
+        .card-inner .head-text {
+          flex: 1 1 60px;
+        }
+        .card-inner .hero {
+          order: 3;
+          flex: 1 1 100%;
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+          text-align: left;
+        }
+        .card-inner .hero-n {
+          font-size: 28px;
+        }
+        .card-inner .row {
+          flex-wrap: wrap;
+          gap: 6px 10px;
+        }
+        .card-inner .rtext {
+          order: 3;
+          flex: 1 1 100%;
+        }
+        .card-inner .rname {
+          white-space: normal;
+        }
+        .card-inner .rsub {
+          flex-wrap: wrap;
+          white-space: normal;
+        }
+        .card-inner .bell {
+          margin-left: auto;
         }
       }
     `,

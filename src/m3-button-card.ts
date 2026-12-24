@@ -169,7 +169,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
       columns: 6,
       rows: "auto",
       min_columns: 3,
-      min_rows: 1,
+      min_rows: this._config?.vertical ? 2 : 1,
     };
   }
 
@@ -415,6 +415,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
     // ha-card is a size container, so a name on two lines cannot make the card
     // taller by itself; the host's minimum has to grow with it (#40).
     this.toggleAttribute("name-wrap", !!this._config?.name_wrap);
+    this.toggleAttribute("vertical", !!this._config?.vertical);
     // The device confirmed the value: show the state again. Within one step,
     // since a light rounds 0-255 brightness back to a percentage.
     if (changed.has("hass") && this._settleValue !== undefined && !this._dragActive) {
@@ -840,7 +841,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
             </div>
             ${hasChipButtons
               ? html`<div
-                  class="chip-row chip-row-inline"
+                  class="swiper chip-row chip-row-inline"
                   @click=${this._stopChipEvent}
                   @keydown=${this._stopChipEvent}
                   @pointerdown=${this._stopChipEvent}
@@ -891,6 +892,11 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
 
     :host([name-wrap]) {
       min-height: 72px;
+    }
+
+    /* Icon over text: one row's height cut both off. */
+    :host([vertical]) {
+      min-height: 112px;
     }
 
     ha-card {
@@ -1122,8 +1128,30 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
 
     .chip-row-inline {
       margin-left: auto;
-      flex-shrink: 0;
-      justify-content: flex-end;
+      /* The name keeps half of the card; more chips than fit beside it scroll. */
+      flex: 0 1 auto;
+      max-width: 55%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      justify-content: flex-start;
+    }
+
+    .chip-row-inline::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* One line high: wrapped chips stood above and below the card's edge. */
+    .chip-row-inline .m3-chip-buttons {
+      flex-wrap: nowrap;
+    }
+
+    @container (max-width: 260px) {
+      .chip-row-inline .m3-chip-button:not(.icon-only) {
+        padding: 0 9px;
+      }
+      .chip-row-inline .m3-chip-button .label {
+        display: none;
+      }
     }
 
     .chip-row-bottom {

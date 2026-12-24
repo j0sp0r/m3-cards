@@ -52,6 +52,7 @@ import {
   UPDATES_CONFIRM_TIMEOUT_MS,
   resolveCornerRadius,
 } from "./const";
+import { ArmGuard } from "./shared/arm-guard";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, foregroundOn, foregroundVars, foregroundColor } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
@@ -184,6 +185,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
    */
   private _unavailableRows: UpdateRow[] = [];
   private _confirmTimer?: number;
+  private readonly _armGuard = new ArmGuard();
   /**
    * Name of the update that was installing when the connection was last up.
    * A core update restarts Home Assistant, so the websocket drops mid-install
@@ -312,6 +314,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       if (st.attributes.restored || st.state === "unavailable" || st.state === "unknown") {
         // No title and no friendly_name is normal here — the integration never
         // reported one — so the entity_id is the only usable label.
+        if (include && !include.has(this._groupFor(id, st))) continue;
         this._unavailableRows.push({
           entity: id,
           name: updateName(st.attributes, id),
@@ -364,12 +367,14 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
     if (!this.hass) return;
     if ((this._config?.require_confirm ?? true) && this._confirming !== row.entity) {
       this._confirming = row.entity;
+      this._armGuard.arm();
       if (this._confirmTimer) window.clearTimeout(this._confirmTimer);
       this._confirmTimer = window.setTimeout(() => {
         this._confirming = undefined;
       }, UPDATES_CONFIRM_TIMEOUT_MS);
       return;
     }
+    if (this._armGuard.tooSoon) return;
     if (this._confirmTimer) window.clearTimeout(this._confirmTimer);
     this._confirming = undefined;
     this.hass.callService("update", "install", {}, { entity_id: row.entity });
@@ -751,7 +756,10 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
             `}
         ${row.inProgress
           ? html`<div class="core-progress">
-              <div class="core-progress-fill" style=${`width: ${percent ?? 0}%;`}></div>
+              <div
+                class="core-progress-fill ${percent === undefined ? "indeterminate" : ""}"
+                style=${percent === undefined ? nothing : `width: ${percent}%;`}
+              ></div>
             </div>`
           : nothing}
       </div>
@@ -1320,7 +1328,69 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
           background: var(--ha-card-background, var(--card-background-color));
         }
       }
-      `,
+  
+      /* No percentage reported: a bar that moves rather than one at zero. */
+      .core-progress-fill.indeterminate {
+        width: 35%;
+        animation: upd-slide 1.6s ease-in-out infinite;
+      }
+      @keyframes upd-slide {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(290%);
+        }
+      }
+      .no-animations .core-progress-fill.indeterminate {
+        width: 100%;
+        opacity: 0.4;
+        animation: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .core-progress-fill.indeterminate {
+          width: 100%;
+          opacity: 0.4;
+          animation: none;
+        }
+      }
+
+      /* A half column: the version and the button go under the name. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .row {
+          flex-wrap: wrap;
+          height: auto;
+          min-height: ${unsafeCSS(UPDATES_ROW_HEIGHT)}px;
+          padding: 10px 12px;
+          gap: 6px 10px;
+        }
+        .card-inner .row-text {
+          flex: 1 1 60px;
+        }
+        .card-inner .row-name {
+          white-space: normal;
+        }
+        .card-inner .row-version {
+          flex: 1 1 60px;
+          overflow-wrap: anywhere;
+        }
+        .card-inner .core-box {
+          flex-wrap: wrap;
+        }
+        .card-inner .core-text {
+          flex: 1 1 60px;
+        }
+        .card-inner .core-version {
+          flex-wrap: wrap;
+        }
+        .card-inner .core-btn {
+          flex: 1 1 100%;
+        }
+      }
+    `,
   ];
 }
 

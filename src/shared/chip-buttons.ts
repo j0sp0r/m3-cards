@@ -588,6 +588,13 @@ export const chipButtonsStyles = css`
     flex: 0 0 auto !important;
   }
 
+  .m3-chip-buttons.wrap .m3-chip-button {
+    max-width: 100%;
+  }
+  .m3-chip-buttons.wrap .m3-chip-button > .label {
+    min-width: 0;
+  }
+
   .m3-chip-button {
     flex-shrink: 0;
     box-sizing: border-box;

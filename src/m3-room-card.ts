@@ -6,6 +6,7 @@ import { iconWell, iconWellsOff } from "./shared/icon-well";
 import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { ref } from "lit/directives/ref.js";
 import { loadEditor } from "./shared/load-editor";
 import type {
   HassEntity,
@@ -167,6 +168,12 @@ interface Chip {
    * sensors has no single answer, so both leave this unset and stay inert. */
   entity?: string;
 }
+
+/** The inline picker takes the focus on opening, so Escape and Tab reach it. */
+const focusInlinePicker = (el?: Element): void => {
+  // The ref runs before the new element is in the page.
+  if (el) queueMicrotask(() => (el as HTMLElement).focus({ preventScroll: true }));
+};
 
 @customElement("m3-room-card")
 export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCard {
@@ -1171,6 +1178,11 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   private _onPickerClosed = (): void => {
+    // Back to the tile that opened it, if the focus is still in the picker.
+    const inline = this.renderRoot?.querySelector(".scrim");
+    if (inline?.contains((this.renderRoot as ShadowRoot).activeElement)) {
+      this._pickerOpener?.focus({ preventScroll: true });
+    }
     this._sheet = undefined;
     this._sheetClosing = false;
     this._pickerOpener = undefined;
@@ -1242,6 +1254,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
           role="dialog"
           aria-label=${category.name}
           tabindex="-1"
+          ${ref(focusInlinePicker)}
           @click=${(e: Event) => e.stopPropagation()}
           @keydown=${this._onSheetKey}
         >
@@ -1493,10 +1506,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         @click=${dead ? nothing : (e: Event) => this._onTileClick(category, e)}
         @keydown=${dead
           ? nothing
-          : activateOnKey((e) => {
-              if (opensDialog) this._onTileClick(category, e);
-              else this._toggleCategory(category);
-            })}
+          : activateOnKey((e) => this._onTileClick(category, e))}
       >
         <div class="well" style=${`background: ${iconWell(wellBackground)}; color: ${wellInk};`}>
           <ha-icon icon=${category.icon}></ha-icon>
@@ -1678,7 +1688,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
               : nothing}
           </div>
           ${outsideChips.length ? html`<div class="chips-outside">${this._renderChips(outsideChips)}</div>` : nothing}
-          <div class="body">
+          <div class="body" ?inert=${this._folded}>
             <div class="body-inner">
               ${this._renderChips(split.inside)}
               ${manual
@@ -2427,6 +2437,10 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         gap: 8px;
       }
 
+      .scrim .sheet:focus {
+        outline: none;
+      }
+
       .sheet-hint {
         flex: 1;
         min-width: 0;
@@ -2434,8 +2448,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         opacity: 0.5;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        line-height: 1.3;
       }
 
       .sheet-action {

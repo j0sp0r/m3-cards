@@ -89,7 +89,7 @@ console.info(
 );
 
 const FLIP_MS = 260;
-const FILTERS: Filter[] = ["all", "new", "problems", "wifi", "lan", "offline"];
+const FILTERS: Filter[] = ["all", "new", "problems", "wifi", "lan", "offline", "ignored"];
 
 interface RouterView {
   online?: boolean;
@@ -439,25 +439,25 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
     for (const d of this._devices) {
       seen.add(d.key);
       const e = this._known[d.key];
-      if (e?.ignored) continue;
       const o = this._override(d);
       rows.push({
         device: d,
         name: deviceName(d, o),
         icon: deviceIcon(d, o),
+        ignored: !!e?.ignored,
         isNew: d.online && isNew(e),
         firstSeen: e?.first,
         lastSeen: d.lastSeen ?? e?.last,
-        problems: problemsOf(d, rules, { conflicts, reconnects: this._reconnects, custom: this._custom }),
+        problems: e?.ignored ? [] : problemsOf(d, rules, { conflicts, reconnects: this._reconnects, custom: this._custom }),
         fixedIp: !!o?.fixed_ip,
       });
     }
     // Known devices a list source no longer lists: offline, from the store.
     for (const [key, e] of Object.entries(this._known)) {
-      if (seen.has(key) || e.ignored || !e.known) continue;
+      if (seen.has(key) || (!e.known && !e.ignored)) continue;
       const d: NetDevice = { key, mac: key.includes(":") && !key.startsWith("ip:") && !key.startsWith("entity:") ? key : undefined, ip: e.ip, host: e.host, online: false, randomMac: false, lastSeen: e.last };
       const o = this._override(d);
-      rows.push({ device: d, name: deviceName(d, o), icon: deviceIcon(d, o), isNew: false, firstSeen: e.first, lastSeen: e.last, problems: [], fixedIp: !!o?.fixed_ip });
+      rows.push({ device: d, name: deviceName(d, o), icon: deviceIcon(d, o), ignored: !!e.ignored, isNew: false, firstSeen: e.first, lastSeen: e.last, problems: [], fixedIp: !!o?.fixed_ip });
     }
     return sortRows(rows, new Intl.Collator(this._language, { sensitivity: "base", numeric: true }));
   }
@@ -568,7 +568,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
 
   private _ignore(row: Row): void {
     const e = this._entryFor(row);
-    this._setEntry(row, { ...e, ignored: !e.ignored }, this._t("net_ignored").replace("{name}", this._label(row)));
+    this._setEntry(row, { ...e, ignored: !e.ignored }, this._t(e.ignored ? "net_shown_again" : "net_ignored").replace("{name}", this._label(row)));
   }
 
   private _openSheet(row: Row, opener: HTMLElement, rename = false): void {
@@ -749,7 +749,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
     const filter = this._filter !== "all" && counts[this._filter] === 0 ? "all" : this._filter;
     const searching = this._query.trim() !== "";
     const showOffline = cfg.show_offline === true;
-    const listed = rows.filter((r) => matchesSearch(r, this._query) && (filter === "all" ? r.device.online || showOffline || searching : matchesFilter(r, filter)));
+    const listed = rows.filter((r) => matchesSearch(r, this._query) && (filter === "all" ? !r.ignored && (r.device.online || showOffline || searching) : matchesFilter(r, filter)));
     const maxItems = cfg.max_items ?? DEFAULT_NETWORK_MAX_ITEMS;
     const limited = filter === "all" && !searching && !this._showAll && maxItems > 0;
     const shown = limited ? listed.slice(0, maxItems) : listed;
@@ -932,6 +932,42 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
     css`
       .card-inner {
         gap: var(--m3-card-gap, 12px);
+        container-type: inline-size;
+      }
+      /* A half column: tiles under one another, the count under the title. */
+      @container (max-width: 260px) {
+        .card-inner .header {
+          flex-wrap: wrap;
+          row-gap: 8px;
+        }
+        .card-inner .head-text {
+          flex: 1 1 60px;
+        }
+        .card-inner .hero {
+          order: 3;
+          flex: 1 1 100%;
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+          text-align: left;
+        }
+        .card-inner .hero-n {
+          font-size: 28px;
+        }
+        .card-inner .tiles {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .card-inner .hint {
+          padding: 8px 10px;
+          gap: 8px;
+        }
+        .card-inner .hint-icon,
+        .card-inner .hint-chev {
+          display: none;
+        }
+        .card-inner .row {
+          gap: 8px;
+        }
       }
       .header {
         display: flex;

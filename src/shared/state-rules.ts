@@ -43,7 +43,7 @@ export function findStateRule(
   raw: string,
   numeric: number | undefined,
 ): StatusRule | undefined {
-  return (rules ?? []).find((rule) => matchesStateRule(rule, raw, numeric));
+  return (Array.isArray(rules) ? rules : []).find((rule) => matchesStateRule(rule, raw, numeric));
 }
 
 /**

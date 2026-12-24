@@ -1160,6 +1160,30 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
           background: var(--ha-card-background, var(--card-background-color));
         }
       }
+
+      /* A half column: the signal's figure under its grade, download over upload. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .signal {
+          flex-wrap: wrap;
+          gap: 6px 10px;
+        }
+        .card-inner .signal-text {
+          flex: 1 1 60px;
+        }
+        .card-inner .signal-value {
+          flex: 1 1 100%;
+          text-align: left;
+        }
+        .card-inner .rates {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .card-inner .volume-head {
+          flex-wrap: wrap;
+        }
+      }
     `,
   ];
 }

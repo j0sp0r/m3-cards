@@ -162,6 +162,15 @@ export const expressiveSliderStyles = css`
   .x-slider.held .x-handle {
     width: 2px;
   }
+  /* Under the finger the handle is where the finger is; a transition there
+     had it trail by 50px and more. */
+  .x-slider.held .x-fill,
+  .x-slider.held .x-rest {
+    transition: none;
+  }
+  .x-slider.held .x-handle {
+    transition: width 0.12s ease;
+  }
   .x-icon {
     position: absolute;
     top: 50%;

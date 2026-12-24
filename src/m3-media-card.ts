@@ -52,6 +52,7 @@ import {
   MEDIA_VOLUME_WAVELENGTH,
   MEDIA_VOLUME_GAP,
   MEDIA_VOLUME_DOT_RADIUS,
+  LIGHT_DRAG_SETTLE_MS,
   MEDIA_VOLUME_THROTTLE_MS,
   MEDIA_MUTE_BTN_HEIGHT,
   MEDIA_ARTWORK_COLOR_CACHE_SIZE,
@@ -97,6 +98,7 @@ import {
   MEDIA_PLAY_PENDING_MS,
   DETAIL_SHEET_SCROLL_FADE,
 } from "./const";
+import { DragThrottle } from "./shared/drag-throttle";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, foregroundVars } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
@@ -507,15 +509,14 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _visibilityObserver?: IntersectionObserver;
   private _seekThrottleTimer?: number;
   private _lastSeekTs = 0;
-  private _pressTimer?: number;
+  private readonly _pressTimers = new Map<HTMLElement, number>();
 
   @query(".volume-slider") private _volumeSliderEl?: HTMLDivElement;
   @query(".progress-slider") private _progressSliderEl?: HTMLDivElement;
 
   private _lastArtworkUrl?: string;
-  private _volumeThrottleTimer?: number;
-  private _pendingVolume?: number;
-  private _lastVolumeCallTs = 0;
+  private readonly _volumeThrottle = new DragThrottle<number>((v) => this._setVolumeNow(v), MEDIA_VOLUME_THROTTLE_MS);
+  private _volumeSettleTimer?: number;
   private _volumeResizeObserver?: ResizeObserver;
   private _volumeObserved?: HTMLElement;
   private _progressResizeObserver?: ResizeObserver;
@@ -610,7 +611,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _fold = new CardFold(this, "m3-media-folded");
 
   private get _foldAccent(): string {
-    return this._config?.accent_color ? resolveThemeColor(this._config.accent_color) : DEFAULT_MEDIA_ACCENT;
+    if (this._config?.accent_color) return resolveThemeColor(this._config.accent_color);
+    return (this._config?.use_artwork_color ? this._artworkColor : undefined) ?? DEFAULT_MEDIA_ACCENT;
   }
 
   public setConfig(config: M3MediaCardConfig): void {
@@ -843,7 +845,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     window.clearTimeout(this._playPendingTimer);
-    if (this._volumeThrottleTimer !== undefined) clearTimeout(this._volumeThrottleTimer);
+    this._volumeThrottle.clear();
+    if (this._volumeSettleTimer !== undefined) clearTimeout(this._volumeSettleTimer);
     this._volumeResizeObserver?.disconnect();
     this._volumeResizeObserver = undefined;
     this._volumeObserved = undefined;
@@ -855,7 +858,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     this._visibilityObserver?.disconnect();
     this._visibilityObserver = undefined;
     if (this._seekThrottleTimer !== undefined) clearTimeout(this._seekThrottleTimer);
-    if (this._pressTimer !== undefined) clearTimeout(this._pressTimer);
+    for (const t of this._pressTimers.values()) window.clearTimeout(t);
+    this._pressTimers.clear();
     this._cancelHold();
     window.removeEventListener("pointerup", this._holdUp, { capture: true });
     window.removeEventListener("pointercancel", this._holdUp, { capture: true });
@@ -1449,10 +1453,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     else this._fireMoreInfo();
   };
 
-  /** The wide slider has no mute button beside it, so moving it has to unmute. */
+  /** Moving the slider unmutes: it set a volume nobody heard and fell back to 0. */
   private _unmuteForSlider(): void {
     const attrs = this._entity?.attributes;
-    if (this._volumeStyle !== "expressive_wide" || !attrs?.is_volume_muted) return;
+    if (!attrs?.is_volume_muted) return;
     if (!(((attrs.supported_features as number) ?? 0) & FEATURE.VOLUME_MUTE)) return;
     this._callService("volume_mute", { is_volume_muted: false });
   }
@@ -1462,20 +1466,37 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (!direction) return;
     e.preventDefault();
     this._unmuteForSlider();
-    const volume = (this._entity?.attributes.volume_level as number | undefined) ?? 0;
-    const next = Math.round(volume * 100) + direction * (e.shiftKey ? 1 : 5);
-    this._setVolumeNow(Math.min(100, Math.max(0, next)) / 100);
+    // From what the last key set, not from what the player has answered so
+    // far: with a slow one four presses made one step.
+    const volume = this._dragVolume ?? (this._entity?.attributes.volume_level as number | undefined) ?? 0;
+    const next = Math.min(100, Math.max(0, Math.round(volume * 100) + direction * (e.shiftKey ? 1 : 5))) / 100;
+    this._dragging = true;
+    this._dragVolume = next;
+    this._setVolumeNow(next);
+    this._settleVolume();
   };
+
+  /** Keeps showing the set volume until the player has had time to answer. */
+  private _settleVolume(): void {
+    if (this._volumeSettleTimer !== undefined) clearTimeout(this._volumeSettleTimer);
+    this._volumeSettleTimer = window.setTimeout(() => {
+      this._volumeSettleTimer = undefined;
+      this._dragging = false;
+      this._dragVolume = undefined;
+    }, LIGHT_DRAG_SETTLE_MS);
+  }
 
   private _handleVolumePointerDown = (e: PointerEvent): void => {
     if (!this._volumeSliderEl) return;
     e.preventDefault();
     this._unmuteForSlider();
     capturePointer(this._volumeSliderEl, e);
+    if (this._volumeSettleTimer !== undefined) clearTimeout(this._volumeSettleTimer);
+    this._volumeSettleTimer = undefined;
     this._dragging = true;
     const value = this._volumeFromClientX(e.clientX);
     this._dragVolume = value;
-    this._throttledSetVolume(value);
+    this._volumeThrottle.call(value);
   };
 
   private _handleVolumePointerMove = (e: PointerEvent): void => {
@@ -1483,7 +1504,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const value = this._volumeFromClientX(e.clientX);
     if (value === this._dragVolume) return;
     this._dragVolume = value;
-    this._throttledSetVolume(value);
+    this._volumeThrottle.call(value);
   };
 
   private readonly _volumePointer = sliderPointer({
@@ -1494,9 +1515,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   private _handleVolumePointerUp = (): void => {
     if (!this._dragging) return;
-    this._dragging = false;
-    if (this._dragVolume !== undefined) this._setVolumeNow(this._dragVolume);
-    this._dragVolume = undefined;
+    if (this._dragVolume !== undefined) this._volumeThrottle.flush(this._dragVolume);
+    this._settleVolume();
   };
 
   private _volumeFromClientX(clientX: number): number {
@@ -1504,26 +1524,6 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const rect = this._volumeSliderEl.getBoundingClientRect();
     const pct = rect.width > 0 ? (clientX - rect.left) / rect.width : 0;
     return Math.min(1, Math.max(0, pct));
-  }
-
-  private _throttledSetVolume(value: number): void {
-    this._pendingVolume = value;
-    const now = performance.now();
-    const elapsed = now - this._lastVolumeCallTs;
-    if (elapsed >= MEDIA_VOLUME_THROTTLE_MS) {
-      this._lastVolumeCallTs = now;
-      this._pendingVolume = undefined;
-      this._setVolumeNow(value);
-    } else if (this._volumeThrottleTimer === undefined) {
-      this._volumeThrottleTimer = window.setTimeout(() => {
-        this._volumeThrottleTimer = undefined;
-        if (this._pendingVolume !== undefined) {
-          this._lastVolumeCallTs = performance.now();
-          this._setVolumeNow(this._pendingVolume);
-          this._pendingVolume = undefined;
-        }
-      }, MEDIA_VOLUME_THROTTLE_MS - elapsed);
-    }
   }
 
   private _setVolumeNow(value: number): void {
@@ -2416,11 +2416,16 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     el.dataset.pressed = "";
     // The transport buttons widen and spring back, pushing their neighbours.
     if (el.matches(".play-btn, .transport-btn")) pressPulse(el);
-    if (this._pressTimer !== undefined) clearTimeout(this._pressTimer);
-    this._pressTimer = window.setTimeout(() => {
-      delete el.dataset.pressed;
-      this._pressTimer = undefined;
-    }, MEDIA_ICON_MORPH_MS);
+    // A timer per button: with one for all, a second button pressed at once
+    // left the first in its pressed shape.
+    window.clearTimeout(this._pressTimers.get(el));
+    this._pressTimers.set(
+      el,
+      window.setTimeout(() => {
+        delete el.dataset.pressed;
+        this._pressTimers.delete(el);
+      }, MEDIA_ICON_MORPH_MS),
+    );
   };
 
   /**
@@ -3364,26 +3369,6 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         container-type: inline-size;
       }
 
-      /* A narrow card (a phone, a half-width column) gives the title the
-         room the buttons can spare. */
-      @container (max-width: 360px) {
-        .cp-row {
-          gap: 4px;
-        }
-        .cp .transport-btn,
-        .cp .pill-toggle {
-          width: 36px;
-          height: 36px;
-        }
-        .cp .play-btn {
-          width: 44px;
-          height: 44px;
-        }
-        .cp-art {
-          margin-right: 6px;
-        }
-      }
-
       .cp-artist {
         font-size: 13px;
         opacity: 0.75;
@@ -4255,6 +4240,65 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .card-inner.no-animations .source-pill {
         transition: none;
+      }
+
+      .card-inner {
+        container-type: inline-size;
+      }
+      /* The chevron lies over the top right corner: the title ends before it. */
+      .card-inner:has(.fold-corner) .playback-top:not(.art-top) .meta-title {
+        padding-right: 28px;
+      }
+
+      /* A narrow card (a phone, a half-width column) gives the title the
+         room the buttons can spare. */
+      @container (max-width: 360px) {
+        .card-inner .cp-row {
+          gap: 4px;
+        }
+        .card-inner .cp .transport-btn,
+        .card-inner .cp .pill-toggle {
+          width: 36px;
+          height: 36px;
+        }
+        .card-inner .cp .play-btn {
+          width: 44px;
+          height: 44px;
+        }
+        .card-inner .cp-art {
+          margin-right: 6px;
+        }
+      }
+      /* A half column on a phone: the buttons go under the title. */
+      @container (max-width: 260px) {
+        .card-inner .cp-row {
+          flex-wrap: wrap;
+          justify-content: center;
+          row-gap: 8px;
+        }
+        .card-inner .cp-row .cp-text {
+          flex: 1 1 calc(100% - 70px);
+        }
+        .card-inner .playback-top:not(.art-top) {
+          gap: 10px;
+        }
+        .card-inner .playback-top:not(.art-top) .artwork {
+          width: 56px;
+          height: 56px;
+        }
+        .card-inner .transport-row {
+          gap: 4px;
+          flex-wrap: wrap;
+        }
+        .card-inner .transport-row .transport-btn,
+        .card-inner .transport-row .pill-toggle {
+          width: 40px;
+          height: 40px;
+        }
+        .card-inner .transport-row .play-btn {
+          width: 52px;
+          height: 52px;
+        }
       }
 
       /* Safari gained color-mix() in 16.2, and an iPod touch 7 or an iPad Air 2

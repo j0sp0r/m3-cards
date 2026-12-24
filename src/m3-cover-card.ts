@@ -377,6 +377,8 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _onSliderDown(m: CoverModel, ev: PointerEvent): void {
     const track = ev.currentTarget as HTMLElement;
     capturePointer(track, ev);
+    // Taken hold of again: the drag before must not end this one.
+    if (this._settleTimer) clearTimeout(this._settleTimer);
     this._dragEntity = m.entity;
     this._dragPosition = this._sliderFromEvent(ev, track);
   }
@@ -401,6 +403,12 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     const track = ev.currentTarget as HTMLElement;
     const value = this._sliderFromEvent(ev, track);
     this._setPosition(m, value);
+    this._holdPosition(m, value);
+  }
+
+  /** Shows `value` until the cover has had time to answer. */
+  private _holdPosition(m: CoverModel, value: number): void {
+    this._dragEntity = m.entity;
     this._dragPosition = value;
     if (this._settleTimer) clearTimeout(this._settleTimer);
     this._settleTimer = window.setTimeout(() => {
@@ -410,13 +418,16 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   private _onSliderKey(m: CoverModel, ev: KeyboardEvent): void {
-    const cur = m.position ?? 0;
+    // From what the last key set, not from what the cover has reached: with a
+    // slow answer four presses moved it one step.
+    const cur = this._displayPosition(m) ?? 0;
     let next = cur;
     if (ev.key === "ArrowRight" || ev.key === "ArrowUp") next = Math.min(100, cur + 5);
     else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") next = Math.max(0, cur - 5);
     else return;
     ev.preventDefault();
     this._setPosition(m, next);
+    this._holdPosition(m, next);
   }
 
   private _displayPosition(m: CoverModel): number | undefined {
@@ -584,15 +595,16 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     const expressive = this._config?.slider_style === "expressive";
     // Drag and tap only; a vertical swipe scrolls the page (#27).
     const slide = sliderPointer({
-      down: (e) => this._onSliderDown(m, e),
+      down: (e) => m.available && this._onSliderDown(m, e),
       move: (e) => this._onSliderMove(m, e),
       up: (e) => this._onSliderUp(m, e),
     });
     return html`
       <div
-        class="slider swiper ${expressive ? expressiveSliderClass("expressive") : ""}"
+        class="slider swiper ${m.available ? "" : "dimmed"} ${expressive ? expressiveSliderClass("expressive") : ""}"
         role="slider"
-        tabindex="0"
+        tabindex=${m.available ? "0" : "-1"}
+        aria-disabled=${m.available ? nothing : "true"}
         aria-valuemin="0"
         aria-valuemax="100"
         aria-valuenow=${pos}
@@ -607,7 +619,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         @mousedown=${stopSwipe}
         @mousemove=${stopSwipe}
         @mouseup=${stopSwipe}
-        @keydown=${(e: KeyboardEvent) => this._onSliderKey(m, e)}
+        @keydown=${(e: KeyboardEvent) => m.available && this._onSliderKey(m, e)}
         style=${`--cv-accent: ${accent}; --x-pos: ${pos / 100}; ${expressive ? buildCssVars(expressiveSliderColors(this, accent)) : ""}`}
       >
         ${expressive
@@ -774,13 +786,13 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       ${this._config?.show_master !== false
         ? html`
             <div class="master-row">
-              <button class="mbtn" @click=${() => this._callAll("up")}>
+              <button class="mbtn" aria-label=${`${this._t("cover_all")}: ${this._t("cover_open")}`} @click=${() => this._callAll("up")}>
                 <ha-icon icon="mdi:chevron-up"></ha-icon><span>${this._t("cover_all")}</span>
               </button>
-              <button class="mbtn stop" @click=${() => this._callAll("stop")}>
+              <button class="mbtn stop" aria-label=${`${this._t("cover_all")}: ${this._t("cover_stop")}`} @click=${() => this._callAll("stop")}>
                 <ha-icon icon="mdi:stop"></ha-icon>
               </button>
-              <button class="mbtn" @click=${() => this._callAll("down")}>
+              <button class="mbtn" aria-label=${`${this._t("cover_all")}: ${this._t("cover_close")}`} @click=${() => this._callAll("down")}>
                 <span>${this._t("cover_all")}</span><ha-icon icon="mdi:chevron-down"></ha-icon>
               </button>
             </div>
@@ -904,6 +916,8 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .mini-controls .slider {
         height: 36px;
+        /* The expressive handle is 44px tall and would cover the buttons above. */
+        --x-handle-h: 36px;
       }
 
       .preview {
@@ -1203,12 +1217,36 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         color: var(--m3p-secondary-text);
       }
 
-      @media (max-width: 300px) {
-        .grp-row {
+      .slider.dimmed {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      /* Narrow by the card's own width, not the screen's: a half column on a
+         phone has the room of neither. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .mbtn {
+          min-width: 0;
+        }
+        .card-inner .mbtn span {
+          display: none;
+        }
+        .card-inner .grp-row {
           flex-wrap: wrap;
         }
-        .grp-row .btn-row {
+        .card-inner .grp-text {
+          flex: 1 1 100%;
+        }
+        .card-inner .grp-row .btn-row {
+          flex: 1 1 100%;
           width: 100%;
+        }
+        .card-inner .btn-compact .cbtn {
+          width: auto;
+          flex: 1 1 0;
         }
       }
 

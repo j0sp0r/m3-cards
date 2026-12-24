@@ -319,6 +319,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (!this._config || this._unavailable) return;
     e.preventDefault();
     capturePointer(this._sliderEl, e);
+    this._keepDrag();
     this._dragging = true;
     const value = this._pctFromClientX(e.clientX, this._sliderEl, LIGHT_MIN_BRIGHTNESS_PCT);
     this._dragValue = value;
@@ -383,6 +384,12 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     this.hass.callService("light", "turn_on", data);
   }
 
+  /** Taken hold of again: the drag before must not end this one. */
+  private _keepDrag(): void {
+    if (this._dragEndTimer !== undefined) clearTimeout(this._dragEndTimer);
+    this._dragEndTimer = undefined;
+  }
+
   private _scheduleDragEnd(delay = LIGHT_DRAG_SETTLE_MS): void {
     if (this._dragEndTimer !== undefined) clearTimeout(this._dragEndTimer);
     this._dragEndTimer = window.setTimeout(() => {
@@ -409,6 +416,8 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     e.preventDefault();
     const el = e.currentTarget as HTMLElement;
     capturePointer(el, e);
+    if (this._tempDragEndTimer !== undefined) clearTimeout(this._tempDragEndTimer);
+    this._tempDragEndTimer = undefined;
     this._tempDragging = true;
     const pct = this._pctFromClientX(e.clientX, el);
     const value = Math.round(minK + (pct / 100) * (maxK - minK));
@@ -429,13 +438,29 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _handleTempPointerUp = (): void => {
     if (!this._tempDragging) return;
     if (this._tempDragValue !== undefined) this._tempThrottle.flush(this._tempDragValue);
+    this._settleTemp();
+  };
+
+  private _handleTempKeydown = (e: KeyboardEvent, minK: number, maxK: number, currentK: number): void => {
+    const dir = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (!dir || this._unavailable) return;
+    e.preventDefault();
+    const from = this._tempDragging ? (this._tempDragValue ?? currentK) : currentK;
+    const next = Math.min(maxK, Math.max(minK, Math.round(from) + dir * (e.shiftKey ? 50 : 200)));
+    this._tempDragging = true;
+    this._tempDragValue = next;
+    this._tempThrottle.call(next);
+    this._settleTemp();
+  };
+
+  private _settleTemp(): void {
     if (this._tempDragEndTimer !== undefined) clearTimeout(this._tempDragEndTimer);
     this._tempDragEndTimer = window.setTimeout(() => {
       this._tempDragging = false;
       this._tempDragValue = undefined;
       this._tempDragEndTimer = undefined;
     }, LIGHT_DRAG_SETTLE_MS);
-  };
+  }
 
   // ---- Color wheel -----------------------------------------------------------
 
@@ -476,6 +501,25 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     this._wheelDragging = false;
     this._wheelDragValue = undefined;
   };
+
+  /** Left and right turn the hue, up and down take the colour out or put it in. */
+  private _handleWheelKeydown = (e: KeyboardEvent, from: [number, number]): void => {
+    const hue = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    const sat = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+    if ((!hue && !sat) || this._unavailable) return;
+    e.preventDefault();
+    const step = e.shiftKey ? 2 : 10;
+    const [h, s] = this._wheelKeyValue ?? from;
+    const next: [number, number] = [(h + (hue ?? 0) * step + 360) % 360, Math.min(100, Math.max(0, s + (sat ?? 0) * step))];
+    this._wheelKeyValue = next;
+    this._hsThrottle.call(next);
+    window.clearTimeout(this._wheelKeyTimer);
+    this._wheelKeyTimer = window.setTimeout(() => (this._wheelKeyValue = undefined), LIGHT_DRAG_SETTLE_MS);
+  };
+
+  /** What the arrow keys last set, until the light has answered. */
+  @state() private _wheelKeyValue?: [number, number];
+  private _wheelKeyTimer?: number;
 
   private _setHsNow(hs: [number, number]): void {
     if (!this.hass || !this._config) return;
@@ -857,6 +901,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
         aria-valuemax=${maxK}
         aria-valuenow=${Math.round(currentK)}
         tabindex=${unavailable ? -1 : 0}
+        @keydown=${(e: KeyboardEvent) => this._handleTempKeydown(e, minK, maxK, currentK)}
         @pointerdown=${tempPointer.down}
         @pointermove=${tempPointer.move}
         @pointerup=${tempPointer.up}
@@ -892,7 +937,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   private _renderColorWheel(currentHs: [number, number], unavailable: boolean) {
-    const [h, s] = this._wheelDragging && this._wheelDragValue ? this._wheelDragValue : currentHs;
+    const [h, s] = this._wheelDragging && this._wheelDragValue ? this._wheelDragValue : (this._wheelKeyValue ?? currentHs);
     const angleRad = (h * Math.PI) / 180;
     const radiusPct = Math.min(100, s);
     const handleX = 50 + Math.cos(angleRad) * (radiusPct / 2);
@@ -905,7 +950,12 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
           class="swiper wheel"
           role="slider"
           aria-label=${this._t("light_color_wheel_label")}
+          aria-valuemin="0"
+          aria-valuemax="360"
+          aria-valuenow=${Math.round(h)}
+          aria-valuetext=${`${Math.round(h)}°, ${Math.round(s)} %`}
           tabindex=${unavailable ? -1 : 0}
+          @keydown=${(e: KeyboardEvent) => this._handleWheelKeydown(e, currentHs)}
           @pointerdown=${this._handleWheelPointerDown}
           @pointermove=${this._handleWheelPointerMove}
           @pointerup=${this._handleWheelPointerUp}
@@ -1344,6 +1394,27 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .member-toggle ha-icon {
         --mdc-icon-size: 16px;
+      }
+
+      /* Half a phone's width: with a fold arrow beside the power button the
+         name had no room left, so both go on a row of their own. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .m3-header:has(.m3-fold-right .power-btn) {
+          flex-wrap: wrap;
+          row-gap: 8px;
+        }
+        .card-inner .m3-header:has(.m3-fold-right .power-btn) .m3-text-block {
+          flex: 1 1 calc(100% - 56px);
+        }
+        .card-inner .m3-fold-right:has(.power-btn) {
+          flex: 1 1 100%;
+        }
+        .card-inner .m3-fold-right .power-btn {
+          flex: 1;
+        }
       }
 
       /* Safari gained color-mix() in 16.2, and an iPod touch 7 or an iPad Air 2

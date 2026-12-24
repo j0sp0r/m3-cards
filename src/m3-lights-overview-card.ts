@@ -68,7 +68,7 @@ import {
 import { DetailCardController } from "./shared/detail-card";
 import type { CardTemplateTokens } from "./shared/card-template";
 import { discoveryChangeMatters } from "./shared/should-update";
-import { localize, type TranslationKey } from "./localize";
+import { localize, localizeCount, type TranslationKey } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 
@@ -720,9 +720,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
           ? this._t("lights_overview_subtitle_entities")
               .replace("{on}", String(onLights))
               .replace("{total}", String(tiles.length))
-          : this._t("lights_overview_subtitle")
-              .replace("{rooms}", String(onRooms))
-              .replace("{lights}", String(onLights));
+          : `${localizeCount("lights_overview_rooms", onRooms, this._language)} · ${localizeCount("lights_overview_lights", onLights, this._language)}`;
 
     const onColor = this._config.on_color ? resolveThemeColor(this._config.on_color) : LIGHTS_OVERVIEW_COLOR_ON;
     const offColor = this._config.off_color ? resolveThemeColor(this._config.off_color) : LIGHTS_OVERVIEW_COLOR_OFF;

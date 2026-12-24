@@ -158,8 +158,9 @@ export function easeFoldHeight(inner: HTMLElement | null, before: number, allowe
   // card's own header), so it closes on the effects spring, which never does.
   inner.animate(
     [
-      { height: `${before}px`, overflow: "hidden" },
-      { height: `${after}px`, overflow: "hidden" },
+      // alignContent: a grid held taller than its rows would stretch them.
+      { height: `${before}px`, overflow: "hidden", alignContent: "start" },
+      { height: `${after}px`, overflow: "hidden", alignContent: "start" },
     ],
     { ...spring(after > before ? "default-spatial" : "slow-effects", inner), id: FOLD_ANIMATION_ID },
   );

@@ -1,4 +1,5 @@
 import { css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
+import { ref } from "lit/directives/ref.js";
 import {
   ALARM_KEY_GAP,
   ALARM_KEY_RADIUS_PRESSED,
@@ -38,11 +39,27 @@ export interface KeypadParams {
   onCancel: () => void;
 }
 
+/**
+ * The keypad takes the focus as it opens, so digits and Escape reach it from
+ * a keyboard at once — unless the focus is somewhere else on the page, where
+ * a countdown that opens it by itself must not pull it away.
+ */
+function focusKeypad(el: Element | undefined): void {
+  if (!el) return;
+  requestAnimationFrame(() => {
+    const root = el.getRootNode() as ShadowRoot | Document;
+    if (!el.isConnected || !(root.activeElement || document.activeElement === document.body)) return;
+    (el.querySelector<HTMLElement>("input") ?? (el as HTMLElement)).focus({ preventScroll: true });
+  });
+}
+
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 export function renderKeypad(p: KeypadParams): TemplateResult {
   const onKey = (e: KeyboardEvent): void => {
     if (e.key === "Enter") {
+      // On a button it is that button's: Enter on Cancel sent the code.
+      if ((e.target as Element | null)?.closest?.("button")) return;
       e.preventDefault();
       p.onSubmit();
     } else if (e.key === "Escape") {
@@ -61,7 +78,7 @@ export function renderKeypad(p: KeypadParams): TemplateResult {
   // smoothly instead of jumping; the keys follow one after another.
   return html`
     <div class="keypad-unfold"><div class="keypad-clip">
-    <div class="keypad ${shake}" @keydown=${onKey}>
+    <div class="keypad ${shake}" role="group" aria-label=${p.title} tabindex="-1" @keydown=${onKey} ${ref(focusKeypad)}>
       <div class="keypad-head">
         <div class="keypad-title">${p.title}</div>
         <button class="keypad-close" aria-label=${p.labels.cancel} title=${p.labels.cancel} @click=${p.onCancel}>
@@ -80,7 +97,7 @@ export function renderKeypad(p: KeypadParams): TemplateResult {
               ${DIGITS.map((d, i) => key(d, () => p.onDigit(d), p.busy, undefined, "digit", i))}
               ${key(p.labels.delete, p.onDelete, p.busy || !p.code, "mdi:backspace-outline", "delete", 9)}
               ${key("0", () => p.onDigit("0"), p.busy, undefined, "digit", 10)}
-              ${key(p.labels.confirm, p.onSubmit, p.busy || !p.code, "mdi:check", "confirm", 11)}
+              ${key(p.labels.confirm, p.onSubmit, p.busy, "mdi:check", "confirm", 11)}
             </div>
           `
         : html`
@@ -167,6 +184,10 @@ export const keypadStyles = css`
       opacity: 1;
       transform: scale(1);
     }
+  }
+
+  .keypad:focus {
+    outline: none;
   }
 
   .keypad {

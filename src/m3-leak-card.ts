@@ -34,9 +34,12 @@ import {
   LEAK_DEFAULT_NAME_STRIP,
   LEAK_TICK_MS,
   LEAK_ARM_TIMEOUT_MS,
+  LEAK_SHUTOFF_ANSWER_MS,
+  LEAK_SHUTOFF_UNKNOWN_MS,
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
+import { ArmGuard } from "./shared/arm-guard";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, foregroundVars, tintBackground, tintInk } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { shouldAnimate, isReducedMotion } from "./shared/animation";
@@ -92,11 +95,13 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
   /** Separate from _expanded: that one is "the all-OK list is open at all",
    *  this one is "show every row rather than the first few". */
   @state() private _showAll = false;
-  @state() private _shutoffDone = false;
+  /** The last shut-off this card sent, and the valve's state at that moment. */
+  @state() private _shutoffSent?: { at: number; changed?: string };
   @state() private _armShutoff = false;
   @state() private _now = Date.now();
   private _tick?: number;
   private _armTimer?: number;
+  private readonly _armGuard = new ArmGuard();
   private _discoverKey = "";
   private _discoverInFlight = false;
 
@@ -289,6 +294,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     if (!hass || !valve) return;
     if (this._config?.confirm_shutoff && !this._armShutoff) {
       this._armShutoff = true;
+      this._armGuard.arm();
       if (this._armTimer) clearTimeout(this._armTimer);
       this._armTimer = window.setTimeout(() => {
         this._armShutoff = false;
@@ -296,7 +302,9 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
       }, LEAK_ARM_TIMEOUT_MS);
       return;
     }
+    if (this._armShutoff && this._armGuard.tooSoon) return;
     const [domain] = valve.split(".");
+    const changed = hass.states[valve]?.last_changed;
     const call =
       domain === "valve"
         ? ["valve", "close_valve"]
@@ -306,10 +314,27 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     hass
       .callService(call[0], call[1], { entity_id: valve })
       .then(() => {
-        this._shutoffDone = true;
+        this._shutoffSent = { at: Date.now(), changed };
         this._armShutoff = false;
       })
       .catch(() => undefined);
+  }
+
+  /**
+   * Whether the water is off, by this button or by anything else — an
+   * automation, the valve's own switch. The valve says so itself; the card's
+   * own call stands in only while the valve has not answered yet, or cannot:
+   * remembered for good, it called a valve closed that had been opened again.
+   */
+  private _isShutOff(): boolean {
+    const valve = this._config?.valve_entity;
+    const st = valve ? this.hass?.states[valve] : undefined;
+    if (st?.state === "closed" || st?.state === "off") return true;
+    const sent = this._shutoffSent;
+    if (!sent) return false;
+    const age = Date.now() - sent.at;
+    if (st?.state === "open" || st?.state === "on") return st.last_changed === sent.changed && age < LEAK_SHUTOFF_ANSWER_MS;
+    return age < LEAK_SHUTOFF_UNKNOWN_MS;
   }
 
   private _ack(): void {
@@ -396,13 +421,16 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     const st = this.hass.states[valve];
     if (!st) return undefined;
     const open = st.state === "open" || st.state === "on";
+    const closed = st.state === "closed" || st.state === "off";
+    // On its way or gone: Home Assistant's own word for it, never "closed".
+    const other = this.hass.formatEntityState?.(st) ?? this._t("unavailable");
     return html`<div
-      class="valve-chip ${open ? "open" : "closed"}"
+      class="valve-chip ${open ? "open" : closed ? "closed" : "unsure"}"
       role="button"
       tabindex="0" @keydown=${clickOnKey}
       @click=${() => this._moreInfo(valve)}
     >
-      ${open ? this._t("leak_valve_open") : this._t("leak_valve_closed")}
+      ${open ? this._t("leak_valve_open") : closed ? this._t("leak_valve_closed") : other}
     </div>`;
   }
 
@@ -515,10 +543,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
       maxVisible > 0 && !this._showAll ? rows.slice(0, maxVisible) : rows;
     const hiddenCount = maxVisible > 0 ? Math.max(0, rows.length - maxVisible) : 0;
     const showShutoff = state === "alarm" && !!this._config.valve_entity;
-    // Shut off is shut off, by this button or by anything else — an
-    // automation, the valve's own switch — so the button says so either way.
-    const valveState = this._config.valve_entity ? this.hass?.states[this._config.valve_entity]?.state : undefined;
-    const shutoffDone = this._shutoffDone || valveState === "closed" || valveState === "off";
+    const shutoffDone = this._isShutOff();
 
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
@@ -561,9 +586,11 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
                         >
                       </button>`
                     : nothing}
-                  <button class="ack" @click=${() => this._ack()} aria-label=${this._t("leak_ack")}>
-                    <ha-icon icon="mdi:bell-off"></ha-icon>
-                  </button>
+                  ${this._config.siren_entity || this._config.ack_entity
+                    ? html`<button class="ack" @click=${() => this._ack()} aria-label=${this._t("leak_ack")}>
+                        <ha-icon icon="mdi:bell-off"></ha-icon>
+                      </button>`
+                    : nothing}
                 </div>
               `
             : nothing}
@@ -683,6 +710,11 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         background: color-mix(in srgb, #6ba7dc 20%, var(--ha-card-background, var(--card-background-color)));
         color: var(--leak-valve-fg, #6ba7dc);
       }
+      .valve-chip.unsure {
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
+        color: var(--m3p-text, var(--primary-text-color));
+      }
+
       .valve-chip.closed {
         background: color-mix(in srgb, var(--leak-stale) 20%, var(--ha-card-background, var(--card-background-color)));
         color: var(--leak-stale-fg, var(--leak-stale));

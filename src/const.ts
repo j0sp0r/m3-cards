@@ -1431,6 +1431,10 @@ export const LEAK_ROW_GAP = SPACING.rowGap;
 export const LEAK_TICK_MS = 60000;
 // How long the shut-off button stays armed after the first tap, when
 // confirm_shutoff is on.
+/** How long a sent shut-off counts while the valve still reports open. */
+export const LEAK_SHUTOFF_ANSWER_MS = 30_000;
+/** The same for a valve that reports nothing usable. */
+export const LEAK_SHUTOFF_UNKNOWN_MS = 10 * 60_000;
 export const LEAK_ARM_TIMEOUT_MS = 4000;
 export const LEAK_DEFAULT_NAME_STRIP = [
   " Feuchte$",
@@ -1442,7 +1446,7 @@ export const LEAK_DEFAULT_NAME_STRIP = [
 // device_class-ish icons keyed by name hints for common leak spots.
 export const LEAK_ICON_RULES: Array<[RegExp, string]> = [
   [/sp(ü|ue)le|k(ü|ue)che|kitchen|sink/i, "mdi:silverware-fork-knife"],
-  [/wasch|washing|laundry/i, "mdi:washing-machine"],
+  [/wasch(?!becken|tisch)|washing|laundry/i, "mdi:washing-machine"],
   [/heiz|boiler|heating|furnace/i, "mdi:fire"],
   [/dusche|shower|bad|bath/i, "mdi:shower"],
   [/toilette|wc|toilet/i, "mdi:toilet"],
@@ -3713,6 +3717,11 @@ export const CAMERA_STILL_TIMEOUT_MS = 12_000;
 /** After its plug comes on, a camera that does not answer yet counts as starting for this long. */
 export const CAMERA_BOOT_MS = 180_000;
 /** A held arrow starts repeating after this long, then steps at this pace. */
+/** A finger must rest this long on an arrow before the camera turns: a scroll is gone by then. */
+export const CAMERA_MOVE_PRESS_MS = 110;
+export const CAMERA_MOVE_SLOP_PX = 10;
+/** While someone talks, how often to look whether the ring may end. */
+export const CAMERA_RING_TALK_CHECK_MS = 2000;
 export const CAMERA_MOVE_HOLD_MS = 450;
 export const CAMERA_MOVE_REPEAT_MS = 350;
 /** How long a word about a move that did not work stays on the picture. */

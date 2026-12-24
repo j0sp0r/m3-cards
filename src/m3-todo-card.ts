@@ -49,6 +49,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
+import { ArmGuard } from "./shared/arm-guard";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundVars, foregroundOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { activateOnKey } from "./shared/a11y";
@@ -130,6 +131,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
   private _morphTimer?: number;
   private _duplicateTimer?: number;
   private _clearTimer?: number;
+  private readonly _armGuard = new ArmGuard();
   private _chipTimer?: number;
   private _suppliesLoaded = false;
   private _pressTimer?: number;
@@ -446,12 +448,14 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
     if (!this._available) return;
     if (!this._clearArmed) {
       this._clearArmed = true;
+      this._armGuard.arm();
       if (this._clearTimer) clearTimeout(this._clearTimer);
       this._clearTimer = window.setTimeout(() => {
         this._clearArmed = false;
       }, TODO_CLEAR_ARM_MS);
       return;
     }
+    if (this._armGuard.tooSoon) return;
     this._clearArmed = false;
     if (this._clearTimer) clearTimeout(this._clearTimer);
     await this._call("remove_completed_items", {});

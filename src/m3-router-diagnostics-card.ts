@@ -56,6 +56,7 @@ import {
   resolveCornerRadius,
   THEME_PRIMARY,
 } from "./const";
+import { ArmGuard } from "./shared/arm-guard";
 import {
   buildCssVars,
   foregroundOn,
@@ -121,6 +122,9 @@ export class M3RouterDiagnosticsCard
 
   private _armTimer?: number;
   private _rebootTimer?: number;
+  /** The link has been down since the restart was sent. */
+  private _rebootWasDown = false;
+  private readonly _armGuard = new ArmGuard();
 
   public setConfig(config: M3RouterDiagnosticsCardConfig): void {
     this._fold.configure(config, foldKey(config));
@@ -366,6 +370,7 @@ export class M3RouterDiagnosticsCard
 
     if (cfg.confirm_reboot !== false && this._reboot === "idle") {
       this._reboot = "armed";
+      this._armGuard.arm();
       // Disarms itself rather than waiting for a second tap that may never
       // come — an armed red button left on a wall tablet is a trap.
       this._armTimer = window.setTimeout(
@@ -378,6 +383,7 @@ export class M3RouterDiagnosticsCard
       return;
     }
 
+    if (this._armGuard.tooSoon) return;
     this._fireReboot();
   };
 
@@ -385,8 +391,13 @@ export class M3RouterDiagnosticsCard
     const cfg = this._config!;
     if (this._armTimer) window.clearTimeout(this._armTimer);
     this._armTimer = undefined;
-    this._reboot = "running";
     const action = cfg.reboot_action ?? this._defaultRebootAction();
+    if (!action) {
+      this._reboot = "idle";
+      return;
+    }
+    this._reboot = "running";
+    this._rebootWasDown = false;
     if (action) handleAction(this, this.hass, action, undefined);
     // The connection entity coming back is what ends the wait; this is only
     // the backstop for a router that never returns, or one whose connection
@@ -397,17 +408,24 @@ export class M3RouterDiagnosticsCard
     }, ROUTER_REBOOT_WAIT_MS);
   }
 
-  /** A `button.*_restart` on the same prefix, when the config names nothing. */
+  /**
+   * The router's own restart button, when the config names nothing: one on the
+   * prefix the card reads its values from, or on the same device as the
+   * connection. Never just any restart button — the first one in the house
+   * was the dishwasher's.
+   */
   private _defaultRebootAction() {
     const cfg = this._config!;
     if (!this.hass) return undefined;
-    const prefix = cfg.entity_prefix;
-    const hit = Object.keys(this.hass.states).find((id) => {
-      if (!id.startsWith("button.")) return false;
-      const object = id.slice(7);
-      if (prefix && !object.startsWith(`${prefix}_`)) return false;
-      return /(?:^|_)(?:reboot|restart)(?:_[a-z0-9_]+)?$/i.test(object);
-    });
+    const ids = Object.keys(this.hass.states);
+    const buttons = ids.filter((id) => /^button\.(?:.*_)?(?:reboot|restart)(?:_[a-z0-9_]+)?$/i.test(id));
+    const prefix = cfg.entity_prefix ?? guessRouterPrefix(ids);
+    const link = cfg.entity ?? this._found.connection;
+    const registry = (this.hass.entities ?? {}) as Record<string, { device_id?: string | null }>;
+    const device = link ? registry[link]?.device_id : undefined;
+    const hit =
+      (prefix && buttons.find((id) => id.slice(7).startsWith(`${prefix}_`))) ||
+      (device && buttons.find((id) => registry[id]?.device_id === device));
     if (!hit) return undefined;
     return { action: "call-service" as const, service: "button.press", target: { entity_id: hit } };
   }
@@ -416,7 +434,9 @@ export class M3RouterDiagnosticsCard
    * Ends the "restarting…" state when the link comes back.
    *
    * Watched rather than timed: a ZTE is back in about 50 seconds and a
-   * Fritzbox in three minutes, and a fixed wait would be wrong for both.
+   * Fritzbox in three minutes, and a fixed wait would be wrong for both. The
+   * link still reads online for a while after the press, so it counts only
+   * once it has been down.
    */
   private _watchRebootFinish(): void {
     if (this._reboot !== "running") return;
@@ -426,7 +446,8 @@ export class M3RouterDiagnosticsCard
       this.hass?.states[entity]?.state,
       this.hass?.states[entity]?.attributes.device_class,
     );
-    if (link === "online") {
+    if (link !== "online") this._rebootWasDown = true;
+    else if (this._rebootWasDown) {
       if (this._rebootTimer) window.clearTimeout(this._rebootTimer);
       this._rebootTimer = undefined;
       this._reboot = "idle";
@@ -680,6 +701,8 @@ export class M3RouterDiagnosticsCard
   // ---- reboot ---------------------------------------------------------------
 
   private _renderReboot() {
+    // Nothing to press, no button: it asked "Really restart?" and did nothing.
+    if (!this._config?.reboot_action && !this._defaultRebootAction()) return nothing;
     const phase = this._reboot;
     const label =
       phase === "running"

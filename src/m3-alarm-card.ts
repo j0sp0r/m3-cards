@@ -31,6 +31,7 @@ import {
   STATUS_PILL_TINT,
   resolveCornerRadius,
 } from "./const";
+import { ShowMoreMotion } from "./shared/show-more";
 import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import {
@@ -97,6 +98,12 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
   @state() private _entry?: CodeEntry;
   @state() private _busy = false;
   @state() private _expanded = false;
+  // The code entry and a compact card unfold by themselves; closing, the card eases back.
+  protected readonly _foldMotion = new ShowMoreMotion(
+    this,
+    () => `${!!this._entry}|${this._expanded}|${this._phase}`,
+    () => shouldAnimate(this._config?.animation),
+  );
   @state() private _now = Date.now();
   private readonly _ticker = new VisibleTicker(this, (now) => {
     this._now = now;
@@ -445,7 +452,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
     const cfg = this._config!;
     const showSensors = cfg.show_sensors !== false && (phase === "disarmed" || phase === "arming");
     return html`
-      ${phase === "triggered" && !entry
+      ${(phase === "triggered" || phase === "pending") && !entry
         ? html`<button class="disarm-now" ?disabled=${this._busy} @click=${this._disarmFromTriggered}>
             <ha-icon icon="mdi:shield-off-outline"></ha-icon>${this._t("alarm_disarm_now")}
           </button>`
@@ -855,6 +862,22 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
         .mode,
         .card-inner {
           transition: none;
+        }
+      }
+
+      /* A half column: "Armed" beside the state only repeats it. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .pill:not(.countdown) {
+          display: none;
+        }
+        .card-inner .title {
+          white-space: normal;
+        }
+        .card-inner .modes {
+          flex-wrap: wrap;
         }
       }
     `,

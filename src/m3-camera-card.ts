@@ -30,6 +30,9 @@ import {
   CAMERA_STILL_TIMEOUT_MS,
   CAMERA_BOOT_MS,
   CAMERA_MOVE_HOLD_MS,
+  CAMERA_MOVE_PRESS_MS,
+  CAMERA_MOVE_SLOP_PX,
+  CAMERA_RING_TALK_CHECK_MS,
   CAMERA_MOVE_REPEAT_MS,
   CAMERA_NOTICE_MS,
   CAMERA_THUMB_EVERY_MS,
@@ -347,6 +350,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._fsSwitchTimer = undefined;
     this._observer?.disconnect();
     this._observer = undefined;
+    this._stopTalk();
     this._controller.stop();
     this._endLinger();
     if (this._playWatch !== undefined) window.clearInterval(this._playWatch);
@@ -491,7 +495,6 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       if (this._selected !== cam.id) this._select(cam.id);
       this._ringCamera = cam.id;
       this._ringAt = at;
-      this._talk = false;
       if (liveMode(cam.live_provider, this._featuresOf(cam)) !== "image") this._controller.start("ring");
       if (this._config?.ring_overlay === "fullscreen") this._overlay = true;
       if (this._ringTimer !== undefined) window.clearTimeout(this._ringTimer);
@@ -508,21 +511,28 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     if (liveMode(cam.live_provider, this._featuresOf(cam)) !== "image") this._controller.start("motion");
   }
 
+  /** A ring that is being answered lasts as long as the talk does. */
   private get _ringing(): boolean {
-    return !!this._ringCamera && this._now < this._ringAt + this._ringTimeoutMs && this._ringAt > this._ignoredAt;
+    return !!this._ringCamera && (this._talk || this._now < this._ringAt + this._ringTimeoutMs) && this._ringAt > this._ignoredAt;
   }
 
   private _endRing(): void {
     this._ringTimer = undefined;
+    if (this._talk) {
+      // Someone is speaking: with the ring's buttons gone the audio stayed on
+      // and nothing was left to end it.
+      this._ringTimer = window.setTimeout(() => this._endRing(), CAMERA_RING_TALK_CHECK_MS);
+      return;
+    }
     this._ringCamera = undefined;
     this._overlay = false;
-    this._talk = false;
     this._now = Date.now();
     if (this._controller.reason === "ring") this._controller.stop();
   }
 
   private _ignore = (): void => {
     this._ignoredAt = this._ringAt;
+    this._stopTalk();
     if (this._ringTimer !== undefined) window.clearTimeout(this._ringTimer);
     this._endRing();
   };
@@ -530,6 +540,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     this._syncFold();
+    if (changed.has("_selected") || changed.has("_ringCamera")) this._showActiveChip();
     this._watchStill();
     const cam = this._camera;
     if (cam && this._config?.show_events !== false) void this._loadHistory(cam);
@@ -630,6 +641,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
   private _select(camera: string): void {
     if (camera === this._selected) return;
+    this._stopTalk();
     this._controller.stop();
     this._endLinger();
     this._frozen = undefined;
@@ -641,7 +653,6 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._imgFailures = 0;
     this._imgError = false;
     this._stillAt = undefined;
-    this._talk = false;
     this._tick++;
   }
 
@@ -685,7 +696,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const cam = this._camera;
     if (!cam) return;
     const open = () => void this._openDoor(door);
-    if (door.confirmation === false) {
+    // A slide is its own question. Where it cannot be slid — the keyboard,
+    // reduced motion — the button asks whatever `confirmation` says.
+    if (door.confirmation === false && door.style !== "slide") {
       open();
       return;
     }
@@ -979,13 +992,20 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     if (!talk) return;
     this._controller.touch();
     if (this._talk) {
-      this._talk = false;
-      if (talk.stop_action) void this._run(talk.stop_action);
+      this._stopTalk();
     } else {
       this._talk = true;
       void this._run(talk.tap_action);
     }
   };
+
+  /** Ends the talk, and says so to the door: also on Ignore, another camera or leaving the page. */
+  private _stopTalk(): void {
+    if (!this._talk) return;
+    this._talk = false;
+    const stop = this._camera?.talk_action?.stop_action;
+    if (stop) void this._run(stop);
+  }
 
   private _onFullscreenChange = (): void => {
     this._markFullscreenSwitch();
@@ -1185,7 +1205,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
                 : !clip.url
                   ? html`<span>${this._t("camera_clip_loading")}</span>`
                   : clip.image
-                    ? html`<img src=${clip.url} alt=${clip.title} />`
+                    ? html`<img
+                        src=${clip.url}
+                        alt=${clip.title}
+                        @error=${() => (this._clip = { title: clip.title, failed: true })}
+                      />`
                     : html`<video
                         src=${clip.url}
                         controls
@@ -1916,7 +1940,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             aria-label=${this._t(`camera_move_${dir}` as TranslationKey)}
             title=${this._t(`camera_move_${dir}` as TranslationKey)}
             @pointerdown=${(e: PointerEvent) => this._startMove(e, ptz[dir]!)}
-            @pointerup=${this._stopMove}
+            @pointermove=${this._watchMove}
+            @pointerup=${() => this._endMove(ptz[dir]!)}
             @pointercancel=${this._stopMove}
             @pointerleave=${this._stopMove}
             @contextmenu=${(e: Event) => e.preventDefault()}
@@ -1966,19 +1991,48 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
   private _moveTimer?: number;
 
-  /** Held down, an arrow keeps the camera turning, a step at a time. */
+  /** Where the finger went down, until it is known to be a press and not a scroll. */
+  private _movePress?: { x: number; y: number };
+
+  /**
+   * Held down, an arrow keeps the camera turning, a step at a time. A finger
+   * gets a moment first: one that starts a scroll on an arrow is gone by then
+   * and must not turn the camera. One that lifts before that was a tap.
+   */
   private _startMove(e: PointerEvent, entity: string): void {
     if (e.button !== 0) return;
-    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     this._stopMove();
-    this._move(entity);
-    this._moveTimer = window.setTimeout(function repeat(this: M3CameraCard) {
+    const repeat = (): void => {
       this._move(entity);
-      this._moveTimer = window.setTimeout(repeat.bind(this), CAMERA_MOVE_REPEAT_MS);
-    }.bind(this), CAMERA_MOVE_HOLD_MS);
+      this._moveTimer = window.setTimeout(repeat, CAMERA_MOVE_REPEAT_MS);
+    };
+    const step = (): void => {
+      this._movePress = undefined;
+      this._move(entity);
+      this._moveTimer = window.setTimeout(repeat, CAMERA_MOVE_HOLD_MS);
+    };
+    if (e.pointerType === "mouse") {
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      step();
+      return;
+    }
+    this._movePress = { x: e.clientX, y: e.clientY };
+    this._moveTimer = window.setTimeout(step, CAMERA_MOVE_PRESS_MS);
+  }
+
+  private _watchMove = (e: PointerEvent): void => {
+    const p = this._movePress;
+    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > CAMERA_MOVE_SLOP_PX) this._stopMove();
+  };
+
+  private _endMove(entity: string): void {
+    const tap = !!this._movePress;
+    this._stopMove();
+    if (tap) this._move(entity);
   }
 
   private _stopMove = (): void => {
+    this._movePress = undefined;
     if (this._moveTimer !== undefined) window.clearTimeout(this._moveTimer);
     this._moveTimer = undefined;
   };
@@ -2170,6 +2224,15 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         ${ignore}
       </div>
     `;
+  }
+
+  /** In a row that scrolls, the chosen chip is brought into it — a ring or `default_camera` picks one the finger did not. */
+  private _showActiveChip(): void {
+    const row = this.renderRoot.querySelector<HTMLElement>(".chips:not(.wrap)");
+    const chip = row?.querySelector<HTMLElement>(".chip.active");
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return;
+    const left = chip.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
+    row.scrollTo({ left: left - (row.clientWidth - chip.offsetWidth) / 2, behavior: shouldAnimate(this._config?.animation) ? "smooth" : "auto" });
   }
 
   private _renderChips(): TemplateResult {
@@ -2575,6 +2638,28 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
           gap: 6px;
         }
       }
+      /* A half column: the button with the words gets a row to itself, the
+         round ones share the one below it. */
+      @container (max-width: 260px) {
+        .card-inner .actions {
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+        .card-inner .actions .primary,
+        .card-inner .actions .tonal {
+          flex: 1 1 100%;
+          height: 48px;
+          font-size: 14px;
+          padding: 0 10px;
+        }
+        .card-inner .slide-label {
+          display: none;
+        }
+        .card-inner .actions .round {
+          width: 44px !important;
+          height: 44px !important;
+        }
+      }
       .actions button {
         font: inherit;
         cursor: pointer;
@@ -2681,7 +2766,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         color: var(--cam-text);
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
         --mdc-icon-size: 26px;
-        touch-action: none;
+        touch-action: manipulation;
         user-select: none;
         -webkit-user-select: none;
         -webkit-tap-highlight-color: transparent;
