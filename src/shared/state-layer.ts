@@ -9,6 +9,14 @@
  * so it has no specificity: a card that styles its own box-shadow, or its own
  * hover, wins without having to know about this.
  *
+ * A header or a row without corners of its own gets 16px ones with the layer:
+ * the icon swatch's, and what a card's 28px leave inside its 12px padding.
+ * Without them the veil was a square box in a round card.
+ *
+ * A control inside another (the power button in a header that opens the
+ * details) is the one that is pressed: `:active` and `:hover` reach its
+ * ancestors too, but only the innermost control shows its layer.
+ *
  * Hover only where there is a pointer that hovers — on touch, :hover sticks
  * after a tap. Disabled controls get no layer.
  *
@@ -17,7 +25,10 @@
 const LAYER = (percent: number) =>
   `box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor ${percent}%, transparent);`;
 
-const TARGETS = `:where(button, [role="button"], [role="switch"], [role="checkbox"], [role="tab"], [role="menuitem"], [role="option"]):where(:not(:disabled, [aria-disabled="true"], .m3-no-state))`;
+const CONTROLS = `button, [role="button"], [role="switch"], [role="checkbox"], [role="tab"], [role="menuitem"], [role="option"]`;
+const TARGETS = `:where(${CONTROLS}):where(:not(:disabled, [aria-disabled="true"], .m3-no-state))`;
+/** Anything in a control that takes the pointer for itself. */
+const INNER = `:where(${CONTROLS}, input, [role="slider"])`;
 
 export const STATE_LAYER_CSS = `
 @media (hover: hover) {
@@ -25,6 +36,12 @@ export const STATE_LAYER_CSS = `
 }
 ${TARGETS}:where(:focus-visible) { ${LAYER(10)} }
 ${TARGETS}:where(:active) { ${LAYER(10)} }
+/* ha-card brings its corners from its own :host, which this would override. */
+${TARGETS}:where(:not(ha-card)):where(:hover, :focus-visible, :active) { border-radius: 16px; }
+@media (hover: hover) {
+  ${TARGETS}:where(:has(${INNER}:hover)) { box-shadow: none; }
+}
+${TARGETS}:where(:has(${INNER}:active)) { box-shadow: none; }
 
 /* A control that looks smaller than 48px still answers to a 48px touch:
    the hit area grows around it, the drawing does not. */

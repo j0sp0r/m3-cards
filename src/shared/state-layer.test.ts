@@ -15,4 +15,10 @@ describe("state layer", () => {
     expect(STATE_LAYER_CSS).toMatch(/:focus-visible\)[^}]*currentColor 10%/);
     expect(STATE_LAYER_CSS).toMatch(/:active\)[^}]*currentColor 10%/);
   });
+  it("rounds what has no corners of its own, and leaves a control around the pressed one alone", () => {
+    expect(STATE_LAYER_CSS).toMatch(/:not\(ha-card\)[^}]*border-radius: 16px/);
+    expect(STATE_LAYER_CSS).toMatch(/:has\([^}]*:active\)\) \{ box-shadow: none/);
+    // The exception comes after the layer it takes back: neither has any specificity.
+    expect(STATE_LAYER_CSS.indexOf("box-shadow: none")).toBeGreaterThan(STATE_LAYER_CSS.lastIndexOf("currentColor 10%"));
+  });
 });
