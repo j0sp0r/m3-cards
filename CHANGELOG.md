@@ -235,6 +235,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Some 340 texts in Portuguese, Ukrainian, Polish, Dutch and Chinese were
+  wrong or read badly** — "put out the bins" as putting out a fire, a volume slider
+  labelled with a volume in litres, "for 5 min" as "in order to 5 minimum".
 - **The card picker describes every card in German.** 28 of them still had
   their English text.
 - **Nav card: the round button's menu vanished at once on closing** instead of
