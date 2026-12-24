@@ -80,6 +80,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **Ukrainian is complete again**: the plant and dynamic tariff cards and 44
+  other texts were still in English.
 - **Nav card: menus and marker move on M3's springs.** The entries of the round
   button's menu grow out of the button, `marker_motion: spring` is a real
   spring, and a submenu folds back into its entry on closing.
