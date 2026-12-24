@@ -1190,6 +1190,23 @@ Zeichenkette, über die sich vier Integrationen nicht einig sind. Beides prüfen
 - [ ] Das Standbild aktualisiert nur, solange die Karte sichtbar ist: auf eine
       andere Ansicht wechseln und im Netzwerk-Tab prüfen, dass nichts mehr
       geholt wird
+- [ ] `camera_card` mit `type: custom:webrtc-camera`, `url:` auf einen
+      go2rtc-Stream, `ui: true`: der Stream steht im Kamerafeld, ohne eigenen
+      Rahmen, Hintergrund oder Schatten, in den runden Ecken des Feldes. Kein
+      LIVE/STANDBILD-Abzeichen, kein Vollbild-Button der Druckerkarte; der
+      Lichtschalter sitzt **oben links**, die Stream-Anzeige der WebRTC-Karte
+      (RTC/MSE) oben rechts bleibt frei. Ihr eigener Vollbild-Button vergrößert
+      den laufenden Stream
+- [ ] Mit `camera_card` baut sich der Stream bei normalen Zustandswechseln
+      **nicht neu auf** (kein Ladekreisel alle paar Sekunden). Drucker aus
+      oder Karte gefaltet: das Feld verschwindet und der Stream schließt
+      (go2rtc zeigt keinen Zuschauer mehr); wieder an oder aufgeklappt: er
+      kommt zurück
+- [ ] Mit `camera_card` und `finished_picture`: nach Druckende zeigt das Feld
+      das Ergebnisbild mit **ERGEBNIS**-Abzeichen statt des Streams; der
+      Stream kommt zurück, sobald der Drucker nicht mehr „fertig“ meldet
+- [ ] Ohne `camera_card` ist das Kamerafeld genau wie vorher: Standbild,
+      Abzeichen links, Licht und Vollbild rechts
 - [ ] Fortschrittswelle fließt beim Drucken und **flacht bei Pause ab** — die
       Form sagt es vor dem Wort. Am Handy gegenprüfen: in echter Breite
       gezeichnet, keine lange träge Dünung

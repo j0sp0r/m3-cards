@@ -77,6 +77,7 @@ import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
 import { runHaAction, isActionable } from "./shared/actions";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
+import { createCards, updateCardsHass } from "./shared/card-helpers";
 import { foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintInk, tintOn } from "./shared/color-config";
 import { endTimeOf, remainingMinutes, splitDuration } from "./shared/appliance";
 import { formatClock, formatDuration, formatNumber } from "./shared/formatting";
@@ -131,7 +132,27 @@ console.info(
 
 @customElement("m3-printer-card")
 export class M3PrinterCard extends TemplatedCard(LitElement) implements LovelaceCard {
-  @property({ attribute: false }) public hass?: HomeAssistant;
+  /**
+   * An accessor rather than a plain property, as on the appliance card: the
+   * embedded camera card takes its data from a hass pushed onto it, and the
+   * render path is filtered by shouldUpdate.
+   */
+  @property({ attribute: false })
+  public get hass(): HomeAssistant | undefined {
+    return this._hass;
+  }
+
+  public set hass(value: HomeAssistant | undefined) {
+    const previous = this._hass;
+    this._hass = value;
+    if (this._cameraCard) updateCardsHass([this._cameraCard], value);
+    this.requestUpdate("hass", previous);
+  }
+
+  private _hass?: HomeAssistant;
+  /** `camera_card`, built when its config changes and never in render. */
+  private _cameraCard?: HTMLElement;
+  private _cameraCardFor?: string;
 
   @state() private _config?: M3PrinterCardConfig;
   @state() private _tick = 0;
@@ -198,6 +219,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     this._discovered = undefined;
     this._discoveredFor = undefined;
     this._optimistic.clear();
+    void this._syncCameraCard();
   }
 
   public getCardSize(): number {
@@ -212,6 +234,8 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     super.connectedCallback();
     this._ticker.setCadence("second");
     this._ticker.connect();
+    // A camera card that could not be built gets another go when the card is back on the page.
+    if (this._config && this._cameraCardFor === undefined) void this._syncCameraCard();
   }
 
   public disconnectedCallback(): void {
@@ -533,6 +557,10 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
    * hold that open for hours while the machine has better uses for it —
    * `camera_live` opts in.
    *
+   * `camera_card` puts any card in the still's place instead — a WebRTC card
+   * on a go2rtc stream, for one. Offline or folded, the block leaves the page
+   * and takes that card with it, so its stream closes rather than running on.
+   *
    * The refresh is driven by VisibleTicker, so it stops when the card scrolls
    * off screen or the tab is hidden. A layer takes longer than the interval
    * anyway, so there is nothing to miss.
@@ -544,8 +572,9 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     // switched on either. The block goes with the machine and comes back with it.
     if (state === "offline") return nothing;
     const entityId = this._entity("camera_entity", "camera");
-    if (!entityId) return nothing;
-    const cameraState = this.hass?.states[entityId];
+    const embedded = this._cameraCard;
+    if (!entityId && !embedded) return nothing;
+    const cameraState = entityId ? this.hass?.states[entityId] : undefined;
     const picture = cameraState?.attributes.entity_picture as string | undefined;
     // Finished, the bed has gone down out of the picture; the shot taken just
     // before the end shows what came of the job instead.
@@ -557,21 +586,34 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       (state === "idle" &&
         resolvePrinterState(this.hass?.states[this._config!.entity]?.state, this._config?.state_map) === "finished");
     const result = finished ? this._resultPicture() : undefined;
+
+    const lightEntity = this._entity("light_entity", "light");
+    const lightOn = lightEntity ? this.hass?.states[lightEntity]?.state === "on" : false;
+
+    // No badge over an embedded card: it may show a stream, a still or
+    // anything else, and the card has no way to tell which. No fullscreen
+    // either — the embedded card brings its own, on its own stream — and the
+    // light moves to the badge's free corner, clear of the WebRTC card's
+    // stream-mode label in the top right.
+    if (embedded && !result) {
+      return html`
+        <div class="camera embedded">
+          ${embedded}${this._renderCameraActions(undefined, lightEntity, lightOn, "start")}
+        </div>
+      `;
+    }
     if (!picture && !result) return nothing;
 
-    const live = this._config?.camera_live === true && entityId.startsWith("camera.");
+    const live = this._config?.camera_live === true && !!entityId?.startsWith("camera.");
     const refresh = (this._config?.camera_refresh ?? PRINTER_CAMERA_REFRESH_S) * 1000;
     // An image entity's state is the timestamp of the picture, so it is the
     // better cache key than a clock: it changes exactly when there is
     // something new. A camera entity has no such state, hence the bucket.
     const bucket =
-      entityId.startsWith("image.")
+      entityId?.startsWith("image.")
         ? (cameraState?.state ?? "")
         : String(Math.floor((this._cameraTick * 1000) / Math.max(1000, refresh)));
     const src = result ?? `${picture}${picture!.includes("?") ? "&" : "?"}m3=${bucket}`;
-
-    const lightEntity = this._entity("light_entity", "light");
-    const lightOn = lightEntity ? this.hass?.states[lightEntity]?.state === "on" : false;
     const running = isRunning(state);
 
     return html`
@@ -584,34 +626,73 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
           <span class="dot ${!result && running && live ? "live" : ""}"></span>
           ${this._t(result ? "printer_result" : live ? "printer_live" : "printer_still")}
         </div>
-        <div class="cam-actions">
-          ${lightEntity
-            ? html`
-                <button
-                  class="cam-btn ${lightOn ? "on" : ""}"
-                  aria-pressed=${lightOn ? "true" : "false"}
-                  aria-label=${this._t("printer_light")}
-                  title=${this._t("printer_light")}
-                  @click=${() =>
-                    this.hass?.callService(lightEntity.split(".")[0], "toggle", {
-                      entity_id: lightEntity,
-                    })}
-                >
-                  <ha-icon icon=${lightOn ? "mdi:lightbulb-on" : "mdi:lightbulb-outline"}></ha-icon>
-                </button>
-              `
-            : nothing}
-          <button
-            class="cam-btn"
-            aria-label=${this._t("printer_fullscreen")}
-            title=${this._t("printer_fullscreen")}
-            @click=${() => this._fireMoreInfo(entityId)}
-          >
-            <ha-icon icon="mdi:fullscreen"></ha-icon>
-          </button>
-        </div>
+        ${this._renderCameraActions(entityId, lightEntity, lightOn)}
       </div>
     `;
+  }
+
+  /** The light and fullscreen buttons; fullscreen only where there is a camera entity to open. */
+  private _renderCameraActions(
+    entityId: string | undefined,
+    lightEntity: string | undefined,
+    lightOn: boolean,
+    corner: "start" | "end" = "end",
+  ) {
+    if (!lightEntity && !entityId) return nothing;
+    return html`
+      <div class="cam-actions ${corner}">
+        ${lightEntity
+          ? html`
+              <button
+                class="cam-btn ${lightOn ? "on" : ""}"
+                aria-pressed=${lightOn ? "true" : "false"}
+                aria-label=${this._t("printer_light")}
+                title=${this._t("printer_light")}
+                @click=${() =>
+                  this.hass?.callService(lightEntity.split(".")[0], "toggle", {
+                    entity_id: lightEntity,
+                  })}
+              >
+                <ha-icon icon=${lightOn ? "mdi:lightbulb-on" : "mdi:lightbulb-outline"}></ha-icon>
+              </button>
+            `
+          : nothing}
+        ${entityId
+          ? html`
+              <button
+                class="cam-btn"
+                aria-label=${this._t("printer_fullscreen")}
+                title=${this._t("printer_fullscreen")}
+                @click=${() => this._fireMoreInfo(entityId)}
+              >
+                <ha-icon icon="mdi:fullscreen"></ha-icon>
+              </button>
+            `
+          : nothing}
+      </div>
+    `;
+  }
+
+  /**
+   * Builds `camera_card` when its config changes, and only then — a rebuilt
+   * card would drop and reopen its stream. Anything but a non-empty object
+   * counts as no card at all.
+   */
+  private async _syncCameraCard(): Promise<void> {
+    const raw = this._config?.camera_card;
+    const config = raw && typeof raw === "object" && !Array.isArray(raw) && Object.keys(raw).length ? raw : undefined;
+    const key = config ? JSON.stringify(config) : "";
+    if (key === this._cameraCardFor) return;
+    this._cameraCardFor = key;
+    const [card] = config ? await createCards([config], this._hass) : [];
+    if (this._cameraCardFor !== key) return;
+    // Helpers that could not be had: forget the attempt, so a reconnect tries again.
+    if (config && !card) this._cameraCardFor = undefined;
+    this._cameraCard = card;
+    // Home Assistant sets the config before hass, and building is async: the
+    // hass that arrived meanwhile has to be pushed again.
+    if (card) updateCardsHass([card], this._hass);
+    this.requestUpdate();
   }
 
   /**
@@ -1763,6 +1844,18 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         transition: filter 0.3s ${unsafeCSS(STANDARD_EASING)};
       }
 
+      /* An embedded card keeps its own height, and loses its own frame: the
+         rounded, clipped slot is the frame. The variables are the ones every
+         Lovelace card reads, so this reaches into whatever card it is. */
+      .camera.embedded {
+        aspect-ratio: auto;
+        line-height: normal;
+        --ha-card-background: transparent;
+        --ha-card-border-width: 0;
+        --ha-card-border-radius: 0;
+        --ha-card-box-shadow: none;
+      }
+
       /* With the chamber light off the picture is dark anyway; dimming it
          further makes the light button's effect obvious before it is pressed. */
       .camera img.dim {
@@ -1806,6 +1899,11 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         right: 8px;
         display: flex;
         gap: 6px;
+      }
+
+      .cam-actions.start {
+        right: auto;
+        left: 8px;
       }
 
       .cam-btn {

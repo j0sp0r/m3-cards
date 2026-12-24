@@ -1600,6 +1600,15 @@ export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig,
    * An automation takes it; the card only shows it.
    */
   finished_picture?: string;
+  /**
+   * Any Lovelace card config, drawn in place of the still — a
+   * `custom:webrtc-camera` pointed at a go2rtc stream, say. The light button
+   * stays on top of it, in the top-left; the badge and the fullscreen button
+   * do not, as the card cannot tell what the embedded one shows and that card
+   * brings its own fullscreen. `finished_picture` still takes over once a job
+   * has finished.
+   */
+  camera_card?: Record<string, unknown>;
   show_progress?: boolean;
   show_temps?: boolean;
   show_speed?: boolean;

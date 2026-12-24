@@ -3820,6 +3820,7 @@ const zh: Record<TranslationKey, string> = {
   editor_printer_finished_picture: "完成后显示图片（图片/摄像头实体或 URL）",
   editor_printer_camera_live_hint: "默认关闭是有原因的：只要某处打开了仪表盘，视频流就会持续占用打印机的 CPU 和带宽。",
   editor_printer_camera_refresh: "图片刷新（秒）",
+  editor_printer_camera_card: "替代图片的卡片（YAML）",
   editor_printer_display: "显示",
   editor_printer_sensors: "传感器",
   editor_printer_sensors_hint: "仅在自动查找有误时才需要填写。",
