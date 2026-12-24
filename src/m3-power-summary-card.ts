@@ -865,9 +865,6 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       /* Half a phone's width. */
-      .card-inner {
-        container-type: inline-size;
-      }
       @container (max-width: 260px) {
         .card-inner .split-legend {
           flex-wrap: wrap;

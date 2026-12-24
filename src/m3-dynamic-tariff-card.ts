@@ -1370,9 +1370,6 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
 
       /* Half a phone's width: the bands keep their colour, the chips below
          name them; side by side their labels ran into each other. */
-      .card-inner {
-        container-type: inline-size;
-      }
       @container (max-width: 260px) {
         .card-inner .band-label {
           display: none;
