@@ -45,4 +45,10 @@ describe("stateColors with more than two states", () => {
     expect(colors.get("cleaning")).toBe("#123456");
     expect(colors.get("off")).not.toBe("#123456");
   });
+
+  it("keeps the resting states neutral, whatever the integration calls them", () => {
+    const colors = stateColors(host, ["off", "idle", "inactive", "standby", "run"].map((s, i) => share(s, i + 1)), "#123456", false);
+    for (const s of ["idle", "inactive", "standby"]) expect(colors.get(s)).toBe(colors.get("off"));
+    expect(colors.get("run")).toBe("#123456");
+  });
 });

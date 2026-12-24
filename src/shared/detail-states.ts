@@ -22,7 +22,7 @@ export function isActiveState(state: string): boolean {
 }
 
 /** States that mean "nothing going on" where there are more than two. */
-const QUIET = new Set(["off", "closed", "locked", "not_home", "idle", "standby", "docked", "none", "clear", "below_horizon", "disarmed"]);
+const QUIET = new Set(["off", "closed", "locked", "not_home", "idle", "inactive", "standby", "docked", "none", "clear", "below_horizon", "disarmed"]);
 
 export function isQuietState(state: string): boolean {
   return QUIET.has(state);
