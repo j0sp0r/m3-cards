@@ -662,7 +662,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
 
     return html`
       <div
-        class="person ${row.status === "home" ? "home" : ""}"
+        class="person m3-no-state ${row.status === "home" ? "home" : ""}"
         role="button"
         tabindex="0"
         aria-label=${row.name}

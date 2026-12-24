@@ -368,7 +368,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     const onHeader = () => (this._showFull ? (this._showFull = false) : this._run(cfg.tap_action, cfg.soc));
     return html`
       <div
-        class="header"
+        class="header m3-no-state"
         role="button"
         tabindex="0"
         aria-label=${name}
@@ -693,7 +693,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     const text = r.watts === undefined ? DASH : this._power(r.watts);
     return html`
       <div
-        class="column"
+        class="column m3-no-state"
         role="button"
         tabindex="0"
         aria-label=${`${r.name} ${text}`}
@@ -721,7 +721,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
             const soc = readNumber(this.hass!.states, b.soc);
             const name = b.name ?? (this.hass!.states[b.soc]?.attributes?.friendly_name as string | undefined) ?? `${this._t("sb_battery")} ${i + 2}`;
             const run = () => this._run(b.tap_action, b.soc);
-            return html`<div class="extra" role="button" tabindex="0" @click=${run} @keydown=${activateOnKey(run)}>
+            return html`<div class="extra m3-no-state" role="button" tabindex="0" @click=${run} @keydown=${activateOnKey(run)}>
               <span class="extra-name">${name}</span>
               <div class="extra-bar"><div class="extra-fill" style=${`width: ${soc === undefined || !this._barReady ? 0 : clampPercent(soc)}%;`}></div></div>
               <span class="extra-value">${soc === undefined ? DASH : `${Math.round(soc)} %`}</span>

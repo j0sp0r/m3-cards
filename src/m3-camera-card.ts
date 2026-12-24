@@ -2319,7 +2319,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       >
         ${events.slice(0, max).map((e) => {
           const preview = cam.snapshot_url_template ? fillEventTemplate(cam.snapshot_url_template, cam, e) : undefined;
-          return html`<button class="event" role="listitem" @click=${() => this._openEvent(cam, e)} aria-label=${`${this._kindLabel(e.kind)} ${this._time(e.at)}`}>
+          return html`<button class="event m3-no-state" role="listitem" @click=${() => this._openEvent(cam, e)} aria-label=${`${this._kindLabel(e.kind)} ${this._time(e.at)}`}>
             <span class="thumb" style=${`--kind: ${KIND_COLOR[e.kind]}; --kind-fg: ${tintInk(this, KIND_COLOR[e.kind], undefined, TINT.container, 3)};`}>
               <ha-icon class="big" icon=${KIND_ICON[e.kind]}></ha-icon>
               ${preview

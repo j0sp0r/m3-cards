@@ -304,7 +304,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
     return html`
       <div class="timer ${t.status} ${busy ? "busy" : ""}">
         <div
-          class="top ${tap ? "tappable" : ""}"
+          class="top m3-no-state ${tap ? "tappable" : ""}"
           role=${tap ? "button" : nothing}
           tabindex=${tap ? "0" : nothing}
           @click=${tap}

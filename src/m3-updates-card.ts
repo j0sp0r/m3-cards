@@ -726,7 +726,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
             ${major ? html`<span class="major">${this._t("updates_major")}</span>` : nothing}
           </div>
           <div
-            class="core-version ${notes ? "tappable" : ""}"
+            class="core-version m3-no-state ${notes ? "tappable" : ""}"
             role=${notes ? "button" : nothing}
             tabindex=${notes ? 0 : nothing}
             @click=${this._releaseNotesClick(row.entity)}

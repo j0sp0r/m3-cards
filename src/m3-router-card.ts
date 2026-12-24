@@ -444,7 +444,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       link === "offline" ? "mdi:router-wireless-off" : (cfg.icon ?? DEFAULT_ROUTER_ICON);
     return html`
       <div
-        class="m3-header"
+        class="m3-header m3-no-state"
         role="button"
         tabindex="0"
         aria-label=${name}

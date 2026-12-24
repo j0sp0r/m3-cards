@@ -619,7 +619,7 @@ export class M3AquariumView extends LitElement {
     const lo = scalePct(band.lo, min, max);
     const hi = scalePct(band.hi, min, max);
     const tap = () => this._details(cfg.water_temperature_entity);
-    return html`<div class="hero" role="button" tabindex="0" aria-label=${cfg.name ?? ""} @click=${tap} @keydown=${activateOnKey(tap)}>
+    return html`<div class="hero m3-no-state" role="button" tabindex="0" aria-label=${cfg.name ?? ""} @click=${tap} @keydown=${activateOnKey(tap)}>
       <div class="hero-top">
         <span class="big ${v === undefined ? "none" : (ts?.state ?? "")}">${v !== undefined ? this._fmt(v) : "–"}<span class="unit">${water.unit}</span></span>
         <div class="hero-side">

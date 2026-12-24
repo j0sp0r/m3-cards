@@ -826,7 +826,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
   private _renderHeader(v: ClimateView): TemplateResult {
     return html`
       <div
-        class="header"
+        class="header m3-no-state"
         role="button"
         tabindex="0"
         aria-label=${v.name}
@@ -1353,7 +1353,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
                   ${v.currentTemperature !== undefined && !v.tempInHeader
                     ? html`
                         <div
-                          class="hero-temp"
+                          class="hero-temp m3-no-state"
                           role="button"
                           tabindex="0"
                           aria-label=${this._t("current_temperature")}

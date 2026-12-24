@@ -1081,7 +1081,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
 
               return html`
                 <div
-                  class="bar-col"
+                  class="bar-col m3-no-state"
                   role="button"
                   tabindex="0"
                   aria-label=${`${this._formatNumber(bubbleValue)} ${unit}`}

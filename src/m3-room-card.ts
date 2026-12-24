@@ -1644,7 +1644,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
               ></div>`
             : nothing}
           <div
-            class="header ${headerTappable ? "tappable" : ""} ${pillFold ? "has-pill" : ""} ${peek === nothing ? "" : "has-peek"}"
+            class="header m3-no-state ${headerTappable ? "tappable" : ""} ${pillFold ? "has-pill" : ""} ${peek === nothing ? "" : "has-peek"}"
             role=${headerTappable ? "button" : nothing}
             tabindex=${headerTappable ? "0" : nothing}
             aria-expanded=${showFoldArrow ? String(!this._folded) : nothing}

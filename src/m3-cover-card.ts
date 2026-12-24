@@ -754,7 +754,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         ${barPct !== undefined
           ? html`<div class="grp-bar" style=${`width: ${barPct}%;`}></div>`
           : nothing}
-        <div class="grp-text" role="button" tabindex="0" @keydown=${clickOnKey} @click=${onName}>
+        <div class="grp-text m3-no-state" role="button" tabindex="0" @keydown=${clickOnKey} @click=${onName}>
           <div class="grp-name">${m.name}</div>
           ${(() => {
             const s = this._statusText(m);

@@ -1094,7 +1094,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
 
     return html`
       <div
-        class="tile-humidity tappable ${this._pressedHumidityKey === tile.key ? "pressed" : ""}"
+        class="tile-humidity m3-no-state tappable ${this._pressedHumidityKey === tile.key ? "pressed" : ""}"
         style=${style}
         role="button"
         tabindex="0"

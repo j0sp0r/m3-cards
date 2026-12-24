@@ -420,7 +420,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
           <div
-            class="main-row ${gridUnavailable ? "unavailable" : ""}"
+            class="main-row m3-no-state ${gridUnavailable ? "unavailable" : ""}"
             role="button"
             tabindex="0"
             aria-label=${mainLabel}

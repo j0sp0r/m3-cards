@@ -144,7 +144,7 @@ export function renderCompactCard(p: CompactCardParams): TemplateResult {
       ? html`<div class="c-trailing" @click=${keepFromCard}>${p.trailing}</div>`
       : nothing;
   const main = (content: TemplateResult) => html`<div
-    class="c-main"
+    class="c-main m3-no-state"
     role="button"
     tabindex="0"
     aria-label=${[p.name, p.size === "row" ? "" : p.short, p.sub].filter(Boolean).join(", ")}

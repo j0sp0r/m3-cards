@@ -595,7 +595,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
             : html`
 
           <div
-            class="digit-row ${unavailable ? "unavailable" : ""}"
+            class="digit-row m3-no-state ${unavailable ? "unavailable" : ""}"
             role="button"
             tabindex="0"
             aria-label=${name}

@@ -436,7 +436,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
             // Flex grow factors below a combined 1 leave part of the bar empty.
             return html`<div class="col">
               <button
-                class="bar"
+                class="bar m3-no-state"
                 style=${`height: ${Math.max(u.total > 0 ? 3 : 0, (u.total / max) * 100)}%; animation-delay: ${Math.round(i * stagger)}ms;`}
                 aria-label=${`${bucketLabel(p, starts[i], 0, this._language) || starts[i].toLocaleString(this._language)}: ${this._energy(u.total)}`}
                 aria-expanded=${open ? "true" : "false"}

@@ -1673,7 +1673,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     return html`
       <div class="volume-only">
         <div
-          class="compact-row"
+          class="compact-row m3-no-state"
           role="button"
           tabindex="0"
           aria-label=${name}
@@ -1723,7 +1723,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
     return html`
       <div
-        class="compact-row"
+        class="compact-row m3-no-state"
         role="button"
         tabindex="0"
         aria-label=${name}

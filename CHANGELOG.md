@@ -121,7 +121,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   take the card's font.
 - **Buttons answer hover, focus and press** in every card with M3's state
   layer: a veil of the button's own colour, 8 % on hover (mouse only), 10 %
-  focused or pressed. Cards that style their own states keep them.
+  focused or pressed. Cards that style their own states keep them, and headers
+  and text areas that open the details stay plain.
 - **Small buttons take a 48 px touch** without looking bigger: calendar add,
   pet food edit, vacuum map, the updates and maintenance row buttons and the
   navbar mini player.

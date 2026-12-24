@@ -368,7 +368,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
         >
           <span class="sr-only" aria-live=${phase === "triggered" || phase === "pending" ? "assertive" : "polite"}>${title}</span>
           <div
-            class="header"
+            class="header m3-no-state"
             role="button"
             tabindex="0"
             aria-label=${name}

@@ -583,7 +583,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
           ${showCurrent || chips.length > 0
             ? html`
                 <div
-                  class="header ${isActionable(this._tapAction) ? "" : "static"}"
+                  class="header m3-no-state ${isActionable(this._tapAction) ? "" : "static"}"
                   role=${isActionable(this._tapAction) ? "button" : nothing}
                   tabindex=${isActionable(this._tapAction) ? "0" : nothing}
                   aria-label=${name}

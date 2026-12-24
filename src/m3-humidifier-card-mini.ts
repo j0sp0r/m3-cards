@@ -167,7 +167,7 @@ export class M3HumidifierCardMini extends TemplatedCard(LitElement) implements L
             >
               <ha-icon icon=${icon}></ha-icon>
             </div>
-            <div class="text-block" role="button" tabindex="0" aria-label=${name} @click=${details} @keydown=${activateOnKey(details)}>
+            <div class="text-block m3-no-state" role="button" tabindex="0" aria-label=${name} @click=${details} @keydown=${activateOnKey(details)}>
               <div class="name">${name}</div>
               <div class="status">${status}</div>
             </div>

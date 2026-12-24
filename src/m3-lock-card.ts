@@ -399,7 +399,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
     return html`
       <span class="sr-only" aria-live=${phase === "jammed" ? "assertive" : "polite"}>${title} ${subtitle ?? ""}</span>
       <div
-        class="header ${onTap ? "tappable" : ""}"
+        class="header m3-no-state ${onTap ? "tappable" : ""}"
         role=${onTap ? "button" : nothing}
         tabindex=${onTap ? "0" : nothing}
         aria-label=${onTap ? title : nothing}

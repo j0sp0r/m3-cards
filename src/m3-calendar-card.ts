@@ -971,7 +971,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
             <ha-icon icon="mdi:chevron-left"></ha-icon>
           </button>
           <button
-            class="month-title"
+            class="month-title m3-no-state"
             aria-label=${this._t("calendar_back_to_today")}
             @click=${onTitle}
             @keydown=${activateOnKey(onTitle)}

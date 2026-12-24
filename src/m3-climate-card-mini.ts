@@ -569,7 +569,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
               <ha-icon icon=${icon}></ha-icon>
             </div>
             <div
-              class="text-block"
+              class="text-block m3-no-state"
               role="button"
               tabindex="0"
               aria-label=${name}

@@ -416,7 +416,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     const secondary = fmt === "both" ? (then?.length && showDelay && late ? `+${this._duration(delay)}` : this._clock(d.expected)) : undefined;
     return html`
       <div
-        class="row ${d.cancelled ? "cancelled" : ""} ${unreachable ? "unreachable" : ""} ${cfg.show_arrival_options && d.arrivals?.length ? "with-arrivals" : ""}"
+        class="row m3-no-state ${d.cancelled ? "cancelled" : ""} ${unreachable ? "unreachable" : ""} ${cfg.show_arrival_options && d.arrivals?.length ? "with-arrivals" : ""}"
         role="button"
         tabindex="0"
         aria-label=${this._rowLabel(d)}

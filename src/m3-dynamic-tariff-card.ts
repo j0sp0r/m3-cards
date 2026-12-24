@@ -594,7 +594,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
           class="card-inner ${glassCardClass(cfg.glass_background)} ${animate ? "" : "no-animations"} ${this._layout === "full" ? "" : "opened"}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          <div class="header" role="button" tabindex="0" aria-expanded=${this._showFull ? "true" : nothing} @click=${onHeader} @keydown=${activateOnKey(onHeader)}>
+          <div class="header m3-no-state" role="button" tabindex="0" aria-expanded=${this._showFull ? "true" : nothing} @click=${onHeader} @keydown=${activateOnKey(onHeader)}>
             <div class="head-icon"><ha-icon icon=${cfg.icon || DEFAULT_DYNAMIC_TARIFF_ICON}></ha-icon></div>
             <div class="head-text">
               <div class="title">${name}</div>

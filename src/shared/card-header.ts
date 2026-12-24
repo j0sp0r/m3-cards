@@ -44,7 +44,7 @@ export function renderCardHeader(params: {
     : undefined;
   return html`
     <div
-      class="m3-header"
+      class="m3-header m3-no-state"
       role=${interactive ? "button" : nothing}
       tabindex=${interactive ? "0" : nothing}
       aria-label=${interactive ? params.name : nothing}

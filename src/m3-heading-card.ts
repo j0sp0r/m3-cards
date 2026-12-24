@@ -623,7 +623,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
         style=${cssVars}
       >
         <div
-          class="row ${interactive ? "tappable" : ""}"
+          class="row m3-no-state ${interactive ? "tappable" : ""}"
           role=${interactive ? "button" : nothing}
           tabindex=${interactive ? "0" : nothing}
           @click=${interactive ? this._onHeadingTap : nothing}

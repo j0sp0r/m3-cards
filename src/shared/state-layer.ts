@@ -9,9 +9,10 @@
  * so it has no specificity: a card that styles its own box-shadow, or its own
  * hover, wins without having to know about this.
  *
- * A header or a row without corners of its own gets 16px ones with the layer:
- * the icon swatch's, and what a card's 28px leave inside its 12px padding.
- * Without them the veil was a square box in a round card.
+ * Only for what looks like a button. A header, a text block or a chart column
+ * that opens the details has no surface of its own, and the veil drew a grey
+ * box there out of nothing: those carry `m3-no-state`. Whatever is left without
+ * corners of its own gets 16px ones, so no veil is ever a square.
  *
  * A control inside another (the power button in a header that opens the
  * details) is the one that is pressed: `:active` and `:hover` reach its
