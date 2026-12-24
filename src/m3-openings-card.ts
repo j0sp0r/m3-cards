@@ -55,7 +55,7 @@ import { runHaAction } from "./shared/actions";
 import { openEntityDetail } from "./shared/entity-detail";
 import { easeFoldHeight } from "./shared/fold-arrow";
 import { playKeyed, snapshotKeyed, type MotionSnapshot } from "./shared/keyed-motion";
-import { formatClock } from "./shared/formatting";
+import { formatClock, formatNumber } from "./shared/formatting";
 import { discoverOpeningCovers, entityNameFrom, discoverOpeningEntities, areaFloorOpts } from "./shared/ha-registry";
 import { TemplatedCard } from "./shared/templated-card";
 import { VisibleTicker } from "./shared/visible-ticker";
@@ -470,7 +470,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
     const value = numericState(entity);
     if (value === undefined) return { configured: true };
     const unit = (entity?.attributes?.unit_of_measurement as string | undefined) ?? "";
-    const n = new Intl.NumberFormat(this._language, { maximumFractionDigits: 0 }).format(value);
+    const n = formatNumber(this._language, value, { maximumFractionDigits: 0 });
     return { value, label: unit ? `${n} ${unit}` : n, configured: true };
   }
 

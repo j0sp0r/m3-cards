@@ -60,6 +60,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Climate overview card** — a room under the mouse is picked out on the
   comparison scale too, and the other way round (#194).
 - **Vacuum card: the map entity can be picked in the editor** (#195).
+- **Printer card: `camera_card`** — any card in the place of the printer's own
+  camera picture (#201).
 
 - **Cover card: `slider_style: expressive`** — M3 Expressive's slider for the
   position: a 16px track cut open either side of a straight handle, a stop
@@ -346,7 +348,7 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Vacuum card: no map from MQTT Vacuum Camera.** Since Home Assistant 2026.8
   another integration's camera sits on its own device, and the card only looked
   on the vacuum's. It now also looks on devices with the same identifiers
-  (#195).
+  (#195, #202).
 - **Compact cards opened inside a group card** (plant, waste, solar battery,
   dynamic tariff) keep their 12px padding: the group zeroes it, and the
   rounded corner cut off the header's first letter.
@@ -398,11 +400,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Lights overview card** — lights picked by hand in `include_entities` now
   show even when they sit in no area, and an explicit entity list still
   resolves with `auto_discover: false` instead of leaving the card empty
-  (#190).
+  (#190, #193).
 - **Appliance card** — `status_chip` never showed for an entity that is never
   idle or done, a fridge's temperature say: the card counts it as running, and
   a running machine had no pill. It now gets one with the own text whenever
-  there is no remaining time to show there (#188).
+  there is no remaining time to show there (#188, #189).
 - **Solar battery card: the bars no longer overshoot** the reading on their
   way to it.
 - **Button card: `confirmation` is honoured.** An action set to ask first ran
@@ -445,6 +447,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   longer run into each other: energy, energy usage, tariff, dynamic tariff,
   cost, detail and multi graph card. Two sensors in one room go by their own
   names in the multi graph.
+- **Climate card** — the header and the setpoint show the keyboard focus again.
+- **Supply card** — a scroll that starts on + or − no longer changes the count.
+- **Detail sheet, nav bar** — `animation: off` stops the sheet a tap opens and
+  the bar's row with an action button.
+- **Multi graph, needle gauge and pet card** — the profile's decimal sign in
+  every figure.
+- **Alarm card** — a mode's name wraps on a narrow card instead of losing its
+  end.
 - **Folding a card, and "show less"** — what goes fades while the card closes
   over it. It was gone in the first frame, and an empty box shrank.
 - **Detail card** — where an entity was unavailable, or nothing is recorded yet,

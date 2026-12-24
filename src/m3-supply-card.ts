@@ -56,6 +56,7 @@ import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderListRow, captureRowRects, flipRows, listRowStyles, listRowSurface } from "./shared/list-row";
 import { repeat } from "lit/directives/repeat.js";
 import { activateOnKey } from "./shared/a11y";
+import { HoldRepeat, type HoldHandlers } from "./shared/hold-repeat";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { localize, type TranslationKey, localizeCount } from "./localize";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
@@ -106,7 +107,6 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
   @state() private _addedToList = new Set<string>();
 
   private _rowRects: Map<string, DOMRect> = new Map();
-  private _repeatTimer?: number;
   private _morphTimer?: number;
   private _refreshTimer?: number;
   private _lastRateKey?: string;
@@ -160,7 +160,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
-    this._stopRepeat();
+    this._hold.stop();
     if (this._morphTimer) clearTimeout(this._morphTimer);
     if (this._refreshTimer !== undefined) {
       clearInterval(this._refreshTimer);
@@ -420,27 +420,17 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
     }, SUPPLY_REFILL_MORPH_MS);
   }
 
-  // Holding − or + keeps stepping, so correcting a count by ten taps once.
-  private _startRepeat(entry: SupplyEntry, direction: 1 | -1): (e: Event) => void {
-    return (e: Event) => {
-      e.preventDefault();
-      e.stopPropagation();
-      this._step(entry, direction);
-      this._stopRepeat();
-      this._repeatTimer = window.setInterval(() => {
-        const fresh = this._buildEntries().find((x) => x.entityId === entry.entityId);
-        if (!fresh) return this._stopRepeat();
-        this._step(fresh, direction);
-      }, SUPPLY_REPEAT_MS);
-    };
-  }
+  // Holding − or + keeps stepping, so correcting a count by ten is one press.
+  // The entry is read afresh: its value has moved on since the render.
+  private readonly _hold = new HoldRepeat({ repeat: SUPPLY_REPEAT_MS, fast: SUPPLY_REPEAT_MS, fastAfter: Infinity });
 
-  private _stopRepeat = (): void => {
-    if (this._repeatTimer) {
-      clearInterval(this._repeatTimer);
-      this._repeatTimer = undefined;
-    }
-  };
+  private _stepper(entry: SupplyEntry, direction: 1 | -1): HoldHandlers {
+    return this._hold.hold(() => {
+      const fresh = this._buildEntries().find((x) => x.entityId === entry.entityId);
+      if (fresh) this._step(fresh, direction);
+      else this._hold.stop();
+    });
+  }
 
   /** Free text for the list; the item name is the obvious default. */
   private _shoppingText(entry: SupplyEntry): string {
@@ -539,6 +529,8 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
     const cfg: Partial<M3SupplyCardConfig> = this._config ?? {};
     const tint = tintOn(this, entry.colorCss, cfg.accent_opacity, TINT.container);
     const dimmed = entry.available ? "" : "dimmed";
+    const minus = this._stepper(entry, -1);
+    const plus = this._stepper(entry, 1);
 
     return html`
       <div class="hero ${dimmed}" style=${`--m3s-accent: ${entry.colorCss};`}>
@@ -572,10 +564,11 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
             tabindex="0"
             aria-label=${this._t("supply_decrement")}
             ?disabled=${!entry.available || entry.value <= entry.min}
-            @pointerdown=${this._startRepeat(entry, -1)}
-            @pointerup=${this._stopRepeat}
-            @pointerleave=${this._stopRepeat}
-            @pointercancel=${this._stopRepeat}
+            @pointerdown=${minus.down}
+            @pointerup=${minus.up}
+            @pointerleave=${minus.up}
+            @pointercancel=${minus.up}
+            @contextmenu=${minus.menu}
             @keydown=${activateOnKey(() => this._step(entry, -1))}
           >
             <ha-icon icon="mdi:minus"></ha-icon>
@@ -600,10 +593,11 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
             tabindex="0"
             aria-label=${this._t("supply_increment")}
             ?disabled=${!entry.available || (typeof entry.max === "number" && entry.value >= entry.max)}
-            @pointerdown=${this._startRepeat(entry, 1)}
-            @pointerup=${this._stopRepeat}
-            @pointerleave=${this._stopRepeat}
-            @pointercancel=${this._stopRepeat}
+            @pointerdown=${plus.down}
+            @pointerup=${plus.up}
+            @pointerleave=${plus.up}
+            @pointercancel=${plus.up}
+            @contextmenu=${plus.menu}
             @keydown=${activateOnKey(() => this._step(entry, 1))}
           >
             <ha-icon icon="mdi:plus"></ha-icon>

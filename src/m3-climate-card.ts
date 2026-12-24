@@ -1686,7 +1686,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     }
 
     .header:focus-visible {
-      outline: 2px solid var(--m3-icon-active-color);
+      outline: 2px solid var(--primary-color);
       outline-offset: 2px;
       border-radius: 8px;
     }
@@ -2120,7 +2120,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     }
 
     .stepper-display:focus-visible {
-      outline: 2px solid var(--m3-icon-active-color);
+      outline: 2px solid var(--primary-color);
       outline-offset: 2px;
     }
 

@@ -1,6 +1,8 @@
 // The pet card's food stock: how long it lasts, what a feeding takes off and
 // what "Aufgefüllt" puts back. Plain numbers, so the card and the tests agree.
 
+import { formatNumber } from "./formatting";
+
 /** Days the stock lasts at `portion` per feeding and `perDay` feedings. */
 export function reachDays(stock: number | undefined, portion: number, perDay: number): number | undefined {
   if (stock === undefined || !Number.isFinite(stock) || portion <= 0 || perDay <= 0) return undefined;
@@ -40,7 +42,7 @@ export function foodDecimals(unit: string | undefined, portion: number): number 
 
 export function formatAmount(value: number, unit: string | undefined, portion: number, locale: string): string {
   const decimals = foodDecimals(unit, portion);
-  const n = new Intl.NumberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: decimals }).format(value);
+  const n = formatNumber(locale, value, { minimumFractionDigits: 0, maximumFractionDigits: decimals });
   return unit ? `${n} ${unit}` : n;
 }
 

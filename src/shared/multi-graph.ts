@@ -1,4 +1,4 @@
-import { formatDayMonth } from "./formatting";
+import { formatDayMonth, formatNumber } from "./formatting";
 // The multi graph card's arithmetic, kept free of the DOM so it can be
 // tested: which entries, which range, the curves on one shared time grid, the
 // scale, the axis labels, and the figures in the header.
@@ -395,7 +395,7 @@ export function formatValue(value: number, decimals: number, language: string): 
   // A reading that rounds to zero is zero, not "-0": a smoothed power curve
   // dips a hair below it.
   if (Math.abs(value) < 0.5 * 10 ** -decimals) value = 0;
-  return new Intl.NumberFormat(language, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
+  return formatNumber(language, value, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
 /**

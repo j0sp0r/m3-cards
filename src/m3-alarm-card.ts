@@ -793,6 +793,9 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
         line-height: 1.1;
         text-align: center;
         text-wrap: balance;
+        /* A word wider than its button breaks rather than lose its end. */
+        hyphens: auto;
+        overflow-wrap: anywhere;
         text-overflow: ellipsis;
       }
       .mode-label.long {

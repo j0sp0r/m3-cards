@@ -2,7 +2,7 @@ import { html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import type { DetailModeConfig, HomeAssistant } from "../types";
 import type { M3DetailCard } from "../m3-detail-card";
-import { isReducedMotion } from "./animation";
+import { isReducedMotion, shouldAnimate } from "./animation";
 import { M3SheetBase } from "./sheet-base";
 import { registerDetailSheet } from "./entity-detail";
 import { detailKind } from "./detail-kind";
@@ -52,6 +52,7 @@ function openDetailSheet(host: HTMLElement, entityId: string): boolean {
   // Frosted like the card it opened from: a card set to a solid background
   // opens a solid sheet.
   sheet.glass = (host as { _config?: { glass_background?: boolean } })._config?.glass_background !== false;
+  sheet.animated = shouldAnimate((host as { _config?: { animation?: "auto" | "on" | "off" } })._config?.animation);
   sheet.show(entityId, host);
   return true;
 }

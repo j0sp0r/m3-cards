@@ -3,6 +3,8 @@
 // needle, and a spring that carries the needle to a new value with a slight
 // overshoot. Pure functions, so the boundaries can be tested without a DOM.
 
+import { formatNumber } from "./formatting";
+
 /** The arc runs from -135° to +135°, 0° pointing straight up, clockwise. */
 export const NEEDLE_START_DEG = -135;
 export const NEEDLE_SWEEP_DEG = 270;
@@ -121,7 +123,7 @@ export function tickValues(min: number, max: number, count: number): number[] {
 /** "0", "1k", "2.5k", "1M" — compact tick text, decimals in the given locale. */
 export function compactTick(value: number, language: string): string {
   const abs = Math.abs(value);
-  const fmt = (v: number) => new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(v);
+  const fmt = (v: number) => formatNumber(language, v, { maximumFractionDigits: 1 });
   if (abs >= 1_000_000) return `${fmt(value / 1_000_000)}M`;
   if (abs >= 1000) return `${fmt(value / 1000)}k`;
   return fmt(value);

@@ -3913,7 +3913,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     const barRow =
       bubble === nothing
         ? bar
-        : html`<div class="bar-row ${away}" style=${cssVars}>${bar}${bubble}</div>`;
+        : html`<div class="bar-row ${away} ${animated ? "" : "no-animations"}" style=${cssVars}>${bar}${bubble}</div>`;
 
     // Not in edit mode: there the drawer is held open so it can be configured,
     // and a surface over the page would sit between the editor and the card it
@@ -5475,6 +5475,16 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       align-items: stretch;
       justify-content: center;
       gap: 8px;
+    }
+
+    .bar-row.no-animations {
+      transition: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bar-row {
+        transition: none;
+      }
     }
 
     /* A capped bar centres itself with auto margins, which inside the row

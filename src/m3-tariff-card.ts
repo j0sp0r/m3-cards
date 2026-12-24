@@ -479,7 +479,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
             return html`
               <div class="hist-col ${col.current ? "today" : ""}">
                 <button
-                  class="hist-bar"
+                  class="hist-bar m3-no-state"
                   style=${`height: ${Math.max(4, (total / max) * 100)}%;`}
                   aria-label=${`${col.name}: ${this._tariffs.map((t, i) => `${t.short || t.name} ${this._kwh(cells[i]?.kwh)}`).join(", ")}`}
                   aria-expanded=${open ? "true" : "false"}

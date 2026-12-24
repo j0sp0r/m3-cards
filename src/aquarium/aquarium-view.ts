@@ -11,7 +11,7 @@ import { CardFold } from "../shared/card-fold";
 import { shouldAnimate, STANDARD_EASING } from "../shared/animation";
 import { activateOnKey } from "../shared/a11y";
 import { formatNumber } from "../shared/formatting";
-import { localize, type TranslationKey } from "../localize";
+import { TRANSLATIONS_LOADED_EVENT, localize, type TranslationKey } from "../localize";
 import { hassChangeMatters } from "../shared/should-update";
 import { openEntityDetail } from "../shared/entity-detail";
 import { handleAction } from "../shared/actions";
@@ -120,8 +120,12 @@ export class M3AquariumView extends LitElement {
     this._syncBannerTimer();
   }
 
+  // The view is no TemplatedCard: a language that arrives late reaches it here.
+  private readonly _onTranslations = (): void => this.requestUpdate();
+
   public connectedCallback(): void {
     super.connectedCallback();
+    window.addEventListener(TRANSLATIONS_LOADED_EVENT, this._onTranslations);
     // "Licht bis 18:00", "zuletzt gestern" and the now-marker move with the clock.
     this._minuteTimer = window.setInterval(() => this.requestUpdate(), 60_000);
     this._observer = new IntersectionObserver((e) => (this._visible = e[e.length - 1]?.isIntersecting ?? true));
@@ -131,6 +135,7 @@ export class M3AquariumView extends LitElement {
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.removeEventListener(TRANSLATIONS_LOADED_EVENT, this._onTranslations);
     window.clearInterval(this._minuteTimer);
     window.clearInterval(this._bannerTimer);
     this._bannerTimer = undefined;
