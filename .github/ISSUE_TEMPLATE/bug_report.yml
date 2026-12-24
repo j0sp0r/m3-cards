@@ -104,7 +104,7 @@ body:
     id: version
     attributes:
       label: Card version
-      description: See `card_version` in your card's YAML config, or the HACS entry
+      description: See `card_version` in your card's YAML config, or the Marketplace entry
     validations:
       required: true
   - type: input

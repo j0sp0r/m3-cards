@@ -6,10 +6,10 @@
 > Configuration options may still change between versions — please file an
 > issue if you run into something.
 
-Material 3–inspired, native Lovelace cards for Home Assistant — built with
-TypeScript + [Lit](https://lit.dev), **without** any dependency on
-`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. A single bundle
-(`m3-cards.js`) registers **{{CARD_COUNT}} cards**, all sharing one design language.
+Native Lovelace cards for Home Assistant in the style of Material 3 Expressive —
+built with TypeScript + [Lit](https://lit.dev), **without** any dependency on
+`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **{{CARD_COUNT}} cards**, one
+design language, installed in one go from Home Assistant's Marketplace.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
 simulated values, scenarios and a phone view, in the browser. Nothing to install,
@@ -51,7 +51,7 @@ What I have:
 
 How to build it:
 1. Check that M3 Cards is installed as a dashboard resource. If you can't check,
-   say how to install it through HACS in one line.
+   say how to install it from the Marketplace in one line.
 2. Use the sections layout. Views, each only if I have something for it:
    - Home: m3-clock-card, m3-weather-card, m3-presence-card,
      m3-lights-overview-card, and an m3-chip-buttons-card with a few lights,
@@ -130,7 +130,7 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </p>
 
 <p align="center"><sub>
-  3.0 is a beta: HACS installs 2.20 until you pick 3.0.0-beta.1 under Redownload.<br>
+  3.0 is a beta: the Marketplace installs 2.20 until you pick 3.0.0-beta.1 under ⋮ → <i>Install another version</i>.<br>
   Earlier: <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.20.0">2.20</a> ·
   <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.11.0">2.11</a> ·
   <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.10.0">2.10</a> ·
@@ -189,45 +189,35 @@ the image — everything else is live data.</sub>
 
 ## Installation
 
-### HACS (recommended)
+### Marketplace (recommended)
 
-[![Open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=j0sp0r&repository=m3-cards&category=plugin)
+[![Open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=j0sp0r&repository=m3-cards&category=plugin)
 
-M3 Cards is in the **default HACS store**, so there is nothing to add first:
+The Marketplace is what HACS became in Home Assistant 2026.11. It is built in
+and lists M3 Cards, so there is nothing to add first:
 
-1. Open HACS in Home Assistant
+1. Open *Settings → Marketplace*
 2. Search for **M3 Cards**
-3. Open it and press *Download*
-4. Reload Home Assistant
+3. Open it and press *Install*
+4. Reload the browser
 
-The button above does the same thing without the search — it opens the
-repository straight in your own Home Assistant.
+The button above does the same thing without the search. If you had installed
+M3 Cards through HACS, it came along with the update.
 
-<details>
-<summary>Not showing up in the search yet?</summary>
+**Trying a pre-release:** on the page of M3 Cards, menu (⋮) → *Install another
+version*, and pick it from the list.
 
-HACS refreshes its copy of the store list periodically rather than on every
-open, so a recently added repository can take a few hours to appear. Until it
-does, it can still be added by hand:
+From Home Assistant 2026.12 the Marketplace installs the cards as several files
+(`m3-cards.zip` of the release) instead of one, and a dashboard loads less than
+half as much: the visual editors come when you open one, and only your own
+language is fetched. There is nothing to set up. Every other way installs the
+single file, which holds everything and works the same.
 
-1. HACS → menu (⋮) in the top right → *Custom repositories*
-2. Enter the repository URL, pick type **Dashboard**, then *Add*
-   (**not** *Integration* — this is a Lovelace card, not an integration)
-3. Search for "M3 Cards", open it and press *Download*
-4. Reload Home Assistant
+### HACS (Home Assistant 2026.10 and earlier)
 
-Adding it this way is harmless once it does appear: HACS treats it as the same
-repository either way.
-
-</details>
-
-### Marketplace (Home Assistant 2026.12 and later)
-
-The Marketplace installs the cards as several files (`m3-cards.zip` of the
-release) instead of one, and a dashboard loads less than half as much: the
-visual editors come when you open one, and only your own language is fetched.
-There is nothing to set up. HACS and a manual install use the single file,
-which holds everything and works the same.
+M3 Cards is in the default store: open HACS, search for **M3 Cards**, press
+*Download* and reload the browser. A pre-release is under *Redownload → Need a
+different version?*.
 
 ### Manual
 
