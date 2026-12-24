@@ -124,6 +124,11 @@ export interface CompactCardParams {
   animate: boolean;
 }
 
+/** A control keeps its tap; a reading, such as a percentage, leaves it to the card. */
+function keepFromCard(e: Event): void {
+  if ((e.target as Element).closest("button, a, input, [role=button], [role=switch]")) e.stopPropagation();
+}
+
 /**
  * The compact card. Colours come from three variables the card sets:
  * `--m3c-icon-bg`, `--m3c-icon-ink` and `--m3c-value` for the figure.
@@ -136,7 +141,7 @@ export function renderCompactCard(p: CompactCardParams): TemplateResult {
   const icon = html`<div class="c-icon"><ha-icon icon=${p.icon}></ha-icon></div>`;
   const trailing =
     p.trailing && p.trailing !== nothing
-      ? html`<div class="c-trailing" @click=${(e: Event) => e.stopPropagation()}>${p.trailing}</div>`
+      ? html`<div class="c-trailing" @click=${keepFromCard}>${p.trailing}</div>`
       : nothing;
   const main = (content: TemplateResult) => html`<div
     class="c-main"

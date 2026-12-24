@@ -1,3 +1,4 @@
+import { HoldRepeat } from "./shared/hold-repeat";
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -48,7 +49,7 @@ import {
   TIME_APPLY_MORPH_MS,
   TIME_REPEAT_MS,
   TIME_REPEAT_FAST_MS,
-  TIME_REPEAT_ACCELERATE_AFTER_MS,
+  TIME_REPEAT_FAST_AFTER,
   TIME_NARROW_BREAKPOINT,
   TIME_FIELD_WIDTH_NARROW,
   TIME_DIGIT_BUFFER_MS,
@@ -122,8 +123,6 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
    * its way. Seeing it again in that window is the old state, not a change.
    */
   private _stale?: string;
-  private _repeatTimer?: number;
-  private _accelerateTimer?: number;
   private _morphTimer?: number;
   private _debounceTimer?: number;
   private _digitBuffer = "";
@@ -188,7 +187,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     this._resizeObserver?.disconnect();
-    this._stopRepeat();
+    this._press.stop();
     for (const t of [this._morphTimer, this._debounceTimer, this._digitTimer]) {
       if (t) clearTimeout(t);
     }
@@ -317,30 +316,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
     this._setDraft(stepTime(this._draft, "minutes", direction * this._minuteStep));
   }
 
-  private _startRepeat(field: Field, direction: 1 | -1): (e: Event) => void {
-    return (e: Event) => {
-      e.preventDefault();
-      this._focus = field;
-      this._step(field, direction);
-      this._stopRepeat();
-      this._repeatTimer = window.setInterval(() => this._step(field, direction), TIME_REPEAT_MS);
-      this._accelerateTimer = window.setTimeout(() => {
-        if (this._repeatTimer) clearInterval(this._repeatTimer);
-        this._repeatTimer = window.setInterval(() => this._step(field, direction), TIME_REPEAT_FAST_MS);
-      }, TIME_REPEAT_ACCELERATE_AFTER_MS);
-    };
-  }
-
-  private _stopRepeat = (): void => {
-    if (this._repeatTimer) {
-      clearInterval(this._repeatTimer);
-      this._repeatTimer = undefined;
-    }
-    if (this._accelerateTimer) {
-      clearTimeout(this._accelerateTimer);
-      this._accelerateTimer = undefined;
-    }
-  };
+  private readonly _press = new HoldRepeat({ repeat: TIME_REPEAT_MS, fast: TIME_REPEAT_FAST_MS, fastAfter: TIME_REPEAT_FAST_AFTER });
 
   private async _apply(): Promise<void> {
     const cfg = this._config;
@@ -416,7 +392,8 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
     if (buffer.length >= 2 || value * 10 > max) {
       // Nothing a second digit could still add — commit and move on.
       this._digitBuffer = "";
-      if (field === "hours") this._focus = "minutes";
+      // The keyboard goes with it, or the minutes would be typed into the hour.
+      if (field === "hours") this.renderRoot.querySelector<HTMLElement>('[role="spinbutton"][data-field="minutes"]')?.focus();
       return;
     }
     this._digitBuffer = buffer;
@@ -582,6 +559,13 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
 
   private _renderColumn(field: Field, value: number, min: number, max: number): TemplateResult {
     const active = this._focus === field;
+    const stepper = (direction: 1 | -1) =>
+      this._press.hold(() => {
+        this._focus = field;
+        this._step(field, direction);
+      });
+    const up = stepper(1);
+    const down = stepper(-1);
     return html`
       <div class="column">
         <div
@@ -589,16 +573,19 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
           role="button"
           tabindex="-1"
           aria-label=${this._t(field === "hours" ? "time_hour_up" : "time_minute_up")}
-          @pointerdown=${this._startRepeat(field, 1)}
-          @pointerup=${this._stopRepeat}
-          @pointerleave=${this._stopRepeat}
-          @pointercancel=${this._stopRepeat}
+          @pointerdown=${up.down}
+          @pointerup=${up.up}
+          @pointerleave=${up.up}
+          @pointercancel=${up.up}
+          @contextmenu=${up.menu}
+          @click=${up.click}
         >
           <ha-icon icon="mdi:menu-up"></ha-icon>
         </div>
         <div
           class="field ${active ? "active" : ""}"
           role="spinbutton"
+          data-field=${field}
           tabindex="0"
           aria-valuenow=${value}
           aria-valuemin=${min}
@@ -618,10 +605,12 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
           role="button"
           tabindex="-1"
           aria-label=${this._t(field === "hours" ? "time_hour_down" : "time_minute_down")}
-          @pointerdown=${this._startRepeat(field, -1)}
-          @pointerup=${this._stopRepeat}
-          @pointerleave=${this._stopRepeat}
-          @pointercancel=${this._stopRepeat}
+          @pointerdown=${down.down}
+          @pointerup=${down.up}
+          @pointerleave=${down.up}
+          @pointercancel=${down.up}
+          @contextmenu=${down.menu}
+          @click=${down.click}
         >
           <ha-icon icon="mdi:menu-down"></ha-icon>
         </div>
@@ -634,6 +623,8 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
     const st = this._state;
     const name = cfg.name ?? (st?.attributes.friendly_name as string | undefined) ?? cfg.entity;
     const draft = this._draft ?? { hours: 0, minutes: 0 };
+    const later = this._press.hold(() => this._nudge(1));
+    const earlier = this._press.hold(() => this._nudge(-1));
     const subtitle = !this._available
       ? this._t("unavailable")
       : (cfg.subtitle ?? this._t("time_current", {
@@ -656,10 +647,12 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
             role="button"
             tabindex="0"
             aria-label=${this._t("time_minute_down")}
-            @pointerdown=${this._startNudge(-1)}
-            @pointerup=${this._stopRepeat}
-            @pointerleave=${this._stopRepeat}
-            @pointercancel=${this._stopRepeat}
+            @pointerdown=${earlier.down}
+            @pointerup=${earlier.up}
+            @pointerleave=${earlier.up}
+            @pointercancel=${earlier.up}
+            @contextmenu=${earlier.menu}
+            @click=${earlier.click}
             @keydown=${activateOnKey(() => this._nudge(-1))}
           >
             <ha-icon icon="mdi:minus"></ha-icon>
@@ -686,10 +679,12 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
             role="button"
             tabindex="0"
             aria-label=${this._t("time_minute_up")}
-            @pointerdown=${this._startNudge(1)}
-            @pointerup=${this._stopRepeat}
-            @pointerleave=${this._stopRepeat}
-            @pointercancel=${this._stopRepeat}
+            @pointerdown=${later.down}
+            @pointerup=${later.up}
+            @pointerleave=${later.up}
+            @pointercancel=${later.up}
+            @contextmenu=${later.menu}
+            @click=${later.click}
             @keydown=${activateOnKey(() => this._nudge(1))}
           >
             <ha-icon icon="mdi:plus"></ha-icon>
@@ -697,19 +692,6 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         </div>
       </div>
     `;
-  }
-
-  private _startNudge(direction: 1 | -1): (e: Event) => void {
-    return (e: Event) => {
-      e.preventDefault();
-      this._nudge(direction);
-      this._stopRepeat();
-      this._repeatTimer = window.setInterval(() => this._nudge(direction), TIME_REPEAT_MS);
-      this._accelerateTimer = window.setTimeout(() => {
-        if (this._repeatTimer) clearInterval(this._repeatTimer);
-        this._repeatTimer = window.setInterval(() => this._nudge(direction), TIME_REPEAT_FAST_MS);
-      }, TIME_REPEAT_ACCELERATE_AFTER_MS);
-    };
   }
 
   private _renderPresets(): TemplateResult {
@@ -1444,6 +1426,30 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         }
         .revert {
           background: var(--ha-card-background, var(--card-background-color));
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .compact {
+          flex-wrap: wrap;
+          row-gap: 8px;
+        }
+        .card-inner .header-text {
+          flex: 1 1 calc(100% - 60px);
+        }
+        .card-inner .nudge-group {
+          flex: 1 1 100%;
+          min-width: 0;
+        }
+        .card-inner .nudge-value {
+          flex: 1;
+          min-width: 0;
+          padding: 0;
+          font-size: 15px;
         }
       }
       `,

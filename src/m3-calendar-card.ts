@@ -1,5 +1,5 @@
 import { CardFold, foldKey } from "./shared/card-fold";
-import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldArrowStyles as cardFoldStyles, easeFoldHeight } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -240,45 +240,26 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     this._ticker?.disconnect();
     this._ticker = undefined;
     window.clearTimeout(this._dialogTimer);
-    this._unfollowDialog();
   }
+
+  /** What had the focus before a dialog opened, to hand it back to. */
+  private _focusBefore?: HTMLElement;
 
   /**
-   * A dialog sits over the whole card, and centred on it a tall agenda puts
-   * it off screen (#115). `position: fixed` would not help: a glass theme's
-   * backdrop filter or a sections view makes the card the box `fixed` is
-   * measured against. So the scrim keeps covering the card, and its padding
-   * shrinks the area the sheet is centred in to the part of the card that is
-   * on screen — measured again while the page scrolls under the open dialog.
+   * Both dialogs are native modal ones: in the top layer, so a tall agenda
+   * cannot put them off screen (#115), with the keyboard kept inside. Their
+   * element comes and goes with the template, so opening it and giving the
+   * focus back are done here.
    */
-  private _dialogFollower?: () => void;
-
-  private _placeDialog = (): void => {
-    const scrim = this.shadowRoot?.querySelector<HTMLElement>(".scrim");
-    if (!scrim) return;
-    const rect = scrim.getBoundingClientRect();
-    const viewport = window.visualViewport?.height ?? window.innerHeight;
-    const top = Math.max(0, -rect.top);
-    const bottom = Math.max(0, rect.bottom - viewport);
-    // Too little of the card on screen to hold a sheet: centre on the card.
-    const fits = rect.height - top - bottom >= 240;
-    scrim.style.paddingTop = fits && top ? `${top + 12}px` : "";
-    scrim.style.paddingBottom = fits && bottom ? `${bottom + 12}px` : "";
-  };
-
-  private _followDialog(): void {
-    this._placeDialog();
-    if (this._dialogFollower) return;
-    this._dialogFollower = () => requestAnimationFrame(this._placeDialog);
-    window.addEventListener("scroll", this._dialogFollower, { capture: true, passive: true });
-    window.addEventListener("resize", this._dialogFollower, { passive: true });
-  }
-
-  private _unfollowDialog(): void {
-    if (!this._dialogFollower) return;
-    window.removeEventListener("scroll", this._dialogFollower, { capture: true });
-    window.removeEventListener("resize", this._dialogFollower);
-    this._dialogFollower = undefined;
+  private _syncDialog(): void {
+    const dialog = this.renderRoot.querySelector<HTMLDialogElement>("dialog.scrim");
+    if (dialog && !dialog.open) {
+      this._focusBefore = (this.shadowRoot?.activeElement as HTMLElement | null) ?? undefined;
+      dialog.showModal();
+    } else if (!dialog && this._focusBefore) {
+      this._focusBefore.focus({ preventScroll: true });
+      this._focusBefore = undefined;
+    }
   }
 
   private _tick(now: number): void {
@@ -288,11 +269,24 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     if (now - this._lastFetch >= CALENDAR_REFRESH_MS) void this._load();
   }
 
+  /** The card's height before a tap changed what it lists. */
+  private _heightBefore?: number;
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (this.hasUpdated && ["_view", "_hidden", "_selectedDay", "_monthAnchor"].some((k) => changed.has(k))) {
+      this._heightBefore = this.renderRoot.querySelector<HTMLElement>(".card-inner")?.offsetHeight;
+    }
+  }
+
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     if (changed.has("_dialogEvent") || changed.has("_draft")) {
-      if (this._dialogEvent || this._draft) this._followDialog();
-      else this._unfollowDialog();
+      this._syncDialog();
+    }
+    if (this._heightBefore !== undefined) {
+      easeFoldHeight(this.renderRoot.querySelector<HTMLElement>(".card-inner"), this._heightBefore, shouldAnimate(this._config?.animation));
+      this._heightBefore = undefined;
     }
     if (changed.has("_config") || changed.has("_view") || changed.has("_monthAnchor")) {
       void this._load();
@@ -806,8 +800,9 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     };
     const val = (e: Event): string => (e.target as HTMLInputElement).value;
     return html`
-      <div class="scrim" @click=${() => (this._draft = undefined)}>
-        <div class="sheet" role="dialog" aria-label=${this._t("calendar_add")} @click=${(e: Event) => e.stopPropagation()}>
+      <dialog class="scrim" aria-label=${this._t("calendar_add")} @click=${() => (this._draft = undefined)}
+        @cancel=${(e: Event) => { e.preventDefault(); this._draft = undefined; }}>
+        <div class="sheet" @click=${(e: Event) => e.stopPropagation()}>
           <div class="sheet-head">
             <span class="sheet-title">${this._t("calendar_add")}</span>
             <button class="sheet-close" aria-label=${this._t("calendar_close")} @click=${() => (this._draft = undefined)}>
@@ -816,7 +811,14 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
           </div>
           <input class="field" type="text" .value=${d.summary} placeholder=${this._t("calendar_add_title")} aria-label=${this._t("calendar_add_title")}
             @input=${(e: Event) => set({ summary: val(e) })}
-            @keydown=${(e: KeyboardEvent) => e.key === "Enter" && void this._saveDraft()} />
+            autofocus
+            @keydown=${(e: KeyboardEvent) => {
+              if (e.key !== "Enter") return;
+              // The form closes and the focus goes back to the + button, which
+              // the same press would open again.
+              e.preventDefault();
+              void this._saveDraft();
+            }} />
           ${writable.length > 1
             ? html`<select class="field" aria-label=${this._t("calendar_add_calendar")} @change=${(e: Event) => set({ calendar: val(e) })}>
                 ${writable.map((c) => html`<option value=${c.entity} ?selected=${c.entity === d.calendar}>${c.name}</option>`)}
@@ -824,7 +826,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
             : nothing}
           <div class="field-row">
             <input class="field" type="date" .value=${d.date} aria-label=${this._t("calendar_add_date")} @change=${(e: Event) => set({ date: val(e) })} />
-            <label class="all-day">
+            <label class="all-day-toggle">
               <input type="checkbox" .checked=${d.allDay} @change=${(e: Event) => set({ allDay: (e.target as HTMLInputElement).checked })} />
               ${this._t("calendar_add_all_day")}
             </label>
@@ -844,7 +846,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
             <button class="sheet-btn" @click=${() => (this._draft = undefined)}>${this._t("calendar_close")}</button>
           </div>
         </div>
-      </div>
+      </dialog>
     `;
   }
 
@@ -906,6 +908,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
         style=${buildCssVars({
           "m3c-bar": color,
           "m3c-bar-fg": foregroundColor(this, color, 3),
+          "m3c-bar-text": foregroundColor(this, color),
           "m3c-run-tint": running ? tintOn(this, color, undefined, CALENDAR_RUNNING_TINT) : undefined,
           "m3c-run-ink": running ? inkOn(color, this) : undefined,
           "m3c-title": calendar?.textColor,
@@ -1083,11 +1086,14 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
         )} – ${this._time(event.end)}`;
 
     return html`
-      <div class="scrim ${this._dialogClosing ? "closing" : ""}" @click=${this._closeDialog}>
+      <dialog
+        class="scrim ${this._dialogClosing ? "closing" : ""}"
+        aria-label=${event.summary}
+        @click=${this._closeDialog}
+        @cancel=${(e: Event) => { e.preventDefault(); this._closeDialog(); }}
+      >
         <div
           class="sheet ${this._dialogClosing ? "closing" : ""}"
-          role="dialog"
-          aria-label=${event.summary}
           @click=${(e: Event) => e.stopPropagation()}
         >
           <div class="sheet-head">
@@ -1114,7 +1120,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
             <button class="sheet-btn" @click=${this._closeDialog}>${this._t("calendar_close")}</button>
           </div>
         </div>
-      </div>
+      </dialog>
     `;
   }
 
@@ -1155,6 +1161,69 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     /* ---- header right ---- */
+    /* With the next event in it, the row of buttons gets a line of its own on
+       a phone; beside the name it left the name no room. */
+    .card-inner {
+      container-type: inline-size;
+    }
+    @container (max-width: 480px) {
+      .m3-header:is(:has(.next-chip), :has(.add-btn):has(.m3-fold-right)) {
+        flex-wrap: wrap;
+        row-gap: 8px;
+      }
+      .m3-header:is(:has(.next-chip), :has(.add-btn):has(.m3-fold-right)) .m3-text-block {
+        flex: 1 1 calc(100% - 56px);
+      }
+      .m3-header:is(:has(.next-chip), :has(.add-btn):has(.m3-fold-right)) > .header-right,
+      .m3-header:is(:has(.next-chip), :has(.add-btn):has(.m3-fold-right)) > .m3-fold-right {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+      .m3-header:is(:has(.next-chip), :has(.add-btn):has(.m3-fold-right)) .header-right {
+        flex: 1;
+        min-width: 0;
+        margin-left: 0;
+      }
+      .card-inner .next-chip {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: none;
+        box-sizing: border-box;
+      }
+      .card-inner .view-switch {
+        flex: none;
+      }
+    }
+    @container (max-width: 260px) {
+      .m3-header {
+        flex-wrap: wrap;
+        row-gap: 8px;
+      }
+      .m3-header .m3-text-block {
+        flex: 1 1 calc(100% - 56px);
+      }
+      .m3-header .header-right {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        margin-left: 0;
+      }
+      .m3-header .view-switch {
+        flex: 1;
+      }
+      .m3-header .view-btn {
+        flex: 1;
+        padding: 0 4px;
+      }
+      .card-inner .event .all-day {
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .card-inner .event {
+        gap: 7px;
+        padding: 9px 8px;
+      }
+    }
+
     .header-right {
       margin-left: auto;
       display: flex;
@@ -1321,7 +1390,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.3px;
-      color: var(--m3c-bar);
+      color: var(--m3c-bar-fg, var(--m3c-bar));
     }
 
     .bar {
@@ -1427,7 +1496,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     .weekdays,
     .grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: ${CALENDAR_GRID_GAP}px;
     }
 
@@ -1584,10 +1653,25 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     }
 
     /* ---- dialog ---- */
+    dialog.scrim:not([open]) {
+      display: none;
+    }
+
+    .scrim::backdrop {
+      background: none;
+    }
+
     .scrim {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      z-index: 5;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      border: 0;
+      box-sizing: border-box;
+      color: var(--m3c-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1804,7 +1888,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       gap: 8px;
     }
 
-    .all-day {
+    .all-day-toggle {
       display: inline-flex;
       align-items: center;
       gap: 6px;

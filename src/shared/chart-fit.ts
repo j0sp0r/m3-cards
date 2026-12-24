@@ -121,3 +121,58 @@ export class TipInside implements ReactiveController {
     }
   }
 }
+
+/**
+ * Scales a row of fixed-size pieces — a clock's digits, a counter's drums —
+ * down until it fits its card. Never up.
+ */
+export class FitRow implements ReactiveController {
+  private _observer?: ResizeObserver;
+  private _row?: HTMLElement;
+  private _shape = "";
+
+  constructor(
+    private readonly _host: Host,
+    private readonly _selector: string,
+  ) {
+    _host.addController(this);
+  }
+
+  hostUpdated(): void {
+    const row = this._host.renderRoot?.querySelector<HTMLElement>(this._selector) ?? undefined;
+    if (row !== this._row) {
+      this._observer?.disconnect();
+      this._row = row;
+      this._shape = "";
+      if (row?.parentElement && typeof ResizeObserver !== "undefined") {
+        this._observer ??= new ResizeObserver(() => this._fit());
+        this._observer.observe(row.closest(".card-inner") ?? row.parentElement);
+      }
+    }
+    if (!row) return;
+    // Digits change every second; the room they take only with their number.
+    const shape = `${row.childElementCount}|${row.textContent?.replace(/\s+/g, "").length}`;
+    if (shape === this._shape) return;
+    this._shape = shape;
+    this._fit();
+  }
+
+  hostDisconnected(): void {
+    this._observer?.disconnect();
+    this._row = undefined;
+  }
+
+  private _fit(): void {
+    const row = this._row;
+    if (!row?.firstElementChild) return;
+    row.style.zoom = "";
+    // The card's own room as well: a row in a box that grows with it is
+    // always exactly as wide as it wants to be.
+    const inner = row.closest(".card-inner");
+    const pad = inner ? getComputedStyle(inner) : undefined;
+    const card = inner && pad ? inner.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight) : Infinity;
+    const room = Math.min(row.getBoundingClientRect().width, card);
+    const needed = row.lastElementChild!.getBoundingClientRect().right - row.firstElementChild.getBoundingClientRect().left;
+    if (room > 0 && needed > room) row.style.zoom = String(Math.floor((room / needed) * 1000) / 1000);
+  }
+}

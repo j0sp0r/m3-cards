@@ -185,10 +185,15 @@ export function sameDay(a: Date, b: Date): boolean {
   );
 }
 
+/** An event ending at midnight is over by then, not running into the next day. */
+function lastMoment(event: CalendarEvent): Date {
+  return event.end.getTime() > event.start.getTime() ? new Date(event.end.getTime() - 1) : event.end;
+}
+
 /** Every day an event touches, so a multi-day event appears on each of them. */
 export function daysSpanned(event: CalendarEvent): number {
   const first = startOfDay(event.start).getTime();
-  const last = startOfDay(event.end).getTime();
+  const last = startOfDay(lastMoment(event)).getTime();
   return Math.max(1, Math.round((last - first) / 86400000) + 1);
 }
 
@@ -199,9 +204,9 @@ export function dayIndexOf(event: CalendarEvent, day: Date): number {
 }
 
 export function occursOn(event: CalendarEvent, day: Date): boolean {
-  const from = startOfDay(day).getTime();
-  const to = from + 86400000 - 1;
-  return event.start.getTime() <= to && event.end.getTime() >= from;
+  // The next midnight by the calendar: the day the clocks change has 23 or 25 hours.
+  const from = startOfDay(day);
+  return event.start.getTime() < addDays(from, 1).getTime() && lastMoment(event).getTime() >= from.getTime();
 }
 
 /**

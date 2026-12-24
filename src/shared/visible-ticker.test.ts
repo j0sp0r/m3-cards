@@ -47,6 +47,25 @@ describe("VisibleTicker at frame cadence", () => {
     expect(ticker.running).toBe(false);
     expect(frames.length).toBe(0);
   });
+
+  it("runs one loop after a cadence change from inside the callback", () => {
+    // The step that changed it used to queue its own next frame as well: two
+    // loops, then four.
+    let ticks = 0;
+    const ticker: VisibleTicker = new VisibleTicker({} as HTMLElement, () => {
+      ticks++;
+      if (ticks === 2) {
+        ticker.setCadence("minute");
+        ticker.setCadence("frame");
+      }
+    });
+    vi.stubGlobal("window", { setTimeout: () => 0, clearTimeout: () => {} });
+    ticker.setCadence("frame");
+    ticker.connect();
+    for (let i = 0; i < 4; i++) nextFrame();
+    expect(frames.length).toBe(1);
+    ticker.disconnect();
+  });
 });
 
 describe("VisibleTicker at ten-second cadence", () => {

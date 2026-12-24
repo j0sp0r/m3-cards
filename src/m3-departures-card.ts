@@ -696,6 +696,12 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         margin-right: 3px;
       }
 
+      /* "+12 min · planned 25 Dec, 00:05" takes a line to itself. */
+      .meta:has(.delay + .note) {
+        flex-wrap: wrap;
+        row-gap: 0;
+      }
+
       .meta .then,
       .meta .delay {
         flex: 0 1 auto;
@@ -766,6 +772,50 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       @media (prefers-reduced-motion: reduce) {
         .row {
           transition: none;
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .hero {
+          flex-wrap: wrap;
+          row-gap: 8px;
+          padding: 10px;
+        }
+        .card-inner .hero-text {
+          flex: 1 1 100%;
+        }
+        .card-inner .hero-icon {
+          width: 44px;
+          height: 44px;
+          --mdc-icon-size: 22px;
+        }
+        .card-inner .row {
+          flex-wrap: wrap;
+          row-gap: 2px;
+        }
+        .card-inner .row .mid {
+          flex: 1 1 calc(100% - 60px);
+        }
+        .card-inner .row .when {
+          flex: 1 1 100%;
+          max-width: none;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          gap: 0 8px;
+          text-align: left;
+          overflow-wrap: normal;
+        }
+        .card-inner .meta {
+          flex-wrap: wrap;
+          row-gap: 0;
+        }
+        .card-inner .meta .then, .card-inner .meta .delay {
+          overflow-wrap: normal;
         }
       }
     `,

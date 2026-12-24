@@ -1,3 +1,4 @@
+import { sameDay } from "./shared/ha-calendar";
 import { isTemplate } from "./shared/template-sub";
 import {
   LitElement,
@@ -129,7 +130,7 @@ import {
   selectOptionDomain,
   setValueDomain,
 } from "./shared/entity-actions";
-import { formatNumber } from "./shared/formatting";
+import { formatNumber, formatClock } from "./shared/formatting";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { foldHides, foldOnIdle, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
@@ -1099,10 +1100,9 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     if (this._config?.show_end_time === false || !st) return this._t("appliance_remaining");
     const end = endTimeOf(st.state, st.attributes, this._now);
     if (end === undefined) return this._t("appliance_remaining");
-    const hour12 =
-      this.hass?.locale?.time_format === "12" ? true : this.hass?.locale?.time_format === "24" ? false : undefined;
-    const time = new Intl.DateTimeFormat(this._language, { hour: "2-digit", minute: "2-digit", hour12 }).format(end);
-    return this._t("appliance_done_at").replace("{time}", time);
+    const today = sameDay(new Date(end), new Date(this._now));
+    const time = formatClock(new Date(end).toISOString(), this._language, this._now) ?? "";
+    return this._t(today ? "appliance_done_at" : "appliance_done_on").replace("{time}", time);
   }
 
   /**
@@ -2160,6 +2160,28 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     .no-animations .bar-fill {
       transition: none;
     }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .m3-header {
+          flex-wrap: wrap;
+          row-gap: 8px;
+        }
+        .card-inner .m3-header .m3-text-block {
+          flex: 1 1 calc(100% - 56px);
+        }
+        .card-inner .header-trailing {
+          flex: 1 1 100%;
+          justify-content: space-between;
+        }
+        .card-inner .reading {
+          margin-left: 0;
+          text-align: left;
+        }
+      }
   `;
 }
 

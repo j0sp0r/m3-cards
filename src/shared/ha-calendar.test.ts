@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { HomeAssistant } from "../types";
-import { clearCalendarCache, fetchCalendarEvents, localTimestamp, parseCalendarDate } from "./ha-calendar";
+import { clearCalendarCache, daysSpanned, fetchCalendarEvents, localTimestamp, occursOn, parseCalendarDate, type CalendarEvent } from "./ha-calendar";
 
 describe("fetchCalendarEvents", () => {
   beforeEach(() => clearCalendarCache());
@@ -48,5 +48,36 @@ describe("parseCalendarDate", () => {
 
   it("keeps a timestamp with an offset as the instant it names", () => {
     expect(parseCalendarDate("2026-12-03T09:00:00+01:00").toISOString()).toBe("2026-12-03T08:00:00.000Z");
+  });
+});
+
+describe("days an event covers", () => {
+  const event = (start: Date, end: Date, allDay = false): CalendarEvent => ({ calendarId: "calendar.home", summary: "x", start, end, allDay });
+
+  it("ends an event at midnight on the day before", () => {
+    const film = event(new Date(2026, 9, 24, 22), new Date(2026, 9, 25));
+    expect(daysSpanned(film)).toBe(1);
+    expect(occursOn(film, new Date(2026, 9, 24))).toBe(true);
+    expect(occursOn(film, new Date(2026, 9, 25))).toBe(false);
+  });
+
+  it("counts both days of one past midnight", () => {
+    const party = event(new Date(2026, 9, 24, 23, 30), new Date(2026, 9, 25, 1));
+    expect(daysSpanned(party)).toBe(2);
+    expect(occursOn(party, new Date(2026, 9, 25))).toBe(true);
+  });
+
+  it("keeps an event without a length on its day", () => {
+    const at = new Date(2026, 9, 25);
+    expect(daysSpanned(event(at, at))).toBe(1);
+    expect(occursOn(event(at, at), at)).toBe(true);
+  });
+
+  // 25 October 2026 has 25 hours in Europe: 24 hours after its midnight is
+  // 23:00 on the same day.
+  it("finds a late event on the day the clocks change", () => {
+    const late = event(new Date(2026, 9, 25, 23, 15), new Date(2026, 9, 25, 23, 45));
+    expect(occursOn(late, new Date(2026, 9, 25))).toBe(true);
+    expect(occursOn(late, new Date(2026, 9, 26))).toBe(false);
   });
 });

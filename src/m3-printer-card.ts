@@ -1,7 +1,7 @@
 import { TINT } from "./shared/tokens";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
-import { stateFill, stateRadius } from "./shared/state-shape";
+import { stateFill, stateFillInk, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
 import type {
@@ -188,15 +188,26 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
   private _waveTicker = new VisibleTicker(this, () => this._tickWave());
   private _waveTicking = false;
 
-  private _optimistic = new OptimisticState<PrinterState>({
-    ttlMs: PRINTER_OPTIMISTIC_MS,
-    // An error or a disconnect always wins: those are the two a user must not
-    // be kept from seeing for the sake of a smooth animation.
-    overriding: ["error", "offline"],
-    onExpire: () => {
-      this._tick++;
-    },
-  });
+  private _optimisticMs = PRINTER_OPTIMISTIC_MS;
+  private _optimistic = this._makeOptimistic(PRINTER_OPTIMISTIC_MS);
+
+  private _makeOptimistic(ttlMs: number): OptimisticState<PrinterState> {
+    return new OptimisticState<PrinterState>({
+      ttlMs,
+      // An error or a disconnect always wins: those are the two a user must not
+      // be kept from seeing for the sake of a smooth animation.
+      overriding: ["error", "offline"],
+      onExpire: () => {
+        this._tick++;
+      },
+    });
+  }
+
+  /** A command that failed leaves nothing to wait for. */
+  private readonly _undoGuess = (): void => {
+    this._optimistic.clear();
+    this._tick++;
+  };
   private _discovered?: DiscoveredPrinter;
   private _discoveredFor?: string;
 
@@ -221,6 +232,11 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     this._discovered = undefined;
     this._discoveredFor = undefined;
     this._optimistic.clear();
+    const ms = config.optimistic_timeout && config.optimistic_timeout > 0 ? config.optimistic_timeout : PRINTER_OPTIMISTIC_MS;
+    if (ms !== this._optimisticMs) {
+      this._optimisticMs = ms;
+      this._optimistic = this._makeOptimistic(ms);
+    }
     void this._syncCameraCard();
   }
 
@@ -447,6 +463,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       source: this,
       entityId: entityId ?? this._config!.entity,
       openPopup: () => this._fireMoreInfo(this._config?.entity),
+      failed: this._undoGuess,
       fireMoreInfo: (id) => this._fireMoreInfo(id),
       navigate: (path) => {
         window.history.pushState(null, "", path);
@@ -480,7 +497,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       this._fireMoreInfo(this._entity("error_entity", "error") ?? this._config?.entity);
       return;
     }
-    this._optimistic.set(optimisticPrinterState(intent, state));
+    this._optimistic.set(optimisticPrinterState(intent, state), state);
     this.requestUpdate();
     const cfg = this._config!;
     const d = this._entities();
@@ -501,7 +518,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
   private _pressOr(button: string | undefined): () => void {
     return () => {
       if (button && this.hass) {
-        this.hass.callService("button", "press", { entity_id: button });
+        this.hass.callService("button", "press", { entity_id: button })?.catch(this._undoGuess);
         return;
       }
       this._fireMoreInfo(this._config?.entity);
@@ -1313,7 +1330,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       <button
         class="accessory ${on ? "on" : ""}"
         ?disabled=${!entity}
-        style=${on ? `--m3pr-acc: ${colour};` : ""}
+        style=${on ? `--m3pr-acc: ${colour}; --m3pr-acc-fg: ${accessory.color ? tintInk(this, colour, undefined, TINT.medium) : "var(--m3pr-accent-fg)"};` : ""}
         @click=${() => this._toggleAccessory(accessory, on, name)}
       >
         <span class="accessory-icon">
@@ -1399,10 +1416,13 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     );
     const hostClass =
       state === "offline" ? (this._config.unavailable_style === "normal" ? "" : "offline") : state === "error" ? "errored" : "";
+    // On the card filled with the state's colour, the same colour again needs
+    // more depth to be seen: 3:1 for the bar and buttons, 4.5:1 for text.
+    const solid = stateFillInk(this, this._config, printing, accent, 3) ?? accent;
     const cssVars =
-      `--m3pr-accent: ${accent}; --m3pr-ink: ${inkOn(accent, this)}; ` +
+      `--m3pr-accent: ${solid}; --m3pr-ink: ${inkOn(solid, this)}; ` +
       // The accent as text, readable on the card and the light tints on it.
-      `--m3pr-accent-fg: ${tintInk(this, accent, undefined, TINT.low)}; ` +
+      `--m3pr-accent-fg: ${stateFillInk(this, this._config, printing, accent) ?? tintInk(this, accent, undefined, TINT.low)}; ` +
       `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${foregroundOn(accent, iconBg, 3, this)};`;
     // Header and controls never fold. Of the rest, the fold takes what
     // `collapse_blocks` names — or everything. While the printer is offline the
@@ -2410,7 +2430,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       .accessory.on .accessory-icon {
         border-radius: ${unsafeCSS(PRINTER_ACCESSORY_ICON_RADIUS_ON)}px;
         background: color-mix(in srgb, var(--m3pr-acc, var(--m3pr-accent)) 20%, transparent);
-        color: var(--m3pr-acc, var(--m3pr-accent));
+        color: var(--m3pr-acc-fg, var(--m3pr-accent-fg));
       }
 
       .accessory-name {
@@ -2432,7 +2452,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
 
       .accessory.on .accessory-value {
         opacity: 1;
-        color: var(--m3pr-acc, var(--m3pr-accent));
+        color: var(--m3pr-acc-fg, var(--m3pr-accent-fg));
       }
 
       @media (prefers-reduced-motion: reduce) {

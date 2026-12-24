@@ -287,6 +287,8 @@ export interface RunActionContext {
   openPopup?: () => void;
   fireMoreInfo: (entityId?: string) => void;
   navigate: (path: string) => void;
+  /** A service call was refused or got lost. */
+  failed?: () => void;
   /** The element the "sidebar" action's event starts from; without it the
    * action does nothing, as the event must rise from inside the frontend. */
   source?: EventTarget;
@@ -313,6 +315,11 @@ export function runHaAction(
   withConfirmation(cfg, ctx.source, hass, () => runCtxAction(hass, cfg, ctx));
 }
 
+/** Home Assistant reports a failed call itself; the card only has to take back what it showed. */
+function settle(call: unknown, ctx: RunActionContext): void {
+  Promise.resolve(call).catch(() => ctx.failed?.());
+}
+
 function runCtxAction(hass: HomeAssistant, cfg: HaActionConfig, ctx: RunActionContext): void {
   switch (cfg.action) {
     case "none":
@@ -323,7 +330,7 @@ function runCtxAction(hass: HomeAssistant, cfg: HaActionConfig, ctx: RunActionCo
         return;
       }
       if (!ctx.entityId) return;
-      hass.callService("homeassistant", "toggle", { entity_id: ctx.entityId });
+      settle(hass.callService("homeassistant", "toggle", { entity_id: ctx.entityId }), ctx);
       return;
     case "more-info":
       ctx.fireMoreInfo(ctx.entityId);
@@ -337,11 +344,14 @@ function runCtxAction(hass: HomeAssistant, cfg: HaActionConfig, ctx: RunActionCo
       if (!serviceStr) return;
       const [domain, service] = serviceStr.split(".");
       if (!domain || !service) return;
-      hass.callService(domain, service, {
-        ...(cfg.target ? {} : ctx.entityId ? { entity_id: ctx.entityId } : {}),
-        ...(cfg.target ?? {}),
-        ...(cfg.data ?? cfg.service_data ?? {}),
-      });
+      settle(
+        hass.callService(domain, service, {
+          ...(cfg.target ? {} : ctx.entityId ? { entity_id: ctx.entityId } : {}),
+          ...(cfg.target ?? {}),
+          ...(cfg.data ?? cfg.service_data ?? {}),
+        }),
+        ctx,
+      );
       return;
     }
     case "navigate":

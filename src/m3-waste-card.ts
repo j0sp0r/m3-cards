@@ -1,4 +1,4 @@
-import { clickOnKey } from "./shared/a11y";
+import { clickOnKey, activateOnKey } from "./shared/a11y";
 import { TINT } from "./shared/tokens";
 import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { ShowMoreMotion } from "./shared/show-more";
@@ -35,6 +35,7 @@ import {
   WASTE_CHIP_HEIGHT,
   COMPACT_ROW_MIN_HEIGHT_PX,
   COMPACT_PILL_MIN_HEIGHT_PX,
+  WASTE_CALENDAR_RETRY_MS,
 } from "./const";
 import { resolveThemeColor, buildCssVars, tintOn, tintInk, foregroundOn, resolveCommonColors, foregroundVars, inkOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
@@ -148,9 +149,16 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
     super.connectedCallback();
     this._tick = window.setInterval(() => (this._now = Date.now()), WASTE_TICK_MS);
   }
+  private _calendarRetry?: number;
+
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     if (this._tick) clearInterval(this._tick);
+    if (this._calendarRetry !== undefined) {
+      window.clearTimeout(this._calendarRetry);
+      this._calendarRetry = undefined;
+      this._calendarKey = undefined;
+    }
   }
 
   private _morph?: MorphSnapshot;
@@ -244,6 +252,12 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       // A missing or unreadable calendar leaves the configured sensors to
       // carry the card, rather than emptying it.
       if (this._calendarStreams.length) this._calendarStreams = [];
+      // And asks again, rather than leaving the day without dates.
+      window.clearTimeout(this._calendarRetry);
+      this._calendarRetry = window.setTimeout(() => {
+        this._calendarKey = undefined;
+        this._maybeFetchCalendar();
+      }, WASTE_CALENDAR_RETRY_MS);
     }
   }
 
@@ -326,7 +340,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         let daysTo = wasteDays(st?.state, st?.attributes);
         // A negative value (appointment already past) reads as "today".
         if (daysTo !== undefined && daysTo < 0) daysTo = 0;
-        const date = daysTo !== undefined ? new Date(startOfToday.getTime() + daysTo * 86400_000) : undefined;
+        const date = daysTo !== undefined ? new Date(startOfToday.getFullYear(), startOfToday.getMonth(), startOfToday.getDate() + daysTo) : undefined;
         return {
           entity: c.entity,
           name,
@@ -381,18 +395,27 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
     return next?.date ? next.date.toISOString().slice(0, 10) : "";
   }
 
-  private _isAcked(ackKey: string): boolean {
+  private _isAcked(ackKey: string, next?: WasteStream): boolean {
     if (!ackKey) return false;
     const ent = this._config?.ack_entity;
     if (ent && this.hass) {
       const st = this.hass.states[ent];
       if (!st) return false;
       if (ent.startsWith("input_boolean.")) return st.state === "on";
-      // input_datetime: acked if set today or later (this cycle).
+      // input_datetime: acked if set since the reminder began, which is the
+      // evening before by default — not since midnight, or the bin put out at
+      // seven would be asked for again at five past twelve.
       const ts = Date.parse(st.state);
-      const startOfToday = new Date();
-      startOfToday.setHours(0, 0, 0, 0);
-      return !isNaN(ts) && ts >= startOfToday.getTime();
+      const since = new Date();
+      since.setHours(0, 0, 0, 0);
+      const offset = this._config?.reminder_offset ?? WASTE_REMINDER_OFFSET;
+      if (next?.daysTo !== undefined && next.daysTo < offset) {
+        since.setDate(since.getDate() - (offset - next.daysTo));
+        // From the hour it asked: this morning's answer was for today's bin,
+        // not for tomorrow's.
+        since.setMinutes(this._reminderMinutes());
+      }
+      return !isNaN(ts) && ts >= since.getTime();
     }
     return this._sessionAck === ackKey;
   }
@@ -419,7 +442,8 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   private _moreInfo(entity: string): void {
-    openEntityDetail(this, entity);
+    // A bin read from the calendar goes by "calendar.waste#paper".
+    openEntityDetail(this, entity.split("#")[0]);
   }
 
   // ---- render: hero --------------------------------------------------------
@@ -456,7 +480,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
 
     // reminder escalation
     const ackKey = this._ackKey(next);
-    const acked = this._isAcked(ackKey);
+    const acked = this._isAcked(ackKey, next);
     let escalate = false;
     if (mode === "reminder" && next && next.daysTo !== undefined && !acked) {
       const offset = this._config.reminder_offset ?? WASTE_REMINDER_OFFSET;
@@ -729,12 +753,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
           aria-label=${label}
           aria-haspopup=${sameDay.length > 1 ? "listbox" : nothing}
           @click=${(e: Event) => open(e)}
-          @keydown=${(e: KeyboardEvent) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              open(e);
-            }
-          }}
+          @keydown=${activateOnKey(open)}
         >
           ${body}
         </div>

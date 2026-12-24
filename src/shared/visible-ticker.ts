@@ -36,6 +36,8 @@ export class VisibleTicker {
   private _onScreen = true;
   private _tabVisible = true;
   private _running = false;
+  /** Which loop is the current one. */
+  private _run = 0;
 
   private _onDocVisibility = () => {
     this._tabVisible = !document.hidden;
@@ -110,6 +112,7 @@ export class VisibleTicker {
 
   private _start(): void {
     this._running = true;
+    const run = ++this._run;
     if (this._cadence === "frame") {
       const step = () => {
         this._onTick(Date.now());
@@ -117,7 +120,8 @@ export class VisibleTicker {
         // has nothing left to draw. Without this check the next frame would be
         // scheduled after the stop had already run, and the loop would carry on
         // with nothing to cancel it.
-        if (!this._running) return;
+        // Or change the cadence, which starts a loop of its own: this one ends.
+        if (!this._running || run !== this._run) return;
         this._rafId = requestAnimationFrame(step);
       };
       this._rafId = requestAnimationFrame(step);
@@ -138,8 +142,9 @@ export class VisibleTicker {
     // it, which would show the previous second.
     const wait = period - (now % period) + 20;
     this._timeoutId = window.setTimeout(() => {
+      const run = this._run;
       this._onTick(Date.now());
-      if (this._running) this._scheduleBoundary();
+      if (this._running && run === this._run) this._scheduleBoundary();
     }, wait);
   }
 

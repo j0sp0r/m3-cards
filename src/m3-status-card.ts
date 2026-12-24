@@ -420,6 +420,9 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
     const id = item.entityId;
     if (!id) return;
     const current = this.hass?.states[id]?.state;
+    // Only what is on or off can be guessed: a cover goes through "opening",
+    // and a lock is locked.
+    if (current !== "on" && current !== "off") return;
     const next = current === "on" ? "off" : "on";
     this._optimistic = { ...this._optimistic, [id]: next };
 
@@ -654,7 +657,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
         @keydown=${interactive ? activateOnKey((e: Event) => this._onTap(item, e)) : nothing}
       >
         ${this._iconWell(item.color, STATUS_TILE_ICON, STATUS_TILE_ICON_RADIUS, item.icon)}
-        <div class="tile-value" style=${`color: ${ink};`} title=${item.value}>
+        <div class="tile-value" style=${`color: ${ink}; --len: ${item.value.length + (item.unit ? item.unit.length * 0.6 + 1 : 0)};`} title=${item.value}>
           ${item.value}${item.unit ? html`<span class="tile-unit"> ${item.unit}</span>` : nothing}
         </div>
         <div class="tile-label" title=${item.name}>${item.name}</div>
@@ -946,6 +949,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .tile {
         min-width: 0;
+        container-type: inline-size;
         padding: 10px 9px;
         border-radius: ${STATUS_TILE_RADIUS}px;
         display: flex;
@@ -963,7 +967,8 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .tile-value {
-        font-size: ${STATUS_TILE_VALUE_SIZE}px;
+        /* A word as long as "Geschlossen" is set smaller rather than cut. */
+        font-size: clamp(12px, calc(100cqi / max(1, var(--len, 1)) * 1.7), ${STATUS_TILE_VALUE_SIZE}px);
         font-weight: 700;
         line-height: 1.1;
         font-variant-numeric: tabular-nums;

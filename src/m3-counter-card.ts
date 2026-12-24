@@ -1,3 +1,4 @@
+import { FitRow } from "./shared/chart-fit";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -46,7 +47,7 @@ import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from "./shared/confirm-dialog";
 import { syncDialogOpenState } from "./shared/popup-card";
-import { decimalSeparator, formatNumber } from "./shared/formatting";
+import { decimalSeparator, formatNumber, parseDecimal } from "./shared/formatting";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 
@@ -69,6 +70,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
 
   @property({ attribute: false }) public hass?: HomeAssistant;
 
+  protected readonly _fitDigits = new FitRow(this, ".digit-row");
   @state() private _config?: M3CounterCardConfig;
   @state() private _narrow = false;
   @state() private _adjusting = false;
@@ -294,8 +296,11 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
     const target = this._adjustTarget;
     const cfg = this._config;
     if (!target || !cfg || !this.hass) return;
-    const wanted = parseFloat(raw.replace(",", "."));
-    if (Number.isNaN(wanted)) return;
+    const wanted = parseDecimal(this._language, raw);
+    if (wanted === undefined) {
+      this._adjustError = this._t("counter_adjust_failed");
+      return;
+    }
 
     if (target.mode === "calibrate") {
       // A meter carries history. Rewriting it is not undoable from here, and
@@ -310,13 +315,18 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         confirmLabel: this._t("counter_calibrate"),
         cancelLabel: this._t("counter_adjust_cancel"),
         icon: "mdi:counter",
-        onConfirm: () => {
-          this.hass?.callService("utility_meter", "calibrate", {
-            entity_id: target.entityId,
-            value: wanted,
-          });
-          this._adjusting = false;
-          this._adjustError = "";
+        onConfirm: async () => {
+          try {
+            await this.hass?.callService("utility_meter", "calibrate", {
+              entity_id: target.entityId,
+              value: wanted,
+            });
+            this._adjusting = false;
+            this._adjustError = "";
+          } catch (e) {
+            console.warn("m3-counter-card: could not write the correction", e);
+            this._adjustError = this._t("counter_adjust_failed");
+          }
         },
       };
       return;
@@ -393,10 +403,15 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
           class="adjust-input"
           type="text"
           inputmode="decimal"
-          .value=${Number.isNaN(currentValue) ? "" : String(currentValue)}
+          .value=${Number.isNaN(currentValue) ? "" : formatNumber(this._language, currentValue, { useGrouping: false, maximumFractionDigits: 10 })}
           .placeholder=${this._t("counter_adjust_placeholder")}
           @keydown=${(e: KeyboardEvent) => {
-            if (e.key === "Enter") this._saveAdjust((e.target as HTMLInputElement).value);
+            if (e.key === "Enter") {
+              // The question opens with its Cancel focused, and the same press
+              // of Enter would answer it.
+              e.preventDefault();
+              this._saveAdjust((e.target as HTMLInputElement).value);
+            }
             if (e.key === "Escape") this._adjusting = false;
           }}
         />

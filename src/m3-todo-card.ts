@@ -490,6 +490,9 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   private _rename(item: TodoItem, value: string): void {
+    // The field loses its focus as it goes, after Enter, Escape and the bin
+    // too; only the first of them says what happens.
+    if (this._editing !== item.uid) return;
     const text = value.trim();
     this._editing = undefined;
     if (!text || text === item.summary) return;
@@ -566,9 +569,14 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
     this._supplyChips = await collectSupplyChips(this.hass);
   }
 
+  private _quickAdding = false;
+
   private _quickAdd(text: string): () => void {
     return async () => {
-      if (!this._available) return;
+      // One at a time: a second tap adds the item twice, or the neighbour that
+      // has moved up under the finger.
+      if (!this._available || this._quickAdding) return;
+      this._quickAdding = true;
       if (shouldAnimate(this._config?.animation)) {
         this._chipMorph = text;
         if (this._chipTimer) clearTimeout(this._chipTimer);
@@ -584,6 +592,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         const added = this._items.find((i) => i.summary === text && i.status === "needs_action");
         if (added) await this._move(added.uid);
       }
+      this._quickAdding = false;
     };
   }
 
@@ -794,6 +803,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         @dragstart=${reorder ? () => (this._dragging = item.uid) : nothing}
         @dragover=${reorder ? (e: DragEvent) => e.preventDefault() : nothing}
         @drop=${reorder ? this._dropOn(item) : nothing}
+        @dragend=${reorder ? () => (this._dragging = undefined) : nothing}
         @click=${(e: Event) => {
           // Swallow the click that ends a long press, otherwise opening the
           // rename field would tick the item off at the same time.

@@ -121,6 +121,8 @@ describe("prettifyOption", () => {
   it("turns an integration's option string into a label", () => {
     expect(prettifyOption("heavy_duty")).toBe("Heavy duty");
     expect(prettifyOption("Mixed-Load")).toBe("Mixed Load");
+    // The hyphen between two numbers is part of the programme's name.
+    expect(prettifyOption("eco_40-60")).toBe("Eco 40-60");
     expect(prettifyOption("  spin  1400 ")).toBe("Spin 1400");
     expect(prettifyOption("")).toBe("");
   });

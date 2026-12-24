@@ -103,6 +103,29 @@ export function decimalSeparator(language: string): string {
   return sep;
 }
 
+/**
+ * A number as typed. Comma or point, whichever the reader is used to: a single
+ * one is the decimal sign unless it stands where their language groups
+ * thousands ("1.250" in German), and with both the last one is. Undefined for
+ * anything that is not a number as a whole — "1.250,5" was once read as 1.25
+ * and written to a meter.
+ */
+export function parseDecimal(language: string, text: string): number | undefined {
+  let s = text.trim().replace(/[\s\u00a0\u202f'’]/g, "");
+  const comma = s.lastIndexOf(",");
+  const point = s.lastIndexOf(".");
+  if (comma >= 0 && point >= 0) {
+    const [group, decimal] = comma > point ? [".", ","] : [",", "."];
+    s = s.split(group).join("").replace(decimal, ".");
+  } else if (comma >= 0 || point >= 0) {
+    const sign = comma >= 0 ? "," : ".";
+    const grouped = new RegExp(`^[+-]?\\d{1,3}(\\${sign}\\d{3})+$`).test(s);
+    const once = s.indexOf(sign) === s.lastIndexOf(sign);
+    s = grouped && (!once || decimalSeparator(language) !== sign) ? s.split(sign).join("") : s.replace(sign, ".");
+  }
+  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : undefined;
+}
+
 // Coarse "how long ago" used by the occupancy card's status line: minutes up
 // to an hour, then hours up to a day, then days. Deliberately one unit and no
 // decimals — "seit 2 Std." is what a glance needs, "seit 2 Std. 14 Min." is

@@ -429,6 +429,34 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Half-width cards, energy** — energy, energy usage, tariff, dynamic tariff,
   cost, top consumers, power list, power summary, solar battery, battery,
   supply, gauge, multi graph and detail card fit half a phone's width.
+- **Calendar card** — an event that ends at midnight no longer counts for the
+  next day, and one late on the day the clocks change is no longer missing; both
+  dialogs keep the keyboard inside, close on Escape and give the focus back;
+  switching the view or the month moves the card's height instead of jumping;
+  "All day" is small again, as it was before the new-event form.
+- **Time card** — scrolling the page with a finger on an arrow no longer changes
+  the time; typing "0930" lands in hours and minutes.
+- **Counter card** — "1.250,5" is read as written, in the number format of the
+  language; a correction the meter refuses says so; long readings are drawn
+  smaller instead of running out of the card.
+- **To-do card** — Escape while renaming keeps the old name; a double Enter adds
+  an item once; a cancelled drag leaves no gap.
+- **Waste card** — an evening's "done" still holds after midnight; the button
+  works with the keyboard in the `row` and `tile` layouts; the right day when the
+  clocks change in between; a calendar that failed once is asked again after a
+  minute.
+- **Timer card** — the wave no longer runs twice as fast after a pause; colours
+  readable on a light theme.
+- **Printer card** — `optimistic_timeout` counts; a print that ends while "pause"
+  is on its way shows as ended; `active_fill` is readable on a light theme.
+- **Appliance and vehicle card** — "done" and "full" name the day when it is not
+  today; a programme called "Eco 40-60" keeps its hyphen.
+- **Status card** — only what can be switched jumps ahead of the answer; long
+  words are set smaller instead of being cut.
+- **Compact cards** — a tap on the badge or the text at the end opens the card
+  too; only real buttons there keep the tap.
+- **Half-width cards, household and time**: clock, counter, timer, time, calendar,
+  departures, appliance and occupancy fit half a phone.
 
 ## [2.20.0] – 2026-12-19
 

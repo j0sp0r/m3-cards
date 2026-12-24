@@ -1293,7 +1293,7 @@ export const TIME_APPLY_MORPH_MS = 400;
 // than a slow tap.
 export const TIME_REPEAT_MS = 300;
 export const TIME_REPEAT_FAST_MS = 120;
-export const TIME_REPEAT_ACCELERATE_AFTER_MS = 1000;
+export const TIME_REPEAT_FAST_AFTER = 3;
 // Below this width the 62px fields crowd the separator out.
 export const TIME_NARROW_BREAKPOINT = 280;
 export const TIME_FIELD_WIDTH_NARROW = 52;
@@ -1476,6 +1476,8 @@ export const WASTE_ESCALATE_COLOR = PALETTE.heat;
 // most of the month, where a day-count sensor always knows its next date.
 export const WASTE_CALENDAR_LOOKAHEAD_DAYS = 70;
 export const WASTE_REMINDER_OFFSET = 1;
+/** After a calendar that did not answer. */
+export const WASTE_CALENDAR_RETRY_MS = 60_000;
 export const WASTE_REMINDER_TIME = "18:00";
 export const WASTE_TICK_MS = 60000;
 export const DEFAULT_WASTE_ICON = "mdi:trash-can-outline";

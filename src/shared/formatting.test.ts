@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatClock, formatDayMonth, formatDuration, formatNumber, formatSpan } from "./formatting";
+import { formatClock, formatDayMonth, formatDuration, formatNumber, formatSpan, parseDecimal } from "./formatting";
 
 describe("formatClock", () => {
   const now = Date.parse("2026-09-13T15:00:00Z");
@@ -87,5 +87,29 @@ describe("formatNumber and negative zero", () => {
   it("keeps the sign of a value that does not", () => {
     expect(formatNumber("de", -0.6, { maximumFractionDigits: 0 })).toBe("-1");
     expect(formatNumber("en", -0.3, { maximumFractionDigits: 1 })).toBe("-0.3");
+  });
+});
+
+describe("parseDecimal", () => {
+  it("reads what a German types", () => {
+    expect(parseDecimal("de", "1250,5")).toBe(1250.5);
+    expect(parseDecimal("de", "1.250,5")).toBe(1250.5);
+    expect(parseDecimal("de", "1.250")).toBe(1250);
+    expect(parseDecimal("de", "12.5")).toBe(12.5);
+  });
+
+  it("reads what an American types", () => {
+    expect(parseDecimal("en", "1,250.5")).toBe(1250.5);
+    expect(parseDecimal("en", "1,250")).toBe(1250);
+    expect(parseDecimal("en", "1.250")).toBe(1.25);
+  });
+
+  it("takes spaces and apostrophes as grouping", () => {
+    expect(parseDecimal("fr", "1 250,5")).toBe(1250.5);
+    expect(parseDecimal("de-CH", "1'250.5")).toBe(1250.5);
+  });
+
+  it("refuses anything that is not one number", () => {
+    for (const text of ["", "abc", "12 kWh", "1,2,3", "-"]) expect(parseDecimal("de", text)).toBeUndefined();
   });
 });

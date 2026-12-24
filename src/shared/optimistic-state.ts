@@ -28,6 +28,7 @@ export interface OptimisticOptions<T> {
 
 export class OptimisticState<T> {
   private _guess?: T;
+  private _from?: T;
   private _since = 0;
   private _timer?: number;
   private readonly _ttl: number;
@@ -40,8 +41,14 @@ export class OptimisticState<T> {
     this._overriding = options.overriding ?? [];
   }
 
-  public set(value: T): void {
+  /**
+   * `from` is the real state the guess was made on. With it, any third state
+   * that arrives is news and ends the guess: a printer asked to pause that
+   * reports idle has finished, not paused.
+   */
+  public set(value: T, from?: T): void {
     this._guess = value;
+    this._from = from;
     this._since = Date.now();
     if (this._timer) clearTimeout(this._timer);
     this._timer = setTimeout(() => {
@@ -69,7 +76,7 @@ export class OptimisticState<T> {
       this.clear();
       return { value: actual, pending: false };
     }
-    if (this._overriding.includes(actual)) {
+    if (this._overriding.includes(actual) || (this._from !== undefined && actual !== this._from)) {
       this.clear();
       return { value: actual, pending: false };
     }

@@ -1,3 +1,4 @@
+import { sameDay } from "./shared/ha-calendar";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { customElement, property, state } from "lit/decorators.js";
@@ -583,7 +584,8 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
     if (v.powerKw !== undefined) left.push(`${this._num(v.powerKw, v.powerKw < 10 ? 1 : 0)} kW`);
     if (v.end) {
       const clock = formatClock(new Date(v.end.at).toISOString(), this._language);
-      if (clock) left.push(this._t(v.end.estimated ? "vehicle_full_approx" : "vehicle_full_at").replace("{t}", clock));
+      const today = sameDay(new Date(v.end.at), new Date());
+      if (clock) left.push(this._t(v.end.estimated ? "vehicle_full_approx" : today ? "vehicle_full_at" : "vehicle_full_on").replace("{t}", clock));
     }
     const limit = this._percent(v.limit);
     if (left.length === 0 && limit === undefined) return nothing;

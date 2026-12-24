@@ -1,3 +1,4 @@
+import { FitRow } from "./shared/chart-fit";
 import { LitElement, html, svg, css, nothing, unsafeCSS } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -126,6 +127,7 @@ interface ClockParts {
 export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
 
+  protected readonly _fitDigits = new FitRow(this, ".tiles, .shape-row, .lock");
   @state() private _config?: M3ClockCardConfig;
   @state() private _narrow = false;
 
@@ -1062,6 +1064,7 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
     }
 
     .tile {
+      flex: none;
       width: var(--clock-tile-w);
       height: var(--clock-tile-h);
       border-radius: var(--clock-tile-r);
@@ -1301,6 +1304,8 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
     }
 
     .ring-seconds {
+      max-width: 68%;
+      text-align: center;
       font-size: ${CLOCK_RING_SECONDS_SIZE}px;
       font-weight: 600;
       color: var(--clock-accent-fg, var(--clock-accent));

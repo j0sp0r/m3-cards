@@ -122,7 +122,10 @@ export function splitDuration(totalMinutes: number): { hours: number; minutes: n
  */
 export function prettifyOption(raw: string): string {
   return raw
-    .replace(/[_-]+/g, " ")
+    .replace(/_+/g, " ")
+    // Between two numbers a hyphen is part of the name: "Eco 40-60".
+    .replace(/(\D)-+/g, "$1 ")
+    .replace(/-+(\D)/g, " $1")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/^./, (c) => c.toUpperCase());

@@ -969,6 +969,15 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
         color: var(--m3p-text);
         opacity: 0.7;
       }
+      /* "Away · 14 h" in half a phone: a second line rather than half of it. */
+      .pill .pill-status {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        white-space: normal;
+        line-height: 1.15;
+      }
 
       .map-wrap {
         height: 200px;

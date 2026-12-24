@@ -791,7 +791,10 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
         font-size: 13px;
         font-weight: 600;
         color: var(--m3o-text);
+        min-width: 0;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .timeline {
@@ -869,6 +872,30 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
         }
         .segment {
           background: var(--m3o-row, var(--ha-card-background, var(--card-background-color)));
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .header {
+          gap: 8px;
+        }
+        .card-inner .count-chip {
+          padding: 5px 8px;
+          gap: 5px;
+        }
+        .card-inner .header-name,
+        .card-inner .header-sub {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .card-inner .row-head {
+          flex-wrap: wrap;
+          gap: 0 8px;
         }
       }
       `,

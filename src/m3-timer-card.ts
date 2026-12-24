@@ -17,7 +17,7 @@ import {
   resolveCornerRadius,
 } from "./const";
 import { RADIUS, TINT } from "./shared/tokens";
-import { resolveThemeColor, buildCssVars, tintOn, foregroundOn, resolveCommonColors, tintBackground } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, tintOn, foregroundOn, resolveCommonColors, tintBackground, inkOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, glassBackground } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { hassChangeMatters } from "./shared/should-update";
@@ -179,6 +179,10 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       this._fetching = false;
       this._loaded = true;
       this._busy = undefined;
+      // At once, not on the next tick: with nothing running that is up to ten
+      // seconds away, and a timer just started stood still until then.
+      this._now = Date.now();
+      this._syncCadence();
     }
   }
 
@@ -189,9 +193,13 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
     return this._timers.some((t) => t.status === "active");
   }
 
-  private _onTick(now: number): void {
+  private _syncCadence(): void {
     const running = this._timers.some((t) => t.status === "active");
     this._ticker.setCadence(this._animating ? "frame" : running ? "second" : "ten-seconds");
+  }
+
+  private _onTick(now: number): void {
+    this._syncCadence();
     if (this._animating) this._phase -= WAVE_PHASE_SPEED;
     // A timer reaching zero changes the list without a word from the entity
     // until Home Assistant gets there too; a moment after, ask.
@@ -244,6 +252,10 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       "m3p-secondary-text": secondaryTextColorCss,
       "m3t-accent": accent,
       "m3t-done": done,
+      "m3t-accent-fg": foregroundOn(accent, tintOn(this, accent, undefined, TINT.subtle), 3, this),
+      "m3t-done-fg": foregroundOn(done, tintOn(this, done, undefined, TINT.medium), 3, this),
+      "m3t-on-accent": inkOn(accent, this),
+      "m3t-on-paused": inkOn(secondaryTextColorCss || "var(--secondary-text-color)", this),
       "m3t-track": tintBackground("var(--primary-text-color)", undefined, 12),
       "m3t-dot": tintBackground("var(--primary-text-color)", undefined, 70),
     });
@@ -394,6 +406,8 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .timer {
         --m3t-color: var(--m3t-accent);
+        --m3t-text: var(--m3t-accent-fg);
+        --m3t-on: var(--m3t-on-accent);
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -405,11 +419,14 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .timer.finished {
         --m3t-color: var(--m3t-done);
+        --m3t-text: var(--m3t-done-fg);
         background: color-mix(in srgb, var(--m3t-done) 16%, ${glassBackground});
       }
 
       .timer.paused {
         --m3t-color: var(--m3p-secondary-text, var(--secondary-text-color));
+        --m3t-text: var(--m3t-color);
+        --m3t-on: var(--m3t-on-paused);
       }
 
       .timer.busy {
@@ -476,7 +493,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
         line-height: 1;
         letter-spacing: -0.5px;
         font-variant-numeric: tabular-nums;
-        color: var(--m3t-color);
+        color: var(--m3t-text);
       }
 
       .bar {
@@ -525,6 +542,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .round {
+        flex: none;
         width: 40px;
         height: 40px;
         border-radius: 50%;
@@ -551,7 +569,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       .round.primary {
         border-radius: 16px;
         background: var(--m3t-color);
-        color: #1c1c1c;
+        color: var(--m3t-on);
       }
 
       .round:active:not(:disabled) {
@@ -592,6 +610,42 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
         .timer,
         .round {
           transition: none;
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .timer {
+          padding: 10px;
+        }
+        .card-inner .top {
+          flex-wrap: wrap;
+        }
+        .card-inner .text {
+          flex: 1 1 calc(100% - 52px);
+        }
+        .card-inner .clock {
+          flex: 1 1 100%;
+          font-size: 26px;
+        }
+        .card-inner .controls {
+          gap: 4px;
+          justify-content: space-between;
+        }
+        .card-inner .spacer {
+          display: none;
+        }
+        .card-inner .round {
+          width: 36px;
+          height: 36px;
+        }
+        .card-inner .controls .chip {
+          padding: 0 6px;
+          font-size: 12px;
+          white-space: nowrap;
         }
       }
     `,
