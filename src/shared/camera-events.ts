@@ -185,3 +185,8 @@ export function fillEventTemplate(template: string, cam: CameraConfig, event: Ca
   };
   return template.replace(/\{(camera|entity|event_type|timestamp|id)\}/g, (_, k: string) => encodeURIComponent(values[k]));
 }
+
+/** Whether a `media_path` names one event's clip rather than a folder: a media source with a placeholder in it. */
+export function isEventClip(path: string): boolean {
+  return path.startsWith("media-source://") && /\{(camera|entity|event_type|timestamp|id)\}/.test(path);
+}

@@ -575,7 +575,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   private _renderSlider(m: CoverModel): unknown {
-    if (!(m.features & COVER_FEATURE.SET_POSITION)) return nothing;
+    if (!(m.features & COVER_FEATURE.SET_POSITION) || this._config?.show_slider === false) return nothing;
     const pos = this._displayPosition(m) ?? 0;
     const accent = this._accent();
     const wavy = this._config?.slider_style === "wavy";

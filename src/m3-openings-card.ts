@@ -55,7 +55,7 @@ import { openEntityDetail } from "./shared/entity-detail";
 import { easeFoldHeight } from "./shared/fold-arrow";
 import { playKeyed, snapshotKeyed, type MotionSnapshot } from "./shared/keyed-motion";
 import { formatClock } from "./shared/formatting";
-import { discoverOpeningCovers, discoverOpeningEntities, areaFloorOpts } from "./shared/ha-registry";
+import { discoverOpeningCovers, entityNameFrom, discoverOpeningEntities, areaFloorOpts } from "./shared/ha-registry";
 import { TemplatedCard } from "./shared/templated-card";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { fetchRealChanges, formatHeldFor, type RealChange } from "./shared/state-since";
@@ -275,7 +275,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
     return this._entries.map((entry) => {
       const entity = states[entry.entity];
       const status = openingStatus(entity, this._config?.cover_open_above ?? 0);
-      const name = entry.name ?? (entity?.attributes?.friendly_name as string | undefined) ?? entry.entity;
+      const name = entry.name ?? (this.hass ? entityNameFrom(this.hass, entry.entity, this._config?.name_source) : entry.entity);
       return { entry, entity, name, status, ...this._sinceOf(entity) };
     });
   }

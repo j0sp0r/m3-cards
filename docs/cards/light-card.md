@@ -81,6 +81,7 @@ icon_tap_action:
 | `update_on_release` | boolean | `false` | Sliders change the light once, when let go, instead of while dragging — for lights that flicker or jump under a stream of calls |
 | `compact` | boolean | `false` | Drop the power button and make the header icon the toggle instead |
 | `hide_handle_when_off` | boolean | `false` | No handle on the brightness slider while the light is off or unavailable, only the bare track; it comes back as soon as you drag |
+| `show_slider` | boolean | `true` | `false` leaves the brightness slider out, for a lower card |
 | `tap_action` | action | `more-info` | Tap on the header. `toggle` switches the light with the card's `transition` |
 | `icon_tap_action` | action | `toggle` in compact mode, none otherwise | Tap on the icon. Swap it with `tap_action` for a tile that toggles on tap and opens more-info from the icon |
 | `hold_action` | action | none | Long press on the header |

@@ -176,6 +176,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
   private _displaySchema(): SchemaEntry[] {
     return [
       { name: "show_map", selector: { boolean: {} } },
+      { name: "map_entity", selector: { entity: { domain: ["image", "camera"] } } },
       {
         name: "map_height",
         selector: { number: { min: 120, max: 800, step: 20, mode: "slider", unit_of_measurement: "px" } },
@@ -318,6 +319,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
       map_height: "editor_vacuum_map_height",
       map_zoom: "editor_vacuum_map_zoom",
       map_tap_action: "editor_vacuum_map_tap_action",
+      map_entity: "editor_vacuum_map_entity",
       map_fit: "editor_vacuum_map_fit",
       show_progress: "editor_vacuum_show_progress",
       progress_area: "editor_vacuum_progress_area",
@@ -354,8 +356,8 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
       ...(ev.detail.value as Record<string, unknown>),
     };
     // A cleared field means "use the default", not "show nothing".
-    for (const key of ["name", "icon", "collapse_state_entity"]) {
-      if (next[key] === "") delete next[key];
+    for (const key of ["name", "icon", "collapse_state_entity", "map_entity"]) {
+      if (next[key] === "" || next[key] === undefined) delete next[key];
     }
     if (Array.isArray(next.rooms) && next.rooms.length === 0) delete next.rooms;
     // The editor's list is what stays; the config keeps what folds.
@@ -435,6 +437,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
     const roomsData = { rooms: cfg.rooms ?? [] };
     const displayData = {
       show_map: cfg.show_map ?? true,
+      map_entity: cfg.map_entity ?? "",
       map_height: cfg.map_height ?? VACUUM_MAP_HEIGHT,
       map_zoom: cfg.map_zoom ?? true,
       map_tap_action: cfg.map_tap_action,

@@ -703,7 +703,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
           ${this._fold.folded
             ? nothing
             : html`
-          ${hasBrightness ? this._renderWaveSlider(displayPct, unavailable, !effectiveOn) : nothing}
+          ${hasBrightness && this._config.show_slider !== false ? this._renderWaveSlider(displayPct, unavailable, !effectiveOn) : nothing}
           ${this._config.show_color_temp !== false && supportsColorTemp
             ? this._renderColorTemp(entity, unavailable)
             : nothing}

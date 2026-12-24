@@ -11,7 +11,7 @@ import {
   OPENINGS_COLOR_WARN,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { fireEvent, colorRow, editorStyles, nameSourceSchema, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
 import {
   initAppearanceState,
@@ -212,6 +212,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
       name: "editor_name",
       icon: "editor_icon",
       title: "editor_openings_title",
+      name_source: "editor_name_source",
       outdoor_temperature: "editor_openings_outdoor_temperature",
       warn_after_minutes: "editor_openings_warn_after_minutes",
       cold_below: "editor_openings_cold_below",
@@ -349,12 +350,14 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
               {
                 title: cfg.title,
                 icon: cfg.icon,
+                name_source: cfg.name_source ?? "full",
                 max_chips: cfg.max_chips ?? DEFAULT_OPENINGS_MAX_CHIPS,
                 show_chips_when_closed: cfg.show_chips_when_closed ?? false,
               },
               [
                 { name: "title", selector: { text: {} } },
                 { name: "icon", selector: { icon: {} } },
+                nameSourceSchema((k) => this._t(k)),
                 { name: "max_chips", selector: { number: { min: 0, max: 20, mode: "box" } } },
                 { name: "show_chips_when_closed", selector: { boolean: {} } },
               ],

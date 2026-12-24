@@ -10,7 +10,7 @@ import type {
 } from "./types";
 import { DEFAULT_LIGHTS_OVERVIEW_RADIUS } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fireEvent, colorRow, opacityRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { fireEvent, colorRow, opacityRow, editorStyles, nameSourceSchema, type SchemaEntry } from "./shared/editor-helpers";
 import { renderDetailCardField } from "./shared/detail-card-editor";
 import { radiusLabelMap } from "./shared/radius-editor";
 import {
@@ -195,7 +195,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       { name: "show_count", selector: { boolean: {} } },
       { name: "shape_by_state", selector: { boolean: {} } },
       { name: "show_area", selector: { boolean: {} } },
-      { name: "hide_device_name", selector: { boolean: {} } },
+      nameSourceSchema((k) => this._t(k)),
       { name: "brightness_slider", selector: { boolean: {} } },
       ...(this._config?.brightness_slider
         ? [
@@ -316,7 +316,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       collapse_state_entity: "editor_appliance_collapse_state_entity",
       show_count: "editor_lights_show_count",
       show_area: "editor_lights_show_area",
-      hide_device_name: "editor_lights_hide_device_name",
+      name_source: "editor_name_source",
       brightness_slider: "editor_lights_brightness_slider",
       update_on_release: "editor_light_update_on_release",
       slider_direction: "editor_lights_slider_direction",
@@ -339,7 +339,13 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
 
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
-    this._config = { ...this._config, ...ev.detail.value };
+    const next = { ...this._config, ...ev.detail.value } as M3LightsOverviewCardConfig;
+    // One field for both: `name_source` takes over from `hide_device_name`.
+    if ("name_source" in ev.detail.value) {
+      delete next.hide_device_name;
+      if (!next.name_source || next.name_source === "full") delete next.name_source;
+    }
+    this._config = next;
     fireEvent(this, "config-changed", { config: this._config });
   }
 
@@ -518,7 +524,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       show_count: cfg.show_count ?? true,
       shape_by_state: cfg.shape_by_state ?? false,
       show_area: cfg.show_area ?? true,
-      hide_device_name: cfg.hide_device_name ?? false,
+      name_source: cfg.name_source ?? (cfg.hide_device_name ? "entity" : "full"),
       brightness_slider: cfg.brightness_slider ?? false,
       update_on_release: cfg.update_on_release ?? false,
       slider_direction: cfg.slider_direction ?? "horizontal",

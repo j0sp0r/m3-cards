@@ -3,7 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3PlantCardConfig, PlantAreaConfig, PlantEntryConfig } from "./types";
 import { DEFAULT_PLANT_OVERDUE_HOURS, DEFAULT_PLANT_RADIUS, DEFAULT_PLANT_THRESHOLD } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { fireEvent, colorRow, editorStyles, nameSourceSchema, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
 import { discoverMoistureEntities } from "./shared/ha-registry";
 import { areaFloorOpts } from "./shared/area-floor";
@@ -33,6 +33,7 @@ const DEFAULTS: Record<string, unknown> = {
   moisture_threshold: DEFAULT_PLANT_THRESHOLD,
   overdue_after: DEFAULT_PLANT_OVERDUE_HOURS,
   sort: "thirst",
+  name_source: "full",
   group_by: "none",
   show_environment: true,
   max_visible: 0,
@@ -112,6 +113,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
       valve: "editor_plant_valve",
       moisture_threshold: "editor_plant_threshold",
       moisture_max: "editor_plant_max",
+      name_source: "editor_name_source",
       sort: "editor_plant_sort",
       group_by: "editor_plant_group_by",
       show_environment: "editor_plant_show_environment",
@@ -213,6 +215,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
           },
           ]
         : []),
+      nameSourceSchema((k) => this._t(k)),
       {
         name: "sort",
         selector: {
@@ -511,6 +514,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
                 layout: c.layout ?? "full",
                 expand_on_tap: c.expand_on_tap ?? false,
                 expand_mode: c.expand_mode ?? "inline",
+                name_source: c.name_source ?? "full",
                 sort: c.sort ?? "thirst",
                 group_by: c.group_by ?? "none",
                 show_environment: c.show_environment !== false,

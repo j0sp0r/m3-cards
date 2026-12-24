@@ -1,5 +1,5 @@
-import type { HomeAssistant } from "../types";
-import { passesAreaFloor, hasAreaFloorFilter, type AreaFloorFilter } from "./area-floor";
+import type { HomeAssistant, NameSource } from "../types";
+import { entityAreaId, passesAreaFloor, hasAreaFloorFilter, type AreaFloorFilter } from "./area-floor";
 export { areaFloorId, areaFloorOpts } from "./area-floor";
 import { buildEntityFilterPredicate, type EntityFilterConfig } from "./entity-filter";
 
@@ -826,6 +826,27 @@ export function entityShortName(hass: HomeAssistant, entityId: string): string {
   if (!/[\s:·\-–—]/.test(full.charAt(deviceName.length))) return full;
   const rest = full.slice(deviceName.length).replace(/^[\s:·\-–—]+/, "");
   return rest || full;
+}
+
+/**
+ * An entity's name as `name_source` asks for it (#203). An entity without a
+ * device or an area has nothing to be named after and keeps its own name.
+ */
+export function entityNameFrom(hass: HomeAssistant, entityId: string, source: NameSource | undefined): string {
+  const full = (hass.states[entityId]?.attributes?.friendly_name as string | undefined) || entityId;
+  if (source === "entity") return entityShortName(hass, entityId);
+  if (source === "device") {
+    const deviceId = (hass.entities as unknown as Record<string, RegistryEntity> | undefined)?.[entityId]?.device_id;
+    const device = deviceId
+      ? (hass.devices as unknown as Record<string, DeviceRegistryEntry> | undefined)?.[deviceId]
+      : undefined;
+    return (device?.name_by_user || device?.name || "").trim() || full;
+  }
+  if (source === "area") {
+    const areaId = entityAreaId(hass, entityId);
+    return (areaId && areaInfo(hass, areaId)?.name) || full;
+  }
+  return full;
 }
 
 interface RegistryEntity {

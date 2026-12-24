@@ -39,6 +39,8 @@ between, the countdown runs in the card.
 | `name` | string | the entity's name | The header's name |
 | `icon` | string | `mdi:timer-outline` | The header's icon |
 | `color` | string | `#5dcaa5` | The colour of a running timer |
+| `tap_action` | action | `more-info` | A tap on the header |
+| `timer_tap_action` | action | – | A tap on a timer, above its buttons |
 | `show_controls` | boolean | `true` | Pause / resume, +1 min and cancel under each timer |
 | `show_finished` | boolean | `true` | A finished timer stays five minutes, with a button to clear it |
 | `hide_when_empty` | boolean | `false` | No timers, no card. While the dashboard is edited the card stays, so it can be found and clicked |

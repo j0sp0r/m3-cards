@@ -13,6 +13,7 @@ import type {
   LovelaceCardEditor,
   LovelaceGridOptions,
   M3RoomCardConfig,
+  RoomExtraSensorConfig,
   RoomCategoryConfig,
   RoomFoldedSensor,
 } from "./types";
@@ -89,6 +90,8 @@ import {
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { formatNumber } from "./shared/formatting";
 import { areaEntityIds, areaInfo, labelFilter } from "./shared/ha-registry";
+import { findStateRule, numericState } from "./shared/state-rules";
+import { chipStateText } from "./shared/info-chips";
 import { guessRoomIcon } from "./shared/room-icons";
 import { cssUrl } from "./shared/css-safe";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
@@ -152,7 +155,10 @@ const ROOM_FOLDED_DEFAULT: RoomFoldedSensor[] = ["temperature", "windows", "door
 
 interface Chip {
   key: string;
+  /** Empty: the icon Home Assistant draws for `entity`. */
   icon: string;
+  /** From `extra_sensors`: never taken for the room's own temperature or power, whatever its icon. */
+  extra?: boolean;
   text: string;
   color?: string;
   /** The entity whose history the chip opens, where exactly one is behind it.
@@ -503,7 +509,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         cfg.power_entity,
         cfg.presence_entity,
         cfg.collapse_state_entity,
-        ...(cfg.extra_sensors ?? []),
+        ...(cfg.extra_sensors ?? []).map((s) => (typeof s === "string" ? s : s?.entity)),
         ...(cfg.window_entities ?? []),
         ...(cfg.door_entities ?? []),
         ...(cfg.power_entities ?? []),
@@ -890,6 +896,24 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     return { key: entityId, entity: entityId, icon, text: unit ? `${value} ${unit}` : value, color };
   }
 
+  /** One of `extra_sensors`: without an icon of its own, the one Home Assistant draws for the entity (#198). */
+  private _extraChip(sensor: RoomExtraSensorConfig | undefined): Chip | undefined {
+    const st = sensor?.entity ? this.hass?.states[sensor.entity] : undefined;
+    if (!sensor || !st) return undefined;
+    const chip = this._chipFor(sensor.entity, "");
+    if (!chip) return undefined;
+    const numeric = numericState(st.state);
+    const rule = findStateRule(sensor.states, st.state, numeric);
+    const color = rule?.color ?? sensor.color;
+    return {
+      ...chip,
+      extra: true,
+      icon: rule?.icon ?? sensor.icon ?? "",
+      text: rule?.label ?? (numeric === undefined ? chipStateText(this.hass, this._language, st, st.state) : chip.text),
+      color: color ? resolveThemeColor(color) : undefined,
+    };
+  }
+
   private _chips(): Chip[] {
     const cfg = this._config;
     if (!cfg || cfg.show_sensors === false) return [];
@@ -949,8 +973,8 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     const doors = this._doorChip();
     if (doors) chips.push(doors);
 
-    for (const id of cfg.extra_sensors ?? []) {
-      const chip = this._chipFor(id, "mdi:gauge");
+    for (const entry of cfg.extra_sensors ?? []) {
+      const chip = this._extraChip(typeof entry === "string" ? { entity: entry } : entry);
       if (chip) chips.push(chip);
     }
     return chips;
@@ -1344,6 +1368,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     const asked = this._config?.folded_sensors;
     if (!Array.isArray(asked)) return { outside: chips, inside: [] };
     const keep = (c: Chip): boolean => {
+      if (c.extra) return false;
       if (c.icon === "mdi:thermometer") return asked.includes("temperature");
       if (c.icon === "mdi:water-percent") return asked.includes("humidity");
       if (c.icon === "mdi:flash") return asked.includes("power");
@@ -1353,7 +1378,8 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     return { outside: chips.filter(keep), inside: chips.filter((c) => !keep(c)) };
   }
 
-  private _renderPeek(chips: Chip[]): TemplateResult | typeof nothing {
+  private _renderPeek(all: Chip[]): TemplateResult | typeof nothing {
+    const chips = all.filter((c) => !c.extra);
     const kinds = this._foldedKinds();
     // One reading sits beside the name while folded; several are the chip row.
     if (kinds.length !== 1 || !this._folded) return nothing;
@@ -1398,7 +1424,9 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
           const color = chip.color ?? "var(--primary-text-color)";
           const background = tintOn(this, color, undefined, ROOM_CHIP_TINT);
           const style = `background: ${background}; color: ${foregroundOn(color, background, 4.5, this)};`;
-          const body = html`<ha-icon icon=${chip.icon}></ha-icon><span>${chip.text}</span>`;
+          const body = html`${chip.icon
+              ? html`<ha-icon icon=${chip.icon}></ha-icon>`
+              : html`<ha-state-icon .hass=${this.hass} .stateObj=${this.hass?.states[chip.entity ?? ""]}></ha-state-icon>`}<span>${chip.text}</span>`;
           // A chip states a reading; the question it provokes is "since when".
           // Where exactly one entity is behind it, tapping opens that entity's
           // own dialog, which is where Home Assistant keeps the graph.
@@ -1864,6 +1892,15 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         --mdc-icon-size: 15px;
+      }
+
+      /* A fixed, clipped box: ha-state-icon wraps an inline icon and would
+         sit on the text's baseline otherwise. */
+      .chip ha-state-icon {
+        display: inline-flex;
+        width: 15px;
+        height: 15px;
+        --ha-icon-display: flex;
       }
 
       /* A chip that opens something says so by answering a press. The ones

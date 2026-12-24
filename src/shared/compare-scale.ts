@@ -178,6 +178,10 @@ export interface CompareScaleParams<Tile extends CompareScaleTile> {
    * cold→hot color ramp. */
   gradientColors: string[];
   onActivate: (tile: Tile) => void;
+  /** The tile picked out on the scale, because its counterpart is hovered (#194). */
+  linkedKey?: string;
+  /** A dot is hovered (its key) or left (undefined). */
+  onHover?: (key: string | undefined) => void;
 }
 
 // Renders nothing below two tiles with a value — a "comparison" of one point
@@ -223,7 +227,7 @@ export function renderCompareScale<Tile extends CompareScaleTile>(
             ${row
               ? html`
                   <div
-                    class="compare-label ${row.row}"
+                    class="compare-label ${row.row} ${t.key === params.linkedKey ? "linked" : ""}"
                     style=${`left: ${pct}%; transform: translateX(calc(-50% + ${Math.round(row.shiftPx)}px));`}
                   >
                     ${t.name}
@@ -231,12 +235,14 @@ export function renderCompareScale<Tile extends CompareScaleTile>(
                 `
               : nothing}
             <div
-              class="compare-dot"
+              class="compare-dot ${t.key === params.linkedKey ? "linked" : ""}"
               style=${`left: ${pct}%; background: ${t.color};`}
               title="${t.name}: ${params.formatValue(t.value!)} ${params.unit}"
               role="button"
               tabindex="0"
               aria-label=${t.name}
+              @pointerenter=${(e: PointerEvent) => e.pointerType === "mouse" && params.onHover?.(t.key)}
+              @pointerleave=${() => params.onHover?.(undefined)}
               @click=${activate}
               @keydown=${activateOnKey(activate)}
             ></div>
@@ -301,7 +307,19 @@ export function compareScaleStyles(params: {
       box-sizing: border-box;
       transform: translateX(-50%);
       cursor: pointer;
-      transition: left ${dotTransitionMs}ms ${easing};
+      transition: left ${dotTransitionMs}ms ${easing}, transform 160ms ${easing};
+    }
+
+    /* Its tile is under the pointer: larger, ringed and above its neighbours. */
+    .compare-dot.linked {
+      z-index: 1;
+      transform: translateX(-50%) scale(1.45);
+      box-shadow: 0 0 0 2px var(--m3p-text, var(--primary-text-color));
+    }
+
+    .compare-label.linked {
+      color: var(--m3p-text, var(--primary-text-color));
+      font-weight: 700;
     }
 
     .compare-dot:focus-visible {

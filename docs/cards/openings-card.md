@@ -80,6 +80,7 @@ A list turns discovery off; `auto_discover: true` turns it back on.
 | --- | --- | --- |
 | `entities` | — | binary_sensors or covers, as ids or `{entity, name, icon, tap_action}` |
 | `auto_discover` | `true` without `entities` | Find the sensors by device class |
+| `name_source` | `full` \| `entity` \| `device` \| `area` | `full` | What a sensor without a `name` of its own is called: the full name, without the device's name in front, the device's name alone, or the area's |
 | `include_area`, `include_label`, `exclude_entities` | — | Narrow discovery |
 | `exclude_area` | — | Areas left out of discovery |
 | `include_floor` / `exclude_floor` | — | Floor filter for discovery: only these floors, or none of them |

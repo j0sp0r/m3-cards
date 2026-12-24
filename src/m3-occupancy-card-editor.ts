@@ -8,7 +8,7 @@ import type {
 } from "./types";
 import { DEFAULT_OCCUPANCY_RADIUS, DEFAULT_OCCUPANCY_NAME_STRIP } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fireEvent, colorRow, listRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { fireEvent, colorRow, listRow, editorStyles, nameSourceSchema, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
 import { discoverOccupancyRooms, areaFloorOpts } from "./shared/ha-registry";
 import {
@@ -136,6 +136,7 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
     return [
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
+      nameSourceSchema((k) => this._t(k)),
       { name: "group_by_floor", selector: { boolean: {} } },
       {
         name: "sort",
@@ -287,6 +288,7 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
       notify_service: "editor_notify_service",
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
+      name_source: "editor_name_source",
       sort: "editor_occupancy_sort",
       group_by_floor: "editor_group_by_floor",
       max_visible: "editor_occupancy_max_visible",
@@ -300,10 +302,9 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
 
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
-    this._emit({
-      ...this._config,
-      ...(ev.detail.value as Record<string, unknown>),
-    } as M3OccupancyCardConfig);
+    const next = { ...this._config, ...(ev.detail.value as Record<string, unknown>) } as M3OccupancyCardConfig;
+    if (next.name_source === "area") delete next.name_source;
+    this._emit(next);
   }
 
   private _colorChanged(
@@ -370,6 +371,7 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
     const displayData = {
       name: this._config.name,
       icon: this._config.icon,
+      name_source: this._config.name_source ?? "area",
       sort: this._config.sort ?? "occupied_first",
       group_by_floor: this._config.group_by_floor ?? false,
       max_visible: this._config.max_visible,

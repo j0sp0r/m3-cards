@@ -4,6 +4,7 @@ import {
   eventFromChange,
   eventsFromHistory,
   fillEventTemplate,
+  isEventClip,
   kindOf,
   lastRingAt,
   mergeEvents,
@@ -101,5 +102,13 @@ describe("fillEventTemplate", () => {
   });
   it("gives no URL when it needs an id the event does not have", () => {
     expect(fillEventTemplate("/x/{id}.jpg", cam, { ...ev, id: undefined })).toBeUndefined();
+  });
+});
+
+describe("isEventClip", () => {
+  it("takes a media source with a placeholder for a clip, anything else for a folder (#200)", () => {
+    expect(isEventClip("media-source://unifiprotect/abc:event:{id}")).toBe(true);
+    expect(isEventClip("media-source://unifiprotect")).toBe(false);
+    expect(isEventClip("/x/{id}")).toBe(false);
   });
 });

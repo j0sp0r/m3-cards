@@ -1,6 +1,6 @@
 import { html, css, nothing } from "lit";
 import { stampVersion } from "./config-migration";
-import { localize } from "../localize";
+import { localize, type TranslationKey } from "../localize";
 import { THEME_COLOR_TOKENS } from "../const";
 
 export interface SchemaEntry {
@@ -148,6 +148,24 @@ export function listRow(
       />
     </div>
   `;
+}
+
+/** The `name_source` dropdown (#203), for the cards that find their entities. */
+export function nameSourceSchema(t: (key: TranslationKey) => string): SchemaEntry {
+  return {
+    name: "name_source",
+    selector: {
+      select: {
+        mode: "dropdown",
+        options: [
+          { value: "full", label: t("editor_name_source_full") },
+          { value: "entity", label: t("editor_name_source_entity") },
+          { value: "device", label: t("editor_name_source_device") },
+          { value: "area", label: t("editor_name_source_area") },
+        ],
+      },
+    },
+  };
 }
 
 // Shared editor chrome: expansion-panel spacing, ha-form block display,

@@ -232,7 +232,10 @@ Pictures per event need a source: `snapshot_url_template` with `{camera}`,
 event's `event_id`, if it carries one). Without one, or when a picture fails,
 each event shows a tonal tile with its icon. A tap opens the event's
 more-info, a URL (`event_tap: { url_template: … }`) or a media browser path
-(`event_tap: { media_path: … }`). `events_all_action` adds an "All" link over
+(`event_tap: { media_path: … }`). A `media-source://` path with one of the
+placeholders in it plays that event's clip in a sheet over the dashboard, for
+UniFi Protect say:
+`media_path: "media-source://unifiprotect/<nvr id>:event:{id}"`. `events_all_action` adds an "All" link over
 the timeline — to your Frigate or media view, say.
 
 ### Examples
@@ -371,6 +374,7 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `power_entity` | entity | – | A switch or group that powers the cameras: an On/Off pill in the header |
 | `show_header` | boolean | `true` | `false` leaves the header out, the picture alone (its name is in the chips). It comes back while ringing, with `collapsible` or with a power pill |
 | `show_still_time` | boolean | `true` | `false` hides the time chip on the still picture |
+| `chip_layout` | `scroll` \| `wrap` \| `icons` | `scroll` | The chips that switch cameras: one row to swipe, wrapped onto more rows, or icons with the name on the chosen one only |
 | `live_button_color` | colour | green | The Watch live button's colour; its ink is picked to match |
 | `collapsible` | boolean | `false` | Folds the card to its header. With `power_entity` the pill is the fold and the card folds by itself when the power goes off |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an unfolding card scrolls itself into view, clear of a docked navbar |

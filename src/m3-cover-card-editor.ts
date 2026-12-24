@@ -173,19 +173,24 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
                 },
               },
             ]),
-        {
-          name: "slider_style",
-          selector: {
-            select: {
-              mode: "dropdown",
-              options: [
-                { value: "plain", label: this._t("editor_cover_slider_plain") },
-                { value: "wavy", label: this._t("editor_cover_slider_wavy") },
-                { value: "expressive", label: this._t("editor_cover_slider_expressive") },
-              ],
-            },
-          },
-        },
+        { name: "show_slider", selector: { boolean: {} } },
+        ...(this._config?.show_slider === false
+          ? []
+          : [
+              {
+                name: "slider_style",
+                selector: {
+                  select: {
+                    mode: "dropdown",
+                    options: [
+                      { value: "plain", label: this._t("editor_cover_slider_plain") },
+                      { value: "wavy", label: this._t("editor_cover_slider_wavy") },
+                      { value: "expressive", label: this._t("editor_cover_slider_expressive") },
+                    ],
+                  },
+                },
+              },
+            ]),
       );
     } else {
       schema.push(
@@ -232,6 +237,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
       show_since: "editor_cover_show_since",
       icon_entity: "editor_cover_icon_entity",
       icon_attribute: "editor_cover_icon_attribute",
+      show_slider: "editor_cover_show_slider",
       slider_style: "editor_cover_slider_style",
       preview_style: "editor_cover_preview_style",
       button_layout: "editor_cover_button_layout",
@@ -414,6 +420,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
       icon: this._config.icon,
       show_preview: this._config.show_preview ?? true,
       show_since: this._config.show_since ?? false,
+      show_slider: this._config.show_slider ?? true,
       slider_style: this._config.slider_style ?? "plain",
       preview_style: this._config.preview_style ?? "auto",
       button_layout: this._config.button_layout ?? "auto",

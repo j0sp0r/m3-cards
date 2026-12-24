@@ -40,6 +40,7 @@ auto_discover: true
 | `exclude_entities` | list | – | Sensors to skip |
 | `sensors` | list | – | Manual rooms: `{ entity, name, icon }` (wins over discovery) |
 | `sort` | `occupied_first` \| `name` \| `last_active` | `occupied_first` | Row order |
+| `name_source` | `full` \| `entity` \| `device` \| `area` | `area` | What a found row with one sensor is called; a row with several keeps the area's name: the full name, without the device's name in front, the device's name alone, or the area's |
 | `group_by_floor` | `false` | A heading per floor (in Home Assistant's order), the rooms under it in the card's order; rooms without a floor last |
 | `show_timeline` | boolean | `true` | Activity timeline under the rows |
 | `timeline_hours` | number | `3` | Hours the timeline covers (1–24) |

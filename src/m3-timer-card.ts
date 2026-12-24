@@ -21,7 +21,8 @@ import { glassCardStyles, glassCardClass, glassBackground } from "./shared/glass
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
-import { openEntityDetail } from "./shared/entity-detail";
+import { handleAction, isActionable } from "./shared/actions";
+import { activateOnKey } from "./shared/a11y";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { buildWavePath } from "./shared/wave";
 import { formatSpan } from "./shared/formatting";
@@ -266,7 +267,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
                 icon: cfg.icon ?? (anyDone ? "mdi:timer-check-outline" : "mdi:timer-outline"),
                 name: cfg.name ?? st?.attributes.friendly_name ?? this._t("timer_default_name"),
                 subtitle,
-                onClick: id && st ? () => openEntityDetail(this, id) : undefined,
+                onClick: id && st && isActionable(cfg.tap_action) ? () => handleAction(this, this.hass, cfg.tap_action, id) : undefined,
               })}
           ${shown.length
             ? html`<div class="list">${shown.map((t) => this._renderTimer(t))}</div>`
@@ -285,9 +286,17 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
     const status = t.status === "finished" ? "timer_finished" : t.status === "paused" ? "timer_paused" : "timer_running";
     const busy = this._busy === t.timer_id;
     const icon = t.status === "finished" ? "mdi:bell-ring-outline" : t.status === "paused" ? "mdi:timer-pause-outline" : "mdi:timer-sand";
+    const action = cfg.timer_tap_action;
+    const tap = action && isActionable(action) ? () => handleAction(this, this.hass, action, this._entity) : undefined;
     return html`
       <div class="timer ${t.status} ${busy ? "busy" : ""}">
-        <div class="top">
+        <div
+          class="top ${tap ? "tappable" : ""}"
+          role=${tap ? "button" : nothing}
+          tabindex=${tap ? "0" : nothing}
+          @click=${tap}
+          @keydown=${tap ? activateOnKey(tap) : undefined}
+        >
           <div class="well"><ha-icon icon=${icon}></ha-icon></div>
           <div class="text">
             <div class="name">${this._timerName(t)}</div>
@@ -411,6 +420,17 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         gap: 12px;
         min-width: 0;
+      }
+
+      .top.tappable {
+        cursor: pointer;
+        border-radius: ${RADIUS.squircle32}px;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .top.tappable:focus-visible {
+        outline: 2px solid var(--m3t-color);
+        outline-offset: 4px;
       }
 
       .well {

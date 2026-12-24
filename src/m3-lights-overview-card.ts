@@ -43,7 +43,7 @@ import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { fadeInNewBlocks, foldArrowStyles, foldBlocks, renderFoldArrow } from "./shared/fold-arrow";
 import { floorHeadingStyles, groupByFloor, renderFloorGroups } from "./shared/floor-groups";
-import { areaOrder, discoverLightRooms, entityShortName, type DiscoveredLightRoom } from "./shared/ha-registry";
+import { areaOrder, discoverLightRooms, entityNameFrom, type DiscoveredLightRoom } from "./shared/ha-registry";
 import {
   buildStatePredicate,
   hasStateFilter,
@@ -432,9 +432,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
             const on = st.state === "on";
             return {
               key: `entity:${id}`,
-              name: cfg.hide_device_name
-                ? entityShortName(hass, id)
-                : ((st.attributes.friendly_name as string | undefined) ?? id),
+              name: entityNameFrom(hass, id, cfg.name_source ?? (cfg.hide_device_name ? "entity" : "full")),
               icon: (st.attributes.icon as string | undefined) ?? (on ? "mdi:lightbulb" : "mdi:lightbulb-outline"),
               entities: [id],
               switchable: switchableSet.has(id) ? [id] : [],

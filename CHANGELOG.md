@@ -8,6 +8,24 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **`name_source` on the lights overview, plant, openings and occupancy
+  cards** — found entities under their full name, without the device's name in
+  front, under the device's name alone or the area's (#203).
+- **Room card: `extra_sensors` with a look of their own** — `icon`, `color` and
+  `states` per chip, the first two in the editor (#198).
+- **Camera card: `chip_layout`** — the camera chips wrap onto more rows
+  (`wrap`) or show icons only, with the name on the chosen one (`icons`)
+  (#204).
+- **Camera card: an event's clip plays over the dashboard** when `event_tap`
+  has a `media-source://` path with a placeholder, as for UniFi Protect
+  (#200).
+- **Timer card: `tap_action`** for the header and **`timer_tap_action`** for
+  each timer (#196).
+- **Cover and light card: `show_slider: false`** leaves the slider out (#197).
+- **Climate overview card** — a room under the mouse is picked out on the
+  comparison scale too, and the other way round (#194).
+- **Vacuum card: the map entity can be picked in the editor** (#195).
+
 - **Cover card: `slider_style: expressive`** — M3 Expressive's slider for the
   position: a 16px track cut open either side of a straight handle, a stop
   dot at the closed end, and a handle that narrows while it is held. Opt-in
@@ -186,6 +204,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   the plant, waste, solar battery and dynamic tariff cards.
 
 ### Fixed
+
+- **Room card** — chips from `extra_sensors` show the entity's own icon, or its
+  device class's, instead of a gauge for all of them (#198).
 
 - **Vacuum card: no map from MQTT Vacuum Camera.** Since Home Assistant 2026.8
   another integration's camera sits on its own device, and the card only looked

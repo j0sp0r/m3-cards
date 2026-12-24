@@ -31,6 +31,8 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
       { name: "color", selector: { text: {} } },
+      { name: "tap_action", selector: { ui_action: {} } },
+      { name: "timer_tap_action", selector: { ui_action: {} } },
       { name: "show_controls", selector: { boolean: {} } },
       { name: "show_finished", selector: { boolean: {} } },
       { name: "hide_when_empty", selector: { boolean: {} } },
@@ -56,6 +58,8 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
       name: "editor_name",
       icon: "editor_icon",
       color: "editor_timer_color",
+      tap_action: "editor_tap_action",
+      timer_tap_action: "editor_timer_timer_tap_action",
       show_controls: "editor_timer_show_controls",
       show_finished: "editor_timer_show_finished",
       hide_when_empty: "editor_timer_hide_when_empty",
@@ -70,7 +74,7 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
     const next = { ...this._config, ...(ev.detail.value as Record<string, unknown>) } as M3TimerCardConfig;
-    for (const key of ["entity", "name", "icon", "color"] as const) if (!next[key]) delete next[key];
+    for (const key of ["entity", "name", "icon", "color", "tap_action", "timer_tap_action"] as const) if (!next[key]) delete next[key];
     for (const key of ["show_controls", "show_finished", "show_header"] as const) if (next[key] === true) delete next[key];
     if (!next.hide_when_empty) delete next.hide_when_empty;
     if (next.wave_style === "wavy") delete next.wave_style;

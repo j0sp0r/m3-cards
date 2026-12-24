@@ -95,6 +95,7 @@ import {
   eventFromChange,
   eventsFromHistory,
   fillEventTemplate,
+  isEventClip,
   lastRingAt,
   mergeEvents,
   type CameraEvent,
@@ -140,10 +141,19 @@ const ACTION_ON_STATES = new Set(["on", "open", "unlocked", "home", "playing"]);
  * in shared/camera-config.ts, camera-events.ts and camera-stream.ts; this
  * file wires it to Home Assistant and draws it.
  */
+/** A tapped event's clip: being looked up, ready to play, or not to be had. */
+interface EventClip {
+  title: string;
+  url?: string;
+  image?: boolean;
+  failed?: boolean;
+}
+
 @customElement("m3-camera-card")
 export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
 
+  @state() private _clip?: EventClip;
   @state() private _config?: M3CameraCardConfig;
   @state() private _selected?: string;
   /** Bumped to fetch a new still. */
@@ -543,6 +553,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       if (still?.complete && still.naturalWidth > 0) this._endLinger();
     }
     syncDialogOpenState(this.renderRoot.querySelector<HTMLDialogElement>("dialog.m3-confirm"), !!this._confirm);
+    syncDialogOpenState(this.renderRoot.querySelector<HTMLDialogElement>("dialog.clip"), !!this._clip);
     const overlay = this.renderRoot.querySelector<HTMLDialogElement>("dialog.ring-overlay");
     if (overlay) {
       if (this._overlay && this._ringing && !overlay.open) overlay.showModal();
@@ -1119,7 +1130,72 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       if (url) window.open(url, "_blank", "noopener");
       return;
     }
-    if ("media_path" in tap) navigateTo(this, `/media-browser/browser/${encodeURIComponent(tap.media_path)}`);
+    if (!("media_path" in tap)) return;
+    // A media source with a placeholder names this one event's clip: play it
+    // here (#200). Anything else is a place in the media browser.
+    if (isEventClip(tap.media_path)) {
+      const id = fillEventTemplate(tap.media_path, cam, event);
+      if (id) void this._playClip(id, `${this._kindLabel(event.kind)} · ${this._time(event.at)}`);
+      else this._moreInfo(event.entity);
+      return;
+    }
+    navigateTo(this, `/media-browser/browser/${encodeURIComponent(tap.media_path)}`);
+  }
+
+  /** Home Assistant turns the media id into a signed address; without it the video asks for a login. */
+  private async _playClip(mediaId: string, title: string): Promise<void> {
+    const clip: EventClip = { title };
+    this._clip = clip;
+    let next: EventClip;
+    try {
+      const media = await this.hass!.callWS<{ url: string; mime_type?: string }>({
+        type: "media_source/resolve_media",
+        media_content_id: mediaId,
+      });
+      const url = safeActionUrl(media.url);
+      next = url ? { title, url, image: media.mime_type?.startsWith("image/") } : { title, failed: true };
+    } catch {
+      next = { title, failed: true };
+    }
+    // Closed, or another event tapped, while this one was being looked up.
+    if (this._clip === clip) this._clip = next;
+  }
+
+  private _renderClip(): TemplateResult {
+    const clip = this._clip;
+    const close = () => (this._clip = undefined);
+    return html`<dialog
+      class="clip"
+      aria-label=${clip?.title ?? nothing}
+      @close=${close}
+      @click=${(e: Event) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      ${clip
+        ? html`<div class="clip-sheet">
+            <div class="clip-head">
+              <span>${clip.title}</span>
+              <button class="clip-close" @click=${close} aria-label=${this._t("dialog_close")}><ha-icon icon="mdi:close"></ha-icon></button>
+            </div>
+            <div class="clip-stage">
+              ${clip.failed
+                ? html`<span role="alert">${this._t("camera_clip_failed")}</span>`
+                : !clip.url
+                  ? html`<span>${this._t("camera_clip_loading")}</span>`
+                  : clip.image
+                    ? html`<img src=${clip.url} alt=${clip.title} />`
+                    : html`<video
+                        src=${clip.url}
+                        controls
+                        autoplay
+                        playsinline
+                        @error=${() => (this._clip = { title: clip.title, failed: true })}
+                      ></video>`}
+            </div>
+          </div>`
+        : nothing}
+    </dialog>`;
   }
 
   // ---- image -----------------------------------------------------------
@@ -1572,6 +1648,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
                 : nothing}
             </dialog>`
           : nothing}
+        ${this._renderClip()}
         ${renderConfirmDialog({ request: this._confirm, host: this, onCancel: () => (this._confirm = undefined) })}
       </ha-card>
     `;
@@ -2095,10 +2172,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   private _renderChips(): TemplateResult {
+    const layout = this._config?.chip_layout;
     return html`
       <!-- Scrolls sideways: a swipe here must not change the dashboard view. -->
       <div
-        class="swiper chips"
+        class="swiper chips ${layout === "wrap" || layout === "icons" ? "wrap" : ""}"
         role="tablist"
         aria-label=${this._t("camera_cameras")}
         @touchstart=${stopSwipe}
@@ -2114,10 +2192,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
             class="chip ${active ? "active" : ""}"
             role="tab"
             aria-selected=${String(active)}
+            aria-label=${this._cameraName(c)}
+            title=${layout === "icons" ? this._cameraName(c) : nothing}
             @click=${() => this._select(c.id)}
           >
             <ha-icon icon=${c.icon ?? this._defaultIcon(c)}></ha-icon>
-            <span>${this._cameraName(c)}</span>
+            ${layout === "icons" && !active ? nothing : html`<span>${this._cameraName(c)}</span>`}
           </button>`;
         })}
       </div>
@@ -2947,6 +3027,19 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         margin: 0 calc(-1 * var(--m3-group-padding, 12px));
         padding: 0 var(--m3-group-padding, 12px);
       }
+      .chips.wrap {
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+      .chips.wrap .chip {
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .chips.wrap .chip span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
       .chips::-webkit-scrollbar {
         display: none;
       }
@@ -3074,6 +3167,61 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       .event-time {
         font-size: 12px;
         color: var(--cam-secondary);
+      }
+
+      /* One event's clip, over the dashboard (#200). */
+      dialog.clip {
+        border: none;
+        padding: 0;
+        background: transparent;
+        width: min(860px, 94vw);
+        max-width: none;
+        overflow: visible;
+      }
+      dialog.clip::backdrop {
+        background: rgba(0, 0, 0, 0.55);
+      }
+      .clip-sheet {
+        border-radius: 28px;
+        padding: 12px;
+        color: var(--primary-text-color);
+        background: var(--card-background-color, #1c1b1f);
+      }
+      .clip-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 0 8px 8px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .clip-close {
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 50%;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+      }
+      .clip-stage {
+        display: grid;
+        place-items: center;
+        min-height: 160px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+        font-size: 14px;
+      }
+      .clip-stage video,
+      .clip-stage img {
+        display: block;
+        width: 100%;
+        max-height: 75dvh;
+        object-fit: contain;
       }
 
       /* ring_overlay: fullscreen. A modal dialog sits in the top layer, above

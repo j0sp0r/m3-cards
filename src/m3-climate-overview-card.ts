@@ -860,6 +860,8 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
    * onChange callback, so Lit's normal @state reactivity re-renders it.
    */
   @state() private _trackWidth = 0;
+  /** The room under the mouse, as a tile or as a dot: both are picked out (#194). */
+  @state() private _linkedKey?: string;
   private _compareTrack = new CompareScaleTrack();
 
   private _renderCompareScale(tiles: ClimateOverviewTile[]) {
@@ -886,6 +888,8 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
         CLIMATE_OVERVIEW_COLOR_HOT,
       ],
       onActivate: (t) => this._moreInfo(t.entity)(),
+      linkedKey: this._linkedKey,
+      onHover: (key) => (this._linkedKey = key),
     });
   }
 
@@ -1109,12 +1113,16 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
       <div
         class="room-tile ${tile.temperatureUnavailable ? "unavailable" : ""} ${this._pressedKey === tile.key
           ? "pressed"
-          : ""}"
+          : ""} ${this._linkedKey === tile.key && !tile.temperatureUnavailable ? "linked" : ""}"
         style=${`--tile-color: ${tile.tempColor}; --tile-ink: ${tintInk(this, tile.tempColor, this._config?.tile_tint_opacity, TINT.low)}; background: ${tintOn(this, tile.tempColor, this._config?.tile_tint_opacity, TINT.low)};`}
         role="button"
         tabindex="0"
         aria-label=${tile.name}
         title=${tile.name}
+        @pointerenter=${(e: PointerEvent) => {
+          if (e.pointerType === "mouse") this._linkedKey = tile.key;
+        }}
+        @pointerleave=${() => (this._linkedKey = undefined)}
         @pointerdown=${listeners["@pointerdown"]}
         @pointermove=${listeners["@pointermove"]}
         @pointerup=${listeners["@pointerup"]}
@@ -1205,6 +1213,10 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
       .room-tile:focus-visible {
         outline: 2px solid var(--tile-color);
         outline-offset: 2px;
+      }
+
+      .room-tile.linked {
+        box-shadow: inset 0 0 0 2px var(--tile-color);
       }
 
       .room-tile.unavailable {

@@ -921,6 +921,8 @@ export interface M3LightCardConfig extends DetailModeConfig, CardFold {
    * which is the point when several sit side by side in a grid.
    */
   compact?: boolean;
+  /** false: no brightness slider, for a lower card (#197). @default true */
+  show_slider?: boolean;
   /** No slider handle while the light is off or unavailable: the bare track (#86). @default false */
   hide_handle_when_off?: boolean;
   /**
@@ -2427,6 +2429,8 @@ export interface M3CoverCardConfig extends DetailModeConfig {
    */
   button_layout?: "auto" | "stacked" | "side";
   slider_style?: "plain" | "wavy" | "expressive";
+  /** false: no position slider, for a lower card (#197). @default true */
+  show_slider?: boolean;
   show_master?: boolean;
   row_tap_action?: "more-info" | "toggle";
   invert_position?: boolean;
@@ -2728,6 +2732,11 @@ export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase, 
   show_header?: boolean;
   /** The Watch live button's colour (#105). */
   live_button_color?: string;
+  /**
+   * The chips that switch cameras (#204): one row that scrolls sideways, `wrap`
+   * onto more rows, or `icons` with the name on the chosen one only. @default "scroll"
+   */
+  chip_layout?: "scroll" | "wrap" | "icons";
   /** false: no time chip on the still picture (#105). */
   show_still_time?: boolean;
   /** Scroll the page so an unfolded card is in view, as the room card does. */
@@ -2956,8 +2965,13 @@ export interface PlantAreaConfig {
 }
 
 /** A list of plants with watering hints (#165). */
+/** What a found entity is called: its own name, that without the device's in front, its device's or its area's (#203). */
+export type NameSource = "full" | "entity" | "device" | "area";
+
 export interface M3PlantCardConfig extends DetailModeConfig, NotifyConfigBase {
   type: string;
+  /** What a plant without a `name` is called (#203). @default "full" */
+  name_source?: NameSource;
   plants?: PlantEntryConfig[];
   /** Every soil moisture sensor, narrowed by the filters; `plants` still sets names and thresholds. */
   auto_discover?: boolean;
@@ -3469,6 +3483,8 @@ export interface M3OccupancyCardConfig extends NotifyConfigBase, DetailModeConfi
   /** A heading per floor, the rooms under it in the card's order (#143). */
   group_by_floor?: boolean;
   type: string;
+  /** What a found row with a single sensor is called (#203); one with several keeps its area. @default "area" */
+  name_source?: NameSource;
   auto_discover?: boolean;
   include_area?: string[];
   /** Nothing in these areas (#135, #147). */
@@ -3688,6 +3704,16 @@ export type RoomCardMode = "auto" | "manual";
 /** What a folded room card can show in its header. */
 export type RoomFoldedSensor = "temperature" | "humidity" | "power" | "windows" | "doors";
 
+/** One of the room card's `extra_sensors` with a look of its own (#198). */
+export interface RoomExtraSensorConfig {
+  entity: string;
+  /** Instead of the entity's own icon, or its device class's. */
+  icon?: string;
+  color?: string;
+  /** Icon, colour and text by state, first match wins. */
+  states?: StatusRule[];
+}
+
 export interface M3RoomCardConfig extends DetailModeConfig {
   /** The outline follows the state: rounder while off, squarer while on. */
   shape_by_state?: boolean;
@@ -3764,7 +3790,7 @@ export interface M3RoomCardConfig extends DetailModeConfig {
   power_entities?: string[];
   /** Watts below which the power chip is not worth the space. */
   power_threshold?: number;
-  extra_sensors?: string[];
+  extra_sensors?: Array<string | RoomExtraSensorConfig>;
   /** Chip for open windows and doors in the area. */
   show_windows?: boolean;
   /** Leave unset to discover them from the area. */
@@ -4585,6 +4611,8 @@ export interface M3LightsOverviewCardConfig extends EntityFilterConfig, DetailMo
    * own cards show it (#87). Default false.
    */
   hide_device_name?: boolean;
+  /** Entities view: what a light is called (#203); wins over `hide_device_name`. @default "full" */
+  name_source?: NameSource;
   /**
    * Entities view: a dimmable light's tile is its own brightness slider, as in
    * Google Home — drag sideways to dim, tap to toggle (#88). @default false
@@ -4927,6 +4955,8 @@ export interface OpeningsEntityConfig {
 /** Windows and doors: what is open, for how long, and whether it matters. */
 export interface M3OpeningsCardConfig extends DetailModeConfig, CardFold {
   type: string;
+  /** What a sensor without a `name` is called (#203). @default "full" */
+  name_source?: NameSource;
   /** binary_sensors of class door, window, opening or garage_door; the bare id works too. */
   entities?: Array<string | OpeningsEntityConfig>;
   /** Find the sensors by device class; on by default when `entities` is left out. */
@@ -5873,6 +5903,10 @@ export interface M3TimerCardConfig extends DetailModeConfig {
   icon?: string;
   /** The running timers' colour. */
   color?: string;
+  /** Tap on the header (#196). Default `more-info`. */
+  tap_action?: HaActionConfig;
+  /** Tap on a timer, above its buttons (#196). Default: nothing. */
+  timer_tap_action?: HaActionConfig;
   /** Pause / resume, +1 min and cancel under each timer. Default true. */
   show_controls?: boolean;
   /** A finished timer stays a few minutes, with a button to clear it. Default true. */

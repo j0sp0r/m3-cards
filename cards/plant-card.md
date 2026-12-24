@@ -84,6 +84,7 @@ save it again after adding a sensor.
 | `moisture_max` | number | – | Percent; above it a plant is too wet. Off unless set |
 | `overdue_after` | number | `24` | Hours below the minimum before a plant is overdue |
 | `sort` | `thirst` \| `moisture` \| `name` \| `area` | `thirst` | Overdue first, then dry (longest first), too wet, moist |
+| `name_source` | `full` \| `entity` \| `device` \| `area` | `full` | What a plant without a `name` of its own is called: the full name, without the device's name in front, the device's name alone, or the area's |
 | `group_by` | `none` \| `area` \| `floor` | `none` | A heading per room or floor |
 | `show_environment` | boolean | `true` | Temperature and humidity in the headings |
 | `areas` | list | – | `{ area, valve }`: **Water all** for a whole area |

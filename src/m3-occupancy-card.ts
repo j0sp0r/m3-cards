@@ -57,7 +57,7 @@ import { formatSince } from "./shared/formatting";
 import { guessRoomIcon } from "./shared/room-icons";
 import { floorHeadingStyles, groupByFloor, renderFloorGroups } from "./shared/floor-groups";
 import { entityAreaId } from "./shared/area-floor";
-import { discoverOccupancyRooms, type DiscoveredOccupancyRoom, areaFloorOpts } from "./shared/ha-registry";
+import { discoverOccupancyRooms, entityNameFrom, type DiscoveredOccupancyRoom, areaFloorOpts } from "./shared/ha-registry";
 import { fetchOccupancySegments } from "./shared/occupancy-history";
 import { localize, type TranslationKey, localizeCount } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
@@ -237,7 +237,11 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
       icon: d.icon,
       config: {
         entity: d.entities[0],
-        name: d.name,
+        // A row standing for several sensors is a room, whatever the names (#203).
+        name:
+          this.hass && this._config?.name_source && this._config.name_source !== "area" && d.entities.length === 1
+            ? entityNameFrom(this.hass, d.entities[0], this._config.name_source)
+            : d.name,
         icon: d.icon,
         illuminance_entity: d.illuminanceEntity,
         battery_entity: d.batteryEntity,

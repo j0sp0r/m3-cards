@@ -41,7 +41,7 @@ import { navigateTo, runHaAction } from "./shared/actions";
 import { activateOnKey } from "./shared/a11y";
 import { formatNumber } from "./shared/formatting";
 import { shapePath, fittedRadius, type ShapeName } from "./shared/shapes";
-import { discoverMoistureEntities, areaInfo, areaOrder, floorName } from "./shared/ha-registry";
+import { discoverMoistureEntities, entityNameFrom, areaInfo, areaOrder, floorName } from "./shared/ha-registry";
 import { areaFloorOpts, areaFloorId, entityAreaId } from "./shared/area-floor";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { formatHeldFor, type HistoryRow } from "./shared/state-since";
@@ -337,7 +337,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       });
       return {
         entity: id,
-        name: e?.name || (st?.attributes.friendly_name as string | undefined) || id,
+        name: e?.name || entityNameFrom(hass, id, cfg.name_source),
         icon: e?.icon || (st?.attributes.icon as string | undefined) || "mdi:sprout-outline",
         areaId,
         areaName: area?.name,

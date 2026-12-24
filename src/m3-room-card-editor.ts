@@ -6,6 +6,7 @@ import type {
   M3RoomCardConfig,
   RoomCategoryConfig,
   VehicleCondition,
+  RoomExtraSensorConfig,
 } from "./types";
 import {
   DEFAULT_ROOM_RADIUS,
@@ -419,6 +420,52 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
         },
       },
     ];
+  }
+
+  private _setExtraSensors(list: RoomExtraSensorConfig[]): void {
+    const next = { ...this._config! };
+    // An entry with nothing but its entity goes back to the short form.
+    if (list.length) next.extra_sensors = list.map((s) => (Object.keys(s).length === 1 ? s.entity : s));
+    else delete next.extra_sensors;
+    this._emit(next);
+  }
+
+  /** `extra_sensors` (#198): pick them, then an icon and a colour for each; `states` stays in YAML. */
+  private _renderExtraSensors(cfg: M3RoomCardConfig) {
+    const list = (cfg.extra_sensors ?? []).map((s) => (typeof s === "string" ? { entity: s } : s)).filter((s) => !!s?.entity);
+    return html`
+      <ha-form
+        .hass=${this.hass}
+        .data=${{ extra_sensors: list.map((s) => s.entity) }}
+        .schema=${[{ name: "extra_sensors", selector: { entity: { multiple: true } } }]}
+        .computeLabel=${this._computeLabel}
+        @value-changed=${(ev: CustomEvent) => {
+          ev.stopPropagation();
+          const ids = (ev.detail.value as { extra_sensors?: string[] }).extra_sensors ?? [];
+          this._setExtraSensors(ids.filter(Boolean).map((id) => list.find((s) => s.entity === id) ?? { entity: id }));
+        }}
+      ></ha-form>
+      ${list.map(
+        (s, index) => html`
+          <div class="hint">${(this.hass?.states[s.entity]?.attributes.friendly_name as string | undefined) ?? s.entity}</div>
+          <ha-form
+            .hass=${this.hass}
+            .data=${{ icon: s.icon, color: s.color }}
+            .schema=${[
+              { name: "", type: "grid", schema: [{ name: "icon", selector: { icon: {} } }, { name: "color", selector: { ui_color: {} } }] },
+            ]}
+            .computeLabel=${(x: SchemaEntry) => (x.name === "color" ? this._t("editor_room_chip_color") : this._t("editor_icon"))}
+            @value-changed=${(ev: CustomEvent) => {
+              ev.stopPropagation();
+              const { icon, color } = ev.detail.value as { icon?: string; color?: string };
+              const { icon: _i, color: _c, ...rest } = s;
+              const entry = { ...rest, ...(icon ? { icon } : {}), ...(color ? { color } : {}) } as RoomExtraSensorConfig;
+              this._setExtraSensors(list.map((o, i) => (i === index ? entry : o)));
+            }}
+          ></ha-form>
+        `,
+      )}
+    `;
   }
 
   private _sensorSchema(): SchemaEntry[] {
@@ -1145,12 +1192,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               }}
             ></ha-form>
             <div class="hint">${this._t("editor_room_power_entities_hint")}</div>
-            ${listRow(this._t("editor_room_extra_sensors"), cfg.extra_sensors ?? [], (values) => {
-              const next = { ...cfg };
-              if (values.length) next.extra_sensors = values;
-              else delete next.extra_sensors;
-              this._emit(next);
-            })}
+            ${this._renderExtraSensors(cfg)}
             <ha-form
               .hass=${this.hass}
               .data=${{ window_entities: cfg.window_entities ?? [] }}

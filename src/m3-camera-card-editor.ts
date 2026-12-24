@@ -106,6 +106,7 @@ const LABELS: Record<string, TranslationKey> = {
   power_entity: "editor_camera_power_entity",
   show_header: "editor_camera_show_header",
   show_still_time: "editor_camera_show_still_time",
+  chip_layout: "editor_camera_chip_layout",
   live_button_color: "editor_camera_live_button_color",
   ring_timeout: "editor_camera_ring_timeout",
   auto_live_on_motion: "editor_camera_auto_live",
@@ -402,6 +403,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
       if (v === undefined || v === "" || v === null) delete next[k];
       // Defaults that read as on stay out of the YAML.
       else if ((k === "show_header" || k === "show_still_time") && v === true) delete next[k];
+      else if (k === "chip_layout" && v === "scroll") delete next[k];
       else next[k] = v;
     }
     this._emit(next as unknown as M3CameraCardConfig);
@@ -498,6 +500,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
               power_entity: c.power_entity,
               show_header: c.show_header !== false,
               show_still_time: c.show_still_time !== false,
+              chip_layout: c.chip_layout ?? "scroll",
               live_button_color: c.live_button_color,
               collapsible: c.collapsible ?? false,
               scroll_on_expand: c.scroll_on_expand ?? false,
@@ -507,6 +510,23 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
               { name: "power_entity", selector: { entity: { domain: ["switch", "input_boolean", "binary_sensor", "light"] } } },
               { name: "show_header", selector: { boolean: {} } },
               { name: "show_still_time", selector: { boolean: {} } },
+              ...(this._cameras.length > 1
+                ? [
+                    {
+                      name: "chip_layout",
+                      selector: {
+                        select: {
+                          mode: "dropdown",
+                          options: [
+                            { value: "scroll", label: this._t("editor_camera_chips_scroll") },
+                            { value: "wrap", label: this._t("editor_camera_chips_wrap") },
+                            { value: "icons", label: this._t("editor_camera_chips_icons") },
+                          ],
+                        },
+                      },
+                    },
+                  ]
+                : []),
               { name: "live_button_color", selector: { ui_color: {} } },
               { name: "collapsible", selector: { boolean: {} } },
               ...(c.collapsible ? [{ name: "scroll_on_expand", selector: { boolean: {} } }] : []),
