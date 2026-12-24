@@ -3,6 +3,7 @@ import { TINT, UNAVAILABLE_OPACITY } from "./shared/tokens";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { stopSwipe } from "./shared/swipe";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 import type {
   HomeAssistant,
@@ -113,7 +114,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-cover-card-editor");
+    await loadEditor(() => import("./m3-cover-card-editor"));
     return document.createElement("m3-cover-card-editor") as unknown as LovelaceCardEditor;
   }
 

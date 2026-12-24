@@ -1,6 +1,7 @@
 import { localizeConfigError } from "./localize";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3GroupCardConfig,
@@ -37,7 +38,7 @@ export class M3GroupCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _childrenController = new GroupChildrenController();
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-group-card-editor");
+    await loadEditor(() => import("./m3-group-card-editor"));
     return document.createElement("m3-group-card-editor") as unknown as LovelaceCardEditor;
   }
 

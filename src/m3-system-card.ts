@@ -1,4 +1,5 @@
 import { customElement } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { CARD_VERSION } from "./const";
 import { M3NasCard } from "./m3-nas-card";
 import type { M3NasCardConfig, LovelaceCardEditor, HostSource } from "./types";
@@ -25,7 +26,7 @@ export class M3SystemCard extends M3NasCard {
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-nas-card-editor");
+    await loadEditor(() => import("./m3-nas-card-editor"));
     return document.createElement("m3-nas-card-editor") as unknown as LovelaceCardEditor;
   }
 

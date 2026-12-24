@@ -1,6 +1,7 @@
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, svg, type SVGTemplateResult, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3GaugeCardConfig,
@@ -103,7 +104,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _paInitialized = false;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-gauge-card-editor");
+    await loadEditor(() => import("./m3-gauge-card-editor"));
     return document.createElement(
       "m3-gauge-card-editor",
     ) as unknown as LovelaceCardEditor;

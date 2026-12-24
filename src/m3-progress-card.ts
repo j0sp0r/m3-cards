@@ -2,6 +2,7 @@ import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, svg, type SVGTemplateResult, type PropertyValues } from "lit";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state, query } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3ProgressCardConfig,
@@ -69,7 +70,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
   private _targetAmplitude = WAVE_AMPLITUDE;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-progress-card-editor");
+    await loadEditor(() => import("./m3-progress-card-editor"));
     return document.createElement(
       "m3-progress-card-editor",
     ) as unknown as LovelaceCardEditor;

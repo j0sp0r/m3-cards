@@ -29,15 +29,30 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Home Assistant's Marketplace installs this one from 2026.12 on: the
+      # ZIP named like the JavaScript file. HACS, older versions and manual
+      # installs take the single file. The Marketplace unpacks the ZIP as it
+      # is, so the compressed copies Home Assistant serves have to be in it.
+      - name: Build the ZIP
+        run: |
+          npm run build:split
+          cd dist/split
+          find . -type f -name '*.js' -exec gzip -9 -k -n {} +
+          zip -r ../m3-cards.zip .
+
       - name: Attach build artifact to release
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/m3-cards.js
+          files: |
+            dist/m3-cards.js
+            dist/m3-cards.zip
 
       - name: Upload workflow artifact
         if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: m3-cards
-          path: dist/m3-cards.js
+          path: |
+            dist/m3-cards.js
+            dist/m3-cards.zip

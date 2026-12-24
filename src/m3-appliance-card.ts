@@ -13,6 +13,7 @@ import {
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 import type {
   ApplianceBlock,
@@ -301,7 +302,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-appliance-card-editor");
+    await loadEditor(() => import("./m3-appliance-card-editor"));
     return document.createElement("m3-appliance-card-editor") as unknown as LovelaceCardEditor;
   }
 

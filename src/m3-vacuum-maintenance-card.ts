@@ -2,6 +2,7 @@ import { handleAction, isActionable } from "./shared/actions";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -96,7 +97,7 @@ export class M3VacuumMaintenanceCard
   private _discoveredFor?: string;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-vacuum-maintenance-card-editor");
+    await loadEditor(() => import("./m3-vacuum-maintenance-card-editor"));
     return document.createElement(
       "m3-vacuum-maintenance-card-editor",
     ) as unknown as LovelaceCardEditor;

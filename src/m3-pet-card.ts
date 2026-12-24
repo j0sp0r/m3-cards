@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type { HassEntity, HomeAssistant, LovelaceCard, LovelaceCardEditor, LovelaceGridOptions, M3PetCardConfig, PetDeviceConfig } from "./types";
 import { CARD_VERSION, DEFAULT_PET_RADIUS, PET_COLORS, PET_ERROR_COLOR, PET_SNACKBAR_MS, PET_WARN_COLOR, resolveCornerRadius } from "./const";
 import { RADIUS, TINT } from "./shared/tokens";
@@ -185,7 +186,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
   });
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-pet-card-editor");
+    await loadEditor(() => import("./m3-pet-card-editor"));
     return document.createElement("m3-pet-card-editor") as unknown as LovelaceCardEditor;
   }
 

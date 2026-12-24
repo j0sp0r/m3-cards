@@ -3,6 +3,7 @@ import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { springTransition } from "./shared/motion";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HaActionConfig,
   HomeAssistant,
@@ -126,7 +127,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
   });
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-solar-battery-card-editor");
+    await loadEditor(() => import("./m3-solar-battery-card-editor"));
     return document.createElement("m3-solar-battery-card-editor") as unknown as LovelaceCardEditor;
   }
 

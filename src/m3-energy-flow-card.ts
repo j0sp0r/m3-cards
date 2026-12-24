@@ -11,6 +11,7 @@ import {
   type TemplateResult,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3EnergyFlowCardConfig,
@@ -171,7 +172,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
   private _fetchInFlight = false;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-energy-flow-card-editor");
+    await loadEditor(() => import("./m3-energy-flow-card-editor"));
     return document.createElement(
       "m3-energy-flow-card-editor",
     ) as unknown as LovelaceCardEditor;

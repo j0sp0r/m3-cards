@@ -14,6 +14,7 @@ commit messages, the changelog and the card documentation are in English.
 npm install
 npm run dev     # watch build to dist/m3-cards.js
 npm run build   # production bundle
+npm run build:split   # the same cards as several files, as the Marketplace installs them
 npm run lint    # tsc --noEmit && eslint src
 npm test        # vitest
 npm run docs    # regenerates README.md — never edit README.md by hand
@@ -104,9 +105,11 @@ keyboard activation** (Enter/Space) via `src/shared/a11y.ts`.
 does not remove it — lit-html commits `setAttribute(name, value ?? '')`, so
 `aria-haspopup=${open ? "listbox" : undefined}` lands as `aria-haspopup=""`.
 
-**User-facing strings go in `src/localize.ts`, in both `de` and `en`.** Add the
-Ukrainian wording in `src/translations/uk.ts` and Belgian Dutch wording in
-`src/translations/nl-be.ts` when available. Check for an existing key first and
+**User-facing strings go in `src/translations/en.ts` and
+`src/translations/de.ts`,** and in the other languages' files next to them when
+you can write them; what a language lacks shows in English. A text only the
+visual editors show has a key starting with `editor_`: those are kept out of
+what a dashboard loads. Check for an existing key first and
 keep placeholder names the same across languages.
 
 ## Two traps worth knowing

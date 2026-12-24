@@ -5,6 +5,7 @@ import { CardFold } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state, query } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 import type {
   HomeAssistant,
@@ -812,7 +813,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-media-card-editor");
+    await loadEditor(() => import("./m3-media-card-editor"));
     return document.createElement("m3-media-card-editor") as unknown as LovelaceCardEditor;
   }
 

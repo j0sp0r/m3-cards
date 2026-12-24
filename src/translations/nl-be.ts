@@ -1,6 +1,7 @@
 import type { CustomTranslations } from "../localize";
 
 const nlBe: CustomTranslations = {
+  common_editor_load_failed: "M3 Cards is bijgewerkt. Laad de pagina opnieuw om de editor te openen.",
   departures_in_duration: "over {duration}",
   departures_leave_in_duration: "vertrek over {duration}",
   departures_walk_duration: "{duration} wandelen",

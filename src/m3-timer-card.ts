@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, svg, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type { HomeAssistant, LovelaceCard, LovelaceCardEditor, LovelaceGridOptions, M3TimerCardConfig } from "./types";
 import {
   CARD_VERSION,
@@ -84,7 +85,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
   private readonly _ticker = new VisibleTicker(this, (now) => this._onTick(now));
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-timer-card-editor");
+    await loadEditor(() => import("./m3-timer-card-editor"));
     return document.createElement("m3-timer-card-editor") as unknown as LovelaceCardEditor;
   }
 

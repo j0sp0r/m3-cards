@@ -4,6 +4,7 @@ import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3WeatherCardConfig,
@@ -291,7 +292,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-weather-card-editor");
+    await loadEditor(() => import("./m3-weather-card-editor"));
     return document.createElement("m3-weather-card-editor") as unknown as LovelaceCardEditor;
   }
 

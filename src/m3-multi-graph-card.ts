@@ -5,6 +5,7 @@ import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { keyed } from "lit/directives/keyed.js";
 import type {
   HomeAssistant,
@@ -160,7 +161,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
   });
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-multi-graph-card-editor");
+    await loadEditor(() => import("./m3-multi-graph-card-editor"));
     return document.createElement("m3-multi-graph-card-editor") as unknown as LovelaceCardEditor;
   }
 

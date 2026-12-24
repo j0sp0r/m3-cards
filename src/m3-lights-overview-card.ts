@@ -2,6 +2,7 @@ import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3LightsOverviewCardConfig,
@@ -233,7 +234,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
   private _detailCard = new DetailCardController();
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-lights-overview-card-editor");
+    await loadEditor(() => import("./m3-lights-overview-card-editor"));
     return document.createElement("m3-lights-overview-card-editor") as unknown as LovelaceCardEditor;
   }
 

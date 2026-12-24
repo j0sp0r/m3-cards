@@ -3,6 +3,7 @@ import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues } f
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HaActionConfig,
   HomeAssistant,
@@ -199,7 +200,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
   private _discoveredFor?: string;
 
   public static async getConfigElement(): Promise<import("./types").LovelaceCardEditor> {
-    await import("./m3-printer-card-editor");
+    await loadEditor(() => import("./m3-printer-card-editor"));
     return document.createElement(
       "m3-printer-card-editor",
     ) as unknown as import("./types").LovelaceCardEditor;

@@ -219,6 +219,14 @@ repository either way.
 
 </details>
 
+### Marketplace (Home Assistant 2026.12 and later)
+
+The Marketplace installs the cards as several files (`m3-cards.zip` of the
+release) instead of one, and a dashboard loads less than half as much: the
+visual editors come when you open one, and only your own language is fetched.
+There is nothing to set up. HACS and a manual install use the single file,
+which holds everything and works the same.
+
 ### Manual
 
 1. Download the latest `m3-cards.js` from the
@@ -358,7 +366,7 @@ built-in strings.
 is a ready file with every string the cards show, in English: save a copy,
 change its `xx` to your language and translate as much as you like. It is
 regenerated with each release. The strings themselves live in
-[`src/localize.ts`](src/localize.ts); the `en` block is the complete list.
+[`src/translations/en.ts`](src/translations/en.ts), which is the complete list.
 A finished translation is welcome as an issue attachment or a pull request,
 to be built into the cards.
 Keys starting with `editor_` belong to the visual editor. Keep placeholders

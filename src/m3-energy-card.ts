@@ -3,6 +3,7 @@ import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   HassEntity,
@@ -124,7 +125,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
   private _bubbleTimer?: number;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-energy-card-editor");
+    await loadEditor(() => import("./m3-energy-card-editor"));
     return document.createElement(
       "m3-energy-card-editor",
     ) as unknown as LovelaceCardEditor;

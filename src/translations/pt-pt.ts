@@ -1,6 +1,7 @@
 import type { CustomTranslations } from "../localize";
 
 const ptPt: CustomTranslations = {
+  common_editor_load_failed: "O M3 Cards foi atualizado. Recarregue a página para abrir o editor.",
   departures_in_duration: "daqui a {duration}",
   departures_leave_in_duration: "sair daqui a {duration}",
   departures_walk_duration: "{duration} a pé",

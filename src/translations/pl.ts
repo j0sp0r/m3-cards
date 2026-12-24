@@ -3,6 +3,7 @@ import type { CustomTranslations } from "../localize";
 // Polish, by @Jurny123 (#76). Texts added after their file, and the few left
 // in English, were filled in by the maintainer and are open to correction.
 const pl: CustomTranslations = {
+  common_editor_load_failed: "Zaktualizowano M3 Cards. Odśwież stronę, aby otworzyć edytor.",
   departures_in_duration: "za {duration}",
   departures_leave_in_duration: "wyjdź za {duration}",
   departures_walk_duration: "{duration} pieszo",

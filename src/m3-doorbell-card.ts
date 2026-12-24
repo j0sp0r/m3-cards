@@ -1,4 +1,5 @@
 import { customElement } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type { HomeAssistant, LovelaceCardEditor, M3CameraCardConfig, M3DoorbellCardConfig } from "./types";
 import { M3CameraCard } from "./m3-camera-card";
 import { doorbellToCameraConfig } from "./shared/doorbell-config";
@@ -28,7 +29,7 @@ export class M3DoorbellCard extends M3CameraCard {
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-doorbell-card-editor");
+    await loadEditor(() => import("./m3-doorbell-card-editor"));
     return document.createElement("m3-doorbell-card-editor") as unknown as LovelaceCardEditor;
   }
 

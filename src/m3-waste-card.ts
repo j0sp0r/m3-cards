@@ -4,6 +4,7 @@ import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, type PropertyValues, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   LovelaceGridOptions,
@@ -103,7 +104,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-waste-card-editor");
+    await loadEditor(() => import("./m3-waste-card-editor"));
     return document.createElement("m3-waste-card-editor") as unknown as LovelaceCardEditor;
   }
 

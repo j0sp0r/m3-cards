@@ -5,6 +5,7 @@ import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { repeat } from "lit/directives/repeat.js";
 import type {
   HomeAssistant,
@@ -163,7 +164,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
   private _rowRects = new Map<string, DOMRect>();
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-top-consumers-card-editor");
+    await loadEditor(() => import("./m3-top-consumers-card-editor"));
     return document.createElement(
       "m3-top-consumers-card-editor",
     ) as unknown as LovelaceCardEditor;

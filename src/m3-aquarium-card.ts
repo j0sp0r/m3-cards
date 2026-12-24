@@ -3,6 +3,7 @@ import { springTransition } from "./shared/motion";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3AquariumCardConfig,
@@ -229,7 +230,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-aquarium-card-editor");
+    await loadEditor(() => import("./m3-aquarium-card-editor"));
     return document.createElement("m3-aquarium-card-editor") as unknown as LovelaceCardEditor;
   }
 

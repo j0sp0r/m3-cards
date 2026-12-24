@@ -4538,6 +4538,7 @@ const fr: Record<TranslationKey, string> = {
   editor_pet_show_header: "En-tête",
   editor_pet_glass_background: "Arrière-plan en verre",
   aquarium_devices_on: "{n} appareils sur {m} allumés",
+  common_editor_load_failed: "M3 Cards a été mis à jour. Rechargez la page pour ouvrir l’éditeur.",
   common_power_toggle: "Allumer/éteindre",
   aquarium_all_devices_on: "Tous les appareils allumés",
   editor_color_placeholder: "ex. red ou #6ba7dc",

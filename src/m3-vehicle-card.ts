@@ -1,6 +1,7 @@
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HaActionConfig,
   HomeAssistant,
@@ -171,7 +172,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
   private _waveTicking = false;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-vehicle-card-editor");
+    await loadEditor(() => import("./m3-vehicle-card-editor"));
     return document.createElement("m3-vehicle-card-editor") as unknown as LovelaceCardEditor;
   }
 

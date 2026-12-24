@@ -3,6 +3,7 @@ import { TINT } from "./shared/tokens";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3ClimateOverviewCardConfig,
@@ -180,7 +181,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
   private _detailCard = new DetailCardController();
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-climate-overview-card-editor");
+    await loadEditor(() => import("./m3-climate-overview-card-editor"));
     return document.createElement(
       "m3-climate-overview-card-editor",
     ) as unknown as LovelaceCardEditor;

@@ -55,3 +55,6 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Build, split into files
+        run: npm run build:split

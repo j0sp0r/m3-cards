@@ -6,6 +6,7 @@ import { iconWell, iconWellsOff } from "./shared/icon-well";
 import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HassEntity,
   HomeAssistant,
@@ -211,7 +212,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
   private _presentedPicker?: M3RoomCategorySheet;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-room-card-editor");
+    await loadEditor(() => import("./m3-room-card-editor"));
     return document.createElement(
       "m3-room-card-editor",
     ) as unknown as LovelaceCardEditor;

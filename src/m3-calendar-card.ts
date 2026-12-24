@@ -2,6 +2,7 @@ import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -209,7 +210,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-calendar-card-editor");
+    await loadEditor(() => import("./m3-calendar-card-editor"));
     return document.createElement("m3-calendar-card-editor") as unknown as LovelaceCardEditor;
   }
 

@@ -3,6 +3,7 @@ import { TINT } from "./shared/tokens";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { repeat } from "lit/directives/repeat.js";
 import type {
   HomeAssistant,
@@ -136,7 +137,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
   private _longPressed = false;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-todo-card-editor");
+    await loadEditor(() => import("./m3-todo-card-editor"));
     return document.createElement("m3-todo-card-editor") as unknown as LovelaceCardEditor;
   }
 

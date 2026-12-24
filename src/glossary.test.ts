@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { builtInTranslations } from "./localize";
+import deTable from "./translations/de";
+import enTable from "./translations/en";
 
 // The checkable rules of docs/GLOSSARY.md. Each failure names the keys.
-const { en, de } = builtInTranslations;
+const en: Record<string, string> = enTable;
+const de: Record<string, string> = deTable;
 const offenders = (table: Record<string, string>, test: (v: string) => boolean) =>
   Object.entries(table)
     .filter(([, v]) => typeof v === "string" && test(v))

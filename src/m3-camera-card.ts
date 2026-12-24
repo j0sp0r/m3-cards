@@ -3,6 +3,7 @@ import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { keyed } from "lit/directives/keyed.js";
 import type {
   CameraActionConfig,
@@ -281,7 +282,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-camera-card-editor");
+    await loadEditor(() => import("./m3-camera-card-editor"));
     return document.createElement("m3-camera-card-editor") as unknown as LovelaceCardEditor;
   }
 

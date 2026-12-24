@@ -9,7 +9,7 @@ import uk from "./translations/uk";
 import zh from "./translations/zh";
 
 /**
- * A string in `localize.ts` carrying a `{placeholder}` is a promise that the
+ * A string in `translations/en.ts` or `de.ts` carrying a `{placeholder}` is a promise that the
  * call site fills it in. Nothing enforces that: `_t("key")` without the
  * `.replace()` compiles, renders, and ships the braces to the user.
  *
@@ -102,10 +102,11 @@ const LITERAL_BRACES = new Map<string, string>([
 const ALLOWED = new Map([...SUBSTITUTED_ELSEWHERE, ...LITERAL_BRACES]);
 
 function keysWithPlaceholders(): Set<string> {
-  const loc = SOURCES["./localize.ts"];
   const keys = new Set<string>();
-  for (const m of loc.matchAll(/^\s{4}([a-z0-9_]+):\s*"((?:[^"\\]|\\.)*)"/gm)) {
-    if (/\{[a-z_]+\}/.test(m[2])) keys.add(m[1]);
+  for (const file of ["en", "de"]) {
+    for (const m of SOURCES[`./translations/${file}.ts`].matchAll(/^\s{2}([a-z0-9_]+):\s*"((?:[^"\\]|\\.)*)"/gm)) {
+      if (/\{[a-z_]+\}/.test(m[2])) keys.add(m[1]);
+    }
   }
   return keys;
 }

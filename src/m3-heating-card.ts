@@ -1,6 +1,7 @@
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type { HassEntity, HomeAssistant, LovelaceCard, LovelaceCardEditor, LovelaceGridOptions, M3HeatingCardConfig } from "./types";
 import {
   CARD_VERSION,
@@ -105,7 +106,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
   private _press?: Press;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-heating-card-editor");
+    await loadEditor(() => import("./m3-heating-card-editor"));
     return document.createElement("m3-heating-card-editor") as unknown as LovelaceCardEditor;
   }
 

@@ -3,6 +3,7 @@ import { LitElement, html, css, nothing } from "lit";
 import type { PropertyValues } from "lit";
 import { hassChangeMatters } from "./shared/should-update";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3PowerSummaryCardConfig,
@@ -74,7 +75,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
   private _rafId?: number;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-power-summary-card-editor");
+    await loadEditor(() => import("./m3-power-summary-card-editor"));
     return document.createElement(
       "m3-power-summary-card-editor",
     ) as unknown as LovelaceCardEditor;

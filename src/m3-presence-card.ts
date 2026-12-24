@@ -4,6 +4,7 @@ import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HaActionConfig,
   HomeAssistant,
@@ -152,7 +153,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-presence-card-editor");
+    await loadEditor(() => import("./m3-presence-card-editor"));
     return document.createElement("m3-presence-card-editor") as unknown as LovelaceCardEditor;
   }
 

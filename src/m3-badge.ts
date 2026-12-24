@@ -2,6 +2,7 @@ import { TINT } from "./shared/tokens";
 import { syncStill } from "./shared/motion";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type { HomeAssistant, M3BadgeConfig } from "./types";
 import { CARD_VERSION } from "./const";
 import { resolveThemeColor, buildCssVars, tintOn, foregroundOn, foregroundColor, inkOn } from "./shared/color-config";
@@ -14,7 +15,7 @@ import { TapHoldGesture } from "./shared/gestures";
 import { runHaAction, navigateTo } from "./shared/actions";
 import { openEntityDetail } from "./shared/entity-detail";
 import { hassChangeMatters } from "./shared/should-update";
-import { localize } from "./localize";
+import { TRANSLATIONS_LOADED_EVENT, localize } from "./localize";
 
 // An M3 badge (#86): Home Assistant's badges — the pills along the top of a
 // view — in the suite's look. Material 3 Expressive, held still: a frosted
@@ -48,7 +49,7 @@ export class M3Badge extends LitElement {
   private _gestures = new TapHoldGesture();
 
   public static async getConfigElement(): Promise<HTMLElement> {
-    await import("./m3-badge-editor");
+    await loadEditor(() => import("./m3-badge-editor"));
     return document.createElement("m3-badge-editor");
   }
 
@@ -65,8 +66,16 @@ export class M3Badge extends LitElement {
     this._config = config;
   }
 
+  private readonly _onTranslations = (): void => this.requestUpdate();
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    window.addEventListener(TRANSLATIONS_LOADED_EVENT, this._onTranslations);
+  }
+
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.removeEventListener(TRANSLATIONS_LOADED_EVENT, this._onTranslations);
     this._gestures.cancel();
   }
 

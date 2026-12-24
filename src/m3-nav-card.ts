@@ -4,6 +4,7 @@ import { safeImageUrl } from "./shared/css-safe";
 import { loadNavTemplate } from "./shared/nav-template";
 import type { PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HaActionConfig,
   HomeAssistant,
@@ -594,7 +595,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
   private _lastScrollY = 0;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-nav-card-editor");
+    await loadEditor(() => import("./m3-nav-card-editor"));
     return document.createElement(
       "m3-nav-card-editor",
     ) as unknown as LovelaceCardEditor;

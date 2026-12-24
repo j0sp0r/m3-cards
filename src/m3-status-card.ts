@@ -3,6 +3,7 @@ import { iconWell } from "./shared/icon-well";
 import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HaActionConfig,
   HomeAssistant,
@@ -180,7 +181,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
   private _lastValues = new Map<string, string>();
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-status-card-editor");
+    await loadEditor(() => import("./m3-status-card-editor"));
     return document.createElement(
       "m3-status-card-editor",
     ) as unknown as LovelaceCardEditor;

@@ -1,6 +1,7 @@
 import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import type { TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   CornerRadiusConfig,
   HomeAssistant,
@@ -78,7 +79,7 @@ export class M3SearchCard extends TemplatedCard(LitElement) implements LovelaceC
   private _pressTimer?: number;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-search-card-editor");
+    await loadEditor(() => import("./m3-search-card-editor"));
     return document.createElement("m3-search-card-editor") as unknown as LovelaceCardEditor;
   }
 

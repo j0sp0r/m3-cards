@@ -3,6 +3,7 @@ import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 import type {
   HomeAssistant,
@@ -173,7 +174,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-light-card-editor");
+    await loadEditor(() => import("./m3-light-card-editor"));
     return document.createElement("m3-light-card-editor") as unknown as LovelaceCardEditor;
   }
 

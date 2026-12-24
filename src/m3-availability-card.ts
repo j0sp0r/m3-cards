@@ -4,6 +4,7 @@ import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { repeat } from "lit/directives/repeat.js";
 import type {
   HomeAssistant,
@@ -138,7 +139,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-availability-card-editor");
+    await loadEditor(() => import("./m3-availability-card-editor"));
     return document.createElement("m3-availability-card-editor") as unknown as LovelaceCardEditor;
   }
 

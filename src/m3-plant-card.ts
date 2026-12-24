@@ -3,6 +3,7 @@ import { TINT } from "./shared/tokens";
 import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { repeat } from "lit/directives/repeat.js";
 import type {
   HaActionConfig,
@@ -131,7 +132,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-plant-card-editor");
+    await loadEditor(() => import("./m3-plant-card-editor"));
     return document.createElement("m3-plant-card-editor") as unknown as LovelaceCardEditor;
   }
 

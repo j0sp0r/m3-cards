@@ -1,6 +1,7 @@
 import { spring } from "./shared/motion";
 import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type { DetailStat, HomeAssistant, HassEntity, LovelaceCard, LovelaceCardEditor, M3DetailCardConfig } from "./types";
 import {
   CARD_VERSION,
@@ -238,7 +239,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-detail-card-editor");
+    await loadEditor(() => import("./m3-detail-card-editor"));
     return document.createElement("m3-detail-card-editor") as unknown as LovelaceCardEditor;
   }
 

@@ -2,6 +2,7 @@ import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues } f
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HaActionConfig,
   HomeAssistant,
@@ -223,7 +224,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   private _mapTimerMs = 0;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-vacuum-card-editor");
+    await loadEditor(() => import("./m3-vacuum-card-editor"));
     return document.createElement("m3-vacuum-card-editor") as unknown as LovelaceCardEditor;
   }
 

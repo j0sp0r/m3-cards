@@ -2,6 +2,7 @@ import { TINT } from "./shared/tokens";
 import { iconWellsOff } from "./shared/icon-well";
 import { LitElement, html, css, nothing, type PropertyValues, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3ButtonCardConfig,
@@ -110,7 +111,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
   private _iconLastTap = 0;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-button-card-editor");
+    await loadEditor(() => import("./m3-button-card-editor"));
     return document.createElement(
       "m3-button-card-editor",
     ) as unknown as LovelaceCardEditor;

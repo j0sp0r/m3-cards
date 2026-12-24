@@ -1,6 +1,7 @@
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { repeat } from "lit/directives/repeat.js";
 import type {
   HomeAssistant,
@@ -163,7 +164,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
   private _fetchInFlight = false;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-cost-card-editor");
+    await loadEditor(() => import("./m3-cost-card-editor"));
     return document.createElement("m3-cost-card-editor") as unknown as LovelaceCardEditor;
   }
 

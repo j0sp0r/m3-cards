@@ -4,6 +4,7 @@ import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { CardFold } from "./shared/card-fold";
 import { stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { classMap } from "lit/directives/class-map.js";
 import { styleMap } from "lit/directives/style-map.js";
 import type {
@@ -191,7 +192,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-remote-card-editor");
+    await loadEditor(() => import("./m3-remote-card-editor"));
     return document.createElement("m3-remote-card-editor") as unknown as LovelaceCardEditor;
   }
 

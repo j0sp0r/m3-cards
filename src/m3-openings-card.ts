@@ -4,6 +4,7 @@ import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HaActionConfig,
   HassEntity,
@@ -125,7 +126,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
   });
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-openings-card-editor");
+    await loadEditor(() => import("./m3-openings-card-editor"));
     return document.createElement("m3-openings-card-editor") as unknown as LovelaceCardEditor;
   }
 

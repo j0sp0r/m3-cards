@@ -1,6 +1,7 @@
 import { LitElement, html, svg, css, nothing, unsafeCSS } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   ClockShape,
   ClockStyle,
@@ -155,7 +156,7 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _lastFrame = 0;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-clock-card-editor");
+    await loadEditor(() => import("./m3-clock-card-editor"));
     return document.createElement("m3-clock-card-editor") as unknown as LovelaceCardEditor;
   }
 

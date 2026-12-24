@@ -3,6 +3,7 @@ import { spring } from "./shared/motion";
 import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import type { PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -87,7 +88,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
   private _hidden: HTMLElement[] = [];
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-heading-card-editor");
+    await loadEditor(() => import("./m3-heading-card-editor"));
     return document.createElement(
       "m3-heading-card-editor",
     ) as unknown as LovelaceCardEditor;

@@ -5,6 +5,7 @@ import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { CardFold } from "./shared/card-fold";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { customElement, property, state, query } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 import type {
   HomeAssistant,
@@ -196,7 +197,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-humidifier-card-editor");
+    await loadEditor(() => import("./m3-humidifier-card-editor"));
     return document.createElement("m3-humidifier-card-editor") as unknown as LovelaceCardEditor;
   }
 

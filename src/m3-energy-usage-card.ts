@@ -1,6 +1,7 @@
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { keyed } from "lit/directives/keyed.js";
 import type {
   EnergyUsagePeriodKind,
@@ -113,7 +114,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-energy-usage-card-editor");
+    await loadEditor(() => import("./m3-energy-usage-card-editor"));
     return document.createElement("m3-energy-usage-card-editor") as unknown as LovelaceCardEditor;
   }
 

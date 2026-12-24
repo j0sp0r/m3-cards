@@ -4,6 +4,7 @@ import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -123,7 +124,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-tariff-card-editor");
+    await loadEditor(() => import("./m3-tariff-card-editor"));
     return document.createElement("m3-tariff-card-editor") as unknown as LovelaceCardEditor;
   }
 

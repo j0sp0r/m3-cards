@@ -3,6 +3,7 @@ import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HaActionConfig,
   HomeAssistant,
@@ -150,7 +151,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
   });
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-checkin-card-editor");
+    await loadEditor(() => import("./m3-checkin-card-editor"));
     return document.createElement("m3-checkin-card-editor") as unknown as LovelaceCardEditor;
   }
 

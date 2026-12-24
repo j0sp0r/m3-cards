@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   LovelaceCard,
@@ -77,7 +78,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
   private readonly _ticker = new VisibleTicker(this, (now) => this._onTick(now));
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-departures-card-editor");
+    await loadEditor(() => import("./m3-departures-card-editor"));
     return document.createElement("m3-departures-card-editor") as unknown as LovelaceCardEditor;
   }
 

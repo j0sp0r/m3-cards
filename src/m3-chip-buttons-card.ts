@@ -1,6 +1,7 @@
 import { localizeConfigError } from "./localize";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3ChipButtonsCardConfig,
@@ -43,7 +44,7 @@ export class M3ChipButtonsCard extends TemplatedCard(LitElement) implements Love
   private _gestures = new TapHoldGesture();
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-chip-buttons-card-editor");
+    await loadEditor(() => import("./m3-chip-buttons-card-editor"));
     return document.createElement(
       "m3-chip-buttons-card-editor",
     ) as unknown as LovelaceCardEditor;

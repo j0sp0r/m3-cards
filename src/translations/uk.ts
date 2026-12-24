@@ -1,6 +1,7 @@
 import type { CustomTranslations } from "../localize";
 
 const uk: CustomTranslations = {
+  common_editor_load_failed: "M3 Cards оновлено. Перезавантажте сторінку, щоб відкрити редактор.",
   departures_in_duration: "Через {duration}",
   departures_leave_in_duration: "Виходити через {duration}",
   departures_walk_duration: "{duration} пішки",

@@ -12,6 +12,7 @@ import {
   type TemplateResult,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3ClimateCardConfig,
@@ -132,7 +133,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
   });
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./editor");
+    await loadEditor(() => import("./editor"));
     return document.createElement(
       "m3-climate-card-editor",
     ) as unknown as LovelaceCardEditor;

@@ -1,6 +1,7 @@
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
   M3TimeCardConfig,
@@ -133,7 +134,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
   private _wheelTimers = new Map<Field, number>();
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-time-card-editor");
+    await loadEditor(() => import("./m3-time-card-editor"));
     return document.createElement("m3-time-card-editor") as unknown as LovelaceCardEditor;
   }
 

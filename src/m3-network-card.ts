@@ -5,6 +5,7 @@ import { ShowMoreMotion } from "./shared/show-more";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { loadEditor } from "./shared/load-editor";
 import { repeat } from "lit/directives/repeat.js";
 import type {
   HomeAssistant,
@@ -150,7 +151,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
-    await import("./m3-network-card-editor");
+    await loadEditor(() => import("./m3-network-card-editor"));
     return document.createElement("m3-network-card-editor") as unknown as LovelaceCardEditor;
   }
 

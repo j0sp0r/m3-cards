@@ -7,6 +7,7 @@ import type { TranslationKey } from "../localize";
 // the English table and forgotten here is a compile error, not an English
 // string in the middle of a Chinese screen.
 const zh: Record<TranslationKey, string> = {
+  common_editor_load_failed: "M3 Cards 已更新。请重新加载页面以打开编辑器。",
   departures_in_duration: "{duration}后",
   departures_leave_in_duration: "{duration}后出发",
   departures_walk_duration: "步行{duration}",
