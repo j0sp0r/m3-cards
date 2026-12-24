@@ -23,7 +23,7 @@ const merge = (...maps: PickerDescriptions[]): PickerDescriptions => new Map(map
 const cardHalves: Record<Exclude<Lang, "en">, () => Promise<CardHalf>> = {
   de: async () => {
     const [t, d] = await Promise.all([import("./de?card"), import("./de-card-descriptions")]);
-    return { strings: t.default, descriptions: d.germanCardDescriptions };
+    return { strings: t.default, descriptions: merge(d.germanCardDescriptions, d.germanBadgeDescriptions) };
   },
   fr: async () => {
     const [t, d] = await Promise.all([import("./fr?card"), import("./fr-card-descriptions")]);
@@ -31,15 +31,15 @@ const cardHalves: Record<Exclude<Lang, "en">, () => Promise<CardHalf>> = {
   },
   "nl-BE": async () => {
     const [t, d] = await Promise.all([import("./nl-be?card"), import("./nl-be-card-descriptions")]);
-    return { strings: t.default, descriptions: d.dutchBeCardDescriptions };
+    return { strings: t.default, descriptions: merge(d.dutchBeCardDescriptions, d.dutchBeBadgeDescriptions) };
   },
   pl: async () => {
     const [t, d] = await Promise.all([import("./pl?card"), import("./pl-card-descriptions")]);
-    return { strings: t.default, descriptions: d.polishCardDescriptions };
+    return { strings: t.default, descriptions: merge(d.polishCardDescriptions, d.polishBadgeDescriptions) };
   },
   "pt-PT": async () => {
     const [t, d] = await Promise.all([import("./pt-pt?card"), import("./pt-pt-card-descriptions")]);
-    return { strings: t.default, descriptions: d.portuguesePtCardDescriptions };
+    return { strings: t.default, descriptions: merge(d.portuguesePtCardDescriptions, d.portuguesePtBadgeDescriptions) };
   },
   uk: async () => {
     const [t, d] = await Promise.all([import("./uk?card"), import("./uk-card-descriptions")]);

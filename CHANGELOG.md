@@ -235,6 +235,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **The card picker describes every card in German.** 28 of them still had
+  their English text.
 - **Nav card: the round button's menu vanished at once on closing** instead of
   folding back, and Escape left the keyboard focus on an entry no longer
   there.

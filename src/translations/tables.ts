@@ -1,15 +1,15 @@
 import type { CustomTranslations } from "../localize";
 import de from "./de";
-import { germanCardDescriptions } from "./de-card-descriptions";
+import { germanBadgeDescriptions, germanCardDescriptions } from "./de-card-descriptions";
 import en from "./en";
 import fr from "./fr";
 import { frenchBadgeDescriptions, frenchCardDescriptions } from "./fr-card-descriptions";
 import nlBe from "./nl-be";
-import { dutchBeCardDescriptions } from "./nl-be-card-descriptions";
+import { dutchBeBadgeDescriptions, dutchBeCardDescriptions } from "./nl-be-card-descriptions";
 import pl from "./pl";
-import { polishCardDescriptions } from "./pl-card-descriptions";
+import { polishBadgeDescriptions, polishCardDescriptions } from "./pl-card-descriptions";
 import ptPt from "./pt-pt";
-import { portuguesePtCardDescriptions } from "./pt-pt-card-descriptions";
+import { portuguesePtBadgeDescriptions, portuguesePtCardDescriptions } from "./pt-pt-card-descriptions";
 import { TRANSLATIONS_LOADED_EVENT, type Lang } from "./resolve-lang";
 import uk from "./uk";
 import { ukrainianBadgeDescriptions, ukrainianCardDescriptions } from "./uk-card-descriptions";
@@ -29,11 +29,11 @@ export type PickerDescriptions = ReadonlyMap<string, string>;
 export const tables: Partial<Record<Lang, CustomTranslations>> = { de, en, fr, "nl-BE": nlBe, pl, "pt-PT": ptPt, uk, zh };
 
 export const pickerDescriptions: Partial<Record<Lang, PickerDescriptions>> = {
-  de: germanCardDescriptions,
+  de: new Map([...germanCardDescriptions, ...germanBadgeDescriptions]),
   fr: new Map([...frenchCardDescriptions, ...frenchBadgeDescriptions]),
-  "nl-BE": dutchBeCardDescriptions,
-  pl: polishCardDescriptions,
-  "pt-PT": portuguesePtCardDescriptions,
+  "nl-BE": new Map([...dutchBeCardDescriptions, ...dutchBeBadgeDescriptions]),
+  pl: new Map([...polishCardDescriptions, ...polishBadgeDescriptions]),
+  "pt-PT": new Map([...portuguesePtCardDescriptions, ...portuguesePtBadgeDescriptions]),
   uk: new Map([...ukrainianCardDescriptions, ...ukrainianBadgeDescriptions]),
   zh: chineseCardDescriptions,
 };

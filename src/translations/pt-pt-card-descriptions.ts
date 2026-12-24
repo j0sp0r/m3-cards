@@ -70,3 +70,7 @@ export const portuguesePtCardDescriptions = new Map([
   ["m3-waste-card", "Calendário de recolha de resíduos para as próximas duas semanas, com lembretes."],
   ["m3-weather-card", "Curva de temperatura, barras de precipitação e marcação do nascer e do pôr do sol."],
 ]);
+
+export const portuguesePtBadgeDescriptions = new Map<string, string>([
+  ["m3-badge", "Uma entidade como emblema Material 3 Expressive: cápsula de vidro fosco, fundo do ícone em tom suave, nome por cima do valor."],
+]);

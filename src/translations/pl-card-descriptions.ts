@@ -72,3 +72,7 @@ export const polishCardDescriptions = new Map([
   ["m3-waste-card", "Harmonogram wywozu odpadów na dwa tygodnie, z trybem przypomnień i oznaczeniem wystawionego pojemnika."],
   ["m3-weather-card", "Karta pogody z prognozą godzinową, krzywą temperatury, opadami i prognozą na kolejne dni."],
 ]);
+
+export const polishBadgeDescriptions = new Map<string, string>([
+  ["m3-badge", "Encja jako odznaka Material 3 Expressive: pastylka z efektem matowego szkła, barwione pole ikony, nazwa nad wartością."],
+]);

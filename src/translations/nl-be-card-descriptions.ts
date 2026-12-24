@@ -70,3 +70,7 @@ export const dutchBeCardDescriptions = new Map([
   ["m3-waste-card", "Afvalkalender met overzicht van twee weken, herinneringsmodus en aanduiding wanneer de bak buiten staat."],
   ["m3-weather-card", "Weerkaart met uurlijkse prognose, temperatuurcurve, neerslagbalken en meerdaagse voorspelling."],
 ]);
+
+export const dutchBeBadgeDescriptions = new Map<string, string>([
+  ["m3-badge", "Een entiteit als Material 3 Expressive-badge: pil van matglas, getint pictogramvlak, naam boven de waarde."],
+]);
