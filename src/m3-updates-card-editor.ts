@@ -1,3 +1,4 @@
+import { communityStoreLabel } from "./shared/community-store";
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3UpdatesCardConfig, UpdateGroup } from "./types";
@@ -73,6 +74,10 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
   public setConfig(config: M3UpdatesCardConfig): void {
     this._config = config;
     this._appearance = initAppearanceState(config, DEFAULT_UPDATES_RADIUS);
+  }
+
+  private _groupLabel(group: UpdateGroup): string {
+    return this._t(group === "hacs" ? communityStoreLabel(this.hass) : GROUP_LABEL_KEYS[group]);
   }
 
   private get _language(): string {
@@ -252,7 +257,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
   private _groupOptions(): { value: string; label: string }[] {
     return UPDATES_GROUP_ORDER.map((g) => ({
       value: g,
-      label: this._t(GROUP_LABEL_KEYS[g as UpdateGroup]),
+      label: this._groupLabel(g as UpdateGroup),
     }));
   }
 
@@ -548,7 +553,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
                 (g, i) => html`
                   <div class="order-row">
                     <span class="order-index">${i + 1}</span>
-                    <span class="order-name">${this._t(GROUP_LABEL_KEYS[g])}</span>
+                    <span class="order-name">${this._groupLabel(g)}</span>
                     <button
                       class="order-btn"
                       ?disabled=${i === 0}

@@ -65,7 +65,7 @@ export const chineseCardDescriptions = new Map([
   ["m3-timer-card", "定时器列表里的计时器，如语音助手的：剩余时间、波浪进度、暂停、+1 分钟与取消。"],
   ["m3-todo-card", "购物与待办清单：快速添加、勾选带变形动画、已完成区可折叠。"],
   ["m3-top-consumers-card", "把能源仪表盘中耗电最多的单个设备排成榜单。"],
-  ["m3-updates-card", "所有可用更新（Core、OS、Supervisor、加载项、HACS、固件）各自状态与安装按钮。"],
+  ["m3-updates-card", "所有可用更新（Core、OS、Supervisor、加载项、Marketplace、固件）各自状态与安装按钮。"],
   ["m3-vacuum-card", "扫地机控制面：状态、电量、启停与吸力，并自动发现设备伴随实体，为 Roborock 打造。"],
   ["m3-vacuum-maintenance-card", "扫地机的耗材计数、基站操作与累计数据，全部从扫地机实体自动发现，含基站设备。"],
   ["m3-vehicle-card", "一辆车：电量或油量、续航、门锁、位置、告警与操作，适配任意集成。"],

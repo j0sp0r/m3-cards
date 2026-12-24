@@ -12,6 +12,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   peak such as a heat pump's start keeps its full height; `strong` leaves the
   trend. Without it nothing changes (#208).
 
+### Fixed
+
+- **Updates card: updates from the Marketplace** are a group of their own again.
+  Since Home Assistant 2026.11, where HACS became the Marketplace, they were
+  listed as firmware and had no install button. In the config the group is still
+  called `hacs`.
+
 ## [3.0.0-beta.1] – 2026-12-24
 
 ### Added

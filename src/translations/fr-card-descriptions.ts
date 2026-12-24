@@ -65,7 +65,7 @@ export const frenchCardDescriptions = new Map([
   ["m3-timer-card", "Les minuteurs d'une liste de minuteurs (Home Assistant 2026.12), comme ceux d'un assistant vocal : temps restant, barre de progression ondulée, pause, +1 min et annulation."],
   ["m3-todo-card", "Listes de courses et de tâches : ajout rapide, cochage avec animation de transformation et section repliable des éléments terminés."],
   ["m3-top-consumers-card", "Les plus gros consommateurs individuels du tableau de bord Énergie, classés par ordre décroissant."],
-  ["m3-updates-card", "Toutes les mises à jour disponibles (Core, OS, Supervisor, modules complémentaires, HACS, micrologiciels) avec ligne d'état et boutons d'installation."],
+  ["m3-updates-card", "Toutes les mises à jour disponibles (Core, OS, Supervisor, modules complémentaires, Marketplace, micrologiciels) avec ligne d'état et boutons d'installation."],
   ["m3-vacuum-card", "Une interface de commande Material 3 pour aspirateur robot : état, batterie, démarrage/pause et aspiration, avec toutes les entités associées détectées sur l'appareil. Conçue pour Roborock, compatible avec toute entité vacuum."],
   ["m3-vacuum-maintenance-card", "Compteurs d'usure, actions de la station et totaux cumulés d'un aspirateur robot. Tout est détecté à partir de l'entité vacuum, y compris l'appareil de la station."],
   ["m3-vehicle-card", "Une voiture — batterie ou réservoir, autonomie, verrouillage, position, alertes et actions — pour toute intégration."],

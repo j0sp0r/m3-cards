@@ -65,7 +65,7 @@ export const germanCardDescriptions = new Map<string, string>([
   ["m3-timer-card", "Die Timer einer Timer-Liste (Home Assistant 2026.12), etwa eines Sprachassistenten: Restzeit, wellenförmiger Fortschrittsbalken, Pause, +1 Min. und Abbrechen."],
   ["m3-todo-card", "Einkaufs- und Aufgabenlisten im Material-3-Design: schnelles Hinzufügen, Abhaken mit Morph-Animation und ein Aufklappbereich für Erledigtes."],
   ["m3-top-consumers-card", "Ein Material-3-Ranking der größten Einzelverbraucher aus dem Energie-Dashboard."],
-  ["m3-updates-card", "Übersicht aller verfügbaren Updates (Core, OS, Supervisor, Add-ons, HACS, Firmware) mit Statuszeile und Install-Buttons."],
+  ["m3-updates-card", "Übersicht aller verfügbaren Updates (Core, OS, Supervisor, Add-ons, Marketplace, Firmware) mit Statuszeile und Install-Buttons."],
   ["m3-vacuum-card", "Eine Material-3-Steuerung für Saugroboter: Zustand, Akku, Start/Pause und Saugstufe, mit allen zugehörigen Entitäten, die am Gerät gefunden werden. Für Roborock gebaut, mit jeder vacuum-Entität nutzbar."],
   ["m3-vacuum-maintenance-card", "Verschleißanzeigen, Aktionen der Station und Gesamtwerte eines Saugroboters. Alles wird über die vacuum-Entität gefunden, auch das eigene Gerät der Station."],
   ["m3-vehicle-card", "Ein Auto — Akku oder Tank, Reichweite, Verriegelung, Standort, Warnungen und Aktionen — für jede Integration."],

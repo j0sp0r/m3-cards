@@ -64,7 +64,7 @@ export const portuguesePtCardDescriptions = new Map([
   ["m3-time-card", "Seletor de hora para um auxiliar de data e hora."],
   ["m3-todo-card", "Listas de compras e de tarefas, com botões para adicionar itens rapidamente."],
   ["m3-top-consumers-card", "Classificação dos maiores consumidores de energia, por kWh ou por custo."],
-  ["m3-updates-card", "Atualizações disponíveis do Home Assistant, sistema operativo, extras, HACS e firmware."],
+  ["m3-updates-card", "Atualizações disponíveis do Home Assistant, sistema operativo, extras, Marketplace e firmware."],
   ["m3-vacuum-card", "Estado, bateria, início, pausa e potência de sucção de um aspirador robô, com deteção das entidades do dispositivo."],
   ["m3-vacuum-maintenance-card", "Histórico de limpeza, desgaste das peças de um aspirador robô e funções da base."],
   ["m3-vehicle-card", "Estado de carga ou combustível, autonomia, trancamento, localização, alertas e ações para um veículo."],

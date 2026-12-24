@@ -3,14 +3,14 @@ title: M3 Updates Card
 type: m3-updates-card
 category: system
 display: Updates
-summary: Every available update (core, OS, add-ons, HACS, firmware)
+summary: Every available update (core, OS, add-ons, Marketplace, firmware)
 table_order: 1
 section_order: 19
 ---
 
 Every available update in one tile: the status in the header, dedicated boxes
 for core/operating system/supervisor with the version jump and an install button,
-rows for add-ons, HACS and firmware, plus an expander for everything that is
+rows for add-ons, the Marketplace (HACS before 2026.11) and firmware, plus an expander for everything that is
 already up to date.
 
 <img src="../images/updates-card.png" alt="M3 Updates Card" width="440">
@@ -139,7 +139,7 @@ Rather than sitting on a frozen banner, the card then shows "Disconnected —
 | `notify_title` / `notify_message` | string | – | Custom title/message, empty = built-in text |
 | `name` / `icon` | string | "Updates" / `mdi:package-up` | Header |
 | `ok_color` / `update_color` | string | `#81c784` / `#85b7eb` | Status colors |
-| `addon_color` / `hacs_color` / `firmware_color` / `remote_color` | string | see above | Row type colors |
+| `addon_color` / `hacs_color` / `firmware_color` / `remote_color` | string | see above | Row type colors; `hacs_color` is the Marketplace's |
 | `accent_opacity` | number | `14` | Banner tint strength in percent |
 | `text_color` / `secondary_text_color` | string | theme default | Name / secondary text |
 | `card_background` | string | glass/solid background | Card background |

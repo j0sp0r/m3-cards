@@ -56,6 +56,7 @@ import { ArmGuard } from "./shared/arm-guard";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, foregroundOn, foregroundVars, foregroundColor } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
+import { communityStoreLabel } from "./shared/community-store";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey, clickOnKey } from "./shared/a11y";
 import { localize, type TranslationKey, localizeCount } from "./localize";
@@ -91,6 +92,8 @@ interface UpdateRow {
 // "home_assistant_core" alone would render two indistinguishable core boxes.
 const PLATFORM_GROUPS: Record<string, UpdateGroup> = {
   hacs: "hacs",
+  // HACS since Home Assistant 2026.11; the group keeps its name in the config.
+  marketplace: "hacs",
   remote_homeassistant: "remote",
 };
 
@@ -272,7 +275,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       for (const [re, group] of CORE_PATTERNS) if (re.test(entityId)) return group;
       if (platform === "hassio") return "addon";
     }
-    // Everything else that isn't the supervisor or HACS is device firmware —
+    // Everything else that isn't the supervisor or the Marketplace is device firmware —
     // including integrations that never set device_class (e.g. tapo_control).
     if (platform) return "firmware";
     return st.attributes.device_class === "firmware" ? "firmware" : "other";
@@ -409,6 +412,10 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       default:
         return c?.update_color ? resolveThemeColor(c.update_color) : UPDATES_COLOR_AVAILABLE;
     }
+  }
+
+  private _groupLabel(group: UpdateGroup): string {
+    return this._t(group === "hacs" ? communityStoreLabel(this.hass) : GROUP_LABELS[group]);
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
@@ -701,7 +708,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       >
         <ha-icon class="off-icon" icon="mdi:cloud-off-outline"></ha-icon>
         <span class="compact-name">${row.name}</span>
-        <span class="compact-version">${this._t(GROUP_LABELS[row.group])}</span>
+        <span class="compact-version">${this._groupLabel(row.group)}</span>
       </div>
     `;
   }
@@ -719,7 +726,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         </div>
         <div class="core-text">
           <div class="core-title">
-            ${this._t(GROUP_LABELS[row.group])}
+            ${this._groupLabel(row.group)}
             ${row.autoUpdate
               ? html`<ha-icon class="auto" icon="mdi:autorenew" title=${this._t("updates_auto_update")}></ha-icon>`
               : nothing}
@@ -788,7 +795,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         <div class="row-text">
           <div class="row-name">${row.name}</div>
           <div class="row-type">
-            ${this._t(GROUP_LABELS[row.group])}
+            ${this._groupLabel(row.group)}
             ${row.autoUpdate ? html`· <ha-icon class="auto" icon="mdi:autorenew"></ha-icon>` : nothing}
             ${readOnly ? html`· ${this._t("updates_readonly")}` : nothing}
             ${isSkipped ? html`· ${this._t("updates_skipped")}` : nothing}
@@ -1409,7 +1416,7 @@ windowWithCards.customCards.push({
   type: "m3-updates-card",
   name: "M3 Updates Card",
   description:
-    "Every available update (Core, OS, Supervisor, add-ons, HACS, firmware) with a status line and install buttons.",
+    "Every available update (Core, OS, Supervisor, add-ons, Marketplace, firmware) with a status line and install buttons.",
   // false: this card reads the entity registry over the websocket and scans
   // every update entity in the house. HA's card-picker preview would run
   // both just to draw a thumbnail. See m3-battery-card.ts.

@@ -66,7 +66,7 @@ export const polishCardDescriptions = new Map([
   ["m3-time-card", "Wybór godziny dla pomocnika input_datetime z przyciskami plus i minus oraz przyciskiem zatwierdzenia."],
   ["m3-todo-card", "Listy zadań i zakupów z szybkim dodawaniem, animowanym odhaczaniem i zwijaną listą wykonanych."],
   ["m3-top-consumers-card", "Ranking największych odbiorców energii na podstawie panelu energii."],
-  ["m3-updates-card", "Dostępne aktualizacje Home Assistant Core, OS, Supervisora, dodatków, HACS i firmware z przyciskami instalacji."],
+  ["m3-updates-card", "Dostępne aktualizacje Home Assistant Core, OS, Supervisora, dodatków, Marketplace i firmware z przyciskami instalacji."],
   ["m3-vacuum-card", "Obsługa robota sprzątającego: stan, bateria, start, pauza i moc ssania z automatycznym wykrywaniem encji."],
   ["m3-vacuum-maintenance-card", "Zużycie części, akcje stacji dokującej i statystyki sprzątania robota."],
   ["m3-vehicle-card", "Naładowanie lub paliwo, zasięg, zamek, lokalizacja, alerty i akcje dla Twojego samochodu."],

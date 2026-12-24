@@ -64,7 +64,7 @@ export const dutchBeCardDescriptions = new Map([
   ["m3-time-card", "Tijdskiezer voor een input_datetime-helper met plus- en minknoppen en bevestigingsknop."],
   ["m3-todo-card", "Taken- en boodschappenlijsten met snelle toevoegchips, geanimeerde vinkjes en inklapbare voltooide items."],
   ["m3-top-consumers-card", "Ranglijst van de grootste stroomverbruikers op basis van het energiedashboard."],
-  ["m3-updates-card", "Beschikbare updates voor Home Assistant Core, OS, Supervisor, add-ons, HACS en firmware met installatieknoppen."],
+  ["m3-updates-card", "Beschikbare updates voor Home Assistant Core, OS, Supervisor, add-ons, Marketplace en firmware met installatieknoppen."],
   ["m3-vacuum-card", "Bediening van een robotstofzuiger: status, batterij, starten, pauzeren en zuigkracht met automatische detectie van entiteiten."],
   ["m3-vacuum-maintenance-card", "Slijtage van onderdelen, acties van het basisstation en schoonmaakstatistieken van je robotstofzuiger."],
   ["m3-vehicle-card", "Lading of brandstof, rijbereik, slotstatus, locatie, meldingen en acties voor je wagen."],
