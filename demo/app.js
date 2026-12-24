@@ -369,6 +369,12 @@ function views() {
           { type: "custom:m3-light-card", entity: "light.hallway", hide_handle_when_off: true, variant: "hide_handle_when_off" },
           { type: "custom:m3-humidifier-card", entity: "humidifier.bathroom", variant: t("no modes: Off and On", "ohne Modi: Aus und An") },
         ]],
+        [t("Sliders and buttons", "Regler und Knöpfe"), [
+          ...["expressive", "expressive_wide"].map((wave_style) => ({ type: "custom:m3-light-card", entity: "light.floor_lamp", wave_style, variant: `wave_style: ${wave_style}` })),
+          ...["expressive", "expressive_wide"].map((volume_style) => ({ type: "custom:m3-media-card", entity: "media_player.living_room", volume_only: true, volume_style, variant: `volume_style: ${volume_style}` })),
+          ...["connected", "grow"].map((mode_buttons) => ({ type: "custom:m3-climate-card", entity: "climate.living_room", mode_buttons, variant: `mode_buttons: ${mode_buttons}` })),
+          { type: "custom:m3-vacuum-card", entity: "vacuum.robo", start_button: "split", rooms: ["kitchen", "living_room", "hallway"], show_rooms: false, variant: "start_button: split" },
+        ]],
         [t("Compact sizes", "Kompakte Größen"), ["row", "tile", "pill"].flatMap((size) => [
           { type: "custom:m3-humidifier-card", entity: "humidifier.bathroom", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { type: "custom:m3-printer-card", entity: "sensor.printer_status", progress_entity: "sensor.printer_progress", remaining_entity: "sensor.printer_remaining",

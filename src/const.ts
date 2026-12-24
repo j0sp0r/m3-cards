@@ -999,6 +999,9 @@ export const MEDIA_COMPACT_BAR_HEIGHT = 4;
 // keeps the card roughly half the height of `full`, while keeping viewBox ===
 // CSS height so the slider end-dot stays circular.
 export const MEDIA_COMPACT_VOLUME_HEIGHT = 32;
+/** `volume_style: expressive_wide`: the row takes the 40px track's 52px handle. */
+export const MEDIA_VOLUME_WIDE_HEIGHT = 52;
+export const MEDIA_COMPACT_VOLUME_WIDE_HEIGHT = 36;
 export const MEDIA_COMPACT_MUTE_RADIUS_ACTIVE = RADIUS.squircle32;
 export const DEFAULT_MEDIA_COMPACT_BUTTONS = ["previous", "play", "next", "browse"] as const;
 export const DEFAULT_MEDIA_MINI_BUTTONS = ["play", "next", "browse"] as const;
@@ -2562,6 +2565,12 @@ export const VACUUM_PRIMARY_RADIUS = 16;
 /** Pausing morphs the button rounder — the shape says "held", not "stopped". */
 export const VACUUM_PRIMARY_RADIUS_PAUSED = 28;
 export const VACUUM_SECONDARY_WIDTH = 60;
+/** `start_button: split`: Start and its arrow, one shape with a 3px seam. */
+export const VACUUM_SPLIT_MORE_WIDTH = 56;
+export const VACUUM_SPLIT_RADIUS_OUTER = 28;
+export const VACUUM_SPLIT_RADIUS_INNER = 8;
+/** A room with no icon in Home Assistant: the one Home Assistant shows itself. */
+export const VACUUM_ROOM_ICON = "mdi:texture-box";
 export const VACUUM_SECONDARY_RADIUS = 28;
 export const VACUUM_SECONDARY_TINT = TINT.subtle;
 /** How far the primary button dims while it is showing a state the vacuum has

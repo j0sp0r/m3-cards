@@ -1,3 +1,4 @@
+import { sliderStyleField } from "./shared/control-style-editor";
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3LightCardConfig, LightSceneConfig } from "./types";
@@ -51,18 +52,7 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
       { name: "hold_action", selector: { ui_action: {} } },
       { name: "use_light_color", selector: { boolean: {} } },
       { name: "shape_by_state", selector: { boolean: {} } },
-      {
-        name: "wave_style",
-        selector: {
-          select: {
-            mode: "dropdown",
-            options: [
-              { value: "wavy", label: this._t("editor_light_wave_style_wavy") },
-              { value: "flat", label: this._t("editor_light_wave_style_flat") },
-            ],
-          },
-        },
-      },
+      ...(this._config?.show_slider === false ? [] : [sliderStyleField("wave_style", this._language)]),
     ];
   }
 
@@ -134,7 +124,7 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
       transition: "editor_light_transition",
       update_on_release: "editor_light_update_on_release",
       use_light_color: "editor_light_use_light_color",
-      wave_style: "editor_light_wave_style",
+      wave_style: "editor_cover_slider_style",
       show_color_temp: "editor_light_show_color_temp",
       color_temp_style: "editor_light_color_temp_style",
       warm: "editor_light_color_temp_warm",

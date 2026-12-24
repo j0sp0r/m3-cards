@@ -6,6 +6,7 @@ import type { CollapseMemory } from "./shared/collapse-state";
 import type { CompactSizeConfig } from "./shared/compact-card";
 import type { StateShapeConfig } from "./shared/state-shape";
 import type { CardFoldConfig } from "./shared/card-fold";
+import type { ModeButtonsStyle } from "./shared/mode-buttons";
 /** The fold options a card that folds through CardFold adds to its config. */
 type CardFold = Omit<CardFoldConfig, "animation" | "accent_color">;
 import type { AlarmMode, AlarmModeConfig } from "./shared/alarm";
@@ -154,6 +155,8 @@ export interface M3ClimateCardConfig extends DetailModeConfig, StateShapeConfig,
   minus_opacity?: number;
   glass_background?: boolean;
   preset_style?: "chip" | "pill";
+  /** Style `tiles` only: the shape of the mode and fan rows. @default separate */
+  mode_buttons?: ModeButtonsStyle;
   temperature_chip_placement?: "info_row" | "header";
   hidden_modes?: string[];
   /** Style `expressive` only: show the text labels on the mode / preset
@@ -886,9 +889,14 @@ export interface M3CostCardConfig extends PricingConfig, NotifyConfigBase, Detai
  */
 export type WaveStyle = "wavy" | "flat";
 
-/** Historical name for {@link WaveStyle}, kept so existing configs and imports
- *  keep resolving. */
-export type LightWaveStyle = WaveStyle;
+/**
+ * A slider's look on the light and media cards: the wave shapes, or M3
+ * Expressive's track cut open at a straight handle — 16px, or 40px with an
+ * icon in it.
+ */
+export type SliderStyle = WaveStyle | "expressive" | "expressive_wide";
+
+export type LightWaveStyle = SliderStyle;
 export type LightColorTempStyle = "presets" | "slider";
 
 export interface LightColorTempPresets {
@@ -1173,6 +1181,12 @@ export interface M3VacuumCardConfig extends VacuumEntityOverrides, NotifyConfigB
    * second one into a toggle for the room chips rather than a service call.
    */
   secondary_actions?: VacuumSecondaryAction[];
+  /**
+   * `split` puts an arrow beside Start that opens a menu: the `rooms`, one tap
+   * each, the cleaning modes not set right now, and the secondary actions
+   * after the first. Full layout only. @default single
+   */
+  start_button?: "single" | "split";
   max_chips?: number;
 
   /**
@@ -1959,6 +1973,11 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
   show_source_chip?: boolean;
   /** The volume row (#49). Defaults true in `full`, false in `compact`/`mini`. */
   show_volume?: boolean;
+  /**
+   * The volume slider's look. `expressive_wide` holds the speaker icon and
+   * leaves out the mute button; moving it unmutes. @default wavy
+   */
+  volume_style?: SliderStyle;
   /**
    * Volume down / up as actions of their own (#49), e.g. a script sending IR
    * codes to a soundbar the player cannot set. Either one replaces the slider
@@ -3941,6 +3960,8 @@ export interface M3HumidifierCardConfig extends StateShapeConfig, CompactSizeCon
   mode_entity?: string;
   modes?: HumidifierModeConfig[];
   mode_style?: "icon_label" | "icon_only" | "dropdown";
+  /** The mode and fan rows' shape. @default separate */
+  mode_buttons?: ModeButtonsStyle;
   /** The target slider's filled part: `wavy` (the default) moves while the
    *  device works, `flat` stays a straight line (#168). */
   wave_style?: WaveStyle;

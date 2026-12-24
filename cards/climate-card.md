@@ -212,6 +212,7 @@ chevron, since the header no longer folds anything — see "Tapping the header".
 | `target_tap_action` | `edit` \| `more_info` | `edit` | A tap on the target temperature: a field to type the value (Enter sets it, Escape cancels), or `more_info` for the details as before |
 | `show_presets` | boolean | `true` | Show preset selector (if the entity supports `preset_modes`) |
 | `preset_style` | `chip` \| `pill` | `chip` | Preset as its own wide row (`chip`) or as an extra pill in the mode row (`pill`) |
+| `mode_buttons` | `separate` \| `connected` \| `grow` | `separate` | `style: tiles` only — the shape of the mode and fan rows. `connected` closes the buttons up to one bar with the chosen one as a full pill; `grow` makes the chosen button wider than the rest |
 | `show_fan_modes` | boolean | `false` | The fan speed, for an entity that reports `fan_modes` (an air conditioner, mostly). See [Fan speed](#fan-speed) |
 | `fan_modes_when` | `always` \| `fan_only` | `always` | Show the fan speed in every mode, or only while the HVAC mode is "fan only" |
 | `show_swing_modes` | boolean | `false` | Swing up/down, for an entity that reports `swing_modes`. See [Swing](#swing) |

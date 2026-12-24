@@ -152,6 +152,7 @@ expand_mode: sheet
 | `mode_entity` | — | A `select` holding the mode |
 | `modes` | from the entity | Explicit list, with name, icon, colour, `hidden` |
 | `mode_style` | `icon_label` | `icon_label`, `icon_only`, `dropdown` |
+| `mode_buttons` | `separate` | `separate`, `connected`, `grow`: the mode and fan rows as single buttons, as one bar with the chosen one as a full pill, or with the chosen button wider than the rest |
 | `wave_style` | `wavy` | `wavy`, `flat`: the target slider's filled part moves while the device works, or stays a straight line |
 | `fan_entity` | — | A `fan` or a `select`. Unset hides the row |
 | `fan_steps` | derived | Explicit steps |

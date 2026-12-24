@@ -1,3 +1,4 @@
+import { modeButtonsField } from "./shared/control-style-editor";
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -281,6 +282,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
           },
         },
       },
+      modeButtonsField(this._language),
       {
         name: "wave_style",
         selector: {
@@ -331,6 +333,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
       layout: "editor_humidifier_layout",
       ...COMPACT_SIZE_LABELS,
       mode_style: "editor_humidifier_mode_style",
+      mode_buttons: "editor_mode_buttons",
       wave_style: "editor_light_wave_style",
       humidity_step: "editor_humidifier_step",
       min_humidity: "editor_humidifier_min",
@@ -513,6 +516,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
                 ...compactSizeData(cfg),
                 layout: cfg.layout ?? (["slider", "modes", "fan", "chips"] as HumidifierBlock[]),
                 mode_style: cfg.mode_style ?? "icon_label",
+                mode_buttons: cfg.mode_buttons ?? "separate",
                 wave_style: cfg.wave_style ?? "wavy",
                 humidity_step: cfg.humidity_step,
                 min_humidity: cfg.min_humidity,

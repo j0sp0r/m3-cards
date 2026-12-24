@@ -12,6 +12,7 @@ import {
   type TemplateResult,
 } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { modeButtonsClass, modeButtonsStyles } from "./shared/mode-buttons";
 import { loadEditor } from "./shared/load-editor";
 import type {
   HomeAssistant,
@@ -909,7 +910,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         >
           ${this._renderHeader(v)}
 
-          <div class="mode-row">
+          <div class="mode-row ${modeButtonsClass(config.mode_buttons)}">
             ${v.hvacModes.map((mode) => {
               const active = mode === v.currentMode && !v.unavailable;
               return html`
@@ -1542,7 +1543,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
   private _renderFanRow(v: ClimateView): TemplateResult {
     const color = this._modeColor("fan_only");
     return html`
-      <div class="mode-row fan-row" role="group" aria-label=${this._t("fan_mode")}>
+      <div class="mode-row fan-row ${modeButtonsClass(this._config?.mode_buttons)}" role="group" aria-label=${this._t("fan_mode")}>
         ${v.fanModes.map((fanMode) => {
           const active = fanMode === v.currentFanMode && !v.unavailable;
           const label = this._fanModeLabel(fanMode);
@@ -1648,6 +1649,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
   static styles = [
     cardFoldStyles,
+    modeButtonsStyles,
     css`
       /* Folded (collapsible): only the header stays. */
       .card-inner.folded > :not(.header):not(.m3-header) {

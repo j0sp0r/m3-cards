@@ -48,13 +48,20 @@ import {
   LIGHT_MEMBER_ROW_HEIGHT,
   resolveCornerRadius,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn , foregroundVars} from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, foregroundVars } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { renderListRow, listRowStyles } from "./shared/list-row";
 import { shouldAnimate, isReducedMotion, STANDARD_EASING } from "./shared/animation";
 import { buildWavePath } from "./shared/wave";
 import { stopSwipe } from "./shared/swipe";
+import {
+  expressiveSliderClass,
+  expressiveSliderColors,
+  expressiveSliderStyles,
+  isExpressiveSlider,
+  renderExpressiveTrack,
+} from "./shared/expressive-slider";
 import { hexToHs, hsToRgb, lightColorHex, rgbToHex, rgbToHs } from "./shared/color-picker";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
@@ -597,7 +604,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     const activeColor = unavailable || !effectiveOn ? LIGHT_OFF_COLOR : accentColor;
     const trackColorCss = this._config.track_color
       ? resolveThemeColor(this._config.track_color)
-      : "rgba(255, 255, 255, 0.13)";
+      : "color-mix(in srgb, var(--primary-text-color) 13%, transparent)";
     const handleColorCss = this._config.handle_color
       ? resolveThemeColor(this._config.handle_color)
       : `color-mix(in srgb, ${activeColor} 60%, white 40%)`;
@@ -617,7 +624,8 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
         : `${displayPct} %`;
 
     const mode = this._config.animation ?? "auto";
-    const wavyStatic = (this._config.wave_style ?? "wavy") === "wavy";
+    const sliderStyle = this._config.wave_style ?? "wavy";
+    const wavyStatic = sliderStyle === "wavy";
     const reducedMotion = isReducedMotion();
     // Flat is a look, not an animation setting — see the progress card.
     const forceFlatShape = !wavyStatic;
@@ -645,6 +653,9 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
       "lc-power-bg": tintOn(this, activeColor, this._config.accent_opacity, TINT.low),
       "lc-power-bg-active": tintOn(this, activeColor, this._config.accent_opacity, TINT.container),
       "lr-row-height": `${LIGHT_MEMBER_ROW_HEIGHT}px`,
+      ...(isExpressiveSlider(sliderStyle)
+        ? expressiveSliderColors(this, activeColor, { track: this._config.track_color, handle: this._config.handle_color })
+        : {}),
       // Fills keep the accent; these twins carry it where it is text.
       ...foregroundVars(this, {
         "lc-accent": activeColor,
@@ -721,6 +732,8 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   private _renderWaveSlider(pct: number, unavailable: boolean, off = false) {
     const width = this._measuredWidth;
+    const style = this._config?.wave_style ?? "wavy";
+    const expressive = isExpressiveSlider(style);
     // hide_handle_when_off (#86): a light that is off or gone has no
     // brightness to hold, so its slider is the bare track until a drag starts.
     const bare = !!this._config?.hide_handle_when_off && (off || unavailable) && !this._dragging;
@@ -738,14 +751,17 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     // Kept for the animation frame, which repaints the path without a render:
     // activeEnd and midY only move when brightness or size changes, and both
     // of those re-render anyway.
-    this._waveGeom = hasActive ? { activeEnd, midY } : undefined;
+    this._waveGeom = hasActive && !expressive ? { activeEnd, midY } : undefined;
     const activePath = hasActive
       ? buildWavePath(0, activeEnd, amplitude, LIGHT_WAVE_WAVELENGTH, this._phase, midY)
       : "";
 
     return html`
       <div
-        class="swiper wave-slider ${unavailable ? "disabled" : ""} ${this._dragging ? "dragging" : ""}"
+        class="swiper wave-slider ${unavailable ? "disabled" : ""} ${this._dragging ? "dragging" : ""} ${expressive
+          ? expressiveSliderClass(style, { held: this._dragging, bare })
+          : ""}"
+        style=${expressive ? `--x-pos: ${pct / 100};` : ""}
         role="slider"
         aria-label=${this._t("light_brightness_label")}
         aria-valuemin="0"
@@ -765,24 +781,28 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
         @mouseup=${stopSwipe}
         @keydown=${this._handleKeydown}
       >
-        <svg
-          class="wave-svg"
-          viewBox="0 0 ${width} ${height}"
-          width="100%"
-          height=${height}
-          preserveAspectRatio="none"
-        >
-          ${hasActive
-            ? svg`<path class="wave-active" d=${activePath} fill="none"></path>`
-            : nothing}
-          ${hasTrack
-            ? svg`<line class="wave-track" x1=${trackStart} y1=${midY} x2=${width} y2=${midY}></line>`
-            : nothing}
-        </svg>
-        <div
-          class="wave-handle ${bare ? "bare" : ""}"
-          style=${`left: ${handleX - handleW / 2}px; top: ${midY - LIGHT_HANDLE_HEIGHT / 2}px;`}
-        ></div>
+        ${expressive
+          ? renderExpressiveTrack({ style, position: pct / 100, width, icon: "mdi:brightness-6" })
+          : html`
+            <svg
+              class="wave-svg"
+              viewBox="0 0 ${width} ${height}"
+              width="100%"
+              height=${height}
+              preserveAspectRatio="none"
+            >
+              ${hasActive
+                ? svg`<path class="wave-active" d=${activePath} fill="none"></path>`
+                : nothing}
+              ${hasTrack
+                ? svg`<line class="wave-track" x1=${trackStart} y1=${midY} x2=${width} y2=${midY}></line>`
+                : nothing}
+            </svg>
+            <div
+              class="wave-handle ${bare ? "bare" : ""}"
+              style=${`left: ${handleX - handleW / 2}px; top: ${midY - LIGHT_HANDLE_HEIGHT / 2}px;`}
+            ></div>
+            `}
       </div>
     `;
   }
@@ -987,6 +1007,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     glassCardStyles,
     cardHeaderStyles,
     listRowStyles,
+    expressiveSliderStyles,
     css`
       /* Only there to catch the header's pointer events for a hold; it takes no
          box of its own, so the card's gap and layout stay as they were. */

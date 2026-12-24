@@ -86,7 +86,7 @@ icon_tap_action:
 | `icon_tap_action` | action | `toggle` in compact mode, none otherwise | Tap on the icon. Swap it with `tap_action` for a tile that toggles on tap and opens more-info from the icon |
 | `hold_action` | action | none | Long press on the header |
 | `shape_by_state` | boolean | `false` | The header icon is a circle while the light is off and a rounded square while it is on, as on the button card |
-| `wave_style` | `wavy` \| `flat` | `wavy` | Slider wave shape |
+| `wave_style` | `wavy` \| `flat` \| `expressive` \| `expressive_wide` | `wavy` | The brightness slider's look. `expressive` is M3 Expressive's slider: a 16px track cut open either side of a straight handle, with a stop dot at the end. `expressive_wide` is the same at 40px, with a brightness icon in the track — easier to hit with a thumb, at the same card height |
 | `show_color_temp` | boolean | `true` | Show the color temperature row; `false` hides it even on a light that supports it |
 | `use_light_color` | boolean | `true` | While the light is on, the slider, icon and power button take the colour it shines in (colour or colour temperature); `false`, or a light without colour, uses `accent_color` |
 | `accent_color` / `track_color` / `handle_color` | string | theme default | Slider colors |

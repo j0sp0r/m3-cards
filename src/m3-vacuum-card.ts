@@ -57,6 +57,10 @@ import {
   VACUUM_WAVE_GAP,
   VACUUM_WAVE_PHASE_SPEED,
   VACUUM_WAVE_STROKE,
+  VACUUM_ROOM_ICON,
+  VACUUM_SPLIT_MORE_WIDTH,
+  VACUUM_SPLIT_RADIUS_INNER,
+  VACUUM_SPLIT_RADIUS_OUTER,
   VACUUM_WAVE_SVG_HEIGHT,
   VACUUM_WAVE_WAVELENGTH,
 } from "./const";
@@ -71,6 +75,7 @@ import { stopSwipe } from "./shared/swipe";
 import { activateOnKey } from "./shared/a11y";
 import { RADIUS, TINT } from "./shared/tokens";
 import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
+import { springTransition } from "./shared/motion";
 import {
   renderLevelSlider,
   levelSliderStyles,
@@ -116,6 +121,14 @@ import {
   vacuumProgress,
 } from "./shared/vacuum";
 import { openEntityDetail } from "./shared/entity-detail";
+
+/** The small actions beside Start, in the row and in the split button's menu. */
+type SecondaryButton = Exclude<VacuumSecondaryAction, "rooms">;
+const SECONDARY_SPEC: Record<SecondaryButton, { icon: string; key: TranslationKey }> = {
+  return_to_base: { icon: "mdi:home-import-outline", key: "vacuum_return" },
+  locate: { icon: "mdi:map-marker-radius-outline", key: "vacuum_locate" },
+  stop: { icon: "mdi:stop", key: "vacuum_stop" },
+};
 
 /**
  * A Material 3 control surface for a robot vacuum.
@@ -172,6 +185,8 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   @state() private _folded = false;
   /** Areas picked for the next run. Cleared once it is sent. */
   @state() private _selectedRooms: string[] = [];
+  /** `start_button: split`: the menu under the start button is open. */
+  @state() private _startMenuOpen = false;
   @state() private _pressedChip?: string;
   @state() private _popupOpen = false;
   @state() private _popupCardEl?: HTMLElement & PopupCardHandle;
@@ -976,30 +991,149 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     // Paused morphs rounder: the shape carries the state, so the button still
     // reads as "held" at a glance from across the room.
     const radius = activity === "paused" ? VACUUM_PRIMARY_RADIUS_PAUSED : VACUUM_PRIMARY_RADIUS;
-    const secondary = cfg.secondary_actions ?? (["return_to_base", "locate"] as const);
+    const secondary = (cfg.secondary_actions ?? (["return_to_base", "locate"] as VacuumSecondaryAction[]))
+      .filter((action): action is SecondaryButton => action !== "rooms" && this._secondarySupported(action, supported))
+      .slice(0, 2);
+    // Split only when the arrow has something to offer: a menu that opens on
+    // nothing is a button with nothing behind it.
+    const menu = cfg.start_button === "split" ? this._startMenu(intent, supported, secondary.slice(1)) : [];
+    const split = menu.length > 0;
+    const shape = !split
+      ? `${radius}px`
+      : activity === "paused"
+        ? `${VACUUM_SPLIT_RADIUS_OUTER}px`
+        : `${VACUUM_SPLIT_RADIUS_OUTER}px ${VACUUM_SPLIT_RADIUS_INNER}px ${VACUUM_SPLIT_RADIUS_INNER}px ${VACUUM_SPLIT_RADIUS_OUTER}px`;
 
+    const start = html`
+      <button
+        class="primary ${pending ? "pending" : ""}"
+        style=${`border-radius: ${shape};`}
+        ?disabled=${unavailable || intent === "none"}
+        @click=${() => {
+          if (intent === "pause") this._command("pause");
+          else if (intent === "stop") this._command("stop");
+          else if (intent === "resume") this._command("resume");
+          else this._command("start");
+        }}
+      >
+        <ha-icon icon=${icon}></ha-icon>
+        <span>${label}</span>
+      </button>
+    `;
+    if (!split) {
+      return html`
+        <div class="primary-row">
+          ${start} ${secondary.map((action) => this._renderSecondary(action, unavailable))}
+        </div>
+      `;
+    }
+
+    const open = this._startMenuOpen && !unavailable;
     return html`
-      <div class="primary-row">
-        <button
-          class="primary ${pending ? "pending" : ""}"
-          style=${`border-radius: ${radius}px;`}
-          ?disabled=${unavailable || intent === "none"}
-          @click=${() => {
-            if (intent === "pause") this._command("pause");
-            else if (intent === "stop") this._command("stop");
-            else if (intent === "resume") this._command("resume");
-            else this._command("start");
-          }}
-        >
-          <ha-icon icon=${icon}></ha-icon>
-          <span>${label}</span>
-        </button>
-        ${(secondary as readonly VacuumSecondaryAction[])
-          .filter((action) => this._secondarySupported(action, supported))
-          .slice(0, 2)
-          .map((action) => this._renderSecondary(action, unavailable))}
+      <div class="start-block" @keydown=${this._onStartMenuKey}>
+        <div class="primary-row">
+          <div class="split">
+            ${start}
+            <button
+              class="split-more ${open ? "open" : ""} ${pending ? "pending" : ""}"
+              ?disabled=${unavailable}
+              aria-expanded=${String(open)}
+              aria-label=${this._t("vacuum_start_menu")}
+              title=${this._t("vacuum_start_menu")}
+              @click=${() => {
+                this._startMenuOpen = !this._startMenuOpen;
+              }}
+            >
+              <ha-icon icon="mdi:chevron-down"></ha-icon>
+            </button>
+          </div>
+          ${secondary.slice(0, 1).map((action) => this._renderSecondary(action, unavailable))}
+        </div>
+        <div class="start-fold ${open ? "open" : ""}" ?inert=${!open}>
+          <div class="start-fold-inner">
+            <div class="start-menu" role="group" aria-label=${this._t("vacuum_start_menu")}>
+              ${menu.map(
+                (item) => html`
+                  <button
+                    class="start-item"
+                    @click=${() => {
+                      this._startMenuOpen = false;
+                      item.run();
+                    }}
+                  >
+                    <ha-icon icon=${item.icon}></ha-icon>
+                    <span>${item.label}</span>
+                  </button>
+                `,
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     `;
+  }
+
+  private _onStartMenuKey = (e: KeyboardEvent): void => {
+    if (e.key !== "Escape" || !this._startMenuOpen) return;
+    e.stopPropagation();
+    this._startMenuOpen = false;
+    this.renderRoot.querySelector<HTMLElement>(".split-more")?.focus();
+  };
+
+  /**
+   * What the arrow beside Start offers: the configured rooms, one tap each;
+   * a start in one of the cleaning modes that is not set; and the secondary
+   * actions the row no longer shows. The whole home and the modes only where
+   * a tap starts a new run — mid-run they would pause or resume the old one.
+   */
+  private _startMenu(
+    intent: ReturnType<typeof primaryIntent>,
+    supported: number | undefined,
+    actions: SecondaryButton[],
+  ): { icon: string; label: string; run: () => void }[] {
+    const items: { icon: string; label: string; run: () => void }[] = [];
+    const rooms = this._knownRooms(supported);
+    if (rooms.length) {
+      if (intent === "start") {
+        items.push({
+          icon: "mdi:home-outline",
+          label: this._t("vacuum_whole_home"),
+          run: () => this._command("start"),
+        });
+      }
+      for (const room of rooms) {
+        items.push({ icon: room.icon ?? VACUUM_ROOM_ICON, label: room.name, run: () => this._cleanAreas([room.id]) });
+      }
+    }
+    const modeEntity = this._entity("cleaning_mode_entity", "cleaningMode");
+    const mode = modeEntity ? this.hass!.states[modeEntity] : undefined;
+    if (intent === "start" && modeEntity && mode) {
+      const current = this._selectOptimistic[modeEntity] ?? mode.state;
+      for (const option of (mode.attributes.options as string[] | undefined) ?? []) {
+        if (option === current || !(option in VACUUM_CLEAN_MODE_ICONS) || option === "custom") continue;
+        items.push({
+          icon: VACUUM_CLEAN_MODE_ICONS[option],
+          label: this._optionLabel("vacuum_clean_", option),
+          run: () => void this._startInMode(modeEntity, option),
+        });
+      }
+    }
+    for (const action of actions) {
+      const { icon, key } = SECONDARY_SPEC[action];
+      items.push({ icon, label: this._t(key), run: () => this._runSecondary(action) });
+    }
+    return items;
+  }
+
+  /** Sets the cleaning mode, then starts — not before the vacuum has taken it. */
+  private async _startInMode(entityId: string, option: string): Promise<void> {
+    try {
+      await this._selectOption(entityId, option);
+    } catch {
+      // Home Assistant has said why; starting in the old mode is not what was asked.
+      return;
+    }
+    this._command("start");
   }
 
   /** A control the entity has not declared is not drawn at all — a dead
@@ -1018,31 +1152,25 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   private _renderSecondary(action: VacuumSecondaryAction, unavailable: boolean) {
-    const spec: Record<VacuumSecondaryAction, { icon: string; key: TranslationKey }> = {
-      return_to_base: { icon: "mdi:home-import-outline", key: "vacuum_return" },
-      locate: { icon: "mdi:map-marker-radius-outline", key: "vacuum_locate" },
-      stop: { icon: "mdi:stop", key: "vacuum_stop" },
-      // The rooms toggle lands in step 3, with the block it opens; until then
-      // it is not offered rather than rendered as a button that does nothing.
-      rooms: { icon: "mdi:view-grid-outline", key: "vacuum_rooms" },
-    };
     if (action === "rooms") return nothing;
-    const { icon, key } = spec[action];
+    const { icon, key } = SECONDARY_SPEC[action];
     return html`
       <button
         class="secondary"
         ?disabled=${unavailable}
         aria-label=${this._t(key)}
         title=${this._t(key)}
-        @click=${() => {
-          if (action === "return_to_base") this._command("return");
-          else if (action === "stop") this._command("stop");
-          else this._call("locate");
-        }}
+        @click=${() => this._runSecondary(action)}
       >
         <ha-icon icon=${icon}></ha-icon>
       </button>
     `;
+  }
+
+  private _runSecondary(action: VacuumSecondaryAction): void {
+    if (action === "return_to_base") this._command("return");
+    else if (action === "stop") this._command("stop");
+    else this._call("locate");
   }
 
   /**
@@ -1549,22 +1677,15 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
    */
   private _renderRooms(unavailable: boolean) {
     if (this._config?.show_rooms === false) return nothing;
-    const rooms = this._config?.rooms;
-    if (!rooms?.length || !this.hass) return nothing;
-    const supported = this.hass.states[this._config!.entity]?.attributes?.supported_features as
+    const supported = this.hass?.states[this._config!.entity]?.attributes?.supported_features as
       | number
       | undefined;
-    if (!supportsFeature(supported, "CLEAN_AREA")) return nothing;
-
-    // `hass.areas` is typed as an opaque record — the frontend's own registry
-    // entry carries more than this card needs, so only the name is read out.
-    const areas = (this.hass.areas ?? {}) as Record<string, { name?: string }>;
-    const known = rooms.filter((id) => areas[id]);
+    const known = this._knownRooms(supported);
     if (!known.length) return nothing;
 
     return html`
       <div class="rooms">
-        ${known.map((id) => {
+        ${known.map(({ id, name }) => {
           const chosen = this._selectedRooms.includes(id);
           return html`
             <button
@@ -1573,12 +1694,23 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
               aria-pressed=${chosen ? "true" : "false"}
               @click=${() => this._toggleRoom(id)}
             >
-              ${areas[id].name ?? id}
+              ${name}
             </button>
           `;
         })}
       </div>
     `;
+  }
+
+  /** The configured `rooms` Home Assistant knows, if the vacuum can be sent to areas at all. */
+  private _knownRooms(supported: number | undefined): { id: string; name: string; icon?: string }[] {
+    if (!supportsFeature(supported, "CLEAN_AREA")) return [];
+    // `hass.areas` is typed as an opaque record — the frontend's own registry
+    // entry carries more than this card needs, so only name and icon are read.
+    const areas = (this.hass?.areas ?? {}) as Record<string, { name?: string; icon?: string | null }>;
+    return (this._config?.rooms ?? [])
+      .filter((id) => areas[id])
+      .map((id) => ({ id, name: areas[id].name ?? id, icon: areas[id].icon ?? undefined }));
   }
 
   private _toggleRoom(areaId: string): void {
@@ -1594,12 +1726,17 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
    */
   private _cleanRooms(): void {
     if (!this._selectedRooms.length) return;
+    this._cleanAreas([...this._selectedRooms]);
+    this._selectedRooms = [];
+  }
+
+  private _cleanAreas(areas: string[]): void {
     this._optimistic.set(optimisticActivity("start", this._activity().activity));
     this.hass?.callService("vacuum", "clean_area", {
       entity_id: this._config!.entity,
-      cleaning_area_id: [...this._selectedRooms],
+      cleaning_area_id: areas,
     });
-    this._selectedRooms = [];
+    this.requestUpdate();
   }
 
   // ---- select-backed scales ---------------------------------------------------
@@ -1770,7 +1907,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     `;
   }
 
-  private _selectOption(entityId: string, option: string): void {
+  private async _selectOption(entityId: string, option: string): Promise<void> {
     this._selectOptimistic = { ...this._selectOptimistic, [entityId]: option };
     const timers = this._selectTimers;
     if (timers[entityId]) clearTimeout(timers[entityId]);
@@ -1780,7 +1917,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       this._selectOptimistic = next;
       delete this._selectTimers[entityId];
     }, VACUUM_OPTIMISTIC_MS) as unknown as number;
-    this.hass?.callService("select", "select_option", { entity_id: entityId, option });
+    await this.hass?.callService("select", "select_option", { entity_id: entityId, option });
   }
 
   // ---- free buttons -----------------------------------------------------------
@@ -2367,7 +2504,8 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       @container (max-width: 340px) {
-        .primary-row .secondary {
+        .primary-row .secondary,
+        .primary-row .split-more {
           width: 44px;
         }
         .card-inner .primary-row {
@@ -2441,7 +2579,8 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
 
       /* Showing something the vacuum has not confirmed yet. Dimmed, not
          disabled: tapping again should still work if the first one was lost. */
-      .primary.pending {
+      .primary.pending,
+      .split-more.pending {
         opacity: ${unsafeCSS(VACUUM_PENDING_OPACITY)};
       }
 
@@ -2469,6 +2608,109 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         cursor: pointer;
         --mdc-icon-size: 22px;
         transition: background 0.25s ${unsafeCSS(STANDARD_EASING)};
+      }
+
+      /* start_button: split — Start and its arrow as one button in two parts. */
+      .split {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        gap: 3px;
+      }
+
+      .split-more {
+        flex: 0 0 auto;
+        width: ${unsafeCSS(VACUUM_SPLIT_MORE_WIDTH)}px;
+        height: ${unsafeCSS(VACUUM_PRIMARY_HEIGHT)}px;
+        border: none;
+        border-radius: ${unsafeCSS(VACUUM_SPLIT_RADIUS_INNER)}px ${unsafeCSS(VACUUM_SPLIT_RADIUS_OUTER)}px
+          ${unsafeCSS(VACUUM_SPLIT_RADIUS_OUTER)}px ${unsafeCSS(VACUUM_SPLIT_RADIUS_INNER)}px;
+        background: var(--m3v-accent);
+        color: var(--m3v-ink);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        --mdc-icon-size: 24px;
+        transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
+      }
+
+      /* Open: the arrow turns, and its half rounds off into a circle. */
+      .split-more.open {
+        border-radius: ${unsafeCSS(VACUUM_SPLIT_RADIUS_OUTER)}px;
+      }
+
+      .split-more ha-icon {
+        transition: ${unsafeCSS(springTransition(["transform"], "fast-spatial"))};
+      }
+
+      .split-more.open ha-icon {
+        transform: rotate(180deg);
+      }
+
+      .split-more:disabled {
+        cursor: default;
+        opacity: 0.4;
+      }
+
+      .start-fold {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: ${unsafeCSS(springTransition(["grid-template-rows"], "default-spatial"))};
+      }
+
+      .start-fold.open {
+        grid-template-rows: 1fr;
+      }
+
+      .start-fold-inner {
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .start-menu {
+        display: grid;
+        gap: 3px;
+        padding-top: 8px;
+      }
+
+      .start-item {
+        min-width: 0;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        border: none;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--m3v-accent) ${unsafeCSS(VACUUM_SECONDARY_TINT)}%, transparent);
+        color: var(--m3p-text, var(--primary-text-color));
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: start;
+        cursor: pointer;
+        --mdc-icon-size: 20px;
+      }
+
+      .start-item:first-child {
+        border-start-start-radius: 20px;
+        border-start-end-radius: 20px;
+      }
+
+      .start-item:last-child {
+        border-end-start-radius: 20px;
+        border-end-end-radius: 20px;
+      }
+
+      .start-item ha-icon {
+        color: var(--m3v-accent-fg, var(--m3v-accent));
+      }
+
+      .start-item span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .fan-row {

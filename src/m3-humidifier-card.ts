@@ -1,6 +1,7 @@
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { stopSwipe } from "./shared/swipe";
+import { modeButtonsClass, modeButtonsStyles } from "./shared/mode-buttons";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { CardFold } from "./shared/card-fold";
 import { stateFill, stateRadius } from "./shared/state-shape";
@@ -947,7 +948,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     return html`
       <div class="block">
         <span class="block-label">${this._t("humidifier_mode")}</span>
-        <div class="pill-row">
+        <div class="pill-row ${modeButtonsClass(this._config?.mode_buttons)}">
           ${modes.map((m) => {
             const onTap = (): void => this._selectMode(m);
             return html`
@@ -981,7 +982,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     return html`
       <div class="block">
         <span class="block-label">${this._t("humidifier_fan")}</span>
-        <div class="pill-row ${this._narrow ? "wrap" : ""}">
+        <div class="pill-row ${this._narrow ? "wrap" : modeButtonsClass(this._config?.mode_buttons)}">
           ${steps.map((step) => {
             const onTap = (): void => step.apply();
             return html`
@@ -1133,6 +1134,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
 
   static styles = [
     cardFoldStyles,
+    modeButtonsStyles,
     css`
       /* The reading and, on a folding card, its chevron side by side. */
       .fold-right {

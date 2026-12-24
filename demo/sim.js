@@ -537,6 +537,9 @@ export class Sim {
           case "start":
             if (this.states[id].state !== "paused") this.set("sensor.robo_cleaning_area", 0);
             return this.set(id, "cleaning", { status: "Cleaning" });
+          case "clean_area":
+            this.set("sensor.robo_cleaning_area", 0);
+            return this.set(id, "cleaning", { status: "Cleaning" });
           case "pause": return this.set(id, "paused", { status: "Paused" });
           case "stop": return this.set(id, "idle", { status: "Idle" });
           case "return_to_base": return this.set(id, "returning", { status: "Returning" });
@@ -1140,7 +1143,7 @@ const SERVICES = Object.fromEntries(
     ["cover", ["open_cover", "close_cover", "stop_cover", "set_cover_position", "toggle"]],
     ["media_player", ["media_play", "media_pause", "media_play_pause", "media_next_track", "media_previous_track", "volume_set", "volume_mute", "select_source", "turn_on", "turn_off", "toggle"]],
     ["lock", ["lock", "unlock", "open"]],
-    ["vacuum", ["start", "pause", "stop", "return_to_base", "set_fan_speed"]],
+    ["vacuum", ["start", "clean_area", "pause", "stop", "return_to_base", "set_fan_speed"]],
     ["notify", ["mobile_app_alex", "mobile_app_mia"]],
     ["timer_list", ["get_timers", "pause_timer", "unpause_timer", "add_time", "cancel_timer", "remove_timer"]],
     ["todo", ["add_item", "update_item", "remove_item", "get_items"]],

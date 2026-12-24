@@ -225,6 +225,23 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
           },
         },
       },
+      // Only the full layout has the large start button.
+      ...((this._config?.layout ?? "full") === "full"
+        ? [
+            {
+              name: "start_button",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "single", label: this._t("editor_vacuum_start_single") },
+                    { value: "split", label: this._t("editor_vacuum_start_split") },
+                  ],
+                },
+              },
+            },
+          ]
+        : []),
       {
         name: "optimistic_timeout",
         selector: { number: { min: 5000, max: 300000, step: 5000, mode: "box", unit_of_measurement: this._t("editor_unit_millisecond") } },
@@ -330,6 +347,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
       show_station_chips: "editor_vacuum_show_chips",
       max_chips: "editor_vacuum_max_chips",
       secondary_actions: "editor_vacuum_secondary",
+      start_button: "editor_vacuum_start_button",
       optimistic_timeout: "editor_vacuum_optimistic",
       collapsible: "editor_vacuum_collapsible",
       show_battery: "editor_vacuum_show_battery",
@@ -458,6 +476,9 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
     };
     const behaviorData = {
       secondary_actions: cfg.secondary_actions ?? ["return_to_base", "locate"],
+      start_button: cfg.start_button ?? "single",
+      layout: cfg.layout ?? "full",
+      show_battery: cfg.show_battery ?? "always",
       optimistic_timeout: cfg.optimistic_timeout ?? 70000,
       collapsible: cfg.collapsible ?? false,
       // No list keeps the main buttons, so that is what the editor shows.
@@ -527,6 +548,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
             ></ha-form>
+            ${cfg.start_button === "split" ? html`<div class="hint">${this._t("editor_vacuum_start_hint")}</div>` : nothing}
             <div class="hint">${this._t("editor_vacuum_optimistic_hint")}</div>
             <div class="hint">${this._t("editor_vacuum_collapse_blocks_hint")}</div>
           </div>

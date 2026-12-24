@@ -1,3 +1,4 @@
+import { sliderStyleField } from "./shared/control-style-editor";
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3MediaCardConfig, MediaCustomButton, MediaPlayerEntry } from "./types";
@@ -109,6 +110,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
             { name: "show_shuffle_repeat", selector: { boolean: {} } },
           ]),
       { name: "show_volume", selector: { boolean: {} } },
+      sliderStyleField("volume_style", this._language),
       { name: "volume_only", selector: { boolean: {} } },
       ...(this._config?.volume_only
         ? [
@@ -294,6 +296,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       show_device_chip: "editor_media_show_device_chip",
       show_source_chip: "editor_media_show_source_chip",
       show_volume: "editor_media_show_volume",
+      volume_style: "editor_media_volume_style",
       volume_only: "editor_media_volume_only",
       volume_only_title: "editor_media_volume_only_title",
       icon_toggle: "editor_media_icon_toggle",
@@ -540,6 +543,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       show_source_select: this._config.show_source_select ?? false,
       show_shuffle_repeat: this._config.show_shuffle_repeat ?? false,
       show_volume: this._config.show_volume ?? !isCompact,
+      volume_style: this._config.volume_style ?? "wavy",
       volume_only: this._config.volume_only ?? false,
       volume_only_title: this._config.volume_only_title ?? "name",
       icon_toggle: this._config.icon_toggle ?? false,

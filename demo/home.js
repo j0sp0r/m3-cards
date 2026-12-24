@@ -261,7 +261,7 @@ function devices() {
       ["valve.garden_zone", "closed", { friendly_name: "Garden zone", device_class: "water", supported_features: 3 }],
     ]],
     robo: ["Robo", "utility", "Robot vacuum", [["vacuum.robo", "docked", {
-      friendly_name: "Robo", battery_level: 100, fan_speed: "balanced", fan_speed_list: ["quiet", "balanced", "turbo", "max"], status: "Charging", supported_features: 14204,
+      friendly_name: "Robo", battery_level: 100, fan_speed: "balanced", fan_speed_list: ["quiet", "balanced", "turbo", "max"], status: "Charging", supported_features: 30588,
     }], sensor("sensor.robo_cleaning_area", ["area", "m²", 0], "Robo Cleaning Area")]],
 
     // Garden and garage

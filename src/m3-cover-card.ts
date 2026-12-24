@@ -2,6 +2,7 @@ import { clickOnKey } from "./shared/a11y";
 import { TINT, UNAVAILABLE_OPACITY } from "./shared/tokens";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { stopSwipe } from "./shared/swipe";
+import { expressiveSliderClass, expressiveSliderColors, expressiveSliderStyles, renderExpressiveTrack } from "./shared/expressive-slider";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
@@ -589,7 +590,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     });
     return html`
       <div
-        class="slider swiper ${expressive ? "expressive" : ""}"
+        class="slider swiper ${expressive ? expressiveSliderClass("expressive") : ""}"
         role="slider"
         tabindex="0"
         aria-valuemin="0"
@@ -607,13 +608,10 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         @mousemove=${stopSwipe}
         @mouseup=${stopSwipe}
         @keydown=${(e: KeyboardEvent) => this._onSliderKey(m, e)}
-        style=${`--cv-accent: ${accent}; --cv-pos: ${pos / 100};`}
+        style=${`--cv-accent: ${accent}; --x-pos: ${pos / 100}; ${expressive ? buildCssVars(expressiveSliderColors(this, accent)) : ""}`}
       >
         ${expressive
-          ? html`<div class="x-fill"></div>
-              <div class="x-rest"></div>
-              ${pos < 100 ? html`<div class="x-stop"></div>` : nothing}
-              <div class="x-handle"></div>`
+          ? renderExpressiveTrack({ style: "expressive", position: pos / 100, width: 0 })
           : html`<div class="slider-track"></div>
               <div class="slider-fill" style=${`width: ${pos}%;`}>
                 ${wavy ? this._renderSliderWave() : nothing}
@@ -853,6 +851,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     glassCardStyles,
     cardHeaderStyles,
     infoChipStyles,
+    expressiveSliderStyles,
     css`
       /* No status text (e.g. a switch pair with no feedback) — hide the line
          entirely instead of leaving a gap. */
@@ -1059,71 +1058,6 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: 28px;
         border-radius: 2.5px;
         background: var(--primary-text-color);
-      }
-
-      /* slider_style: expressive — M3 Expressive's slider: a thick track cut
-         open either side of a straight handle, a stop dot at the end, and a
-         handle that narrows while it is held. --cv-x places all of it. */
-      .slider.expressive {
-        --cv-x: calc(2px + var(--cv-pos) * (100% - 4px));
-      }
-      .x-fill,
-      .x-rest {
-        position: absolute;
-        top: 50%;
-        height: 16px;
-        transform: translateY(-50%);
-        transition:
-          left 0.18s ease,
-          right 0.18s ease;
-      }
-      .x-fill {
-        left: 0;
-        right: calc(100% - var(--cv-x) + 6px);
-        border-radius: 8px 2px 2px 8px;
-        background: var(--cv-accent);
-      }
-      .x-rest {
-        left: calc(var(--cv-x) + 6px);
-        right: 0;
-        border-radius: 2px 8px 8px 2px;
-        background: color-mix(in srgb, var(--cv-accent) 24%, var(--ha-card-background, var(--card-background-color)));
-      }
-      /* Both halves gone below their own corners: nothing to round. */
-      .slider.expressive[aria-valuenow="0"] .x-fill,
-      .slider.expressive[aria-valuenow="100"] .x-rest {
-        display: none;
-      }
-      .x-stop {
-        position: absolute;
-        top: 50%;
-        right: 6px;
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        transform: translateY(-50%);
-        background: var(--cv-accent);
-      }
-      .x-handle {
-        position: absolute;
-        top: 50%;
-        left: var(--cv-x);
-        width: 4px;
-        height: 44px;
-        border-radius: 2px;
-        transform: translate(-50%, -50%);
-        background: var(--cv-accent);
-        transition:
-          left 0.18s ease,
-          width 0.12s ease;
-      }
-      .slider.expressive:active .x-handle {
-        width: 2px;
-      }
-      .no-animations .x-fill,
-      .no-animations .x-rest,
-      .no-animations .x-handle {
-        transition: none;
       }
 
       .tilt-row {

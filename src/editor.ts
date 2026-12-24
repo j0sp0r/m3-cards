@@ -1,3 +1,4 @@
+import { modeButtonsField } from "./shared/control-style-editor";
 import { migrateAnimationsField } from "./shared/config-migration";
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -118,6 +119,8 @@ export class M3ClimateCardEditor
           },
         },
       },
+      // The expressive style has one mode button with a menu, no row.
+      ...(expressive ? [] : [modeButtonsField(this._language)]),
       { name: "show_fan_modes", selector: { boolean: {} } },
       ...(this._config?.show_fan_modes
         ? ([
@@ -277,6 +280,7 @@ export class M3ClimateCardEditor
       battery_threshold: "editor_battery_threshold",
       glass_background: "editor_glass_background",
       preset_style: "editor_preset_style",
+      mode_buttons: "editor_mode_buttons",
       show_fan_modes: "editor_show_fan_modes",
       fan_modes_when: "editor_fan_modes_when",
       show_swing_modes: "editor_show_swing_modes",
@@ -393,6 +397,7 @@ export class M3ClimateCardEditor
       show_presets: this._config.show_presets ?? true,
       target_tap_action: this._config.target_tap_action ?? "edit",
       preset_style: this._config.preset_style ?? "chip",
+      mode_buttons: this._config.mode_buttons ?? "separate",
       show_fan_modes: this._config.show_fan_modes ?? false,
       fan_modes_when: this._config.fan_modes_when ?? "always",
       show_swing_modes: this._config.show_swing_modes ?? false,

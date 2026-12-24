@@ -8,6 +8,16 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Light card: `wave_style: expressive` and `expressive_wide`** — M3
+  Expressive's slider for the brightness: a track cut open either side of a
+  straight handle, 16px or 40px with an icon in it.
+- **Media card: `volume_style`** — the same choice for the volume: `wavy`,
+  `flat`, `expressive`, or `expressive_wide`, which holds the speaker icon in
+  place of the mute button. The slider also answers to the arrow keys now.
+- **Climate and humidifier card: `mode_buttons`** — `connected` closes the mode
+  and fan rows up to one bar, `grow` makes the chosen button wider.
+- **Vacuum card: `start_button: split`** — an arrow beside Start with the rooms,
+  the other cleaning modes and the second small button in a menu.
 - **Mini humidifier card** (`m3-humidifier-card-mini`) — a humidifier or
   dehumidifier as the mini climate card's tile: on and off, the humidity, and
   its target between minus and plus. Works with a switch, a number and a sensor
@@ -219,6 +229,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Light card: the slider's track shows on a light theme.** It was a fixed
+  white at 13 %, which a light card swallowed.
 - **Compact rows are 70px tall as meant.** Home Assistant's own line height
   made them 72px, a little taller than the cards beside them.
 - **The version in the console is the installed one.** 2.20.0 still called

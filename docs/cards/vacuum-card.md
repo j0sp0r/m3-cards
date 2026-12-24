@@ -56,6 +56,30 @@ Two things have to be true before a tap does anything: the vacuum must declare
 on the vacuum entity itself — its gear icon, *"Map vacuum segments to areas"*.
 Without the mapping the service is called and the robot ignores it.
 
+## Start with a menu
+
+`start_button: split` puts an arrow beside Start. It opens a menu under the
+buttons with what the card has to offer beyond a plain start:
+
+- the areas under `rooms`, one tap each, and the whole home;
+- a start in one of the cleaning modes that is not set right now, on a vacuum
+  with a cleaning-mode select. The mode stays set afterwards, as it does when
+  you pick it in the cleaning-mode row;
+- the second of the `secondary_actions`, which makes room for the arrow —
+  Locate, unless you chose otherwise.
+
+Start itself does what it always did. During a run the menu keeps the rooms and
+the second action; a vacuum with nothing to list keeps the plain button. To have
+the rooms in the menu only, set `show_rooms: false`.
+
+```yaml
+type: custom:m3-vacuum-card
+entity: vacuum.downstairs
+rooms: [kitchen, living_room, hallway]
+start_button: split
+show_rooms: false
+```
+
 ## Where the map comes from
 
 The map is the `image` entity on the vacuum's device (Roborock, Valetudo). A
@@ -299,6 +323,7 @@ something.
 | `show_cleaning_mode` | boolean | `true` | The cleaning-mode row — vacuum, mop, or both — as a menu. Hidden when the vacuum has no such select. |
 | `cleaning_mode_entity` | string | discovered | Names the cleaning-mode `select` when discovery cannot. |
 | `secondary_actions` | list | `[return_to_base, locate]` | The two buttons beside the primary one: `return_to_base`, `locate`, `stop`. |
+| `start_button` | `single` \| `split` | `single` | `split` puts an arrow beside Start that opens a menu — see [Start with a menu](#start-with-a-menu). |
 | `optimistic_timeout` | number | `70000` | How long, in milliseconds, a tapped state is shown before the card stops waiting for confirmation. |
 | `status_entity` | string | discovered | The status sensor whose text the header shows. |
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message` | — | — | The error notification above. Off until switched on. |

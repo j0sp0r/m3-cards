@@ -12,6 +12,7 @@ import type {
   M3MediaCardConfig,
   HaActionConfig,
   MediaCompactButton,
+  SliderStyle,
   LovelaceCard,
   LovelaceCardEditor,
   LovelaceGridOptions,
@@ -70,6 +71,8 @@ import {
   MEDIA_COMPACT_PLAY_RADIUS_PLAYING,
   MEDIA_COMPACT_BAR_HEIGHT,
   MEDIA_COMPACT_VOLUME_HEIGHT,
+  MEDIA_COMPACT_VOLUME_WIDE_HEIGHT,
+  MEDIA_VOLUME_WIDE_HEIGHT,
   MEDIA_COMPACT_MUTE_RADIUS_ACTIVE,
   DEFAULT_MEDIA_COMPACT_BUTTONS,
   DEFAULT_MEDIA_MINI_BUTTONS,
@@ -94,12 +97,19 @@ import {
   MEDIA_PLAY_PENDING_MS,
   DETAIL_SHEET_SCROLL_FADE,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn , foregroundVars} from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, foregroundVars } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { buildWavePath } from "./shared/wave";
 import { SWIPE_PLUGIN_SKIP, stopSwipe } from "./shared/swipe";
+import {
+  expressiveSliderClass,
+  expressiveSliderColors,
+  expressiveSliderStyles,
+  isExpressiveSlider,
+  renderExpressiveTrack,
+} from "./shared/expressive-slider";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -518,6 +528,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     return isCompactPlayingLayout(layout) ? MEDIA_COMPACT_VOLUME_HEIGHT : MEDIA_VOLUME_WAVE_HEIGHT;
   }
 
+  private get _volumeStyle(): SliderStyle {
+    return this._config?.volume_style ?? "wavy";
+  }
+
   private get _duration(): number {
     return (this._entity?.attributes.media_duration as number | undefined) ?? 0;
   }
@@ -535,7 +549,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   // requestAnimationFrame pauses itself while the tab is hidden, so no extra
   // visibility handling is needed.
   private _syncWaveAnimation(animate: boolean): void {
-    if (animate) {
+    if (animate && this._volumeStyle === "wavy") {
       if (this._waveRafId !== undefined) return;
       const step = () => {
         this._waveRafId = requestAnimationFrame(step);
@@ -1435,9 +1449,28 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     else this._fireMoreInfo();
   };
 
+  /** The wide slider has no mute button beside it, so moving it has to unmute. */
+  private _unmuteForSlider(): void {
+    const attrs = this._entity?.attributes;
+    if (this._volumeStyle !== "expressive_wide" || !attrs?.is_volume_muted) return;
+    if (!(((attrs.supported_features as number) ?? 0) & FEATURE.VOLUME_MUTE)) return;
+    this._callService("volume_mute", { is_volume_muted: false });
+  }
+
+  private _handleVolumeKeydown = (e: KeyboardEvent): void => {
+    const direction = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (!direction) return;
+    e.preventDefault();
+    this._unmuteForSlider();
+    const volume = (this._entity?.attributes.volume_level as number | undefined) ?? 0;
+    const next = Math.round(volume * 100) + direction * (e.shiftKey ? 1 : 5);
+    this._setVolumeNow(Math.min(100, Math.max(0, next)) / 100);
+  };
+
   private _handleVolumePointerDown = (e: PointerEvent): void => {
     if (!this._volumeSliderEl) return;
     e.preventDefault();
+    this._unmuteForSlider();
     capturePointer(this._volumeSliderEl, e);
     this._dragging = true;
     const value = this._volumeFromClientX(e.clientX);
@@ -1536,6 +1569,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "mc-accent": accentColor,
+      ...(isExpressiveSlider(this._volumeStyle) ? expressiveSliderColors(this, accentColor) : {}),
       "m3p-power-btn-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.low),
       "m3p-artwork-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.container),
       "m3p-transport-btn-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.subtle),
@@ -2803,6 +2837,11 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   private _renderVolume(volume: number, muted: boolean, features: number) {
+    const style = this._volumeStyle;
+    const expressive = isExpressiveSlider(style);
+    const amplitude = style === "wavy" ? MEDIA_VOLUME_AMPLITUDE : 0;
+    // Muted shows an empty bar, until a drag brings the sound back.
+    const position = muted && !this._dragging ? 0 : volume;
     // Same wavy form as the progress-card ("washing machine") bar: a visible
     // wave for the active portion, a gap, a straight track, and a round dot at
     // the end. Drawn at the measured pixel width so the dot stays circular.
@@ -2815,13 +2854,14 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const hasActive = activeWidth > 1;
     const trackStartX = hasActive ? activeWidth + MEDIA_VOLUME_GAP : 0;
     const activePath = hasActive
-      ? buildWavePath(0, activeWidth, MEDIA_VOLUME_AMPLITUDE, MEDIA_VOLUME_WAVELENGTH, this._wavePhase, midY)
+      ? buildWavePath(0, activeWidth, amplitude, MEDIA_VOLUME_WAVELENGTH, this._wavePhase, midY)
       : "";
     return html`
       <div class="volume-row">
-        ${this._renderMuteButton(muted, features)}
+        ${style === "expressive_wide" ? nothing : this._renderMuteButton(muted, features)}
         <div
-          class="swiper volume-slider"
+          class="swiper volume-slider ${expressive ? expressiveSliderClass(style, { held: this._dragging }) : ""}"
+          style=${expressive ? `--x-pos: ${position};` : ""}
           role="slider"
           aria-label=${this._t("media_volume_label")}
           aria-valuemin="0"
@@ -2832,6 +2872,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           @pointermove=${this._volumePointer.move}
           @pointerup=${this._volumePointer.up}
           @pointercancel=${this._volumePointer.cancel}
+          @keydown=${this._handleVolumeKeydown}
           @touchstart=${stopSwipe}
           @touchmove=${stopSwipe}
           @touchend=${stopSwipe}
@@ -2839,15 +2880,24 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           @mousemove=${stopSwipe}
           @mouseup=${stopSwipe}
         >
-          <svg class="volume-svg" viewBox="0 0 ${width} ${waveHeight}" preserveAspectRatio="none">
-            ${hasActive
-              ? svg`<path class="volume-active" d=${activePath} fill="none"></path>`
-              : nothing}
-            ${trackEndX > trackStartX
-              ? svg`<line class="volume-track" x1=${trackStartX} y1=${midY} x2=${trackEndX} y2=${midY}></line>`
-              : nothing}
-            <circle class="volume-dot" cx=${trackEndX} cy=${midY} r=${MEDIA_VOLUME_DOT_RADIUS}></circle>
-          </svg>
+          ${expressive
+            ? renderExpressiveTrack({
+                style,
+                position,
+                width,
+                icon: position > 0 ? "mdi:volume-high" : "mdi:volume-off",
+              })
+            : html`
+              <svg class="volume-svg" viewBox="0 0 ${width} ${waveHeight}" preserveAspectRatio="none">
+                ${hasActive
+                  ? svg`<path class="volume-active" d=${activePath} fill="none"></path>`
+                  : nothing}
+                ${trackEndX > trackStartX
+                  ? svg`<line class="volume-track" x1=${trackStartX} y1=${midY} x2=${trackEndX} y2=${midY}></line>`
+                  : nothing}
+                <circle class="volume-dot" cx=${trackEndX} cy=${midY} r=${MEDIA_VOLUME_DOT_RADIUS}></circle>
+              </svg>
+              `}
         </div>
       </div>
     `;
@@ -2881,6 +2931,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   static styles = [
     cardFoldStyles,
     glassCardStyles,
+    expressiveSliderStyles,
     css`
       /* The fold's chevron over the full player, top right. */
       .fold-corner {
@@ -3436,6 +3487,23 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: ${MEDIA_COMPACT_VOLUME_HEIGHT}px;
       }
 
+      .cp .volume-slider.x-slider {
+        --x-track-h: 12px;
+        --x-track-r: 6px;
+        --x-handle-h: 28px;
+      }
+
+      .cp .volume-slider.wide {
+        height: ${MEDIA_COMPACT_VOLUME_WIDE_HEIGHT}px;
+        --x-track-h: 28px;
+        --x-track-r: 10px;
+        --x-handle-h: ${MEDIA_COMPACT_VOLUME_WIDE_HEIGHT}px;
+      }
+
+      .cp .volume-slider .x-icon {
+        --mdc-icon-size: 18px;
+      }
+
       .cp .volume-active,
       .cp .volume-track {
         stroke-width: ${MEDIA_PROGRESS_STROKE}px;
@@ -3828,6 +3896,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         cursor: pointer;
         touch-action: ${unsafeCSS(SLIDER_TOUCH_ACTION)};
         outline: none;
+      }
+
+      .volume-slider.wide {
+        height: ${MEDIA_VOLUME_WIDE_HEIGHT}px;
       }
 
       .volume-slider:focus-visible {

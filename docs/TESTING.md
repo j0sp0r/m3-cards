@@ -123,6 +123,8 @@ implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichze
 | Band-Thermostat (expressive) | Entität mit `target_temp_low`/`target_temp_high` (heat_cool), Stil `expressive` | Zwei gestapelte verbundene Stepper-Zeilen mit Beschriftung „Heizen bis“/„Kühlen ab“, die obere in der Heiz-, die untere in der Kühlfarbe (wie bei `tiles`) |
 | `show_control_labels: false` | Flag setzen (expressive) | Modus- und Preset-Button werden zu Icon-Kreisen |
 | `show_header_status: false` | Flag setzen (beide Stile) | Modus-Zeile unter dem Kartennamen verschwindet |
+- [ ] `mode_buttons: connected` und `grow`: der gewählte Modus wechselt die Form,
+      auch in halber Breite und in der Lüfterreihe
 
 ## M3 Climate Card Mini
 
@@ -279,6 +281,9 @@ implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichze
 | Helligkeit nur einmal im Bild | Eingeschaltete Lampe ansehen, dann am Regler ziehen | Die Prozentangabe steht **ausschließlich** unter dem Namen und folgt dem Ziehen; am Reglergriff steht keine zweite |
 | Eigene Lichtfarbe (#28) | Farblampe auf Rot, Lampe mit Farbtemperatur auf warm, Lampe nur mit Helligkeit — je eine Karte, `use_light_color` Standard | Slider, Icon und Power-Button rot bzw. warmweiß; die Lampe ohne Farbe zeigt `accent_color`. Am Farbrad ziehen: die Farbe folgt sofort. Mit `use_light_color: false` überall `accent_color` |
 | Aktionen (#42) | `compact: true`, `tap_action: toggle`, `icon_tap_action: more-info`, `hold_action: navigate` | Tipp auf die Kachel schaltet (mit `transition`), Tipp aufs Icon öffnet More-Info, langes Drücken navigiert und schaltet **nicht** zusätzlich. Ohne die drei Optionen verhält sich die Karte wie vorher (Icon schaltet, Rest öffnet More-Info) |
+- [ ] `wave_style: expressive` und `expressive_wide`: Ziehen und Pfeiltasten;
+      bei wenig Helligkeit steht das Symbol rechts vom Griff; mit
+      `hide_handle_when_off` ist der Balken bei ausgeschaltetem Licht leer
 
 ## M3 Battery Card
 
@@ -331,6 +336,8 @@ implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichze
 | Musikauswahl als Sheet (#49) | Im Kompakt-Layout den Musik-Knopf tippen, Titel wählen; erneut öffnen, nach unten wischen; Zurück-Geste am Handy | Sheet von unten mit Warteschlange/Bibliothek, Karte wird nicht höher; Titel startet und Sheet schließt; Wischen und Zurück-Geste schließen es, ohne die Ansicht zu verlassen |
 | Kompakt auf dem Handy (#49) | Kompakt-Layout auf schmalem Handy | Knöpfe rücken zusammen, Titel bleibt lesbar (zweizeilig) |
 | Sheet am Kopf wegwischen (#50) | Am Handy ein Popup, das Detail-Sheet und das Musik-Sheet öffnen, auf dem Kopf bzw. im Inhalt (oben) nach unten wischen; dann eine lange Liste scrollen, nach oben, seitlich wischen | Sheet folgt dem Finger und schließt; gescrollte Liste scrollt erst zurück, statt das Sheet zu ziehen; seitliche Wischer und Schieberegler im Sheet funktionieren weiter |
+- [ ] `volume_style: expressive_wide`: kein Stumm-Knopf; einen stummen Player
+      mit dem Regler lauter ziehen hebt „Stumm“ auf
 
 ## M3 Weather Card
 
@@ -799,6 +806,7 @@ Genau das ist der Fall, für den die Karte offen gebaut ist.
 - [ ] `size: row`, `tile`, `pill`: Tap öffnet die volle Karte (mit
       `expand_mode: sheet` im Bottom Sheet), Tap auf den Kopf schließt sie; der
       Ein/Aus-Knopf schaltet, ohne zu öffnen
+- [ ] `mode_buttons: connected` und `grow` für Modi und Lüfterstufen
 
 ## M3 Humidifier Card Mini
 
@@ -1105,6 +1113,8 @@ sieht aus wie ein Feature, das es nicht gibt.
 | `layout: row` / `tile` / `medium` | Jede Variante, angedockt und reinigend | Ein großer Knopf: Start an der Station (breite Pille mit runden Enden), Pause beim Reinigen (eckigere Kachel), Stopp auf der Rückfahrt; Kachel mit Akku-Pill |
 | `layout: compact` | Zwei Karten nebeneinander in halber Breite | Kopf mit Icon, Akku vorn in der Statuszeile; Start/Pause, Stopp, Station als verbundene Gruppe, alle drei gleich groß; gesperrte Knöpfe behalten ihre Fläche, nur das Symbol ist blass |
 | Halbe Breite, `layout: full` | Volle Karte in 6 Spalten | Name und Status lesbar, Modus-Wert umbricht auf zwei Zeilen, Karte nicht höher als breit |
+- [ ] `start_button: split`: der Pfeil öffnet Räume, andere Reinigungsmodi und
+      „Suchen“; Esc schließt; ein Raum startet sofort
 
 ## M3 Vacuum Maintenance Card
 
