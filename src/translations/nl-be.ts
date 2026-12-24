@@ -361,6 +361,7 @@ const nlBe: CustomTranslations = {
   editor_double_tap_action: "Dubbeltikactie",
   editor_icon_double_tap_action: "Dubbeltikactie (icoon)",
   editor_show_slider: "Schuifregelaar tonen (licht/rolluik/ventilator/nummer)",
+  editor_select_menu: "Tikken opent de opties als menu",
   editor_radius_preset: "Hoekvorm",
   editor_radius_square: "Vierkant",
   editor_radius_soft: "Licht afgerond",

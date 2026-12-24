@@ -443,6 +443,7 @@ const uk: CustomTranslations = {
   editor_double_tap_action: "Подвійне торкання",
   editor_icon_double_tap_action: "Дія подвійним дотиком (піктограма)",
   editor_show_slider: "Показувати повзунок (освітлення, жалюзі, вентилятор чи число)",
+  editor_select_menu: "Дотик відкриває варіанти в меню",
   editor_radius_preset: "Кутова форма",
   editor_radius_square: "Квадратний",
   editor_radius_soft: "Злегка округлий",

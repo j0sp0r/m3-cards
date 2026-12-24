@@ -520,6 +520,7 @@ const en = {
   editor_double_tap_action: "Double-tap action",
   editor_icon_double_tap_action: "Double-tap action (icon)",
   editor_show_slider: "Show slider (light/cover/fan/number)",
+  editor_select_menu: "Tap opens the options as a menu",
   editor_radius_preset: "Corner shape",
   editor_radius_square: "Square",
   editor_radius_soft: "Slightly round",

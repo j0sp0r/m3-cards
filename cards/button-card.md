@@ -54,6 +54,7 @@ hold_action:
 | `icon_size` | number (px) | – (automatic, scales with card height) | Fixed icon size independent of card height, so buttons of different height (e.g. `rows: 1` vs. `rows: 2`) have visually equal-sized icons |
 | `align_icons` | boolean | `false` | Align icons at the same distance from the left edge regardless of card height — useful together with `icon_size` so stacked cards of different heights line up visually. Vertical centering is unaffected |
 | `show_slider` | boolean | `false` | Show a slider under the icon/text — only effective for `light` (brightness), `cover` (position), `fan` (speed), `input_number`/`number` (value) |
+| `select_menu` | boolean | `false` | For a `select` or `input_select`: a tap opens its options as a menu, in place of `tap_action`. The icon and a long press still open the details |
 | `vertical` | boolean | `false` | Icon above the text instead of next to it |
 | `shape_by_state` | `false` | Lets the outline follow the entity: a capsule while off, the configured corner radius while on, with the icon well going from circle to rounded square. Animated |
 | `icon_off` | – | Icon while the entity is off, for symbols that have a struck-through twin (`mdi:power-plug` / `mdi:power-plug-off`). Falls back to `icon` |
@@ -99,6 +100,18 @@ tap_action:
   action: perform-action
   perform_action: script.feed_10g
   target: {}
+```
+
+#### Choosing an option from a menu
+
+With `select_menu: true` a tap on a `select` or an `input_select` opens its
+options as a menu, one row high however many there are. The
+[chips](chip-buttons-card.md) take the same option.
+
+```yaml
+type: custom:m3-button-card
+entity: input_select.home_mode
+select_menu: true
 ```
 
 #### Embedded chip buttons

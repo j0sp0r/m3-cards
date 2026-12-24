@@ -11,6 +11,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Multi graph card: `smoothing`** — `none` draws real readings, so a short
   peak such as a heat pump's start keeps its full height; `strong` leaves the
   trend. Without it nothing changes (#208).
+- **Button card and chips: `select_menu`** — a tap on a `select` or an
+  `input_select` opens its options as a menu, one row high instead of a button
+  per option.
+
+### Changed
+
+- **State bars (history card, detail sheet):** a stretch where nothing is known,
+  such as a sensor that was unavailable, is an outlined, hatched block instead
+  of a thin line, so it is easy to see.
 
 ### Fixed
 

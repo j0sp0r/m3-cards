@@ -38,6 +38,8 @@ import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { migrateAnimationsField } from "./shared/config-migration";
 import { activateOnKey } from "./shared/a11y";
 import { defaultEntityAction } from "./shared/entity-actions";
+import { openSelectMenu, selectMenuEntity } from "./shared/select-menu";
+import { pillChevronStyles, renderPillChevron } from "./shared/fold-arrow";
 import {
   tintOn,
   foregroundOn,
@@ -89,6 +91,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3ButtonCardConfig;
+  @state() private _menuOpen = false;
   @state() private _dragPercent?: number;
   @state() private _chipPressedKey?: string;
 
@@ -435,6 +438,29 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
     if (this._sliderInfo()) e.stopPropagation();
   };
 
+  /** `select_menu`: the select behind this card, while it can open its options. */
+  private _selectEntity(): HassEntity | undefined {
+    return selectMenuEntity(this.hass, this._config?.entity, this._config?.select_menu);
+  }
+
+  private _tap(): void {
+    const entity = this._selectEntity();
+    const anchor = this.renderRoot.querySelector<HTMLElement>(".card-inner");
+    if (entity && anchor && this.hass) {
+      this._menuOpen = true;
+      openSelectMenu({
+        anchor,
+        hass: this.hass,
+        entity,
+        label: this._config?.name || (entity.attributes.friendly_name as string | undefined) || entity.entity_id,
+        onClose: () => (this._menuOpen = false),
+      });
+      return;
+    }
+    const domain = this._config?.entity?.split(".")[0] ?? "";
+    this._handleAction(this._config?.tap_action ?? this._defaultTapAction(domain));
+  }
+
   private _onClick = (): void => {
     if (this._suppressClick) {
       this._suppressClick = false;
@@ -452,15 +478,13 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
       return;
     }
     this._lastTap = now;
-    const domain = this._config?.entity?.split(".")[0] ?? "";
-    const defaultTap = this._defaultTapAction(domain);
     if (hasDoubleTap) {
       window.setTimeout(() => {
         if (this._lastTap !== now) return;
-        this._handleAction(this._config?.tap_action ?? defaultTap);
+        this._tap();
       }, DOUBLE_TAP_WINDOW_MS);
     } else {
-      this._handleAction(this._config?.tap_action ?? defaultTap);
+      this._tap();
     }
   };
 
@@ -743,6 +767,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
         : Math.round(sliderInfo.value)
       : 0;
 
+    const selectable = !!this._selectEntity();
     const chipButtons = this._config.chip_buttons ?? [];
     const hasChipButtons = chipButtons.length > 0;
     const chipRowConfig = embeddedChipRowConfig(this._config);
@@ -771,6 +796,8 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
           role="button"
           tabindex="0"
           aria-label=${name}
+          aria-haspopup=${selectable ? "listbox" : nothing}
+          aria-expanded=${selectable ? (this._menuOpen ? "true" : "false") : nothing}
           @click=${this._onClick}
           @keydown=${activateOnKey(() => this._onClick())}
           @pointerdown=${this._onPointerDown}
@@ -839,6 +866,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
                   </div>`
                 : nothing}
             </div>
+            ${selectable ? html`<span class="select-arrow">${renderPillChevron(!this._menuOpen)}</span>` : nothing}
             ${hasChipButtons
               ? html`<div
                   class="swiper chip-row chip-row-inline"
@@ -871,6 +899,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
   static styles = css`
     ${glassCardStyles}
     ${chipButtonsStyles}
+    ${pillChevronStyles}
 
     /* Grid rather than block, and the card stretches into the grid area
        instead of taking height: 100%.
@@ -1074,6 +1103,25 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
     .icon-bare.active {
       /* Bare icon sits on the card, so the card-level foreground applies. */
       color: var(--m3-btn-color-fg, var(--m3-btn-color));
+    }
+
+    /* select_menu: the arrow of the list behind the card. */
+    .select-arrow {
+      flex: none;
+      align-self: center;
+      color: var(--primary-text-color);
+      opacity: 0.7;
+    }
+    .select-arrow .pill-chevron {
+      --mdc-icon-size: 20px;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+    }
+    .content.vertical .select-arrow {
+      position: absolute;
+      top: 12px;
+      right: 12px;
     }
 
     .text {

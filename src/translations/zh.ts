@@ -507,6 +507,7 @@ const zh: Record<TranslationKey, string> = {
   editor_double_tap_action: "双击操作",
   editor_icon_double_tap_action: "双击操作（图标）",
   editor_show_slider: "显示滑块（灯光/窗帘/风扇/数值）",
+  editor_select_menu: "点按以菜单形式打开选项",
   editor_radius_preset: "圆角形状",
   editor_radius_square: "直角",
   editor_radius_soft: "微圆角",

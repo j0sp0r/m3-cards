@@ -102,6 +102,7 @@ faded, so the card can still be found and opened.
 | `buttons[].show_state` | boolean | `true` | Show the entity state next to the name |
 | `buttons[].static_color` | boolean | `false` | Always render the chip as "active", regardless of the entity's actual state (e.g. for a status chip that should always stand out) |
 | `buttons[].interactive` | boolean | `true` | `false` turns the chip into a read-only display — no tap/hold handlers, not keyboard-focusable |
+| `buttons[].select_menu` | boolean | `false` | For a `select` or `input_select`: a tap opens its options as a menu, in place of `tap_action` |
 | `buttons[].tap_action` | Action | depends on the domain | Tap action, same action picker as every other card. Left out, a script starts, a button or scene is pressed, a switch or light toggles, and anything else opens more-info. |
 | `buttons[].hold_action` | Action | `none` | Long-press action |
 | `buttons[].double_tap_action` | Action | `none` | Double-tap action |

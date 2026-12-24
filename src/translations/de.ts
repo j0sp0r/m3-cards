@@ -523,6 +523,7 @@ const de: Record<TranslationKey, string> = {
   editor_double_tap_action: "Doppeltipp-Aktion",
   editor_icon_double_tap_action: "Doppeltipp-Aktion (Symbol)",
   editor_show_slider: "Schieberegler anzeigen (Licht/Rollo/Lüfter/Zahl)",
+  editor_select_menu: "Antippen öffnet die Optionen als Menü",
   editor_radius_preset: "Eckenform",
   editor_radius_square: "Eckig",
   editor_radius_soft: "Leicht rund",

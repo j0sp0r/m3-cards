@@ -73,7 +73,7 @@ export interface HomeAssistant {
   services: Record<string, Record<string, unknown>>;
   /** False while the websocket is down — states are the last known ones. */
   connected?: boolean;
-  formatEntityState?: (stateObj: HassEntity) => string;
+  formatEntityState?: (stateObj: HassEntity, state?: string) => string;
 }
 
 export interface HassEntity {
@@ -313,6 +313,8 @@ export interface M3ButtonCardConfig extends DetailModeConfig {
   static_color?: boolean;
   unavailable_style?: "dimmed" | "normal" | "hidden";
   show_slider?: boolean;
+  /** `select` / `input_select`: a tap opens the options as a menu, in place of `tap_action`. */
+  select_menu?: boolean;
   vertical?: boolean;
   /**
    * Lets the shape follow the entity: a capsule while it is off, the configured
@@ -4580,6 +4582,8 @@ export interface ChipButtonConfig {
   use_entity_color?: boolean;
   /** false = read-only chip (no tap/hold handlers, not a button role). */
   interactive?: boolean;
+  /** `select` / `input_select`: a tap opens the options as a menu, in place of `tap_action`. */
+  select_menu?: boolean;
   tap_action?: HaActionConfig;
   hold_action?: HaActionConfig;
   double_tap_action?: HaActionConfig;

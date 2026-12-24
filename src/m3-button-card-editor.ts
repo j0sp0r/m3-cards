@@ -1,3 +1,4 @@
+import { isSelectDomain } from "./shared/entity-actions";
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -94,6 +95,8 @@ export class M3ButtonCardEditor
       { name: "vertical", selector: { boolean: {} } },
       { name: "icon_off", selector: { icon: {} } },
       { name: "show_slider", selector: { boolean: {} } },
+      // Only where there is a list to open.
+      ...(isSelectDomain(this._config?.entity?.split(".")[0] ?? "") ? [{ name: "select_menu", selector: { boolean: {} } }] : []),
     ];
   }
 
@@ -358,6 +361,7 @@ export class M3ButtonCardEditor
       icon_off: this._config.icon_off,
       vertical: this._config.vertical ?? false,
       show_slider: this._config.show_slider ?? false,
+      ...(isSelectDomain(this._config.entity?.split(".")[0] ?? "") ? { select_menu: this._config.select_menu ?? false } : {}),
     };
 
     const interactionsData = {

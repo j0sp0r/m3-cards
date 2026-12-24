@@ -373,6 +373,7 @@ const ptPt: CustomTranslations = {
   editor_double_tap_action: "Ação de toque duplo",
   editor_icon_double_tap_action: "Ação de toque duplo (ícone)",
   editor_show_slider: "Mostrar controlo deslizante (luz, estore, ventilador ou número)",
+  editor_select_menu: "Tocar abre as opções num menu",
   editor_radius_preset: "Forma de canto",
   editor_radius_square: "Quadrado",
   editor_radius_soft: "Ligeiramente redondo",

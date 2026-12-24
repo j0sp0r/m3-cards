@@ -17,6 +17,7 @@ import { defaultEntityAction } from "./entity-actions";
 import type { TapHoldGesture } from "./gestures";
 import { stopSwipe } from "./swipe";
 import { openEntityDetail } from "./entity-detail";
+import { openSelectMenu, selectMenuEntity } from "./select-menu";
 import { allMet, conditionEntities } from "./vehicle";
 import { isTemplate, templateTruthy } from "./template-sub";
 
@@ -243,8 +244,16 @@ function renderChipButton(
     fireMoreInfo: (entityId) => openEntityDetail(host, entityId),
     navigate: (path) => navigateTo(host, path),
   };
+  const select = selectMenuEntity(hass, button.entity, button.select_menu);
+  const openMenu = (menuFor: HassEntity): void => {
+    // An embedded row is drawn twice, one of them hidden: the menu belongs to
+    // the chip on screen.
+    const chips = host.shadowRoot?.querySelectorAll<HTMLElement>(".m3-chip-button[data-chip]") ?? [];
+    const anchor = [...chips].find((el) => el.dataset.chip === key && el.getClientRects().length > 0);
+    if (anchor) openSelectMenu({ anchor, hass, entity: menuFor, label: name });
+  };
   const listeners = state.gestures.listeners({
-    onTap: () => runHaAction(hass, tap, ctx),
+    onTap: () => (select ? openMenu(select) : runHaAction(hass, tap, ctx)),
     onHold: hasHold ? () => runHaAction(hass, button.hold_action, ctx) : undefined,
     onDoubleTap: hasDoubleTap ? () => runHaAction(hass, button.double_tap_action, ctx) : undefined,
     onPressChange: (pressed) => state.onPressChange(pressed ? key : undefined),
@@ -256,7 +265,9 @@ function renderChipButton(
       style=${cssVars}
       role="button"
       tabindex="0"
+      data-chip=${key}
       aria-label=${name}
+      aria-haspopup=${select ? "listbox" : nothing}
       @pointerdown=${listeners["@pointerdown"]}
       @pointermove=${listeners["@pointermove"]}
       @pointerup=${listeners["@pointerup"]}
@@ -268,6 +279,7 @@ function renderChipButton(
         ? html`<ha-state-icon .hass=${hass} .icon=${button.icon} .stateObj=${entity}></ha-state-icon>`
         : html`<ha-icon icon=${icon}></ha-icon>`}
       ${label}
+      ${select ? html`<ha-icon class="select-arrow" icon="mdi:chevron-down"></ha-icon>` : nothing}
     </div>
   `;
 }
@@ -624,6 +636,14 @@ export const chipButtonsStyles = css`
     display: inline-flex;
     width: ${CHIP_BUTTON_ICON_SIZE}px;
     height: ${CHIP_BUTTON_ICON_SIZE}px;
+  }
+
+  /* select_menu: the chip opens a list. */
+  .m3-chip-button > .select-arrow {
+    --mdc-icon-size: 16px;
+    width: 16px;
+    height: 16px;
+    margin-right: -4px;
   }
 
   /* shape_by_state: a capsule while off, squarer while on. */

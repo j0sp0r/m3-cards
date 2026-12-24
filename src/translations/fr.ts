@@ -506,6 +506,7 @@ const fr: Record<TranslationKey, string> = {
   editor_double_tap_action: "Action de double appui",
   editor_icon_double_tap_action: "Action de double appui (icône)",
   editor_show_slider: "Afficher le curseur (lumière/volet/ventilateur/nombre)",
+  editor_select_menu: "Un appui ouvre les options dans un menu",
   editor_radius_preset: "Forme des coins",
   editor_radius_square: "Carré",
   editor_radius_soft: "Légèrement arrondi",

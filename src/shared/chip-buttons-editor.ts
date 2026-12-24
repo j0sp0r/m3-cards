@@ -3,6 +3,7 @@ import type { HomeAssistant, ChipButtonConfig } from "../types";
 import { CHIP_STATE_COLOR_KEYS } from "../const";
 import { localize, type TranslationKey } from "../localize";
 import { colorRow, type SchemaEntry } from "./editor-helpers";
+import { isSelectDomain } from "./entity-actions";
 
 // Editor building blocks for the shared chip-buttons row (see
 // shared/chip-buttons.ts). Mirrors shared/radius-editor.ts's convention: pure
@@ -15,7 +16,7 @@ import { colorRow, type SchemaEntry } from "./editor-helpers";
 // ha-expansion-panels, and explicit Up/Down buttons instead of a Move-Left/
 // Right dropdown menu.
 
-export function chipButtonSchema(): SchemaEntry[] {
+export function chipButtonSchema(item?: ChipButtonConfig): SchemaEntry[] {
   return [
     { name: "entity", selector: { entity: {} } },
     { name: "name", selector: { text: {} } },
@@ -27,6 +28,7 @@ export function chipButtonSchema(): SchemaEntry[] {
     { name: "show_state", selector: { boolean: {} } },
     { name: "static_color", selector: { boolean: {} } },
     { name: "interactive", selector: { boolean: {} } },
+    ...(isSelectDomain(item?.entity?.split(".")[0] ?? "") ? [{ name: "select_menu", selector: { boolean: {} } }] : []),
     { name: "tap_action", selector: { ui_action: {} } },
     { name: "hold_action", selector: { ui_action: {} } },
     { name: "double_tap_action", selector: { ui_action: {} } },
@@ -45,6 +47,7 @@ export const chipButtonLabelMap: Record<string, TranslationKey> = {
   show_state: "editor_show_state",
   static_color: "editor_static_color",
   interactive: "editor_chip_buttons_interactive",
+  select_menu: "editor_select_menu",
   tap_action: "editor_tap_action",
   hold_action: "editor_hold_action",
   double_tap_action: "editor_double_tap_action",
@@ -151,7 +154,7 @@ export function renderChipButtonsListEditor(params: ChipButtonsListEditorParams)
               <ha-form
                 .hass=${hass}
                 .data=${chipButtonFormData(item)}
-                .schema=${chipButtonSchema()}
+                .schema=${chipButtonSchema(item)}
                 .computeLabel=${computeLabel}
                 @value-changed=${(ev: CustomEvent) =>
                   patch(index, ev.detail.value as Partial<ChipButtonConfig>)}

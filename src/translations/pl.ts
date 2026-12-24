@@ -380,6 +380,7 @@ const pl: CustomTranslations = {
   editor_double_tap_action: "Akcja po dwukrotnym dotknięciu",
   editor_icon_double_tap_action: "Akcja po dwukrotnym dotknięciu (ikona)",
   editor_show_slider: "Pokaż suwak (światło/roleta/wentylator/liczba)",
+  editor_select_menu: "Dotknięcie otwiera opcje w menu",
   editor_radius_preset: "Kształt narożników",
   editor_radius_square: "Kwadratowe",
   editor_radius_soft: "Lekko zaokrąglone",
