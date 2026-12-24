@@ -5,57 +5,48 @@
 // this page still shows the release before.
 
 export const WHATS_NEW = {
-  version: "2.20.0",
-  date: "2026-12-19",
+  version: "3.0.0-beta.1",
+  date: "2026-12-24",
   /** The release in a sentence or two, for the head of the page. */
   summary: {
-    en: "Two new cards: one for hourly electricity prices with the cheapest window, one for your plants' soil moisture. The solar battery card gets compact sizes, the group card puts cards side by side, the room card takes categories of your own, and the cards speak French.",
-    de: "Zwei neue Karten: eine für stündliche Strompreise mit dem günstigsten Fenster, eine für die Bodenfeuchte deiner Pflanzen. Die Solarakku-Karte bekommt kompakte Größen, die Gruppenkarte stellt Karten nebeneinander, die Raumkarte nimmt eigene Kategorien, und die Karten sprechen Französisch.",
+    en: "The biggest release so far, and mostly one about quality: every card moves on Material 3's springs, headers, chips and text sizes match across the suite, and all eight languages are complete. New are a mini humidifier card, compact cards that open in a sheet, expressive sliders, and twenty more cards that fold. This is a beta: tell us what you find.",
+    de: "Das bisher größte Release, und vor allem eines für die Qualität: Alle Karten bewegen sich mit den Federn von Material 3, Köpfe, Chips und Schriftgrößen passen überall zusammen, und alle acht Sprachen sind vollständig. Neu sind eine kleine Luftbefeuchter-Karte, kompakte Karten, die sich in einem Sheet öffnen, ausdrucksstarke Regler und zwanzig weitere Karten zum Einklappen. Das ist eine Beta: Sag uns, was dir auffällt.",
   },
   /** Counts for the chips beside the summary; a zero hides its chip. */
-  counts: { cards: 2, features: 14 },
+  counts: { cards: 1, features: 22 },
   /**
    * @param t (en, de) => the text in the demo's language
    * @param nav (view key) => that view's path
    */
   sections: (t) => [
-    [t("New card: Dynamic tariff", "Neue Karte: Dynamischer Strompreis"), [
-      { type: "custom:m3-dynamic-tariff-card", entity: "sensor.electricity_price",
+    [t("New card: Mini humidifier", "Neue Karte: Luftbefeuchter, klein"), [
+      { type: "custom:m3-humidifier-card-mini", entity: "humidifier.bedroom",
         note: t(
-          "New: the price now and how long it lasts, a chart with the cheapest window, the peak and the average, for today, tomorrow or the next 24 hours. Tap a bar for its hour. Reads Tibber, Nord Pool, EPEX Spot or aWATTar, from a sensor or a service. In Home Assistant the editor sets up a notification for when the cheapest window begins.",
-          "Neu: der Preis jetzt und wie lange er gilt, ein Diagramm mit dem günstigsten Fenster, der Spitze und dem Schnitt, für heute, morgen oder die nächsten 24 Stunden. Ein Balken antippen zeigt seine Stunde. Liest Tibber, Nord Pool, EPEX Spot oder aWATTar, aus einem Sensor oder einem Dienst. In Home Assistant richtet der Editor eine Benachrichtigung ein, wenn das günstigste Fenster beginnt.") },
+          "New: a humidifier or dehumidifier as a tile that matches the mini climate card: on and off, the humidity, and its target between minus and plus. Works with a switch, a number and a sensor too.",
+          "Neu: ein Luftbefeuchter oder Entfeuchter als Kachel, passend zur kleinen Klimakarte: an und aus, die Feuchte und der Zielwert zwischen Minus und Plus. Geht auch mit einem Schalter, einer Zahl und einem Sensor.") },
+      { type: "custom:m3-climate-card-mini", entity: "climate.living_room", variant: t("beside it: the mini climate card", "daneben: die kleine Klimakarte") },
     ]],
-    [t("New card: Plants", "Neue Karte: Pflanzen"), [
-      { type: "custom:m3-plant-card", auto_discover: true, max_visible: 6,
-        plants: [
-          { entity: "sensor.calathea_moisture", threshold: 40 },
-          { entity: "sensor.fern_moisture", threshold: 35 },
-          { entity: "sensor.tomatoes_moisture", valve: "valve.tomatoes_drip" },
-          { entity: "sensor.lemon_moisture", valve: "valve.lemon_drip" },
-        ],
+    [t("Opens in a sheet", "Öffnet sich im Sheet"), [
+      { type: "custom:m3-humidifier-card", entity: "humidifier.bedroom", size: "row", expand_on_tap: true, expand_mode: "sheet", variant: "size: row · expand_mode: sheet",
         note: t(
-          "New: every plant's soil moisture, the thirstiest on top, with how long it has been dry. A plant on a valve gets a water button. The editor finds the moisture sensors and sets up a notification for plants dry too long.",
-          "Neu: die Bodenfeuchte jeder Pflanze, die durstigste oben, mit der Dauer, seit sie trocken ist. Eine Pflanze an einem Ventil bekommt einen Gießknopf. Der Editor findet die Feuchtesensoren und richtet eine Benachrichtigung für zu lange trockene Pflanzen ein.") },
-      { type: "custom:m3-plant-card", auto_discover: true, group_by: "area", sort: "area", layout: "row", expand_on_tap: true, variant: t("compact, by room", "kompakt, nach Raum"),
-        plants: [
-          { entity: "sensor.calathea_moisture", threshold: 40 },
-          { entity: "sensor.fern_moisture", threshold: 35 },
-          { entity: "sensor.tomatoes_moisture", valve: "valve.tomatoes_drip" },
-          { entity: "sensor.lemon_moisture", valve: "valve.lemon_drip" },
-        ],
-        note: t(
-          "Compact as a row, tile or pill; a tap opens the full card in place, grouped by room.",
-          "Kompakt als Zeile, Kachel oder Pille; Antippen öffnet die volle Karte an Ort und Stelle, nach Raum gruppiert.") },
+          "Tap it: the full card comes up from below, and nothing around it moves. For the humidifier, printer, waste, solar battery, plant and dynamic tariff cards.",
+          "Tipp darauf: Die volle Karte kommt von unten, und ringsum bewegt sich nichts. Für die Luftbefeuchter-, Drucker-, Müll-, Solarakku-, Pflanzen- und Strompreiskarte.") },
+      { type: "custom:m3-solar-battery-card", name: t("Battery", "Akku"), soc: "sensor.battery_soc", battery_power: "sensor.battery_power", solar_power: "sensor.solar_power", layout: "row", expand_on_tap: true, expand_mode: "sheet", variant: "layout: row · expand_mode: sheet" },
     ]],
-    [t("Other cards", "Weitere Karten"), [
-      { type: "custom:m3-group-card", columns: 2, variant: "columns: 2",
-        cards: [
-          { type: "custom:m3-solar-battery-card", name: t("Battery", "Akku"), soc: "sensor.battery_soc", battery_power: "sensor.battery_power", solar_power: "sensor.solar_power", layout: "tile", expand_on_tap: true },
-          { type: "custom:m3-dynamic-tariff-card", entity: "sensor.electricity_price", layout: "tile" },
-        ],
+    [t("Expressive controls", "Ausdrucksstarke Regler"), [
+      { type: "custom:m3-light-card", entity: "light.floor_lamp", wave_style: "expressive_wide", variant: "wave_style: expressive_wide",
         note: t(
-          "New: the group card's columns puts cards side by side. Here the solar battery card's new compact tile, which opens into the full card on a tap, beside the tariff card's.",
-          "Neu: columns stellt in der Gruppenkarte Karten nebeneinander. Hier die neue kompakte Kachel der Solarakku-Karte, die auf Antippen zur vollen Karte aufklappt, neben der der Strompreiskarte.") },
+          "M3 Expressive's slider for light, cover and media volume, in two sizes.",
+          "Der Regler aus M3 Expressive für Licht, Rollladen und Lautstärke, in zwei Größen.") },
+      { type: "custom:m3-climate-card", entity: "climate.living_room", mode_buttons: "connected", variant: "mode_buttons: connected" },
+      { type: "custom:m3-media-card", entity: "media_player.living_room", volume_only: true, volume_style: "expressive", volume_on_release: true, variant: "volume_style: expressive · volume_on_release" },
+    ]],
+    [t("Twenty more cards fold", "Zwanzig weitere Karten klappen ein"), [
+      { type: "custom:m3-weather-card", entity: "weather.home", collapsible: true, variant: "collapsible",
+        note: t(
+          "Folded, a card keeps its main reading in the header. It opens and closes on Material 3's springs.",
+          "Eingeklappt behält eine Karte ihren wichtigsten Wert im Kopf. Sie öffnet und schließt mit den Federn von Material 3.") },
+      { type: "custom:m3-battery-card", auto_discover: true, max_visible: 4, collapsible: true, default_collapsed: true, variant: "collapsible · default_collapsed" },
     ]],
   ],
 };
@@ -66,6 +57,15 @@ export const WHATS_NEW = {
  * above into this list before replacing it.
  */
 export const HISTORY = [
+  {
+    version: "2.20.0",
+    date: "2026-12-19",
+    counts: { cards: 2, features: 14 },
+    summary: {
+      en: "Two new cards: one for hourly electricity prices with the cheapest window, one for your plants' soil moisture. The solar battery card gets compact sizes, the group card puts cards side by side, the room card takes categories of your own, and the cards speak French.",
+      de: "Zwei neue Karten: eine für stündliche Strompreise mit dem günstigsten Fenster, eine für die Bodenfeuchte deiner Pflanzen. Die Solarakku-Karte bekommt kompakte Größen, die Gruppenkarte stellt Karten nebeneinander, die Raumkarte nimmt eigene Kategorien, und die Karten sprechen Französisch.",
+    },
+  },
   {
     version: "2.19.0",
     date: "2026-12-16",

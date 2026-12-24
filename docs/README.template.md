@@ -126,11 +126,13 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.20.0"><img src="docs/images/release-2.20.jpg" alt="What's new in 2.20: a new dynamic tariff card with the cheapest window, a new plant card for soil moisture, categories of your own on the room card, cards side by side in the group card, a compact solar battery card, and French" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v3.0.0-beta.1"><img src="docs/images/release-3.0-beta.jpg" alt="What's new in the 3.0 beta, as a Christmas tree of cards: a mini humidifier card, springs in every move, full cards in a sheet, 20 more cards that fold, faster to load, and eight complete languages" width="880"></a>
 </p>
 
 <p align="center"><sub>
-  Earlier: <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.11.0">2.11</a> ·
+  3.0 is a beta: HACS installs 2.20 until you pick 3.0.0-beta.1 under Redownload.<br>
+  Earlier: <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.20.0">2.20</a> ·
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.11.0">2.11</a> ·
   <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.10.0">2.10</a> ·
   <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.9.0">2.9</a> ·
   <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.8.0">2.8</a> ·

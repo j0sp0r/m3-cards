@@ -7,6 +7,7 @@ import { buildHome, NAMES_DE } from "./home.js";
 import { Sim } from "./sim.js";
 import { setupNotifications } from "./notify.js";
 import { WHATS_NEW, HISTORY } from "./whats-new.js";
+import { snow } from "./snow.js";
 
 // The released bundle sits next to the page on GitHub Pages; working in the
 // repository, the page takes the local build.
@@ -769,7 +770,7 @@ function releaseFromPath() {
   const m = /^new\/v?(\d+\.\d+(?:\.\d+)?)\/?$/.exec(rest);
   if (!m) return undefined;
   const asked = m[1].split(".").length === 2 ? `${m[1]}.0` : m[1];
-  return [WHATS_NEW.version, ...HISTORY.map((r) => r.version)].find((v) => v === asked);
+  return [WHATS_NEW.version, ...HISTORY.map((r) => r.version)].find((v) => v.replace(/-.*$/, "") === asked);
 }
 
 /** Opens the list at the release the path names and points at it. */
@@ -1031,7 +1032,7 @@ function render(force = false) {
   const groups = views()[key]
     .map(([title, cards]) => ({ title, cards: cards.filter((c) => !isPopup(c)).map((c) => withTitle(c, makeCard(c))) }))
     .filter((g) => g.cards.length);
-  if (key === "new") view.append(whatsNewHead(), whatsNewHistory());
+  if (key === "new") view.append(snow(), whatsNewHead(), whatsNewHistory());
   view.appendChild(grid);
   view.append(...popups);
   placeNav(view, makeCard(navCard()));

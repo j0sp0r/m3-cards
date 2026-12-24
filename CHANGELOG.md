@@ -6,6 +6,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.0.0-beta.1] – 2026-12-24
+
 ### Added
 
 - **Light card: `wave_style: expressive` and `expressive_wide`** — M3

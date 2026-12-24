@@ -1,6 +1,6 @@
 {
   "name": "m3-cards",
-  "version": "2.20.0",
+  "version": "3.0.0-beta.1",
   "description": "Material 3 style Lovelace cards for Home Assistant — 70 cards across energy, climate, light and media, household and safety — built natively with Lit, with no button-card or card-mod dependency.",
   "type": "module",
   "scripts": {
