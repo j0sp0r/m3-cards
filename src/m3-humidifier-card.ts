@@ -960,6 +960,8 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
                   "m3h-pill-ink": inkOn(m.color, this),
                 })}
                 ?disabled=${unavailable}
+                aria-label=${m.name}
+                title=${style === "icon_only" ? m.name : nothing}
                 aria-pressed=${m.active ? "true" : "false"}
                 @click=${onTap}
                 @keydown=${activateOnKey(onTap)}
@@ -978,18 +980,22 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     const steps = this._fanSteps();
     if (steps.length === 0) return nothing;
     const accent = this._accent;
+    const fanTint = tintOn(this, accent, undefined, HUMIDIFIER_FAN_TINT);
+    // One bar cannot wrap: with more steps than fit it falls back to buttons.
+    const rowClass = this._narrow && steps.length > 4 ? "" : modeButtonsClass(this._config?.mode_buttons);
 
     return html`
       <div class="block">
         <span class="block-label">${this._t("humidifier_fan")}</span>
-        <div class="pill-row ${this._narrow ? "wrap" : modeButtonsClass(this._config?.mode_buttons)}">
+        <div class="pill-row ${rowClass || (this._narrow ? "wrap" : "")}">
           ${steps.map((step) => {
             const onTap = (): void => step.apply();
             return html`
               <button
                 class="fan-pill ${step.active ? "active" : ""}"
                 style=${buildCssVars({
-                  "m3h-fan-tint": tintOn(this, accent, undefined, HUMIDIFIER_FAN_TINT),
+                  "m3h-fan-tint": fanTint,
+                  "m3h-fan-ink": foregroundOn(accent, fanTint, 4.5, this),
                 })}
                 ?disabled=${unavailable}
                 aria-pressed=${step.active ? "true" : "false"}
@@ -1359,7 +1365,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     .fan-pill.active {
       border-radius: ${HUMIDIFIER_FAN_RADIUS_ACTIVE}px;
       background: var(--m3h-fan-tint);
-      color: var(--m3h-accent-fg, var(--m3h-accent));
+      color: var(--m3h-fan-ink, var(--m3h-accent));
     }
 
     .bars {
@@ -1376,7 +1382,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     }
 
     .fan-pill.active .bar.on {
-      background: var(--m3h-accent);
+      background: currentColor;
     }
 
     .bar.on {

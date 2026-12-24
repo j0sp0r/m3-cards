@@ -181,12 +181,18 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
    */
   @state() private _fanOptimistic?: string;
   @state() private _selectOptimistic: Record<string, string> = {};
+  /** The step under the finger on one of the sliders, not sent yet. */
+  @state() private _slidePreview?: { id: string; value: string };
   @state() private _pressedSelect?: string;
   @state() private _folded = false;
   /** Areas picked for the next run. Cleared once it is sent. */
   @state() private _selectedRooms: string[] = [];
   /** `start_button: split`: the menu under the start button is open. */
   @state() private _startMenuOpen = false;
+  /** What Start would have done when the menu opened; once that changes, it closes. */
+  private _startMenuIntent?: string;
+  /** The list the menu was opened with, for as long as it is folding away. */
+  private _startMenuShown?: ReturnType<M3VacuumCard["_startMenu"]>;
   @state() private _pressedChip?: string;
   @state() private _popupOpen = false;
   @state() private _popupCardEl?: HTMLElement & PopupCardHandle;
@@ -297,6 +303,27 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     this._waveObserved = undefined;
     for (const t of Object.values(this._selectTimers)) clearTimeout(t);
     this._selectTimers = {};
+    // The guesses go with their timers, or a card shown again keeps them for good.
+    this._selectOptimistic = {};
+    this._fanOptimistic = undefined;
+    this._fanSettle = undefined;
+    this._slidePreview = undefined;
+    this._closeStartMenu();
+  }
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (!this.hass || !this._config) return;
+    if (changed.has("hass")) this._dropConfirmedGuesses();
+    // Whatever takes the menu's ground away closes it: a run that starts, a
+    // vacuum that drops out, rooms picked on the card, the card folding up.
+    if (this._startMenuOpen) {
+      const { activity } = this._activity();
+      const supported = this.hass.states[this._config.entity]?.attributes?.supported_features as number | undefined;
+      if (activity === "unavailable" || this._folded || this._selectedRooms.length || primaryIntent(activity, supported) !== this._startMenuIntent) {
+        this._closeStartMenu();
+      }
+    }
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
@@ -449,12 +476,16 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
 
   // ---- actions --------------------------------------------------------------
 
-  private _call(service: string, data: Record<string, unknown> = {}): void {
-    this.hass?.callService("vacuum", service, {
-      entity_id: this._config!.entity,
-      ...data,
+  /** `undo` takes back what was painted ahead of a call that then fails. */
+  private _call(service: string, data: Record<string, unknown> = {}, undo?: () => void): void {
+    this.hass?.callService("vacuum", service, { entity_id: this._config!.entity, ...data })?.catch(() => {
+      // Home Assistant has said why; the card goes back to what is true.
+      undo?.();
+      this.requestUpdate();
     });
   }
+
+  private readonly _undoActivity = (): void => this._optimistic.clear();
 
   /**
    * Runs a command and paints its outcome immediately.
@@ -470,16 +501,16 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     switch (intent) {
       case "start":
       case "resume":
-        this._call("start");
+        this._call("start", {}, this._undoActivity);
         break;
       case "pause":
-        this._call("pause");
+        this._call("pause", {}, this._undoActivity);
         break;
       case "return":
-        this._call("return_to_base");
+        this._call("return_to_base", {}, this._undoActivity);
         break;
       case "stop":
-        this._call("stop");
+        this._call("stop", {}, this._undoActivity);
         break;
     }
   }
@@ -491,13 +522,13 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   private _setFanSpeed(speed: string): void {
     this._fanOptimistic = speed;
     if (this._fanSettle) clearTimeout(this._fanSettle);
-    for (const t of Object.values(this._selectTimers)) clearTimeout(t);
-    this._selectTimers = {};
     this._fanSettle = setTimeout(() => {
       this._fanOptimistic = undefined;
       this._fanSettle = undefined;
     }, VACUUM_OPTIMISTIC_MS) as unknown as number;
-    this._call("set_fan_speed", { fan_speed: speed });
+    this._call("set_fan_speed", { fan_speed: speed }, () => {
+      this._fanOptimistic = undefined;
+    });
   }
 
   private _fireMoreInfo(entityId: string | undefined): void {
@@ -996,8 +1027,13 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       .slice(0, 2);
     // Split only when the arrow has something to offer: a menu that opens on
     // nothing is a button with nothing behind it.
-    const menu = cfg.start_button === "split" ? this._startMenu(intent, supported, secondary.slice(1)) : [];
-    const split = menu.length > 0;
+    const offered = cfg.start_button === "split" ? this._startMenu(intent, supported, secondary.slice(1)) : [];
+    const split = offered.length > 0;
+    // The fold closes over the list it opened with: a run started from the
+    // menu shortens the list at once, and the card would jump by the rest.
+    const open = this._startMenuOpen && !unavailable;
+    if (open || !this._startMenuShown) this._startMenuShown = offered;
+    const menu = this._startMenuShown;
     const shape = !split
       ? `${radius}px`
       : activity === "paused"
@@ -1028,9 +1064,8 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       `;
     }
 
-    const open = this._startMenuOpen && !unavailable;
     return html`
-      <div class="start-block" @keydown=${this._onStartMenuKey}>
+      <div class="start-block">
         <div class="primary-row">
           <div class="split">
             ${start}
@@ -1041,7 +1076,8 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
               aria-label=${this._t("vacuum_start_menu")}
               title=${this._t("vacuum_start_menu")}
               @click=${() => {
-                this._startMenuOpen = !this._startMenuOpen;
+                if (this._startMenuOpen) this._closeStartMenu();
+                else this._openStartMenu(intent);
               }}
             >
               <ha-icon icon="mdi:chevron-down"></ha-icon>
@@ -1057,7 +1093,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
                   <button
                     class="start-item"
                     @click=${() => {
-                      this._startMenuOpen = false;
+                      this._closeStartMenu(true);
                       item.run();
                     }}
                   >
@@ -1073,11 +1109,37 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     `;
   }
 
-  private _onStartMenuKey = (e: KeyboardEvent): void => {
-    if (e.key !== "Escape" || !this._startMenuOpen) return;
-    e.stopPropagation();
+  private _openStartMenu(intent: string): void {
+    this._startMenuOpen = true;
+    this._startMenuIntent = intent;
+    document.addEventListener("click", this._onOutsideStartMenu, true);
+    document.addEventListener("keydown", this._onStartMenuKey);
+  }
+
+  /** `focus`: back to the arrow, when the focus is inside the menu that goes. */
+  private _closeStartMenu(focus = false): void {
+    if (!this._startMenuOpen) return;
+    if (focus && this.shadowRoot?.activeElement?.closest(".start-fold")) {
+      this.renderRoot.querySelector<HTMLElement>(".split-more")?.focus();
+    }
     this._startMenuOpen = false;
-    this.renderRoot.querySelector<HTMLElement>(".split-more")?.focus();
+    this._stopStartMenu();
+  }
+
+  private _stopStartMenu(): void {
+    document.removeEventListener("click", this._onOutsideStartMenu, true);
+    document.removeEventListener("keydown", this._onStartMenuKey);
+  }
+
+  private _onOutsideStartMenu = (e: Event): void => {
+    const block = this.renderRoot.querySelector(".start-block");
+    if (!block || !e.composedPath().includes(block)) this._closeStartMenu();
+  };
+
+  private _onStartMenuKey = (e: KeyboardEvent): void => {
+    if (e.key !== "Escape") return;
+    e.stopPropagation();
+    this._closeStartMenu(true);
   };
 
   /**
@@ -1197,7 +1259,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     const scale = list.filter((s) => s !== "off" && s !== "custom");
     if (scale.length < 2) return nothing;
 
-    const shown = this._fanOptimistic ?? current;
+    const shown = (this._slidePreview?.id === "fan" ? this._slidePreview.value : undefined) ?? this._fanOptimistic ?? current;
     if (shown && shown !== "off" && shown !== "custom") this._lastRealSpeed = shown;
 
     // `_optionLabel` rather than a bare lookup: localize() answers with the key
@@ -1242,6 +1304,9 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
             pressed: this._fanPressed,
             setPressed: (p) => {
               this._fanPressed = p;
+            },
+            onPreview: (value) => {
+              this._slidePreview = value === undefined ? undefined : { id: "fan", value };
             },
             onChange: (value) => this._setFanSpeed(value),
           })}
@@ -1496,6 +1561,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
             (this._mapInset ? ` object-view-box: ${this._mapInset};` : "")}
             src=${source.src}
             alt=""
+            draggable="false"
           />
         </div>
         <div class="map-actions">
@@ -1732,10 +1798,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
 
   private _cleanAreas(areas: string[]): void {
     this._optimistic.set(optimisticActivity("start", this._activity().activity));
-    this.hass?.callService("vacuum", "clean_area", {
-      entity_id: this._config!.entity,
-      cleaning_area_id: areas,
-    });
+    this._call("clean_area", { cleaning_area_id: areas }, this._undoActivity);
     this.requestUpdate();
   }
 
@@ -1766,7 +1829,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
 
     const scale = options.filter((o) => o !== "custom" && o !== "unknown");
     if (scale.length < 2) return nothing;
-    const current = this._selectOptimistic[entityId] ?? state!.state;
+    const current = (this._slidePreview?.id === entityId ? this._slidePreview.value : undefined) ?? this._selectOptimistic[entityId] ?? state!.state;
     const label = (value: string) => {
       const key = `${prefix}${value}` as TranslationKey;
       const text = this._t(key);
@@ -1787,7 +1850,10 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
           setPressed: (p) => {
             this._pressedSelect = p ? entityId : undefined;
           },
-          onChange: (value) => this._selectOption(entityId, value),
+          onPreview: (value) => {
+            this._slidePreview = value === undefined ? undefined : { id: entityId, value };
+          },
+          onChange: (value) => this._pickOption(entityId, value),
         })}
       </div>
     `;
@@ -1888,7 +1954,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
               <button
                 class="pick-option ${option === current ? "current" : ""}"
                 @click=${() => {
-                  this._selectOption(picker.entityId, option);
+                  this._pickOption(picker.entityId, option);
                   this._picker = undefined;
                 }}
               >
@@ -1907,17 +1973,42 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     `;
   }
 
+  /** Rejects when Home Assistant refuses, for a caller with a next step. */
   private async _selectOption(entityId: string, option: string): Promise<void> {
     this._selectOptimistic = { ...this._selectOptimistic, [entityId]: option };
-    const timers = this._selectTimers;
-    if (timers[entityId]) clearTimeout(timers[entityId]);
-    timers[entityId] = setTimeout(() => {
-      const next = { ...this._selectOptimistic };
-      delete next[entityId];
-      this._selectOptimistic = next;
-      delete this._selectTimers[entityId];
-    }, VACUUM_OPTIMISTIC_MS) as unknown as number;
-    await this.hass?.callService("select", "select_option", { entity_id: entityId, option });
+    clearTimeout(this._selectTimers[entityId]);
+    this._selectTimers[entityId] = setTimeout(() => this._dropSelectGuess(entityId), VACUUM_OPTIMISTIC_MS) as unknown as number;
+    try {
+      await this.hass?.callService("select", "select_option", { entity_id: entityId, option });
+    } catch (err) {
+      this._dropSelectGuess(entityId);
+      throw err;
+    }
+  }
+
+  /** The same for a tap with nothing after it: Home Assistant has said why. */
+  private _pickOption(entityId: string, option: string): void {
+    this._selectOption(entityId, option).catch(() => undefined);
+  }
+
+  private _dropSelectGuess(entityId: string): void {
+    clearTimeout(this._selectTimers[entityId]);
+    delete this._selectTimers[entityId];
+    const next = { ...this._selectOptimistic };
+    delete next[entityId];
+    this._selectOptimistic = next;
+  }
+
+  /** A guess the device has confirmed goes: held on, it would hide the next change made elsewhere. */
+  private _dropConfirmedGuesses(): void {
+    for (const [id, option] of Object.entries(this._selectOptimistic)) {
+      if (this.hass?.states[id]?.state === option) this._dropSelectGuess(id);
+    }
+    if (this._fanOptimistic !== undefined && this.hass?.states[this._config!.entity]?.attributes.fan_speed === this._fanOptimistic) {
+      clearTimeout(this._fanSettle);
+      this._fanSettle = undefined;
+      this._fanOptimistic = undefined;
+    }
   }
 
   // ---- free buttons -----------------------------------------------------------
@@ -2153,7 +2244,10 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     const hidden = chips.length - shown.length;
 
     return html`
-      <div class="chips">
+      <div
+        class="chips"
+        style=${`--m3v-warn-ink: ${tintInk(this, "#f0a24a", undefined, TINT.low)}; --m3v-error-ink: ${tintInk(this, "#e57368", undefined, TINT.low)};`}
+      >
         ${shown.map(
           (c) =>
             c.onTap
@@ -3059,7 +3153,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .chip.warn {
-        color: #f0a24a;
+        color: var(--m3v-warn-ink, #f0a24a);
         background: color-mix(in srgb, #f0a24a 6%, transparent);
       }
 
@@ -3080,7 +3174,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       /* Never collapsed into the overflow, and never quiet — but still a rim,
          not a fill: an error is information, not something to press. */
       .chip.error {
-        color: #e57368;
+        color: var(--m3v-error-ink, #e57368);
         background: color-mix(in srgb, #e57368 8%, transparent);
         border-color: color-mix(in srgb, #e57368 45%, transparent);
       }

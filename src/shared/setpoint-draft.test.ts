@@ -56,6 +56,35 @@ describe("SetpointDraft", () => {
     expect(steps).toBe(before + 3);
   });
 
+  it("steps for a finger on the release, and not at all when it scrolls", () => {
+    const d = new SetpointDraft(host, () => {});
+    let steps = 0;
+    const h = d.hold(() => steps++);
+    const ev = (type: string, y = 0) => ({ type, button: 0, pointerType: "touch", clientX: 0, clientY: y }) as PointerEvent;
+    h.down(ev("pointerdown"));
+    expect(steps).toBe(0);
+    h.up(ev("pointerup", 3));
+    h.up(ev("pointerleave", 3));
+    h.click({ detail: 1 } as MouseEvent);
+    expect(steps).toBe(1);
+    // The browser takes the touch for a scroll.
+    h.down(ev("pointerdown"));
+    h.up(ev("pointercancel", 12));
+    h.up(ev("pointerleave", 12));
+    vi.advanceTimersByTime(2000);
+    expect(steps).toBe(1);
+    // Slid off the button and lifted there.
+    h.down(ev("pointerdown"));
+    h.up(ev("pointerup", 60));
+    expect(steps).toBe(1);
+    // Held: it repeats, and the release adds nothing.
+    h.down(ev("pointerdown"));
+    vi.advanceTimersByTime(HOLD_DELAY_MS + HOLD_REPEAT_MS);
+    expect(steps).toBe(3);
+    h.up(ev("pointerup"));
+    expect(steps).toBe(3);
+  });
+
   it("takes a pointer's click as part of the press and a keyboard's click as a step", () => {
     const d = new SetpointDraft(host, () => {});
     let steps = 0;

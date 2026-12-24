@@ -74,7 +74,9 @@ export async function playExpandMorph(root: ParentNode, before: MorphSnapshot | 
   const inner = card.querySelector(".card-inner");
   const ir = inner?.getBoundingClientRect();
   const innerRadius = inner && ir ? visibleRadius(getComputedStyle(inner).borderRadius, ir.width, ir.height) : radius;
-  const frame = spring("default-spatial", card);
+  // Shrinking on the effects spring, which never overshoots: below its end
+  // height the clipped frame cuts into what stays (as in fold-arrow.ts).
+  const frame = spring(r.height > before.height ? "default-spatial" : "slow-effects", card);
   const fade = spring("default-effects", card);
   card.animate([from, to], frame);
 

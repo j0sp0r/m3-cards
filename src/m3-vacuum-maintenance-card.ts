@@ -753,6 +753,7 @@ export class M3VacuumMaintenanceCard
            appliance and printer cards beside it. */
         padding: var(--m3-group-padding, 12px);
         box-sizing: border-box;
+        container-type: inline-size;
       }
 
 
@@ -1023,6 +1024,25 @@ export class M3VacuumMaintenanceCard
         .station-icon,
         .setting {
           transition: none;
+        }
+      }
+
+      /* A half column: the value and the button go under the part's name,
+         which they had squeezed to nothing. */
+      @container (max-width: 260px) {
+        .card-inner .part {
+          flex-wrap: wrap;
+          padding: 8px 12px;
+          gap: 6px 10px;
+        }
+        .card-inner .part-body {
+          flex: 1 1 calc(100% - ${unsafeCSS(VACUUM_PART_ICON_SIZE + 10)}px);
+        }
+        .card-inner .part-value {
+          flex: 1 1 auto;
+        }
+        .card-inner .ack {
+          flex: 1 1 100%;
         }
       }
     `,

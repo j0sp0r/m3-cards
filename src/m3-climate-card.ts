@@ -603,7 +603,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         <button
           class="stepper-btn minus"
           ?disabled=${disabled}
-          aria-label=${stepLabels?.minus ?? nothing}
+          aria-label=${stepLabels?.minus ?? `${label} −`}
           @pointerdown=${minus.down}
           @pointerup=${minus.up}
           @pointerleave=${minus.up}
@@ -631,7 +631,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         <button
           class="stepper-btn plus"
           ?disabled=${disabled}
-          aria-label=${stepLabels?.plus ?? nothing}
+          aria-label=${stepLabels?.plus ?? `${label} +`}
           @pointerdown=${plus.down}
           @pointerup=${plus.up}
           @pointerleave=${plus.up}
@@ -1156,7 +1156,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
           class="stepper-btn minus"
           style=${`--m3-stepper-color: ${minusColor};`}
           ?disabled=${disabled}
-          aria-label=${stepLabels?.minus ?? nothing}
+          aria-label=${stepLabels?.minus ?? `${ariaLabel} −`}
           @pointerdown=${minus.down}
           @pointerup=${minus.up}
           @pointerleave=${minus.up}
@@ -1186,7 +1186,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
           class="stepper-btn plus"
           style=${`--m3-stepper-color: ${plusColor};`}
           ?disabled=${disabled}
-          aria-label=${stepLabels?.plus ?? nothing}
+          aria-label=${stepLabels?.plus ?? `${ariaLabel} +`}
           @pointerdown=${plus.down}
           @pointerup=${plus.up}
           @pointerleave=${plus.up}
@@ -1362,7 +1362,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
                             this._fireMoreInfo(this._config?.entity),
                           )}
                         >
-                          <span class="value"
+                          <span class="value ${v.unavailable ? "none" : ""}"
                             >${v.unavailable
                               ? "–"
                               : this._formatNumber(v.currentTemperature)}</span
@@ -1731,6 +1731,9 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       font-size: 13px;
       opacity: 0.7;
       color: var(--primary-text-color);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .header-chips {
@@ -1973,6 +1976,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     /* Info row / sensor chips */
     .info-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
     }
@@ -1988,6 +1992,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       color: var(--primary-text-color);
       font-size: 13px;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .sensor-chip ha-icon {

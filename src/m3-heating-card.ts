@@ -175,7 +175,13 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     this._cancelPress();
-    for (const p of this._pending.values()) if (p.commit !== undefined) window.clearTimeout(p.commit);
+    this._dragging = undefined;
+    // Leaving the view right after a tap on an arrow still sends it.
+    for (const [entity, p] of this._pending) {
+      if (p.commit === undefined) continue;
+      window.clearTimeout(p.commit);
+      this._commit(entity, p.value);
+    }
   }
 
   private get _language(): string {
@@ -290,10 +296,10 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     this._pending = next;
   }
 
-  private _commit(room: Room, value: number): void {
+  private _commit(entity: string, value: number): void {
     if (!this.hass) return;
-    void this.hass.callService("climate", "set_temperature", { entity_id: room.entity, temperature: value });
-    this._setPending(room.entity, { value, until: Date.now() + 8000 });
+    void this.hass.callService("climate", "set_temperature", { entity_id: entity, temperature: value });
+    this._setPending(entity, { value, until: Date.now() + 8000 });
   }
 
   /** The arrows: one step, sent once the taps stop, so five taps are one call. */
@@ -303,12 +309,12 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     const value = this._clampStep(room, base + dir * room.step);
     const old = this._pending.get(room.entity);
     if (old?.commit !== undefined) window.clearTimeout(old.commit);
-    const commit = window.setTimeout(() => this._commit(room, value), 700);
+    const commit = window.setTimeout(() => this._commit(room.entity, value), 700);
     this._setPending(room.entity, { value, commit });
   }
 
   private _toggle(room: Room): void {
-    if (!this.hass || !room.st) return;
+    if (!this.hass || !room.st || room.missing) return;
     const modes = (room.st.attributes.hvac_modes as string[] | undefined) ?? [];
     const on = modes.includes("heat") ? "heat" : (modes.find((m) => m !== "off") ?? "heat");
     void this.hass.callService("climate", "set_hvac_mode", { entity_id: room.entity, hvac_mode: room.off ? on : "off" });
@@ -392,7 +398,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     if (dragged) {
       this._dragging = undefined;
       const value = this._pending.get(room.entity)?.value;
-      if (value !== undefined && value !== room.target) this._commit(room, value);
+      if (value !== undefined && value !== room.target) this._commit(room.entity, value);
       else {
         const next = new Map(this._pending);
         next.delete(room.entity);
@@ -410,7 +416,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     if (dragged) {
       this._dragging = undefined;
       const value = this._pending.get(room.entity)?.value;
-      if (value !== undefined && value !== room.target) this._commit(room, value);
+      if (value !== undefined && value !== room.target) this._commit(room.entity, value);
     }
   }
 
@@ -516,8 +522,9 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
           : room.reached
             ? this._t("heating_reached")
             : this._t("heating_ready");
+    const unit = this.hass?.config?.unit_system?.temperature ?? "°C";
     const nowText = [
-      room.current !== undefined ? `${this._t("heating_now")} ${this._fmt(room.current)} °C` : "",
+      room.current !== undefined ? `${this._t("heating_now")} ${this._fmt(room.current)} ${unit}` : "",
       this._config?.show_humidity && room.humidity !== undefined ? `${Math.round(room.humidity)} %` : "",
     ]
       .filter(Boolean)
@@ -527,14 +534,14 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       : room.off
         ? html`<span class="big off">${this._t("heating_off")}</span>`
         : room.range
-          ? html`<span class="big">${this._fmt(room.range[0])}–${this._fmt(room.range[1])}<span class="deg">°</span></span>`
+          ? html`<span class="big band">${this._fmt(room.range[0])}–${this._fmt(room.range[1])}<span class="deg">°</span></span>`
           : shown !== undefined
             ? html`<span class="big">${this._fmt(shown)}<span class="deg">°</span></span>`
             : html`<span class="big off">–</span>`;
     const steppable = !!this._config?.show_arrows && active && shown !== undefined && !room.range;
     const shaped = this._config?.shape_by_state !== false;
     const dragging = this._dragging === room.entity;
-    const label = `${room.name}: ${room.off ? status : shown !== undefined ? `${this._fmt(shown)} °C` : status}`;
+    const label = `${room.name}: ${room.off ? status : shown !== undefined ? `${this._fmt(shown)} ${unit}` : status}`;
 
     return html`
       <div
@@ -823,6 +830,16 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
 
       .big.off {
         opacity: 0.55;
+      }
+
+      /* Two targets in the room of one. */
+      .big.band {
+        font-size: 24px;
+        white-space: nowrap;
+      }
+
+      .big.band .deg {
+        font-size: 14px;
       }
 
       .deg {

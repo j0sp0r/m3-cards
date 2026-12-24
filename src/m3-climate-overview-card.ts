@@ -590,9 +590,23 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
     this._thermostatClosing = false;
     this._thermostat = tile.climateEntity;
     this._thermostatName = tile.name;
+    const opener = this.shadowRoot?.activeElement as HTMLElement | null;
+    this._thermostatOpener = opener ?? undefined;
+    void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>(".thermo-close")?.focus({ preventScroll: true }));
   }
 
+  /** What had the focus when the sheet opened, to hand it back. */
+  private _thermostatOpener?: HTMLElement;
+
+  private _onThermostatKey = (e: KeyboardEvent): void => {
+    if (e.key !== "Escape") return;
+    e.stopPropagation();
+    this._closeThermostat();
+  };
+
   private _closeThermostat = (): void => {
+    this._thermostatOpener?.focus({ preventScroll: true });
+    this._thermostatOpener = undefined;
     if (!shouldAnimate(this._config?.animation)) {
       this._thermostat = undefined;
       return;
@@ -628,6 +642,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
       <div
         class="scrim ${this._thermostatClosing ? "closing" : ""}"
         @click=${this._closeThermostat}
+        @keydown=${this._onThermostatKey}
       >
         <div
           class="thermo-sheet ${this._thermostatClosing ? "closing" : ""}"

@@ -621,7 +621,7 @@ export class M3AquariumView extends LitElement {
     const tap = () => this._details(cfg.water_temperature_entity);
     return html`<div class="hero" role="button" tabindex="0" aria-label=${cfg.name ?? ""} @click=${tap} @keydown=${activateOnKey(tap)}>
       <div class="hero-top">
-        <span class="big ${ts?.state ?? ""}">${v !== undefined ? this._fmt(v) : "–"}<span class="unit">${water.unit}</span></span>
+        <span class="big ${v === undefined ? "none" : (ts?.state ?? "")}">${v !== undefined ? this._fmt(v) : "–"}<span class="unit">${water.unit}</span></span>
         <div class="hero-side">
           ${pill}
           <span class="sub">${targetText}</span>
@@ -792,6 +792,7 @@ export class M3AquariumView extends LitElement {
         color: var(--m3p-text, var(--primary-text-color));
       }
       .card-inner {
+        container-type: inline-size;
         position: relative;
         gap: var(--m3-card-gap, 12px);
         overflow: hidden;
@@ -938,6 +939,11 @@ export class M3AquariumView extends LitElement {
       .big.below,
       .big.above {
         color: var(--aq-coral-text);
+      }
+      /* A dash in the display weight reads as a bar, not as "no value". */
+      .big.none {
+        font-weight: 400;
+        opacity: 0.5;
       }
       .unit {
         font-size: 20px;
@@ -1342,6 +1348,60 @@ export class M3AquariumView extends LitElement {
         .round-btn,
         .log {
           transition: none;
+        }
+      }
+      /* A half column: what stood side by side goes under one another. */
+      @container (max-width: 260px) {
+        .card-inner .hero-top {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .card-inner .big {
+          font-size: 45px;
+        }
+        .card-inner .hero-side {
+          flex: 1 1 100%;
+          align-items: flex-start;
+          text-align: left;
+        }
+        .card-inner .light {
+          padding: 12px 12px 10px;
+        }
+        .card-inner .light-head {
+          flex-wrap: wrap;
+          row-gap: 2px;
+        }
+        .card-inner .light-when {
+          flex: 1 1 100%;
+          margin-left: 0;
+        }
+        .card-inner .group {
+          flex-wrap: wrap;
+        }
+        .card-inner .dev {
+          flex: 1 1 28%;
+          padding: 0 2px;
+        }
+        .card-inner .item {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .card-inner .item-text {
+          flex: 1 1 60px;
+        }
+        .card-inner .item-status {
+          -webkit-line-clamp: 4;
+        }
+        .card-inner .log {
+          flex: 1 1 100%;
+        }
+        .card-inner .tick {
+          display: none;
+        }
+      }
+      @container (max-width: 180px) {
+        .compact .m3-icon-swatch {
+          display: none;
         }
       }
     `,

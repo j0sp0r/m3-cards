@@ -1214,6 +1214,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         flex-direction: column;
         gap: var(--m3-card-gap, 12px);
         padding: var(--m3-group-padding, 12px);
+        container-type: inline-size;
       }
 
       /* The card's own tone over the glass, so the whole card carries the colour. */
@@ -1913,6 +1914,53 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         .icon-btn,
         .food {
           transition: none;
+        }
+      }
+
+      /* A half column: one feeding, one task per line, and a task's check
+         beside its icon with the text on the line below. */
+      @container (max-width: 260px) {
+        .card-inner .slots,
+        .card-inner .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .card-inner .slot {
+          min-height: 56px;
+        }
+        .card-inner .tile:not(.wide) {
+          aspect-ratio: auto;
+          min-height: 0;
+        }
+        .card-inner .tile.wide,
+        .card-inner .row {
+          flex-wrap: wrap;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 12px;
+        }
+        .card-inner .tile.wide .tile-text,
+        .card-inner .row-body {
+          order: 4;
+          flex: 1 1 100%;
+        }
+        .card-inner .row-head {
+          flex-wrap: wrap;
+          gap: 0 8px;
+        }
+        .card-inner .row-name {
+          flex: 1 1 100%;
+          white-space: normal;
+        }
+        .card-inner .food {
+          padding: 8px 10px;
+        }
+        .card-inner .food-actions {
+          flex: 1 1 100%;
+          margin-left: 0;
+          justify-content: space-between;
+        }
+        .card-inner .food-actions .chip {
+          padding-inline: 10px;
         }
       }
     `,

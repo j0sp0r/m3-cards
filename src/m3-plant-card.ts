@@ -1172,11 +1172,16 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
           padding: 0 10px;
         }
         .prow {
+          flex-wrap: wrap;
           gap: 8px;
           padding: 8px;
         }
+        .mid {
+          flex: 1 1 60px;
+        }
+        /* Under the text: beside it, it left the status 35px. */
         .valve {
-          min-width: 38px;
+          flex: 1 1 100%;
           height: 38px;
           padding: 0 8px;
         }
@@ -1187,6 +1192,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         }
         .status {
           flex: 1 1 100%;
+          -webkit-line-clamp: 3;
+          line-clamp: 3;
         }
         .pct-inline + .sep {
           display: none;
@@ -1206,6 +1213,14 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       /* A compact row in a half column keeps its text and drops the chip. */
       .card-inner.compact.row {
         container-type: inline-size;
+      }
+      /* On a phone the headline wants the room: the chip only repeats its
+         number, and the third plant its line below. */
+      @container (max-width: 360px) {
+        .card-inner.compact.row .c-chip,
+        .card-inner.compact.row .wells .well:nth-child(n + 3) {
+          display: none;
+        }
       }
       @container (max-width: 240px) {
         .wells .well + .well,

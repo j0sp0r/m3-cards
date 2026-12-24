@@ -237,6 +237,32 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Climate cards: scrolling the page with a finger on + or − no longer changes
+  the target.** A step is taken as the finger lifts, or once it has held still
+  for a moment; one that slides off takes none. The mini climate and mini
+  humidifier card too.
+- **Heating card** — a target set just before leaving the page is sent; a
+  thermostat in °F is shown in °F; a target band no longer runs into the
+  header; the button of an unavailable room does nothing.
+- **Vacuum card** — a call that fails takes the new state back at once instead
+  of showing it for 70 seconds; a chosen cleaning mode no longer sticks after a
+  change of suction; the start menu closes on a tap beside it and on Escape,
+  and the card no longer jumps when a run starts from it; the map can be
+  dragged with the mouse; warning and error chips are readable on a light
+  theme.
+- **Folding a card again while it still moves** starts from where it is, instead
+  of running on and then jumping. All cards that fold.
+- **Sliders send a value once**: a tap on the humidifier's, the light's or the
+  vacuum's made two identical calls.
+- **Climate overview: the thermostat sheet answers to the keyboard** — Escape
+  closes it, and the focus goes in and back again.
+- **Half-width cards**: weather, aquarium, pet, plant, vacuum maintenance and
+  climate put on a second line what ran over one another or out of the card.
+- **Weather card on a phone: the fold arrow** stands at the end of the
+  condition's line, not on a line of its own.
+- **Humidifier card** — the chosen fan step is readable on a light theme, and
+  `mode_buttons` applies to the fan row in a narrow card too.
+- **Plant card, `layout: row`** — the headline is no longer cut on a phone.
 - **Some 340 texts in Portuguese, Ukrainian, Polish, Dutch and Chinese were
   wrong or read badly** — "put out the bins" as putting out a fire, a volume slider
   labelled with a volume in litres, "for 5 min" as "in order to 5 minimum".

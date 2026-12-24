@@ -597,7 +597,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
                         </div>
                         <div class="header-text">
                           <div class="header-temp">
-                            ${currentTemp !== undefined ? `${this._formatNumber(currentTemp, this._decimals)}°` : "–"}
+                            ${currentTemp !== undefined ? `${this._formatNumber(currentTemp, this._decimals)}°` : html`<span class="no-value">–</span>`}
                           </div>
                           <div class="header-condition">${conditionText}</div>
                           ${staleHint ? html`<div class="header-stale">${staleHint}</div>` : nothing}
@@ -1015,6 +1015,12 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         border-radius: 8px;
       }
 
+      /* A dash in the display weight reads as a bar, not as "no value". */
+      .no-value {
+        font-weight: 400;
+        opacity: 0.5;
+      }
+
       .header-icon-swatch {
         flex-shrink: 0;
         width: 56px;
@@ -1133,6 +1139,18 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
           grid-column: 1 / -1;
           grid-row: 3;
         }
+        /* The fold arrow ends the condition's line. Left to the grid it took a
+           line of its own at the bottom left. */
+        .header:has(> .m3-fold) .header-condition {
+          grid-column: 1 / 3;
+          align-self: center;
+        }
+        .header > .m3-fold {
+          grid-column: 3;
+          grid-row: 2;
+          justify-self: end;
+          align-self: center;
+        }
       }
 
       /* Narrower still: the chips' column would squeeze the temperature, so
@@ -1150,6 +1168,22 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         }
         .header-chips .chip {
           flex: 0 0 auto;
+        }
+        /* A half column: the figures stay, the bar between them goes. */
+        .card-inner .day-row {
+          gap: 6px;
+          padding: 0 10px;
+        }
+        .card-inner .day-range {
+          justify-content: flex-end;
+        }
+        .card-inner .day-track {
+          display: none;
+        }
+      }
+      @container weather-card (max-width: 180px) {
+        .card-inner .day-pop {
+          display: none;
         }
       }
 

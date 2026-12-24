@@ -44,6 +44,12 @@ export interface LevelSliderOptions {
    * the card cannot place between two steps.
    */
   offScaleLabel?: string;
+  /**
+   * Called while a drag passes over the steps; `onChange` then runs once, with
+   * the step it ends on. For a device that takes each value as a command.
+   * Undefined ends the preview.
+   */
+  onPreview?: (value: string | undefined) => void;
 }
 
 /** Geometry, in px. Exported so the card's own CSS can line up against it. */
@@ -85,6 +91,9 @@ export function fractionOfStep(index: number, count: number): number {
   return index / (count - 1);
 }
 
+/** A drag under way, by its track: where it started and what it last reported. */
+const drags = new WeakMap<EventTarget, { from?: string; at?: string }>();
+
 /**
  * Renders the control. The host owns the pressed state so that a re-render
  * mid-drag does not drop it — pass it in and let the handlers set it.
@@ -105,9 +114,16 @@ export function renderLevelSlider(
   const fraction = fractionOfStep(active, count);
   const valueLabel = offScale ? (opts.offScaleLabel ?? current ?? "") : steps[active].label;
 
-  const commit = (fromFraction: number) => {
-    const next = stepAtFraction(fromFraction, count);
-    if (steps[next] && steps[next].value !== current) onChange(steps[next].value);
+  // What this drag has already reported, per track: `current` is the value of
+  // the last render, and a drag's events come faster than those.
+  const slideTo = (e: PointerEvent, starting: boolean) => {
+    const el = e.currentTarget as HTMLElement;
+    if (starting) drags.set(el, { from: current, at: current });
+    const drag = drags.get(el);
+    const step = steps[stepAtFraction(fractionFromEvent(e, el), count)];
+    if (!drag || !step || step.value === drag.at) return;
+    drag.at = step.value;
+    (opts.onPreview ?? onChange)(step.value);
   };
 
   const fractionFromEvent = (e: PointerEvent, el: HTMLElement): number => {
@@ -123,17 +139,22 @@ export function renderLevelSlider(
       if (disabled) return;
       capturePointer(e.currentTarget as HTMLElement, e);
       setPressed(true);
-      commit(fractionFromEvent(e, e.currentTarget as HTMLElement));
+      slideTo(e, true);
     },
     move: (e) => {
       if (disabled) return;
-      commit(fractionFromEvent(e, e.currentTarget as HTMLElement));
+      slideTo(e, false);
     },
     up: (e) => {
       if (disabled) return;
       const el = e.currentTarget as HTMLElement;
       if (el.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId);
       setPressed(false);
+      const drag = drags.get(el);
+      drags.delete(el);
+      if (!opts.onPreview) return;
+      opts.onPreview(undefined);
+      if (drag?.at !== undefined && drag.at !== drag.from) onChange(drag.at);
     },
   });
 

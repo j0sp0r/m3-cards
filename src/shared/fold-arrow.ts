@@ -148,6 +148,9 @@ export function foldEaseMs(host?: Element | null): number {
 export function easeFoldHeight(inner: HTMLElement | null, before: number, allowed: boolean): void {
   if (!inner || !allowed || !before) return;
   if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  // A fold still running holds the box at its own height: tapped again
+  // mid-way, the card would measure no change and then jump the rest.
+  for (const a of inner.getAnimations?.() ?? []) if (a.id === FOLD_ANIMATION_ID) a.cancel();
   const after = inner.offsetHeight;
   if (!after || Math.abs(after - before) < 2) return;
   // Growing may overshoot a little — that is the spring. Shrinking may not:
@@ -158,9 +161,11 @@ export function easeFoldHeight(inner: HTMLElement | null, before: number, allowe
       { height: `${before}px`, overflow: "hidden" },
       { height: `${after}px`, overflow: "hidden" },
     ],
-    spring(after > before ? "default-spatial" : "slow-effects", inner),
+    { ...spring(after > before ? "default-spatial" : "slow-effects", inner), id: FOLD_ANIMATION_ID },
   );
 }
+
+const FOLD_ANIMATION_ID = "m3-fold";
 
 /**
  * The blocks of a card's column before a fold changes it, so the ones an

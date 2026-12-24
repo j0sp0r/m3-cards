@@ -10,6 +10,8 @@ export class DragThrottle<T> {
   private timer?: number;
   private pending?: T;
   private lastCallTs = 0;
+  /** What `call` last sent, until the release: see `flush`. */
+  private sent?: { value: T };
 
   constructor(
     private readonly fn: (value: T) => void,
@@ -20,16 +22,29 @@ export class DragThrottle<T> {
     this.pending = value;
     const elapsed = performance.now() - this.lastCallTs;
     if (elapsed >= this.ms) {
-      this.flush(value);
+      this.send(value);
+      this.sent = { value };
     } else if (this.timer === undefined) {
       this.timer = window.setTimeout(() => {
         this.timer = undefined;
-        if (this.pending !== undefined) this.flush(this.pending);
+        if (this.pending === undefined) return;
+        const last = this.pending;
+        this.send(last);
+        this.sent = { value: last };
       }, this.ms - elapsed);
     }
   }
 
+  /** The release. A value the drag has already sent is not sent a second time:
+   *  a tap, or a finger that rests before it lifts, made two identical calls. */
   flush(value: T): void {
+    const done = this.sent !== undefined && this.timer === undefined && Object.is(this.sent.value, value);
+    this.sent = undefined;
+    if (done) return;
+    this.send(value);
+  }
+
+  private send(value: T): void {
     if (this.timer !== undefined) {
       clearTimeout(this.timer);
       this.timer = undefined;
@@ -40,6 +55,7 @@ export class DragThrottle<T> {
   }
 
   clear(): void {
+    this.sent = undefined;
     if (this.timer !== undefined) {
       clearTimeout(this.timer);
       this.timer = undefined;
