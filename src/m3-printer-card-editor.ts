@@ -33,6 +33,8 @@ import {
   type AppearanceState,
 } from "./shared/appearance-editor";
 
+import { COMPACT_SIZE_LABELS, compactSizeData, compactSizeSchema, dropCompactSizeDefaults } from "./shared/compact-size-editor";
+
 const PRINTER_FOLD_BLOCKS = ["camera", "progress", "temps", "speed", "ams", "details", "chips"] as const;
 
 @customElement("m3-printer-card-editor")
@@ -263,6 +265,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
 
   private _displaySchema(): SchemaEntry[] {
     return [
+      ...compactSizeSchema(this._config ?? {}, (k) => this._t(k)),
       {
         name: "layout",
         selector: {
@@ -497,6 +500,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       camera_card: "editor_printer_camera_card",
       show_progress: "editor_printer_show_progress",
       layout: "editor_printer_layout",
+      ...COMPACT_SIZE_LABELS,
       show_pause: "editor_printer_show_pause",
       show_temps: "editor_printer_show_temps",
       show_speed: "editor_printer_show_speed",
@@ -539,6 +543,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
     }
     // The defaults stay out of the YAML (#145).
     if (next.layout === "classic") delete next.layout;
+    dropCompactSizeDefaults(next);
     if (next.show_pause === true) delete next.show_pause;
     if (next.unavailable_style === "dimmed") delete next.unavailable_style;
     // The editor's list is what stays; the config keeps what folds.
@@ -626,6 +631,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       collapse_memory: cfg.collapse_memory ?? "device",
     };
     const displayData = {
+      ...compactSizeData(cfg),
       layout: cfg.layout ?? "classic",
       show_pause: cfg.show_pause ?? true,
       show_progress: cfg.show_progress ?? true,

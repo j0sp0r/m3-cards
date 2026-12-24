@@ -16,6 +16,7 @@ export const germanCardDescriptions = new Map<string, string>([
   ["m3-energy-flow-card", "Ein Material-3-Knoten-Diagramm der heutigen Energieflüsse zwischen PV, Netz und Haus."],
   ["m3-gauge-card", "Ein Material-3-Halbkreis-Gauge für das Verhältnis zweier Größen (z. B. Netzbezug vs. Einspeisung)."],
   ["m3-heading-card", "Abschnitts-Überschrift zwischen den Karten — schlicht, mit Status und Aktion, als Trenner oder aufklappbar."],
+  ["m3-humidifier-card-mini", "Ein Be- oder Entfeuchter in der Größe der kleinen Klimakarte: ein und aus, die Luftfeuchte und ihr Zielwert."],
   ["m3-leak-card", "Eine Material-3-Übersicht für Wassermelder mit ruhigem Normalzustand, unübersehbarem Alarm und direkter Absperr-Aktion."],
   ["m3-light-card", "Eine Material-3-Expressive-Steuerkarte für Lichter mit wellenförmigem Helligkeits-Slider, Farbtemperatur, Farbrad und Szenen."],
   ["m3-lights-overview-card", "Eine Material-3-Übersicht aller Lichter, automatisch nach Bereich gruppiert."],

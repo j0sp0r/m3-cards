@@ -113,6 +113,31 @@ fan_steps:
   - { name: Max, option: turbo }
 ```
 
+### Smaller
+
+`size` shows the reading and what the device is doing, and leaves the rest for
+a tap:
+
+| `size` | Shows |
+| --- | --- |
+| `row` | One line: icon, name, "52 % · Humidifying · Target 55 %", and the on/off button |
+| `tile` | A half-width square: the humidity large, the on/off button in its corner |
+| `pill` | A chip with the icon and the humidity |
+
+A tap opens the full card, in place or with `expand_mode: sheet` in the bottom
+sheet; a tap on its header closes it again. A full tank is said first, since it
+has stopped the device.
+
+For a tile with the target to adjust on it, there is the
+[mini humidifier card](humidifier-card-mini.md).
+
+```yaml
+type: custom:m3-humidifier-card
+entity: humidifier.bedroom
+size: tile
+expand_mode: sheet
+```
+
 ### Options
 
 | Option | Default | What it does |
@@ -123,7 +148,7 @@ fan_steps:
 | `action_entity` | the entity's `action` | Drying / humidifying / idle |
 | `device_kind` | from `device_class` | `humidifier` or `dehumidifier` — wording and icon |
 | `min_humidity` / `max_humidity` | from the entity, else 30 / 80 | Slider range |
-| `humidity_step` | `1` | Step for dragging and for the arrow keys |
+| `humidity_step` | the entity's `target_humidity_step`, else `1` | Step for dragging and for the arrow keys |
 | `mode_entity` | — | A `select` holding the mode |
 | `modes` | from the entity | Explicit list, with name, icon, colour, `hidden` |
 | `mode_style` | `icon_label` | `icon_label`, `icon_only`, `dropdown` |
@@ -136,6 +161,8 @@ fan_steps:
 | `controls` | — | Chips that toggle: switch, button, select |
 | `sensors` | — | Read-only chips |
 | `layout` | all four | Which blocks, in which order |
+| `size` | `full` | `full`, or a compact card: `row`, `tile`, `pill` — see "Smaller" |
+| `expand_mode` | `inline` | Where a tap on a compact card opens the full one: `inline` grows it in place, `sheet` opens it in the bottom sheet, so the cards around it stay put |
 | `shape_by_state` | `false` | While it is on, the corners tighten to the button cards' active radius; off, the card keeps its own |
 | `collapsible` | `false` | Folds the card to its header, with a chevron to open it again |
 | `default_collapsed`, `collapse_state_entity`, `collapse_memory` | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |

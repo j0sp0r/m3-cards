@@ -195,6 +195,8 @@ function views() {
         { type: "custom:m3-climate-card-mini", entity: "climate.kids_room" },
         { type: "custom:m3-climate-card-mini", entity: "climate.office" },
         { type: "custom:m3-humidifier-card", entity: "humidifier.bedroom" },
+        { type: "custom:m3-humidifier-card-mini", entity: "humidifier.bedroom" },
+        { type: "custom:m3-humidifier-card-mini", entity: "humidifier.bathroom" },
       ]],
       [t("Overview", "Übersicht"), [
         { type: "custom:m3-climate-overview-card", auto_discover: true },
@@ -367,6 +369,11 @@ function views() {
           { type: "custom:m3-light-card", entity: "light.hallway", hide_handle_when_off: true, variant: "hide_handle_when_off" },
           { type: "custom:m3-humidifier-card", entity: "humidifier.bathroom", variant: t("no modes: Off and On", "ohne Modi: Aus und An") },
         ]],
+        [t("Compact sizes", "Kompakte Größen"), ["row", "tile", "pill"].flatMap((size) => [
+          { type: "custom:m3-humidifier-card", entity: "humidifier.bathroom", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
+          { type: "custom:m3-printer-card", entity: "sensor.printer_status", progress_entity: "sensor.printer_progress", remaining_entity: "sensor.printer_remaining",
+            job_name_entity: "sensor.printer_job", size, expand_on_tap: true, expand_mode: "sheet", variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
+        ])],
         [t("Switches", "Schalter"), ["segmented", "status", "swipe"].map((style) => ({ ...checkin, style, variant: `style: ${style}` }))],
         [t("People and status", "Personen und Status"), [
           { type: "custom:m3-presence-card", auto_discover: true, layout: "compact", variant: "layout: compact" },

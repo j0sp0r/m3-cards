@@ -101,6 +101,7 @@ const OWN_LABELS: Record<string, TranslationKey> = {
 export const STATE_FOLD_OPTIONS: Record<string, { shape?: boolean; fill?: boolean; collapsible?: boolean; idle?: boolean; scroll?: boolean }> = {
   "custom:m3-climate-card": { shape: true, fill: true, collapsible: true, idle: true, scroll: true },
   "custom:m3-humidifier-card": { shape: true, fill: true, collapsible: true, idle: true, scroll: true },
+  "custom:m3-humidifier-card-mini": { shape: true, fill: true },
   "custom:m3-media-card": { shape: true, fill: true, collapsible: true, idle: true, scroll: true },
   "custom:m3-remote-card": { shape: true, collapsible: true, idle: true, scroll: true },
   "custom:m3-appliance-card": { shape: true, fill: true, idle: true, scroll: true },

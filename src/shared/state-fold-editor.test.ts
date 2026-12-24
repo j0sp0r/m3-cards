@@ -3,7 +3,7 @@ import { STATE_FOLD_OPTIONS } from "./appearance-editor";
 
 // The editor offers these options per card; each card must actually read them,
 // or the switch does nothing.
-const SOURCES = import.meta.glob("../m3-*-card.ts", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const SOURCES = import.meta.glob(["../m3-*-card.ts", "../m3-humidifier-card-mini.ts"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
 describe("state and fold options in the editor", () => {
   for (const [type, opts] of Object.entries(STATE_FOLD_OPTIONS)) {

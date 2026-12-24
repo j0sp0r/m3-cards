@@ -39,6 +39,7 @@ body:
         - Heading (m3-heading-card)
         - Heating (m3-heating-card)
         - Humidifier (m3-humidifier-card)
+        - Humidifier Mini (m3-humidifier-card-mini)
         - Leak (m3-leak-card)
         - Light (m3-light-card)
         - Lights Overview (m3-lights-overview-card)

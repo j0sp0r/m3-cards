@@ -9,7 +9,6 @@ import type {
 } from "./types";
 import {
   DEFAULT_HUMIDIFIER_RADIUS,
-  HUMIDIFIER_STEP_DEFAULT,
   HUMIDIFIER_TANK_WARN,
   HUMIDIFIER_TANK_FULL,
 } from "./const";
@@ -23,6 +22,7 @@ import {
   renderAppearanceSection,
   type AppearanceState,
 } from "./shared/appearance-editor";
+import { COMPACT_SIZE_LABELS, compactSizeData, compactSizeSchema, dropCompactSizeDefaults } from "./shared/compact-size-editor";
 
 /** Domains worth offering as a suggestion from the same device. */
 const CONTROL_DOMAINS = ["switch", "select", "button", "number"];
@@ -57,10 +57,9 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
 
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
-    this._emit({
-      ...this._config,
-      ...(ev.detail.value as Record<string, unknown>),
-    } as M3HumidifierCardConfig);
+    const next: Record<string, unknown> = { ...this._config, ...(ev.detail.value as Record<string, unknown>) };
+    dropCompactSizeDefaults(next);
+    this._emit(next as unknown as M3HumidifierCardConfig);
   }
 
   private _colorChanged(
@@ -253,6 +252,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
 
   private _displaySchema(): SchemaEntry[] {
     return [
+      ...compactSizeSchema(this._config ?? {}, (k) => this._t(k), true),
       {
         name: "layout",
         selector: {
@@ -329,6 +329,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
       tank_full: "editor_humidifier_tank_full",
       tank_style: "editor_humidifier_tank_style",
       layout: "editor_humidifier_layout",
+      ...COMPACT_SIZE_LABELS,
       mode_style: "editor_humidifier_mode_style",
       wave_style: "editor_light_wave_style",
       humidity_step: "editor_humidifier_step",
@@ -509,10 +510,11 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
             <ha-form
               .hass=${this.hass}
               .data=${{
+                ...compactSizeData(cfg),
                 layout: cfg.layout ?? (["slider", "modes", "fan", "chips"] as HumidifierBlock[]),
                 mode_style: cfg.mode_style ?? "icon_label",
                 wave_style: cfg.wave_style ?? "wavy",
-                humidity_step: cfg.humidity_step ?? HUMIDIFIER_STEP_DEFAULT,
+                humidity_step: cfg.humidity_step,
                 min_humidity: cfg.min_humidity,
                 max_humidity: cfg.max_humidity,
               }}

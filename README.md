@@ -9,7 +9,7 @@
 Material 3–inspired, native Lovelace cards for Home Assistant — built with
 TypeScript + [Lit](https://lit.dev), **without** any dependency on
 `button-card`, `card-mod`, `mod-card`, or `stack-in-card`. A single bundle
-(`m3-cards.js`) registers **69 cards**, all sharing one design language.
+(`m3-cards.js`) registers **70 cards**, all sharing one design language.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
 simulated values, scenarios and a phone view, in the browser. Nothing to install,
@@ -216,6 +216,7 @@ card links to its own page with the full documentation.
 | [Group](cards/group-card.md) | `m3-group-card` | Several cards on one shared surface, so they read as a single block |
 | [Popup](cards/popup-card.md) | `m3-popup-card` | Other cards in a bottom sheet, opened by a URL hash — in place of a Bubble Card pop-up |
 | [Room](cards/room-card.md) | `m3-room-card` | One card per area: every device type it finds, climate readings and presence |
+| [Humidifier Mini](cards/humidifier-card-mini.md) | `m3-humidifier-card-mini` | The mini climate card's tile for a humidifier or dehumidifier |
 | [Humidifier](cards/humidifier-card.md) | `m3-humidifier-card` | Target humidity, mode, fan speed and extras — and it need not be a humidifier entity |
 | [Appliance](cards/appliance-card.md) | `m3-appliance-card` | Any appliance: status, progress, sliders, programme pills, action buttons and chips |
 | [Calendar](cards/calendar-card.md) | `m3-calendar-card` | Agenda and month grid for any number of calendars |
@@ -624,6 +625,10 @@ Target humidity, mode, fan speed and extras — and it need not be a humidifier 
 ### M3 Appliance Card
 
 Any appliance: status, progress, sliders, programme pills, action buttons and chips → [Documentation](cards/appliance-card.md)
+
+### M3 Humidifier Card Mini
+
+The mini climate card's tile for a humidifier or dehumidifier → [Documentation](cards/humidifier-card-mini.md)
 
 ### M3 Calendar Card
 

@@ -79,6 +79,7 @@ import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animat
 import { runHaAction, isActionable } from "./shared/actions";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { createCards, updateCardsHass } from "./shared/card-helpers";
+import { CompactCard, compactCardStyles, renderCompactCard } from "./shared/compact-card";
 import { foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintInk, tintOn } from "./shared/color-config";
 import { endTimeOf, remainingMinutes, splitDuration } from "./shared/appliance";
 import { formatClock, formatDuration, formatNumber } from "./shared/formatting";
@@ -223,12 +224,14 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     void this._syncCameraCard();
   }
 
+  private readonly _compact = new CompactCard(this, () => this._config);
+
   public getCardSize(): number {
-    return 6;
+    return this._compact.masonrySize(6);
   }
 
   public getGridOptions(): LovelaceGridOptions {
-    return { columns: 12, min_columns: 6, min_rows: 3 };
+    return this._compact.gridOptions({ columns: 12, min_columns: 6, min_rows: 3 });
   }
 
   public connectedCallback(): void {
@@ -1384,7 +1387,23 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       : printerStateColor(state);
     const printing = state === "printing";
     const radius = `${stateRadius(this._config, printing, DEFAULT_PRINTER_RADIUS)}px`;
-    const fill = stateFill(this, this._config, printing, accent);
+    const surface =
+      stateFill(this, this._config, printing, accent) ||
+      (colors.cardBackgroundCss ? ` background: ${colors.cardBackgroundCss};` : "");
+    const iconBg = tintOn(
+      this,
+      accent,
+      this._config.accent_opacity,
+      // The appliance look takes the appliance card's icon well too (#145).
+      this._config.layout === "appliance" ? APPLIANCE_ICON_TINT : PRINTER_ICON_TINT,
+    );
+    const hostClass =
+      state === "offline" ? (this._config.unavailable_style === "normal" ? "" : "offline") : state === "error" ? "errored" : "";
+    const cssVars =
+      `--m3pr-accent: ${accent}; --m3pr-ink: ${inkOn(accent, this)}; ` +
+      // The accent as text, readable on the card and the light tints on it.
+      `--m3pr-accent-fg: ${tintInk(this, accent, undefined, TINT.low)}; ` +
+      `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${foregroundOn(accent, iconBg, 3, this)};`;
     // Header and controls never fold. Of the rest, the fold takes what
     // `collapse_blocks` names — or everything. While the printer is offline the
     // details and the chips stay whatever the config says, because the socket
@@ -1392,6 +1411,8 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     // Cleared before the blocks draw, so a folded or finished progress block
     // leaves no geometry behind for the frame loop to keep animating.
     this._waveGeom = undefined;
+    const size = this._compact.size;
+    if (size) return this._renderCompact(size, state, { cssVars, radius, surface, hostClass });
     // Only the details are held open. The chips were too, for a socket given
     // as a tile, but a card folded on purpose then sprang open with every
     // tile the moment the printer was switched off; the chevron reaches the
@@ -1423,26 +1444,12 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
 
     return html`
       <ha-card
-        class=${state === "offline" ? (this._config.unavailable_style === "normal" ? "" : "offline") : state === "error" ? "errored" : ""}
-        style=${(() => {
-          // The appliance look takes the appliance card's icon well too (#145).
-          const applianceLook = this._config!.layout === "appliance";
-          const iconBg = tintOn(this, accent, this._config!.accent_opacity, applianceLook ? APPLIANCE_ICON_TINT : PRINTER_ICON_TINT);
-          const iconInk = foregroundOn(accent, iconBg, 3, this);
-          return (
-            `--m3pr-accent: ${accent}; --m3pr-ink: ${inkOn(accent, this)}; ` +
-            // The accent as text, readable on the card and the light tints on it.
-            `--m3pr-accent-fg: ${tintInk(this, accent, undefined, TINT.low)}; ` +
-            `--m3p-icon-bg: ${iconBg}; --m3p-icon-color: ${iconInk}; ` +
-            `border-radius: ${radius};`
-          );
-        })()}
+        class=${hostClass}
+        style=${`${cssVars} border-radius: ${radius};`}
       >
         <div
-          class="card-inner ${glassCardClass(this._config.glass_background)}"
-          style=${`border-radius: ${radius};${
-            fill || (colors.cardBackgroundCss ? ` background: ${colors.cardBackgroundCss};` : "")
-          }`}
+          class="card-inner ${glassCardClass(this._config.glass_background)} ${this._compact.opened ? "opened" : ""}"
+          style=${`border-radius: ${radius};${surface}`}
         >
           ${body("camera")}
           ${this._renderHeader(state, foldable)}
@@ -1468,10 +1475,9 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     `;
   }
 
-  private _renderHeader(state: PrinterState, foldable: boolean) {
+  /** What the header and the compact sizes both say: the job, and what the printer is at. */
+  private _headline(state: PrinterState): { name: string; stage: string; icon: string } {
     const cfg = this._config!;
-    const running = isRunning(state);
-
     let name = cfg.name ?? this._stateOf(this._entity("job_name_entity", "jobName")) ?? "";
     if (!name) name = this._t("printer_no_job");
     if (cfg.strip_extension !== false) name = name.replace(/\.(3mf|gcode|gco|bgcode)$/i, "");
@@ -1481,15 +1487,71 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     // state when there is none.
     const stageEntity = this._entity("stage_entity", "stage");
     const stageState = stageEntity ? this.hass?.states[stageEntity] : undefined;
-    const stageText =
+    const stage =
       stageState && this._stateOf(stageEntity)
         ? (this.hass?.formatEntityState?.(stageState) ?? stageState.state)
         : this._t(`printer_${state}` as TranslationKey);
+    return { name, stage, icon: cfg.icon ?? printerStateIcon(state) ?? DEFAULT_PRINTER_ICON };
+  }
 
+  /** The percentage as a pill, in the header and on the compact row. */
+  private _progressPill(progress: number) {
+    return html`
+      <div class="progress-pill">
+        ${formatNumber(this._language, progress, { maximumFractionDigits: 0 })}<span class="percent-unit">%</span>
+      </div>
+    `;
+  }
+
+  private _onTap = (): void => {
+    const cfg = this._config!;
+    this._run(cfg.tap_action, () => this._fireMoreInfo(cfg.entity));
+  };
+
+  /**
+   * `size` (#179): how far the job is and how long it still takes; between
+   * jobs, what the printer is at. A tap runs `tap_action` like the header's,
+   * or opens the full card with `expand_on_tap`.
+   */
+  private _renderCompact(
+    size: "row" | "tile" | "pill",
+    state: PrinterState,
+    c: { cssVars: string; radius: string; surface: string; hostClass: string },
+  ) {
+    const cfg = this._config!;
+    const { name, stage, icon } = this._headline(state);
+    const running = isRunning(state);
+    const progress = running ? this._numeric(this._entity("progress_entity", "progress")) : undefined;
+    const remaining = running ? this._remainingText() : undefined;
+    const left = remaining ? this._t("printer_remaining_left").replace("{t}", remaining) : undefined;
+    const word = this._t(`printer_${state}` as TranslationKey);
+    const percent = progress === undefined ? undefined : formatNumber(this._language, progress, { maximumFractionDigits: 0 });
+    return renderCompactCard({
+      size,
+      icon,
+      name,
+      sub: size === "tile" ? (left ?? (percent === undefined ? name : stage)) : left ? `${stage} · ${left}` : stage,
+      big: percent === undefined ? { value: word } : { value: percent, unit: "%" },
+      short: percent === undefined ? word : `${percent} %`,
+      trailing: size === "row" && progress !== undefined ? this._progressPill(progress) : undefined,
+      onTap: cfg.expand_on_tap ? this._compact.open : this._onTap,
+      expands: cfg.expand_on_tap === true,
+      hostClass: c.hostClass,
+      cssVars: `${c.cssVars} --m3c-icon-bg: var(--m3p-icon-bg); --m3c-icon-ink: var(--m3p-icon-color); --m3c-value: var(--m3pr-accent-fg);`,
+      radius: c.radius,
+      surface: c.surface,
+      glass: cfg.glass_background,
+      animate: shouldAnimate(cfg.animation),
+    });
+  }
+
+  private _renderHeader(state: PrinterState, foldable: boolean) {
+    const cfg = this._config!;
+    const running = isRunning(state);
     // The stage wording alone. Layer and time left moved under the wave, where
     // they describe the thing they sit under; together with the percentage they
     // pushed the stage off the end of the line on a phone.
-    const subtitle = stageText;
+    const { name, stage, icon } = this._headline(state);
 
     const progress = this._numeric(this._entity("progress_entity", "progress"));
     // A pill, as the vacuum card shows its battery. Next to the fold chevron a
@@ -1506,14 +1568,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         : cfg.layout === "appliance"
           ? nothing
           : running && progress !== undefined
-        ? html`
-            <div class="progress-pill">
-              ${formatNumber(this._language, progress, { maximumFractionDigits: 0 })}<span
-                class="percent-unit"
-                >%</span
-              >
-            </div>
-          `
+        ? this._progressPill(progress)
         : nothing;
     // The suite's chevron, at the end of the header after the figure, as the
     // vacuum card has it.
@@ -1532,10 +1587,10 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         : undefined;
 
     return renderCardHeader({
-      icon: cfg.icon ?? printerStateIcon(state) ?? DEFAULT_PRINTER_ICON,
+      icon,
       name,
-      subtitle,
-      onClick: () => this._run(cfg.tap_action, () => this._fireMoreInfo(cfg.entity)),
+      subtitle: stage,
+      onClick: this._compact.opened ? this._compact.close : this._onTap,
       right: trailing,
     });
   }
@@ -2387,6 +2442,8 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         }
       }
     `,
+    // After the card's own rules: a compact card is not the query container.
+    compactCardStyles,
   ];
 }
 

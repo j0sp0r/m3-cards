@@ -3,6 +3,7 @@ import type { EntityFilterConfig } from "./shared/entity-filter";
 import type { LightGroupHandling } from "./shared/ha-registry";
 import type { QuickBarMode } from "./shared/quick-bar";
 import type { CollapseMemory } from "./shared/collapse-state";
+import type { CompactSizeConfig } from "./shared/compact-card";
 import type { StateShapeConfig } from "./shared/state-shape";
 import type { CardFoldConfig } from "./shared/card-fold";
 /** The fold options a card that folds through CardFold adds to its config. */
@@ -1515,7 +1516,9 @@ export interface M3VehicleCardConfig extends NotifyConfigBase, DetailModeConfig,
   haptics?: boolean;
 }
 
-export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig, StateShapeConfig, FoldScrollConfig {
+export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig, StateShapeConfig, FoldScrollConfig, CompactSizeConfig {
+  /** With a compact `size`, a tap opens the full card instead of running `tap_action` (#179). */
+  expand_on_tap?: boolean;
   /**
    * While the printer is offline: `dimmed` (the default) greys the card out,
    * `normal` keeps full colour, `hidden` leaves the card out — as on the
@@ -3911,7 +3914,7 @@ export interface HumidifierChipConfig {
 /** The blocks the card can draw, in the order they should appear. */
 export type HumidifierBlock = "slider" | "modes" | "fan" | "chips";
 
-export interface M3HumidifierCardConfig extends StateShapeConfig, Omit<CardFoldConfig, "animation"> {
+export interface M3HumidifierCardConfig extends StateShapeConfig, CompactSizeConfig, Omit<CardFoldConfig, "animation"> {
   type: string;
   /**
    * The entity the card turns on and off. A `humidifier` is the normal case and
@@ -3971,6 +3974,34 @@ export interface M3HumidifierCardConfig extends StateShapeConfig, Omit<CardFoldC
   animation?: "auto" | "on" | "off";
   radius?: number;
   corners?: CornerRadiusConfig;
+  card_version?: string;
+}
+
+/** The mini climate card's tile for a (de)humidifier (#187). */
+export interface M3HumidifierCardMiniConfig extends DetailModeConfig, StateShapeConfig {
+  type: string;
+  /** A `humidifier`, or a `switch`/`fan` with the readings named below. */
+  entity: string;
+  name?: string;
+  icon?: string;
+  device_kind?: "humidifier" | "dehumidifier";
+  current_entity?: string;
+  target_entity?: string;
+  action_entity?: string;
+  humidity_step?: number;
+  min_humidity?: number;
+  max_humidity?: number;
+  /** A tap on the target: `edit` opens a field to type it, `more_info` the details. @default "edit" */
+  target_tap_action?: "more_info" | "edit";
+  /** Icon, on/off and plus while the device is on; the mode's colour otherwise. */
+  accent_color?: string;
+  /** "solid": the on/off button is filled with the colour while on. */
+  power_fill?: "tint" | "solid";
+  glass_background?: boolean;
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  animation?: "auto" | "on" | "off";
+  unavailable_style?: "dimmed" | "normal" | "hidden";
   card_version?: string;
 }
 

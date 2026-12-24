@@ -29,6 +29,7 @@ export const chineseCardDescriptions = new Map([
   ["m3-heading-card", "卡片之间的分区标题，可带状态与操作，也可作分隔线或折叠区。"],
   ["m3-heating-card", "每个温控器一张方块，按住拖动或步进调整目标温度。"],
   ["m3-humidifier-card", "加湿与除湿设备的目标湿度、模式、风速等集中一卡，且不要求实体必须为加湿器类型。"],
+  ["m3-humidifier-card-mini", "与迷你温控卡片同尺寸的加湿或除湿设备卡片：开关、当前湿度与目标湿度。"],
   ["m3-leak-card", "漏水传感器：正常时安静，报警时醒目，并可一键关闭水阀。"],
   ["m3-light-card", "灯光控制含波浪亮度滑块、色温、色轮和场景。"],
   ["m3-lights-overview-card", "Material 3 的全屋灯光总览，按区域自动分组。"],

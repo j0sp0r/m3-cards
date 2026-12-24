@@ -164,6 +164,9 @@ number their slots 1–4, and merging them would quietly hide half the filament.
 | `show_progress`, `show_temps`, `show_speed`, `show_ams`, `show_details` | boolean | `true` | The blocks. Each also disappears on its own when its entities are missing. |
 | `wave_style` | string | `wavy` | `wavy` or `flat`: the progress as a wave or a plain line, as on the appliance card. |
 | `layout` | string | `classic` | `classic`: the wave, a percentage pill in the header, the time left under the wave. `appliance`: the appliance card's look: the time left large in the header with the end time under it, and a flat bar with the percentage beside it. |
+| `size` | string | `full` | `full`, or a compact card: `row`, `tile`, `pill` — see [Smaller](#smaller) |
+| `expand_on_tap` | boolean | `false` | With a compact `size`, a tap opens the full card instead of running `tap_action` |
+| `expand_mode` | string | `inline` | Where `expand_on_tap` opens the full card: `inline` grows it in place, `sheet` opens it in the bottom sheet, so the cards around it stay put |
 | `show_pause` | boolean | `true` | `false` hides Pause while printing. Resume still shows when the print is paused. |
 | `unavailable_style` | string | `dimmed` | While the printer is offline: `dimmed` (greyed out), `normal` (full colour, the status still says offline) or `hidden` (card left out), as on the button, climate and appliance cards. |
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message`, `notify_on_start`, `notify_start_message` | — | — | Set in the editor's Notifications panel — see below. |
@@ -238,6 +241,30 @@ only with an action of their own. The default used to be stop, files and
 filament — and with no action configured, files and filament both opened the
 same details dialog: two buttons that looked different, did the same thing, and
 on a phone had no label to say what either was for.
+
+## Smaller
+
+`size` shows how far the job is and how long it still takes, in three sizes.
+Between jobs it says what the printer is at.
+
+| `size` | Shows |
+| --- | --- |
+| `row` | One line: the job, the stage and the time left, the percentage in its pill |
+| `tile` | A half-width square: the percentage large, the time left under it |
+| `pill` | A chip with the icon and the percentage |
+
+A tap opens the printer's details (or runs `tap_action`). With
+`expand_on_tap: true` it opens the full card instead, and a tap on its header
+closes it again. The buttons, the camera and the accessories are the full
+card's.
+
+```yaml
+type: custom:m3-printer-card
+entity: sensor.printer_status
+size: row
+expand_on_tap: true
+expand_mode: sheet
+```
 
 ## Folding
 

@@ -8,6 +8,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Mini humidifier card** (`m3-humidifier-card-mini`) — a humidifier or
+  dehumidifier as the mini climate card's tile: on and off, the humidity, and
+  its target between minus and plus. Works with a switch, a number and a sensor
+  too (#187).
+- **Humidifier and printer card: `size`** — `row`, `tile` or `pill` shows the
+  one reading that matters, and the full card opens from it in place or, with
+  `expand_mode: sheet`, in the bottom sheet (#179).
+- **Humidifier card: the step comes from the device** when it names one
+  (`target_humidity_step`) and `humidity_step` is not set.
 - **`name_source` on the lights overview, plant, openings and occupancy
   cards** — found entities under their full name, without the device's name in
   front, under the device's name alone or the area's (#203).

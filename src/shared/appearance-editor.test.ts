@@ -9,7 +9,7 @@ import { NO_DETAIL_CARDS, sheetMayShowLight, supportsDetailMode } from "./appear
  * actions of their own. The list of exceptions is checked against that both
  * ways: an option that does nothing is as wrong as one that is missing.
  */
-const CARDS = import.meta.glob(["../m3-*-card.ts", "../m3-climate-card-mini.ts"], {
+const CARDS = import.meta.glob(["../m3-*-card.ts", "../m3-climate-card-mini.ts", "../m3-humidifier-card-mini.ts"], {
   query: "?raw",
   import: "default",
   eager: true,

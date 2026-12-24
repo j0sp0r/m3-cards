@@ -54,7 +54,7 @@ Beide Fehler ließen die Seite besser aussehen, als sie war.
 - Ein Handy oder ein per DevTools emuliertes Touch-Gerät für alle Drag-Interaktionen
   (Wave-Slider, Wischen) — Maus-Events allein decken `touch-action`-Konflikte nicht ab.
 
-## Cross-Cutting-Checkliste (für jede der 69 Karten)
+## Cross-Cutting-Checkliste (für jede der 70 Karten)
 
 Diese Punkte gelten kartenübergreifend, weil sie über gemeinsame `shared/*`-Module
 implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichzeitig.
@@ -796,6 +796,19 @@ Genau das ist der Fall, für den die Karte offen gebaut ist.
 - [ ] Hauptentität auf `unavailable`: alles gedimmt, nichts bedienbar
 - [ ] Mit einer echten `humidifier`-Entität (falls vorhanden): Modi kommen aus
       `available_modes`, Bereich aus `min_humidity`/`max_humidity`
+- [ ] `size: row`, `tile`, `pill`: Tap öffnet die volle Karte (mit
+      `expand_mode: sheet` im Bottom Sheet), Tap auf den Kopf schließt sie; der
+      Ein/Aus-Knopf schaltet, ohne zu öffnen
+
+## M3 Humidifier Card Mini
+
+- [ ] Neben `m3-climate-card-mini` gleich hoch, Knöpfe auf gleicher Höhe
+- [ ] − und + mehrmals tippen, dann halten: der Wert läuft mit, gesendet wird
+      einmal kurz nach dem letzten Schritt
+- [ ] Tap auf den Zielwert: Feld zum Tippen; Enter sendet, Esc verwirft
+- [ ] `switch` mit `current_entity` und `target_entity` (`number`): Schrittweite
+      und Bereich kommen vom `number`
+- [ ] Tap auf Name oder Icon öffnet die Details
 
 ## M3 Calendar Card
 
@@ -1142,6 +1155,9 @@ Bezugspunkte für Reminder. Dort sitzen die Fehler, nicht im Layout.
 Der Zustand entscheidet das Layout, und der Zustand kommt aus einer
 Zeichenkette, über die sich vier Integrationen nicht einig sind. Beides prüfen.
 
+- [ ] `size: row`, `tile`, `pill`: druckend Prozent und Restzeit, sonst der
+      Zustand; offline gedimmt; Tap öffnet die Details, mit `expand_on_tap` die
+      volle Karte
 - [ ] Die fünf Layouts durchspielen: **druckend/pausiert** zeigt alles;
       **leerlauf/fertig** keinen Fortschritt, keine Prozente, keine Lagenzahl;
       **Fehler** roter Rahmen und „Fehler quittieren“ als Primärbutton;
@@ -1697,7 +1713,7 @@ kleiner konfigurierte Kachel angehoben und nicht abgeschnitten wird.
 1. Alle Cross-Cutting-Punkte (C1–C15) auf mindestens 3 unterschiedlichen Karten
    durchgehen (eine einfache, eine mit Editor-Unterinhalten wie Battery/Power-List,
    eine mit Animation wie Progress/Light).
-2. Jede der 69 Karten mindestens einmal mit einer Minimal-Config und einmal mit
+2. Jede der 70 Karten mindestens einmal mit einer Minimal-Config und einmal mit
    einer voll ausgereizten Config (alle Farben/Optionen gesetzt) rendern.
 3. `CHANGELOG.md` gegen die tatsächlich getesteten Änderungen abgleichen.
 4. Die Kartenzahl abgleichen. Zwei der vier Stellen zählen sich seit der

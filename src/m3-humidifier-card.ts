@@ -23,9 +23,6 @@ import {
   CARD_VERSION,
   DEFAULT_HUMIDIFIER_RADIUS,
   HUMIDIFIER_ICON_TINT,
-  HUMIDIFIER_MIN_DEFAULT,
-  HUMIDIFIER_MAX_DEFAULT,
-  HUMIDIFIER_STEP_DEFAULT,
   HUMIDIFIER_THROTTLE_MS,
   HUMIDIFIER_DRAG_SETTLE_MS,
   HUMIDIFIER_WAVE_AMPLITUDE_LERP,
@@ -64,6 +61,7 @@ import {
   HUMIDIFIER_MODE_PALETTE,
   resolveCornerRadius,
 } from "./const";
+import { CompactCard, compactButton, compactCardStyles, renderCompactCard } from "./shared/compact-card";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, inkOn, tintInk } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
@@ -73,6 +71,7 @@ import { DragThrottle } from "./shared/drag-throttle";
 import { buildWavePath, lerpStep } from "./shared/wave";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { formatNumber } from "./shared/formatting";
+import { HUMIDIFIER_ACTION_KEYS, readHumidifier, setHumidityTarget, type HumidifierReading } from "./shared/humidifier";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 
@@ -85,9 +84,6 @@ console.info(
 const EASING = unsafeCSS(STANDARD_EASING);
 const DEFAULT_WIDTH = 300;
 const DEFAULT_LAYOUT: HumidifierBlock[] = ["slider", "modes", "fan", "chips"];
-
-/** What the device is doing right now, normalised across the shapes HA uses. */
-type Action = "drying" | "humidifying" | "idle" | "off";
 
 interface ResolvedMode {
   mode: string;
@@ -108,13 +104,6 @@ interface ResolvedStep {
   active: boolean;
   apply: () => void;
 }
-
-const ACTION_KEYS: Record<Action, TranslationKey> = {
-  drying: "humidifier_action_drying",
-  humidifying: "humidifier_action_humidifying",
-  idle: "humidifier_action_idle",
-  off: "humidifier_action_off",
-};
 
 /** `select` and `input_select` behave identically here, and helpers are the
  *  usual way to stand in for a device an integration exposes badly. */
@@ -173,6 +162,8 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     };
   }
 
+  private readonly _compact = new CompactCard(this, () => this._config);
+
   /** collapsible: the header alone while folded. */
   private _fold = new CardFold(this, "m3-humidifier-folded");
 
@@ -189,11 +180,11 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   public getCardSize(): number {
-    return 4;
+    return this._compact.masonrySize(4);
   }
 
   public getGridOptions(): LovelaceGridOptions {
-    return { columns: "full", rows: "auto", min_rows: 3 };
+    return this._compact.gridOptions({ columns: "full", rows: "auto", min_rows: 3 });
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
@@ -330,77 +321,28 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     return this._state(this._config?.entity);
   }
 
+  private get _reading(): HumidifierReading {
+    return readHumidifier(this.hass, this._config);
+  }
+
   private get _unavailable(): boolean {
-    const st = this._main;
-    return !st || st.state === "unavailable" || st.state === "unknown";
+    return this._reading.unavailable;
   }
 
   private get _isOn(): boolean {
-    const st = this._main;
-    if (!st) return false;
-    return st.state !== "off" && st.state !== "unavailable" && st.state !== "unknown";
+    return this._reading.on;
   }
 
-  /**
-   * Dehumidifier or humidifier. Decides the wording and the default icon, and
-   * it is worth overriding: plenty of integrations set no device_class at all,
-   * and a `switch`-based device has none by definition.
-   */
   private get _kind(): "humidifier" | "dehumidifier" {
-    if (this._config?.device_kind) return this._config.device_kind;
-    const dc = this._main?.attributes?.device_class as string | undefined;
-    return dc === "dehumidifier" ? "dehumidifier" : "humidifier";
-  }
-
-  private get _currentHumidity(): number | undefined {
-    const c = this._config;
-    if (c?.current_entity) return this._num(c.current_entity);
-    return this._num(c?.entity, "current_humidity");
+    return this._reading.kind;
   }
 
   private get _targetHumidity(): number | undefined {
-    const c = this._config;
-    if (c?.target_entity) return this._num(c.target_entity);
-    return this._num(c?.entity, "humidity");
+    return this._reading.target;
   }
 
   private get _range(): { min: number; max: number } {
-    const c = this._config;
-    const src = c?.target_entity ? this._state(c.target_entity) : this._main;
-    const min =
-      c?.min_humidity ??
-      (src?.attributes?.min_humidity as number | undefined) ??
-      (src?.attributes?.min as number | undefined) ??
-      HUMIDIFIER_MIN_DEFAULT;
-    const max =
-      c?.max_humidity ??
-      (src?.attributes?.max_humidity as number | undefined) ??
-      (src?.attributes?.max as number | undefined) ??
-      HUMIDIFIER_MAX_DEFAULT;
-    return max > min ? { min, max } : { min: HUMIDIFIER_MIN_DEFAULT, max: HUMIDIFIER_MAX_DEFAULT };
-  }
-
-  /**
-   * What the device reports doing. `action` is the documented attribute, but it
-   * is optional and many integrations omit it — then the state plus the
-   * direction of travel is the best available answer, which is still better
-   * than showing nothing.
-   */
-  private get _action(): Action {
-    const c = this._config;
-    const raw = c?.action_entity
-      ? this._state(c.action_entity)?.state
-      : (this._main?.attributes?.action as string | undefined);
-    const known = String(raw ?? "").toLowerCase();
-    if (known === "drying" || known === "humidifying" || known === "idle" || known === "off") {
-      return known as Action;
-    }
-    if (!this._isOn) return "off";
-    const current = this._currentHumidity;
-    const target = this._targetHumidity;
-    if (current === undefined || target === undefined) return "idle";
-    if (Math.abs(current - target) < 1) return "idle";
-    return current > target ? "drying" : "humidifying";
+    return this._reading.range;
   }
 
   private get _accent(): string {
@@ -628,18 +570,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   private _setTargetNow(value: number): void {
-    const c = this._config;
-    if (!c) return;
-    if (c.target_entity) {
-      const domain = c.target_entity.split(".")[0];
-      if (domain === "number" || domain === "input_number") {
-        this._call(domain, "set_value", { value }, c.target_entity);
-        return;
-      }
-      this._call("humidifier", "set_humidity", { humidity: value }, c.target_entity);
-      return;
-    }
-    this._call("humidifier", "set_humidity", { humidity: value }, c.entity);
+    if (this._config) setHumidityTarget(this.hass, this._config, value);
   }
 
   private _selectMode(mode: ResolvedMode): void {
@@ -686,7 +617,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     const rect = el.getBoundingClientRect();
     const x = Math.min(Math.max(clientX - rect.left, 0), rect.width);
     const raw = rect.width > 0 ? min + (x / rect.width) * (max - min) : min;
-    const step = this._config?.humidity_step ?? HUMIDIFIER_STEP_DEFAULT;
+    const step = this._reading.step;
     return Math.min(max, Math.max(min, Math.round(raw / step) * step));
   }
 
@@ -729,7 +660,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     if (dir === undefined) return;
     e.preventDefault();
     const { min, max } = this._range;
-    const step = (this._config?.humidity_step ?? HUMIDIFIER_STEP_DEFAULT) * (e.shiftKey ? 5 : 1);
+    const step = this._reading.step * (e.shiftKey ? 5 : 1);
     const current = this._dragValue ?? this._targetHumidity ?? min;
     const next = Math.min(max, Math.max(min, current + dir * step));
     this._dragging = true;
@@ -759,7 +690,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const on = this._isOn && !unavailable;
     const radius = resolveCornerRadius(stateRadius(cfg, on, DEFAULT_HUMIDIFIER_RADIUS), cfg.corners);
-    const fill = stateFill(this, cfg, on, accent);
+    const surface = stateFill(this, cfg, on, accent) || (cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "");
 
     const iconBg = tintOn(this, accent, undefined, HUMIDIFIER_ICON_TINT);
     const cssVars = buildCssVars({
@@ -773,18 +704,19 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     });
 
     const target = this._dragValue ?? this._targetHumidity;
-    const current = this._currentHumidity;
-    const action = this._action;
+    const { current, action } = this._reading;
     const subtitle = unavailable
       ? this._t("humidifier_unavailable")
       : target === undefined
-        ? this._t(ACTION_KEYS[action])
-        : `${this._t(ACTION_KEYS[action])} · ${this._t("humidifier_target_short").replace(
+        ? this._t(HUMIDIFIER_ACTION_KEYS[action])
+        : `${this._t(HUMIDIFIER_ACTION_KEYS[action])} · ${this._t("humidifier_target_short").replace(
             "{n}",
             formatNumber(this._language, target, { maximumFractionDigits: 0 }),
           )}`;
 
+    const size = this._compact.size;
     this._phaseAnimating =
+      !size &&
       !unavailable &&
       (action === "drying" || action === "humidifying") &&
       // Flat is a look, not an animation setting — as on the light card (#168).
@@ -796,6 +728,13 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
       this._startAnimationLoop();
     }
 
+    const icon = cfg.icon ?? (this._kind === "dehumidifier" ? "mdi:air-humidifier-off" : "mdi:air-humidifier");
+    const name = cfg.name ?? this._main?.attributes?.friendly_name ?? cfg.entity;
+    if (size) {
+      this._waveGeom = undefined;
+      return this._renderCompact(size, { cssVars, radius, surface, icon, name, subtitle, current, on, accent });
+    }
+
     const blocks = this._layout.map((b) => this._renderBlock(b, unavailable));
 
     return html`
@@ -803,13 +742,14 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
         <div
           class="card-inner ${glassCardClass(cfg.glass_background)} ${unavailable ? "off" : ""} ${
             shouldAnimate(cfg.animation) ? "" : "no-animations"
-          }"
-          style=${`border-radius: ${radius};${fill || (cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "")}`}
+          } ${this._compact.opened ? "opened" : ""}"
+          style=${`border-radius: ${radius};${surface}`}
         >
           ${renderCardHeader({
-            icon: cfg.icon ?? (this._kind === "dehumidifier" ? "mdi:air-humidifier-off" : "mdi:air-humidifier"),
-            name: cfg.name ?? this._main?.attributes?.friendly_name ?? cfg.entity,
+            icon,
+            name,
             subtitle,
+            onClick: this._compact.opened ? this._compact.close : undefined,
             right:
               current === undefined
                 ? this._fold.arrow(accent, cfg.name ?? cfg.entity)
@@ -830,6 +770,59 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
         </div>
       </ha-card>
     `;
+  }
+
+  /**
+   * `size` (#179): the humidity and what the device is doing, with its on/off
+   * button on a row and a tile. A tap opens the full card — here that needs no
+   * option, as the header has no action of its own that it could replace.
+   */
+  private _renderCompact(
+    size: "row" | "tile" | "pill",
+    c: {
+      cssVars: string;
+      radius: string;
+      surface: string;
+      icon: string;
+      name: string;
+      subtitle: string;
+      current: number | undefined;
+      on: boolean;
+      accent: string;
+    },
+  ): TemplateResult {
+    const cfg = this._config!;
+    const unavailable = this._unavailable;
+    const percent = c.current === undefined ? undefined : formatNumber(this._language, c.current, { maximumFractionDigits: 0 });
+    // A full tank has stopped the device: that goes before anything else.
+    const state = this._tankLevel()?.full ? this._t("humidifier_tank_full") : c.subtitle;
+    const btnBg = tintOn(this, c.accent, undefined, c.on ? TINT.strong : TINT.low);
+    return renderCompactCard({
+      size,
+      icon: c.icon,
+      name: c.name,
+      sub: size === "row" && percent !== undefined && !unavailable ? `${percent} % · ${state}` : state,
+      big: percent === undefined ? { value: "–" } : { value: percent, unit: "%" },
+      short: percent === undefined ? state : `${percent} %`,
+      trailing: compactButton({
+        icon: "mdi:power",
+        label: this._t("common_power_toggle"),
+        on: c.on,
+        disabled: unavailable,
+        onTap: () => this.hass?.callService("homeassistant", "toggle", { entity_id: cfg.entity }),
+      }),
+      onTap: this._compact.open,
+      expands: true,
+      hostClass: unavailable ? "off" : "",
+      cssVars:
+        `${c.cssVars} --m3c-icon-bg: var(--m3h-icon-bg); --m3c-icon-ink: var(--m3h-icon-fg); --m3c-value: var(--m3h-accent-fg); ` +
+        `--m3c-text: var(--m3h-text); ${cfg.secondary_text_color ? "--m3c-secondary: var(--m3h-secondary); " : ""}` +
+        `--m3c-btn-bg: ${btnBg}; --m3c-btn-ink: ${foregroundOn(c.accent, btnBg, 3, this)};`,
+      radius: c.radius,
+      surface: c.surface,
+      glass: cfg.glass_background,
+      animate: shouldAnimate(cfg.animation),
+    });
   }
 
   private _renderBlock(block: HumidifierBlock, unavailable: boolean): TemplateResult | typeof nothing {
@@ -1442,6 +1435,12 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
       color: var(--m3h-chip-ink);
     }
   `,
+    compactCardStyles,
+    css`
+      ha-card.off .card-inner.compact {
+        opacity: 0.4;
+      }
+    `,
   ];
 }
 

@@ -29,6 +29,7 @@ export const frenchCardDescriptions = new Map([
   ["m3-heading-card", "Un titre de section entre les cartes : simple, avec état et action, en séparateur ou repliable."],
   ["m3-heating-card", "Chaque thermostat sous forme de tuile qui se remplit jusqu'à la consigne ; maintenez et glissez, ou ajustez par paliers, pour la modifier."],
   ["m3-humidifier-card", "Humidité cible, mode, vitesse de ventilation et options d'un (dés)humidificateur dans une seule carte — sans exiger que l'appareil soit une entité humidifier."],
+  ["m3-humidifier-card-mini", "Un humidificateur ou déshumidificateur au format de la petite carte climat : marche/arrêt, humidité et consigne."],
   ["m3-leak-card", "Capteurs de fuite d'eau : discrets au sec, impossibles à manquer en cas d'alerte, avec une action directe de coupure."],
   ["m3-light-card", "Commande d'éclairage avec curseur de luminosité ondulé, température de couleur, roue chromatique et scènes."],
   ["m3-lights-overview-card", "Une vue d'ensemble Material 3 de toutes les lumières, regroupées automatiquement par pièce."],

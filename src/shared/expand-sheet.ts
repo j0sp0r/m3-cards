@@ -19,7 +19,8 @@ type Host = ReactiveControllerHost &
 
 interface ExpandableConfig {
   type?: string;
-  layout?: string;
+  layout?: unknown;
+  size?: string;
   expand_on_tap?: boolean;
   expand_mode?: "inline" | "sheet";
   animation?: "auto" | "on" | "off";
@@ -31,6 +32,16 @@ type CardElement = HTMLElement & { setConfig(c: unknown): void; hass?: HomeAssis
 /** Whether a tap on the compact layout should open the sheet. */
 export function opensInSheet(cfg: ExpandableConfig | undefined): boolean {
   return cfg?.expand_mode === "sheet";
+}
+
+/**
+ * The config of the card in the sheet: the full layout, and a tap there does
+ * what a full card's tap does. Where the compact size is `size`, `layout`
+ * means something else and stays as it is.
+ */
+export function fullCardConfig<T extends ExpandableConfig>(cfg: T): T {
+  const full = cfg.size !== undefined ? { size: "full" } : { layout: "full" };
+  return { ...cfg, ...full, expand_on_tap: false, expand_mode: "inline" };
 }
 
 export class ExpandSheet implements ReactiveController {
@@ -53,8 +64,7 @@ export class ExpandSheet implements ReactiveController {
     if (!cfg || this._sheet) return;
     const tag = this._host.localName;
     const card = document.createElement(tag) as CardElement;
-    // The full layout, and a tap there does what a full card's tap does.
-    card.setConfig({ ...cfg, layout: "full", expand_on_tap: false, expand_mode: "inline" });
+    card.setConfig(fullCardConfig(cfg));
     card.hass = this._host.hass;
     // The sheet lays its cards on a 12-column grid; this one takes the row.
     card.style.gridColumn = "1 / -1";

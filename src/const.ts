@@ -10,7 +10,7 @@ import {
   LEVEL_TRACK_RADIUS,
 } from "./shared/level-slider";
 
-export const CARD_VERSION = "2.19.0";
+export const CARD_VERSION = "2.20.0";
 
 export const DEFAULT_CLIMATE_RADIUS = RADIUS.cardHero;
 export const DEFAULT_MINI_RADIUS = RADIUS.card;
@@ -1740,6 +1740,10 @@ export const ROOM_NESTED_CARD_TYPES = [
   {
     type: "custom:m3-climate-card-mini",
     label: "editor_room_card_type_climate_mini",
+  },
+  {
+    type: "custom:m3-humidifier-card-mini",
+    label: "editor_room_card_type_humidifier_mini",
   },
   {
     type: "custom:m3-status-card",
@@ -3626,6 +3630,7 @@ export const PLANT_HISTORY_DAYS = 14;
 export const PLANT_HISTORY_REFRESH_MS = 30 * 60_000;
 export const PLANT_TILE_MIN_HEIGHT_PX = 160;
 /** Every compact row and pill stands as tall as the others (tokens.ts). */
+export const COMPACT_TILE_MIN_HEIGHT_PX = 160;
 export const COMPACT_ROW_MIN_HEIGHT_PX = HEIGHT.compactRow;
 export const COMPACT_PILL_MIN_HEIGHT_PX = HEIGHT.compactPill;
 export const TARIFF_REFRESH_MS = 5 * 60_000;
