@@ -6,6 +6,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- **Multi graph card: `smoothing`** — `none` draws real readings, so a short
+  peak such as a heat pump's start keeps its full height; `strong` leaves the
+  trend. Without it nothing changes (#208).
+
 ## [3.0.0-beta.1] – 2026-12-24
 
 ### Added

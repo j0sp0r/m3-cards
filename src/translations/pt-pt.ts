@@ -3708,6 +3708,7 @@ const ptPt: CustomTranslations = {
   editor_multigraph_y_ticks: "Número de linhas horizontais (cerca de)",
   editor_multigraph_show_y_labels: "Valores nas linhas horizontais",
   editor_multigraph_show_now_marker: "Marque \"agora\"",
+  editor_multigraph_smoothing_auto: "Ligeira (predefinição)",
   editor_multigraph_show_focus_range: "O menor e o maior valor da sala no rodapé",
   editor_multigraph_show_ranges: "Mostrar seletor de intervalo",
   editor_multigraph_accent: "Cor de destaque",

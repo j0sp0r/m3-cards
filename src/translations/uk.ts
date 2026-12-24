@@ -4057,6 +4057,7 @@ const uk: CustomTranslations = {
   editor_multigraph_y_ticks: "Кількість горизонтальних ліній (приблизно)",
   editor_multigraph_show_y_labels: "Значення на горизонтальних лініях",
   editor_multigraph_show_now_marker: "Позначити \"зараз\"",
+  editor_multigraph_smoothing_auto: "Легке (за замовчуванням)",
   editor_multigraph_show_focus_range: "Найнижче та найвище значення кімнати в нижньому колонтитулі",
   editor_multigraph_show_ranges: "Показати засіб вибору діапазону",
   editor_multigraph_accent: "Акцентний колір",

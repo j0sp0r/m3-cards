@@ -4499,6 +4499,7 @@ const de: Record<TranslationKey, string> = {
   editor_multigraph_y_ticks: "Anzahl waagerechter Linien (ungefähr)",
   editor_multigraph_show_y_labels: "Werte an den waagerechten Linien",
   editor_multigraph_show_now_marker: "„Jetzt“ markieren",
+  editor_multigraph_smoothing_auto: "Leicht (Standard)",
   editor_multigraph_show_focus_range: "Tiefst- und Höchstwert des Raums in der Fußzeile",
   editor_multigraph_show_ranges: "Zeitraum-Auswahl zeigen",
   editor_multigraph_accent: "Akzentfarbe",

@@ -3599,6 +3599,7 @@ const nlBe: CustomTranslations = {
   editor_multigraph_y_ticks: "Aantal horizontale lijnen (ongeveer)",
   editor_multigraph_show_y_labels: "Waarden bij de horizontale lijnen",
   editor_multigraph_show_now_marker: "\"Nu\" markeren",
+  editor_multigraph_smoothing_auto: "Licht (standaard)",
   editor_multigraph_show_focus_range: "Laagste en hoogste waarde van de ruimte in de voettekst",
   editor_multigraph_show_ranges: "Bereikkiezer tonen",
   editor_multigraph_accent: "Accentkleur",

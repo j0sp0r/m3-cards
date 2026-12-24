@@ -4378,6 +4378,7 @@ const fr: Record<TranslationKey, string> = {
   editor_multigraph_y_ticks: "Nombre de lignes horizontales (environ)",
   editor_multigraph_show_y_labels: "Valeurs sur les lignes horizontales",
   editor_multigraph_show_now_marker: "Marquer « maintenant »",
+  editor_multigraph_smoothing_auto: "Léger (par défaut)",
   editor_multigraph_show_focus_range: "Valeurs min. et max. de la pièce en pied de carte",
   editor_multigraph_show_ranges: "Afficher le sélecteur de plage",
   editor_multigraph_accent: "Couleur d'accentuation",

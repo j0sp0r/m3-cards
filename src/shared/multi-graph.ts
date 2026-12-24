@@ -17,7 +17,7 @@ import { formatDayMonth, formatNumber } from "./formatting";
 // which the sensor read nothing numeric at all (it was unavailable, or there is
 // no record yet) is a hole, and the line breaks there instead of bridging it.
 
-import type { SeriesPoint } from "./entity-history";
+import { bandBuckets, stepSpans, type SeriesPoint } from "./entity-history";
 import type { XY } from "./smooth-path";
 import type { MultiGraphEntityConfig, MultiGraphRange, MultiGraphRoomConfig, MultiGraphSort } from "../types";
 
@@ -192,6 +192,44 @@ export function stepMeans(steps: readonly SeriesPoint[], t0: number, t1: number,
   }
   for (let i = 0; i < n; i++) if (covered[i] > 0) out[i] = sum[i] / covered[i];
   return out;
+}
+
+export interface PeakCurve {
+  /** One real reading per bucket, for the finger on the graph; null is a hole. */
+  values: (number | null)[];
+  /** The line: `at` counts in buckets, as the index of `values` does. */
+  line: { at: number; v: number | null }[];
+}
+
+/**
+ * A step series as `smoothing: none` draws it (#208): through the lowest and
+ * the highest reading of every bucket, so a compressor's two-minute start
+ * keeps its full height where the mean would leave a bump. The reading a
+ * bucket is named by is the one further from the window's mean.
+ */
+export function stepPeaks(steps: readonly SeriesPoint[], t0: number, t1: number, n: number): PeakCurve {
+  const buckets = bandBuckets(stepSpans(steps, t1), t0, t1, n);
+  const level = mean(stepMeans(steps, t0, t1, n).filter((v): v is number => v !== null)) ?? 0;
+  const values: (number | null)[] = [];
+  const line: PeakCurve["line"] = [];
+  let before: number | null = null;
+  buckets.forEach((b, i) => {
+    if (!b) {
+      values.push(null);
+      line.push({ at: i, v: null });
+      before = null;
+      return;
+    }
+    values.push(b.hi - level >= level - b.lo ? b.hi : b.lo);
+    if (b.lo === b.hi) line.push({ at: i, v: b.lo });
+    else {
+      // The end nearer to where the line comes from first.
+      const loFirst: boolean = before === null || Math.abs(before - b.lo) <= Math.abs(before - b.hi);
+      line.push({ at: i - 0.25, v: loFirst ? b.lo : b.hi }, { at: i + 0.25, v: loFirst ? b.hi : b.lo });
+    }
+    before = line[line.length - 1].v;
+  });
+  return { values, line };
 }
 
 export interface StatMeanRow {

@@ -3742,6 +3742,7 @@ const pl: CustomTranslations = {
   editor_multigraph_y_ticks: "Liczba linii poziomych (w przybliżeniu)",
   editor_multigraph_show_y_labels: "Wartości przy liniach poziomych",
   editor_multigraph_show_now_marker: "Zaznacz „teraz”",
+  editor_multigraph_smoothing_auto: "Lekkie (domyślnie)",
   editor_multigraph_show_focus_range: "Najniższa i najwyższa wartość w pomieszczeniu (w stopce)",
   editor_multigraph_show_ranges: "Pokazuj wybór zakresu",
   editor_multigraph_accent: "Kolor akcentu",

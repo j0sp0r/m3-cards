@@ -4379,6 +4379,7 @@ const zh: Record<TranslationKey, string> = {
   editor_multigraph_y_ticks: "水平线数量（约）",
   editor_multigraph_show_y_labels: "水平线上显示数值",
   editor_multigraph_show_now_marker: "标记“现在”",
+  editor_multigraph_smoothing_auto: "轻度（默认）",
   editor_multigraph_show_focus_range: "底部显示房间的最低和最高值",
   editor_multigraph_show_ranges: "显示范围选择器",
   editor_multigraph_accent: "强调色",

@@ -3521,6 +3521,9 @@ export const MULTI_GRAPH_PALETTE_TONAL = [
 export const MULTI_GRAPH_PX_PER_POINT = 4;
 export const MULTI_GRAPH_MIN_POINTS = 24;
 export const MULTI_GRAPH_MAX_POINTS = 240;
+/** `smoothing: none` (#208): finer, and up to this many, so a short peak keeps its place. */
+export const MULTI_GRAPH_RAW_PX_PER_POINT = 2;
+export const MULTI_GRAPH_RAW_MAX_POINTS = 600;
 /** Above and below the curves, so a 3.5px line and its end dot are not clipped. */
 export const MULTI_GRAPH_PAD_Y = 10;
 /** Kept free at the right for the end dot. */

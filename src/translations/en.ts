@@ -4492,6 +4492,7 @@ const en = {
   editor_multigraph_y_ticks: "Number of horizontal lines (about)",
   editor_multigraph_show_y_labels: "Values on the horizontal lines",
   editor_multigraph_show_now_marker: "Mark \"now\"",
+  editor_multigraph_smoothing_auto: "Light (default)",
   editor_multigraph_show_focus_range: "Room's lowest and highest value in the footer",
   editor_multigraph_show_ranges: "Show range picker",
   editor_multigraph_accent: "Accent color",

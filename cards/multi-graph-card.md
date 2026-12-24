@@ -202,6 +202,7 @@ in Home Assistant, else the device class (none for %, ppm, lx, W).
 | `y_ticks` | `3` | About how many horizontal lines (1–10) |
 | `show_y_labels` | `false` | The value on each horizontal line, at the left edge |
 | `show_now_marker` | `false` | A dashed line at now, where the readings end |
+| `smoothing` | `auto` | How the curves are drawn. `auto`: means over about 4px, softened. `none`: real readings, so a short peak such as a heat pump's start keeps its full height. `strong`: the trend. Beyond 48 hours the card reads Home Assistant's hourly means, so a peak within an hour is averaged there with `none` too |
 | `show_focus_range` | `true` | The focused sensor's lowest and highest reading in the footer |
 | `show_ranges` | `true` | Range picker in the footer (hidden anyway with a single range) |
 | `height` | `130` | Height of the graph in px |

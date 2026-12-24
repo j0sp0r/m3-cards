@@ -20,6 +20,7 @@ import {
   statRowsToSteps,
   stepExtremes,
   stepMeans,
+  stepPeaks,
   highestIndex,
 } from "./multi-graph";
 
@@ -64,6 +65,47 @@ describe("entries, ranges, focus", () => {
     expect(resolveFocus("1", entries)).toBe(1);
     expect(resolveFocus(9, entries)).toBe(0);
     expect(resolveFocus("sensor.x", entries)).toBe(0);
+  });
+});
+
+describe("stepPeaks", () => {
+  const M = 60_000;
+  it("draws a short peak and a short dip at their full height", () => {
+    const steps = [
+      { t: 0, v: 200 },
+      { t: 10 * M, v: 3000 },
+      { t: 12 * M, v: 200 },
+      { t: 70 * M, v: 0 },
+      { t: 72 * M, v: 200 },
+    ];
+    const { values, line } = stepPeaks(steps, 0, 2 * H, 2);
+    expect(line.map((p) => p.v)).toEqual([200, 3000, 200, 0]);
+    expect(values[0]).toBe(3000);
+    expect(stepMeans(steps, 0, 2 * H, 2)[0]).toBeLessThan(300);
+  });
+
+  it("keeps the highest reading in a bucket that was busy most of the time", () => {
+    const steps = [
+      { t: 0, v: 100 },
+      { t: H, v: 6000 },
+      { t: H + 40 * M, v: 8000 },
+      { t: H + 45 * M, v: 100 },
+    ];
+    const { values, line } = stepPeaks(steps, 0, 4 * H, 4);
+    expect(values).toEqual([100, 8000, 100, 100]);
+    expect(Math.max(...line.map((p) => p.v ?? 0))).toBe(8000);
+  });
+
+  it("holds a reading until the next, and leaves holes where the means do", () => {
+    const steps = [
+      { t: -H, v: 20 },
+      { t: 2 * H, v: null },
+      { t: 3 * H, v: 21 },
+    ];
+    const { values, line } = stepPeaks(steps, 0, 4 * H, 4);
+    expect(values).toEqual([20, 20, null, 21]);
+    expect(line.map((p) => p.v)).toEqual([20, 20, null, 21]);
+    expect(stepPeaks([], 0, H, 2).values).toEqual([null, null]);
   });
 });
 

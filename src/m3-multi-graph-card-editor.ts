@@ -46,6 +46,7 @@ const DEFAULTS: Record<string, unknown> = {
   y_ticks: 3,
   show_y_labels: false,
   show_now_marker: false,
+  smoothing: "auto",
   show_focus_range: true,
   show_ranges: true,
   sort: "area",
@@ -431,6 +432,19 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
       { name: "y_ticks", selector: { number: { min: 1, max: 10, mode: "box" } } },
       { name: "show_y_labels", selector: { boolean: {} } },
       { name: "show_now_marker", selector: { boolean: {} } },
+      {
+        name: "smoothing",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "auto", label: this._t("editor_multigraph_smoothing_auto") },
+              { value: "none", label: this._t("editor_detail_smoothing_none") },
+              { value: "strong", label: this._t("editor_detail_smoothing_strong") },
+            ],
+          },
+        },
+      },
       { name: "show_focus_range", selector: { boolean: {} } },
       { name: "show_ranges", selector: { boolean: {} } },
       { name: "height", selector: { number: { min: 60, max: 400, step: 10, mode: "box", unit_of_measurement: "px" } } },
@@ -476,6 +490,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
       y_ticks: "editor_multigraph_y_ticks",
       show_y_labels: "editor_multigraph_show_y_labels",
       show_now_marker: "editor_multigraph_show_now_marker",
+      smoothing: "editor_detail_smoothing",
       show_focus_range: "editor_multigraph_show_focus_range",
       show_ranges: "editor_multigraph_show_ranges",
       height: "editor_multigraph_height",
@@ -664,6 +679,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
                 y_ticks: cfg.y_ticks ?? 3,
                 show_y_labels: cfg.show_y_labels ?? false,
                 show_now_marker: cfg.show_now_marker ?? false,
+                smoothing: cfg.smoothing ?? "auto",
                 show_focus_range: cfg.show_focus_range ?? true,
                 show_ranges: cfg.show_ranges ?? true,
                 height: cfg.height ?? DEFAULT_MULTI_GRAPH_HEIGHT,

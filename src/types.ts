@@ -5227,6 +5227,12 @@ export interface M3MultiGraphCardConfig extends EntityFilterConfig, CardFold {
   show_focus_range?: boolean;
   /** The range picker in the footer; hidden anyway with a single range. Default true. */
   show_ranges?: boolean;
+  /**
+   * How the curves are drawn (#208): `auto` (default) as softened means,
+   * `none` through real readings with short peaks at full height, `strong`
+   * as the trend.
+   */
+  smoothing?: DetailSmoothing;
   /** Height of the graph alone, in px. Default 130. */
   height?: number;
   palette?: MultiGraphPalette;

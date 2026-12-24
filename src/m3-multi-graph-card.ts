@@ -34,6 +34,9 @@ import {
   MULTI_GRAPH_LINE_DIM,
   MULTI_GRAPH_LINE_FOCUS,
   MULTI_GRAPH_MAX_POINTS,
+  MULTI_GRAPH_RAW_MAX_POINTS,
+  MULTI_GRAPH_RAW_PX_PER_POINT,
+  DETAIL_STRONG_SMOOTHING_SHARE,
   MULTI_GRAPH_MIN_POINTS,
   MULTI_GRAPH_MOTION_MS,
   MULTI_GRAPH_PAD_RIGHT,
@@ -67,6 +70,7 @@ import { stopSwipe } from "./shared/swipe";
 import { areaInfo, discoverAreaSensors, discoverClimateRooms } from "./shared/ha-registry";
 import { buildStatePredicate, type EntityFilterConfig } from "./shared/entity-filter";
 import { monotoneArea, monotonePath, niceTicks, type XY } from "./shared/smooth-path";
+import { smoothPoints } from "./shared/entity-history";
 import { fetchTempSeries, type TempSeries } from "./shared/multi-history";
 import {
   MULTI_GRAPH_RANGE_MS,
@@ -89,7 +93,9 @@ import {
   resolveRanges,
   smoothCurve,
   stepMeans,
+  stepPeaks,
   highestIndex,
+  type PeakCurve,
 } from "./shared/multi-graph";
 
 const EASING = unsafeCSS(STANDARD_EASING);
@@ -110,8 +116,10 @@ interface Row {
   /** Reports another unit than the card's; shown, but not drawn or averaged. */
   foreign: boolean;
   series?: TempSeries;
-  /** Bucket means over the window; null is a hole. */
+  /** A value per bucket of the window: its mean, or with `smoothing: none` a real reading. Null is a hole. */
   values: (number | null)[];
+  /** `smoothing: none`: the line through every bucket's lowest and highest reading. */
+  line?: PeakCurve["line"];
 }
 
 interface Loaded {
@@ -401,7 +409,8 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
       const st = hass.states[entry.entity];
       const foreign = !!units[i] && units[i] !== unit;
       const series = loaded?.series.get(entry.entity);
-      const values = series && !foreign ? stepMeans(series.steps, t0, t1, n) : new Array<number | null>(n).fill(null);
+      const peaks = series && !foreign && this._config?.smoothing === "none" ? stepPeaks(series.steps, t0, t1, n) : undefined;
+      const values = peaks?.values ?? (series && !foreign ? stepMeans(series.steps, t0, t1, n) : new Array<number | null>(n).fill(null));
       return {
         entry,
         name: this._nameOf(entry),
@@ -411,6 +420,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         foreign,
         series,
         values,
+        line: peaks?.line,
       };
     });
     return { rows: sortEntries(listed, this._config?.sort, this._language), unit, shown };
@@ -502,7 +512,13 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   private _n(): number {
-    return bucketCount(this._width - MULTI_GRAPH_PAD_RIGHT, MULTI_GRAPH_PX_PER_POINT, MULTI_GRAPH_MIN_POINTS, MULTI_GRAPH_MAX_POINTS);
+    const raw = this._config?.smoothing === "none";
+    return bucketCount(
+      this._width - MULTI_GRAPH_PAD_RIGHT,
+      raw ? MULTI_GRAPH_RAW_PX_PER_POINT : MULTI_GRAPH_PX_PER_POINT,
+      MULTI_GRAPH_MIN_POINTS,
+      raw ? MULTI_GRAPH_RAW_MAX_POINTS : MULTI_GRAPH_MAX_POINTS,
+    );
   }
 
   private _onPointerDown = (e: PointerEvent): void => {
@@ -720,6 +736,17 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
     `;
   }
 
+  /**
+   * The line through the bucket means: softened over a few buckets, and with
+   * `smoothing: strong` averaged over a thirtieth of the period on top, as on
+   * the detail card.
+   */
+  private _softened(values: (number | null)[], n: number): (number | null)[] {
+    const soft = smoothCurve(values, Math.max(1, Math.round(n / 32)));
+    if (this._config?.smoothing !== "strong") return soft;
+    return smoothPoints(soft.map((v, i) => ({ t: i, v })), n * DETAIL_STRONG_SMOOTHING_SHARE).map((p) => p.v);
+  }
+
   private _renderChart(
     rows: Row[],
     focus: number,
@@ -735,14 +762,17 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
     const width = Math.max(1, this._width);
     const plotW = Math.max(1, width - MULTI_GRAPH_PAD_RIGHT);
     const drawn = rows.filter((r) => !r.foreign);
-    const curves = drawn.map((r) => [...r.values, r.live]);
+    const curves = drawn.map((r) => [...(r.line?.map((p) => p.v) ?? r.values), r.live]);
     const scale = graphScale(curves, height, MULTI_GRAPH_PAD_Y);
     const x = (i: number) => ((i + 0.5) / n) * plotW;
     const stale = shown !== range;
 
     const lineOf = (row: Row): { runs: XY[][]; end?: XY } => {
       if (!scale) return { runs: [] };
-      const runs = curveRuns(smoothCurve(row.values, Math.max(1, Math.round(n / 32))), x, scale.y);
+      const { line } = row;
+      const runs = line
+        ? curveRuns(line.map((p) => p.v), (i) => x(line[i].at), scale.y)
+        : curveRuns(this._softened(row.values, n), x, scale.y);
       // The line ends at the current reading, at now, where the dot is.
       const lastRun = runs[runs.length - 1];
       const end = row.live !== null && !row.foreign && !stale ? { x: plotW, y: scale.y(row.live) } : undefined;
