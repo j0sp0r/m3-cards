@@ -246,6 +246,53 @@ export function clipSegments(segments: readonly StateSegment[], t0: number, t1: 
   return out;
 }
 
+/**
+ * What a bar draws between `t0` and `t1`: the stretches a state is known for,
+ * and the gaps where nothing is — the entity unavailable, or a time before
+ * the recorder's first entry. A gap shorter than `minMs` is too narrow to be
+ * read as one; the state before it runs on, as a restart at night is not
+ * something the entity did.
+ */
+export function splitGaps(
+  segments: readonly StateSegment[],
+  t0: number,
+  t1: number,
+  minMs: number,
+): { states: StateSegment[]; gaps: { from: number; to: number }[] } {
+  const states: StateSegment[] = [];
+  const gaps: { from: number; to: number }[] = [];
+  let at = t0;
+  for (const s of clipSegments(segments, t0, t1)) {
+    if (isMissingState(s.state)) continue;
+    const prev = states[states.length - 1];
+    let from = s.from;
+    if (s.from - at >= minMs) gaps.push({ from: at, to: s.from });
+    else if (s.from > at) {
+      if (prev) prev.to = s.from;
+      else from = at;
+    }
+    if (prev && prev.state === s.state && prev.to >= from) prev.to = s.to;
+    else states.push({ state: s.state, from, to: s.to });
+    at = Math.max(at, s.to);
+  }
+  const last = states[states.length - 1];
+  if (t1 - at >= minMs || !last) gaps.push({ from: at, to: t1 });
+  else last.to = t1;
+  return { states, gaps };
+}
+
+/** The time between the gaps: where the bar has its full height. */
+export function knownSpans(gaps: readonly { from: number; to: number }[], t0: number, t1: number): { from: number; to: number }[] {
+  const out: { from: number; to: number }[] = [];
+  let at = t0;
+  for (const g of gaps) {
+    if (g.from > at) out.push({ from: at, to: g.from });
+    at = g.to;
+  }
+  if (t1 > at) out.push({ from: at, to: t1 });
+  return out;
+}
+
 export interface StateShare {
   state: string;
   ms: number;

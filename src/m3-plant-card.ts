@@ -35,6 +35,7 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
 import { snapshotCard, playExpandMorph, type MorphSnapshot } from "./shared/expand-morph";
 import { easeFoldHeight, foldBlocks, fadeInNewBlocks } from "./shared/fold-arrow";
+import { playLeaving, standing, type Standing } from "./shared/leaving";
 import { localize, type TranslationKey, localizeCount } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -111,7 +112,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
   @state() private _drySince = new Map<string, number>();
   @state() private _expanded = false;
   private _morph?: MorphSnapshot;
-  private _fold?: { height: number; rows: Set<Element> };
+  private _fold?: { height: number; stood: Standing; rows: Set<Element> };
   @state() private _showFull = false;
   /** `expand_mode: sheet`: the full card in the bottom sheet instead (#179). */
   private readonly _expandSheet = new ExpandSheet(this, () => this._config);
@@ -227,7 +228,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (changed.has("_showFull")) this._morph = snapshotCard(this.renderRoot);
     if (changed.has("_expanded")) {
       const inner = this.renderRoot.querySelector<HTMLElement>(".card-inner");
-      this._fold = { height: inner?.offsetHeight ?? 0, rows: foldBlocks(this.renderRoot.querySelector<HTMLElement>(".list")) };
+      this._fold = { height: inner?.offsetHeight ?? 0, stood: standing(inner), rows: foldBlocks(this.renderRoot.querySelector<HTMLElement>(".list")) };
     }
   }
 
@@ -244,7 +245,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       this._rowRects = undefined;
     }
     if (this._fold) {
-      easeFoldHeight(this.renderRoot.querySelector<HTMLElement>(".card-inner"), this._fold.height, motion);
+      const inner = this.renderRoot.querySelector<HTMLElement>(".card-inner");
+      if (easeFoldHeight(inner, this._fold.height, motion) < 0) playLeaving(inner, this._fold.stood, motion);
       fadeInNewBlocks(this.renderRoot.querySelector<HTMLElement>(".list"), this._fold.rows, motion);
       this._fold = undefined;
     }

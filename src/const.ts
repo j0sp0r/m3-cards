@@ -3477,6 +3477,8 @@ export const HISTORY_BAR_HEIGHT_MIN = 8;
 export const HISTORY_BAR_HEIGHT_MAX = 48;
 /** The time between a state and the next is drawn this wide at least, in px. */
 export const HISTORY_STRETCH_MIN_PX = 3;
+/** Share of the period from which "nothing known" is drawn as a gap; about 7px on a phone. */
+export const HISTORY_GAP_MIN_SHARE = 0.02;
 /**
  * A bar with more stretches than this is drawn in as many equal slots: a
  * motion sensor's week is thousands, and a phone has 340px for them.

@@ -48,6 +48,9 @@ export const glassCardStyles = css`
   }
 
   .card-inner {
+    /* The glass one is a containing block anyway, through its transform; the
+       solid one has to be too, for what leaves it (shared/leaving.ts). */
+    position: relative;
     box-sizing: border-box;
     height: 100%;
     display: flex;

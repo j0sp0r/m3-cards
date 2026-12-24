@@ -144,15 +144,17 @@ export function foldEaseMs(host?: Element | null): number {
  * it with the height measured before the change, once the update is done.
  * Nothing happens under reduced motion, with `animation: off`, or when the
  * height did not change.
+ *
+ * @returns how much the card grows, negative when it closes, 0 when nothing plays
  */
-export function easeFoldHeight(inner: HTMLElement | null, before: number, allowed: boolean): void {
-  if (!inner || !allowed || !before) return;
-  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+export function easeFoldHeight(inner: HTMLElement | null, before: number, allowed: boolean): number {
+  if (!inner || !allowed || !before) return 0;
+  if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return 0;
   // A fold still running holds the box at its own height: tapped again
   // mid-way, the card would measure no change and then jump the rest.
   for (const a of inner.getAnimations?.() ?? []) if (a.id === FOLD_ANIMATION_ID) a.cancel();
   const after = inner.offsetHeight;
-  if (!after || Math.abs(after - before) < 2) return;
+  if (!after || Math.abs(after - before) < 2) return 0;
   // Growing may overshoot a little — that is the spring. Shrinking may not:
   // below its end height a clipped box cuts into what stays (a heading, a
   // card's own header), so it closes on the effects spring, which never does.
@@ -164,6 +166,7 @@ export function easeFoldHeight(inner: HTMLElement | null, before: number, allowe
     ],
     { ...spring(after > before ? "default-spatial" : "slow-effects", inner), id: FOLD_ANIMATION_ID },
   );
+  return after - before;
 }
 
 const FOLD_ANIMATION_ID = "m3-fold";

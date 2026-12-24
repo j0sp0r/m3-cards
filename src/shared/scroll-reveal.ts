@@ -7,6 +7,7 @@ import {
   ROOM_SCROLL_MS,
 } from "../const";
 import { foldEaseMs, easeFoldHeight } from "./fold-arrow";
+import { playLeaving, type Standing } from "./leaving";
 
 // Bringing a card that has just unfolded into view, above whatever bar is
 // docked over the bottom of the screen. The room card worked this out first;
@@ -192,6 +193,8 @@ export interface FoldScrollOptions {
   scroll?: boolean;
   /** `scroll_duration` */
   duration?: number;
+  /** What stood in the card before a closing (`standing`), to leave with it. */
+  before?: Standing;
 }
 
 /**
@@ -209,6 +212,7 @@ export function easeAndReveal(
 ): void {
   const after = inner?.offsetHeight ?? 0;
   easeFoldHeight(inner, before, options.animate);
+  if (!opening) playLeaving(inner, options.before, options.animate);
   if (!opening || !options.scroll) return;
   const go = (growth: number) => reveal.reveal(growth, { duration: options.duration, animate: options.animate });
   go(after - before);

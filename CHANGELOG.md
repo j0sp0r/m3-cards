@@ -445,6 +445,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   longer run into each other: energy, energy usage, tariff, dynamic tariff,
   cost, detail and multi graph card. Two sensors in one room go by their own
   names in the multi graph.
+- **Folding a card, and "show less"** — what goes fades while the card closes
+  over it. It was gone in the first frame, and an empty box shrank.
+- **Detail card** — where an entity was unavailable, or nothing is recorded yet,
+  the state bar thins to a line. The hatching there was hard to see, and a
+  short dropout left specks of it; those are no longer drawn.
 - **Detail card** — a door opened for a few seconds shows on the state bar; the
   "closed" that followed was painted over it.
 - **Detail card** — a second curve is drawn only when it covers the same span,

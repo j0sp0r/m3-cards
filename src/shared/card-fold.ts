@@ -3,6 +3,7 @@ import type { HomeAssistant } from "../types";
 import { foldOnIdle, readCollapsed, writeCollapsed, type CollapseMemory, type CollapseTarget } from "./collapse-state";
 import { fadeInNewBlocks, foldBlocks, renderFoldArrow } from "./fold-arrow";
 import { ScrollReveal, easeAndReveal } from "./scroll-reveal";
+import { standing } from "./leaving";
 import { shouldAnimate } from "./animation";
 import { resolveThemeColor } from "./color-config";
 
@@ -96,6 +97,7 @@ export class CardFold implements ReactiveController {
     e.stopPropagation();
     const inner = this._host.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
+    const stood = standing(inner);
     const blocks = foldBlocks(inner);
     this.folded = !this.folded;
     writeCollapsed(this._host.hass, this._target, this.folded);
@@ -105,6 +107,7 @@ export class CardFold implements ReactiveController {
       const animate = shouldAnimate(this._cfg?.animation);
       easeAndReveal(this._reveal, inner, before, opening, {
         animate,
+        before: stood,
         scroll: this._cfg?.scroll_on_expand === true,
         duration: this._cfg?.scroll_duration,
       });

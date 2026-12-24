@@ -41,6 +41,7 @@ import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
+import { standing } from "./shared/leaving";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { fadeInNewBlocks, foldArrowStyles, foldBlocks, renderFoldArrow } from "./shared/fold-arrow";
 import { floorHeadingStyles, groupByFloor, renderFloorGroups } from "./shared/floor-groups";
@@ -286,6 +287,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     e.stopPropagation();
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
+    const stood = standing(inner);
     const blocks = foldBlocks(inner);
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
@@ -294,6 +296,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     void this.updateComplete.then(() => {
       easeAndReveal(this._reveal, inner, before, opening, {
         animate,
+        before: stood,
         scroll: this._config?.scroll_on_expand === true,
         duration: this._config?.scroll_duration,
       });

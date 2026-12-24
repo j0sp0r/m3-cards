@@ -25,6 +25,7 @@ import { glassCardStyles, glassCardClass, glassBackground } from "./shared/glass
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
+import { standing } from "./shared/leaving";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { fadeInNewBlocks, foldArrowStyles, foldBlocks, renderFoldArrow } from "./shared/fold-arrow";
 import { formatNumber } from "./shared/formatting";
@@ -149,6 +150,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     e.stopPropagation();
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
+    const stood = standing(inner);
     const blocks = foldBlocks(inner);
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
@@ -157,6 +159,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     void this.updateComplete.then(() => {
       easeAndReveal(this._reveal, inner, before, opening, {
         animate,
+        before: stood,
         scroll: this._config?.scroll_on_expand === true,
         duration: this._config?.scroll_duration,
       });

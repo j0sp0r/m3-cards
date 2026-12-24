@@ -104,6 +104,7 @@ import {
 } from "./shared/state-timeline";
 import {
   detailStateStyles,
+  timelineGapStyles,
   renderPairTiles,
   renderShares,
   renderTimeline,
@@ -1933,6 +1934,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
   static styles = [
     glassCardStyles,
     detailStateStyles,
+    timelineGapStyles,
     css`
       .card-inner {
         gap: 16px;

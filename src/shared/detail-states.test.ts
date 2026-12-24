@@ -56,8 +56,8 @@ describe("stateColors with more than two states", () => {
 describe("paintOrder", () => {
   it("paints a short opening over the closed stretch that follows it", () => {
     const seg = (state: string, from: number, to: number) => ({ state, from, to });
-    const segs = [seg("off", 0, 50), seg("on", 50, 50.003), seg("off", 50.003, 90), seg("unavailable", 90, 100)];
-    expect(paintOrder(segs).map((s) => s.state)).toEqual(["off", "off", "unavailable", "on"]);
+    const segs = [seg("off", 0, 50), seg("on", 50, 50.003), seg("off", 50.003, 100)];
+    expect(paintOrder(segs).map((s) => s.state)).toEqual(["off", "off", "on"]);
     expect(segs[1].state).toBe("on");
   });
 });

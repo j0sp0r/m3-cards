@@ -10,7 +10,8 @@ import { PALETTE, TINT } from "./tokens";
 import { tintOn } from "./color-config";
 import { formatNumber, formatSpan, formatSpanParts } from "./formatting";
 import { parseColor } from "./contrast";
-import { isMissingState, type StateSegment, type StateShare } from "./state-timeline";
+import { splitGaps, type StateSegment, type StateShare } from "./state-timeline";
+import { HISTORY_GAP_MIN_SHARE } from "../const";
 import { findStateRule, numericState } from "./state-rules";
 import type { StatusRule } from "../types";
 
@@ -101,8 +102,7 @@ function colorDistance(a: string, b: string): number {
  * pixel it is drawn at, and the "closed" after it would cover it.
  */
 export function paintOrder(segments: readonly StateSegment[]): StateSegment[] {
-  const under = (s: StateSegment) => isMissingState(s.state) || isQuietState(s.state);
-  return [...segments.filter(under), ...segments.filter((s) => !under(s))];
+  return [...segments.filter((s) => isQuietState(s.state)), ...segments.filter((s) => !isQuietState(s.state))];
 }
 
 /**
@@ -117,17 +117,16 @@ export function renderTimeline(params: {
   stale: boolean;
   label: (state: string) => string;
 }): TemplateResult {
-  const { segments, t0, t1, colors, stale, label } = params;
+  const { t0, t1, colors, stale, label } = params;
   const span = t1 - t0;
+  const { states, gaps } = splitGaps(params.segments, t0, t1, span * HISTORY_GAP_MIN_SHARE);
   return html`
     <div class="timeline ${stale ? "stale" : ""}" role="img">
       <div class="track">
-      ${paintOrder(segments).map((s) => {
+      ${gaps.map((g) => html`<span class="gap" style="left:${((g.from - t0) / span) * 100}%;width:${((g.to - g.from) / span) * 100}%"></span>`)}
+      ${paintOrder(states).map((s) => {
         const left = ((s.from - t0) / span) * 100;
         const width = ((s.to - s.from) / span) * 100;
-        if (isMissingState(s.state)) {
-          return html`<span class="seg missing" style="left:${left}%;width:${width}%"></span>`;
-        }
         return html`<span
           class="seg"
           title=${label(s.state)}
@@ -200,13 +199,35 @@ function sharePercent(ratio: number, language: string): string {
   return ratio > 0 && ratio < 0.005 ? `< ${pct(0.01)}` : pct(ratio);
 }
 
+/**
+ * Where nothing is known — unavailable, or before the first record — the bar
+ * is broken by a thin line. It was hatching once: hard to see on a dark card,
+ * and in a narrow stretch only a few specks were left of the pattern.
+ */
+export const timelineGapStyles = css`
+  .gap {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+  .gap::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: calc(50% - 1px);
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--primary-text-color) 32%, transparent);
+  }
+`;
+
 export const detailStateStyles = css`
   .timeline {
     position: relative;
     height: 32px;
     border-radius: 12px;
     overflow: hidden;
-    background: var(--dc-button-bg);
     transition: opacity 300ms;
   }
   .timeline.stale {
@@ -223,14 +244,6 @@ export const detailStateStyles = css`
     position: absolute;
     top: 0;
     bottom: 0;
-  }
-  /* Unavailable: hatched, so it reads as "no data" rather than as a state. */
-  .seg.missing {
-    background: repeating-linear-gradient(
-      -45deg,
-      transparent 0 4px,
-      color-mix(in srgb, var(--primary-text-color) 14%, transparent) 4px 6px
-    );
   }
 
   /* A duration is two units long; on a phone it takes two lines rather than

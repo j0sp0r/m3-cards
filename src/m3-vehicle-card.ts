@@ -1,6 +1,7 @@
 import { sameDay } from "./shared/ha-calendar";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
+import { standing } from "./shared/leaving";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
 import type {
@@ -248,12 +249,14 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
     e.stopPropagation();
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
+    const stood = standing(inner);
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
     const opening = !this._folded;
     void this.updateComplete.then(() =>
       easeAndReveal(this._reveal, inner, before, opening, {
         animate: shouldAnimate(this._config?.animation),
+        before: stood,
         scroll: this._config?.scroll_on_expand === true,
         duration: this._config?.scroll_duration,
       }),

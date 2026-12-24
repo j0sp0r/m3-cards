@@ -1,6 +1,7 @@
 import { TINT } from "./shared/tokens";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
+import { standing } from "./shared/leaving";
 import { stateFill, stateFillInk, stateRadius } from "./shared/state-shape";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -310,6 +311,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     // folded or opened layout has rendered.
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
+    const stood = standing(inner);
     const blocks = foldBlocks(inner);
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
@@ -318,6 +320,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     void this.updateComplete.then(() => {
       easeAndReveal(this._reveal, inner, before, opening, {
         animate,
+        before: stood,
         scroll: this._config?.scroll_on_expand === true,
         duration: this._config?.scroll_duration,
       });

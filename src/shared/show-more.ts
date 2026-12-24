@@ -1,5 +1,6 @@
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 import { easeFoldHeight, fadeInNewBlocks } from "./fold-arrow";
+import { playLeaving, standing, type Standing } from "./leaving";
 
 // "Show N more" — and any other toggle that adds or removes rows in place —
 // moving instead of jumping.
@@ -16,13 +17,14 @@ import { easeFoldHeight, fadeInNewBlocks } from "./fold-arrow";
 // changes between two renders, it measures `.card-inner` before the render
 // and eases it to its new height afterwards, on the same spring as a fold
 // (shared/motion.ts); rows that are new — direct children of `.card-inner` or
-// of one of its blocks — fade in one after another.
+// of one of its blocks — fade in one after another, and rows a "show less"
+// takes away fade out while the card closes over them.
 
 type Host = ReactiveControllerHost & HTMLElement & { renderRoot: ParentNode; hasUpdated?: boolean };
 
 export class ShowMoreMotion implements ReactiveController {
   private _last: unknown;
-  private _pending?: { height: number; blocks: Set<Element> };
+  private _pending?: { height: number; stood: Standing; blocks: Set<Element> };
 
   constructor(
     private readonly host: Host,
@@ -54,7 +56,7 @@ export class ShowMoreMotion implements ReactiveController {
     this._last = now;
     if (first) return;
     const inner = this._inner();
-    if (inner) this._pending = { height: inner.offsetHeight, blocks: this._rows(inner) };
+    if (inner) this._pending = { height: inner.offsetHeight, stood: standing(inner), blocks: this._rows(inner) };
   }
 
   hostUpdated(): void {
@@ -63,7 +65,7 @@ export class ShowMoreMotion implements ReactiveController {
     this._pending = undefined;
     const inner = this._inner();
     const allowed = this.allowed();
-    easeFoldHeight(inner, pending.height, allowed);
+    if (easeFoldHeight(inner, pending.height, allowed) < 0) playLeaving(inner, pending.stood, allowed);
     if (!inner || !allowed) return;
     // fadeInNewBlocks fades the children of one container that were not there
     // before: run it on `.card-inner` and on each of its blocks.

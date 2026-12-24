@@ -22,6 +22,7 @@ import {
   HISTORY_BAR_HEIGHT_MIN,
   HISTORY_NAME_SHARE,
   HISTORY_RESUBSCRIBE_MS,
+  HISTORY_GAP_MIN_SHARE,
   HISTORY_SLOTS,
   HISTORY_STRETCH_MIN_PX,
   HISTORY_ZOOM_MS,
@@ -59,11 +60,12 @@ import { SLIDER_TOUCH_ACTION, SliderIntent } from "./shared/slider-intent";
 import { stopSwipe } from "./shared/swipe";
 import { MULTI_GRAPH_RANGE_MS, axisLabels, resolveRanges } from "./shared/multi-graph";
 import { entityAccent, entityIcon } from "./shared/entity-look";
-import { isActiveState, isQuietState, stateColors, withRuleColors } from "./shared/detail-states";
+import { isActiveState, isQuietState, stateColors, timelineGapStyles, withRuleColors } from "./shared/detail-states";
 import { isTwoState } from "./shared/detail-kind";
 import { findStateRule, numericState } from "./shared/state-rules";
 import {
-  clipSegments,
+  knownSpans,
+  splitGaps,
   countChanges,
   isMissingState,
   stateShares,
@@ -564,12 +566,14 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
     const span = t1 - t0;
     const quiet = (s: string) => isQuietState(s) || !colors.has(s);
     const slot = span / HISTORY_SLOTS;
+    const { states, gaps } = segments ? splitGaps(segments, t0, t1, span * HISTORY_GAP_MIN_SHARE) : { states: [], gaps: [] };
     const drawn = !segments
       ? []
       : kind === "moment"
-        ? [...clipSegments(segments, t0, t1).filter((s) => isMissingState(s.state)), ...momentMarks(segments, t0, t1, slot)]
-        : drawnSegments(segments, t0, t1, HISTORY_SLOTS, quiet);
-    const pct = (t: number) => `${(((t - t0) / span) * 100).toFixed(3)}%`;
+        ? momentMarks(segments, t0, t1, slot)
+        : drawnSegments(states, t0, t1, HISTORY_SLOTS, quiet);
+    const pct = (ms: number) => `${((ms / span) * 100).toFixed(3)}%`;
+    const place = (s: { from: number; to: number }) => `left:${pct(s.from - t0)};width:${pct(s.to - s.from)};`;
     return html`
       <div
         class="bar swiper ${this._history && this._history.range !== range ? "stale" : ""}"
@@ -590,13 +594,14 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
       >
         <div class="clip">
           <div class="track">
+            ${knownSpans(gaps, t0, t1).map((s) => html`<span class="known" style=${place(s)}></span>`)}
+            ${gaps.map((s) => html`<span class="gap" style=${place(s)}></span>`)}
             ${drawn.map((s) => {
-              const missing = isMissingState(s.state);
               const color = kind === "moment" ? accent : colors.get(s.state);
-              if (!missing && !color) return nothing;
+              if (!color) return nothing;
               return html`<span
-                class="stretch ${missing ? "missing" : ""} ${s.to >= t1 ? "last" : ""}"
-                style=${`left:${pct(s.from)};width:${pct(t0 + s.to - s.from)};${missing ? "" : `background-color:${color};`}`}
+                class="stretch ${s.to >= t1 ? "last" : ""}"
+                style=${`${place(s)}background-color:${color};`}
               ></span>`;
             })}
           </div>
@@ -665,6 +670,7 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
 
   static styles = [
     cardFoldStyles,
+    timelineGapStyles,
     glassCardStyles,
     cardHeaderStyles,
     css`
@@ -763,7 +769,6 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
         inset: 0;
         overflow: hidden;
         border-radius: min(8px, calc(var(--hc-bar) / 2));
-        background: var(--hc-track);
       }
       /* What a new range scales, anchored at now. */
       .track {
@@ -785,14 +790,13 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
       .stretch.last {
         border-right: none;
       }
-      /* Unavailable: hatched, so it reads as "no data" rather than as a state. */
-      .stretch.missing {
-        border-radius: 0;
-        background: repeating-linear-gradient(
-          -45deg,
-          transparent 0 4px,
-          color-mix(in srgb, var(--primary-text-color) 14%, transparent) 4px 6px
-        );
+      /* The bar itself, where a state is known. Where none is, a line. */
+      .known {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-radius: min(4px, calc(var(--hc-bar) / 2));
+        background: var(--hc-track);
       }
       .bar.note {
         display: flex;
