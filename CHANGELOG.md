@@ -109,9 +109,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   spring, and a submenu folds back into its entry on closing.
 - **Less to load: the cards also ship as several files** (#199). Installed
   through the Marketplace of Home Assistant 2026.12 or later, a dashboard
-  loads about 0.6 MB (compressed) instead of 1.6 MB: an editor comes when it
+  loads about 0.65 MB (compressed) instead of 1.55 MB: an editor comes when it
   is opened, and only your own language is fetched. HACS, older versions and
-  manual installs keep the single `m3-cards.js`, now 17 % smaller.
+  manual installs keep the single `m3-cards.js`, now 15 % smaller.
 - **Surfaces step through four named levels** instead of fifteen
   percentages: `--m3-tone-low` (4 %), `--m3-tone` (6 %), `--m3-tone-high`
   (8 %) and `--m3-tone-highest` (12 %). Rows, wells and chips that were a
