@@ -27,6 +27,7 @@ export const dutchBeCardDescriptions = new Map([
   ["m3-gauge-card", "Halfronde meter voor de verhouding tussen twee waarden, zoals netafname en injectie."],
   ["m3-group-card", "Bundelt meerdere kaarten op één gedeeld oppervlak, bijvoorbeeld meerdere rijen compacte knoppen."],
   ["m3-heading-card", "Sectietitel tussen kaarten. Ondersteunt status, actie, scheidingslijn en inklappen."],
+  ["m3-history-card", "De statussen van meerdere entiteiten als tijdlijnen onder elkaar — deuren, schakelaars, de wasmachine — samen af te lezen op elk moment."],
   ["m3-humidifier-card", "Doelvochtigheid, modus en ventilatorsnelheid voor luchtbevochtiger of -ontvochtiger. Werkt ook met schakelaars en ventilatoren."],
   ["m3-humidifier-card-mini", "Een luchtbevochtiger of -ontvochtiger in het formaat van de kleine klimaatkaart: aan en uit, de vochtigheid en het doel."],
   ["m3-leak-card", "Overzicht van lekdetectiesensoren met duidelijke waarschuwing en knop om het water af te sluiten."],

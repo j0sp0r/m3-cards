@@ -29,6 +29,7 @@ export const polishCardDescriptions = new Map([
   ["m3-gauge-card", "Półokrągły wskaźnik proporcji dwóch wartości, np. poboru z sieci i oddawania do sieci."],
   ["m3-group-card", "Łączy kilka kart we wspólną ramkę, np. kilka rzędów kompaktowych przycisków."],
   ["m3-heading-card", "Nagłówek sekcji między kartami. Obsługuje stan, akcję, linię oddzielającą i zwijanie."],
+  ["m3-history-card", "Stany kilku encji jako osie czasu jedna pod drugą — drzwi, przełączniki, pralka — odczytywane razem w dowolnej chwili."],
   ["m3-humidifier-card", "Docelowa wilgotność, tryb i prędkość wentylatora nawilżacza lub osuszacza. Działa też z przełącznikami i wentylatorami."],
   ["m3-humidifier-card-mini", "Nawilżacz lub osuszacz w rozmiarze małej karty klimatu: włączanie, wilgotność i wartość docelowa."],
   ["m3-leak-card", "Przegląd czujników zalania z wyraźnym alarmem i przyciskiem odcięcia wody."],

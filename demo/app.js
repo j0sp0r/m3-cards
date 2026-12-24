@@ -456,6 +456,11 @@ function views() {
         { type: "custom:m3-detail-card", entity: "binary_sensor.front_door", show_related: false, variant: t("hover or tap the bar", "über den Balken fahren oder tippen") },
         { type: "custom:m3-leak-card", auto_discover: true, valve_entity: "valve.main_water" },
       ]],
+      [t("Through the day", "Über den Tag"), [
+        { type: "custom:m3-history-card", entities: ["binary_sensor.front_door", "binary_sensor.terrace_door", "binary_sensor.bedroom_window", "cover.garage_door", { entity: "sensor.washer_state", icon: "mdi:washing-machine" }], variant: t("run a finger along a bar", "mit dem Finger über einen Balken fahren") },
+        { type: "custom:m3-history-card", name: t("At a glance", "Auf einen Blick"), layout: "inline", value: "duration", ranges: ["24h"], collapsible: true,
+          entities: ["binary_sensor.front_door", "switch.desk_plug", { entity: "sensor.car_battery", states: [{ below: 30, color: "red" }, { below: 60, color: "orange" }, { color: "green" }] }], variant: "layout: inline · value: duration · states" },
+      ]],
       [t("Devices", "Geräte"), [
         { type: "custom:m3-battery-card", auto_discover: true },
         { type: "custom:m3-availability-card" },

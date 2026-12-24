@@ -29,6 +29,7 @@ export const germanCardDescriptions = new Map<string, string>([
   ["m3-group-card", "Fasst andere Karten (M3 oder nicht) in einem gemeinsamen Rahmen zusammen, sodass z. B. mehrere Chip-Reihen als eine Karte erscheinen."],
   ["m3-heading-card", "Abschnitts-Überschrift zwischen den Karten — schlicht, mit Status und Aktion, als Trenner oder aufklappbar."],
   ["m3-heating-card", "Jedes Thermostat als Kachel, die sich bis zum Sollwert füllt; zum Ändern halten und ziehen oder schrittweise tippen."],
+  ["m3-history-card", "Zustände mehrerer Entitäten als Zeitleisten untereinander — Türen, Schalter, die Waschmaschine — mit einem Fingerstreich für jeden Zeitpunkt ablesbar."],
   ["m3-humidifier-card", "Zielfeuchte, Modus, Lüfterstufe und Extras eines Be- oder Entfeuchters in einer Karte — das Gerät muss dafür keine humidifier-Entität sein."],
   ["m3-humidifier-card-mini", "Ein Be- oder Entfeuchter in der Größe der kleinen Klimakarte: ein und aus, die Luftfeuchte und ihr Zielwert."],
   ["m3-leak-card", "Eine Material-3-Übersicht für Wassermelder mit ruhigem Normalzustand, unübersehbarem Alarm und direkter Absperr-Aktion."],

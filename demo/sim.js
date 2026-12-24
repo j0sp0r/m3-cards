@@ -45,7 +45,16 @@ const ENERGY = {
  */
 const OPEN_PAST = {
   "binary_sensor.front_door": [[1310, 4], [1140, 22], [905, 2], [690, 48], [420, 9], [185, 95], [40, 3]],
+  "binary_sensor.terrace_door": [[1265, 35], [820, 12], [610, 145], [150, 28]],
+  "binary_sensor.bedroom_window": [[1290, 40], [700, 90], [75, 90]],
+  "cover.garage_door": [[1180, 6, "open"], [560, 4, "open"], [230, 14, "open"]],
+  "switch.desk_plug": [[1330, 200], [520, 600]],
+  // A machine has more states than two: washing, then done until it is emptied.
+  "sensor.washer_state": [[1210, 105, "run"], [1105, 50, "finished"], [480, 95, "run"], [385, 130, "finished"], [48, 200, "run"]],
 };
+const OPENS = new Set(["door", "window", "garage_door", "opening"]);
+/** What each of them is the rest of the time; "off" when it is not named. */
+const REST = { "cover.garage_door": "closed" };
 
 /** Minutes ago of the camera events in the invented day (the timeline's history). */
 const CAMERA_PAST = {
@@ -815,12 +824,20 @@ export class Sim {
       }
       if (OPEN_PAST[id]) {
         const now = Date.now();
-        const rows = [{ s: "off", lu: start / 1000 }];
-        for (const [ago, mins] of OPEN_PAST[id]) {
-          const from = now - ago * 60e3;
-          if (from < start || from > end) continue;
-          rows.push({ s: "on", lu: from / 1000 }, { s: "off", lu: (from + mins * 60e3) / 1000 });
+        const rest = REST[id] ?? "off";
+        const rows = [{ s: rest, lu: start / 1000 }];
+        // The days before were much the same, give or take twenty minutes.
+        for (let day = Math.ceil((end - start) / DAY) - 1; day >= 0; day--) {
+          for (const [ago, mins, state = "on"] of OPEN_PAST[id]) {
+            const from = now - (ago + day * 1440) * 60e3 + (day ? (rand(day * 31 + ago) - 0.5) * 40 * 60e3 : 0);
+            const to = from + mins * 60e3;
+            if (to < start || from > end) continue;
+            rows.push({ s: state, lu: Math.max(start, from) / 1000 });
+            if (to < end) rows.push({ s: rest, lu: to / 1000 });
+          }
         }
+        // One run ends where the next begins: the new state wins.
+        rows.sort((a, b) => a.lu - b.lu || Number(b.s === rest) - Number(a.s === rest));
         for (const c of this.changes[id] ?? []) if (c.lu * 1000 >= start) rows.push(c);
         out[id] = rows;
         continue;
@@ -950,7 +967,9 @@ export class Sim {
       hassUrl: (p = "") => location.origin + p,
       formatEntityState: (s, st) => {
         const v = st ?? s.state;
-        if (labels[v]) return labels[v];
+        // As Home Assistant words them: a door is open or closed, not on or off.
+        const pair = OPENS.has(s.attributes.device_class) && s.entity_id.startsWith("binary_sensor.") ? { on: "open", off: "closed" }[v] : undefined;
+        if (labels[pair ?? v]) return labels[pair ?? v];
         const u = s.attributes.unit_of_measurement;
         return v !== "" && Number.isFinite(Number(v)) ? `${fmt(v)}${u ? (u === "%" ? " %" : " " + u) : ""}` : String(v);
       },

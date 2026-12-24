@@ -5070,6 +5070,60 @@ export interface M3OpeningsCardConfig extends DetailModeConfig, CardFold {
   card_version?: string;
 }
 
+// ---- m3-history-card ----------------------------------------------------
+
+/** One timeline on the history card. */
+export interface HistoryEntityConfig {
+  entity: string;
+  name?: string;
+  icon?: string;
+  /** The active stretches' colour. Default: by device class or domain. */
+  color?: string;
+  /** This entity's own rules, before the card's `states`. */
+  states?: StatusRule[];
+}
+
+export interface M3HistoryCardConfig extends CardFold, DetailModeConfig {
+  type: string;
+  /** The timelines from top to bottom, as ids or objects (#206). */
+  entities: Array<string | HistoryEntityConfig>;
+  /** Default "History". */
+  name?: string;
+  icon?: string;
+  show_header?: boolean;
+  /** The entity that changed last, under the title. Default true. */
+  show_subtitle?: boolean;
+  /**
+   * Colour, icon and text by state for every entity, as on the status card.
+   * A number needs these to become a timeline: each rule is one of its bands.
+   */
+  states?: StatusRule[];
+  /** The ranges offered below the timelines. Default ["24h", "7d"]. */
+  ranges?: MultiGraphRange[];
+  /** Default: the first of `ranges`. */
+  default_range?: MultiGraphRange;
+  /** `stacked` (default): the name above its bar; `inline`: beside it. */
+  layout?: "stacked" | "inline";
+  /** At each name's end: the state (default), the time active or the number of changes in the range, or nothing. */
+  value?: "state" | "duration" | "changes" | "none";
+  /** A bar's height in px. Default 20. */
+  height?: number;
+  /** Rows shown before "show N more"; 0 (default) shows all. */
+  max_visible?: number;
+  show_axis?: boolean;
+  /** The range picker; hidden anyway with a single range. Default true. */
+  show_ranges?: boolean;
+  /** The header icon and the active range. Default: the theme's primary colour. */
+  accent_color?: string;
+  animation?: "auto" | "on" | "off";
+  glass_background?: boolean;
+  card_background?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  radius?: number;
+  corners?: CornerRadiusConfig;
+}
+
 // ---- m3-multi-graph-card -----------------------------------------------
 
 export type MultiGraphRange = "6h" | "12h" | "24h" | "48h" | "7d" | "30d";

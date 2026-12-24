@@ -3468,6 +3468,31 @@ export const OPENINGS_HISTORY_DAYS = 14;
 export const OPENINGS_MOTION = { moveMs: 320, leaveMs: 220, enterMs: 280, enterDelayMs: 120 } as const;
 
 
+// ---- m3-history-card --------------------------------------------------
+export const DEFAULT_HISTORY_RADIUS = RADIUS.card;
+export const DEFAULT_HISTORY_ICON = "mdi:chart-timeline";
+export const DEFAULT_HISTORY_RANGES = ["24h", "7d"] as const;
+export const DEFAULT_HISTORY_BAR_HEIGHT = 20;
+export const HISTORY_BAR_HEIGHT_MIN = 8;
+export const HISTORY_BAR_HEIGHT_MAX = 48;
+/** The time between a state and the next is drawn this wide at least, in px. */
+export const HISTORY_STRETCH_MIN_PX = 3;
+/**
+ * A bar with more stretches than this is drawn in as many equal slots: a
+ * motion sensor's week is thousands, and a phone has 340px for them.
+ */
+export const HISTORY_SLOTS = 240;
+/** The name column beside the bars (`layout: inline`), as a share of the card. */
+export const HISTORY_NAME_SHARE = 38;
+/**
+ * The stream is opened anew after this long. Home Assistant repeats a stream's
+ * request when its connection drops, and one opened weeks ago on a wall
+ * tablet would then ask for weeks.
+ */
+export const HISTORY_RESUBSCRIBE_MS = 6 * 3_600_000;
+/** A new range zooms in from the old one, as on the detail card. */
+export const HISTORY_ZOOM_MS = 300;
+
 // ---- m3-multi-graph-card ----------------------------------------------
 export const DEFAULT_MULTI_GRAPH_RADIUS = RADIUS.card;
 export const DEFAULT_MULTI_GRAPH_HEIGHT = 130;

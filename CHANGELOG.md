@@ -30,6 +30,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   dehumidifier as the mini climate card's tile: on and off, the humidity, and
   its target between minus and plus. Works with a switch, a number and a sensor
   too (#187).
+- **History card** (`m3-history-card`) — several entities' states as timelines
+  below each other, like Home Assistant's history graph: doors, switches, a
+  washing machine. A finger along any bar reads all of them at that moment.
+  Periods from 6 hours to 30 days, the name above or beside its bar, and rules
+  that colour a state or turn a number into bands (#206).
+- **Detail card: `states`** — colour and icon by value with the status card's
+  rules: a battery red below 20 %, orange below 50 %, green above. On a
+  timeline each stretch takes its state's colour (#207).
 - **Humidifier and printer card: `size`** — `row`, `tile` or `pill` shows the
   one reading that matters, and the full card opens from it in place or, with
   `expand_mode: sheet`, in the bottom sheet (#179).
@@ -85,6 +93,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **Detail card: a state keeps its colour** whatever the period, and "off",
+  "idle" and other states that mean nothing is going on are a quiet neutral
+  where an entity has more than two. The most frequent state used to take the
+  accent, which for a washing machine was "off".
 - **Ukrainian is complete again**: the plant and dynamic tariff cards and 44
   other texts were still in English.
 - **Dutch (Belgium), Polish and European Portuguese are complete**: 986, 845

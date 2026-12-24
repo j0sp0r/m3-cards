@@ -21,14 +21,24 @@ export function isActiveState(state: string): boolean {
   return ACTIVE.has(state);
 }
 
+/** States that mean "nothing going on" where there are more than two. */
+const QUIET = new Set(["off", "closed", "locked", "not_home", "idle", "standby", "docked", "none", "clear", "below_horizon", "disarmed"]);
+
+export function isQuietState(state: string): boolean {
+  return QUIET.has(state);
+}
+
 /**
  * A colour per state.
  *
  * A pair is the accent for its active half and a quiet neutral for the other,
- * so a door's timeline is a line of "when was it open". More states take the
- * accent for the most frequent and then walk the palette; past its end
- * everything is grey, because an eleventh hue is not a distinction anyone can
- * read.
+ * so a door's timeline is a line of "when was it open". With more states the
+ * ones that mean "nothing going on" are that neutral too, and the others walk
+ * the palette from the accent on: the most frequent get a hue, in an order
+ * that does not depend on how long each lasted, so "finished" keeps its colour
+ * when the period changes and is the same on the history card and in the
+ * sheet it opens. Past the palette's end everything is grey, because an
+ * eleventh hue is not a distinction anyone can read.
  */
 export function stateColors(
   host: HTMLElement,
@@ -49,7 +59,14 @@ export function stateColors(
   for (const c of [PALETTE.dryAuto, PALETTE.media, PALETTE.light, PALETTE.heat, PALETTE.grid, PALETTE.solar, PALETTE.cool]) {
     if (palette.every((p) => colorDistance(p, c) > 60)) palette.push(c);
   }
-  shares.forEach((s, i) => out.set(s.state, palette[i] ?? PALETTE.off));
+  const loud = shares.filter((s) => !isQuietState(s.state)).map((s) => s.state);
+  const named = loud
+    .slice(0, palette.length)
+    .sort((a, b) => Number(isActiveState(b)) - Number(isActiveState(a)) || a.localeCompare(b));
+  for (const s of shares) {
+    const i = named.indexOf(s.state);
+    out.set(s.state, i >= 0 ? palette[i] : isQuietState(s.state) ? neutral : PALETTE.off);
+  }
   return out;
 }
 

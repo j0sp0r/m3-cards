@@ -118,6 +118,7 @@ export const STATE_FOLD_OPTIONS: Record<string, { shape?: boolean; fill?: boolea
   "custom:m3-calendar-card": { collapsible: true, scroll: true },
   "custom:m3-counter-card": { collapsible: true, scroll: true },
   "custom:m3-energy-card": { collapsible: true, scroll: true },
+  "custom:m3-history-card": { collapsible: true, scroll: true },
   "custom:m3-multi-graph-card": { collapsible: true, scroll: true },
   "custom:m3-nas-card": { collapsible: true, scroll: true },
   "custom:m3-openings-card": { collapsible: true, scroll: true },

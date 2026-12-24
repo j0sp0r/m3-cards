@@ -38,6 +38,7 @@ body:
         - Group (m3-group-card)
         - Heading (m3-heading-card)
         - Heating (m3-heating-card)
+        - History (m3-history-card)
         - Humidifier (m3-humidifier-card)
         - Humidifier Mini (m3-humidifier-card-mini)
         - Leak (m3-leak-card)

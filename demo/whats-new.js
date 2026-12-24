@@ -9,16 +9,25 @@ export const WHATS_NEW = {
   date: "2026-12-24",
   /** The release in a sentence or two, for the head of the page. */
   summary: {
-    en: "The biggest release so far, and mostly one about quality: every card moves on Material 3's springs, headers, chips and text sizes match across the suite, and all eight languages are complete. New are a mini humidifier card, compact cards that open in a sheet, expressive sliders, and twenty more cards that fold. This is a beta: tell us what you find.",
-    de: "Das bisher größte Release, und vor allem eines für die Qualität: Alle Karten bewegen sich mit den Federn von Material 3, Köpfe, Chips und Schriftgrößen passen überall zusammen, und alle acht Sprachen sind vollständig. Neu sind eine kleine Luftbefeuchter-Karte, kompakte Karten, die sich in einem Sheet öffnen, ausdrucksstarke Regler und zwanzig weitere Karten zum Einklappen. Das ist eine Beta: Sag uns, was dir auffällt.",
+    en: "The biggest release so far, and mostly one about quality: every card moves on Material 3's springs, headers, chips and text sizes match across the suite, and all eight languages are complete. New are a history card, a mini humidifier card, compact cards that open in a sheet, expressive sliders, and twenty more cards that fold. This is a beta: tell us what you find.",
+    de: "Das bisher größte Release, und vor allem eines für die Qualität: Alle Karten bewegen sich mit den Federn von Material 3, Köpfe, Chips und Schriftgrößen passen überall zusammen, und alle acht Sprachen sind vollständig. Neu sind eine Verlaufskarte, eine kleine Luftbefeuchter-Karte, kompakte Karten, die sich in einem Sheet öffnen, ausdrucksstarke Regler und zwanzig weitere Karten zum Einklappen. Das ist eine Beta: Sag uns, was dir auffällt.",
   },
   /** Counts for the chips beside the summary; a zero hides its chip. */
-  counts: { cards: 1, features: 22 },
+  counts: { cards: 2, features: 23 },
   /**
    * @param t (en, de) => the text in the demo's language
    * @param nav (view key) => that view's path
    */
   sections: (t) => [
+    [t("New card: History", "Neue Karte: Verlauf"), [
+      { type: "custom:m3-history-card", entities: ["binary_sensor.front_door", "binary_sensor.terrace_door", "cover.garage_door", { entity: "sensor.washer_state", icon: "mdi:washing-machine" }],
+        note: t(
+          "New: what was open, on or running, and when. Run a finger along a bar to read all of them at that moment.",
+          "Neu: was wann offen, an oder am Laufen war. Fahr mit dem Finger über einen Balken und lies alle zu diesem Zeitpunkt ab.") },
+      { type: "custom:m3-detail-card", entity: "sensor.car_battery", show_related: false, details: "hidden",
+        states: [{ below: 20, color: "red" }, { below: 70, color: "orange" }, { color: "green" }], variant: "states",
+        note: t("The detail card takes its colour from the value, by your own rules.", "Die Detail-Karte nimmt ihre Farbe vom Wert, nach eigenen Regeln.") },
+    ]],
     [t("New card: Mini humidifier", "Neue Karte: Luftbefeuchter, klein"), [
       { type: "custom:m3-humidifier-card-mini", entity: "humidifier.bedroom",
         note: t(

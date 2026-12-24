@@ -137,6 +137,84 @@ export function subscribeStateTimeline(
 }
 
 /**
+ * Several entities' stretches over the last `spanMs`, over one stream, for a
+ * card that stays open: the window moves on with the clock, and rows that
+ * have left it are dropped. `onUpdate` gets every entity asked for, with an
+ * empty list where nothing is recorded.
+ */
+export function subscribeStateHistory(
+  hass: HomeAssistant,
+  entityIds: readonly string[],
+  spanMs: number,
+  onUpdate: (byEntity: Map<string, StateSegment[]>) => void,
+  now = Date.now(),
+): () => void {
+  const start_time = new Date(now - spanMs).toISOString();
+  const rows = new Map<string, HistoryPoint[]>(entityIds.map((id) => [id, []]));
+  let closed = false;
+  let unsubscribe: (() => void) | undefined;
+  const take = (states: Record<string, HistoryPoint[]> | undefined) => {
+    if (closed) return;
+    const end = Date.now();
+    const start = end - spanMs;
+    const out = new Map<string, StateSegment[]>();
+    for (const [id, list] of rows) {
+      const incoming = states?.[id];
+      if (incoming?.length) {
+        list.push(...incoming);
+        list.sort((a, b) => (a.lu ?? 0) - (b.lu ?? 0));
+      }
+      // The last row before the window says what state it opens in.
+      let gone = 0;
+      while (gone + 1 < list.length && (list[gone + 1].lu ?? 0) * 1000 <= start) gone++;
+      if (gone) list.splice(0, gone);
+      out.set(id, historyToSegments(list, start, end));
+    }
+    onUpdate(out);
+  };
+  const readOnce = () =>
+    hass
+      .callWS<Record<string, HistoryPoint[]>>({
+        type: "history/history_during_period",
+        start_time,
+        end_time: new Date(now).toISOString(),
+        entity_ids: [...entityIds],
+        minimal_response: true,
+        no_attributes: true,
+        significant_changes_only: false,
+      })
+      .then(take)
+      // No recorder: every row says that nothing is recorded.
+      .catch(() => take(undefined));
+
+  const connection = (hass as unknown as { connection?: StreamConnection }).connection;
+  if (!connection?.subscribeMessage) {
+    void readOnce();
+  } else {
+    connection
+      .subscribeMessage<{ states?: Record<string, HistoryPoint[]> }>((msg) => take(msg.states), {
+        type: "history/stream",
+        start_time,
+        entity_ids: [...entityIds],
+        minimal_response: true,
+        no_attributes: true,
+        significant_changes_only: false,
+      })
+      .then((unsub) => {
+        if (closed) unsub();
+        else unsubscribe = unsub;
+      })
+      .catch(() => {
+        if (!closed) void readOnce();
+      });
+  }
+  return () => {
+    closed = true;
+    unsubscribe?.();
+  };
+}
+
+/**
  * Rows of state changes as stretches, merged where a row repeats the state
  * before it (an attribute change with no state change still makes a row).
  * The first row may be stamped long before `start` — it is the state the

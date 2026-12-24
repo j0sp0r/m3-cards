@@ -9,7 +9,7 @@
 Material 3–inspired, native Lovelace cards for Home Assistant — built with
 TypeScript + [Lit](https://lit.dev), **without** any dependency on
 `button-card`, `card-mod`, `mod-card`, or `stack-in-card`. A single bundle
-(`m3-cards.js`) registers **70 cards**, all sharing one design language.
+(`m3-cards.js`) registers **71 cards**, all sharing one design language.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
 simulated values, scenarios and a phone view, in the browser. Nothing to install,
@@ -244,6 +244,7 @@ card links to its own page with the full documentation.
 | [Router diagnostics](cards/router-diagnostics-card.md) | `m3-router-diagnostics-card` | Modem temperatures, throttling, cell and band detail, reachability checks and a restart button that asks first |
 | [Detail](cards/detail-card.md) | `m3-detail-card` | One entity large: its history as a smoothed curve or a timeline, its device's other entities — and the sheet that can replace more-info |
 | [Availability](cards/availability-card.md) | `m3-availability-card` | Unreachable devices, one row per device, with mute and undo |
+| [History](cards/history-card.md) | `m3-history-card` | Several entities' states as timelines below each other — doors, switches, a washing machine — read together at any moment |
 | [Network](cards/network-card.md) | `m3-network-card` | The router and the devices on the network, with new devices and problems |
 
 ### 🐠 Special
@@ -767,6 +768,10 @@ Hourly electricity prices as a chart, the current level and the cheapest window 
 ### M3 Plant Card
 
 Soil moisture of every plant, the thirstiest on top, with how long each has been dry → [Documentation](cards/plant-card.md)
+
+### M3 History Card
+
+Several entities' states as timelines below each other — doors, switches, a washing machine — read together at any moment → [Documentation](cards/history-card.md)
 
 ## Development
 
