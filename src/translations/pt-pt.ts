@@ -1090,6 +1090,7 @@ const ptPt: CustomTranslations = {
   editor_media_show_source_chip: "Mostrar o chip de origem",
   editor_media_show_volume: "Mostrar volume",
   editor_media_volume_style: "Controlo de volume",
+  editor_media_volume_on_release: "Enviar o volume apenas ao soltar o controlo",
   editor_media_volume_down_action: "Ação de diminuir o volume (substitui o deslizador)",
   editor_media_volume_up_action: "Ação de aumentar o volume (substitui o controlo deslizante)",
   editor_media_default_tab: "Guia ativa quando expandida",

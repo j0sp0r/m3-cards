@@ -1979,6 +1979,11 @@ export interface M3MediaCardConfig extends DetailModeConfig, StateShapeConfig, O
    */
   volume_style?: SliderStyle;
   /**
+   * The slider sends the volume once, on letting go, instead of while it is
+   * dragged — for a receiver that falls behind (#205). @default false
+   */
+  volume_on_release?: boolean;
+  /**
    * Volume down / up as actions of their own (#49), e.g. a script sending IR
    * codes to a soundbar the player cannot set. Either one replaces the slider
    * with two step buttons.

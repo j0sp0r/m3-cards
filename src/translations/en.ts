@@ -1340,6 +1340,7 @@ const en = {
   editor_media_show_source_chip: "Show the source chip",
   editor_media_show_volume: "Show volume",
   editor_media_volume_style: "Volume slider",
+  editor_media_volume_on_release: "Send the volume only when the slider is released",
   editor_media_volume_only: "Volume control only (e.g. an AV receiver)",
   editor_media_volume_only_title: "Title",
   editor_media_title_name: "The player's name",

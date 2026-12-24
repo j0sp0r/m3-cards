@@ -1172,6 +1172,7 @@ const uk: CustomTranslations = {
   editor_media_show_source_chip: "Показувати індикатор джерела",
   editor_media_show_volume: "Показати гучність",
   editor_media_volume_style: "Повзунок гучності",
+  editor_media_volume_on_release: "Надсилати гучність лише після відпускання повзунка",
   editor_media_volume_only: "Лише керування гучністю (наприклад, для AV-ресивера)",
   editor_media_volume_down_action: "Дія зменшення гучності (замінює повзунок)",
   editor_media_volume_up_action: "Збільшення гучності (замінює повзунок)",

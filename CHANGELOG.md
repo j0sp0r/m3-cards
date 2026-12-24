@@ -14,6 +14,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Media card: `volume_style`** — the same choice for the volume: `wavy`,
   `flat`, `expressive`, or `expressive_wide`, which holds the speaker icon in
   place of the mute button. The slider also answers to the arrow keys now.
+- **Media card: `volume_on_release`** — the slider sends the volume once, on
+  letting go, for a receiver that falls behind. While dragging it now sends
+  whole percents only, so a slow drag makes fewer calls either way (#205).
 - **Climate and humidifier card: `mode_buttons`** — `connected` closes the mode
   and fan rows up to one bar, `grow` makes the chosen button wider.
 - **Vacuum card: `start_button: split`** — an arrow beside Start with the rooms,
@@ -85,6 +88,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Dutch (Belgium), Polish and European Portuguese are complete**: 986, 845
   and 877 texts were still in English. They are first drafts by the maintainer,
   open to correction by anyone who speaks the language.
+- **Brazilian Portuguese reads the European Portuguese texts** instead of
+  English, until someone writes its own.
 - **Nav card: menus and marker move on M3's springs.** The entries of the round
   button's menu grow out of the button, `marker_motion: spring` is a real
   spring, and a submenu folds back into its entry on closing.

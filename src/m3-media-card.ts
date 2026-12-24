@@ -469,6 +469,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   @state() private _artworkColor?: string;
   @state() private _dragging = false;
   @state() private _dragVolume?: number;
+  /** The last whole percent a drag handed on, so the same one is not sent again. */
+  private _sentVolume?: number;
   // Real pixel width of the volume slider. The wave is drawn into a viewBox of
   // this exact width so the end-dot renders as a circle (a fixed viewBox with
   // preserveAspectRatio="none" would stretch it into an ellipse).
@@ -1494,18 +1496,27 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (this._volumeSettleTimer !== undefined) clearTimeout(this._volumeSettleTimer);
     this._volumeSettleTimer = undefined;
     this._dragging = true;
-    const value = this._volumeFromClientX(e.clientX);
-    this._dragVolume = value;
-    this._volumeThrottle.call(value);
+    this._sentVolume = undefined;
+    this._dragVolumeTo(this._volumeFromClientX(e.clientX));
   };
 
   private _handleVolumePointerMove = (e: PointerEvent): void => {
     if (!this._dragging) return;
     const value = this._volumeFromClientX(e.clientX);
     if (value === this._dragVolume) return;
-    this._dragVolume = value;
-    this._volumeThrottle.call(value);
+    this._dragVolumeTo(value);
   };
+
+  /** The slider follows the finger; the player gets whole percents, as from
+   *  Home Assistant's own slider, or with `volume_on_release` only the last (#205). */
+  private _dragVolumeTo(value: number): void {
+    this._dragVolume = value;
+    if (this._config?.volume_on_release) return;
+    const step = Math.round(value * 100) / 100;
+    if (step === this._sentVolume) return;
+    this._sentVolume = step;
+    this._volumeThrottle.call(step);
+  }
 
   private readonly _volumePointer = sliderPointer({
     down: (e) => this._handleVolumePointerDown(e),
@@ -1515,7 +1526,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   private _handleVolumePointerUp = (): void => {
     if (!this._dragging) return;
-    if (this._dragVolume !== undefined) this._volumeThrottle.flush(this._dragVolume);
+    if (this._dragVolume !== undefined) this._volumeThrottle.flush(Math.round(this._dragVolume * 100) / 100);
     this._settleVolume();
   };
 

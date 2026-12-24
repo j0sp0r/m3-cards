@@ -432,7 +432,7 @@ rather than icons, such as a power button, keep their surface.
 ## Your own translations
 
 The cards ship in German, English, French, Dutch (Belgian Dutch, used for every Dutch
-setting), Polish, Ukrainian, European Portuguese and Simplified Chinese
+setting), Polish, Ukrainian, European Portuguese (also read by Brazilian Portuguese) and Simplified Chinese
 (`zh`, `zh-Hans`, `zh-CN`; Traditional Chinese tags such as `zh-TW` read the
 same table). English is the fallback for other languages.
 To change that, give the cards your own strings from a small file of your

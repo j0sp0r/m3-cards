@@ -1344,6 +1344,7 @@ const de: Record<TranslationKey, string> = {
   editor_media_show_source_chip: "Chip mit der Quelle anzeigen",
   editor_media_show_volume: "Lautstärke anzeigen",
   editor_media_volume_style: "Lautstärkeregler",
+  editor_media_volume_on_release: "Lautstärke erst beim Loslassen des Reglers senden",
   editor_media_volume_only: "Nur Lautstärkeregler (z. B. AV-Receiver)",
   editor_media_volume_only_title: "Titel",
   editor_media_title_name: "Name des Players",

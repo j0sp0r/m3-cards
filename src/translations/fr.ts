@@ -1294,6 +1294,7 @@ const fr: Record<TranslationKey, string> = {
   editor_media_show_source_chip: "Afficher la puce de source",
   editor_media_show_volume: "Afficher le volume",
   editor_media_volume_style: "Curseur de volume",
+  editor_media_volume_on_release: "Envoyer le volume seulement au relâchement du curseur",
   editor_media_volume_only: "Contrôle du volume uniquement (ex. ampli AV)",
   editor_media_volume_only_title: "Titre",
   editor_media_title_name: "Le nom du lecteur",

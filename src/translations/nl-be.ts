@@ -1076,6 +1076,7 @@ const nlBe: CustomTranslations = {
   editor_media_show_source_chip: "Bronchip tonen",
   editor_media_show_volume: "Volume tonen",
   editor_media_volume_style: "Volumeregelaar",
+  editor_media_volume_on_release: "Het volume pas versturen als je de schuif loslaat",
   editor_media_volume_down_action: "Actie voor volume lager (vervangt de schuifregelaar)",
   editor_media_volume_up_action: "Actie voor volume hoger (vervangt de schuifregelaar)",
   editor_media_default_tab: "Actief tabblad bij uitklappen",

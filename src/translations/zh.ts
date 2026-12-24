@@ -1295,6 +1295,7 @@ const zh: Record<TranslationKey, string> = {
   editor_media_show_source_chip: "显示来源标签",
   editor_media_show_volume: "显示音量",
   editor_media_volume_style: "音量滑块",
+  editor_media_volume_on_release: "仅在松开滑块时发送音量",
   editor_media_volume_only: "仅音量控制（如 AV 功放）",
   editor_media_volume_only_title: "标题",
   editor_media_title_name: "播放器的名称",

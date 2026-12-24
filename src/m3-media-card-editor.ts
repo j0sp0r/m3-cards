@@ -111,6 +111,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           ]),
       { name: "show_volume", selector: { boolean: {} } },
       sliderStyleField("volume_style", this._language),
+      { name: "volume_on_release", selector: { boolean: {} } },
       { name: "volume_only", selector: { boolean: {} } },
       ...(this._config?.volume_only
         ? [
@@ -297,6 +298,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       show_source_chip: "editor_media_show_source_chip",
       show_volume: "editor_media_show_volume",
       volume_style: "editor_media_volume_style",
+      volume_on_release: "editor_media_volume_on_release",
       volume_only: "editor_media_volume_only",
       volume_only_title: "editor_media_volume_only_title",
       icon_toggle: "editor_media_icon_toggle",
@@ -544,6 +546,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       show_shuffle_repeat: this._config.show_shuffle_repeat ?? false,
       show_volume: this._config.show_volume ?? !isCompact,
       volume_style: this._config.volume_style ?? "wavy",
+      volume_on_release: this._config.volume_on_release ?? false,
       volume_only: this._config.volume_only ?? false,
       volume_only_title: this._config.volume_only_title ?? "name",
       icon_toggle: this._config.icon_toggle ?? false,

@@ -9,8 +9,9 @@ export function resolveLang(language?: string): Lang {
   // every Dutch tag, since it reads far better to a Dutch speaker than English.
   if (normalized?.split("-", 1)[0] === "nl") return "nl-BE";
   if (normalized?.split("-", 1)[0] === "pl") return "pl";
-  // Home Assistant uses "pt" for European Portuguese and "pt-BR" for Brazilian Portuguese.
-  if (normalized === "pt" || normalized === "pt-pt") return "pt-PT";
+  // Home Assistant uses "pt" for European Portuguese and "pt-BR" for Brazilian
+  // Portuguese. The one table serves both: closer to a Brazilian reader than English.
+  if (normalized?.split("-", 1)[0] === "pt") return "pt-PT";
   // Simplified and traditional Chinese share the one table: it is written in
   // simplified characters, which every Chinese reader parses, and a machine
   // conversion to traditional would be worse than no conversion at all.

@@ -1098,6 +1098,7 @@ const pl: CustomTranslations = {
   editor_media_show_source_chip: "Pokaż plakietkę źródła",
   editor_media_show_volume: "Pokaż głośność",
   editor_media_volume_style: "Suwak głośności",
+  editor_media_volume_on_release: "Wyślij głośność dopiero po puszczeniu suwaka",
   editor_media_volume_down_action: "Akcja przyciszania (zastępuje slider)",
   editor_media_volume_up_action: "Akcja podgłaszania (zastępuje slider)",
   editor_media_default_tab: "Aktywna zakładka po rozwinięciu",
