@@ -30,7 +30,7 @@ lights, covers, locks, people, vacuums, a machine's status. The active state of
 a pair is drawn in the entity's colour and the other left as the bare track, so
 a door's bar shows when it was open. With more states each has its colour, the
 same as in the detail sheet, and "off", "idle" and the like stay bare. Where
-the bar thins to a line nothing is known: the entity was unavailable, or it is
+the bar is an outlined, hatched block nothing is known: the entity was unavailable, or it is
 before the recorder's first entry. Dropouts too short to show are left out;
 sliding along the bar still names them. Buttons, scenes and events are a mark for
 each time they happened.

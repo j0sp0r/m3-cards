@@ -201,8 +201,9 @@ function sharePercent(ratio: number, language: string): string {
 
 /**
  * Where nothing is known — unavailable, or before the first record — the bar
- * is broken by a thin line. It was hatching once: hard to see on a dark card,
- * and in a narrow stretch only a few specks were left of the pattern.
+ * is an outlined, hatched block. The outline is what makes it findable: faint
+ * hatching alone was hard to see on a dark card, and a thin line instead of it
+ * read as if the stretch had been left out.
  */
 export const timelineGapStyles = css`
   .gap {
@@ -213,12 +214,15 @@ export const timelineGapStyles = css`
   .gap::before {
     content: "";
     position: absolute;
-    left: 3px;
-    right: 3px;
-    top: calc(50% - 1px);
-    height: 2px;
-    border-radius: 1px;
-    background: color-mix(in srgb, var(--primary-text-color) 32%, transparent);
+    inset: 0 1px;
+    box-sizing: border-box;
+    border: 1.5px solid color-mix(in srgb, var(--primary-text-color) 50%, transparent);
+    border-radius: var(--gap-radius, 8px);
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--primary-text-color) 38%, transparent) 0 2px,
+      transparent 2px 7px
+    );
   }
 `;
 
@@ -227,6 +231,7 @@ export const detailStateStyles = css`
     position: relative;
     height: 32px;
     border-radius: 12px;
+    --gap-radius: 12px;
     overflow: hidden;
     transition: opacity 300ms;
   }

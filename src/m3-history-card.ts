@@ -769,6 +769,7 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
         inset: 0;
         overflow: hidden;
         border-radius: min(8px, calc(var(--hc-bar) / 2));
+        --gap-radius: min(8px, calc(var(--hc-bar) / 2));
       }
       /* What a new range scales, anchored at now. */
       .track {
@@ -790,7 +791,7 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
       .stretch.last {
         border-right: none;
       }
-      /* The bar itself, where a state is known. Where none is, a line. */
+      /* The bar itself, where a state is known. Where none is, a hatched block. */
       .known {
         position: absolute;
         top: 0;
