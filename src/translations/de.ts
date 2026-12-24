@@ -1923,6 +1923,8 @@ const de: Record<TranslationKey, string> = {
   editor_detail_control_none: "Keine",
   editor_detail_control_card_yaml: "Eine eigene Steuerkarte ist im YAML gesetzt und wird dort bearbeitet.",
   editor_detail_color_helper: "Leer: nach Gerätetyp (Luftfeuchte blau, Energie orange …), Temperaturen nach ihrem Wert von Blau über Grün bis Rot.",
+  editor_value_colors: "Farben nach Wert",
+  editor_value_colors_hint: "Zum Beispiel rot unter 20, orange unter 50, grün für alles andere. Die erste zutreffende Regel gilt, eine Regel ohne Bedingung deckt den Rest ab. Auf einer Zeitleiste bekommt jeder Abschnitt die Farbe seines Zustands.",
   detail_now: "jetzt",
   editor_detail_mode: "Details öffnen in",
   editor_detail_mode_more_info: "Home-Assistant-Dialog",

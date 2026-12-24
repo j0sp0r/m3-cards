@@ -1488,6 +1488,8 @@ const ptPt: CustomTranslations = {
   editor_detail_control_none: "Nenhum",
   editor_detail_control_card_yaml: "Um cartão de controlo personalizado é definido em YAML e aí editado.",
   editor_detail_color_helper: "Vazio: por tipo de dispositivo (humidade azul, energia laranja…), temperaturas pelo seu valor de azul, passando pelo verde e vermelho.",
+  editor_value_colors: "Cores por valor",
+  editor_value_colors_hint: "Por exemplo, vermelho abaixo de 20, laranja abaixo de 50, verde para o resto. Aplica-se a primeira regra que corresponder; uma regra sem condição cobre o resto. Numa linha do tempo, cada troço fica com a cor do seu estado.",
   detail_now: "agora",
   editor_detail_mode: "Abra os detalhes em",
   editor_detail_mode_more_info: "Caixa de diálogo do Home Assistant",

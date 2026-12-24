@@ -1606,6 +1606,8 @@ const uk: CustomTranslations = {
   editor_detail_control_none: "Жодного",
   editor_detail_control_card_yaml: "Спеціальна контрольна картка встановлюється в YAML і редагується там.",
   editor_detail_color_helper: "Пусто: за типом приладу (вологість синій, енергія помаранчевий …), температури за їх значенням від синього через зелений до червоного.",
+  editor_value_colors: "Кольори за значенням",
+  editor_value_colors_hint: "Наприклад, червоний нижче 20, помаранчевий нижче 50, зелений для решти. Діє перше правило, що підходить, а правило без умови охоплює решту. На часовій шкалі кожен відрізок має колір свого стану.",
   detail_now: "зараз",
   editor_detail_mode: "Відкрити деталі в",
   editor_detail_mode_more_info: "Діалог Home Assistant",

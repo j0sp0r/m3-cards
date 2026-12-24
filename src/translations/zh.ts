@@ -1854,6 +1854,8 @@ const zh: Record<TranslationKey, string> = {
   editor_detail_control_none: "无",
   editor_detail_control_card_yaml: "自定义控制卡片在 YAML 中设置，也需在 YAML 中编辑。",
   editor_detail_color_helper: "留空：按设备类型着色（湿度蓝色、能耗橙色……），温度按数值从蓝经绿到红。",
+  editor_value_colors: "按数值着色",
+  editor_value_colors_hint: "例如低于 20 为红色，低于 50 为橙色，其余为绿色。第一条匹配的规则生效，没有条件的规则涵盖其余情况。在时间线上，每一段都使用其状态的颜色。",
   detail_now: "现在",
   editor_detail_mode: "详情打开方式",
   editor_detail_mode_more_info: "Home Assistant 对话框",

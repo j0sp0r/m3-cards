@@ -3,10 +3,9 @@ import { spring } from "./shared/motion";
 import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
-import type { DetailStat, HomeAssistant, HassEntity, LovelaceCard, LovelaceCardEditor, M3DetailCardConfig } from "./types";
+import type { DetailStat, HomeAssistant, HassEntity, LovelaceCard, LovelaceCardEditor, M3DetailCardConfig, StatusRule } from "./types";
 import {
   CARD_VERSION,
-  DEFAULT_DETAIL_ICON,
   DETAIL_BUTTON_RADIUS_PRESSED,
   DETAIL_BUTTON_SIZE,
   DETAIL_CHART_HALO,
@@ -18,15 +17,8 @@ import {
   MULTI_GRAPH_MIN_POINTS,
   MULTI_GRAPH_MAX_POINTS,
   DETAIL_CLOSE_RADIUS,
-  DETAIL_DEFAULT_ACCENT,
   DETAIL_SECONDARY_FALLBACK,
   DETAIL_SECOND_AXIS_W,
-  DETAIL_DEVICE_CLASS_COLORS,
-  DETAIL_DEVICE_CLASS_ICONS,
-  DETAIL_BINARY_CLASS_COLORS,
-  DETAIL_BINARY_CLASS_ICONS,
-  DETAIL_DOMAIN_COLORS,
-  DETAIL_DOMAIN_ICONS,
   DETAIL_MAX_SHARES,
   DETAIL_SEG_TIP_HALF,
   DETAIL_DEFAULT_MAX_RELATED,
@@ -115,12 +107,14 @@ import {
   renderPairTiles,
   renderShares,
   renderTimeline,
+  withRuleColors,
   stateColors,
   isActiveState,
 } from "./shared/detail-states";
 import { DetailCardController } from "./shared/detail-card";
 import { deviceSiblings } from "./shared/ha-registry";
-import { temperatureColor } from "./shared/temperature-color";
+import { entityAccent, entityIcon } from "./shared/entity-look";
+import { findStateRule, numericState } from "./shared/state-rules";
 import { stopSwipe } from "./shared/swipe";
 import type { PopupCardHandle } from "./shared/popup-card";
 
@@ -623,23 +617,13 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     return { title: (own && this._config?.name) || title, crumb };
   }
 
-  /** A binary sensor's own class has an icon per state — the door shows open. */
-  private _binaryIcon(st: HassEntity, deviceClass: string): string | undefined {
-    if (!st.entity_id.startsWith("binary_sensor.")) return undefined;
-    const pair = DETAIL_BINARY_CLASS_ICONS[deviceClass];
-    return pair ? pair[st.state === "on" ? 0 : 1] : undefined;
+  /** The first of `states` that matches the entity's state now (#207). */
+  private _rule(st: HassEntity): StatusRule | undefined {
+    return findStateRule(this._config?.states, st.state, numericState(st.state));
   }
 
   private _icon(st: HassEntity, own = true): string {
-    const deviceClass = String(st.attributes.device_class ?? "");
-    return (
-      (own && this._config?.icon) ||
-      (st.attributes.icon as string | undefined) ||
-      this._binaryIcon(st, deviceClass) ||
-      DETAIL_DEVICE_CLASS_ICONS[deviceClass] ||
-      DETAIL_DOMAIN_ICONS[st.entity_id.split(".")[0]] ||
-      DEFAULT_DETAIL_ICON
-    );
+    return (own && (this._rule(st)?.icon || this._config?.icon)) || entityIcon(st);
   }
 
   /**
@@ -673,16 +657,12 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     return own === accent ? DETAIL_SECONDARY_FALLBACK : own;
   }
 
-  private _accent(st: HassEntity, own = true): string {
+  /** `byValue: false` leaves `states` out: what a state no rule names is drawn in. */
+  private _accent(st: HassEntity, own = true, byValue = true): string {
+    const ruled = own && byValue ? this._rule(st)?.color : undefined;
+    if (ruled) return resolveThemeColor(ruled);
     if (own && this._config?.color) return resolveThemeColor(this._config.color);
-    const domain = st.entity_id.split(".")[0];
-    const deviceClass = String(st.attributes.device_class ?? "");
-    if (deviceClass === "temperature") {
-      const byValue = temperatureColor(Number(st.state), st.attributes.unit_of_measurement as string | undefined);
-      if (byValue) return byValue;
-    }
-    const byClass = domain === "binary_sensor" ? DETAIL_BINARY_CLASS_COLORS : DETAIL_DEVICE_CLASS_COLORS;
-    return byClass[deviceClass] ?? DETAIL_DOMAIN_COLORS[domain] ?? DETAIL_DEFAULT_ACCENT;
+    return entityAccent(st);
   }
 
   // ---- numbers -----------------------------------------------------------------
@@ -952,10 +932,11 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     const config = this._config;
     if (!config || entityId === config.entity) return;
     const apply = () => {
-      const { name: _n, icon: _i, color: _c, secondary_entity: _s, secondary_color: _sc, ...rest } = config;
+      const { name: _n, icon: _i, color: _c, states: _st, secondary_entity: _s, secondary_color: _sc, ...rest } = config;
       void _n;
       void _i;
       void _c;
+      void _st;
       void _s;
       void _sc;
       const control_card = typeof rest.control_card === "object" ? undefined : rest.control_card;
@@ -1658,7 +1639,12 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     }
     const shares = stateShares(segments, t0, t1);
     const twoState = isTwoState([...shares.map((s) => s.state), st.state]);
-    const colors = stateColors(this, shares, fillColor(this, accent), twoState);
+    // The accent may be a rule's colour for the state now; a state no rule
+    // names is drawn in the entity's own.
+    const base = this._config?.states?.length ? this._accent(st, true, false) : accent;
+    const colors = withRuleColors(stateColors(this, shares, fillColor(this, base), twoState), this._config?.states, (c) =>
+      fillColor(this, resolveThemeColor(c)),
+    );
     const label = (state: string) => this._stateLabel(st, state);
     const labels = this._labels(t0, timeline.range);
     if (part === "bar") {

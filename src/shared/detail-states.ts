@@ -11,6 +11,8 @@ import { tintOn } from "./color-config";
 import { formatNumber, formatSpan, formatSpanParts } from "./formatting";
 import { parseColor } from "./contrast";
 import { isMissingState, type StateSegment, type StateShare } from "./state-timeline";
+import { findStateRule, numericState } from "./state-rules";
+import type { StatusRule } from "../types";
 
 /** The state of a pair that is the active one — what gets the accent. */
 const ACTIVE = new Set(["on", "open", "unlocked", "home", "playing", "heat", "cool", "cleaning"]);
@@ -48,6 +50,23 @@ export function stateColors(
     if (palette.every((p) => colorDistance(p, c) > 60)) palette.push(c);
   }
   shares.forEach((s, i) => out.set(s.state, palette[i] ?? PALETTE.off));
+  return out;
+}
+
+/**
+ * The colours with a `states` list's own in their place: a state one of the
+ * rules gives a colour takes it, any other keeps the one it had.
+ */
+export function withRuleColors(
+  colors: ReadonlyMap<string, string>,
+  rules: StatusRule[] | undefined,
+  resolve: (color: string) => string,
+): Map<string, string> {
+  const out = new Map(colors);
+  for (const state of colors.keys()) {
+    const color = findStateRule(rules, state, numericState(state))?.color;
+    if (color) out.set(state, resolve(color));
+  }
   return out;
 }
 

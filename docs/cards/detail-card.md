@@ -144,12 +144,35 @@ whole reading again. On a real group of meters one five-minute row carried
 
 The period last picked is remembered per entity on that device.
 
+### Colours by value
+
+`states` colours the card by what the entity reads, with the same rules as the
+status card. The first rule that matches wins, and one without a condition
+covers the rest:
+
+```yaml
+type: custom:m3-detail-card
+entity: sensor.phone_battery
+states:
+  - below: 20
+    color: red
+    icon: mdi:battery-alert
+  - below: 50
+    color: orange
+  - color: green
+```
+
+The icon, the reading and the curve take the colour of the value now. For an
+entity with states rather than a number, `value: "on"` and the like colour the
+stretches of its timeline, one by one.
+
 ### Configuration options
 
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `entity` | string | – | **Required.** The entity to show |
 | `name` / `icon` / `color` | string | from the entity | Title, icon and accent. The default colour follows the device class (humidity blue, energy orange); a temperature takes its colour from its value, blue when cold through green to red when hot, on the climate overview's stages |
+| `states` | list | – | Colour and icon by value, with the status card's rules: `value`, `regex`, `above` or `below`, plus `color` and `icon`; the first that matches wins. See [Colours by value](#colours-by-value) |
 | `secondary_entity` | string | – | A second numeric sensor in the same graph — humidity beside temperature, say. It is drawn as a line on its own scale, its figures at the right edge in its colour; its reading stands beside the large one and in the tooltip. The tiles and the trend stay the entity's |
 | `secondary_color` | string | by its device class | The second curve's colour |
 | `range` | `1h` \| `24h` \| `7d` \| `30d` | `24h` | Period on opening, until the viewer picks another |

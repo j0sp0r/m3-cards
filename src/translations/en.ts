@@ -1919,6 +1919,8 @@ const en = {
   editor_detail_control_none: "None",
   editor_detail_control_card_yaml: "A custom control card is set in YAML and is edited there.",
   editor_detail_color_helper: "Empty: by device type (humidity blue, energy orange …), temperatures by their value from blue through green to red.",
+  editor_value_colors: "Colors by value",
+  editor_value_colors_hint: "For example red below 20, orange below 50, green for everything else. The first rule that matches wins, and a rule without a condition covers the rest. On a timeline each stretch takes its state's color.",
   detail_now: "now",
   editor_detail_mode: "Open details in",
   editor_detail_mode_more_info: "Home Assistant dialog",

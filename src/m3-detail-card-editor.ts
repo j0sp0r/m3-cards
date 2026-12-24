@@ -1,11 +1,12 @@
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { HomeAssistant, LovelaceCardEditor, M3DetailCardConfig } from "./types";
+import type { HomeAssistant, LovelaceCardEditor, M3DetailCardConfig, StatusRule } from "./types";
 import { DETAIL_DEFAULT_MAX_RELATED, DETAIL_DEFAULT_RANGES } from "./const";
 import { RADIUS } from "./shared/tokens";
 import { localize, type TranslationKey } from "./localize";
 import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
+import { renderStateRulesEditor, stateRulesEditorStyles } from "./shared/state-rules-editor";
 import {
   initAppearanceState,
   radiusPresetPatch,
@@ -221,6 +222,13 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
     }
   }
 
+  private _rulesChanged(rules: StatusRule[]): void {
+    if (!this._config) return;
+    const { states: _states, ...rest } = this._config;
+    void _states;
+    this._emit((rules.length ? { ...rest, states: rules } : rest) as M3DetailCardConfig);
+  }
+
   private _radiusPresetChanged(ev: CustomEvent): void {
     if (!this._config) return;
     const patch = radiusPresetPatch(ev.detail.value.radius_preset as string);
@@ -343,6 +351,20 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </ha-expansion-panel>
 
+        <ha-expansion-panel outlined .header=${this._t("editor_value_colors")}>
+          <ha-icon slot="leading-icon" icon="mdi:format-color-fill"></ha-icon>
+          <div class="panel-content">
+            ${renderStateRulesEditor({
+              hass: this.hass,
+              rules: cfg.states ?? [],
+              onChange: (rules) => this._rulesChanged(rules),
+              t: (k) => this._t(k),
+              hint: "editor_value_colors_hint",
+              withLabel: false,
+            })}
+          </div>
+        </ha-expansion-panel>
+
         ${renderAppearanceSection({
           hass: this.hass,
           language: this._language,
@@ -360,7 +382,7 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
     `;
   }
 
-  static styles = editorStyles;
+  static styles = [editorStyles, stateRulesEditorStyles];
 }
 
 declare global {

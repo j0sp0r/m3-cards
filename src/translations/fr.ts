@@ -1853,6 +1853,8 @@ const fr: Record<TranslationKey, string> = {
   editor_detail_control_none: "Aucune",
   editor_detail_control_card_yaml: "Une carte de contrôle personnalisée est définie en YAML et s'y modifie.",
   editor_detail_color_helper: "Vide : selon le type d'appareil (humidité en bleu, énergie en orange…), températures selon leur valeur du bleu au rouge en passant par le vert.",
+  editor_value_colors: "Couleurs selon la valeur",
+  editor_value_colors_hint: "Par exemple rouge sous 20, orange sous 50, vert pour tout le reste. La première règle qui correspond s'applique, une règle sans condition couvre le reste. Sur une frise, chaque segment prend la couleur de son état.",
   detail_now: "maintenant",
   editor_detail_mode: "Ouvrir les détails dans",
   editor_detail_mode_more_info: "Boîte de dialogue Home Assistant",

@@ -1517,6 +1517,8 @@ const pl: CustomTranslations = {
   editor_detail_control_none: "Brak",
   editor_detail_control_card_yaml: "Niestandardowa karta kontrolna jest ustawiona w YAML i tam jest edytowana.",
   editor_detail_color_helper: "Pusty: według typu urządzenia (wilgotność niebieski, energetyczny pomarańczowy…), temperatury według ich wartości od niebieskiej przez zieloną do czerwonej.",
+  editor_value_colors: "Kolory według wartości",
+  editor_value_colors_hint: "Na przykład czerwony poniżej 20, pomarańczowy poniżej 50, zielony dla reszty. Obowiązuje pierwsza pasująca reguła, a reguła bez warunku obejmuje resztę. Na osi czasu każdy odcinek ma kolor swojego stanu.",
   detail_now: "teraz",
   editor_detail_mode: "Otwieraj szczegółowe informacje w",
   editor_detail_mode_more_info: "Domyślnym oknem Home Assistant",

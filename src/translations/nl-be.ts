@@ -1381,6 +1381,8 @@ const nlBe: CustomTranslations = {
   editor_detail_control_none: "Geen",
   editor_detail_control_card_yaml: "Een aangepaste bedieningskaart is ingesteld in YAML en wordt daar bewerkt.",
   editor_detail_color_helper: "Leeg: op apparaattype (luchtvochtigheid blauw, energie oranje …), temperaturen op basis van hun waarde van blauw via groen naar rood.",
+  editor_value_colors: "Kleuren op waarde",
+  editor_value_colors_hint: "Bijvoorbeeld rood onder 20, oranje onder 50, groen voor al de rest. De eerste regel die past geldt, een regel zonder voorwaarde dekt de rest. Op een tijdlijn krijgt elk stuk de kleur van zijn status.",
   detail_now: "nu",
   editor_detail_mode: "Details openen in",
   editor_detail_mode_more_info: "Home Assistant-dialoogvenster",
