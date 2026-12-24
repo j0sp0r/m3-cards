@@ -96,6 +96,16 @@ function colorDistance(a: string, b: string): number {
 }
 
 /**
+ * The stretches in the order they are painted: resting states first, the
+ * others over them. A door opened for three seconds is far narrower than the
+ * pixel it is drawn at, and the "closed" after it would cover it.
+ */
+export function paintOrder(segments: readonly StateSegment[]): StateSegment[] {
+  const under = (s: StateSegment) => isMissingState(s.state) || isQuietState(s.state);
+  return [...segments.filter(under), ...segments.filter((s) => !under(s))];
+}
+
+/**
  * The bar. Stretches are placed by time, not laid end to end, so a gap where
  * the entity was unavailable is a gap and not a squeezed neighbour.
  */
@@ -112,7 +122,7 @@ export function renderTimeline(params: {
   return html`
     <div class="timeline ${stale ? "stale" : ""}" role="img">
       <div class="track">
-      ${segments.map((s) => {
+      ${paintOrder(segments).map((s) => {
         const left = ((s.from - t0) / span) * 100;
         const width = ((s.to - s.from) / span) * 100;
         if (isMissingState(s.state)) {
@@ -121,7 +131,7 @@ export function renderTimeline(params: {
         return html`<span
           class="seg"
           title=${label(s.state)}
-          style="left:${left}%;width:max(1px, ${width}%);background:${colors.get(s.state) ?? PALETTE.off}"
+          style="left:${left}%;width:max(${isQuietState(s.state) ? 1 : 2}px, ${width}%);background:${colors.get(s.state) ?? PALETTE.off}"
         ></span>`;
       })}
       </div>

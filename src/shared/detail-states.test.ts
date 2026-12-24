@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stateColors, withRuleColors } from "./detail-states";
+import { paintOrder, stateColors, withRuleColors } from "./detail-states";
 
 describe("withRuleColors (#207)", () => {
   const base = new Map([
@@ -50,5 +50,14 @@ describe("stateColors with more than two states", () => {
     const colors = stateColors(host, ["off", "idle", "inactive", "standby", "run"].map((s, i) => share(s, i + 1)), "#123456", false);
     for (const s of ["idle", "inactive", "standby"]) expect(colors.get(s)).toBe(colors.get("off"));
     expect(colors.get("run")).toBe("#123456");
+  });
+});
+
+describe("paintOrder", () => {
+  it("paints a short opening over the closed stretch that follows it", () => {
+    const seg = (state: string, from: number, to: number) => ({ state, from, to });
+    const segs = [seg("off", 0, 50), seg("on", 50, 50.003), seg("off", 50.003, 90), seg("unavailable", 90, 100)];
+    expect(paintOrder(segs).map((s) => s.state)).toEqual(["off", "off", "unavailable", "on"]);
+    expect(segs[1].state).toBe("on");
   });
 });

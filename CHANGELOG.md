@@ -445,6 +445,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   longer run into each other: energy, energy usage, tariff, dynamic tariff,
   cost, detail and multi graph card. Two sensors in one room go by their own
   names in the multi graph.
+- **Detail card** — a door opened for a few seconds shows on the state bar; the
+  "closed" that followed was painted over it.
 - **Detail card** — a second curve is drawn only when it covers the same span,
   and its axis lines up with the plot.
 - **Progress card** — `detecting_load` counts as preparing, as documented, and
