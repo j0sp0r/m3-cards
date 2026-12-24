@@ -265,11 +265,13 @@ export const compactCardStyles = css`
   }
   .compact .c-name {
     font-size: 16px;
+    line-height: 1.2;
     font-weight: 700;
     color: var(--m3c-text, var(--primary-text-color));
   }
   .compact .c-sub {
     font-size: 13px;
+    line-height: 1.2;
     color: var(--m3c-secondary, var(--secondary-text-color));
   }
   .compact .c-name,

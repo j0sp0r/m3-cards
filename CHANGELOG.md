@@ -219,6 +219,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Compact rows are 70px tall as meant.** Home Assistant's own line height
+  made them 72px, a little taller than the cards beside them.
+- **The version in the console is the installed one.** 2.20.0 still called
+  itself 2.19.0.
 - **Room card** — chips from `extra_sensors` show the entity's own icon, or its
   device class's, instead of a gauge for all of them (#198).
 

@@ -1179,6 +1179,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       }
       .c-name {
         font-size: 16px;
+        line-height: 1.2;
         font-weight: 700;
         color: var(--dt-text, var(--primary-text-color));
         white-space: nowrap;
@@ -1187,6 +1188,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       }
       .c-sub {
         font-size: 13px;
+        line-height: 1.2;
         color: var(--dt-secondary, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;

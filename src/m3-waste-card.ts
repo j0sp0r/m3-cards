@@ -1119,6 +1119,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .c-name {
         font-size: 16px;
+        line-height: 1.2;
         font-weight: 700;
         color: var(--m3p-text);
         overflow: hidden;
@@ -1127,6 +1128,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .c-sub {
         font-size: 13px;
+        line-height: 1.2;
         color: var(--m3p-secondary-text);
         opacity: 0.8;
         overflow: hidden;

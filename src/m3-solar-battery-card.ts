@@ -865,6 +865,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
       .c-name {
         font-size: 16px;
+        line-height: 1.2;
         font-weight: 700;
         color: var(--m3p-text);
         overflow: hidden;
@@ -873,6 +874,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
       .c-sub {
         font-size: 13px;
+        line-height: 1.2;
         color: var(--m3p-secondary-text);
         overflow: hidden;
         text-overflow: ellipsis;

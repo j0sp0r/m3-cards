@@ -1050,6 +1050,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .c-name {
         font-size: 16px;
+        line-height: 1.2;
         font-weight: 700;
         color: var(--m3p-text, var(--primary-text-color));
         white-space: nowrap;
@@ -1058,6 +1059,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .c-sub {
         font-size: 13px;
+        line-height: 1.2;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;
