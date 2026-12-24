@@ -949,7 +949,7 @@ export class Sim {
         unit_system: { temperature: "°C", length: "km", mass: "kg", volume: "L", pressure: "hPa", wind_speed: "km/h" },
         time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         currency: "EUR",
-        components: ["energy", "weather", "history", "recorder", "todo", "frontend"],
+        components: ["energy", "weather", "history", "recorder", "todo", "frontend", "marketplace"],
         version: "2026.11.1",
         location_name: "Lindqvist Home",
         latitude: 52.5,
