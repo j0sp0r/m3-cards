@@ -679,25 +679,25 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
             // — the same split the native tile card makes. The swatch already
             // tints with the light's state, so it reads as the on/off control
             // it has become without a second lit-up thing beside it.
-            ...(compact
-              ? {}
-              : {
-                  right: html`
-                    <button
-                      class="power-btn ${effectiveOn ? "active" : ""}"
-                      ?disabled=${unavailable}
-                      aria-label=${this._t("common_power_toggle")}
-                      aria-pressed=${effectiveOn ? "true" : "false"}
-                      @click=${(e: Event) => {
-                        e.stopPropagation();
-                        this._handlePowerToggle();
-                      }}
-                    >
-                      <ha-icon icon="mdi:power"></ha-icon>
-                    </button>
-                  `,
-                }),
-            right: this._fold.right(undefined, String(name)),
+            right: this._fold.right(
+              compact
+                ? undefined
+                : html`
+                <button
+                  class="power-btn ${effectiveOn ? "active" : ""}"
+                  ?disabled=${unavailable}
+                  aria-label=${this._t("common_power_toggle")}
+                  aria-pressed=${effectiveOn ? "true" : "false"}
+                  @click=${(e: Event) => {
+                    e.stopPropagation();
+                    this._handlePowerToggle();
+                  }}
+                >
+                  <ha-icon icon="mdi:power"></ha-icon>
+                </button>
+              `,
+              String(name),
+            ),
           })}
           </div>
           ${this._fold.folded
