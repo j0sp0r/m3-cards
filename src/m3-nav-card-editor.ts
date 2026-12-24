@@ -1257,6 +1257,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
       page_transition_ms: "editor_nav_page_transition_ms",
       edge_distance: "editor_nav_edge_distance",
       close_icon: "editor_nav_close_icon",
+      shape: "editor_nav_action_shape",
       action_button_on: "editor_nav_action_button_on",
       container_style: "editor_nav_container",
       container_opacity: "editor_nav_opacity",
@@ -1580,10 +1581,22 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                 ${this._hasActionButton
                   ? html`<ha-form
                   .hass=${this.hass}
-                  .data=${cfg.action_button ?? {}}
+                  .data=${{ ...cfg.action_button, shape: cfg.action_button?.shape ?? "round" }}
                   .schema=${[
                     { name: "icon", selector: { icon: {} } },
                     { name: "color", selector: { text: {} } },
+                    {
+                      name: "shape",
+                      selector: {
+                        select: {
+                          mode: "dropdown",
+                          options: [
+                            { value: "round", label: this._t("editor_nav_action_shape_round") },
+                            { value: "square", label: this._t("editor_nav_action_shape_square") },
+                          ],
+                        },
+                      },
+                    },
                     ...(this._actionMenu.length
                       ? [{ name: "close_icon", selector: { icon: {} } }]
                       : [{ name: "tap_action", selector: { ui_action: {} } }]),
@@ -1592,6 +1605,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                   @value-changed=${(ev: CustomEvent) => {
                     const patch = ev.detail.value as Record<string, unknown>;
                     const button = this._clean({ ...cfg.action_button, ...patch });
+                    if (button.shape === "round") delete button.shape;
                     const next = { ...cfg };
                     if (Object.keys(button).length) {
                       next.action_button = button as M3NavCardConfig["action_button"];

@@ -18,6 +18,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   and fan rows up to one bar, `grow` makes the chosen button wider.
 - **Vacuum card: `start_button: split`** — an arrow beside Start with the rooms,
   the other cleaning modes and the second small button in a menu.
+- **Nav card: `action_button.shape: square`** — the button beside the bar as M3's
+  floating action button: a rounded square that turns round while its menu is
+  open.
 - **Mini humidifier card** (`m3-humidifier-card-mini`) — a humidifier or
   dehumidifier as the mini climate card's tile: on and off, the humidity, and
   its target between minus and plus. Works with a switch, a number and a sensor
@@ -77,6 +80,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **Nav card: menus and marker move on M3's springs.** The entries of the round
+  button's menu grow out of the button, `marker_motion: spring` is a real
+  spring, and a submenu folds back into its entry on closing.
 - **Less to load: the cards also ship as several files** (#199). Installed
   through the Marketplace of Home Assistant 2026.12 or later, a dashboard
   loads about 0.6 MB (compressed) instead of 1.6 MB: an editor comes when it
@@ -229,6 +235,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Nav card: the round button's menu vanished at once on closing** instead of
+  folding back, and Escape left the keyboard focus on an entry no longer
+  there.
 - **Light card: the slider's track shows on a light theme.** It was a fixed
   white at 13 %, which a light card swallowed.
 - **Compact rows are 70px tall as meant.** Home Assistant's own line height

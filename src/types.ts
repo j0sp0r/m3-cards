@@ -4276,6 +4276,11 @@ export interface NavActionButton {
   color?: string;
   /** Shown in place of `icon` while the menu is open. Defaults to a cross. */
   close_icon?: string;
+  /**
+   * `round` (default) squares off while its menu is open; `square` is M3's
+   * floating action button, which turns round.
+   */
+  shape?: "round" | "square";
   tap_action?: HaActionConfig;
   /**
    * Entries of the speed dial. With entries the button opens the menu and

@@ -2124,13 +2124,6 @@ export const NAV_PRESS_MS = 200;
 /** How long the marker takes to travel from one entry to the next. */
 export const NAV_MARKER_SLIDE_MS = 280;
 /**
- * `marker_motion: spring`: the pill overshoots its entry and settles back, as
- * the needle gauge's needle does. Longer than the plain slide, since the
- * settling is part of the move.
- */
-export const NAV_MARKER_SPRING_MS = 460;
-export const NAV_MARKER_SPRING_EASING = "cubic-bezier(0.34, 1.45, 0.64, 1)";
-/**
  * `marker_motion: stretch`: the pill reaches out to the new entry first, its
  * far edge leading, then lets go of the old one — a drop pulled across. The
  * share of the move spent reaching.
@@ -2287,7 +2280,8 @@ export const NAV_SUBMENU_MIN_WIDTH = 180;
 /** A tile in a grid submenu (submenu_style: grid), as wide as a sheet tile. */
 export const NAV_SUBMENU_TILE_WIDTH = 76;
 export const NAV_SUBMENU_TILE_GAP = 6;
-export const NAV_SUBMENU_MS = 300;
+/** How long the submenu takes to fold back into its entry. */
+export const NAV_SUBMENU_OUT_MS = 140;
 export const NAV_SUBMENU_TINT = TINT.subtle;
 
 // ---- action button speed dial ----------------------------------------------
@@ -2304,12 +2298,14 @@ export const NAV_MENU_TINT = TINT.container;
 export const NAV_MENU_GLYPH_TINT = 34;
 /** Delay between one entry appearing and the next, in ms. */
 export const NAV_MENU_STAGGER_MS = 45;
+/** How long the menu folding back into its button takes, all entries told. */
+export const NAV_MENU_OUT_MS = 180;
 /**
- * Corner radius the round trigger morphs to while the menu is open — a circle
- * turning into a rounded square is the Material shape change that says the
- * button now closes rather than opens.
+ * Corner radius of the button as a rounded square. A round button takes it
+ * while its menu is open; with `shape: square` it is the resting shape, as
+ * M3's floating action button has it, and the open button is the circle.
  */
-export const NAV_MENU_OPEN_RADIUS = 16;
+export const NAV_BUBBLE_SQUARE_RADIUS = RADIUS.squircle56;
 /** How far the entries rise as they appear. */
 export const NAV_MENU_RISE = 12;
 export const NAV_MENU_SCRIM_OPACITY = 0.45;

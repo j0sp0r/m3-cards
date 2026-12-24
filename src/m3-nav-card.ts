@@ -85,8 +85,6 @@ import {
   NAV_ITEM_TINT,
   NAV_PRESS_MS,
   NAV_MARKER_SLIDE_MS,
-  NAV_MARKER_SPRING_MS,
-  NAV_MARKER_SPRING_EASING,
   NAV_MARKER_STRETCH_MS,
   NAV_MARKER_STRETCH_REACH,
   NAV_HANDOFF_MAX_MS,
@@ -119,7 +117,7 @@ import {
   NAV_SUBMENU_MIN_WIDTH,
   NAV_SUBMENU_TILE_WIDTH,
   NAV_SUBMENU_TILE_GAP,
-  NAV_SUBMENU_MS,
+  NAV_SUBMENU_OUT_MS,
   NAV_SUBMENU_PADDING,
   NAV_SUBMENU_RADIUS,
   NAV_SUBMENU_ROW_HEIGHT,
@@ -132,7 +130,8 @@ import {
   NAV_MENU_TINT,
   NAV_MENU_GLYPH_TINT,
   NAV_MENU_STAGGER_MS,
-  NAV_MENU_OPEN_RADIUS,
+  NAV_BUBBLE_SQUARE_RADIUS,
+  NAV_MENU_OUT_MS,
   NAV_MENU_RISE,
   NAV_MENU_SCRIM_OPACITY,
   NAV_MENU_MAX_WIDTH,
@@ -145,6 +144,7 @@ import {
 } from "./shared/dashboard-views";
 import { localize, TRANSLATIONS_LOADED_EVENT, type TranslationKey, localizeCount } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
+import { spring, springTransition } from "./shared/motion";
 import { activateOnKey } from "./shared/a11y";
 import { handleAction, isActionable } from "./shared/actions";
 import {
@@ -536,6 +536,9 @@ export class M3NavCard extends LitElement implements LovelaceCard {
   @state() private _autoHidden = false;
   /** Index of the entry whose submenu is open, if any. */
   @state() private _submenuFor?: number;
+  /** The submenu on its way out: still drawn, no longer there to be used. */
+  @state() private _submenuLeaving?: number;
+  private _submenuLeaveTimer?: number;
   @state() private _actionMenuOpen = false;
   /**
    * True for the first paint after the card is put back on screen.
@@ -845,6 +848,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     // correction has to run again on the way back in.
     this._scrolledFor = undefined;
     this._closeSubmenu();
+    window.clearTimeout(this._submenuLeaveTimer);
+    this._submenuLeaving = undefined;
     this._closeActionMenu();
     this._detachGesture();
     connectedSheets.delete(this);
@@ -1070,7 +1075,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     // The entries reflow on arriving — the new one gains its icon, the old one
     // loses it — so every icon and label glides from where it stood on the
     // last bar to its place here, in step with the pill, as mid-swipe.
-    const duration = motion === "stretch" ? NAV_MARKER_STRETCH_MS : NAV_MARKER_SPRING_MS;
+    const settle = spring("fast-spatial", this);
+    const duration = motion === "stretch" ? NAV_MARKER_STRETCH_MS : settle.duration;
     for (const part of bar.querySelectorAll<HTMLElement>(".item > .glyph, .item > .label")) {
       const key = partKey(part);
       const was = key ? h.parts.get(key) : undefined;
@@ -1088,7 +1094,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
         { transform: `translate(${local(h.left)}px, ${y}px)`, width: `${h.width}px` },
         { transform: `translate(${local(to.left)}px, ${y}px)`, width: `${to.width}px` },
       ],
-      { duration: NAV_MARKER_SPRING_MS, easing: NAV_MARKER_SPRING_EASING },
+      settle,
     );
     this._inkWhileMoving(marker, anim);
   }
@@ -2117,14 +2123,19 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     );
     this._submenuAnchor = anchor?.getBoundingClientRect();
     this._submenuFor = index;
+    this._submenuLeaving = undefined;
     if (this._config?.haptics !== false) fireHaptic(this, "selection");
     this._syncPopupListeners();
   }
 
   private _closeSubmenu(): void {
     if (this._submenuFor === undefined) return;
+    window.clearTimeout(this._submenuLeaveTimer);
+    if (this.isConnected && shouldAnimate(this._config?.animation)) {
+      this._submenuLeaving = this._submenuFor;
+      this._submenuLeaveTimer = window.setTimeout(() => (this._submenuLeaving = undefined), NAV_SUBMENU_OUT_MS);
+    }
     this._submenuFor = undefined;
-    this._submenuAnchor = undefined;
     this._syncPopupListeners();
   }
 
@@ -2163,8 +2174,17 @@ export class M3NavCard extends LitElement implements LovelaceCard {
   private _onDocumentKey = (e: KeyboardEvent): void => {
     if (e.key === "Escape") {
       e.stopPropagation();
+      // The focus goes back to what opened the menu; left on an entry of it,
+      // it would be lost with the entry.
+      const focused = this.shadowRoot?.activeElement;
+      const opener = focused?.closest(".submenu")
+        ? this.renderRoot.querySelector<HTMLElement>(`.item[data-index="${this._submenuFor}"]`)
+        : focused?.closest(".action-menu")
+          ? this.renderRoot.querySelector<HTMLElement>(".bubble")
+          : null;
       this._closeSubmenu();
       this._closeActionMenu();
+      opener?.focus();
     }
   };
 
@@ -3495,7 +3515,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
           // stack folding back into the button rather than blinking away.
           const step = open
             ? (entries.length - 1 - index) * NAV_MENU_STAGGER_MS
-            : index * (NAV_MENU_STAGGER_MS / 2);
+            : (index * NAV_MENU_OUT_MS) / (2 * entries.length);
           return html`
             <div
               class="menu-row"
@@ -3520,7 +3540,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
   }
 
   private _renderSubmenu(): TemplateResult | typeof nothing {
-    const index = this._submenuFor;
+    const leaving = this._submenuFor === undefined;
+    const index = this._submenuFor ?? this._submenuLeaving;
     if (index === undefined) return nothing;
     const entries = this._config?.items?.[index]?.submenu ?? [];
     if (!entries.length) return nothing;
@@ -3559,8 +3580,9 @@ export class M3NavCard extends LitElement implements LovelaceCard {
 
     return html`
       <div
-        class="submenu ${grid ? "grid" : ""} ${shouldAnimate(this._config?.animation) ? "" : "no-animations"}"
+        class="submenu ${grid ? "grid" : ""} ${leaving ? "leaving" : ""} ${shouldAnimate(this._config?.animation) ? "" : "no-animations"}"
         role="menu"
+        aria-hidden=${leaving ? "true" : nothing}
         style=${`left: ${left}px; width: ${width}px; ${vertical} transform-origin: ${originX}px ${
           fromTop ? "0" : "100%"
         };${grid ? ` --submenu-columns: ${columns};` : ""}`}
@@ -3571,7 +3593,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
             <div
               class=${grid ? "submenu-tile" : "submenu-row"}
               role="menuitem"
-              tabindex="0"
+              tabindex=${leaving ? -1 : 0}
               @click=${() => this._runSubmenuEntry(index, entryIndex)}
               @keydown=${activateOnKey(() => this._runSubmenuEntry(index, entryIndex))}
             >
@@ -3771,7 +3793,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
                 ? this._renderActionMenu(entries, color, open)
                 : nothing}
               <div
-                class="bubble ${container} ${open ? "open" : ""} ${animated
+                class="bubble ${container} ${cfg.action_button?.shape === "square" ? "square" : ""} ${open ? "open" : ""} ${animated
                   ? ""
                   : "no-animations"}"
                 role="button"
@@ -4973,16 +4995,22 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       pointer-events: none;
     }
 
+    /* The button changes shape with its menu: that says it now closes what it
+       opened. A round one squares off; a square one, M3's floating action
+       button, turns round. */
+    .bubble.square,
     .bubble.open {
-      /* A circle turning into a rounded square is the Material way of saying
-         this button now closes what it opened. */
-      border-radius: ${NAV_MENU_OPEN_RADIUS}px;
+      border-radius: calc(${NAV_BUBBLE_SQUARE_RADIUS}px * var(--nav-scale, 1));
+    }
+
+    .bubble.square.open {
+      border-radius: 50%;
     }
 
     .bubble:not(.no-animations) {
       transition:
-        border-radius 220ms cubic-bezier(0.2, 0, 0, 1),
-        background-color 200ms ease;
+        ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))},
+        ${unsafeCSS(springTransition(["background-color"], "default-effects"))};
     }
 
     /* Both glyphs are drawn on top of each other and swapped by opacity: an
@@ -4994,8 +5022,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
 
     .bubble:not(.no-animations) .bubble-glyph {
       transition:
-        opacity 160ms ease,
-        transform 220ms cubic-bezier(0.2, 0, 0, 1);
+        ${unsafeCSS(springTransition(["opacity"], "default-effects"))},
+        ${unsafeCSS(springTransition(["transform"], "fast-spatial"))};
     }
 
     .bubble-glyph.close {
@@ -5437,10 +5465,13 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       flex-direction: column;
       align-items: flex-end;
       gap: ${NAV_MENU_GAP}px;
-      /* Hidden rather than unmounted, so both directions can be animated. */
+      /* Hidden rather than unmounted, so both directions can be animated, and
+         hidden only once the entries have folded back: without the delay they
+         were gone in the frame the menu closed. */
       visibility: hidden;
       pointer-events: none;
       z-index: 1;
+      transition: visibility 0s linear ${NAV_MENU_OUT_MS}ms;
     }
 
     :host([edge="top"]) .action-menu {
@@ -5452,6 +5483,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     .action-menu.open {
       visibility: visible;
       pointer-events: auto;
+      transition-delay: 0s;
     }
 
     .menu-row {
@@ -5467,19 +5499,24 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       backdrop-filter: blur(var(--nav-blur, 20px));
       -webkit-backdrop-filter: blur(var(--nav-blur, 20px));
       opacity: 0;
-      transform: translateY(${NAV_MENU_RISE}px) scale(0.92);
-      transition:
-        opacity 180ms ease,
-        transform 220ms cubic-bezier(0.2, 0, 0, 1);
+      /* Out of the button and back into it: the entries grow from its side.
+         The way out has no overshoot, or an entry would swell as it goes. */
+      transform-origin: 100% 100%;
+      transform: translateY(${NAV_MENU_RISE}px) scale(0.8);
+      transition: ${unsafeCSS(springTransition(["opacity", "transform"], "fast-effects"))};
     }
 
     :host([edge="top"]) .menu-row {
-      transform: translateY(-${NAV_MENU_RISE}px) scale(0.92);
+      transform-origin: 100% 0;
+      transform: translateY(-${NAV_MENU_RISE}px) scale(0.8);
     }
 
     .action-menu.open .menu-row {
       opacity: 1;
       transform: none;
+      transition:
+        ${unsafeCSS(springTransition(["opacity"], "default-effects"))},
+        ${unsafeCSS(springTransition(["transform"], "fast-spatial"))};
     }
 
     .menu-row:focus-visible {
@@ -5523,6 +5560,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     }
 
     .scrim.no-animations,
+    .action-menu.no-animations,
     .action-menu.no-animations .menu-row {
       transition: none;
     }
@@ -5916,17 +5954,32 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       flex-direction: column;
       gap: 2px;
       color: var(--nav-ink, var(--primary-text-color));
-      animation: submenu-in ${unsafeCSS(NAV_SUBMENU_MS)}ms ${EASING};
+      animation:
+        submenu-grow var(--m3-spring-fast-spatial-ms, 380ms) var(--m3-spring-fast-spatial, ${EASING}),
+        submenu-fade var(--m3-spring-default-effects-ms, 210ms) var(--m3-spring-default-effects, ${EASING});
     }
 
-    @keyframes submenu-in {
+    .submenu.leaving {
+      pointer-events: none;
+      animation: submenu-out ${NAV_SUBMENU_OUT_MS}ms ${EASING} forwards;
+    }
+
+    @keyframes submenu-grow {
+      from {
+        transform: scale(0.8);
+      }
+    }
+
+    @keyframes submenu-fade {
       from {
         opacity: 0;
-        transform: scale(0.82);
       }
+    }
+
+    @keyframes submenu-out {
       to {
-        opacity: 1;
-        transform: scale(1);
+        opacity: 0;
+        transform: scale(0.9);
       }
     }
 
@@ -6179,9 +6232,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     /* marker_motion: spring — past the entry and back. */
     .marker.spring {
       transition:
-        transform ${unsafeCSS(NAV_MARKER_SPRING_MS)}ms ${unsafeCSS(NAV_MARKER_SPRING_EASING)},
-        width ${unsafeCSS(NAV_MARKER_SPRING_MS)}ms ${unsafeCSS(NAV_MARKER_SPRING_EASING)},
-        height ${unsafeCSS(NAV_MARKER_SPRING_MS)}ms ${unsafeCSS(NAV_MARKER_SPRING_EASING)},
+        ${unsafeCSS(springTransition(["transform", "width", "height"], "fast-spatial"))},
         opacity 120ms linear;
     }
 
