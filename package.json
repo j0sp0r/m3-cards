@@ -8,6 +8,7 @@
     "build": "vite build",
     "build:split": "vite build --mode split && node scripts/check-split.mjs",
     "lint": "tsc --noEmit && eslint src",
+    "translations": "node scripts/translation-coverage.mjs",
     "docs": "node scripts/build-readme.mjs && node scripts/build-translation-template.mjs",
     "test": "vitest run",
     "test:watch": "vitest",

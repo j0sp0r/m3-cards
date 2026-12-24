@@ -24,7 +24,7 @@ if (EMBED) document.body.classList.add("embed");
 const narrowQuery = matchMedia("(max-width: 600px)");
 const phoneLayout = () => EMBED || narrowQuery.matches;
 const sim = new Sim(buildHome(), NAMES_DE);
-if (["en", "de", "fr", "nl-BE", "uk", "zh"].includes(params.get("lang"))) sim.setLanguage(params.get("lang"));
+if (["en", "de", "fr", "nl-BE", "pl", "pt-PT", "uk", "zh"].includes(params.get("lang"))) sim.setLanguage(params.get("lang"));
 window.m3Demo = sim;
 const notes = setupNotifications(sim, document.querySelector("header"));
 
@@ -1126,6 +1126,8 @@ const LANGUAGES = [
   { code: "de", name: "Deutsch" },
   { code: "fr", name: "Français" },
   { code: "nl-BE", name: "Nederlands (België)" },
+  { code: "pl", name: "Polski" },
+  { code: "pt-PT", name: "Português (Portugal)" },
   // The cards' own Ukrainian (#59); the demo's page texts stay English.
   { code: "uk", name: "Українська" },
   { code: "zh", name: "简体中文" },

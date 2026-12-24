@@ -2655,7 +2655,7 @@ const de: Record<TranslationKey, string> = {
   climate_overview_show_more: "{n} weitere anzeigen",
   climate_overview_show_less: "Weniger anzeigen",
   editor_climate_max_visible: "Sofort sichtbare Räume",
-  editor_climate_max_visible_helper: "Alles darüber liegt hinter „{n} weitere anzeigen\u201c. 0 zeigt alle. Ausreißer-Chip und Vergleichsskala rechnen immer mit allen Räumen.",
+  editor_climate_max_visible_helper: "Alles darüber liegt hinter „N weitere anzeigen\u201c. 0 zeigt alle. Ausreißer-Chip und Vergleichsskala rechnen immer mit allen Räumen.",
   editor_climate_tile_tap: "Tippen auf einen Raum",
   editor_climate_tap_history: "Verlauf des Sensors",
   editor_climate_tap_thermostat: "Thermostat des Raums",

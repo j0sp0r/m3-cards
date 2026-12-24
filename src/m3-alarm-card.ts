@@ -479,7 +479,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
           @click=${() => this._press(m.mode)}
         >
           <ha-icon icon=${icon}></ha-icon>
-          <span class="mode-label">${this._modeName(m)}</span>
+          <span class="mode-label ${this._modeName(m).split(" ").some((w) => w.length > 9) ? "long" : ""}">${this._modeName(m)}</span>
         </button>`;
       })}
     </div>`;
@@ -783,11 +783,21 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
         outline-offset: 2px;
       }
 
+      /* "Away" is two words in some languages: they take two lines. */
       .mode-label {
         max-width: 100%;
         overflow: hidden;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-height: 1.1;
+        text-align: center;
+        text-wrap: balance;
         text-overflow: ellipsis;
-        white-space: nowrap;
+      }
+      .mode-label.long {
+        font-size: 11px;
+        letter-spacing: -0.03em;
       }
 
       /* ---- triggered ---- */
@@ -870,6 +880,9 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
         container-type: inline-size;
       }
       @container (max-width: 260px) {
+        .card-inner .mode-label {
+          font-size: 11px;
+        }
         .card-inner .pill:not(.countdown) {
           display: none;
         }

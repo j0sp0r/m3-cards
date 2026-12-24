@@ -82,6 +82,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 - **Ukrainian is complete again**: the plant and dynamic tariff cards and 44
   other texts were still in English.
+- **Dutch (Belgium), Polish and European Portuguese are complete**: 986, 845
+  and 877 texts were still in English. They are first drafts by the maintainer,
+  open to correction by anyone who speaks the language.
 - **Nav card: menus and marker move on M3's springs.** The entries of the round
   button's menu grow out of the button, `marker_motion: spring` is a real
   spring, and a submenu folds back into its entry on closing.
@@ -476,6 +479,7 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Media card** — `active_fill` is readable on a light theme.
 - **Camera and doorbell card** — a door whose lock does not answer says so
   instead of offering the slide.
+- **Alarm card** — a mode of two words takes two lines instead of being cut off.
 - **Closing a dialog** gives the focus to the row that opened it, not to a word
   in it.
 

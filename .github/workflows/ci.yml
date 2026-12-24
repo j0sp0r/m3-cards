@@ -47,6 +47,11 @@ jobs:
           git diff --exit-code -- README.md package.json docs/ cards/ .github/ISSUE_TEMPLATE/bug_report.yml
           test -z "$(git status --porcelain -- cards/)"
 
+      # A table of how complete each language is, on the run's page. Fails only
+      # where a translation lost a {placeholder}.
+      - name: Translations
+        run: npm run translations
+
       # Runs on CI rather than in release.yml on purpose: a failure here is
       # seen before a release exists, where the same failure would leave a
       # published release with no bundle attached to it.
