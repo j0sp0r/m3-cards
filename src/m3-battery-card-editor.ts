@@ -554,6 +554,8 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     };
     const animationData = { animation: this._config.animation ?? "auto" };
     const notifyData = {
+      notify_title: this._config.notify_title,
+      notify_message: this._config.notify_message,
       notify_service: this._config.notify_service ?? [],
       notify_threshold: this._config.notify_threshold ?? DEFAULT_BATTERY_NOTIFY_THRESHOLD,
       notify_mode: this._config.notify_mode ?? "daily",

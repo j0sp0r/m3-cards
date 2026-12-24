@@ -573,6 +573,8 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
     };
     const animationData = { animation: this._config.animation ?? "auto" };
     const notifyData = {
+      notify_title: this._config.notify_title,
+      notify_message: this._config.notify_message,
       notify_mode: this._config.notify_mode ?? "day_end",
       notify_entity: this._config.notify_entity ?? "",
       notify_service: this._config.notify_service ?? [],

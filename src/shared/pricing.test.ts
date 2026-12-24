@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { proratedBaseFee, getGridCostEntities } from "./pricing";
+import { formatCurrency, formatCurrencyParts, proratedBaseFee, getGridCostEntities } from "./pricing";
 import type { HomeAssistant } from "../types";
 
 function hassWith(prefs: unknown, info: unknown | Error) {
@@ -61,5 +61,17 @@ describe("proratedBaseFee", () => {
   it("divides by the length of the month the days belong to", () => {
     expect(proratedBaseFee(28, 28, new Date(2026, 1, 10))).toBeCloseTo(28);
     expect(proratedBaseFee(31, 31, new Date(2026, 9, 10))).toBeCloseTo(31);
+  });
+});
+
+describe("a currency that is no ISO code", () => {
+  it("is written after the amount instead of throwing", () => {
+    expect(formatCurrency(12.5, "€", "de")).toBe("12,50\u00a0€");
+    expect(formatCurrencyParts(12.5, "Fr.", "de")).toEqual({ number: "12,50", symbol: "Fr." });
+  });
+
+  it("survives a code still being typed", () => {
+    expect(() => formatCurrency(1, "E", "en")).not.toThrow();
+    expect(formatCurrency(1, "", "en")).toBe("1.00");
   });
 });

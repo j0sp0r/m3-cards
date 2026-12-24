@@ -589,9 +589,11 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
   private _badgeSource(item: NavItemConfig): "none" | "entity" | "count" | "template" {
     const badge = item.badge;
     if (!badge) return "none";
-    if (badge.template) return "template";
-    if (badge.count_entities?.length) return "count";
-    if (badge.entity) return "entity";
+    // By the key, not by its value: the source is chosen before anything is
+    // filled in, and an empty field is still the one to show.
+    if (badge.template !== undefined) return "template";
+    if (badge.count_entities !== undefined) return "count";
+    if (badge.entity !== undefined) return "entity";
     return "none";
   }
 
@@ -634,6 +636,9 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
     const badge: Record<string, unknown> = {};
     if (previous.color) badge.color = previous.color;
     if (previous.show_if) badge.show_if = previous.show_if;
+    if (source === "entity") badge.entity = "";
+    else if (source === "count") badge.count_entities = [];
+    else badge.template = "";
     this._patchItem(index, { badge: badge as NavItemConfig["badge"] });
   }
 
@@ -1767,7 +1772,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
             `
           : nothing}
 
-        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config!, onValueChanged: this._rootChanged })}
+        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config!, onValueChanged: this._rootChanged.bind(this) })}
 
         <ha-expansion-panel outlined .header=${this._t("editor_nav_appearance")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
@@ -1776,6 +1781,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               .hass=${this.hass}
               .data=${{
                 label_visibility: cfg.label_visibility ?? "always",
+                label_position: cfg.label_position ?? "below",
                 size: cfg.size ?? 1,
                 icon_visibility:
                   cfg.icon_visibility ?? (cfg.show_icons === false ? "never" : "always"),
@@ -1791,7 +1797,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               hass: this.hass,
               language: this._language,
               config: cfg,
-              onValueChanged: this._rootChanged,
+              onValueChanged: this._rootChanged.bind(this),
             })}
             ${colorRow(this._t("editor_mode_color"), cfg.accent_color, (v) =>
               this._emit(

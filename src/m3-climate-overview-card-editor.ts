@@ -714,6 +714,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       collapsible: this._config.collapsible ?? false,
       default_collapsed: this._config.default_collapsed ?? false,
       collapse_memory: this._config.collapse_memory ?? "device",
+      collapse_state_entity: this._config.collapse_state_entity,
       sort: this._config.sort ?? "area",
       group_by_floor: this._config.group_by_floor ?? false,
       tile_tap_action: this._config.tile_tap_action ?? "history",
@@ -754,6 +755,8 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
     const scaleRangeData = { scale_min: this._config.scale_min, scale_max: this._config.scale_max };
     const animationData = { animation: this._config.animation ?? "auto" };
     const notifyData = {
+      notify_title: this._config.notify_title,
+      notify_message: this._config.notify_message,
       notify_service: this._config.notify_service ?? [],
       notify_mode: this._config.notify_mode ?? "daily",
       notify_time: this._config.notify_time ?? DEFAULT_NOTIFY_TIME,

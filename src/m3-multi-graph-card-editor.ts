@@ -656,6 +656,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
                 decimals: cfg.decimals ?? this._defaultDecimals,
                 show_extremes: cfg.show_extremes ?? true,
                 show_chips: cfg.show_chips ?? true,
+                chip_unit: cfg.chip_unit ?? "short",
                 show_subtitle: cfg.show_subtitle ?? true,
                 show_chip_values: cfg.show_chip_values ?? true,
                 show_axis: cfg.show_axis ?? true,

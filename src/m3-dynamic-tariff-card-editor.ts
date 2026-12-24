@@ -413,7 +413,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
           <div class="panel-content">
             <ha-form
               .hass=${this.hass}
-              .data=${{ entity: c.entity ?? "", service: c.service ?? "" }}
+              .data=${{ entity: c.entity ?? "", service: c.service ?? "", tomorrow_entity: c.tomorrow_entity ?? "" }}
               .schema=${this._sourceSchema()}
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}

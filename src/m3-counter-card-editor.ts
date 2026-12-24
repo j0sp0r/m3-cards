@@ -230,7 +230,7 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
         const { digits: _d, ...configRest } = this._config;
         this._config = { ...configRest, ...rest };
       } else {
-        this._config = { ...this._config, ...rest, digits: this._config.digits ?? 5 };
+        this._config = { ...this._config, ...rest, digits: rest.digits ?? this._config.digits ?? 5 };
       }
     } else {
       this._config = { ...this._config, ...value };

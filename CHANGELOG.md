@@ -457,6 +457,27 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   too; only real buttons there keep the tap.
 - **Half-width cards, household and time**: clock, counter, timer, time, calendar,
   departures, appliance and occupancy fit half a phone.
+- **Nav card** — swiping along the bar works with labels on the active entry
+  only, and the pill grows and shrinks with the way; a tap beside an open menu
+  closes it and nothing else; a submenu of a segmented bar opens where there is
+  room; `marker_motion` moves the pill without a page transition too; a tap on
+  the page already open, and the second of a double tap, no longer fill the
+  browser history; `auto_hide_on_scroll` hides the round button, the sheet and a
+  bar with `edge_distance` completely; labels of the header and segmented bar
+  scroll instead of shrinking to a letter; pulling up the drawer no longer
+  scrolls the page, and Escape closes it.
+- **Popups and detail sheets** — the page behind no longer scrolls.
+- **Editors** — the badge of a nav entry, a counter's fixed number of digits and
+  the light's slider in the detail sheet can be set again; twelve editors show
+  every value they have stored; the text for the aquarium's cleaning reminder is
+  used.
+- **Cost and top consumers card** — a `currency` like "€" no longer empties the
+  card.
+- **Media card** — `active_fill` is readable on a light theme.
+- **Camera and doorbell card** — a door whose lock does not answer says so
+  instead of offering the slide.
+- **Closing a dialog** gives the focus to the row that opened it, not to a word
+  in it.
 
 ## [2.20.0] – 2026-12-19
 

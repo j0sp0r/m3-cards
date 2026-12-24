@@ -460,6 +460,8 @@ export class M3ProgressCardEditor
     };
 
     const notifyData = {
+      notify_title: this._config.notify_title,
+      notify_message: this._config.notify_message,
       notify_service: this._config.notify_service ?? [],
     };
 
@@ -647,7 +649,7 @@ export class M3ProgressCardEditor
               hass: this.hass,
               language: this._language,
               config: this._config,
-              onValueChanged: this._valueChanged,
+              onValueChanged: this._valueChanged.bind(this),
             })}
             ${renderRadiusCornerFields({
               hass: this.hass,

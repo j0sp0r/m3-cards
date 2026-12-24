@@ -348,6 +348,7 @@ export class M3ButtonCardEditor
 
     const contentData = {
       name: this._config.name,
+      name_wrap: this._config.name_wrap ?? false,
       icon: this._config.icon,
       show_state: this._config.show_state ?? true,
       state_content: this._config.state_content ?? "state",
@@ -486,13 +487,13 @@ export class M3ButtonCardEditor
               hass: this.hass,
               language: this._language,
               config: this._config,
-              onValueChanged: this._valueChanged,
+              onValueChanged: this._valueChanged.bind(this),
             })}
             ${renderHapticsField({
               hass: this.hass,
               language: this._language,
               config: this._config,
-              onValueChanged: this._valueChanged,
+              onValueChanged: this._valueChanged.bind(this),
             })}
             ${renderRadiusCornerFields({
               hass: this.hass,

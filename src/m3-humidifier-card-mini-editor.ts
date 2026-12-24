@@ -187,7 +187,7 @@ export class M3HumidifierCardMiniEditor extends LitElement implements LovelaceCa
           </div>
         </ha-expansion-panel>
 
-        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: cfg, onValueChanged: this._valueChanged })}
+        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: cfg, onValueChanged: this._valueChanged.bind(this) })}
         ${renderAppearanceSection({
           hass: this.hass,
           language: this._language,
@@ -195,7 +195,7 @@ export class M3HumidifierCardMiniEditor extends LitElement implements LovelaceCa
           defaultRadius: DEFAULT_MINI_RADIUS,
           state: this._appearance,
           computeLabel: this._computeLabel,
-          onValueChanged: this._valueChanged,
+          onValueChanged: this._valueChanged.bind(this),
           onRadiusPresetChanged: (ev: CustomEvent) => {
             const patch = radiusPresetPatch(ev.detail.value.radius_preset as string);
             this._appearance = { ...this._appearance, showCustomRadius: patch.showCustomRadius };

@@ -141,3 +141,22 @@ describe("anchorTarget", () => {
     expect(anchorTarget(card as unknown as HTMLElement)).toBe(card);
   });
 });
+
+describe("anchorTarget", () => {
+  it("takes the row the finger hit, not the word in it", () => {
+    const card = { parentNode: null, tabIndex: -1 } as unknown as HTMLElement;
+    const row = { parentNode: card, tabIndex: 0, isConnected: true } as unknown as HTMLElement;
+    const word = { parentNode: row, tabIndex: -1, isConnected: true } as unknown as HTMLElement;
+    rememberPointer(word);
+    expect(anchorTarget(card)).toBe(row);
+    rememberPointer(undefined);
+  });
+
+  it("keeps the element itself where nothing around it takes focus", () => {
+    const card = { parentNode: null, tabIndex: -1 } as unknown as HTMLElement;
+    const word = { parentNode: card, tabIndex: -1, isConnected: true } as unknown as HTMLElement;
+    rememberPointer(word);
+    expect(anchorTarget(card)).toBe(word);
+    rememberPointer(undefined);
+  });
+});

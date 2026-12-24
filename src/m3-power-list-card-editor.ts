@@ -438,6 +438,8 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
     };
     const animationData = { animation: this._config.animation ?? "auto" };
     const notifyData = {
+      notify_title: this._config.notify_title,
+      notify_message: this._config.notify_message,
       notify_service: this._config.notify_service ?? [],
       notify_power_threshold:
         this._config.notify_power_threshold ?? DEFAULT_POWER_LIST_NOTIFY_THRESHOLD,

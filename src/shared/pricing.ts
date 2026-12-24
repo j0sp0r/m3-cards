@@ -57,11 +57,19 @@ export async function setPrice(
 // Currency formatters are the most expensive Intl objects here and are built
 // per row by the cost and top-consumers lists; they go through the shared
 // cache like everything else.
+/** A code Intl knows the shape of: "EUR". It throws for anything else — "€",
+ *  or "EU" while someone is still typing — and took the whole card with it. */
+const isCurrencyCode = (currency: string): boolean => /^[a-z]{3}$/i.test(currency);
+
 function getNumberFormatOrThrow(language: string, options?: Intl.NumberFormatOptions): Intl.NumberFormat {
   return getNumberFormat(language, options) ?? new Intl.NumberFormat(undefined, options);
 }
 
 export function formatCurrency(value: number, currency: string, language: string): string {
+  if (!isCurrencyCode(currency)) {
+    const { number, symbol } = formatCurrencyParts(value, currency, language);
+    return symbol ? `${number}\u00a0${symbol}` : number;
+  }
   return getNumberFormatOrThrow(language, {
     style: "currency",
     currency,
@@ -79,6 +87,10 @@ export function formatCurrencyParts(
   currency: string,
   language: string,
 ): { number: string; symbol: string } {
+  if (!isCurrencyCode(currency)) {
+    const number = getNumberFormatOrThrow(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+    return { number, symbol: currency.trim() };
+  }
   const parts = getNumberFormatOrThrow(language, {
     style: "currency",
     currency,

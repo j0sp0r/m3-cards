@@ -823,6 +823,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               .data=${{
                 entity: cfg.entity ?? "",
                 name: cfg.name ?? "",
+                name_wrap: cfg.name_wrap ?? false,
                 icon: cfg.icon ?? "",
                 attribute: cfg.attribute ?? "",
                 tap_action: cfg.tap_action,

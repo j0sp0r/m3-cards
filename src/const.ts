@@ -2142,6 +2142,8 @@ export const NAV_MARKER_STRETCH_REACH = 0.45;
  * quarter of this); older, it arrives still.
  */
 export const NAV_HANDOFF_MAX_MS = 1200;
+/** A second tap on an entry this soon after the first is the same tap. */
+export const NAV_REPEAT_MS = 500;
 /**
  * A change of page the nav card hears of within this long after sending one
  * itself is its own; any other came from elsewhere (a swipe plugin) and gets

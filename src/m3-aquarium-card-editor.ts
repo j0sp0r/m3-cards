@@ -483,7 +483,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
         ],
         actions: notifyActions(targets, cardName,
           `${tsExpr}{% set d = ((now().timestamp() - ts) / 86400) | round(0) | int %}${this._t("editor_aquarium_reminder_message")}`,
-          { title: cfg.notify_title, message: cfg.notify_message, tokens: {
+          { title: cfg.cleaning_notify_title, message: cfg.cleaning_notify_message, tokens: {
             tage: `${tsExpr}{{ ((now().timestamp() - ts) / 86400) | round(0) | int }}`,
           } }),
       });
@@ -874,6 +874,8 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
     const reminderData = {
       cleaning_notify_service: this._config.cleaning_notify_service ?? [],
       cleaning_notify_time: this._config.cleaning_notify_time ?? "18:00:00",
+      cleaning_notify_title: this._config.cleaning_notify_title,
+      cleaning_notify_message: this._config.cleaning_notify_message,
     };
     const feedingData = {
       feeding_entity: this._config.feeding_entity,

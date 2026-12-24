@@ -683,6 +683,8 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
     };
     const animationData = { animation: this._config.animation ?? "auto" };
     const notifyData = {
+      notify_title: this._config.notify_title,
+      notify_message: this._config.notify_message,
       notify_service: this._config.notify_service ?? [],
       notify_mode: this._notifyMode,
       notify_cost_entity: this._config.notify_cost_entity,

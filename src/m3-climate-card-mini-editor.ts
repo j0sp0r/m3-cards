@@ -356,13 +356,13 @@ export class M3ClimateCardMiniEditor
               hass: this.hass,
               language: this._language,
               config: this._config,
-              onValueChanged: this._valueChanged,
+              onValueChanged: this._valueChanged.bind(this),
             })}
             ${renderHapticsField({
               hass: this.hass,
               language: this._language,
               config: this._config,
-              onValueChanged: this._valueChanged,
+              onValueChanged: this._valueChanged.bind(this),
             })}
             ${renderRadiusCornerFields({
               hass: this.hass,

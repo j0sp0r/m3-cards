@@ -1214,7 +1214,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         height: ${TODO_CHECK_SIZE}px;
         box-sizing: border-box;
         border-radius: ${TODO_CHECK_RADIUS_OPEN}px;
-        border: 2px solid rgba(255, 255, 255, 0.35);
+        border: 2px solid color-mix(in srgb, var(--primary-text-color) 45%, transparent);
         display: flex;
         align-items: center;
         justify-content: center;

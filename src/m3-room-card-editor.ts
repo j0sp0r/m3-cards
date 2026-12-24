@@ -682,6 +682,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       tap_action: "editor_tap_action",
       icon_tap_action: "editor_icon_tap_action",
       only_entities: "editor_room_only_entities",
+      extra_sensors: "editor_room_extra_sensors",
       detail_path: "editor_room_detail_path",
       mode: "editor_room_mode",
       cards_columns: "editor_room_cards_columns",

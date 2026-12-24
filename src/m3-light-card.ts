@@ -1320,7 +1320,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
         width: ${LIGHT_PALETTE_SWATCH_SIZE}px;
         height: ${LIGHT_PALETTE_SWATCH_SIZE}px;
         border-radius: 50%;
-        border: 2px solid rgba(255, 255, 255, 0.4);
+        border: 2px solid color-mix(in srgb, var(--primary-text-color) 25%, transparent);
         cursor: pointer;
         padding: 0;
       }

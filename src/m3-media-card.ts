@@ -3,7 +3,7 @@ import { spring } from "./shared/motion";
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { CardFold } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
-import { stateFill, stateRadius } from "./shared/state-shape";
+import { stateFill, stateFillInk, stateRadius } from "./shared/state-shape";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
 import { sliderPointer, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
@@ -99,7 +99,7 @@ import {
   DETAIL_SHEET_SCROLL_FADE,
 } from "./const";
 import { DragThrottle } from "./shared/drag-throttle";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, foregroundVars } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, foregroundVars, inkOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
@@ -1560,6 +1560,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     // The glyph sits on this well, not on the card, so its contrast has to be
     // measured against the well.
     const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.container);
+    // On the card filled with the accent, the accent itself is not seen: 3:1
+    // for bars and buttons, 4.5:1 for text.
+    const solid = stateFillInk(this, this._config, playing, accentColor, 3) ?? accentColor;
+    const onFill = stateFillInk(this, this._config, playing, accentColor);
     const cssVars = buildCssVars({
       "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
       "m3p-icon-bg": iconWellCss,
@@ -1568,8 +1572,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       "mc-chip-fg": foregroundOn(accentColor, iconWellCss, 4.5, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
-      "mc-accent": accentColor,
-      ...(isExpressiveSlider(this._volumeStyle) ? expressiveSliderColors(this, accentColor) : {}),
+      "mc-accent": solid,
+      "mc-ink": inkOn(solid, this),
+      ...(isExpressiveSlider(this._volumeStyle) ? expressiveSliderColors(this, solid) : {}),
       "m3p-power-btn-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.low),
       "m3p-artwork-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.container),
       "m3p-transport-btn-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.subtle),
@@ -1581,6 +1586,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         "m3p-icon-color": accentColor,
         "mc-accent": accentColor,
       }),
+      ...(onFill ? { "mc-accent-fg": onFill } : {}),
     });
 
     return html`
@@ -3025,7 +3031,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         border: 0;
         border-radius: 11px;
         background: var(--mc-accent);
-        color: #1c1c1c;
+        color: var(--mc-ink, #1c1c1c);
         font: inherit;
         font-size: 12px;
         font-weight: 700;
@@ -3049,7 +3055,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         gap: 1px;
         background: var(--mc-accent);
-        color: #1c1c1c;
+        color: var(--mc-ink, #1c1c1c);
       }
       .more-players ha-icon {
         --mdc-icon-size: 12px;
@@ -3625,7 +3631,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         /* Dark ink on a filled accent, same value as todo/time/counter — the
            suite's accents are all light pastels, so a fixed dark glyph is
            readable in either theme where white would not be. */
-        color: #1c1c1c;
+        color: var(--mc-ink, #1c1c1c);
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -3750,7 +3756,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         background: var(--mc-accent);
         border-color: transparent;
         border-radius: 12px;
-        color: #1c1c1c;
+        color: var(--mc-ink, #1c1c1c);
       }
       .round-btn:focus-visible,
       m3-cassette:focus-visible {
@@ -3805,7 +3811,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
          same pairing as the play button. */
       .pill-toggle.active {
         background: var(--mc-accent);
-        color: #1c1c1c;
+        color: var(--mc-ink, #1c1c1c);
       }
 
       .volume-row {
@@ -4021,7 +4027,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       .browse-tab.active {
         border-radius: ${MEDIA_BROWSE_TAB_RADIUS_ACTIVE}px;
         background: var(--mc-accent);
-        color: #1c1c1c;
+        color: var(--mc-ink, #1c1c1c);
       }
 
       .browse-crumbs {

@@ -317,7 +317,10 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         this._shutoffSent = { at: Date.now(), changed };
         this._armShutoff = false;
       })
-      .catch(() => undefined);
+      // Refused: back to the first question, not stuck on "Sure?".
+      .catch(() => {
+        this._armShutoff = false;
+      });
   }
 
   /**

@@ -249,7 +249,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
               hass: this.hass,
               language: this._language,
               config: this._config,
-              onValueChanged: this._valueChanged,
+              onValueChanged: this._valueChanged.bind(this),
             })}
           </div>
         </ha-expansion-panel>
@@ -304,7 +304,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
               </ha-expansion-panel>
             `
           : nothing}
-        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged })}
+        ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
       </div>
     `;
   }

@@ -377,7 +377,8 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
     if (this._armGuard.tooSoon) return;
     if (this._confirmTimer) window.clearTimeout(this._confirmTimer);
     this._confirming = undefined;
-    this.hass.callService("update", "install", {}, { entity_id: row.entity });
+    // Home Assistant says so itself when it refuses.
+    void Promise.resolve(this.hass.callService("update", "install", {}, { entity_id: row.entity })).catch(() => undefined);
   }
 
   // HA's own more-info dialog renders release_summary and release_url, so the

@@ -117,6 +117,7 @@ export abstract class M3SheetBase extends LitElement {
       prepare?.();
       const reopening = dialog.open;
       if (!reopening) dialog.showModal();
+      this._holdPage(true);
       // Also when reopened while sliding out: closing took the entry away.
       this.opened();
       this._openedAt = Date.now();
@@ -138,6 +139,26 @@ export abstract class M3SheetBase extends LitElement {
   }
 
   /**
+   * The page behind an open sheet stays where it is: scrolled from the
+   * backdrop, it moved and jumped back as the sheet closed. On the window, not
+   * the dialog: the backdrop lies outside the dialog's box, and the browser
+   * scrolls without asking where no listener is known to be. Only while open,
+   * as a listener that can stop a scroll makes every scroll wait for it.
+   */
+  private _holdPage(on: boolean): void {
+    for (const type of ["wheel", "touchmove"]) {
+      if (on) window.addEventListener(type, this._onPageScroll, { passive: false, capture: true });
+      else window.removeEventListener(type, this._onPageScroll, { capture: true });
+    }
+  }
+
+  private _onPageScroll = (e: Event): void => {
+    // A pinch stays the browser's.
+    const zooming = (e as WheelEvent).ctrlKey || ((e as TouchEvent).touches?.length ?? 0) > 1;
+    if (e.composedPath()[0] === this._dialog && e.cancelable && !zooming) e.preventDefault();
+  };
+
+  /**
    * Slides out, then closes. `immediate` skips the animation (card removed).
    * The promise resolves once the history is put back, which is when it is
    * safe to open another dialog.
@@ -153,6 +174,7 @@ export abstract class M3SheetBase extends LitElement {
     const done = () => {
       this._closing = false;
       if (dialog.open) dialog.close();
+      this._holdPage(false);
       this.closed();
     };
     if (immediate || this._still()) {
@@ -205,6 +227,7 @@ export abstract class M3SheetBase extends LitElement {
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     window.clearTimeout(this._closeTimer);
+    this._holdPage(false);
     void this.leaveHistory(false);
     this._detach.forEach((off) => off());
     this._detach = [];

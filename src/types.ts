@@ -2234,6 +2234,8 @@ export interface M3AquariumCardConfig extends NotifyConfigBase, DetailModeConfig
   cleaning_interval_entity?: string;
   cleaning_notify_service?: string[];
   cleaning_notify_time?: string;
+  cleaning_notify_title?: string;
+  cleaning_notify_message?: string;
   /** Holds the last feeding: an input_datetime (date and time) or an input_button. */
   feeding_entity?: string;
   /** Not fed by then counts as overdue; also when the reminder goes out. */

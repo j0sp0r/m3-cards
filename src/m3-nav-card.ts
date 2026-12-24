@@ -88,6 +88,7 @@ import {
   NAV_MARKER_STRETCH_MS,
   NAV_MARKER_STRETCH_REACH,
   NAV_HANDOFF_MAX_MS,
+  NAV_REPEAT_MS,
   NAV_SELF_NAV_MS,
   NAV_ARRIVAL_QUIET_MS,
   SWIPE_GOING_PX,
@@ -808,6 +809,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       this._startObserving();
       this._measureDock();
       this._watchArrival();
+      this._syncPopupListeners();
       // Attached in edit mode too; the gesture asks about edit mode itself.
       if (this._variant === "sheet") this._attachGesture();
     });
@@ -851,6 +853,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     window.clearTimeout(this._submenuLeaveTimer);
     this._submenuLeaving = undefined;
     this._closeActionMenu();
+    this._syncPopupListeners();
     this._detachGesture();
     connectedSheets.delete(this);
     this._swipe = undefined;
@@ -1450,6 +1453,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    this._syncPopupListeners();
     this._measureReserve();
     this._animateProgress();
     this._scrollMiniTitle();
@@ -1545,10 +1549,10 @@ export class M3NavCard extends LitElement implements LovelaceCard {
 
   private get _position(): NavPosition {
     // A header means the top and a footer means the bottom; `position` only has
-    // something to decide for the detached variants.
-    const explicit = this._layout.position;
-    if (explicit) return explicit;
-    return this._variant === "header" ? "top" : "bottom";
+    // something to decide for the others — a header told to go to the bottom
+    // was docked nowhere at all.
+    if (this._variant === "header") return "top";
+    return this._layout.position ?? "bottom";
   }
 
   /**
@@ -1572,6 +1576,9 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     return this._config?.page_transition ?? "none";
   }
 
+  /** The page the last tap set off for. */
+  private _going?: { path: string; at: number };
+
   /**
    * Runs an action, cross-fading the whole page when it is a navigation.
    *
@@ -1583,6 +1590,22 @@ export class M3NavCard extends LitElement implements LovelaceCard {
    * toggled would be nonsense.
    */
   private _dispatch(action: HaActionConfig | undefined, entityId?: string): void {
+    if (action?.action === "navigate" && action.navigation_path) {
+      // The page that is open, or on its way: once more would only put it into
+      // the history again, and Back would seem to do nothing.
+      const now = performance.now();
+      const going = this._going;
+      if (
+        new URL(action.navigation_path, location.href).href === location.href ||
+        (going?.path === action.navigation_path && now - going.at < NAV_REPEAT_MS)
+      ) {
+        this._closeSubmenu();
+        this._closeActionMenu();
+        if (this._config?.collapse_on_navigate !== false && this._sheetOpen) this._setSheetOpen(false);
+        return;
+      }
+      this._going = { path: action.navigation_path, at: now };
+    }
     const run = (): void => {
       if (action?.action === "navigate") selfNavAt = performance.now();
       handleAction(this, this.hass, action, entityId);
@@ -1606,6 +1629,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       !shouldAnimate(this._config?.animation) ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
+      // The page changes in one frame; the pill still travels there.
+      if (action?.action === "navigate") this._handOverMarker();
       run();
       return;
     }
@@ -2149,17 +2174,26 @@ export class M3NavCard extends LitElement implements LovelaceCard {
    * in turn, which would have let one close cancel the other's listeners.
    */
   private _syncPopupListeners(): void {
-    const wanted = this._submenuFor !== undefined || this._actionMenuOpen;
+    const open = this._submenuFor !== undefined || this._actionMenuOpen || (this._sheetOpen && this._variant === "sheet" && !this._editing);
+    const wanted = this.isConnected && open;
     if (wanted === this._popupListening) return;
     this._popupListening = wanted;
     if (wanted) {
       document.addEventListener("click", this._onDocumentClick, true);
       document.addEventListener("keydown", this._onDocumentKey);
+      window.addEventListener("scroll", this._onPopupScroll, { passive: true, capture: true });
     } else {
       document.removeEventListener("click", this._onDocumentClick, true);
       document.removeEventListener("keydown", this._onDocumentKey);
+      window.removeEventListener("scroll", this._onPopupScroll, { capture: true });
     }
   }
+
+  /** A segmented bar scrolls with the page; its submenu would stay behind. */
+  private _onPopupScroll = (e: Event): void => {
+    if (this._variant !== "segmented" || e.composedPath().includes(this)) return;
+    this._closeSubmenu();
+  };
 
   private _popupListening = false;
 
@@ -2173,7 +2207,13 @@ export class M3NavCard extends LitElement implements LovelaceCard {
 
   private _onDocumentKey = (e: KeyboardEvent): void => {
     if (e.key === "Escape") {
+      // A sheet over the page takes the key itself.
+      if (e.composedPath().some((n) => n instanceof HTMLDialogElement)) return;
       e.stopPropagation();
+      if (this._submenuFor === undefined && !this._actionMenuOpen) {
+        this._setSheetOpen(false);
+        return;
+      }
       // The focus goes back to what opened the menu; left on an entry of it,
       // it would be lost with the entry.
       const focused = this.shadowRoot?.activeElement;
@@ -2317,6 +2357,20 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       if (name) icon.querySelector("ha-icon")?.setAttribute("icon", name);
       icon.querySelectorAll(".badge").forEach((n) => n.remove());
       will.prepend(icon);
+    }
+    // The same for a label only the active entry has: without it the pill was
+    // sent to a place too narrow for it, and jumped to its width on arrival.
+    const label = was.querySelector<HTMLElement>(":scope > .label");
+    if (!visibleFor(this._labelVisibility, false)) label?.remove();
+    const text = this._resolvedItems.find((i) => i.index === to)?.name;
+    if (text && visibleFor(this._labelVisibility, true) && !will.querySelector(":scope > .label")) {
+      const name = document.createElement("span");
+      name.className = "label";
+      name.dataset.text = text;
+      name.textContent = text;
+      const glyphNow = will.querySelector(":scope > .glyph");
+      if (glyphNow) glyphNow.after(name);
+      else will.prepend(name);
     }
     for (const node of [was, will]) {
       const hasGlyph = !!node.querySelector(":scope > .glyph");
@@ -2630,6 +2684,9 @@ export class M3NavCard extends LitElement implements LovelaceCard {
   }
 
   private _syncBarOverflow(): void {
+    // Not mid-swipe: the pill-ink copies stick out of their entries, and a bar
+    // that then counts as too wide stops answering the finger that is on it.
+    if (this._swipe || this._swipeInk) return;
     const bar = this.renderRoot.querySelector<HTMLElement>(".bar");
     if (!bar) return;
     const overflows = bar.scrollWidth - bar.clientWidth > 1;
@@ -3565,7 +3622,9 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       NAV_FLOAT_INSET,
       Math.min(rawLeft, viewport - width - NAV_FLOAT_INSET),
     );
-    const fromTop = this._position === "top";
+    // Away from the nearer edge. A docked bar is always at one; a segmented one
+    // stands in the page, and at its top the menu opened off the screen.
+    const fromTop = anchor ? anchor.top + anchor.height / 2 < window.innerHeight / 2 : this._position === "top";
     const vertical = fromTop
       ? `top: ${(anchor?.bottom ?? 0) + NAV_SUBMENU_PADDING}px;`
       : `bottom: ${window.innerHeight - (anchor?.top ?? 0) + NAV_SUBMENU_PADDING}px;`;
@@ -3822,11 +3881,13 @@ export class M3NavCard extends LitElement implements LovelaceCard {
         ></div>`
       : nothing;
 
+    const away = this._autoHidden && !this._actionMenuOpen && !this._sheetOpen && this._submenuFor === undefined ? "auto-hidden" : "";
+    // The outermost box goes, or what stands beside or around the bar stays.
+    const framed = bubble !== nothing || (this._variant === "sheet" && this._sheetHasContent);
+
     const bar = html`
       <nav
-        class="bar ${container} ${widthClass} ${this._autoHidden
-          ? "auto-hidden"
-          : ""} ${animated ? "" : "no-animations"} ${
+        class="bar ${container} ${widthClass} ${framed ? "" : away} ${animated ? "" : "no-animations"} ${
           this._settling ? "settling" : ""
         } ${this._swipeEnabled ? "swipeable" : ""} ${this._barScrollLocked ? "scroll-locked" : ""} ${
           this._swipeInk ? "swipe-inked" : ""
@@ -3852,7 +3913,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     const barRow =
       bubble === nothing
         ? bar
-        : html`<div class="bar-row" style=${cssVars}>${bar}${bubble}</div>`;
+        : html`<div class="bar-row ${away}" style=${cssVars}>${bar}${bubble}</div>`;
 
     // Not in edit mode: there the drawer is held open so it can be configured,
     // and a surface over the page would sit between the editor and the card it
@@ -3871,7 +3932,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
         ? html`
             ${sheetScrim}
             <div
-              class="sheet ${container} ${widthClass} ${
+              class="sheet ${container} ${widthClass} ${away} ${
                 this._sheetOpen || this._sheetFraction > 0 ? "sheet-open" : "sheet-shut"
               } ${animated ? "" : "no-animations"}"
               style=${`${cssVars} ${freeStyles}`}
@@ -3889,12 +3950,16 @@ export class M3NavCard extends LitElement implements LovelaceCard {
           @click=${() => this._closeActionMenu()}
         ></div>`
       : nothing;
+    const submenuScrim =
+      this._submenuFor !== undefined
+        ? html`<div class="scrim clear open" @click=${() => this._closeSubmenu()}></div>`
+        : nothing;
 
     const mini = this._renderMediaBar(cssVars, container, animated);
     const docked = this._position === "top" ? html`${body}${mini}` : html`${mini}${body}`;
 
     if (!this._editing)
-      return html`${scrim}<div class="dock">${docked}</div>${this._renderSubmenu()}${this._renderRemoteSheet()}`;
+      return html`${scrim}${submenuScrim}<div class="dock">${docked}</div>${this._renderSubmenu()}${this._renderRemoteSheet()}`;
 
     // In the editor the bar is drawn in the flow, and a bar in the flow is a
     // thin strip with a lot of empty space in it — which reads as an empty
@@ -4358,7 +4423,9 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       tvApp(stateObj)?.icon ?? (stateObj.attributes.device_class === "tv" ? "mdi:television-play" : "mdi:music-note");
     return html`
       <div
-        class="mini ${container} ${this._autoHidden ? "auto-hidden" : ""} ${animated ? "" : "no-animations"}"
+        class="mini ${container} ${
+          this._autoHidden && !this._actionMenuOpen && !this._sheetOpen && this._submenuFor === undefined ? "auto-hidden" : ""
+        } ${animated ? "" : "no-animations"}"
         style=${cssVars}
         role="button"
         tabindex="0"
@@ -4700,6 +4767,12 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       padding: 0 10px;
     }
 
+    /* An icon has its room in the pill's box already; with both, five icons
+       were wider than a phone. */
+    :host([marker="glyph"]) .bar.fit .item.icons-only {
+      padding: 0;
+    }
+
     /* Entries that keep their width can add up to more than the screen, so the
        bar scrolls rather than clipping the last one off the edge. */
     :host([variant]) .bar.fit {
@@ -4781,12 +4854,18 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       gap: calc(${NAV_SEGMENT_PADDING}px * var(--nav-scale, 1));
     }
 
-    .bar.auto-hidden {
-      transform: translateY(calc(100% + ${NAV_FLOAT_INSET}px));
+    /* Its own height, the distance it keeps to the edge, and the phone's own
+       strip below that. */
+    .bar.auto-hidden,
+    .bar-row.auto-hidden,
+    .sheet.auto-hidden {
+      transform: translateY(calc(100% + var(--nav-edge, ${NAV_FLOAT_INSET}px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 4px));
     }
 
-    :host([edge="top"]) .bar.auto-hidden {
-      transform: translateY(calc(-100% - ${NAV_FLOAT_INSET}px));
+    :host([edge="top"]) .bar.auto-hidden,
+    :host([edge="top"]) .bar-row.auto-hidden,
+    :host([edge="top"]) .sheet.auto-hidden {
+      transform: translateY(calc(-100% - var(--nav-edge, ${NAV_FLOAT_INSET}px) - var(--nav-safe-top, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) - 4px));
     }
 
     .item {
@@ -4816,7 +4895,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
        wide screen would light up a third of it for one page. */
     :host([variant="segmented"]) .item,
     :host([variant="header"]) .item {
-      flex: 0 1 auto;
+      flex: 0 0 auto;
       flex-direction: row;
       gap: 8px;
       padding: 0 14px;
@@ -5130,13 +5209,13 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     }
 
     .mini.auto-hidden {
-      transform: translateY(calc(100% + ${NAV_BAR_HEIGHT + 2 * NAV_FLOAT_INSET}px));
+      transform: translateY(calc(100% + ${NAV_BAR_HEIGHT + 2 * NAV_FLOAT_INSET}px + var(--nav-edge, ${NAV_FLOAT_INSET}px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))));
       opacity: 0;
       pointer-events: none;
     }
 
     :host([edge="top"]) .mini.auto-hidden {
-      transform: translateY(calc(-100% - ${NAV_BAR_HEIGHT + 2 * NAV_FLOAT_INSET}px));
+      transform: translateY(calc(-100% - ${NAV_BAR_HEIGHT + 2 * NAV_FLOAT_INSET}px - var(--nav-edge, ${NAV_FLOAT_INSET}px) - var(--nav-safe-top, var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))));
     }
 
     /* Closing the sheet hands focus back to whatever was tapped, the title
@@ -5391,6 +5470,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
 
     .bar-row {
       pointer-events: auto;
+      transition: transform ${unsafeCSS(NAV_AUTOHIDE_MS)}ms ${EASING};
       display: flex;
       align-items: stretch;
       justify-content: center;
@@ -5557,6 +5637,18 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     .scrim.open {
       opacity: 1;
       visibility: visible;
+      /* The host lets taps through; without this the one that closes the menu
+         also pressed the card underneath. */
+      pointer-events: auto;
+    }
+
+    .scrim.clear {
+      background: none;
+    }
+
+    /* Over cards placed after the bar's own slot, too. */
+    :host(:not([variant="segmented"])) .scrim {
+      z-index: 1;
     }
 
     .scrim.no-animations,
@@ -5670,13 +5762,25 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       margin-right: auto;
     }
 
+    /* The sheet keeps the distance to the screen's edges; the bar inside it has
+       the sheet's whole width. */
+    :host([variant="sheet"]) .sheet .bar.fit {
+      max-width: 100%;
+    }
+
+    :host([variant="sheet"]) .sheet.fit {
+      max-width: calc(100% - 2 * var(--nav-edge, ${NAV_FLOAT_INSET}px));
+    }
+
     .sheet .sheet-panel {
       width: 0;
       min-width: 100%;
     }
 
     .sheet {
-      transition: width ${unsafeCSS(NAV_SHEET_SETTLE_MS)}ms ${EASING};
+      transition:
+        width ${unsafeCSS(NAV_SHEET_SETTLE_MS)}ms ${EASING},
+        transform ${unsafeCSS(NAV_AUTOHIDE_MS)}ms ${EASING};
     }
 
     .no-animations .sheet,
@@ -6135,6 +6239,15 @@ export class M3NavCard extends LitElement implements LovelaceCard {
        drag is the card's. */
     .bar.swipeable {
       touch-action: pan-y;
+    }
+
+    /* Pulled up, the bar opens its drawer: the page must not take the finger. */
+    :host([variant="sheet"]) .sheet .bar {
+      touch-action: pan-x;
+    }
+
+    :host([variant="sheet"]) .sheet .bar.swipeable {
+      touch-action: none;
     }
 
     /* bar_scroll: false — still scrolled by the card to keep the active entry

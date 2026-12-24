@@ -752,6 +752,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       /* The others' labels fade and fold away rather than vanish. */
       .buttons.asking .btn:not(.confirming) .btn-label {
         max-width: 0;
+        max-height: 0;
         opacity: 0;
       }
       .buttons.asking:not(.small) .btn:not(.confirming) {
@@ -799,11 +800,13 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
       .btn-label {
         max-width: 240px;
+        max-height: 24px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
         transition:
           max-width 320ms ${EASING},
+          max-height 320ms ${EASING},
           opacity 200ms ${EASING};
       }
 

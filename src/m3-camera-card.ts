@@ -692,9 +692,16 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   /** Never without a tap: the door only opens from its button, after the question unless it is turned off. */
+  /** Whether what opens this door does not answer: a slide or a tap would do nothing. */
+  private _doorGone(door: CameraDoor): boolean {
+    const action = door.tap_action as { target?: { entity_id?: string | string[] }; data?: { entity_id?: string | string[] } } | undefined;
+    const ids = [action?.target?.entity_id ?? action?.data?.entity_id ?? []].flat();
+    return ids.length > 0 && ids.every((id) => this.hass?.states[id]?.state === "unavailable");
+  }
+
   private _requestDoor(door: CameraDoor): void {
     const cam = this._camera;
-    if (!cam) return;
+    if (!cam || this._doorGone(door)) return;
     const open = () => void this._openDoor(door);
     // A slide is its own question. Where it cannot be slid — the keyboard,
     // reduced motion — the button asks whatever `confirmation` says.
@@ -793,17 +800,24 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const phase = this._doorPhase(door);
     const name = door.name ?? this._t("camera_open_door");
     const icon = this._doorIcon(door, phase);
-    const label = phase === "open" ? this._doorOpenedLabel(door) : phase === "opening" ? this._t("camera_door_opening") : name;
+    const gone = this._doorGone(door);
+    const label = gone
+      ? `${name} · ${this._t("occupancy_unavailable")}`
+      : phase === "open"
+        ? this._doorOpenedLabel(door)
+        : phase === "opening"
+          ? this._t("camera_door_opening")
+          : name;
     const closing = phase === "locked" && this._doorClosing === door.key;
     // While open on a timer, a fill drains over the time that is left.
     const left = this._doorLeft(door, phase);
     return html`<button
-      class="${variant} door-button ${phase} ${closing ? "closing" : ""} ${left ? "timed" : ""} ${extra}"
+      class="${variant} door-button ${phase} ${gone ? "gone" : ""} ${closing ? "closing" : ""} ${left ? "timed" : ""} ${extra}"
       style=${left ? `--door-left: ${left}ms;` : nothing}
       aria-label=${label}
       title=${variant === "round" ? label : nothing}
       aria-busy=${phase === "opening" ? "true" : "false"}
-      aria-disabled=${phase === "locked" ? "false" : "true"}
+      aria-disabled=${phase === "locked" && !gone ? "false" : "true"}
       @click=${() => {
         if (phase === "locked") this._requestDoor(door);
       }}
@@ -842,16 +856,22 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const closing = phase === "locked" && this._doorClosing === door.key;
     const left = this._doorLeft(door, phase);
     const icon = this._doorIcon(door, phase);
-    const label =
-      phase === "open" ? this._doorOpenedLabel(door) : phase === "opening" ? this._t("camera_door_opening") : door.name ?? this._t("camera_door_slide");
+    const gone = this._doorGone(door);
+    const label = gone
+      ? `${door.name ?? this._t("camera_open_door")} · ${this._t("occupancy_unavailable")}`
+      : phase === "open"
+        ? this._doorOpenedLabel(door)
+        : phase === "opening"
+          ? this._t("camera_door_opening")
+          : door.name ?? this._t("camera_door_slide");
     const handleStyle = drag ? `left: ${CAMERA_SLIDE_PAD + drag.travel * drag.progress}px;` : "";
     return html`<div
-      class="door-slide ${phase} ${drag ? "dragging" : ""} ${closing ? "closing" : ""} ${left ? "timed" : ""} ${this._slideNudge === door.key ? "nudge" : ""}"
+      class="door-slide ${phase} ${gone ? "gone" : ""} ${drag ? "dragging" : ""} ${closing ? "closing" : ""} ${left ? "timed" : ""} ${this._slideNudge === door.key ? "nudge" : ""}"
       role="button"
       tabindex=${phase === "locked" ? "0" : "-1"}
       aria-label=${label}
       aria-busy=${phase === "opening" ? "true" : "false"}
-      aria-disabled=${phase === "locked" ? "false" : "true"}
+      aria-disabled=${phase === "locked" && !gone ? "false" : "true"}
       style=${`--p: ${p};${left ? ` --door-left: ${left}ms;` : ""}`}
       @keydown=${(e: KeyboardEvent) => {
         if ((e.key !== " " && e.key !== "Enter") || phase !== "locked") return;
@@ -863,7 +883,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       <div
         class="swiper slide-handle"
         style=${handleStyle}
-        @pointerdown=${(e: PointerEvent) => this._slideStart(e, door, phase === "locked")}
+        @pointerdown=${(e: PointerEvent) => this._slideStart(e, door, phase === "locked" && !gone)}
         @pointermove=${this._slideMove}
         @pointerup=${(e: PointerEvent) => this._slideEnd(e, door, false)}
         @pointercancel=${(e: PointerEvent) => this._slideEnd(e, door, true)}
@@ -2909,6 +2929,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       .door-button.opening,
       .door-button.open {
         border-radius: 16px;
+        cursor: default;
+      }
+      /* The lock does not answer. */
+      .door-button.gone,
+      .door-slide.gone {
+        opacity: 0.45;
         cursor: default;
       }
       .door-button.opening::before {

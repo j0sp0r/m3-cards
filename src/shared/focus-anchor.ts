@@ -87,7 +87,18 @@ export function anchorTarget(card: HTMLElement): HTMLElement {
   if (!remembered) return card;
   if (Date.now() - remembered.at > POINTER_MEMORY_MS) return card;
   if (!remembered.el.isConnected || !isInside(card, remembered.el)) return card;
-  return remembered.el;
+  return focusableAt(card, remembered.el) ?? remembered.el;
+}
+
+/** The control the finger hit: it takes the focus, and its ring, as a whole —
+ *  not the word inside it that the pointer happened to be on. */
+function focusableAt(card: Node, el: Node): HTMLElement | undefined {
+  let current: Node | null = el;
+  while (current && current !== card) {
+    if ((current as HTMLElement).tabIndex >= 0) return current as HTMLElement;
+    current = current.parentNode ?? (current as ShadowRoot).host ?? null;
+  }
+  return undefined;
 }
 
 /** Records a pointer for `anchorTarget`. Exported for the tests. */
