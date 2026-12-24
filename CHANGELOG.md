@@ -404,6 +404,31 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Times follow the profile's 12/24-hour setting** in the camera and
   doorbell, multi-graph, aquarium, tariff, check-in and network cards, which
   went by the language.
+- **Energy cards: wrong numbers.** The energy card reads meters in Wh and MWh
+  and labels everything in kWh; the power list converts sensors in kW; the
+  dynamic tariff takes the current price from the quarter hour rather than the
+  hour's mean; the tariff and energy usage cards name the right days after the
+  clocks change; `top_consumers` with `unit_mode: cost` finds the prices of the
+  energy dashboard without `price_source`.
+- **Energy flow card** — a grid that charges the battery is drawn as that; a
+  sensor without a value shows "–" rather than 0, and no self-sufficiency is
+  worked out from it; the solar label no longer sits under the line.
+- **Cost card** — paging twice in a row lands on the right month, past periods
+  are compared too, the forecast shows its amount, and a year counts by month.
+- **Tariff card on a light theme** — the dearest tariff's bars and the current
+  tariff's icon are no longer near-white on white. The cost card's budget chip
+  is readable there as well.
+- **Charts** — tooltips stay inside the card and the labels of an axis no
+  longer run into each other: energy, energy usage, tariff, dynamic tariff,
+  cost, detail and multi graph card. Two sensors in one room go by their own
+  names in the multi graph.
+- **Detail card** — a second curve is drawn only when it covers the same span,
+  and its axis lines up with the plot.
+- **Progress card** — `detecting_load` counts as preparing, as documented, and
+  the text on `active_fill` is readable on a light theme.
+- **Half-width cards, energy** — energy, energy usage, tariff, dynamic tariff,
+  cost, top consumers, power list, power summary, solar battery, battery,
+  supply, gauge, multi graph and detail card fit half a phone's width.
 
 ## [2.20.0] – 2026-12-19
 

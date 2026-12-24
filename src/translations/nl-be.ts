@@ -701,6 +701,8 @@ const nlBe: CustomTranslations = {
   cost_chip_less: "{value} % minder dan vorige periode",
   cost_budget_percent: "{value} % van budget",
   cost_avg_per_day: "Gem. {value} / dag",
+  cost_avg_per_month: "Gem. {value} / maand",
+  cost_forecast_amount: "Prognose {value}",
   cost_tariff_label: "Eenheidsprijs",
   editor_cost_price_section: "Prijs",
   editor_cost_price_source: "Prijsbron",

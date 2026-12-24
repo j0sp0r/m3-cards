@@ -713,6 +713,8 @@ const ptPt: CustomTranslations = {
   cost_chip_less: "{value}% inferior ao período anterior",
   cost_budget_percent: "{value}% do orçamento",
   cost_avg_per_day: "Média {value}/ dia",
+  cost_avg_per_month: "Média {value} / mês",
+  cost_forecast_amount: "Previsão {value}",
   cost_tariff_label: "Preço unitário",
   editor_cost_price_section: "Preço",
   editor_cost_price_source: "Fonte de preço",

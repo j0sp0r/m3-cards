@@ -832,6 +832,40 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
           background: var(--ha-card-background, var(--card-background-color));
         }
       }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .m3-header {
+          flex-wrap: wrap;
+          row-gap: 6px;
+        }
+        .card-inner .m3-header .m3-text-block {
+          flex: 1 1 calc(100% - 56px);
+        }
+        .card-inner .m3-header > .total-value, .card-inner .m3-fold-right {
+          flex: 1 1 100%;
+        }
+        .card-inner .m3-fold-right .total-value {
+          flex: 1;
+        }
+        .card-inner .total-value {
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+          text-align: left;
+        }
+        .card-inner .row .icon-squircle {
+          display: none;
+        }
+        .card-inner .row-percent {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
       `,
   ];
 }

@@ -1413,6 +1413,62 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
           margin: 0 1px;
         }
       }
+
+      /* Half a phone's width. */
+      .card-inner:not(.compact) {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .header {
+          flex-wrap: wrap;
+          row-gap: 8px;
+        }
+        .card-inner .header .text {
+          flex: 1 1 calc(100% - 56px);
+        }
+        .card-inner .hero {
+          flex-wrap: wrap;
+        }
+        .card-inner .forecast {
+          text-align: start;
+          flex: 1 1 100%;
+        }
+        .card-inner .flow-tile {
+          padding: 8px 6px;
+        }
+        .card-inner .tile-value {
+          font-size: 13px;
+        }
+        .card-inner .tile-unit {
+          display: block;
+          margin-left: 0;
+        }
+        .card-inner .column-value {
+          font-size: 11px;
+          line-height: 1.15;
+          white-space: normal;
+        }
+        /* At the ends of the bar rather than under their marks. */
+        .card-inner .bar-label {
+          left: 0 !important;
+          transform: none !important;
+        }
+        .card-inner .bar-label.end {
+          left: auto !important;
+          right: 0 !important;
+        }
+      }
+      /* The slim row keeps the state's icon and gives its words to the name. */
+      .card-inner.compact.row {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner.compact.row .phase-pill {
+          padding: 0 7px;
+          gap: 0;
+          font-size: 0;
+        }
+      }
     `,
   ];
 }

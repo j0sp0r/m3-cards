@@ -716,6 +716,8 @@ const pl: CustomTranslations = {
   cost_chip_less: "o {value} % mniej niż w poprzednim okresie",
   cost_budget_percent: "{value} % budżetu",
   cost_avg_per_day: "Średnio {value} / dzień",
+  cost_avg_per_month: "Śr. {value} / mies.",
+  cost_forecast_amount: "Prognoza {value}",
   cost_tariff_label: "Cena jednostkowa",
   editor_cost_price_section: "Cena",
   editor_cost_price_source: "Źródło ceny",

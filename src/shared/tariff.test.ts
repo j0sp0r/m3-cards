@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parseColor, relativeLuminance } from "./contrast";
 import { activeFromSchedule, savingsPercent, sharesOf, tariffFromState, tariffTones } from "./tariff";
 
 const HPHC = [
@@ -61,8 +62,20 @@ describe("prices and tones", () => {
 
   it("gives the dearest tariff the lightest tone", () => {
     const tones = tariffTones("#6ba7dc", [0.18, 0.25, 0.3]);
-    expect(tones[2]).toContain("white");
-    expect(tones[0]).toContain("black");
+    const lum = tones.map((t) => relativeLuminance(parseColor(t)!));
+    expect(lum[2]).toBeGreaterThan(lum[1]);
+    expect(lum[1]).toBeGreaterThan(lum[0]);
+  });
+
+  it("goes no lighter than the base on a light ground", () => {
+    const tones = tariffTones("#2f7ab8", [0.18, 0.25, 0.3], true);
+    expect(tones[2]).toBe("#2f7ab8");
+    const lum = tones.map((t) => relativeLuminance(parseColor(t)!));
+    expect(lum[1]).toBeGreaterThan(lum[0]);
+  });
+
+  it("mixes in CSS what it cannot read", () => {
+    expect(tariffTones("var(--primary-color)", [0.18, 0.3])[1]).toContain("white");
   });
 
   it("splits shares that add up to 100", () => {

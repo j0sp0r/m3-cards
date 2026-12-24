@@ -325,6 +325,12 @@ export function tintOn(
   return out;
 }
 
+/** Whether the card stands on a light ground. */
+export function onLightSurface(host: HTMLElement | undefined): boolean {
+  const surface = parseColor(surfaceOf(host));
+  return !!surface && relativeLuminance(surface) > 0.5;
+}
+
 /**
  * A solid data fill — a chart bar, a progress segment — moved far enough from a
  * light surface to read as a mark rather than a wash.

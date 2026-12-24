@@ -112,7 +112,8 @@ export async function resolveEffectivePrice(
   periodStart: Date,
   periodEnd: Date,
 ): Promise<number | undefined> {
-  if (config.price_source !== "energy_dashboard") {
+  // Unset is the energy dashboard, as documented.
+  if ((config.price_source ?? "energy_dashboard") !== "energy_dashboard") {
     return resolveCurrentPrice(hass, config);
   }
   // Cost and kWh ids from one read of the energy dashboard.

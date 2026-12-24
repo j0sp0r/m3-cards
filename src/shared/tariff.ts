@@ -1,3 +1,4 @@
+import { mixColors, parseColor, toHex } from "./contrast";
 // The tariff card's model (#56): which tariff is active, until when, what it
 // saves against the dearest one, and the colour tones. Pure functions, so
 // the schedule maths can be tested across midnight without a clock.
@@ -77,12 +78,24 @@ export function savingsPercent(active: number | undefined, prices: (number | und
   return Math.round(((max - active) / max) * 100);
 }
 
+/** A hex where the colour can be read, so that ink can be measured against it. */
+function mix(base: string, percent: number, toward: "white" | "black"): string {
+  const share = Math.round(percent);
+  const rgb = parseColor(base);
+  if (rgb) return toHex(mixColors(rgb, toward === "white" ? [255, 255, 255] : [0, 0, 0], share / 100));
+  return `color-mix(in srgb, ${base} ${share}%, ${toward})`;
+}
+
 /**
  * Tones of one colour, one per tariff: the dearer, the lighter — it is the
  * same electricity, so the tariffs share a hue. Ordered by the tariffs'
  * prices; tariffs without a price keep their place in the list.
+ *
+ * On a light ground nothing goes lighter than the base: the dearest tariff
+ * came out as near-white bars on a near-white card. There the scale runs from
+ * the base down to dark.
  */
-export function tariffTones(base: string, prices: (number | undefined)[]): string[] {
+export function tariffTones(base: string, prices: (number | undefined)[], light = false): string[] {
   const n = prices.length;
   const order = prices
     .map((p, i) => ({ p: p ?? -Infinity, i }))
@@ -91,11 +104,11 @@ export function tariffTones(base: string, prices: (number | undefined)[]): strin
   order.forEach(({ i }, rank) => {
     const t = n === 1 ? 0.5 : rank / (n - 1); // 0 = dearest, 1 = cheapest
     // Dearest: base lightened toward white; cheapest: base darkened.
-    const tone =
-      t <= 0.5
-        ? `color-mix(in srgb, ${base} ${Math.round(45 + t * 2 * 55)}%, white)`
-        : `color-mix(in srgb, ${base} ${Math.round(100 - (t - 0.5) * 2 * 30)}%, black)`;
-    tones[i] = tone;
+    tones[i] = light
+      ? mix(base, 100 - (n === 1 ? 0 : t) * 50, "black")
+      : t <= 0.5
+        ? mix(base, 45 + t * 2 * 55, "white")
+        : mix(base, 100 - (t - 0.5) * 2 * 30, "black");
   });
   return tones;
 }

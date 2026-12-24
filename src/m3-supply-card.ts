@@ -564,7 +564,6 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
         </div>
 
         ${this._renderFill(entry)}
-        ${this._renderShoppingChip(entry)}
 
         <div class="actions">
           <div
@@ -610,6 +609,8 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
             <ha-icon icon="mdi:plus"></ha-icon>
           </div>
         </div>
+        <!-- Below the buttons: above, its appearing pushed them away under the finger. -->
+        ${this._renderShoppingChip(entry)}
       </div>
     `;
   }
@@ -1047,6 +1048,41 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
         }
         .step {
           background: var(--ha-card-background, var(--card-background-color));
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .hero-head {
+          flex-wrap: wrap;
+          row-gap: 4px;
+        }
+        .card-inner .hero-text {
+          flex: 1 1 calc(100% - 60px);
+        }
+        .card-inner .hero-value {
+          flex: 1 1 100%;
+          display: flex;
+          align-items: baseline;
+          gap: 8px;
+          text-align: left;
+        }
+        .card-inner .refill span {
+          display: none;
+        }
+        .card-inner .step {
+          width: 46px;
+        }
+        .card-inner .shop-chip {
+          height: auto;
+          min-height: 28px;
+          padding-block: 4px;
+        }
+        .card-inner .hero-sub {
+          white-space: normal;
         }
       }
       `,

@@ -214,6 +214,11 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
     };
   }
 
+  private _wattText(w: number): string {
+    const { number, unit } = this._formatWatts(w);
+    return `${number} ${unit}`;
+  }
+
   /**
    * A metric's value in its own unit: watts and kilowatts through the card's
    * W/kW switch, anything else (a battery's %) as it is. A battery used to
@@ -457,11 +462,11 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
                 <div class="split-legend">
                   <div class="legend-item">
                     <span class="legend-swatch" style=${`background:${segAColor};`}></span>
-                    <span>${labelA} ${Math.round(segA)} W</span>
+                    <span>${labelA} ${this._wattText(segA)}</span>
                   </div>
                   <div class="legend-item">
                     <span class="legend-swatch" style=${`background:${segBColor};`}></span>
-                    <span>${labelB} ${Math.round(segB)} W</span>
+                    <span>${labelB} ${this._wattText(segB)}</span>
                   </div>
                 </div>
               `
@@ -857,6 +862,17 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
         text-overflow: ellipsis;
         white-space: nowrap;
         color: var(--m3p-secondary-text);
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .split-legend {
+          flex-wrap: wrap;
+          gap: 2px 12px;
+        }
       }
     `,
   ];

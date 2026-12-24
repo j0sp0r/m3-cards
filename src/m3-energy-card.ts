@@ -1,3 +1,5 @@
+import { AxisLabels, TipInside } from "./shared/chart-fit";
+import { isEnergyUnit, toBase } from "./shared/energy-flow-units";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -94,6 +96,8 @@ interface BarValue {
 export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceCard {
   // collapsible: the header alone while folded (shared/card-fold.ts).
   private _fold = new CardFold(this, "m3-energy-folded", () => false);
+  protected readonly _axisLabels = new AxisLabels(this, ".labels-row", ".day-label");
+  protected readonly _tipInside = new TipInside(this, ".value-bubble");
 
   @property({ attribute: false }) public hass?: HomeAssistant;
 
@@ -121,6 +125,15 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
   private _refreshBucket?: string;
   private _lastFetchKey?: string;
   private _fetchInFlight = false;
+  /** Asked for again while an answer was under way. */
+  private _fetchAgain = false;
+
+  private _fetchDone(): void {
+    this._fetchInFlight = false;
+    if (!this._fetchAgain) return;
+    this._fetchAgain = false;
+    void this._fetchData();
+  }
   private _hasLoadedOnce = false;
   private _bubbleTimer?: number;
 
@@ -268,7 +281,11 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   private async _fetchData(): Promise<void> {
-    if (!this.hass || !this._config || this._fetchInFlight) return;
+    if (!this.hass || !this._config) return;
+    if (this._fetchInFlight) {
+      this._fetchAgain = true;
+      return;
+    }
     const mode = this._config.mode ?? "consumption";
     if (mode === "solar") {
       await this._fetchSolarData();
@@ -305,7 +322,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       console.error("m3-energy-card: failed to load energy data", e);
     } finally {
       this._loading = false;
-      this._fetchInFlight = false;
+      this._fetchDone();
       this._markLoadedOnce(barCount);
     }
   }
@@ -351,7 +368,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       console.error("m3-energy-card: failed to load monthly energy data", e);
     } finally {
       this._loading = false;
-      this._fetchInFlight = false;
+      this._fetchDone();
       this._markLoadedOnce(months);
     }
   }
@@ -412,7 +429,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       console.error("m3-energy-card: failed to load solar data", e);
     } finally {
       this._loading = false;
-      this._fetchInFlight = false;
+      this._fetchDone();
       this._markLoadedOnce(24);
     }
   }
@@ -473,10 +490,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
     if (!entity) return 0;
     const raw = parseFloat(entity.state);
     if (entity.state === "unavailable" || entity.state === "unknown" || isNaN(raw)) return 0;
-    const unit = String(entity.attributes.unit_of_measurement ?? "").toLowerCase();
-    if (unit === "wh") return raw / 1000;
-    if (unit === "mwh") return raw * 1000;
-    return raw;
+    return toBase(raw, entity.attributes.unit_of_measurement as string | undefined, "energy");
   }
 
   // The running day's or hour's value. A periodically-resetting counter's
@@ -782,7 +796,9 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
           }
         : { maxHeight: BAR_MAX_HEIGHT, minHeight: BAR_MIN_HEIGHT, gap: 6, radius: 9 };
 
-    const unit = this._config?.unit || entity?.attributes.unit_of_measurement || "kWh";
+    // Everything is read in kWh, whatever the meter counts in; the label too.
+    const own = entity?.attributes.unit_of_measurement as string | undefined;
+    const unit = this._config?.unit || (own && !isEnergyUnit(own) ? own : "kWh");
     const barExtent = (v: BarValue): number =>
       v.isFuture
         ? (v.forecastValue ?? 0)
@@ -876,6 +892,10 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       if (mode !== "solar" || this._config.show_comparison === false) return undefined;
       const yesterday = this._solarPastDays[this._solarPastDays.length - 1];
       if (!yesterday) return undefined;
+      // Without a forecast half a day would be held against a whole one: at
+      // noon every day read "50 % below yesterday".
+      const dayOver = this.hass?.states["sun.sun"]?.state === "below_horizon" && new Date().getHours() >= 12;
+      if (forecastDayTotal === undefined && !dayOver) return undefined;
       const compareValue = forecastDayTotal ?? currentValue;
       const percent = ((compareValue - yesterday) / yesterday) * 100;
       const isMore = percent > 0;
@@ -922,6 +942,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       "m3p-secondary-text": secondaryTextColorCss,
       "bar-max-height": `${geometry.maxHeight}px`,
       "bar-gap": `${geometry.gap}px`,
+      "bar-count": String(values.length),
       "bar-radius": `${geometry.radius}px`,
       // Fills keep the accent; these twins carry it where it is text.
       ...foregroundVars(this, {
@@ -1337,6 +1358,9 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         opacity: 0.6;
         color: var(--m3p-secondary-text);
         white-space: nowrap;
+        min-width: 0;
+        display: flex;
+        justify-content: center;
         /* Dense layouts (e.g. a full 24h solar axis) give each column only a
            few px — too narrow even for a 2-digit hour. Labels only show every
            few hours though, so neighboring columns are usually empty; let
@@ -1396,6 +1420,39 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         }
         .value-bubble {
           background: var(--card-background-color, #1c1c1c);
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .m3-header {
+          flex-wrap: wrap;
+          row-gap: 6px;
+        }
+        .card-inner .m3-header .m3-text-block {
+          flex: 1 1 calc(100% - 56px);
+        }
+        .card-inner .m3-header > .current-value, .card-inner .m3-fold-right {
+          flex: 1 1 100%;
+        }
+        .card-inner .m3-fold-right .current-value {
+          flex: 1;
+        }
+        .card-inner .current-value {
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+          text-align: left;
+        }
+        .card-inner .values-row, .card-inner .bars-row, .card-inner .labels-row {
+          gap: min(var(--bar-gap, 6px), 30cqi / var(--bar-count, 8));
+        }
+        /* No column is wide enough for its number; a tap still shows it. */
+        .card-inner .values-row {
+          display: none;
         }
       }
       `,

@@ -1,3 +1,4 @@
+import { toBase } from "./shared/energy-flow-units";
 import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
@@ -234,7 +235,8 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
     const sourceEntities = this._sourceList();
     const untracked = this._untrackedChildren();
     const read = (id: string): number => {
-      const v = parseFloat(this.hass!.states[id]?.state ?? "");
+      const st = this.hass!.states[id];
+      const v = toBase(parseFloat(st?.state ?? ""), st?.attributes.unit_of_measurement as string | undefined, "power");
       return Number.isNaN(v) ? 0 : v;
     };
 
@@ -637,6 +639,32 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
       @supports not (color: color-mix(in srgb, red 50%, blue)) {
         .idle-toggle {
           background: var(--ha-card-background, var(--card-background-color));
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .m3-header {
+          flex-wrap: wrap;
+          row-gap: 6px;
+        }
+        .card-inner .m3-header .m3-text-block {
+          flex: 1 1 calc(100% - 56px);
+        }
+        .card-inner .m3-header > .total-value, .card-inner .m3-fold-right {
+          flex: 1 1 100%;
+        }
+        .card-inner .m3-fold-right .total-value {
+          flex: 1;
+        }
+        .card-inner .total-value {
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+          text-align: left;
         }
       }
       `,

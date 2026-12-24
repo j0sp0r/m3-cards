@@ -1,3 +1,4 @@
+import { AxisLabels, TipInside } from "./shared/chart-fit";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -22,7 +23,7 @@ import {
   TARIFF_REFRESH_MS,
   resolveCornerRadius,
 } from "./const";
-import { buildCssVars, foregroundColor, foregroundOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
+import { buildCssVars, fillColor, foregroundColor, foregroundOn, onLightSurface, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
@@ -70,7 +71,13 @@ interface Column {
   current: boolean;
 }
 
-const DAY_MS = 86_400_000;
+
+/** Calendar days, not 24 hours: the days the clock changes have 23 and 25. */
+function addDays(d: Date, n: number): Date {
+  const out = new Date(d);
+  out.setDate(out.getDate() + n);
+  return out;
+}
 
 function startOfDay(d: Date): Date {
   const x = new Date(d);
@@ -96,6 +103,8 @@ function periodStart(period: "day" | "week" | "month", now: Date): Date {
 export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceCard {
   // collapsible: the header alone while folded (shared/card-fold.ts).
   private _fold = new CardFold(this, "m3-tariff-folded", () => false);
+  protected readonly _axisLabels = new AxisLabels(this, ".hist-bars", ".hist-label");
+  protected readonly _tipInside = new TipInside(this, ".tip");
 
   @property({ attribute: false }) public hass?: HomeAssistant;
 
@@ -265,7 +274,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
     if (this._linked) return this._fetchLinked(this._linked);
     const now = new Date();
     const historyDays = cfg.history_days ?? DEFAULT_TARIFF_HISTORY_DAYS;
-    const histStart = startOfDay(new Date(now.getTime() - (historyDays - 1) * DAY_MS));
+    const histStart = addDays(startOfDay(now), -(historyDays - 1));
     const start = new Date(Math.min(histStart.getTime(), periodStart(cfg.period ?? "day", now).getTime()));
     const perTariff = await Promise.all(
       this._tariffs.map(async (t) => {
@@ -278,7 +287,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       }),
     );
     const days = new Map<string, DayCell[]>();
-    for (let d = new Date(start); d <= now; d = new Date(d.getTime() + DAY_MS)) {
+    for (let d = new Date(start); d <= now; d = addDays(d, 1)) {
       const key = localDayKey(d);
       days.set(
         key,
@@ -435,7 +444,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
     return {
       title: this._t("tariff_history").replace("{n}", String(n)),
       columns: Array.from({ length: n }, (_, i) => {
-        const k = localDayKey(new Date(startOfDay(today).getTime() - (n - 1 - i) * DAY_MS));
+        const k = localDayKey(addDays(startOfDay(today), -(n - 1 - i)));
         const isToday = i === n - 1;
         const label = isToday ? this._t("tariff_today_short") : weekday.format(new Date(k + "T12:00"));
         return { label, name: label, cells: this._data!.days.get(k) ?? [], current: isToday };
@@ -513,7 +522,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
     const tariffs = this._tariffs;
     const base = cfg.accent_color ? resolveThemeColor(cfg.accent_color) : DEFAULT_TARIFF_BASE;
     const prices = tariffs.map((t) => this._currentPrice(t));
-    const autoTones = tariffTones(base, prices);
+    const autoTones = tariffTones(fillColor(this, base), prices, onLightSurface(this));
     const strong = tariffs.map((t, i) => (t.color ? resolveThemeColor(t.color) : autoTones[i]));
     const muted = strong.map((c) => `color-mix(in srgb, ${c} 45%, var(--ha-card-background, var(--card-background-color, #1c1c1c)))`);
     const sums = this._sumPeriod();
@@ -539,7 +548,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       "tf-icon-fg": foregroundOn(base, iconWell),
       "tf-hero": foregroundColor(this, base),
       "tf-active-bg": activeBg,
-      "tf-active-fg": activeTariff ? foregroundOn(strong[active.index], activeBg, 3) : "var(--secondary-text-color)",
+      "tf-active-fg": activeTariff ? foregroundOn(strong[active.index], activeBg, 3, this) : "var(--secondary-text-color)",
       "tf-pill-bg": tintOn(this, base, undefined, TINT.strong),
     });
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_TARIFF_RADIUS, cfg.corners);
@@ -879,6 +888,27 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         .tile,
         .split-seg.empty {
           background: var(--ha-card-background, var(--card-background-color));
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .header {
+          flex-wrap: wrap;
+          row-gap: 8px;
+        }
+        .card-inner .head-text {
+          flex: 1 1 calc(100% - 60px);
+        }
+        .card-inner .hero {
+          flex: 1 1 calc(100% - 50px);
+          font-size: 32px;
+        }
+        .card-inner .header .m3-fold {
+          margin-left: auto;
         }
       }
     `,

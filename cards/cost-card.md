@@ -68,10 +68,11 @@ The "next" arrow is disabled once the current (running) period is reached.
 
 ### Projection, comparison, budget
 
-- Projection chip (`show_projection`, on by default): projected to the end
-  of the period (amount ÷ days elapsed × total days). Too unreliable on
+- Projection chip (`show_projection`, on by default): the amount the period
+  is heading for (amount ÷ days elapsed × total days). Too unreliable on
   the first day of the period — shows "Projection from tomorrow" instead.
-  Only for the current period, not when browsing past months.
+  Only for the current period, not when browsing past months, and not with
+  `period: day`.
 - Comparison chip (`show_comparison`, on by default): projection (or, when
   browsing: the actual total) vs. the previous period in percent, green
   for less, red for more.

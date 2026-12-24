@@ -1,6 +1,6 @@
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, svg, type SVGTemplateResult, type PropertyValues } from "lit";
-import { stateFill, stateRadius } from "./shared/state-shape";
+import { stateFill, stateFillInk, stateRadius } from "./shared/state-shape";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
 import type {
@@ -424,7 +424,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
 
     return html`
       <ha-card
-        style=${`--m3p-accent: ${accentColor}; --m3p-accent-fg: ${tintInk(this, accentColor, undefined, TINT.low)}; --m3p-track: ${trackColorCss}; --m3p-dot: ${dotColorCss}; --m3p-icon-color: ${foregroundOn(iconColorCss, iconBackgroundCss)}; --m3p-icon-bg: ${iconBackgroundCss}; --m3p-text: ${textColorCss}; --m3p-secondary-text: ${secondaryTextColorCss}; border-radius: ${radius};`}
+        style=${`--m3p-accent: ${stateFillInk(this, this._config, running, accentColor, 3) ?? accentColor}; --m3p-accent-fg: ${stateFillInk(this, this._config, running, accentColor) ?? tintInk(this, accentColor, undefined, TINT.low)}; --m3p-track: ${trackColorCss}; --m3p-dot: ${dotColorCss}; --m3p-icon-color: ${foregroundOn(iconColorCss, iconBackgroundCss)}; --m3p-icon-bg: ${iconBackgroundCss}; --m3p-text: ${textColorCss}; --m3p-secondary-text: ${secondaryTextColorCss}; border-radius: ${radius};`}
       >
         <div
           class="card-inner ${glassCardClass(this._config.glass_background)}"
@@ -453,7 +453,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
                   </div>
                   ${isIndeterminate
                     ? nothing
-                    : html`<span class="percentage">${Math.round(displayPercent)}%</span>`}
+                    : html`<span class="percentage">${Math.round(displayPercent)} %</span>`}
                 </div>
               `
             : nothing}

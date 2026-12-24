@@ -887,6 +887,8 @@ const en = {
   cost_chip_less: "{value} % less than previous period",
   cost_budget_percent: "{value} % of budget",
   cost_avg_per_day: "Avg {value} / day",
+  cost_avg_per_month: "Avg {value} / month",
+  cost_forecast_amount: "Forecast {value}",
   cost_tariff_label: "Unit price",
   editor_cost_price_section: "Price",
   editor_cost_price_source: "Price source",

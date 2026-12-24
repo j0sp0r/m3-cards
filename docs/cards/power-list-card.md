@@ -57,7 +57,7 @@ energy_untracked: true
 - Entries with `type: producer` (e.g. a balcony solar unit) appear in
   their own, visually distinct section above the consumer list and don't
   count toward the consumers' sorting or total.
-- `max_visible` (default `0` = all active) limits the visible consumer
+- `max_visible` (default `3`, `0` = all active) limits the visible consumer
   rows; the rest move into the collapsible section for inactive devices.
 - The list smoothly reorders when crossing the threshold (respects the
   `animation` option and `prefers-reduced-motion`).
@@ -77,7 +77,7 @@ energy_untracked: true
 | `exclude_entities` | string[] | – | Only for `auto_discover` — exclude specific entities |
 | `threshold` | number | `1` | Threshold in W above which a device counts as "active" |
 | `sort` | `power_desc` \| `power_asc` \| `name` \| `config` | `power_desc` | Sorting of active consumers |
-| `max_visible` | number | `0` | Max. visible active rows (`0` = all) |
+| `max_visible` | number | `3` | Max. visible active rows (`0` = all) |
 | `show_idle_toggle` | boolean | `true` | Show the collapsible section for inactive/overflow devices |
 | `show_idle` | boolean | `false` | List every device at all times, idle ones below the active ones, with no toggle |
 | `name` | string | "Smart Plugs" | Displayed name |

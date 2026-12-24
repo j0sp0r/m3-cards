@@ -1,5 +1,5 @@
 import { BUTTON_SHAPE_ON_RADIUS, MINI_ACTIVE_FILL_TINT } from "../const";
-import { tintOn } from "./color-config";
+import { foregroundOn, tintOn } from "./color-config";
 
 // The button card's state channel, for the cards that sit beside buttons:
 // while the device is on or busy, the corners tighten to the buttons' active
@@ -23,4 +23,19 @@ export function stateRadius(cfg: StateShapeConfig | undefined, active: boolean, 
 export function stateFill(host: HTMLElement, cfg: StateShapeConfig | undefined, active: boolean, color: string): string {
   if (cfg?.active_fill !== true || !active) return "";
   return ` background: ${tintOn(host, color, undefined, MINI_ACTIVE_FILL_TINT)};`;
+}
+
+/**
+ * The accent as text or line on `active_fill`: the fill is the same colour, and
+ * an ink picked for the card faded into it. Undefined without a fill.
+ */
+export function stateFillInk(
+  host: HTMLElement,
+  cfg: StateShapeConfig | undefined,
+  active: boolean,
+  color: string,
+  ratio = 4.5,
+): string | undefined {
+  if (cfg?.active_fill !== true || !active) return undefined;
+  return foregroundOn(color, tintOn(host, color, undefined, MINI_ACTIVE_FILL_TINT), ratio, host);
 }

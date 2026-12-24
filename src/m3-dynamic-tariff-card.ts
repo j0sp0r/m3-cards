@@ -1,3 +1,4 @@
+import { TipInside } from "./shared/chart-fit";
 import { TINT } from "./shared/tokens";
 import { ExpandSheet, opensInSheet } from "./shared/expand-sheet";
 import { LitElement, html, svg, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
@@ -118,6 +119,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
 
   @state() private _config?: M3DynamicTariffCardConfig;
   @state() private _view: DynamicTariffView = "today";
+  protected readonly _tipInside = new TipInside(this, ".now-tag");
   /** The bar picked by a tap or a drag across the chart. */
   @state() private _sel?: number;
   @state() private _now = Date.now();
@@ -528,8 +530,12 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     // the price — Frank Energie's counts the day's blocks, 96 (#191).
     const st = cfg.entity ? hass.states[cfg.entity] : undefined;
     const stateNum = st && statesAPrice(st.attributes.unit_of_measurement) ? parseFloat(st.state) : NaN;
-    const nowIdx = today.now;
-    const current = nowIdx >= 0 ? today.slots[nowIdx].price : Number.isFinite(stateNum) ? stateNum : undefined;
+    // From the slots as they come, not from the hourly bars: with quarter-hour
+    // prices the hour's mean is not what a kWh costs now.
+    const running = viewSlots(all, "today", this._now);
+    const runningLevels = running.map((s) => levelOf(s.price, today.average, this._rule(factor)));
+    const nowIdx = slotAt(running, this._now);
+    const current = nowIdx >= 0 ? running[nowIdx].price : Number.isFinite(stateNum) ? stateNum : undefined;
     const level: PriceLevel | undefined = current !== undefined ? levelOf(current, today.average, this._rule(factor)) : undefined;
 
     const base = cfg.accent_color ? resolveThemeColor(cfg.accent_color) : DEFAULT_DYNAMIC_TARIFF_BASE;
@@ -563,9 +569,12 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     const name = cfg.name || this._t("dt_title");
 
     // How long the level holds, and what comes after it.
-    const runEnd = nowIdx >= 0 ? levelRunEnd(today.slots, today.levels, nowIdx) : undefined;
-    const allNext = all.filter((s) => s.start >= (nowIdx >= 0 ? today.slots[nowIdx].end : this._now));
-    const nextPrice = allNext[0]?.price;
+    const runEnd = nowIdx >= 0 ? levelRunEnd(running, runningLevels, nowIdx) : undefined;
+    // The coming hour as a whole: with quarter hours its mean.
+    const nextHour = new Date(this._now);
+    nextHour.setMinutes(60, 0, 0);
+    const nextSlots = all.filter((s) => s.end > nextHour.getTime() && s.start < nextHour.getTime() + 3_600_000);
+    const nextPrice = averagePrice(nextSlots);
     const afterRun = runEnd !== undefined ? all.find((s) => s.start >= runEnd)?.price : undefined;
     const diff = current !== undefined && today.average ? Math.round(((current - today.average) / Math.abs(today.average)) * 100) : undefined;
 
@@ -605,7 +614,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
                   </div>
                   ${nextPrice !== undefined
                     ? html`<div class="active-sub">
-                        ${this._t("dt_next").replace("{p}", `${this._num(nextPrice, factor, decimals)} ${unit}`)}${afterRun !== undefined && runEnd !== undefined && runEnd > (allNext[0]?.end ?? 0)
+                        ${this._t("dt_next").replace("{p}", `${this._num(nextPrice, factor, decimals)} ${unit}`)}${afterRun !== undefined && runEnd !== undefined && runEnd > (nextSlots[nextSlots.length - 1]?.end ?? 0)
                           ? ` · ${this._t("dt_then").replace("{p}", `${this._num(afterRun, factor, decimals)} ${unit}`)}`
                           : ""}
                       </div>`
@@ -1355,6 +1364,17 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       }
       @container (max-width: 240px) {
         .card-inner.compact.row .c-chip {
+          display: none;
+        }
+      }
+
+      /* Half a phone's width: the bands keep their colour, the chips below
+         name them; side by side their labels ran into each other. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .band-label {
           display: none;
         }
       }

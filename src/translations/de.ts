@@ -890,6 +890,8 @@ const de: Record<TranslationKey, string> = {
   cost_chip_less: "{value} % weniger als Vorperiode",
   cost_budget_percent: "{value} % vom Budget",
   cost_avg_per_day: "Ø {value} / Tag",
+  cost_avg_per_month: "Ø {value} / Monat",
+  cost_forecast_amount: "Prognose {value}",
   cost_tariff_label: "Arbeitspreis",
   editor_cost_price_section: "Preis",
   editor_cost_price_source: "Preisquelle",

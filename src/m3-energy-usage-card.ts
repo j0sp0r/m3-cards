@@ -1,3 +1,4 @@
+import { AxisLabels, TipInside } from "./shared/chart-fit";
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -88,12 +89,14 @@ const DEFAULT_PERIODS: EnergyUsagePeriodKind[] = ["day", "week", "month"];
 export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
 
+  protected readonly _axisLabels = new AxisLabels(this, ".axis", ".axis > *");
   @state() private _config?: M3EnergyUsageCardConfig;
   @state() private _period?: EnergyPeriod;
   @state() private _data?: Loaded;
   @state() private _noDashboard = false;
   @state() private _tip?: number;
   @state() private _loading = false;
+  protected readonly _tipInside = new TipInside(this, ".tip");
   /** Where the last new period came from: −1 earlier, 1 later, 0 another kind. */
   private _dir: -1 | 0 | 1 = 0;
   /** The total as last painted, in kWh, for the count to the next one. */
@@ -874,6 +877,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         grid-column: 2;
         grid-row: 2;
         display: grid;
+        justify-items: center;
         font-size: 11px;
         color: var(--eu-secondary, var(--secondary-text-color));
       }
@@ -987,6 +991,58 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         .trow,
         .seg-ind {
           background: var(--ha-card-background, var(--card-background-color));
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .date-row {
+          gap: 4px;
+        }
+        .card-inner .nav {
+          width: 34px;
+        }
+        .card-inner .date-label {
+          font-size: 14px;
+        }
+        .card-inner .seg-btn {
+          font-size: 11px;
+          letter-spacing: -0.03em;
+          min-width: 0;
+          padding: 0;
+        }
+        .card-inner .hero-row {
+          flex-wrap: wrap;
+        }
+        .card-inner .hero {
+          font-size: 32px;
+        }
+        .card-inner .self {
+          height: 28px;
+          padding: 0 10px;
+          font-size: 12px;
+          white-space: nowrap;
+        }
+        .card-inner .trow {
+          flex-wrap: wrap;
+          gap: 0 8px;
+          padding: 8px 12px;
+        }
+        .card-inner .tname {
+          flex: 1 1 calc(100% - 24px);
+          font-size: 13px;
+        }
+        .card-inner .tkwh {
+          margin-right: auto;
+          font-size: 13px;
+          white-space: nowrap;
+        }
+        .card-inner .tcost {
+          min-width: 0;
+          font-size: 13px;
         }
       }
     `,

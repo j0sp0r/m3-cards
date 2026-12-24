@@ -85,6 +85,8 @@ interface FlowNodeData {
   label: string;
   /** A second, smaller line under the label (the grid's other direction). */
   sub?: string;
+  /** To the right of the node: under it the solar line would run through the text. */
+  labelBeside?: boolean;
   /** Edge length; the four main nodes of the diamond are FLOW_NODE_SIZE. */
   size?: number;
 }
@@ -117,6 +119,16 @@ function batteryHomePath(): string {
   const yIn = HOME_POS.y + HALF - 14;
   const xIn = HOME_POS.x - HALF;
   return `M ${x1} ${y1} L ${xUp - r} ${y1} Q ${xUp} ${y1} ${xUp} ${y1 - r} L ${xUp} ${yIn + r} Q ${xUp} ${yIn} ${xUp + r} ${yIn} L ${xIn} ${yIn}`;
+}
+
+/** Grid → battery: the same corner on the other side, clear of the grid's label. */
+function gridBatteryPath(): string {
+  const r = 12;
+  const x1 = GRID_POS.x + HALF;
+  const y1 = GRID_POS.y + HALF - 14;
+  const xDown = GRID_POS.x + HALF + 16;
+  const y2 = BATTERY_POS.y;
+  return `M ${x1} ${y1} L ${xDown - r} ${y1} Q ${xDown} ${y1} ${xDown} ${y1 + r} L ${xDown} ${y2 - r} Q ${xDown} ${y2} ${xDown + r} ${y2} L ${BATTERY_POS.x - HALF} ${y2}`;
 }
 
 function straightPath(x1: number, y1: number, x2: number, y2: number): string {
@@ -169,7 +181,18 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
 
   private _refreshTimer?: number;
   private _lastFetchKey?: string;
+  /** Nodes whose sensor has no number right now. */
+  private _missing: ReadonlySet<string> = new Set();
   private _fetchInFlight = false;
+  /** Asked for again while an answer was under way. */
+  private _fetchAgain = false;
+
+  private _fetchDone(): void {
+    this._fetchInFlight = false;
+    if (!this._fetchAgain) return;
+    this._fetchAgain = false;
+    void this._fetchData();
+  }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
     await loadEditor(() => import("./m3-energy-flow-card-editor"));
@@ -288,6 +311,14 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       return toBase(raw, st.attributes.unit_of_measurement as string | undefined, measure);
     };
     const read = (id?: string): number => Math.max(0, signed(id) ?? 0);
+    const gone = (...of: Array<string | undefined>): boolean => of.some((id) => !!id && signed(id) === undefined);
+    const missing = new Set<string>();
+    if (gone(c.solar_entity)) missing.add("pv");
+    if (gone(c.grid_entity, c.grid_import_entity, c.grid_export_entity)) missing.add("grid");
+    if (gone(c.battery_entity, c.battery_charge_entity)) missing.add("battery");
+    // Worked out from the others unless it has a reading of its own.
+    if (c.home_entity ? gone(c.home_entity) && missing.size > 0 : missing.size > 0) missing.add("home");
+    this._missing = missing;
     this._measure = measure;
     this._noEnergyDashboard = false;
     this._hasSolar = !!c.solar_entity;
@@ -323,7 +354,11 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   private async _fetchData(): Promise<void> {
-    if (!this.hass || !this._config || this._fetchInFlight) return;
+    if (!this.hass || !this._config) return;
+    if (this._fetchInFlight) {
+      this._fetchAgain = true;
+      return;
+    }
     this._fetchInFlight = true;
     const config = this._config;
     try {
@@ -331,6 +366,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         this._readEntities();
       } else {
         this._measure = "energy";
+        this._missing = new Set();
         const dash = await getEnergyDashboardEntities(this.hass);
         if (!dash) {
           this._noEnergyDashboard = true;
@@ -363,7 +399,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       console.error("m3-energy-flow-card: failed to load energy data", e);
     } finally {
       this._loading = false;
-      this._fetchInFlight = false;
+      this._fetchDone();
     }
   }
 
@@ -451,6 +487,8 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
     const solarSpare = Math.max(0, this._solarTotal - this._gridExport);
     const chargeFromSolar = this._hasSolar ? Math.min(this._batteryCharge, solarSpare) : 0;
     const solarToHome = Math.max(0, solarSpare - chargeFromSolar);
+    const chargeFromGrid = Math.min(this._gridImport, Math.max(0, this._batteryCharge - chargeFromSolar));
+    const gridToHome = this._gridImport - (showBattery ? chargeFromGrid : 0);
     const solarToGrid = Math.min(this._gridExport, this._solarTotal);
 
     const grid = this._gridView();
@@ -484,6 +522,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         icon: "mdi:white-balance-sunny",
         value: this._solarTotal,
         label: this._nodeLabel("pv"),
+        labelBeside: true,
       });
     }
 
@@ -504,12 +543,12 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         value: solarToGrid,
       });
     }
-    if (this._gridImport > 0) {
+    if (gridToHome > 0) {
       flows.push({
         key: "grid-home",
         path: straightPath(GRID_POS.x + HALF, GRID_POS.y, HOME_POS.x - HALF, HOME_POS.y),
         color: colors.grid,
-        value: this._gridImport,
+        value: gridToHome,
       });
     }
 
@@ -531,6 +570,14 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
           path: straightPath(PV_POS.x, PV_POS.y + HALF, BATTERY_POS.x, BATTERY_POS.y - HALF),
           color: colors.pv,
           value: chargeFromSolar,
+        });
+      }
+      if (chargeFromGrid > 0) {
+        flows.push({
+          key: "grid-battery",
+          path: gridBatteryPath(),
+          color: colors.grid,
+          value: chargeFromGrid,
         });
       }
       if (this._batteryDischarge > 0) {
@@ -782,6 +829,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
     const maxFlow = Math.max(1, ...flows.map((f) => f.value));
 
     const homeConsumption = this._homeConsumption();
+    const showSelf = this._config.show_self_sufficiency !== false && !this._missing.has("grid") && !this._missing.has("home");
     const selfSufficiency =
       homeConsumption > 0
         ? Math.max(0, Math.min(100, ((homeConsumption - this._gridImport) / homeConsumption) * 100))
@@ -820,7 +868,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
             ${this._renderCompact(
               { pv: pvColor, grid: gridColor, home: homeColor, battery: batteryColor },
               showBattery,
-              this._config.show_self_sufficiency !== false ? selfSufficiency : undefined,
+              showSelf ? selfSufficiency : undefined,
               animate,
               foregroundColor(this, selfSufficiencyColor),
             )}
@@ -849,7 +897,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
               preserveAspectRatio="xMidYMid meet"
             >
               ${flows.map((f) => this._renderFlow(f, maxFlow, animate, dotDuration))}
-              ${!flowLayout && flows.length > 1
+              ${!flowLayout && flows.filter((f) => f.key === "pv-home" || f.key === "pv-grid").length > 1
                 ? svg`<circle class="junction-dot" cx=${PV_POS.x} cy=${SPLIT_BEND_Y} r="3"></circle>`
                 : nothing}
               ${headings
@@ -865,13 +913,13 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
 
           ${flowLayout ? nothing : this._renderConsumerList()}
 
-          ${this._config.show_self_sufficiency !== false
+          ${showSelf
             ? html`
                 <div class="self-sufficiency">
                   <div class="self-sufficiency-row">
                     <span class="self-sufficiency-label">${this._t(power ? "flow_self_sufficiency_now" : "flow_self_sufficiency")}</span>
                     <span class="self-sufficiency-value" style=${`color: ${foregroundColor(this, selfSufficiencyColor)};`}>
-                      ${Math.round(selfSufficiency)}%
+                      ${Math.round(selfSufficiency)} %
                     </span>
                   </div>
                   <div class="self-sufficiency-track">
@@ -984,13 +1032,13 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
           return html`
             <div
               class="ctile ${t.side === "home" ? "home" : ""} ${t.value > 0 ? "" : "idle"}"
-              title=${`${t.name}${t.soc !== undefined ? ` ${Math.round(t.soc)} %` : ""}: ${this._formatNumber(t.value)} ${this._unitLabel}`}
+              title=${`${t.name}${t.soc !== undefined ? ` ${Math.round(t.soc)} %` : ""}: ${this._reading(t.key, t.value)} ${this._unitLabel}`}
             >
               <div class="cicon" style=${`background: ${iconWell(fill)}; color: ${foregroundOn(t.color, fill, 3, this)};`}>
                 <ha-icon icon=${t.icon}></ha-icon>
               </div>
               <div class="cvalue">
-                ${this._formatNumber(t.value)}<span class="cunit">${this._unitLabel}</span>
+                ${this._reading(t.key, t.value)}<span class="cunit">${this._unitLabel}</span>
               </div>
               <div class="cname">${t.soc !== undefined ? `${Math.round(t.soc)} %` : t.name}</div>
               ${arrow
@@ -1036,6 +1084,11 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
     `;
   }
 
+  /** A node's number, or a dash where its sensor has none: a 0 looked measured. */
+  private _reading(key: string, value: number): string {
+    return this._missing.has(key) ? "–" : this._formatNumber(value);
+  }
+
   private _renderNode(node: FlowNodeData, nodeTintOpacity: number | undefined): SVGTemplateResult {
     const fill = tintOn(this, node.color, nodeTintOpacity, TINT.container);
     const size = node.size ?? FLOW_NODE_SIZE;
@@ -1054,11 +1107,11 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
           stroke-width="2"
         ></rect>
         <text x=${node.x} y=${node.y + half - 14 * scale} text-anchor="middle" class="node-value">
-          ${this._formatNumber(node.value)}
+          ${this._reading(node.key, node.value)}
         </text>
-        <text x=${node.x} y=${node.y + half + 16} text-anchor="middle" class="node-label">
-          ${node.label}
-        </text>
+        ${node.labelBeside
+          ? svg`<text x=${node.x + half + 8} y=${node.y + 4} class="node-label">${node.label}</text>`
+          : svg`<text x=${node.x} y=${node.y + half + 16} text-anchor="middle" class="node-label">${node.label}</text>`}
         ${node.sub
           ? svg`<text x=${node.x} y=${node.y + half + 30} text-anchor="middle" class="node-label node-sub">${node.sub}</text>`
           : nothing}
@@ -1092,6 +1145,10 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
     css`
       .diagram-wrap {
         position: relative;
+        /* On a wide card the diagram stops growing: it was taller than a screen. */
+        width: 100%;
+        max-width: 460px;
+        margin: 0 auto;
         transition: opacity 0.3s ease;
       }
 

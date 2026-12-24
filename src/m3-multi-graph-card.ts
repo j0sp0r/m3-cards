@@ -1,3 +1,4 @@
+import { AxisLabels } from "./shared/chart-fit";
 import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
@@ -128,6 +129,7 @@ interface Loaded {
 @customElement("m3-multi-graph-card")
 export class M3MultiGraphCard extends TemplatedCard(LitElement) implements LovelaceCard {
   // collapsible: the header alone while folded (shared/card-fold.ts).
+  protected readonly _axisLabels = new AxisLabels(this, ".axis", ".tick");
   private _fold = new CardFold(this, "m3-multi-graph-folded", () => false);
 
   @property({ attribute: false }) public hass?: HomeAssistant;
@@ -353,14 +355,23 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
 
   // ---- model -----------------------------------------------------------------
 
+  private _areaOf(entity: string): string | undefined {
+    const reg = (this.hass!.entities as Record<string, { area_id?: string | null; device_id?: string | null }> | undefined)?.[entity];
+    const devices = this.hass!.devices as Record<string, { area_id?: string | null }> | undefined;
+    return reg?.area_id ?? (reg?.device_id ? devices?.[reg.device_id]?.area_id : undefined) ?? undefined;
+  }
+
+  private _sharesArea(entity: string, areaId: string): boolean {
+    return this._entries.some((e) => e.entity !== entity && !e.name && this._areaOf(e.entity) === areaId);
+  }
+
   private _nameOf(entry: MultiGraphEntityConfig): string {
     if (entry.name) return entry.name;
     const hass = this.hass!;
-    const reg = (hass.entities as Record<string, { area_id?: string | null; device_id?: string | null }> | undefined)?.[entry.entity];
-    const devices = hass.devices as Record<string, { area_id?: string | null }> | undefined;
-    const areaId = reg?.area_id ?? (reg?.device_id ? devices?.[reg.device_id]?.area_id : undefined);
+    const areaId = this._areaOf(entry.entity);
     const area = areaId ? areaInfo(hass, areaId)?.name : undefined;
-    if (area) return area;
+    // The room's name tells the curves apart only while each has its own.
+    if (area && !this._sharesArea(entry.entity, areaId!)) return area;
     const friendly = (hass.states[entry.entity]?.attributes?.friendly_name as string | undefined) ?? entry.entity;
     let name = friendly;
     for (const pattern of this._config?.name_strip ?? DEFAULT_MULTI_GRAPH_NAME_STRIP) {
@@ -590,7 +601,14 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
     const short = MULTI_GRAPH_RANGE_MS[range] <= MULTI_GRAPH_HISTORY_MAX_MS / 2;
     const opts: Intl.DateTimeFormatOptions = short
       ? { hour: "numeric", minute: "2-digit", hour12: uses12Hour(this.hass) }
-      : { weekday: "short", hour: "numeric", minute: "2-digit", hour12: uses12Hour(this.hass) };
+      : {
+          weekday: "short",
+          // Over more than a week a weekday alone is one of several.
+          ...(MULTI_GRAPH_RANGE_MS[range] > 7 * 86_400_000 ? { day: "numeric" as const, month: "short" as const } : {}),
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: uses12Hour(this.hass),
+        };
     return new Intl.DateTimeFormat(this._language, opts).format(new Date(t));
   }
 
@@ -908,7 +926,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
             </div>`
           : nothing}
         ${showRanges
-          ? html`<div class="segments" role="radiogroup" aria-label=${this._t("multigraph_ranges_label")}>
+          ? html`<div class="segments swiper" role="radiogroup" aria-label=${this._t("multigraph_ranges_label")}>
               ${ranges.map(
                 (r, i) => html`<button
                   class="segment ${r === range ? "active" : ""}"
@@ -1220,6 +1238,11 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         border-radius: ${MULTI_GRAPH_SEGMENT_HEIGHT / 2 + MULTI_GRAPH_SEGMENT_PADDING}px;
         background: var(--tg-seg-bg);
         margin-left: auto;
+        /* More ranges than fit scroll inside the pill. */
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow-x: auto;
+        scrollbar-width: none;
       }
       .segment {
         height: ${MULTI_GRAPH_SEGMENT_HEIGHT}px;
@@ -1280,6 +1303,47 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         .curves,
         .focus {
           animation: none;
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .m3-header {
+          flex-wrap: wrap;
+          row-gap: 6px;
+        }
+        .card-inner .m3-header .m3-text-block {
+          flex: 1 1 calc(100% - 56px);
+        }
+        .card-inner .m3-header > .hero, .card-inner .m3-fold-right {
+          flex: 1 1 100%;
+        }
+        .card-inner .m3-fold-right .hero {
+          flex: 1;
+        }
+        .card-inner .hero {
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+          text-align: left;
+        }
+        .card-inner .hero-l {
+          margin-top: 0;
+        }
+        .card-inner .hero-n {
+          font-size: 34px;
+        }
+        .card-inner .chip {
+          max-width: 100%;
+          box-sizing: border-box;
+        }
+        .card-inner .chip-name {
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
       }
     `,

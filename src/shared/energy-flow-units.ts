@@ -14,6 +14,10 @@ function norm(unit: string | undefined): string {
   return String(unit ?? "").trim().toLowerCase();
 }
 
+export function isEnergyUnit(unit: string | undefined): boolean {
+  return norm(unit) in ENERGY;
+}
+
 /** Power when every configured sensor reports a power unit (or device class); energy otherwise. */
 export function flowMeasure(sensors: ReadonlyArray<{ unit?: string; deviceClass?: string }>): FlowMeasure {
   if (!sensors.length) return "energy";

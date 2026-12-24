@@ -436,7 +436,7 @@ export const DEFAULT_RUNNING_STATES = [
   "spülen",
   "run",
 ];
-export const DEFAULT_PREPARING_STATES = ["beladungserkennung"];
+export const DEFAULT_PREPARING_STATES = ["beladungserkennung", "detecting_load"];
 export const DEFAULT_DONE_STATES = ["end", "beenden", "finish", "finished"];
 // Not running: a run starts when the state leaves one of these. Samsung's
 // `none`, Home Connect's `ready` and `inactive`, and the usual off words.

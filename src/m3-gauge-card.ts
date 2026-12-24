@@ -357,7 +357,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
                       : this._t("gauge_no_data")}
                   </div>`
                 : html`
-                    <div class="net-value">
+                    <div class="net-value" style=${`--len: ${this._formatNumber(Math.abs(net)).length + unit.length * 0.55 + 0.5};`}>
                       ${this._formatNumber(Math.abs(net))}
                       <span class="net-unit">${unit}</span>
                     </div>
@@ -580,6 +580,20 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
         width: 60%;
         max-width: 260px;
         margin: 0 auto;
+        /* The readout scales with the ring, and with the length of its number. */
+        container-type: inline-size;
+      }
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .arc-wrap {
+          width: 94%;
+        }
+        .card-inner .legend {
+          flex-wrap: wrap;
+          gap: 4px 12px;
+        }
       }
 
       .arc-svg {
@@ -604,20 +618,23 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .net-value {
-        font-size: 26px;
+        font-size: min(26px, 12.7cqi, 112cqi / var(--len, 6));
+        white-space: nowrap;
         font-weight: 600;
         line-height: 1.1;
         color: var(--m3p-text);
       }
 
       .net-unit {
-        font-size: 14px;
+        font-size: 0.54em;
         font-weight: 500;
         opacity: 0.7;
       }
 
       .net-label {
-        font-size: 12px;
+        font-size: clamp(10px, 5.8cqi, 12px);
+        line-height: 1.15;
+        max-width: 66cqi;
         opacity: 0.6;
         color: var(--m3p-secondary-text);
       }

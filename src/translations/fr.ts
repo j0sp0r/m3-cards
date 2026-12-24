@@ -858,6 +858,8 @@ const fr: Record<TranslationKey, string> = {
   cost_chip_less: "{value} % de moins que la période précédente",
   cost_budget_percent: "{value} % du budget",
   cost_avg_per_day: "Moy. {value} / jour",
+  cost_avg_per_month: "Moy. {value} / mois",
+  cost_forecast_amount: "Prévision {value}",
   cost_tariff_label: "Prix unitaire",
   editor_cost_price_section: "Tarif",
   editor_cost_price_source: "Source du tarif",

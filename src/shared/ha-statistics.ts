@@ -1,3 +1,4 @@
+import { toBase } from "./energy-flow-units";
 import type { HomeAssistant } from "../types";
 
 export type StatisticType = "change" | "state";
@@ -155,6 +156,7 @@ export async function fetchEnergyDays(
       statistic_ids: [entityId],
       period: "day",
       types: [statisticType],
+      units: statisticsUnitsFor(hass, [entityId]),
     });
     const rows = response[entityId];
     if (rows && rows.length > 0) {
@@ -182,10 +184,11 @@ export async function fetchEnergyDays(
     no_attributes: true,
   });
   const points = historyResponse[entityId] ?? [];
+  const unit = hass.states[entityId]?.attributes.unit_of_measurement as string | undefined;
   const byDay = new Map<string, number>();
   for (const p of points) {
     if (p.lu === undefined) continue;
-    const raw = parseFloat(p.s ?? "");
+    const raw = toBase(parseFloat(p.s ?? ""), unit, "energy");
     if (isNaN(raw)) continue;
     const key = localDayKey(new Date(p.lu * 1000));
     byDay.set(key, Math.max(byDay.get(key) ?? 0, raw));
@@ -226,6 +229,7 @@ export async function fetchEnergyHours(
       statistic_ids: [entityId],
       period: "hour",
       types: [statisticType],
+      units: statisticsUnitsFor(hass, [entityId]),
     });
     const rows = response[entityId];
     if (rows && rows.length > 0) {
@@ -253,10 +257,11 @@ export async function fetchEnergyHours(
     no_attributes: true,
   });
   const points = historyResponse[entityId] ?? [];
+  const unit = hass.states[entityId]?.attributes.unit_of_measurement as string | undefined;
   const byHour = new Map<string, number>();
   for (const p of points) {
     if (p.lu === undefined) continue;
-    const raw = parseFloat(p.s ?? "");
+    const raw = toBase(parseFloat(p.s ?? ""), unit, "energy");
     if (isNaN(raw)) continue;
     const key = localHourKey(new Date(p.lu * 1000));
     byHour.set(key, Math.max(byHour.get(key) ?? 0, raw));

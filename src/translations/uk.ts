@@ -787,6 +787,8 @@ const uk: CustomTranslations = {
   cost_chip_less: "На {value} % менше, ніж за попередній період",
   cost_budget_percent: "{value} % бюджету",
   cost_avg_per_day: "Сер. {value} / день",
+  cost_avg_per_month: "Сер. {value} / міс.",
+  cost_forecast_amount: "Прогноз {value}",
   cost_tariff_label: "Ціна за одиницю",
   editor_cost_price_section: "Ціна",
   editor_cost_price_source: "Джерело ціни",

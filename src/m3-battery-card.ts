@@ -421,7 +421,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
           ? html`<div class="compact-fill" style=${`width: ${barPct}%; background: ${tintOn(this, color, undefined, BATTERY_FILL_TINT)};`}></div>`
           : nothing}
         <div class="compact-name">${row.name}</div>
-        <div class="compact-value" style=${`color: ${row.charging ? foregroundOn(this._chargeColor(), listRowSurface(this), 4.5, this) : color};`}>
+        <div class="compact-value" style=${`color: ${foregroundOn(row.charging ? this._chargeColor() : color, listRowSurface(this), 4.5, this)};`}>
           ${this._valueContent(row)}
         </div>
       </div>
@@ -779,6 +779,24 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         }
         .compact-row {
           background: var(--ha-card-background, var(--card-background-color));
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .m3-header:has(.critical-chip) {
+          flex-wrap: wrap;
+          row-gap: 6px;
+        }
+        .card-inner .m3-header:has(.critical-chip) .m3-text-block {
+          flex: 1 1 calc(100% - 56px);
+        }
+        .card-inner .m3-fold-right:has(.critical-chip) {
+          flex: 1 1 100%;
+          justify-content: space-between;
         }
       }
       `,

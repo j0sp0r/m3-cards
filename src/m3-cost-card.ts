@@ -1,3 +1,4 @@
+import { TipInside } from "./shared/chart-fit";
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -38,7 +39,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, fillColor , foregroundVars, tintBackground } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, fillColor, foregroundVars } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { detectCounterKind, fetchDaySeries, fetchRunningDaySeries } from "./shared/ha-statistics";
@@ -158,10 +159,20 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
   @state() private _activeBarIndex?: number;
   @state() private _periodOffset = 0;
   @state() private _viewedWindow?: PeriodWindow;
+  protected readonly _tipInside = new TipInside(this, ".value-bubble");
 
   private _refreshTimer?: number;
   private _lastFetchKey?: string;
   private _fetchInFlight = false;
+  /** Asked for again while an answer was under way. */
+  private _fetchAgain = false;
+
+  private _fetchDone(): void {
+    this._fetchInFlight = false;
+    if (!this._fetchAgain) return;
+    this._fetchAgain = false;
+    void this._fetchCostData();
+  }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
     await loadEditor(() => import("./m3-cost-card-editor"));
@@ -262,7 +273,13 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   private async _fetchCostData(): Promise<void> {
-    if (!this.hass || !this._config || this._fetchInFlight) return;
+    if (!this.hass || !this._config) return;
+    // Paged on while an answer is under way: ask again once it is in, or the
+    // card keeps the month in between.
+    if (this._fetchInFlight) {
+      this._fetchAgain = true;
+      return;
+    }
     this._fetchInFlight = true;
     try {
       const period = this._config.period ?? "month";
@@ -371,7 +388,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
     } catch (e) {
       console.error("m3-cost-card: failed to load cost data", e);
     } finally {
-      this._fetchInFlight = false;
+      this._fetchDone();
     }
   }
 
@@ -477,15 +494,19 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
     const label = isCredit ? this._t("cost_credit_label") : this._config.subtitle || periodLabel;
 
     const showProjection = this._config.show_projection !== false && !window.complete;
-    const showFirstBucketHint = showProjection && elapsed <= 1;
+    // A single day has nothing to project: "from tomorrow" stood there every day.
+    const showFirstBucketHint = showProjection && elapsed <= 1 && period !== "day";
     const projection =
       showProjection && elapsed > 1 ? (this._totalSoFar / elapsed) * total : undefined;
 
     const showComparison = this._config.show_comparison !== false;
+    // A period that is over compares what it cost, a running one what it is
+    // heading for.
+    const compared = projection ?? (window.complete ? this._totalSoFar : undefined);
     const comparison =
-      showComparison && projection !== undefined && this._previousPeriodTotal
+      showComparison && compared !== undefined && this._previousPeriodTotal
         ? (() => {
-            const percent = ((projection - this._previousPeriodTotal!) / Math.abs(this._previousPeriodTotal!)) * 100;
+            const percent = ((compared - this._previousPeriodTotal!) / Math.abs(this._previousPeriodTotal!)) * 100;
             const isMore = percent > 0;
             return {
               percent: Math.round(Math.abs(percent)),
@@ -545,12 +566,15 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
             </div>
           </div>
 
-          ${showFirstBucketHint || comparison || budgetChip
+          ${showFirstBucketHint || projection !== undefined || comparison || budgetChip
             ? html`
                 <div class="chip-row">
                   ${showFirstBucketHint
                     ? html`<div class="chip neutral">${this._t("cost_forecast_hint")}</div>`
-                    : comparison
+                    : projection !== undefined
+                      ? html`<div class="chip neutral">${this._t("cost_forecast_amount").replace("{value}", formatCurrency(projection, currency, this._language))}</div>`
+                      : nothing}
+                  ${comparison
                       ? html`
                           <div
                             class="chip"
@@ -569,7 +593,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
                     ? html`
                         <div
                           class="chip"
-                          style=${`color: ${budgetChip.overBudget ? COST_WORSE_COLOR : COST_BETTER_COLOR}; background: ${tintBackground(budgetChip.overBudget ? COST_WORSE_COLOR : COST_BETTER_COLOR, undefined, 16)};`}
+                          style=${`color: ${tintInk(this, budgetChip.overBudget ? COST_WORSE_COLOR : COST_BETTER_COLOR, undefined, TINT.medium)}; background: ${tintOn(this, budgetChip.overBudget ? COST_WORSE_COLOR : COST_BETTER_COLOR, undefined, TINT.medium)};`}
                         >
                           <span>${this._t("cost_budget_percent").replace("{value}", String(budgetChip.percent))}</span>
                         </div>
@@ -591,7 +615,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
                 <div class="bar-footer">
                   <span>${this._bucketFooterStart(period, window)}</span>
                   <span
-                    >${this._t("cost_avg_per_day").replace(
+                    >${this._t(period === "year" ? "cost_avg_per_month" : "cost_avg_per_day").replace(
                       "{value}",
                       formatCurrency(avgPerBucket, currency, this._language),
                     )}</span
@@ -614,7 +638,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
     const atPresent = this._periodOffset <= 0;
     return html`
       <div class="nav-row">
-        <button class="nav-btn prev" @click=${() => this._handlePrevPeriod()}>
+        <button class="nav-btn prev" aria-label=${this._t("usage_prev")} @click=${() => this._handlePrevPeriod()}>
           <ha-icon icon="mdi:chevron-left"></ha-icon>
         </button>
         <div class="nav-info">
@@ -629,7 +653,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
             <div class="nav-value">${this._navPeriodText()}</div>
           </div>
         </div>
-        <button class="nav-btn next" ?disabled=${atPresent} @click=${() => this._handleNextPeriod()}>
+        <button class="nav-btn next" aria-label=${this._t("usage_next")} ?disabled=${atPresent} @click=${() => this._handleNextPeriod()}>
           <ha-icon icon="mdi:chevron-right"></ha-icon>
         </button>
       </div>
@@ -652,12 +676,14 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   private _bucketFooterStart(period: CostPeriod, window: PeriodWindow): string {
-    if (period === "year") return String(window.start.getFullYear());
+    if (period === "year") return new Intl.DateTimeFormat(this._language, { month: "short" }).format(window.start);
     return new Intl.DateTimeFormat(this._language, { day: "numeric", month: "short" }).format(window.start);
   }
 
   private _bucketFooterEnd(period: CostPeriod, window: PeriodWindow): string {
-    if (period === "year") return String(window.start.getFullYear());
+    if (period === "year") {
+      return new Intl.DateTimeFormat(this._language, { month: "short" }).format(new Date(window.start.getFullYear(), 11, 1));
+    }
     const lastDay = new Date(window.start.getFullYear(), window.start.getMonth() + 1, 0);
     return new Intl.DateTimeFormat(this._language, { day: "numeric", month: "short" }).format(lastDay);
   }
@@ -1078,6 +1104,53 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
         }
         .tariff-info {
           background: var(--ha-card-background, var(--card-background-color));
+        }
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .main-row {
+          gap: 10px;
+        }
+        .card-inner .main-icon {
+          width: 44px;
+          height: 44px;
+        }
+        .card-inner .main-value {
+          font-size: 26px;
+          white-space: nowrap;
+        }
+        .card-inner .main-unit {
+          font-size: 13px;
+        }
+        .card-inner .chip {
+          height: auto;
+          min-height: 30px;
+          padding-block: 5px;
+          box-sizing: border-box;
+        }
+        .card-inner .bar-footer {
+          flex-wrap: wrap;
+        }
+        .card-inner .bar-footer span:nth-child(2) {
+          order: 3;
+          flex: 1 1 100%;
+          text-align: center;
+        }
+        .card-inner .nav-btn {
+          width: 34px;
+        }
+        .card-inner .nav-info {
+          padding: 0 6px;
+        }
+        .card-inner .nav-icon, .card-inner .nav-label {
+          display: none;
+        }
+        .card-inner .nav-value {
+          font-size: 12px;
         }
       }
       `,

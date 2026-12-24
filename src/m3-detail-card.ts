@@ -1,3 +1,4 @@
+import { AxisLabels } from "./shared/chart-fit";
 import { spring } from "./shared/motion";
 import { LitElement, html, css, nothing, svg, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -180,6 +181,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
   /** Set by the sheet. With it the card draws a close button and calls this. */
   @property({ attribute: false }) public closeHandler?: () => void | Promise<void>;
 
+  protected readonly _axisLabels = new AxisLabels(this, ".axis", ".tick");
   @state() private _config?: M3DetailCardConfig;
   @state() private _series?: EntitySeries;
   /** The second sensor's series (`secondary_entity`), read with the first. */
@@ -1086,7 +1088,9 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       // its colour — and then the first curve's figures in theirs, so each
       // side says which line it measures.
       const st2 = this._secondary();
-      const s2 = st2 && this._series2 && this._series2.source !== "none" ? this._series2 : undefined;
+      // Only once it covers the same period: the old one was drawn squeezed into
+      // the end of the new one until its data came.
+      const s2 = st2 && this._series2?.range === series.range && this._series2.source !== "none" ? this._series2 : undefined;
       let second: unknown = nothing;
       let tip2: unknown = nothing;
       let tickFill: string | undefined;
@@ -1204,7 +1208,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         </svg>
         ${tooltip}
       </div>
-      <div class="axis">
+      <div class="axis" style=${`width: ${Math.max(1, this._plotWidth(width))}px;`}>
         ${labels.map((l, i) => {
           const pct = i === labels.length - 1 ? 100 : Math.min(100, Math.max(0, ((l.t - t0) / span) * 100));
           return html`<span class="tick ${i === 0 && pct < 8 ? "start" : ""} ${i === labels.length - 1 ? "end" : ""}" style="left:${pct}%">${l.text}</span>`;
@@ -2658,6 +2662,76 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         background: var(--dc-button-bg);
         font-size: 13px;
         opacity: 0.75;
+      }
+
+      /* Half a phone's width. */
+      .card-inner {
+        container-type: inline-size;
+      }
+      @container (max-width: 260px) {
+        .card-inner .value-row {
+          flex-wrap: wrap;
+          row-gap: 8px;
+        }
+        .card-inner .value .number {
+          font-size: 40px;
+        }
+        .card-inner .value.long .number {
+          font-size: 32px;
+        }
+        .card-inner .value.text .number {
+          font-size: 24px;
+        }
+        .card-inner .value-side {
+          flex: 1 1 100%;
+          padding-top: 0;
+        }
+        /* The name on a line of its own: beside icon and button it had 37px. */
+        .card-inner .header {
+          flex-wrap: wrap;
+          justify-content: space-between;
+          row-gap: 8px;
+        }
+        .card-inner .titles {
+          order: 3;
+          flex: 1 1 100%;
+        }
+        .card-inner .segments {
+          flex-wrap: wrap;
+        }
+        .card-inner .segment {
+          flex: 1 1 calc(50% - 2px);
+        }
+        .card-inner .tile, .card-inner .tiles.dense .tile {
+          padding-inline: 4px;
+        }
+        .card-inner .tiles {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+        .card-inner .related-row {
+          flex-wrap: wrap;
+          gap: 0 8px;
+          padding: 6px 10px;
+        }
+        .card-inner .tile-value {
+          font-size: 14px;
+        }
+        .card-inner .related-name {
+          hyphens: auto;
+          overflow-wrap: anywhere;
+          flex: 1 1 calc(100% - 40px);
+          padding: 2px 0;
+        }
+        .card-inner .related-value {
+          margin-left: 32px;
+          max-width: 70%;
+        }
+        .card-inner .share.event.timed {
+          grid-template-columns: 10px minmax(0, 1fr) auto;
+        }
+        .card-inner .share-span, .card-inner .related-chevron {
+          display: none;
+        }
       }
     `,
   ];

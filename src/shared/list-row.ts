@@ -205,6 +205,17 @@ export const listRowStyles = css`
     --mdc-icon-size: 16px;
   }
 
+  /* In a half column the name needs the room more than its icon does. The card
+     is the container; one that is not simply keeps the icon. */
+  @container (max-width: 260px) {
+    .lr-row .lr-icon {
+      display: none;
+    }
+    .lr-row {
+      gap: 8px;
+    }
+  }
+
   .lr-middle {
     position: relative;
     flex: 1;

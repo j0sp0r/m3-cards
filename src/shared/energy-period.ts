@@ -71,12 +71,19 @@ export function periodLabel(p: EnergyPeriod, language: string, now: Date, words:
   const dayMonth = new Intl.DateTimeFormat(language, { day: "numeric", month: "short" });
   if (p.kind === "day") {
     const today = periodFor("day", now).start.getTime();
-    const prefix = p.start.getTime() === today ? `${words.today}, ` : p.start.getTime() === today - 86_400_000 ? `${words.yesterday}, ` : "";
+    const prefix = p.start.getTime() === today ? `${words.today}, ` : p.end.getTime() === today ? `${words.yesterday}, ` : "";
     return prefix + (prefix ? dayMonth : new Intl.DateTimeFormat(language, { weekday: "short", day: "numeric", month: "short" })).format(p.start);
   }
   if (p.kind === "week") {
-    const last = new Date(p.end.getTime() - 86_400_000);
+    // The calendar day before the end; 24 hours earlier missed it by an hour
+    // in the week the clock changes.
+    const last = new Date(p.end);
+    last.setDate(last.getDate() - 1);
     const sameMonth = last.getMonth() === p.start.getMonth();
+    // Where the month comes first ("Dec 21 – 27") it belongs to the first day.
+    if (sameMonth && dayMonth.formatToParts(p.start)[0]?.type === "month") {
+      return `${dayMonth.format(p.start)} – ${last.getDate()}`;
+    }
     const first = sameMonth ? new Intl.DateTimeFormat(language, { day: "numeric" }).format(p.start) : dayMonth.format(p.start);
     // German puts the period after the day ("10."), so an en dash between
     // two such parts reads "10. – 16. Nov."; English "10 – 16 Nov".

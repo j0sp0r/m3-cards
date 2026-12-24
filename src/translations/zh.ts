@@ -859,6 +859,8 @@ const zh: Record<TranslationKey, string> = {
   cost_chip_less: "比上期少 {value} %",
   cost_budget_percent: "预算的 {value} %",
   cost_avg_per_day: "日均 {value}",
+  cost_avg_per_month: "平均 {value} / 月",
+  cost_forecast_amount: "预测 {value}",
   cost_tariff_label: "单价",
   editor_cost_price_section: "价格",
   editor_cost_price_source: "价格来源",
