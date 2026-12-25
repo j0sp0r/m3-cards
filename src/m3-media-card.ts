@@ -213,9 +213,10 @@ interface MediaInfo {
 // A tidy library is laid out as .../<Artist>/<Album>/<track>.<ext>, so derive
 // what we can from the path: the filename (track number stripped) as the title,
 // and the two parent folders as album and artist. Best-effort fallback only —
-// real metadata always wins upstream.
-function mediaInfoFromContentId(contentId?: string): MediaInfo {
-  if (!contentId) return {};
+// real metadata always wins upstream. Not every id is a string: Plex reports a
+// number, which holds no path to read.
+function mediaInfoFromContentId(contentId: unknown): MediaInfo {
+  if (typeof contentId !== "string" || !contentId) return {};
 
   const path = contentId.split("?")[0];
   if (!AUDIO_FILE_RE.test(path)) return {};
@@ -2162,7 +2163,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   private _renderPlayback(entity: { state: string }, attrs: Record<string, unknown>, name: string) {
     const features = (attrs.supported_features as number) ?? 0;
-    const parsed = mediaInfoFromContentId(attrs.media_content_id as string | undefined);
+    const parsed = mediaInfoFromContentId(attrs.media_content_id);
     const rawTitle = (attrs.media_title as string) || parsed.title || name;
     const title = this._config?.strip_track_number === false ? rawTitle : stripTrackNumber(rawTitle);
     // Radio streams carry no artist; media_channel holds the station instead.
