@@ -37,8 +37,10 @@ so the entity name "Bedroom Battery Level" becomes "Bedroom".
 Rows are always `unavailable` first, then sorted ascending by charge level
 — so the devices most likely to need attention appear at the top.
 `thresholds` (critical/low/medium) determine fill and text color;
-`max_visible` + `show_healthy_toggle` hide healthy devices behind a "show
-N more" button, similar to the Power List Card.
+Two options decide which rows show at once: `max_visible` caps their number,
+and `max_level` keeps only batteries at or below a level (see
+[Show only weak batteries](#show-only-weak-batteries)). The other devices sit
+behind a "show N more" button, which `show_healthy_toggle: false` removes.
 
 With `show_charging`, a charging device stands out: its level becomes a chip
 with a breathing bolt, and its icon the charging battery. The icon and the bar
@@ -103,7 +105,7 @@ from the card — useful for sensors permanently reporting 1 %.
 | `exclude_entities` | list\<string\> | – | Entities excluded from auto-discovery |
 | `name_strip` | list\<string\> | see above | Name suffixes to remove |
 | `thresholds` | object (`critical`/`low`/`medium`) | `10`/`20`/`50` | Percentage thresholds for coloring |
-| `max_visible` | number | `3` | Number of directly visible rows (`0` = all), rest behind "show more" |
+| `max_visible` | number | `3` | Number of directly visible rows (`0` = all), rest behind "show more". With `max_level`, unavailable batteries do not count |
 | `max_level` | number (`0`–`100`) | – | Only batteries at or below this level show as rows, plus unavailable ones; the rest behind "show more" |
 | `show_healthy_toggle` | boolean | `true` | Collapsible section for devices above the `medium` threshold |
 | `show_charging` | boolean | `false` | Bolt and charging icon while a device charges (#112) |
