@@ -605,6 +605,10 @@ export const SUMMARY_VALUE_LERP_MS = DURATION_MS.flip;
 export const DEFAULT_TOP_CONSUMERS_RADIUS = RADIUS.card;
 export const DEFAULT_TOP_CONSUMERS_ICON = "mdi:trophy-outline";
 export const DEFAULT_TOP_CONSUMERS_ACCENT = PALETTE.home;
+/** `layout: bar`: segment tint, height, and the share from which a segment has room for its text. */
+export const TOP_CONSUMERS_BAR_TINT_PERCENT = 50;
+export const TOP_CONSUMERS_BAR_HEIGHT = 52;
+export const TOP_CONSUMERS_BAR_LABEL_MIN_PERCENT = 15;
 export const DEFAULT_TOP_CONSUMERS_COUNT = 3;
 export const TOP_CONSUMERS_MIN_COUNT = 3;
 export const TOP_CONSUMERS_MAX_COUNT = 15;

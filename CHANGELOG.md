@@ -11,6 +11,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Multi graph card: `smoothing`** — `none` draws real readings, so a short
   peak such as a heat pump's start keeps its full height; `strong` leaves the
   trend. Without it nothing changes (#208).
+- **Top consumers card: `layout: bar`** — one 100 % bar with a legend instead
+  of the rows. Without it nothing changes.
 
 ### Fixed
 

@@ -786,6 +786,8 @@ export interface M3TopConsumersCardConfig extends PricingConfig, NotifyConfigBas
   period?: TopConsumersPeriod;
   top_count?: number;
   rest_mode?: TopConsumersRestMode;
+  /** `bar`: one 100 % bar with a legend instead of the rows. @default rows */
+  layout?: "rows" | "bar";
   name_strip?: string[];
   unit_mode?: TopConsumersUnitMode;
   name?: string;

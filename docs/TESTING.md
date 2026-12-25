@@ -251,6 +251,7 @@ implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichze
 | Test | Schritte | Erwartung |
 |---|---|---|
 | Zeiträume | `today`/`yesterday`/`week`/`month` durchklicken | Ranking und Summen aktualisieren sich korrekt pro Zeitraum |
+| `layout: bar` | Zwei Geräte; dann mehr als `top_count`; `rest_mode` durchschalten; `unit_mode: cost`; schmale Spalte; Segment und Legende antippen; Feld im Editor | Ein 100-%-Balken mit Legende; Rest als „Sonstige“, bei `collapse` aufklappbar, bei `show_all` jedes Gerät einzeln; kleine Anteile bleiben sichtbar, Prozent in der Legende; ohne `layout` wie bisher |
 | `rest_mode: "collapse"` | Mehr Geräte als `top_count` | „N weitere“-Button mit FLIP-Animation beim Auf-/Zuklappen |
 | `unit_mode: "cost"` | Mit `price_source` konfiguriert | Ranking sortiert nach Kosten statt kWh, Währungsformat korrekt |
 | `name_strip` | Entitätsnamen mit Suffix wie „ Steckdose“ | Suffix wird im Zeilennamen entfernt |

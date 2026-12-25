@@ -230,6 +230,7 @@ function views() {
       [t("Usage", "Verbrauch"), [
         { type: "custom:m3-energy-usage-card", period: "day" },
         { type: "custom:m3-top-consumers-card", source: "energy", period: "today", top_count: 6 },
+        { type: "custom:m3-top-consumers-card", name: t("Where it goes", "Wohin er geht"), source: "energy", period: "today", layout: "bar", top_count: 3 },
       ]],
       [t("Costs and tariffs", "Kosten und Tarife"), [
         { type: "custom:m3-tariff-card", show_history: false, active_tariff: "select.tariff",
