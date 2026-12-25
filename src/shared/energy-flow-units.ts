@@ -32,6 +32,20 @@ export function toBase(value: number, unit: string | undefined, measure: FlowMea
   return factor === undefined ? value : value * factor;
 }
 
+/** Litres per unit, for the volume units Home Assistant can normalize statistics into. */
+const VOLUME: Record<string, number> = {
+  L: 1, mL: 0.001, "m³": 1000, "ft³": 28.316846592, CCF: 2831.6846592, gal: 3.785411784, "fl. oz.": 0.0295735295625,
+};
+
+export function isVolumeUnit(unit: string | undefined): boolean {
+  return Object.prototype.hasOwnProperty.call(VOLUME, unit ?? "");
+}
+
+/** A volume reading in another volume unit; anything else is returned as it is. */
+export function convertVolume(value: number, from: string | undefined, to: string | undefined): number {
+  return isVolumeUnit(from) && isVolumeUnit(to) && from !== to ? (value * VOLUME[from!]) / VOLUME[to!] : value;
+}
+
 export interface FlowDisplayUnit {
   /** As written under the nodes. */
   label: string;

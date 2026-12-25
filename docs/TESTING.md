@@ -171,6 +171,7 @@ implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichze
 | Test | Schritte | Erwartung |
 |---|---|---|
 | `mode: consumption`, `period: day/hour/month` | Alle drei Perioden durchklicken | Balken, Achsenbeschriftung und Summen wechseln korrekt; keine hängenden Ladezustände |
+| Gestapelte Balken (`entities`) | Zwei und sechs Sensoren, `period: day/hour/month`, auch auf Handybreite, hell und dunkel, Deutsch und Englisch; Balken antippen; Legende per Tastatur öffnen; reduzierte Bewegung; `m³` neben `kWh`; im Editor einen zweiten Sensor hinzufügen | Kopfwert = Summe, Legende je Sensor, Aufschlüsselung bleibt in der Karte, Einheiten-Meldung statt Diagramm, der erste Sensor bleibt unten; Karten mit nur `entity` unverändert |
 | `mode: solar` | Mit `forecast_entity` | Balken zeigen Ist-Werte + gestrichelten Forecast-Rest korrekt übereinander |
 | History-Fallback | Eine Entität ohne Long-Term-Statistics verwenden | Karte lädt trotzdem (über History-API), keine Fehlermeldung |
 | Lebenszeit-Zähler, `statistic_type: change` | `period: day` und `period: hour` mit einem nie zurückgesetzten Zähler (z. B. P1-Netzbezug) | Heutiger Balken und Kopfwert zeigen den Verbrauch seit Mitternacht bzw. seit Beginn der Stunde, nicht den Zählerstand |

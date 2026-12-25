@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { HomeAssistant, LovelaceCardEditor, M3EnergyCardConfig } from "./types";
+import type { HomeAssistant, LovelaceCardEditor, M3EnergyCardConfig, EnergySeriesConfig } from "./types";
 import {
   DEFAULT_ENERGY_RADIUS,
   DEFAULT_ENERGY_DAYS,
@@ -13,6 +13,7 @@ import {
   ENERGY_MAX_HOURS,
   ENERGY_MIN_MONTHS,
   ENERGY_MAX_MONTHS,
+  MULTI_GRAPH_PALETTE_TONAL,
   } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import {
@@ -357,7 +358,8 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
           },
         },
       },
-      { name: "entity", required: true, selector: { entity: { domain: "sensor" } } },
+      // A stacked card lists its sensors below instead.
+      ...(this._series ? [] : [{ name: "entity", required: true, selector: { entity: { domain: "sensor" } } }]),
       {
         name: "statistic_type",
         selector: {
@@ -396,6 +398,7 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
     } else {
       fields.push({ name: "show_values", selector: { boolean: {} } });
     }
+    if (this._series) fields.push({ name: "show_legend", selector: { boolean: {} } });
     return fields;
   }
 
@@ -431,6 +434,139 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
     ];
   }
 
+  // ---- stacked bars -----------------------------------------------------------
+
+  /** The list being edited, rows still without a sensor included; undefined for a single-entity card. */
+  private get _series(): EnergySeriesConfig[] | undefined {
+    if ((this._config?.mode ?? "consumption") === "solar" || !this._config?.entities?.length) return undefined;
+    return this._config.entities.map((e) => (typeof e === "string" ? { entity: e } : { ...e }));
+  }
+
+  /** Writes the list, the short form for an entry that is only an id. An emptied list leaves the last sensor as `entity`. */
+  private _setSeries(list: EnergySeriesConfig[]): void {
+    if (!this._config) return;
+    const { entity, entities: before, ...rest } = this._config;
+    const entities = list.map((e) => {
+      const extra = Object.fromEntries(Object.entries(e).filter(([k, v]) => k !== "entity" && v !== undefined && v !== ""));
+      return Object.keys(extra).length ? { entity: e.entity, ...extra } : e.entity;
+    });
+    const last = before?.[0];
+    // A report reads one sensor. Left running it could no longer be switched off here.
+    if (entities.length && rest.notify_enabled) {
+      rest.notify_enabled = false;
+      if (rest.notify_automation_id && this.hass) void setAutomationEnabled(this.hass, rest.notify_automation_id, false);
+    }
+    this._config = entities.length
+      ? { ...rest, entities }
+      : { ...rest, entity: entity ?? (typeof last === "string" ? last : last?.entity) };
+    fireEvent(this, "config-changed", { config: this._config });
+  }
+
+  /** The first call turns the card's own sensor into the bottom series. */
+  private _addSeries(): void {
+    const list = this._series ?? (this._config?.entity ? [{ entity: this._config.entity }] : []);
+    this._setSeries([...list, { entity: "" }]);
+  }
+
+  private _removeSeries(index: number): void {
+    this._setSeries(this._series!.filter((_, i) => i !== index));
+  }
+
+  private _moveSeries(index: number, by: -1 | 1): void {
+    const list = this._series!;
+    const to = index + by;
+    if (to < 0 || to >= list.length) return;
+    [list[index], list[to]] = [list[to], list[index]];
+    this._setSeries(list);
+  }
+
+  private _seriesChanged(index: number, ev: CustomEvent): void {
+    ev.stopPropagation();
+    const list = this._series!;
+    const before = list[index];
+    const next = { ...before, ...(ev.detail.value as EnergySeriesConfig) };
+    // The form always sends a type. Only a changed one is stored, and the
+    // card's own is not repeated on the series.
+    if (next.statistic_type === (before.statistic_type ?? this._cardStatisticType)) next.statistic_type = before.statistic_type;
+    else if (next.statistic_type === this._cardStatisticType) delete next.statistic_type;
+    list[index] = next;
+    this._setSeries(list);
+  }
+
+  private _seriesColor(index: number, color: string): void {
+    const list = this._series!;
+    list[index] = { ...list[index], color: color || undefined };
+    this._setSeries(list);
+  }
+
+  private get _cardStatisticType(): "state" | "change" {
+    return this._config?.statistic_type ?? (this._config?.period === "month" ? "change" : "state");
+  }
+
+  private _seriesSchema(): SchemaEntry[] {
+    return [
+      { name: "entity", selector: { entity: { domain: "sensor" } } },
+      { name: "name", selector: { text: {} } },
+      {
+        name: "statistic_type",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "state", label: this._t("editor_energy_statistic_type_state") },
+              { value: "change", label: this._t("editor_energy_statistic_type_change") },
+            ],
+          },
+        },
+      },
+    ];
+  }
+
+  // The default colour named in a row is the card's: it counts only rows with a sensor.
+  private _renderSeries() {
+    if ((this._config?.mode ?? "consumption") === "solar") return nothing;
+    const list = this._series ?? [];
+    return html`
+      ${list.length ? html`<div class="hint">${this._t("editor_energy_series_hint")}</div>` : nothing}
+      ${list.map(
+        (entry, index) => html`
+          <div class="entry">
+            <div class="entry-row">
+              <ha-form
+                .hass=${this.hass}
+                .data=${{ entity: entry.entity, name: entry.name ?? "", statistic_type: entry.statistic_type ?? this._cardStatisticType }}
+                .schema=${this._seriesSchema()}
+                .computeLabel=${this._computeLabel}
+                @value-changed=${(ev: CustomEvent) => this._seriesChanged(index, ev)}
+              ></ha-form>
+              <div class="entry-actions">
+                <button class="icon-btn" aria-label=${this._t("editor_multigraph_move_up")} ?disabled=${index === 0} @click=${() => this._moveSeries(index, -1)}>
+                  <ha-icon icon="mdi:arrow-up"></ha-icon>
+                </button>
+                <button class="icon-btn" aria-label=${this._t("editor_multigraph_move_down")} ?disabled=${index === list.length - 1} @click=${() => this._moveSeries(index, 1)}>
+                  <ha-icon icon="mdi:arrow-down"></ha-icon>
+                </button>
+                <button class="icon-btn" aria-label=${this._t("editor_multigraph_remove")} @click=${() => this._removeSeries(index)}>
+                  <ha-icon icon="mdi:close"></ha-icon>
+                </button>
+              </div>
+            </div>
+            ${colorRow(
+              `${this._t("editor_multigraph_color")} (${MULTI_GRAPH_PALETTE_TONAL[list.slice(0, index).filter((e) => e.entity).length % MULTI_GRAPH_PALETTE_TONAL.length]})`,
+              entry.color,
+              (v) => this._seriesColor(index, v),
+            )}
+          </div>
+        `,
+      )}
+      ${list.length || this._config?.entity
+        ? html`<button class="add-btn" @click=${() => this._addSeries()}>
+            <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_energy_add_series")}
+          </button>`
+        : nothing}
+    `;
+  }
+
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       mode: "editor_energy_mode",
@@ -464,7 +600,7 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
       glass_background: "editor_glass_background",
       ...radiusLabelMap,
     };
-    const key = labelMap[schema.name];
+    const key = schema.name === "show_legend" && this._series ? "editor_energy_show_series_legend" : labelMap[schema.name];
     return key ? this._t(key) : schema.name;
   };
 
@@ -593,7 +729,8 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
             ></ha-form>
-            ${this._showFallbackHint
+            ${this._renderSeries()}
+            ${this._showFallbackHint && !this._series
               ? html`<div class="hint">${this._t("editor_energy_fallback_hint")}</div>`
               : nothing}
           </div>
@@ -612,6 +749,10 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </ha-expansion-panel>
 
+        <!-- A report reads one sensor, so a stacked card has none. -->
+        ${this._series
+          ? nothing
+          : html`
         <ha-expansion-panel outlined .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
@@ -646,6 +787,7 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
             })}
           </div>
         </ha-expansion-panel>
+            `}
 
         <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
@@ -662,11 +804,13 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
                 onChange: (v) => this._opacityChanged("accent_opacity", v),
               },
             )}
-            ${colorRow(
-              this._t("editor_energy_bar_tint_color"),
-              this._config.bar_tint_color,
-              (v) => this._colorChanged("bar_tint_color", v),
-            )}
+            ${this._series
+              ? nothing
+              : colorRow(
+                  this._t("editor_energy_bar_tint_color"),
+                  this._config.bar_tint_color,
+                  (v) => this._colorChanged("bar_tint_color", v),
+                )}
             ${colorRow(
               this._t("editor_progress_text_color"),
               this._config.text_color,
@@ -740,6 +884,59 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
     editorStyles,
     notifyStyles,
     css`
+      .entry {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--divider-color, rgba(127, 127, 127, 0.2));
+      }
+      .entry-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .entry-row ha-form {
+        flex: 1;
+        min-width: 0;
+      }
+      .entry-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .icon-btn {
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
+        color: var(--primary-text-color);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .icon-btn[disabled] {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .add-btn {
+        width: 100%;
+        height: 40px;
+        border: none;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
+        color: var(--primary-text-color);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 14px;
+        font-family: inherit;
+      }
       .hint.warn {
         color: var(--warning-color, #ffa600);
       }

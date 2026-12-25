@@ -306,6 +306,8 @@ function devices() {
       ["sensor.grid_export", "2418.9", { friendly_name: "Grid export", device_class: "energy", unit_of_measurement: "kWh", state_class: "total_increasing" }],
       ["sensor.solar_energy", "7932.6", { friendly_name: "Solar production", device_class: "energy", unit_of_measurement: "kWh", state_class: "total_increasing" }],
       ["sensor.battery_energy_out", "1688.2", { friendly_name: "Battery discharge", device_class: "energy", unit_of_measurement: "kWh", state_class: "total_increasing" }],
+      ["sensor.gas_energy", "9320.4", { friendly_name: "Gas", device_class: "energy", unit_of_measurement: "kWh", state_class: "total_increasing" }],
+      ["sensor.heat_pump_energy", "3105.8", { friendly_name: "Heat pump", device_class: "energy", unit_of_measurement: "kWh", state_class: "total_increasing" }],
       ["sensor.battery_energy_in", "1801.5", { friendly_name: "Battery charge", device_class: "energy", unit_of_measurement: "kWh", state_class: "total_increasing" }],
     ]],
 

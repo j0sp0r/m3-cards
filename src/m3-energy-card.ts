@@ -46,6 +46,12 @@ import {
   ENERGY_Y_AXIS_UNIT_CHAR_PX,
   ENERGY_Y_AXIS_UNIT_RISE_PX,
   ENERGY_Y_AXIS_GAP_PX,
+  MULTI_GRAPH_PALETTE_TONAL,
+  ENERGY_STACK_SEGMENT_MIN_HEIGHT,
+  ENERGY_STACK_SEGMENT_GAP,
+  ENERGY_STACK_TINT_PERCENT,
+  ENERGY_BUBBLE_MS,
+  ENERGY_STACK_BUBBLE_MS,
 } from "./const";
 import { niceTicks } from "./shared/smooth-path";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, foregroundOn, fillColor, foregroundVars } from "./shared/color-config";
@@ -63,7 +69,9 @@ import {
   currentPeriodStart,
   mapWhHoursToLocalKwh,
   localHourKey,
+  type StatisticType,
 } from "./shared/ha-statistics";
+import { energySeries, stackUnit, liveSeriesValue } from "./shared/energy-stack";
 import { getSolarEntities, fetchSolarForecast } from "./shared/ha-energy";
 import { shouldAnimate } from "./shared/animation";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
@@ -90,7 +98,23 @@ interface BarValue {
   // still ahead of "now" (pure forecast, no actual data yet).
   forecastValue?: number;
   isFuture?: boolean;
+  // Stacked cards only: one value per series, bottom first. `value` is their sum.
+  segments?: number[];
 }
+
+/** What was fetched for one series of a stacked card. */
+interface SeriesData {
+  /** Completed days, hours or months, oldest first. */
+  past: number[];
+  /** Month mode: the running month up to midnight, plus today for "change". */
+  monthSoFar: number;
+  realMonthCount: number;
+  /** "change" in day/hour mode: the running day or hour. */
+  periodChange: number;
+}
+
+const sum = (values: number[]): number => values.reduce((a, b) => a + b, 0);
+const seriesKey = (entity: string, statisticType: StatisticType): string => `${entity}|${statisticType}`;
 
 @customElement("m3-energy-card")
 export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceCard {
@@ -120,8 +144,10 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
   // periodically-resetting ("state"-type) counters, whose live state already
   // is that value.
   @state() private _currentPeriodChange?: number;
+  @state() private _seriesData: Map<string, SeriesData> = new Map();
 
   private _refreshTimer?: number;
+  private _stackMonthCurrent = 0;
   private _refreshBucket?: string;
   private _lastFetchKey?: string;
   private _fetchInFlight = false;
@@ -168,7 +194,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
     this._fold.configure(config, foldKey(config));
     const mode = config.mode ?? "consumption";
     const usesEnergyDashboard = mode === "solar" && config.source === "energy";
-    if (!config.entity && !usesEnergyDashboard) {
+    if (!config.entity && !usesEnergyDashboard && !energySeries(config).length) {
       throw new Error(localizeConfigError("config_energy_required", this.hass));
     }
     this._config = {
@@ -270,11 +296,15 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       this._fetchData();
       return;
     }
-    if (!this._config.entity) return;
+    const series = energySeries(this._config);
+    if (!this._config.entity && !series.length) return;
     const period = this._config.period ?? "day";
     const span =
       period === "hour" ? this._config.hours : period === "month" ? this._config.months : this._config.days;
-    const key = `${this._config.entity}|${period}|${span}|${this._config.statistic_type}`;
+    const what = series.length
+      ? JSON.stringify([series.map((s) => [s.entity, s.statistic_type]), stackUnit(this.hass, series).volume])
+      : this._config.entity;
+    const key = `${what}|${period}|${span}|${this._config.statistic_type}`;
     if (key === this._lastFetchKey) return;
     this._lastFetchKey = key;
     this._fetchData();
@@ -289,6 +319,10 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
     const mode = this._config.mode ?? "consumption";
     if (mode === "solar") {
       await this._fetchSolarData();
+      return;
+    }
+    if (energySeries(this._config).length) {
+      await this._fetchStackData();
       return;
     }
     if (!this._config.entity) return;
@@ -325,6 +359,119 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       this._fetchDone();
       this._markLoadedOnce(barCount);
     }
+  }
+
+  // The single-entity fetches, once per series. A series that fails stays
+  // empty rather than taking the others with it.
+  private async _fetchStackData(): Promise<void> {
+    if (!this.hass || !this._config || this._fetchInFlight) return;
+    this._fetchInFlight = true;
+    const hass = this.hass;
+    const config = this._config;
+    const period = config.period ?? "day";
+    const series = energySeries(config);
+    const { volume } = stackUnit(hass, series);
+    const count =
+      period === "month"
+        ? (config.months ?? DEFAULT_ENERGY_MONTHS)
+        : period === "hour"
+          ? (config.hours ?? DEFAULT_ENERGY_HOURS)
+          : (config.days ?? DEFAULT_ENERGY_DAYS);
+    try {
+      const entries = await Promise.all(
+        series.map(async (s): Promise<[string, SeriesData]> => {
+          const type = s.statistic_type ?? config.statistic_type ?? "state";
+          const data: SeriesData = { past: [], monthSoFar: 0, realMonthCount: 0, periodChange: 0 };
+          try {
+            if (period === "month") {
+              const months = await fetchEnergyMonths(hass, s.entity, count, type, volume);
+              data.past = months.values;
+              data.realMonthCount = months.realMonthCount;
+              data.monthSoFar = await fetchMonthToDateSum(hass, s.entity, type, volume);
+              if (type === "change") {
+                data.monthSoFar += await fetchCurrentPeriodChangeSum(hass, [s.entity], currentPeriodStart("day"), "hour", volume);
+              }
+            } else {
+              const fetch = period === "hour" ? fetchEnergyHours : fetchEnergyDays;
+              data.past = (await fetch(hass, s.entity, count, type, volume)).values;
+              if (type === "change") {
+                data.periodChange = await fetchCurrentPeriodChangeSum(hass, [s.entity], currentPeriodStart(period), "5minute", volume);
+              }
+            }
+          } catch (e) {
+            console.error(`m3-energy-card: failed to load ${s.entity}`, e);
+            // A failed refresh keeps what was there, as a single-entity card does.
+            const before = this._seriesData.get(seriesKey(s.entity, type));
+            if (before) return [seriesKey(s.entity, type), before];
+          }
+          data.past = data.past.map((v) => Math.max(0, v));
+          return [seriesKey(s.entity, type), data];
+        }),
+      );
+      this._seriesData = new Map(entries);
+      if (period === "month") {
+        const length = Math.max(0, ...entries.map(([, d]) => d.past.length));
+        this._monthCompletedValues = Array.from({ length }, (_, i) => sum(entries.map(([, d]) => d.past[i] ?? 0)));
+        // The longest history, so a newer sensor does not shorten the average.
+        this._monthRealCount = Math.max(0, ...entries.map(([, d]) => d.realMonthCount));
+      }
+    } finally {
+      this._loading = false;
+      this._fetchDone();
+      this._markLoadedOnce(count);
+    }
+  }
+
+  private _seriesDataFor(index: number): SeriesData | undefined {
+    const s = energySeries(this._config)[index];
+    return this._seriesData.get(seriesKey(s.entity, s.statistic_type ?? this._config!.statistic_type ?? "state"));
+  }
+
+  // Each series' share of the running period. A sensor that cannot be read
+  // keeps what statistics already hold for the period; with nothing known it is
+  // `undefined`: nothing in the bar, a dash in the legend.
+  private _currentSegments(): (number | undefined)[] {
+    const config = this._config!;
+    const series = energySeries(config);
+    const { volume } = stackUnit(this.hass!, series);
+    return series.map((s, i) => {
+      const live = liveSeriesValue(this.hass!.states[s.entity], volume);
+      const change = (s.statistic_type ?? config.statistic_type ?? "state") === "change";
+      const data = this._seriesDataFor(i);
+      const month = config.period === "month";
+      const fetched = month ? (data?.monthSoFar ?? 0) : change ? (data?.periodChange ?? 0) : 0;
+      if (live === undefined) return fetched > 0 ? fetched : undefined;
+      // A lifetime meter's live state is its total, not a share of this period.
+      return Math.max(0, change ? fetched : fetched + live);
+    });
+  }
+
+  // Splits each bar into its series; the bars' own values are already the sums
+  // for the month, and are set here for days and hours.
+  private _stackBars(bars: BarValue[]): BarValue[] {
+    const series = energySeries(this._config);
+    const current = this._currentSegments();
+    return bars.map((bar, i) => {
+      const segments = series.map((_, s) => (bar.isCurrent ? (current[s] ?? 0) : (this._seriesDataFor(s)?.past[i] ?? 0)));
+      const value = sum(segments);
+      return {
+        ...bar,
+        segments,
+        value,
+        forecastValue: bar.forecastValue !== undefined ? this._monthProjection(value) : undefined,
+      };
+    });
+  }
+
+  private _seriesName(index: number): string {
+    const s = energySeries(this._config)[index];
+    return s.name || String(this.hass?.states[s.entity]?.attributes.friendly_name ?? s.entity);
+  }
+
+  private _seriesColor(index: number): string {
+    return resolveThemeColor(
+      energySeries(this._config)[index].color ?? MULTI_GRAPH_PALETTE_TONAL[index % MULTI_GRAPH_PALETTE_TONAL.length],
+    );
   }
 
   private async _fetchMonthData(): Promise<void> {
@@ -464,7 +611,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
     this._bubbleTimer = window.setTimeout(() => {
       this._activeBarIndex = undefined;
       this._bubbleTimer = undefined;
-    }, 2000);
+    }, energySeries(this._config).length ? ENERGY_STACK_BUBBLE_MS : ENERGY_BUBBLE_MS);
   }
 
   // Whether hour-axis labels should render in 12h (AM/PM) or 24h notation,
@@ -504,10 +651,9 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
     return this._liveValueInKwh(entity);
   }
 
-  private _buildBars(entity: HassEntity): BarValue[] {
+  private _buildBars(currentValue: number): BarValue[] {
     const config = this._config!;
     const period = config.period ?? "day";
-    const currentValue = this._currentValue(entity);
     let bars: BarValue[];
 
     if (period === "hour") {
@@ -562,12 +708,12 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
   // Straight-line projection for the still-running current month: what the
   // month's total would be if the rest of it continues at the same average
   // daily rate seen so far.
-  private _monthProjection(): number {
+  private _monthProjection(soFar: number = this._monthCurrentValue): number {
     const now = new Date();
     const elapsedDays = now.getDate();
     const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    if (elapsedDays <= 0) return this._monthCurrentValue;
-    return (this._monthCurrentValue / elapsedDays) * daysInMonth;
+    if (elapsedDays <= 0) return soFar;
+    return (soFar / elapsedDays) * daysInMonth;
   }
 
   private _buildMonthBars(): BarValue[] {
@@ -695,6 +841,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
     // driven by config rather than by hass ticks. Only two entities are read
     // live: the one the card is pointed at, and the solar forecast attribute.
     return hassChangeMatters(changed, this.hass, [
+      ...energySeries(this._config).map((s) => s.entity),
       this._config?.entity,
       this._config?.forecast_entity,
     ]);
@@ -705,12 +852,27 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
 
     const mode = this._config.mode ?? "consumption";
     const usesEnergyDashboard = mode === "solar" && this._config.source === "energy";
-    const entity = usesEnergyDashboard
+    const series = energySeries(this._config);
+    const stacked = series.length > 0;
+    const entity = usesEnergyDashboard || stacked
       ? undefined
       : this.hass.states[this._config.entity ?? ""];
 
-    if (!usesEnergyDashboard && !entity) {
+    if (stacked && !series.some((s) => this.hass!.states[s.entity])) {
+      return renderMissingEntity(series[0].entity);
+    }
+    if (!usesEnergyDashboard && !stacked && !entity) {
       return renderMissingEntity(this._config.entity ?? "");
+    }
+    const stack = stacked ? stackUnit(this.hass, series) : undefined;
+    if (stack?.conflict) {
+      return html`
+        <ha-card>
+          <div class="card-inner glass">
+            <div class="missing-entity">${this._t("energy_units_differ").replace("{units}", stack.conflict.join(", "))}</div>
+          </div>
+        </ha-card>
+      `;
     }
     if (usesEnergyDashboard && this._noEnergyDashboard) {
       return html`
@@ -721,15 +883,23 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         </ha-card>
       `;
     }
+    // The icon of a stack follows a device class all its sensors share.
+    const classes = new Set(series.map((s) => this.hass!.states[s.entity]?.attributes.device_class ?? ""));
+    const deviceClass = stacked
+      ? classes.size === 1
+        ? [...classes][0]
+        : ""
+      : (entity?.attributes.device_class ?? "");
     const name =
       this._config.name ||
+      (stacked ? series.map((_, i) => this._seriesName(i)).join(" + ") : undefined) ||
       entity?.attributes.friendly_name ||
       (mode === "solar" ? this._t("energy_solar_default_name") : this._config.entity);
     const icon =
       this._config.icon ||
       (mode === "solar"
         ? DEFAULT_SOLAR_ICON
-        : (ENERGY_ICON_BY_DEVICE_CLASS[entity?.attributes.device_class ?? ""] ??
+        : (ENERGY_ICON_BY_DEVICE_CLASS[deviceClass ?? ""] ??
           DEFAULT_ENERGY_ICON));
     const period = this._config.period ?? "day";
     const subtitle =
@@ -783,7 +953,13 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
     } else if (period === "month") {
       values = this._buildMonthBars();
     } else {
-      values = this._buildBars(entity!);
+      values = this._buildBars(stacked ? 0 : this._currentValue(entity!));
+    }
+    if (stacked) {
+      values = this._stackBars(values);
+      // The month comparison reads the running month from here; not reactive
+      // on purpose, this is derived while rendering.
+      if (period === "month") this._stackMonthCurrent = values[values.length - 1].value;
     }
 
     const geometry =
@@ -798,7 +974,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
 
     // Everything is read in kWh, whatever the meter counts in; the label too.
     const own = entity?.attributes.unit_of_measurement as string | undefined;
-    const unit = this._config?.unit || (own && !isEnergyUnit(own) ? own : "kWh");
+    const unit = this._config?.unit || (stack ? stack.unit : own && !isEnergyUnit(own) ? own : "kWh");
     const barExtent = (v: BarValue): number =>
       v.isFuture
         ? (v.forecastValue ?? 0)
@@ -861,8 +1037,8 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       if (period !== "month" || this._config.show_comparison === false) return undefined;
       const previousMonth = this._monthCompletedValues[this._monthCompletedValues.length - 1];
       if (!previousMonth) return undefined;
-      const compareValue =
-        this._config.show_projection !== false ? this._monthProjection() : this._monthCurrentValue;
+      const soFar = stacked ? this._stackMonthCurrent : this._monthCurrentValue;
+      const compareValue = this._config.show_projection !== false ? this._monthProjection(soFar) : soFar;
       const percent = ((compareValue - previousMonth) / previousMonth) * 100;
       const higherIsBetter = mode === "solar" || !!this._config.higher_is_better;
       const isMore = percent > 0;
@@ -960,7 +1136,8 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
             icon,
             name,
             subtitle,
-            onClick: this._config.entity
+            // A stacked card has no one sensor to open; its legend does that.
+            onClick: !stacked && this._config.entity
               ? () => openEntityDetail(this, this._config!.entity!)
               : undefined,
             right: this._fold.right(html`
@@ -988,6 +1165,8 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
           ${this._fold.folded
             ? nothing
             : html`
+
+          ${stacked && this._config.show_legend !== false ? this._renderSeriesLegend(unit) : nothing}
 
           ${activeComparison || activeAverage !== undefined
             ? html`
@@ -1078,19 +1257,27 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
               const remainderHeightPx = this._revealed && remainder > 0 ? remainderHeight : 0;
 
               const bubbleValue = v.isFuture ? (v.forecastValue ?? 0) : v.value;
+              const barLabel = v.segments
+                ? `${v.label}: ${[
+                    ...v.segments.map((s, k) => `${this._seriesName(k)} ${this._formatNumber(s)} ${unit}`),
+                    `${this._t("energy_total")} ${this._formatNumber(v.value)} ${unit}`,
+                  ].join(", ")}`
+                : `${this._formatNumber(bubbleValue)} ${unit}`;
 
               return html`
                 <div
                   class="bar-col m3-no-state"
                   role="button"
                   tabindex="0"
-                  aria-label=${`${this._formatNumber(bubbleValue)} ${unit}`}
+                  aria-label=${barLabel}
                   @keydown=${activateOnKey(() => this._handleBarTap(i))}
                 >
                   ${active
-                    ? html`
-                        <div class="value-bubble">${this._formatNumber(bubbleValue)} ${unit}</div>
-                      `
+                    ? v.segments
+                      ? this._renderBreakdown(v, unit)
+                      : html`
+                          <div class="value-bubble">${this._formatNumber(bubbleValue)} ${unit}</div>
+                        `
                     : nothing}
                   ${remainder > 0
                     ? html`
@@ -1103,7 +1290,9 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
                     : nothing}
                   ${v.isFuture
                     ? nothing
-                    : html`
+                    : v.segments
+                      ? this._renderStackBar(v, i, heightPx, growDelay, geometry.maxHeight)
+                      : html`
                         <div
                           class="bar ${v.isCurrent ? "current" : ""} ${active ? "active" : ""}"
                           style=${`height: ${heightPx.toFixed(1)}px; background: ${v.isCurrent ? currentBarCss : tintColorCss}; --grow-delay: ${growDelay}ms;`}
@@ -1142,6 +1331,76 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
               `}
         </div>
       </ha-card>
+    `;
+  }
+
+  private _renderStackBar(v: BarValue, index: number, heightPx: number, growDelay: number, maxHeight: number) {
+    const shown = v.segments!.filter((s) => s > 0).length;
+    // Tall enough for every part to show, however small its share.
+    const floor = shown * ENERGY_STACK_SEGMENT_MIN_HEIGHT + Math.max(0, shown - 1) * ENERGY_STACK_SEGMENT_GAP;
+    const height = this._revealed ? Math.min(maxHeight, Math.max(heightPx, floor)) : heightPx;
+    return html`
+      <div
+        class="bar stack ${v.isCurrent ? "current" : ""} ${this._activeBarIndex === index ? "active" : ""} ${shown ? "" : "empty"}"
+        style=${`height: ${height.toFixed(1)}px; --grow-delay: ${growDelay}ms;`}
+        @click=${() => this._handleBarTap(index)}
+      >
+        ${v.segments!.map((s, k) => {
+          if (s <= 0) return nothing;
+          const color = this._seriesColor(k);
+          // The same rule as a single bar: solid while running, tinted once past.
+          const fill = v.isCurrent ? fillColor(this, color) : tintOn(this, color, undefined, ENERGY_STACK_TINT_PERCENT);
+          return html`<div class="segment" style=${`flex-grow: ${(s / v.value).toFixed(4)}; background: ${fill};`}></div>`;
+        })}
+      </div>
+    `;
+  }
+
+  // Listed top to bottom in the order the bar is stacked. It sits over its own
+  // column rather than above it, so a long list stays inside the card.
+  private _renderBreakdown(v: BarValue, unit: string) {
+    return html`
+      <div class="value-bubble breakdown">
+        ${v.segments!.map((_, k) => k).reverse().map(
+          (k) => html`
+            <div class="breakdown-row">
+              <span class="series-swatch" style=${`background: ${fillColor(this, this._seriesColor(k))};`}></span>
+              <span class="series-name">${this._seriesName(k)}</span>
+              <span>${this._formatNumber(v.segments![k])}</span>
+            </div>
+          `,
+        )}
+        <div class="breakdown-row total">
+          <span class="series-name">${this._t("energy_total")}</span>
+          <span>${this._formatNumber(v.value)} ${unit}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  private _renderSeriesLegend(unit: string) {
+    const current = this._currentSegments();
+    return html`
+      <div class="series-legend">
+        ${energySeries(this._config).map((s, i) => {
+          const value = current[i] === undefined ? "–" : this._formatNumber(current[i]!);
+          const open = () => this.hass?.states[s.entity] && openEntityDetail(this, s.entity);
+          return html`
+            <div
+              class="series-item m3-no-state"
+              role="button"
+              tabindex="0"
+              aria-label=${`${this._seriesName(i)}: ${value} ${unit}`}
+              @click=${open}
+              @keydown=${activateOnKey(open)}
+            >
+              <span class="series-swatch" style=${`background: ${fillColor(this, this._seriesColor(i))};`}></span>
+              <span class="series-name">${this._seriesName(i)}</span>
+              <span class="series-value">${value}</span>
+            </div>
+          `;
+        })}
+      </div>
     `;
   }
 
@@ -1328,6 +1587,74 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         background: transparent;
         cursor: pointer;
         transition: height 0.35s cubic-bezier(0.2, 0, 0, 1) var(--grow-delay, 0ms);
+      }
+
+      .bar.stack {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: ${ENERGY_STACK_SEGMENT_GAP}px;
+        overflow: hidden;
+      }
+      .bar.stack.empty {
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 10%), transparent);
+      }
+      .segment {
+        flex-basis: 0;
+        flex-shrink: 1;
+        min-height: ${ENERGY_STACK_SEGMENT_MIN_HEIGHT}px;
+      }
+
+      .series-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin-bottom: 8px;
+      }
+      .series-item,
+      .breakdown-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .series-item {
+        max-width: 100%;
+        font-size: 12px;
+        color: var(--m3p-secondary-text);
+        cursor: pointer;
+      }
+      .series-item:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+      .series-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+      .series-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .series-value {
+        font-weight: 700;
+        color: var(--m3p-text);
+      }
+      .value-bubble.breakdown {
+        bottom: 0;
+        max-width: 75cqi;
+      }
+      .breakdown-row .series-name {
+        flex: 1;
+      }
+      .breakdown-row.total {
+        justify-content: space-between;
+        gap: 12px;
+        font-weight: 700;
       }
 
       .value-bubble {

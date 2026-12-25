@@ -388,9 +388,21 @@ export interface M3ProgressCardConfig extends NotifyConfigBase, StateShapeConfig
 
 export type EnergyNotifyMode = "day_end" | "month_end";
 
+export interface EnergySeriesConfig {
+  entity: string;
+  /** Default: the entity's friendly name. */
+  name?: string;
+  /** Default: the next colour of the palette. */
+  color?: string;
+  /** Default: the card's `statistic_type`. */
+  statistic_type?: "change" | "state";
+}
+
 export interface M3EnergyCardConfig extends NotifyConfigBase, DetailModeConfig, CardFold {
   type: string;
   entity?: string;
+  /** Stacked bars, one segment per entry, first at the bottom; wins over `entity`. Not for `mode: solar`. */
+  entities?: Array<string | EnergySeriesConfig>;
   unit?: string;
   // notify_service / notify_time / notify_automation_id come from
   // NotifyConfigBase — see shared/notify-editor. notify_weekday is unused

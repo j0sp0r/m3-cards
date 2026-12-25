@@ -51,6 +51,58 @@ period: hour
 hours: 6
 ```
 
+### Stacked bars — several sensors in one card
+
+<img src="../docs/images/energy-card-stacked.png" alt="Energy Card with stacked bars" width="440">
+
+List the sensors under `entities` instead of `entity`. Each bar is split into
+one segment per sensor, the first at the bottom. The header shows the total,
+the legend each sensor's own value (tap it for the more-info view), and a tap
+on a bar lists all of them. It works with `period: day`, `hour` and `month`;
+projection, average and comparison use the total.
+
+```yaml
+type: custom:m3-energy-card
+name: Energy
+show_values: true
+entities:
+  - entity: sensor.gas_daily
+    name: Gas
+    color: "#f6c49b"
+  - entity: sensor.grid_import_total
+    name: Grid
+    statistic_type: change   # a meter that never resets, beside a daily one
+  - sensor.heat_pump_daily
+```
+
+```yaml
+type: custom:m3-energy-card
+name: Water
+entities:
+  - sensor.cold_water_daily
+  - sensor.hot_water_daily
+```
+
+```yaml
+type: custom:m3-energy-card
+name: Energy cost
+period: month
+entities:
+  - sensor.gas_cost
+  - sensor.electricity_cost
+```
+
+An entry is an entity id, or `entity` with optional `name` (default: its
+friendly name), `color` (default: the next palette colour) and
+`statistic_type` (default: the card's).
+
+Only values of one unit are added up: energy (Wh, kWh, MWh, …) in kWh, volumes
+in the first sensor's volume unit, anything else only if all units are the
+same. Otherwise the card says which units it found. A sensor that is
+unavailable leaves a dash in the legend and the others in the bars. Stacked
+cards have no report notification (adding a second sensor in the editor
+switches an active one off), and `bar_tint_color` does not apply.
+
 ### Data retrieval
 
 Past days/hours/months are loaded primarily via HA's long-term statistics
@@ -170,7 +222,8 @@ glass_background: true
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `mode` | `consumption` \| `solar` | `consumption` | Bars per day/hour or a solar day timeline with forecast |
-| `entity` | string | **Required** except for `mode: solar` + `source: energy` | Energy sensor |
+| `entity` | string | **Required** except with `entities`, or `mode: solar` + `source: energy` | Energy sensor |
+| `entities` | list | — | Only for `mode: consumption`: stacked bars, see above. Wins over `entity` |
 | `statistic_type` | `state` \| `change` | `state` (`change` for `mode: solar` or `period: month`) | Statistic type for the bar values |
 | `period` | `day` \| `hour` \| `month` | `day` | Bars per day, hour, or month — only for `mode: consumption` |
 | `days` | number | `7` | Number of past days (3–14), only for `period: day` |
@@ -180,7 +233,7 @@ glass_background: true
 | `forecast_entity` | string | — | Only for `mode: solar`: your own forecast entity (optional, fallback when no Energy-dashboard forecast is configured) |
 | `full_day` | boolean | `false` | Only for `mode: solar`: always show 0–24h instead of trimming |
 | `show_values` | boolean | `false` | Show the value row above the bars in day mode too (it's on by default in hour mode; not available for `mode: solar`/`period: month`) |
-| `show_legend` | boolean | `true` | Only for `mode: solar`: "Generated"/"Forecast" legend below the bars (only visible if a forecast is present) |
+| `show_legend` | boolean | `true` | `mode: solar`: "Generated"/"Forecast" legend below the bars (only visible if a forecast is present). Stacked bars: the legend with each sensor's value, above the bars |
 | `show_projection` | boolean | `true` | Only for `period: month`: show the current month's projection as a dashed outline |
 | `show_average` | boolean | `true` | Only for `period: month`: show the dashed average line |
 | `y_axis` | boolean | `false` | Round values and dashed lines on the left of the bars, the unit at the top |

@@ -24,6 +24,8 @@ const ENERGY = {
   // What the export earned, at 0.08 €/kWh.
   "sensor.grid_compensation": { perDay: 3.1 * 0.08, shape: (h) => solarShape(h) ** 2 },
   "sensor.solar_energy": { perDay: 14.8, shape: solarShape },
+  "sensor.gas_energy": { perDay: 11.5, shape: houseShape },
+  "sensor.heat_pump_energy": { perDay: 5.4, shape: (h) => (h < 8 || h > 17 ? 1 : 0.4) },
   "sensor.battery_energy_out": { perDay: 3.4, shape: (h) => (h > 18 || h < 7 ? 1 : 0.02) },
   "sensor.battery_energy_in": { perDay: 3.7, shape: (h) => (h > 9 && h < 15 ? 1 : 0.02) },
   // What the grid import cost, at 0.32 €/kWh: the statistic Home Assistant keeps once a price is set.
