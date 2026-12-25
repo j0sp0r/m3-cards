@@ -463,6 +463,7 @@ function views() {
       ]],
       [t("Devices", "Geräte"), [
         { type: "custom:m3-battery-card", auto_discover: true },
+        { type: "custom:m3-battery-card", name: t("Charge soon", "Bald laden"), auto_discover: true, max_level: 30, max_visible: 0 },
         { type: "custom:m3-availability-card" },
         { type: "custom:m3-occupancy-card", auto_discover: true },
       ]],

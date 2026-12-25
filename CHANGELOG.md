@@ -11,6 +11,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Multi graph card: `smoothing`** — `none` draws real readings, so a short
   peak such as a heat pump's start keeps its full height; `strong` leaves the
   trend. Without it nothing changes (#208).
+- **Battery card: `max_level`** — only batteries at or below this level show as
+  rows, plus unavailable ones; the rest sit behind "show more". Without it
+  nothing changes.
 
 ### Fixed
 

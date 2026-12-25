@@ -1,4 +1,5 @@
 import { filterAliases } from "./shared/config-migration";
+import { parseMaxLevel, visibleRowCount } from "./shared/battery-limit";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
@@ -367,6 +368,17 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
     });
   }
 
+  /** The full rows, the rows behind "show more", and the note for an empty list. */
+  private _splitRows(rows: BatteryRow[]): { visible: BatteryRow[]; hidden: BatteryRow[]; note?: string } {
+    const maxLevel = parseMaxLevel(this._config?.max_level);
+    const count = visibleRowCount(rows, this._config?.max_visible ?? 0, maxLevel);
+    const note =
+      maxLevel !== undefined && rows.length > 0 && count === 0
+        ? this._t("battery_none_below").replace("{n}", String(maxLevel))
+        : undefined;
+    return { visible: rows.slice(0, count), hidden: rows.slice(count), note };
+  }
+
   private _moreInfo(entityId: string): () => void {
     return () => openEntityDetail(this, entityId);
   }
@@ -461,9 +473,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       return STAGE_ORDER[r.stage] < STAGE_ORDER[worst] ? r.stage : worst;
     }, "ok");
 
-    const maxVisible = this._config.max_visible ?? 0;
-    const visibleRows = maxVisible > 0 ? rows.slice(0, maxVisible) : rows;
-    const hiddenRows = maxVisible > 0 ? rows.slice(maxVisible) : [];
+    const { visible: visibleRows, hidden: hiddenRows, note } = this._splitRows(rows);
     const hiddenCount = hiddenRows.length;
 
     const headerIcon = this._config.icon || (worstStage === "critical" ? DEFAULT_BATTERY_ICON_CRITICAL : DEFAULT_BATTERY_ICON_OK);
@@ -531,13 +541,15 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
           ${rows.length === 0
             ? html`<div class="empty-state">${this._t("battery_empty")}</div>`
             : html`
-                <div class="row-list">
-                  ${repeat(
-                    visibleRows,
-                    (r) => r.key,
-                    (r) => this._renderRow(r),
-                  )}
-                </div>
+                ${note
+                  ? html`<div class="empty-state">${note}</div>`
+                  : html`<div class="row-list">
+                      ${repeat(
+                        visibleRows,
+                        (r) => r.key,
+                        (r) => this._renderRow(r),
+                      )}
+                    </div>`}
                 ${hiddenCount > 0 && this._config.show_healthy_toggle !== false
                   ? html`
                       <button
