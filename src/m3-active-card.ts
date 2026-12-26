@@ -48,7 +48,8 @@ import {
   type ActiveItem,
 } from "./shared/active-devices";
 import { groupCalls, offCall, restoreCalls, runCall, type OffCall } from "./shared/active-off";
-import { localize, localizeCount, type TranslationKey } from "./localize";
+import { localize, localizeConfigError, localizeCount, type TranslationKey } from "./localize";
+import { errorReason } from "./shared/error-text";
 
 // What is on right now, each device a tile as the button card draws one that is
 // on; a tap switches it off. It then stands there a moment longer, round and
@@ -130,7 +131,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public setConfig(config: M3ActiveCardConfig): void {
-    if (!config) throw new Error("m3-active-card: no configuration.");
+    if (!config) throw new Error("m3-active-card: " + localizeConfigError("config_invalid", this.hass));
     this._config = { glass_background: true, ...config };
     this._candidates = undefined;
   }
@@ -427,12 +428,16 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     }
 
     const failed = new Set<string>();
+    let why: unknown;
     await Promise.all(
-      groupCalls(done.map((x) => x.call)).map((c) => runCall(hass, c).catch(() => c.ids.forEach((id) => failed.add(id)))),
+      groupCalls(done.map((x) => x.call)).map((c) => runCall(hass, c).catch((e) => {
+        why = e;
+        c.ids.forEach((id) => failed.add(id));
+      })),
     );
     if (failed.size) {
       this._release([...failed]);
-      showSnackbar({ message: this._t("active_failed", { names: [...failed].map((id) => nameOf.get(id)).join(", ") }), tone: "error" });
+      showSnackbar({ message: `${this._t("active_failed", { names: [...failed].map((id) => nameOf.get(id)).join(", ") })} (${errorReason(why, this._language)})`, tone: "error" });
     }
     const off = done.filter((x) => !failed.has(x.item.id));
     if (!off.length || failed.size) return;
@@ -450,7 +455,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
   private _unanswered(id: string, name: string): void {
     if (!this._pending.has(id)) return;
     this._release([id]);
-    showSnackbar({ message: this._t("active_failed", { names: name }), tone: "error" });
+    showSnackbar({ message: this._t("active_no_answer", { name }), tone: "error" });
   }
 
   private async _restore(off: { item: ActiveItem; call: OffCall }[]): Promise<void> {
@@ -458,16 +463,18 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     if (!hass) return;
     this._release(off.map((x) => x.item.id));
     const failed: string[] = [];
+    let why: unknown;
     await Promise.all(
       off.map(async ({ item, call }) => {
         try {
           for (const c of restoreCalls(item.state, call)) await runCall(hass, c);
-        } catch {
+        } catch (e) {
+          why = e;
           failed.push(this._name(item));
         }
       }),
     );
-    if (failed.length) showSnackbar({ message: this._t("active_undo_failed", { names: failed.join(", ") }), tone: "error" });
+    if (failed.length) showSnackbar({ message: `${this._t("active_undo_failed", { names: failed.join(", ") })} (${errorReason(why, this._language)})`, tone: "error" });
   }
 
   private _ask(title: string, message: string | undefined, run: () => void): void {

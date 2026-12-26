@@ -36,7 +36,7 @@ import { isReducedMotion, shouldAnimate } from "./shared/animation";
 import { snapshotCard, playExpandMorph, type MorphSnapshot } from "./shared/expand-morph";
 import { easeFoldHeight, foldBlocks, fadeInNewBlocks } from "./shared/fold-arrow";
 import { playLeaving, standing, type Standing } from "./shared/leaving";
-import { localize, type TranslationKey, localizeCount } from "./localize";
+import { localize, localizeConfigError, type TranslationKey, localizeCount } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { navigateTo, runHaAction } from "./shared/actions";
@@ -126,7 +126,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   public setConfig(config: M3PlantCardConfig): void {
     config = filterAliases(config, "include_label");
-    if (!config) throw new Error("Invalid configuration");
+    if (!config) throw new Error("m3-plant-card: " + localizeConfigError("config_invalid", this.hass));
     this._config = config;
     this._discoverKey = undefined;
     this._historyKey = undefined;

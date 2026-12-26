@@ -37,6 +37,7 @@ import {
   notifyActions,
   slugifyForId,
 } from "./shared/notify-editor";
+import { errorReason } from "./shared/error-text";
 
 type DeviceSlotKey = "light_day" | "light_night" | "pump" | "heater" | "co2";
 
@@ -502,7 +503,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
       this._reminderDetail = intervalEntity;
     } catch (e) {
       this._reminderStatus = "error";
-      this._reminderDetail = e instanceof Error ? e.message : String(e);
+      this._reminderDetail = errorReason(e, this._language);
     } finally {
       this._reminderBusy = false;
     }
@@ -597,7 +598,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
       this._feedDetail = "";
     } catch (e) {
       this._feedStatus = "error";
-      this._feedDetail = e instanceof Error ? e.message : String(e);
+      this._feedDetail = errorReason(e, this._language);
     } finally {
       this._feedBusy = false;
     }

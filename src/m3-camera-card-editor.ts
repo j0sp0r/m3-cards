@@ -33,6 +33,7 @@ import {
   type NotifyStatus,
 } from "./shared/notify-editor";
 import { buildCameraNotifyAutomation, cameraNotifySources } from "./shared/camera-notify";
+import { errorReason } from "./shared/error-text";
 
 const EVENT_DOMAINS = ["event", "binary_sensor"];
 const DEFAULT_NOTIFY_COOLDOWN_MIN = 5;
@@ -367,7 +368,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
       this._notifyStatus = "success";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = String(e).slice(0, 160);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

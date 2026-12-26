@@ -39,6 +39,7 @@ import {
 } from "./shared/notify-editor";
 import { formatCurrencyParts } from "./shared/pricing";
 import { detectCounterKind, type CounterKind } from "./shared/ha-statistics";
+import { errorReason } from "./shared/error-text";
 
 // Days in the current month as a Jinja expression — HA has no helper for it.
 const DAYS_IN_MONTH =
@@ -388,7 +389,7 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
       this._notifyDetail = "";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

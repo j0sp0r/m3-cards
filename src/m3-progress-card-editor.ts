@@ -39,6 +39,7 @@ import {
   saveNotifyAutomation,
   resolveAutomationId,
 } from "./shared/notify-editor";
+import { errorReason } from "./shared/error-text";
 
 @customElement("m3-progress-card-editor")
 export class M3ProgressCardEditor
@@ -239,7 +240,7 @@ export class M3ProgressCardEditor
       this._notifyDetail = "";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

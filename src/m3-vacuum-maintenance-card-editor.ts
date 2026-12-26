@@ -40,6 +40,7 @@ import {
   renderAppearanceSection, renderAnimationPanel,
   type AppearanceState,
 } from "./shared/appearance-editor";
+import { errorReason } from "./shared/error-text";
 
 const MAINT_FOLD_BLOCKS = ["parts", "reminders", "station", "stats", "settings"] as const;
 
@@ -178,7 +179,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
       list[index] = { ...reminder, counter_entity: entityId };
       this._emit({ ...cfg, reminders: list });
     } catch (err) {
-      this._counterError = err instanceof Error ? err.message : String(err);
+      this._counterError = errorReason(err, this._language);
     } finally {
       this._counterBusy = undefined;
     }
@@ -350,7 +351,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
       this._notifyStatus = "success";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = String(e).slice(0, 160);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

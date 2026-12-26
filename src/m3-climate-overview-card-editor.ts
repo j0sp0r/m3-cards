@@ -45,6 +45,7 @@ import {
   resolveAutomationId,
   type NotifyAutomationSpec,
 } from "./shared/notify-editor";
+import { errorReason } from "./shared/error-text";
 
 const DEFAULT_NOTIFY_TIME = "09:00:00";
 const ACTION_KEYS = ["tap_action", "hold_action", "double_tap_action", "humidity_tap_action"] as const;
@@ -221,7 +222,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       this._notifyDetail = `${rooms.length}`;
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

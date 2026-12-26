@@ -38,6 +38,7 @@ import {
   renderAppearanceSection, renderAnimationPanel,
   type AppearanceState,
 } from "./shared/appearance-editor";
+import { errorReason } from "./shared/error-text";
 
 type FilterField = "devices" | "integrations" | "areas" | "entities";
 
@@ -296,7 +297,7 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
       this._notifyDetail = String(parts.devices);
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

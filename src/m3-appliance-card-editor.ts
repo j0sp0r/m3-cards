@@ -40,6 +40,7 @@ import {
   saveNotifyAutomation,
   setAutomationEnabled,
 } from "./shared/notify-editor";
+import { errorReason } from "./shared/error-text";
 
 /** Seconds within which the two "finished" witnesses are one event. */
 const TWIN_WINDOW_S = 15;
@@ -275,7 +276,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
       this._notifyStatus = "success";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

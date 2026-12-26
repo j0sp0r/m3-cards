@@ -43,7 +43,7 @@ import {
   type SlotState,
 } from "./shared/pet-tasks";
 import { afterFeeding, afterRefill, defaultRefill, formatAmount, reachDays, readNumber } from "./shared/pet-food";
-import { localize, type TranslationKey, localizeCount } from "./localize";
+import { localize, localizeConfigError, type TranslationKey, localizeCount } from "./localize";
 import { SHAPE_PRESETS } from "./shared/shapes";
 import { CardFold } from "./shared/card-fold";
 import { foldArrowStyles } from "./shared/fold-arrow";
@@ -58,6 +58,7 @@ import {
   type PetDevicePlan,
   type RegistryEntry,
 } from "./shared/pet-devices";
+import { errorMessage } from "./shared/error-text";
 
 // Looking after a pet: today's feedings, the daily chores (litter, water, a
 // walk), the occasional ones (a deep clean every six weeks) and, if wanted,
@@ -200,7 +201,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
   private _fold = new CardFold(this, "m3-pet-folded");
 
   public setConfig(config: M3PetCardConfig): void {
-    if (!config) throw new Error("Invalid configuration");
+    if (!config) throw new Error("m3-pet-card: " + localizeConfigError("config_invalid", this.hass));
     this._config = { glass_background: true, ...config };
     this._historyFor = undefined;
     // No header, no chevron: the card cannot fold then.
@@ -417,7 +418,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
   private async _setFood(value: number): Promise<void> {
     const id = this._config?.food?.entity;
     if (!this.hass || !id) return;
-    await this.hass.callService("input_number", "set_value", { value }, { entity_id: id });
+    await this.hass.callService("input_number", "set_value", { value }, { entity_id: id }, false);
   }
 
   private _perDay(tasks: ResolvedTask[]): number {
@@ -492,18 +493,18 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
           source: this,
         });
       } else if (entity?.startsWith("input_datetime.")) {
-        await hass.callService("input_datetime", "set_datetime", { timestamp: Math.floor(Date.now() / 1000) }, { entity_id: entity });
+        await hass.callService("input_datetime", "set_datetime", { timestamp: Math.floor(Date.now() / 1000) }, { entity_id: entity }, false);
         const prev = before ? parseDoneState(before) : undefined;
         if (prev !== undefined) {
-          undo = () => hass.callService("input_datetime", "set_datetime", { timestamp: Math.floor(prev / 1000) }, { entity_id: entity });
+          undo = () => hass.callService("input_datetime", "set_datetime", { timestamp: Math.floor(prev / 1000) }, { entity_id: entity }, false);
         }
       } else if (entity?.startsWith("input_button.")) {
-        await hass.callService("input_button", "press", {}, { entity_id: entity });
+        await hass.callService("input_button", "press", {}, { entity_id: entity }, false);
       } else {
         return;
       }
-    } catch {
-      showSnackbar({ message: this._t("pet_snack_failed"), tone: "error", durationMs: PET_SNACKBAR_MS });
+    } catch (e) {
+      this._failed(task.name, e);
       return;
     }
     this._spring(key);
@@ -521,19 +522,25 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
           await undoTime?.();
           await this._setFood(stock);
         };
-      } catch {
-        /* the feeding counts; the stock just stays */
+      } catch (e) {
+        // The feeding counts; only the stock stays as it was.
+        this._failed(this._t("pet_food_label"), e);
+        return;
       }
     }
     showSnackbar({
       message,
       durationMs: PET_SNACKBAR_MS,
-      action: undo ? { label: this._t("pet_snack_undo"), onAction: () => void undo!() } : undefined,
+      action: undo ? { label: this._t("pet_snack_undo"), onAction: () => void undo!().catch((e) => this._failed(this._t("pet_snack_undo"), e)) } : undefined,
     });
   }
 
   private get _justHeld(): boolean {
     return Date.now() - this._heldAt < 700;
+  }
+
+  private _failed(what: string, e: unknown): void {
+    showSnackbar({ message: errorMessage(what, e, this._language), tone: "error", durationMs: PET_SNACKBAR_MS });
   }
 
   private _refill(): void {
@@ -548,9 +555,9 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         showSnackbar({
           message: this._t("pet_snack_refilled").replace("{amount}", this._amount(amount)),
           durationMs: PET_SNACKBAR_MS,
-          action: { label: this._t("pet_snack_undo"), onAction: () => void this._setFood(stock) },
+          action: { label: this._t("pet_snack_undo"), onAction: () => void this._setFood(stock).catch((e) => this._failed(this._t("pet_snack_undo"), e)) },
         }),
-      () => showSnackbar({ message: this._t("pet_snack_failed"), tone: "error", durationMs: PET_SNACKBAR_MS }),
+      (e) => this._failed(this._t("pet_food_label"), e),
     );
   }
 
@@ -583,9 +590,9 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         showSnackbar({
           message: this._t("pet_snack_saved"),
           durationMs: PET_SNACKBAR_MS,
-          action: stock !== undefined ? { label: this._t("pet_snack_undo"), onAction: () => void this._setFood(stock) } : undefined,
+          action: stock !== undefined ? { label: this._t("pet_snack_undo"), onAction: () => void this._setFood(stock).catch((e) => this._failed(this._t("pet_snack_undo"), e)) } : undefined,
         }),
-      () => showSnackbar({ message: this._t("pet_snack_failed"), tone: "error", durationMs: PET_SNACKBAR_MS }),
+      (e) => this._failed(this._t("pet_food_label"), e),
     );
   }
 
@@ -998,12 +1005,12 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
     const id = action.entity;
     const domain = id.slice(0, id.indexOf("."));
     try {
-      if (domain === "select") await hass.callService("select", "select_option", { option }, { entity_id: id });
-      else if (domain === "vacuum") await hass.callService("vacuum", "start", {}, { entity_id: id });
-      else if (domain === "script") await hass.callService("script", "turn_on", {}, { entity_id: id });
-      else await hass.callService("button", "press", {}, { entity_id: id });
-    } catch {
-      showSnackbar({ message: this._t("pet_snack_failed"), tone: "error", durationMs: PET_SNACKBAR_MS });
+      if (domain === "select") await hass.callService("select", "select_option", { option }, { entity_id: id }, false);
+      else if (domain === "vacuum") await hass.callService("vacuum", "start", {}, { entity_id: id }, false);
+      else if (domain === "script") await hass.callService("script", "turn_on", {}, { entity_id: id }, false);
+      else await hass.callService("button", "press", {}, { entity_id: id }, false);
+    } catch (e) {
+      this._failed(label, e);
       return;
     }
     this._spring(key);

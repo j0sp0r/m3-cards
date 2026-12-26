@@ -42,6 +42,7 @@ import {
   renderAppearanceSection,
   type AppearanceState,
 } from "./shared/appearance-editor";
+import { errorReason } from "./shared/error-text";
 
 // Resolves the display name for whichever entity fired, falling back to the
 // entity's own name if it was added after the automation was written.
@@ -232,7 +233,7 @@ export class M3NasCardEditor extends LitElement implements LovelaceCardEditor {
       this._notifyDetail = `${triggers.length}`;
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

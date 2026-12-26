@@ -60,6 +60,8 @@ export interface HomeAssistant {
     service: string,
     data?: Record<string, unknown>,
     target?: { entity_id?: string | string[]; device_id?: string | string[]; area_id?: string | string[] },
+    /** False where the card reports a failure itself, or it is said twice. */
+    notifyOnError?: boolean,
   ) => Promise<void>;
   callWS: <T = unknown>(msg: Record<string, unknown>) => Promise<T>;
   // REST fallback for endpoints with no websocket equivalent (e.g. writing an

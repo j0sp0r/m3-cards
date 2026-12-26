@@ -45,7 +45,7 @@ export function groupCalls(calls: OffCall[]): OffCall[] {
 }
 
 export function runCall(hass: HomeAssistant, c: OffCall): Promise<unknown> {
-  return Promise.resolve(hass.callService(c.domain, c.service, { ...c.data, entity_id: c.ids.length === 1 ? c.ids[0] : c.ids }));
+  return Promise.resolve(hass.callService(c.domain, c.service, { ...c.data, entity_id: c.ids.length === 1 ? c.ids[0] : c.ids }, undefined, false));
 }
 
 function lightData(a: Record<string, unknown>): Record<string, unknown> {

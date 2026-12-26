@@ -50,6 +50,7 @@ import { syncDialogOpenState } from "./shared/popup-card";
 import { decimalSeparator, formatNumber, parseDecimal } from "./shared/formatting";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
+import { errorReason } from "./shared/error-text";
 
 console.info(
   `%c M3-COUNTER-CARD %c v${CARD_VERSION} `,
@@ -298,7 +299,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
     if (!target || !cfg || !this.hass) return;
     const wanted = parseDecimal(this._language, raw);
     if (wanted === undefined) {
-      this._adjustError = this._t("counter_adjust_failed");
+      this._adjustError = this._t("counter_adjust_no_number");
       return;
     }
 
@@ -325,7 +326,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
             this._adjustError = "";
           } catch (e) {
             console.warn("m3-counter-card: could not write the correction", e);
-            this._adjustError = this._t("counter_adjust_failed");
+            this._adjustError = `${this._t("counter_adjust_failed")}: ${errorReason(e, this._language)}`;
           }
         },
       };
@@ -349,7 +350,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
       this._adjustError = "";
     } catch (e) {
       console.warn("m3-counter-card: could not write the correction", e);
-      this._adjustError = this._t("counter_adjust_failed");
+      this._adjustError = `${this._t("counter_adjust_failed")}: ${errorReason(e, this._language)}`;
     }
   }
 

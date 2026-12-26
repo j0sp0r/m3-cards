@@ -34,6 +34,7 @@ import {
 } from "./shared/appearance-editor";
 
 import { COMPACT_SIZE_LABELS, compactSizeData, compactSizeSchema, dropCompactSizeDefaults } from "./shared/compact-size-editor";
+import { errorReason } from "./shared/error-text";
 
 const PRINTER_FOLD_BLOCKS = ["camera", "progress", "temps", "speed", "ams", "details", "chips"] as const;
 
@@ -137,7 +138,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       this._notifyStatus = "success";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

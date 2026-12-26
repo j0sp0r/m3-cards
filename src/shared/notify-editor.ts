@@ -3,6 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, HassEntity } from "../types";
 import type { SchemaEntry } from "./editor-helpers";
 import { localize, type TranslationKey } from "../localize";
+import { errorReason } from "./error-text";
 
 // Several cards can create a Home Assistant automation straight from their
 // editor ("notify me when the washing machine is done / a battery is empty /
@@ -530,7 +531,7 @@ export class M3NotifyCategory extends LitElement {
       this._current = entry.categories?.automation ?? "";
       this._error = "";
     } catch (e) {
-      this._error = e instanceof Error ? e.message : String(e);
+      this._error = errorReason(e, this.hass?.locale?.language ?? this.hass?.language ?? "en");
     }
   }
 
@@ -547,7 +548,7 @@ export class M3NotifyCategory extends LitElement {
       this._current = value;
       this._error = "";
     } catch (e) {
-      this._error = e instanceof Error ? e.message : String(e);
+      this._error = errorReason(e, this.hass?.locale?.language ?? this.hass?.language ?? "en");
     }
   }
 

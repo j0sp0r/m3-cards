@@ -23,6 +23,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 - **Heating, climate overview and lights overview card:** the editor has the
   switch for `scroll_on_expand` too; it was YAML only.
+- **Error messages say what failed and why.** After a lost connection the camera
+  card showed "That did not work: [object Object]". All cards and editors now
+  read Home Assistant's errors the same way, name the action or device, and say
+  so when the connection dropped and it is unclear whether a command arrived.
+  Camera movement, lock, pet, counter and active card have clearer texts.
+- **Red message bar:** readable text on themes with a light error color.
 
 ## [3.0.0-beta.2] – 2026-12-26
 

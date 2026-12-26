@@ -45,6 +45,7 @@ import {
   slugifyForId,
   type NotifyAutomationSpec,
 } from "./shared/notify-editor";
+import { errorReason } from "./shared/error-text";
 
 @customElement("m3-battery-card-editor")
 export class M3BatteryCardEditor extends LitElement implements LovelaceCardEditor {
@@ -239,7 +240,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       this._notifyDetail = `${ids.length}`;
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

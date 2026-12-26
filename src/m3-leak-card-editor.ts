@@ -34,6 +34,7 @@ import {
   renderAppearanceSection,
   type AppearanceState,
 } from "./shared/appearance-editor";
+import { errorReason } from "./shared/error-text";
 
 @customElement("m3-leak-card-editor")
 export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
@@ -225,7 +226,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
       this._notifyDetail = `${ids.length}`;
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

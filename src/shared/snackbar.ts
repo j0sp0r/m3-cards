@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
+import { inkOn } from "./color-config";
 
 // A Material snackbar for the whole suite: one element on document.body, so it
 // is not clipped by a card and is reused by every card that needs one. Inverse
@@ -62,7 +63,8 @@ export class M3Snackbar extends LitElement {
   protected render() {
     const o = this._opts;
     return html`
-      <div class="bar ${this._open ? "open" : ""} ${o?.action ? "with-action" : ""} ${o?.tone === "error" ? "error" : ""}" role=${o?.tone === "error" ? "alert" : "status"} aria-live=${o?.tone === "error" ? "assertive" : "polite"}>
+      <div class="bar ${this._open ? "open" : ""} ${o?.action ? "with-action" : ""} ${o?.tone === "error" ? "error" : ""}" role=${o?.tone === "error" ? "alert" : "status"} aria-live=${o?.tone === "error" ? "assertive" : "polite"}
+        style=${o?.tone === "error" ? `color: ${inkOn("var(--error-color, #db4437)", this)};` : nothing}>
         ${o
           ? html`<span class="msg">${o.message}</span>
               ${o.action && this._open
@@ -116,7 +118,9 @@ export class M3Snackbar extends LitElement {
     }
     .bar.error {
       background: var(--error-color, #db4437);
-      color: #fff;
+    }
+    .bar.error .action {
+      color: inherit;
     }
     .bar.open {
       opacity: 1;

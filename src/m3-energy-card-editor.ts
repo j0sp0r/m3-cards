@@ -49,6 +49,7 @@ import {
   type AppearanceState,
 } from "./shared/appearance-editor";
 import { hasLongTermStatistics } from "./shared/ha-statistics";
+import { errorReason } from "./shared/error-text";
 
 // What a Jinja template inside the generated automation can honestly report
 // for the notify entity:
@@ -238,7 +239,7 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
       this._notifyDetail = "";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

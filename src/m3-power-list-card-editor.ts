@@ -38,6 +38,7 @@ import {
   resolveAutomationId,
   type NotifyAutomationSpec,
 } from "./shared/notify-editor";
+import { errorReason } from "./shared/error-text";
 
 @customElement("m3-power-list-card-editor")
 export class M3PowerListCardEditor extends LitElement implements LovelaceCardEditor {
@@ -160,7 +161,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       this._notifyDetail = `${ids.length}`;
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

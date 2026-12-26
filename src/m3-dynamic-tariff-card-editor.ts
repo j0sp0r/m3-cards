@@ -26,6 +26,7 @@ import {
   renderAppearanceSection, renderAnimationPanel,
   type AppearanceState,
 } from "./shared/appearance-editor";
+import { errorReason } from "./shared/error-text";
 
 /** Values that are the card's defaults are left out of the YAML. */
 const DEFAULTS: Record<string, unknown> = {
@@ -351,7 +352,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
       this._notifyStatus = "success";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

@@ -26,6 +26,7 @@ import {
   renderAppearanceSection, renderAnimationPanel,
   type AppearanceState,
 } from "./shared/appearance-editor";
+import { errorReason } from "./shared/error-text";
 
 @customElement("m3-tariff-card-editor")
 export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor {
@@ -271,7 +272,7 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
       this._notifyStatus = "success";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

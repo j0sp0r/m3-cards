@@ -13,6 +13,7 @@ import {
   type PetNotifySettings,
   type PetNotifyTexts,
 } from "../shared/pet-notify";
+import { errorMessage, errorReason } from "../shared/error-text";
 
 // The pet card's notifications, shown in its editor.
 //
@@ -197,7 +198,7 @@ export class M3PetPanel extends LitElement {
       this._dirty = false;
       showSnackbar({ message: this._t("pet_n_saved") });
     } catch (e) {
-      showSnackbar({ message: `${this._t("pet_n_failed")}${e instanceof Error ? `: ${e.message}` : ""}`, tone: "error" });
+      showSnackbar({ message: `${this._t("pet_n_failed")}: ${errorReason(e, this._language)}`, tone: "error" });
     } finally {
       this._busy = false;
     }
@@ -213,8 +214,8 @@ export class M3PetPanel extends LitElement {
     if (!this.hass) return;
     try {
       await setAutomationEnabled(this.hass, this.automationId, on);
-    } catch {
-      showSnackbar({ message: this._t("pet_snack_failed"), tone: "error" });
+    } catch (e) {
+      showSnackbar({ message: errorMessage(this._t(on ? "pet_n_resume" : "pet_n_pause"), e, this._language), tone: "error" });
     }
   }
 
@@ -222,9 +223,9 @@ export class M3PetPanel extends LitElement {
     const id = this._entityId();
     if (!this.hass || !id) return;
     try {
-      await this.hass.callService("automation", "trigger", { skip_condition: true }, { entity_id: id });
-    } catch {
-      showSnackbar({ message: this._t("pet_snack_failed"), tone: "error" });
+      await this.hass.callService("automation", "trigger", { skip_condition: true }, { entity_id: id }, false);
+    } catch (e) {
+      showSnackbar({ message: errorMessage(this._t("pet_n_test"), e, this._language), tone: "error" });
     }
   }
 

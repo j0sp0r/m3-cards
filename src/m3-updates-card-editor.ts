@@ -44,6 +44,7 @@ import {
   notifyStyles,
   type NotifyAutomationSpec,
 } from "./shared/notify-editor";
+import { errorReason } from "./shared/error-text";
 
 // `s.name` on an update entity reads "AdGuard Home Update", which would make
 // the message say "Update" twice. Add-ons and integrations carry a clean
@@ -246,7 +247,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
       this._notifyDetail = `${ids.length}`;
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

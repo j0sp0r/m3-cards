@@ -108,6 +108,7 @@ import {
 } from "./shared/camera-events";
 import { LiveController, imageRetryDelay, liveMode, playerShowsPicture, snapshotUrl } from "./shared/camera-stream";
 import { panBy, toggleZoomAt, zoomAt, ZOOM_NONE, type ZoomState } from "./shared/zoom-pan";
+import { errorMessage, errorReason, isConnectionLost } from "./shared/error-text";
 
 console.info(
   `%c M3-CAMERA-CARD %c v${CARD_VERSION} `,
@@ -668,7 +669,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
    * so a failure can say so; the rest go through the suite's action handler.
    * Confirmation has been asked by then, in the card's own dialog.
    */
-  private async _run(action: HaActionConfig | undefined, entityId?: string): Promise<boolean> {
+  private async _run(action: HaActionConfig | undefined, name?: string, entityId?: string): Promise<boolean> {
     if (!this.hass || !action) return false;
     const plain = { ...action, confirmation: undefined } as HaActionConfig;
     if (plain.action === "perform-action" || plain.action === "call-service") {
@@ -679,11 +680,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
           ...(plain.target ? {} : entityId ? { entity_id: entityId } : {}),
           ...(plain.target ?? {}),
           ...(plain.data ?? plain.service_data ?? {}),
-        });
+        }, undefined, false);
         return true;
       } catch (e) {
-        const msg = (e as { message?: string })?.message ?? String(e);
-        showSnackbar({ message: this._t("camera_action_failed", { error: msg }), tone: "error" });
+        showSnackbar({ message: errorMessage(name || `${domain}.${service}`, e, this._lang), tone: "error" });
         return false;
       }
     }
@@ -735,7 +735,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const fb = door.feedback_entity;
     const started = Date.now();
     this._doorOpening = new Set([...this._doorOpening, door.key]);
-    const ok = await this._run(door.tap_action);
+    const ok = await this._run(door.tap_action, door.name);
     if (!this._doorOpening.has(door.key)) return;
     if (!ok) {
       this._stopOpening(door.key);
@@ -984,7 +984,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   private _runCustom(action: CameraActionConfig): void {
     const go = () => {
       if (action.entity) this._markPending(action.entity);
-      void this._run(action.tap_action).then((ok) => {
+      void this._run(action.tap_action, action.name).then((ok) => {
         if (!ok && action.entity) {
           const next = new Map(this._pending);
           next.delete(action.entity);
@@ -1015,7 +1015,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       this._stopTalk();
     } else {
       this._talk = true;
-      void this._run(talk.tap_action);
+      void this._run(talk.tap_action, this._t("camera_talk"));
     }
   };
 
@@ -1024,7 +1024,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     if (!this._talk) return;
     this._talk = false;
     const stop = this._camera?.talk_action?.stop_action;
-    if (stop) void this._run(stop);
+    if (stop) void this._run(stop, this._t("camera_talk"));
   }
 
   private _onFullscreenChange = (): void => {
@@ -2076,12 +2076,14 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       await this.hass.callWS({ type: "call_service", domain, service, service_data: data, target: { entity_id: entity } });
       return true;
     } catch (e) {
-      const msg = (e as { message?: string })?.message ?? String(e);
-      this._notice = /range|LOCKED_ROTOR/i.test(msg)
-        ? this._t("camera_move_limit")
-        : /BUSY/i.test(msg)
-          ? this._t("camera_move_busy")
-          : this._t("camera_move_failed");
+      const msg = errorReason(e, this._lang);
+      this._notice = isConnectionLost(e)
+        ? msg
+        : /range|LOCKED_ROTOR/i.test(msg)
+          ? this._t("camera_move_limit")
+          : /BUSY/i.test(msg)
+            ? this._t("camera_move_busy")
+            : this._t("camera_move_failed");
       if (this._noticeTimer !== undefined) window.clearTimeout(this._noticeTimer);
       this._noticeTimer = window.setTimeout(() => (this._notice = undefined), CAMERA_NOTICE_MS);
       return false;

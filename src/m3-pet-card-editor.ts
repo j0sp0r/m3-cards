@@ -10,6 +10,7 @@ import { showSnackbar } from "./shared/snackbar";
 import { defaultFeedingSlots, feedingCount, petType, presetTasks, resolveTasks, type PetText } from "./shared/pet-tasks";
 import { petAutomationId } from "./pet/pet-panel";
 import "./pet/pet-panel";
+import { errorReason } from "./shared/error-text";
 
 // The pet card's editor. Sections follow the card: the animal, its feedings,
 // the other tasks (the preset until one is changed, then the card's own
@@ -164,7 +165,7 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
       this._patch(patch);
       showSnackbar({ message: this._t("editor_pet_helpers_done") });
     } catch (e) {
-      showSnackbar({ message: `${this._t("pet_n_failed")}${e instanceof Error ? `: ${e.message}` : ""}`, tone: "error" });
+      showSnackbar({ message: `${this._t("pet_n_failed")}: ${errorReason(e, this._language)}`, tone: "error" });
     } finally {
       this._creating = false;
     }
@@ -191,7 +192,7 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
       this._patch({ food: { ...(c.food ?? {}), entity: `input_number.${item.id}`, unit } });
       showSnackbar({ message: this._t("editor_pet_helpers_done") });
     } catch (e) {
-      showSnackbar({ message: `${this._t("pet_n_failed")}${e instanceof Error ? `: ${e.message}` : ""}`, tone: "error" });
+      showSnackbar({ message: `${this._t("pet_n_failed")}: ${errorReason(e, this._language)}`, tone: "error" });
     } finally {
       this._creating = false;
     }

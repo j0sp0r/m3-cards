@@ -28,6 +28,7 @@ import {
   setAutomationEnabled,
   triggerStatePrelude,
 } from "./shared/notify-editor";
+import { errorReason } from "./shared/error-text";
 
 const VACUUM_FOLD_BLOCKS = ["controls", "progress", "map", "rooms", "fan_speed", "cleaning_mode", "mop", "buttons", "chips"] as const;
 
@@ -149,7 +150,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
       this._notifyStatus = "success";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = String(e).slice(0, 160);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

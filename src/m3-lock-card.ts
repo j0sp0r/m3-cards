@@ -68,6 +68,7 @@ import {
   type LockAction,
   type LockPhase,
 } from "./shared/lock";
+import { errorReason, isConnectionLost } from "./shared/error-text";
 
 const EASING = unsafeCSS(STANDARD_EASING);
 
@@ -264,13 +265,15 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
     try {
       await this.hass.callService("lock", action, { entity_id: entity, ...(code ? { code } : {}) });
       if (this._entry?.entity === entity) this._entry = undefined;
-    } catch {
+    } catch (e) {
+      // Not the lock's answer, so nothing about the code either.
+      const lost = isConnectionLost(e) ? errorReason(e, this._language) : undefined;
       // The lock said no. With a code typed, it is almost always the code; the
       // integration's own message is not for the screen either way.
       if (this._entry?.entity === entity) {
-        this._entry = { ...this._entry, code: "", error: this._t("lock_code_rejected"), shake: this._entry.shake + 1 };
+        this._entry = { ...this._entry, code: "", error: lost ?? this._t("lock_code_rejected"), shake: this._entry.shake + 1 };
       } else {
-        this._flashError(entity, this._t("lock_failed"));
+        this._flashError(entity, lost ?? this._t("lock_failed"));
       }
     } finally {
       const next = new Set(this._busy);

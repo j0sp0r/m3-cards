@@ -36,6 +36,7 @@ import {
   type NotifyAutomationSpec,
   meterCycle,
 } from "./shared/notify-editor";
+import { errorReason } from "./shared/error-text";
 
 // Why the weekly digest is gated so tightly:
 //
@@ -212,7 +213,7 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
       this._notifyStatus = "success";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }

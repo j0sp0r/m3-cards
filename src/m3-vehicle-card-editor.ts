@@ -35,6 +35,7 @@ import {
   renderAppearanceSection,
   type AppearanceState,
 } from "./shared/appearance-editor";
+import { errorReason } from "./shared/error-text";
 
 /** The blocks the fold can take; alerts always stay. */
 const FOLDABLE: readonly VehicleBlock[] = ["energy", "chips", "actions", "footer"];
@@ -654,7 +655,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
       this._notifyStatus = "success";
     } catch (e) {
       this._notifyStatus = "error";
-      this._notifyDetail = e instanceof Error ? e.message : String(e);
+      this._notifyDetail = errorReason(e, this._language);
     } finally {
       this._notifyBusy = false;
     }
