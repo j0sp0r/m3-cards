@@ -20,6 +20,7 @@ type Host = ReactiveControllerHost &
 interface ExpandableConfig {
   type?: string;
   layout?: unknown;
+  collapsible?: boolean;
   size?: string;
   expand_on_tap?: boolean;
   expand_mode?: "inline" | "sheet";
@@ -41,7 +42,9 @@ export function opensInSheet(cfg: ExpandableConfig | undefined): boolean {
  */
 export function fullCardConfig<T extends ExpandableConfig>(cfg: T): T {
   const full = cfg.size !== undefined ? { size: "full" } : { layout: "full" };
-  return { ...cfg, ...full, expand_on_tap: false, expand_mode: "inline" };
+  // Opened to be read: a fold in the sheet would show the header alone.
+  const unfolded = cfg.collapsible ? { collapsible: false } : {};
+  return { ...cfg, ...full, ...unfolded, expand_on_tap: false, expand_mode: "inline" };
 }
 
 export class ExpandSheet implements ReactiveController {

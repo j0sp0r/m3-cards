@@ -19,6 +19,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   with a tick and installs what is ticked with one button. Home Assistant works
   through the list by itself, even with the app closed, and what restarts the
   system goes last. Firmware starts unticked. `update_all: false` turns it off.
+- **Six more cards fold** (`collapsible`): power summary, solar battery, gauge,
+  cost, energy flow and waste; the system card could already, and now has the
+  switch in its editor. Folded, each keeps its main reading: the power, the
+  charge level, the amount, the next collection.
 - **Heating card: `power_position`** — `right` puts each tile's on/off button
   on the right, the name on the left. The editor also has fields for the name,
   icon and humidity sensor of each listed thermostat now.

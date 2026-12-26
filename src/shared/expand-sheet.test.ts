@@ -20,4 +20,8 @@ describe("fullCardConfig", () => {
   it("leaves a layout that means something else alone", () => {
     expect(fullCardConfig({ type: "x", size: "pill", layout: ["slider", "modes"] })).toMatchObject({ size: "full", layout: ["slider", "modes"] });
   });
+
+  it("does not come folded", () => {
+    expect(fullCardConfig({ type: "x", layout: "row", collapsible: true })).toMatchObject({ collapsible: false });
+  });
 });

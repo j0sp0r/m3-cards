@@ -58,6 +58,8 @@ import { hassChangeMatters } from "./shared/should-update";
 import { formatNumber } from "./shared/formatting";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { iconWell } from "./shared/icon-well";
 
 console.info(
@@ -189,10 +191,14 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
-    return hassChangeMatters(changed, this.hass, [this._config?.entity, this._config?.price_entity, this._config?.daily_fee_entity]);
+    return hassChangeMatters(changed, this.hass, [this._config?.entity, this._config?.price_entity, this._config?.daily_fee_entity, this._config?.collapse_state_entity]);
   }
 
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-cost-folded", () => false);
+
   public setConfig(config: M3CostCardConfig): void {
+    this._fold.configure(config, `${foldKey(config)}:${config.period ?? "month"}`);
     this._config = {
       glass_background: true,
       animation: "auto",
@@ -564,8 +570,11 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
                   </div>`
                 : nothing}
             </div>
+            ${this._fold.right(undefined, label, accentColor) ?? nothing}
           </div>
-
+          ${this._fold.folded
+            ? nothing
+            : html`
           ${showFirstBucketHint || projection !== undefined || comparison || budgetChip
             ? html`
                 <div class="chip-row">
@@ -629,6 +638,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
           ${this._config.price_source !== "energy_dashboard"
             ? this._renderTariffRow(accentColor, currency)
             : nothing}
+              `}
         </div>
       </ha-card>
     `;
@@ -783,6 +793,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     css`
       .main-row {

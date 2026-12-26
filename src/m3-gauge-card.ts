@@ -36,6 +36,8 @@ import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { formatNumber } from "./shared/formatting";
 import { TemplatedCard } from "./shared/templated-card";
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { isReducedMotion } from "./shared/animation";
 import {
   angleOf,
@@ -125,10 +127,15 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
       this._config?.value_b_entity,
       this._config?.entity,
       typeof sec === "object" ? sec.entity : undefined,
+      this._config?.collapse_state_entity,
     ]);
   }
 
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-gauge-folded", () => false);
+
   public setConfig(config: M3GaugeCardConfig): void {
+    this._fold.configure(config, foldKey(config) || String(config.value_a_entity ?? ""));
     this._config = {
       glass_background: true,
       animation: "auto",
@@ -336,6 +343,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
         ? this._config.label_positive || this._t("gauge_net_grid")
         : this._config.label_negative || this._t("gauge_net_feed_in");
 
+    const folded = this._fold.folded && total > 0;
     const labelA = this._config.label_a || this._t("gauge_label_a");
     const labelB = this._config.label_b || this._t("gauge_label_b");
 
@@ -345,8 +353,15 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
           class="card-inner ${glassCardClass(this._config.glass_background)}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          ${renderCardHeader({ icon, name, subtitle })}
-
+          ${renderCardHeader({
+            icon,
+            name,
+            subtitle: folded ? netLabel : subtitle,
+            right: this._fold.right(folded ? this._foldReading(this._formatNumber(Math.abs(net)), unit) : undefined, name, segmentAColor),
+          })}
+          ${this._fold.folded
+            ? nothing
+            : html`
           <div class="arc-wrap">
             ${this._renderArc(a, b, this._displayPA, segmentAColor, segmentBColor, trackColorCss)}
             <div class="arc-center">
@@ -384,9 +399,15 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
                 </div>
               `
             : nothing}
+              `}
         </div>
       </ha-card>
     `;
+  }
+
+  /** What the gauge shows, beside the name while it is folded away. */
+  private _foldReading(value: string, unit: string) {
+    return html`<div class="fold-reading">${value}${unit ? html`<span class="fold-unit">${unit}</span>` : nothing}</div>`;
   }
 
   // ---- style: needle (#56) ---------------------------------------------------
@@ -494,7 +515,15 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
               : !available
                 ? html`<div class="range-pill neutral">–</div>`
                 : nothing}
+            ${this._fold.right(
+              this._fold.folded && available ? this._foldReading(valueText, cfg.show_unit !== false ? unit : "") : undefined,
+              name,
+              headColor,
+            ) ?? nothing}
           </div>
+          ${this._fold.folded
+            ? nothing
+            : html`
           <div
             class="dial"
             role="meter"
@@ -531,6 +560,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
               ${secondaryText ? html`<div class="dial-secondary">${secondaryText}</div>` : nothing}
             </div>
           </div>
+              `}
         </div>
       </ha-card>
     `;
@@ -572,6 +602,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     css`
@@ -668,6 +699,20 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
       .needle-head > :first-child {
         flex: 1;
         min-width: 0;
+      }
+      .fold-reading {
+        flex: 0 0 auto;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--m3p-text);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .fold-unit {
+        font-size: 13px;
+        font-weight: 500;
+        opacity: 0.7;
+        margin-left: 3px;
       }
       .range-pill {
         flex: 0 0 auto;

@@ -52,6 +52,8 @@ import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { handleAction, isActionable } from "./shared/actions";
 import { activateOnKey } from "./shared/a11y";
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { iconWell } from "./shared/icon-well";
 
 console.info(
@@ -209,7 +211,11 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
     };
   }
 
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-energy-flow-folded", () => false);
+
   public setConfig(config: M3EnergyFlowCardConfig): void {
+    this._fold.configure(config, foldKey(config) || String(config.grid_entity ?? ""));
     this._config = {
       glass_background: true,
       animation: "auto",
@@ -764,6 +770,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       this._config?.home_entity,
       this._config?.grid_entity,
       ...this._devices().flatMap((d) => [d.entity, d.secondary]),
+      this._config?.collapse_state_entity,
     ]);
   }
 
@@ -852,6 +859,9 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
     const compact = this._config.layout === "compact";
     const tappable = !!this._config.tap_action && isActionable(this._config.tap_action);
     const showHeader = this._config.show_header ?? !compact;
+    // No header, no chevron to open it again: such a card stays open.
+    const folded = this._fold.folded && showHeader;
+    const reading = folded && showSelf && homeConsumption > 0;
     if (compact) {
       return html`
         <ha-card style=${`${cssVars} border-radius: ${radius};`}>
@@ -888,8 +898,23 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
           @click=${tappable ? this._onTap : nothing}
           @keydown=${tappable ? activateOnKey(this._onTap) : nothing}
         >
-          ${showHeader ? renderCardHeader({ icon, name, subtitle }) : nothing}
-
+          ${showHeader
+            ? renderCardHeader({
+                icon,
+                name,
+                subtitle: reading ? this._t(power ? "flow_self_sufficiency_now" : "flow_self_sufficiency") : subtitle,
+                right: this._fold.right(
+                  reading
+                    ? html`<span class="self-sufficiency-value" style=${`color: ${foregroundColor(this, selfSufficiencyColor)};`}>${Math.round(selfSufficiency)} %</span>`
+                    : undefined,
+                  name,
+                  homeColor,
+                ),
+              })
+            : nothing}
+          ${folded
+            ? nothing
+            : html`
           <div class="diagram-wrap ${this._loading ? "loading" : ""}">
             <svg
               class="flow-svg"
@@ -931,6 +956,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
                 </div>
               `
             : nothing}
+              `}
         </div>
       </ha-card>
     `;
@@ -1140,6 +1166,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     css`

@@ -464,7 +464,7 @@ export interface GaugeSegmentConfig {
   label?: string;
 }
 
-export interface M3GaugeCardConfig {
+export interface M3GaugeCardConfig extends CardFold {
   type: string;
   /**
    * `default`: the two-value balance arc. `needle`: a 270° dial with a needle
@@ -528,7 +528,7 @@ export interface FlowDeviceConfig {
   secondary?: string;
 }
 
-export interface M3EnergyFlowCardConfig {
+export interface M3EnergyFlowCardConfig extends CardFold {
   type: string;
   source?: EnergyFlowSource;
   solar_entity?: string;
@@ -728,7 +728,7 @@ export interface PowerMetricConfig {
   type?: PowerEntryType;
 }
 
-export interface M3PowerSummaryCardConfig extends DetailModeConfig {
+export interface M3PowerSummaryCardConfig extends DetailModeConfig, CardFold {
   type: string;
   grid_entity: string;
   grid_sign?: GridSignConvention;
@@ -846,7 +846,7 @@ export interface PricingConfig {
 
 export type CostPeriod = "day" | "month" | "year";
 
-export interface M3CostCardConfig extends PricingConfig, NotifyConfigBase, DetailModeConfig {
+export interface M3CostCardConfig extends PricingConfig, NotifyConfigBase, DetailModeConfig, CardFold {
   /**
    * A sensor with the fixed charge per day (a smart meter's standing charge),
    * in the card's currency. While it has a number it wins over `daily_fee`
@@ -3218,7 +3218,7 @@ export interface WasteCalendarEventConfig {
   hide?: boolean;
 }
 
-export interface M3WasteCardConfig extends NotifyConfigBase, DetailModeConfig {
+export interface M3WasteCardConfig extends NotifyConfigBase, DetailModeConfig, CardFold {
   type: string;
   mode?: "info" | "reminder";
   entities?: (string | WasteEntityConfig)[];
@@ -4842,7 +4842,7 @@ export interface SolarBatteryChipConfig {
  * SOLIX, Zendure, …), mapped entirely by config. Grid import is left to the
  * power summary card.
  */
-export interface M3SolarBatteryCardConfig extends DetailModeConfig {
+export interface M3SolarBatteryCardConfig extends DetailModeConfig, CardFold {
   type: string;
   /**
    * `full`: everything. The compact ones show how full and what it does:

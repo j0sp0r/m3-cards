@@ -46,6 +46,8 @@ import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { iconWell } from "./shared/icon-well";
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { wasteDays, withoutDeviceName } from "./shared/waste";
 import { parseCalendarDate } from "./shared/ha-calendar";
@@ -97,10 +99,14 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _calendarKey?: string;
 
   protected shouldUpdate(changed: PropertyValues): boolean {
-    return hassChangeMatters(changed, this.hass, [this._config?.ack_entity, ...listEntities(this._config?.entities)]);
+    return hassChangeMatters(changed, this.hass, [this._config?.ack_entity, this._config?.collapse_state_entity, ...listEntities(this._config?.entities)]);
   }
 
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-waste-folded", () => false);
+
   public setConfig(config: M3WasteCardConfig): void {
+    this._fold.configure(config, foldKey(config));
     this._config = config;
   }
 
@@ -532,6 +538,10 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       return this._renderCompact(this._layout, { next, sameDay, escalate, acked, ackKey, cssVars, radius, cardBackgroundCss, animate });
     }
 
+    // Only the full layout folds; the compact ones are small already.
+    const foldable = this._layout === "full";
+    // Beside the chevron the names need the room, and they give the count.
+    const showCount = sameDay.length > 1 && !escalate && !(foldable && this._fold.enabled);
     const timelineDays = Math.max(7, Math.min(28, this._config.timeline_days ?? WASTE_TIMELINE_DAYS));
     const maxRows = this._config.max_visible ?? this._config.max_rows ?? 0;
     const visibleRows = maxRows > 0 ? streams.slice(0, maxRows) : streams;
@@ -557,7 +567,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
               <div class="hero-main ${escalate ? "big" : ""}">${heroMain}</div>
               <div class="hero-sub">${heroSub}</div>
             </div>
-            ${sameDay.length > 1 && !escalate
+            ${showCount
               ? html`<div class="count-chip">${this._t("waste_count").replace("{n}", String(sameDay.length))}</div>`
               : nothing}
             ${escalate
@@ -569,8 +579,11 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
                   <ha-icon icon="mdi:check"></ha-icon>
                 </button>`
               : nothing}
+            ${foldable ? this._fold.right(undefined, heroLabel, accentColor) ?? nothing : nothing}
           </div>
-
+          ${foldable && this._fold.folded
+            ? nothing
+            : html`
           ${this._config.show_timeline !== false && known.length
             ? this._renderTimeline(known, timelineDays)
             : nothing}
@@ -583,6 +596,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
                 </button>
                 ${this._expanded ? html`<div class="row-list">${hiddenRows.map((s) => this._renderRow(s, next))}</div>` : nothing}`
             : nothing}
+              `}
         </div>
       </ha-card>
     `;
@@ -840,6 +854,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     css`
       /* The integration's picture fills the icon well, round or squircle. */
@@ -933,6 +948,10 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+      /* The chevron takes some of the line; which bins it is stays readable. */
+      .hero:has(> .m3-fold) .hero-sub {
+        white-space: normal;
       }
       .count-chip {
         flex-shrink: 0;

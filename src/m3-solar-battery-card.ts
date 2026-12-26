@@ -78,6 +78,8 @@ import {
   type MpptReading,
   type SolarBatteryPhase,
 } from "./shared/solar-battery";
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { iconWell } from "./shared/icon-well";
 
 const EASING = unsafeCSS(STANDARD_EASING);
@@ -140,9 +142,18 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     return { type: "custom:m3-solar-battery-card", soc };
   }
 
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-solar-battery-folded", () => false);
+
   public setConfig(config: M3SolarBatteryCardConfig): void {
+    this._fold.configure(config, foldKey(config) || String(config.soc));
     if (!config?.soc) throw new Error("m3-solar-battery-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "soc"));
     this._config = { glass_background: true, animation: "auto", ...config };
+  }
+
+  /** Only the full layout folds; the compact ones are small already. */
+  private get _folded(): boolean {
+    return this._layout === "full" && this._fold.folded;
   }
 
   private get _layout(): "full" | "row" | "tile" | "pill" {
@@ -197,7 +208,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
-    return hassChangeMatters(changed, this.hass, solarBatteryEntities(this._config));
+    return hassChangeMatters(changed, this.hass, [...solarBatteryEntities(this._config), this._config?.collapse_state_entity]);
   }
 
   private get _language(): string {
@@ -315,13 +326,17 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
           class="card-inner ${glassCardClass(cfg.glass_background)} ${animate ? "" : "no-animations"} ${this._layout === "full" ? "" : "opened"}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          ${this._renderHeader(name, phase, soc)}
+          ${this._renderHeader(name, phase, soc, net)}
+          ${this._folded
+            ? nothing
+            : html`
           ${this._renderHero(soc, pack.capacity, phase, net, forecast)}
           ${cfg.show_bar === false ? nothing : this._renderBar(soc, reserve, chargeLimit, phase)}
           ${cfg.show_flow === false ? nothing : this._renderFlow(net, phase, idle, solarColor, batteryColor, houseColor)}
           ${cfg.show_mppt === false ? nothing : this._renderMppt()}
           ${this._renderExtras()}
           ${this._renderChips()}
+              `}
         </div>
       </ha-card>
     `;
@@ -347,7 +362,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     );
   }
 
-  private _renderHeader(name: string, phase: SolarBatteryPhase, soc: number | undefined) {
+  private _renderHeader(name: string, phase: SolarBatteryPhase, soc: number | undefined, net: number | undefined) {
     const cfg = this._config!;
     const modeState = cfg.mode ? this.hass!.states[cfg.mode] : undefined;
     const modeText =
@@ -359,13 +374,20 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       capacity && (cfg.batteries ?? []).length
         ? capacity + (cfg.batteries ?? []).reduce((sum, b) => sum + (b?.capacity_kwh ?? 0), 0)
         : capacity;
-    const subtitle = [modeText ?? (cfg.subtitle || undefined), totalCapacity ? `${this._num(totalCapacity, 2)} kWh` : undefined]
+    const details = [modeText ?? (cfg.subtitle || undefined), totalCapacity ? `${this._num(totalCapacity, 2)} kWh` : undefined]
       .filter(Boolean)
       .join(" · ");
-    const phaseText = this._phaseText(phase);
+    // Folded, the pill carries the charge level and the line below the name
+    // what the battery does, so nothing essential goes with the body.
+    const folded = this._folded && soc !== undefined;
+    const subtitle = folded ? this._statusText(phase, net) : details;
+    const phaseText = folded ? `${Math.round(soc)} %` : this._phaseText(phase);
     const pillIcon = this._pillIcon(phase);
     // Opened from a compact layout, the header folds it back (#176).
     const onHeader = () => (this._showFull ? (this._showFull = false) : this._run(cfg.tap_action, cfg.soc));
+    const pill = html`<span class="phase-pill phase-${phase}" role="status" aria-live="polite">
+      <ha-icon icon=${pillIcon}></ha-icon>${phaseText}
+    </span>`;
     return html`
       <div
         class="header m3-no-state"
@@ -382,9 +404,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
           <div class="title">${name}</div>
           ${subtitle ? html`<div class="subtitle">${subtitle}</div>` : nothing}
         </div>
-        <span class="phase-pill phase-${phase}" role="status" aria-live="polite">
-          <ha-icon icon=${pillIcon}></ha-icon>${phaseText}
-        </span>
+        ${this._layout === "full" ? this._fold.right(pill, name) : pill}
       </div>
     `;
   }
@@ -780,6 +800,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     css`
       /* ---- header ---- */

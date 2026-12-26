@@ -138,6 +138,13 @@ export const STATE_FOLD_OPTIONS: Record<string, { shape?: boolean; fill?: boolea
   "custom:m3-weather-card": { collapsible: true, scroll: true },
   "custom:m3-top-consumers-card": { collapsible: true, scroll: true },
   "custom:m3-leak-card": { collapsible: true, scroll: true },
+  "custom:m3-power-summary-card": { collapsible: true, scroll: true },
+  "custom:m3-solar-battery-card": { collapsible: true, scroll: true },
+  "custom:m3-gauge-card": { collapsible: true, scroll: true },
+  "custom:m3-cost-card": { collapsible: true, scroll: true },
+  "custom:m3-energy-flow-card": { collapsible: true, scroll: true },
+  "custom:m3-waste-card": { collapsible: true, scroll: true },
+  "custom:m3-system-card": { collapsible: true, scroll: true },
 };
 
 function renderStateFoldFields(params: RadiusCornerFieldsParams): TemplateResult | typeof nothing {

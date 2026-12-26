@@ -9,7 +9,8 @@ describe("state and fold options in the editor", () => {
   for (const [type, opts] of Object.entries(STATE_FOLD_OPTIONS)) {
     const file = `../${type.replace("custom:", "")}.ts`;
     it(`${type} reads what its editor offers`, () => {
-      const src = SOURCES[file];
+      // The system card is the NAS card with another source.
+      const src = type === "custom:m3-system-card" ? SOURCES["../m3-nas-card.ts"] : SOURCES[file];
       expect(src, file).toBeTruthy();
       if (opts.shape) expect(src).toMatch(/stateRadius\(/);
       if (opts.fill) expect(src).toMatch(/stateFill\(/);

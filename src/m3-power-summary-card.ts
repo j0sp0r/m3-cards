@@ -23,6 +23,7 @@ import {
   DEFAULT_SUMMARY_ZERO_THRESHOLD,
   DEFAULT_SUMMARY_KW_THRESHOLD,
   SUMMARY_MAIN_ICON_SIZE,
+  HEADING_ARROW,
   SUMMARY_MAIN_ICON_RADIUS,
   SUMMARY_CHIP_RADIUS,
   SUMMARY_SPLIT_BAR_HEIGHT,
@@ -46,6 +47,8 @@ import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { runHaAction, navigateTo, isActionable } from "./shared/actions";
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { iconWell } from "./shared/icon-well";
 
 console.info(
@@ -92,7 +95,11 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
     };
   }
 
+  // collapsible: the header alone while folded (shared/card-fold.ts).
+  private _fold = new CardFold(this, "m3-power-summary-folded", () => false);
+
   public setConfig(config: M3PowerSummaryCardConfig): void {
+    this._fold.configure(config, foldKey(config) || String(config.grid_entity ?? ""));
     if (!config.grid_entity) {
       throw new Error("m3-power-summary-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "grid_entity"));
     }
@@ -251,6 +258,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
     return hassChangeMatters(changed, this.hass, [
       this._config?.grid_entity,
       this._config?.consumption_entity,
+      this._config?.collapse_state_entity,
       ...this._solarEntities(),
     ]);
   }
@@ -448,9 +456,10 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
                   </div>
                 `
               : nothing}
+            ${this._fold.right(undefined, mainLabel, mainColor) ?? nothing}
           </div>
 
-          ${showSplitBar
+          ${showSplitBar && !this._fold.folded
             ? html`
                 <div class="split-bar">
                   <div
@@ -472,7 +481,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
               `
             : nothing}
 
-          ${metrics.length > 0
+          ${metrics.length > 0 && !this._fold.folded
             ? html`
                 <div class="metrics-grid">
                   ${metrics.map((m) => this._renderMetric(m, producerColor))}
@@ -631,6 +640,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
   }
 
   static styles = [
+    cardFoldStyles,
     glassCardStyles,
     cardHeaderStyles,
     css`
@@ -691,6 +701,15 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
 
         .self-sufficiency-chip {
           margin-left: calc(${SUMMARY_MAIN_ICON_SIZE}px + 14px);
+        }
+
+        /* The chevron stays beside the reading; the chip goes below both. */
+        .main-row:has(> .m3-fold) .main-text {
+          flex-basis: calc(100% - ${SUMMARY_MAIN_ICON_SIZE}px - ${HEADING_ARROW}px - 28px);
+        }
+
+        .main-row:has(> .m3-fold) .self-sufficiency-chip {
+          order: 1;
         }
       }
 

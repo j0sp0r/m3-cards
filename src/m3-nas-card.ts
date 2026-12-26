@@ -128,7 +128,8 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
   private _registryLoaded = false;
 
   public setConfig(config: M3NasCardConfig): void {
-    this._fold.configure(config, foldKey(config));
+    // Unnamed, the NAS card and the system card on one page would share a fold.
+    this._fold.configure(config, foldKey(config) || (config.source === "systemmonitor" ? "system" : ""));
     this._config = {
       auto_discover: true,
       max_visible: DEFAULT_NAS_MAX_VISIBLE,
