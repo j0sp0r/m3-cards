@@ -30,6 +30,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Folding cards stay folded** when you leave the page and come back. A card
   folded by hand looked itself up under the next page's address on the way out,
   found nothing and opened.
+- **Two folding cards for one entity** on a page, such as a meter's day and month
+  chart, no longer fold together. Cards with a name forget their fold once.
 - **Updates card:** the notification follows `include_types` like the list does
   (set it up again to apply it), and updates of a hidden group no longer show
   for a moment after loading.

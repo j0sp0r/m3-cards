@@ -34,7 +34,7 @@ describe("CardFold.right", () => {
 
 describe("foldKey", () => {
   it("prefers the entity, then title and name, then the first listed entity", () => {
-    expect(foldKey({ entity: "sensor.a", title: "T" })).toBe("sensor.a");
+    expect(foldKey({ entity: "sensor.a", title: "T" })).toBe("sensor.a:T");
     expect(foldKey({ title: "T" })).toBe("T");
     expect(foldKey({ entities: [{ entity: "sensor.b" }] })).toBe("sensor.b");
     expect(foldKey({ entities: ["sensor.c"] })).toBe("sensor.c");

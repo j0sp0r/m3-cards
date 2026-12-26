@@ -136,10 +136,16 @@ export class CardFold implements ReactiveController {
   }
 }
 
-/** What tells two cards of one type apart in the fold's storage key. */
+/**
+ * What tells two cards of one type apart in the fold's storage key. The name
+ * too: the day's and the month's chart of one meter share the entity, and
+ * folded and opened together.
+ */
 export function foldKey(cfg: object): string {
   const c = cfg as { entity?: unknown; title?: unknown; name?: unknown; entities?: unknown };
   const first = Array.isArray(c.entities) ? c.entities[0] : undefined;
   const id = typeof first === "string" ? first : (first as { entity?: unknown } | undefined)?.entity;
-  return String(c.entity ?? c.title ?? c.name ?? id ?? "");
+  const label = c.title ?? c.name;
+  if (c.entity && label) return `${String(c.entity)}:${String(label)}`;
+  return String(c.entity ?? label ?? id ?? "");
 }
