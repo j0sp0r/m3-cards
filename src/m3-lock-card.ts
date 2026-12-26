@@ -959,8 +959,8 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       .error {
         font-size: 13px;
         font-weight: 600;
-        padding: 6px 12px;
-        border-radius: 12px;
+        padding: 12px 16px;
+        border-radius: 16px;
         background: var(--lock-err-bg);
         color: var(--lock-err-ink);
       }

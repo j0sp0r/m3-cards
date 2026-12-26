@@ -48,12 +48,16 @@ export function errorReason(e: unknown, language: string): string {
   return text.length > MAX_LENGTH ? `${text.slice(0, MAX_LENGTH - 1)}…` : text.replace(/\.$/, "");
 }
 
-/** What failed and why: "Cameras on/off did not work: the connection …". */
-export function errorMessage(what: string, e: unknown, language: string): string {
+export interface ErrorNotice {
+  title: string;
+  message: string;
+  icon?: string;
+}
+
+/** What failed as the title, why as the text: "Cameras on/off" / "Did not work: …". */
+export function errorNotice(what: string, e: unknown, language: string): ErrorNotice {
   // The answer is what got lost; the command may well have arrived. Claiming a
   // door did not open would be a guess.
-  if (isConnectionLost(e)) return localize("common_failed_unsure", language).replace("{name}", () => what);
-  return localize("common_failed_named", language)
-    .replace("{name}", () => what)
-    .replace("{reason}", () => errorReason(e, language));
+  if (isConnectionLost(e)) return { title: what, message: localize("common_failed_unsure", language), icon: "mdi:lan-disconnect" };
+  return { title: what, message: localize("common_failed_reason", language).replace("{reason}", () => errorReason(e, language)) };
 }

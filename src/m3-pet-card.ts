@@ -58,7 +58,7 @@ import {
   type PetDevicePlan,
   type RegistryEntry,
 } from "./shared/pet-devices";
-import { errorMessage } from "./shared/error-text";
+import { errorNotice } from "./shared/error-text";
 
 // Looking after a pet: today's feedings, the daily chores (litter, water, a
 // walk), the occasional ones (a deep clean every six weeks) and, if wanted,
@@ -540,7 +540,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
   }
 
   private _failed(what: string, e: unknown): void {
-    showSnackbar({ message: errorMessage(what, e, this._language), tone: "error", durationMs: PET_SNACKBAR_MS });
+    showSnackbar({ ...errorNotice(what, e, this._language), tone: "error", durationMs: PET_SNACKBAR_MS });
   }
 
   private _refill(): void {

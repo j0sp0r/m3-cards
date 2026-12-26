@@ -437,7 +437,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     );
     if (failed.size) {
       this._release([...failed]);
-      showSnackbar({ message: `${this._t("active_failed", { names: [...failed].map((id) => nameOf.get(id)).join(", ") })} (${errorReason(why, this._language)})`, tone: "error" });
+      showSnackbar({ title: this._t("active_failed", { names: [...failed].map((id) => nameOf.get(id)).join(", ") }), message: errorReason(why, this._language), tone: "error" });
     }
     const off = done.filter((x) => !failed.has(x.item.id));
     if (!off.length || failed.size) return;
@@ -474,7 +474,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         }
       }),
     );
-    if (failed.length) showSnackbar({ message: `${this._t("active_undo_failed", { names: failed.join(", ") })} (${errorReason(why, this._language)})`, tone: "error" });
+    if (failed.length) showSnackbar({ title: this._t("active_undo_failed", { names: failed.join(", ") }), message: errorReason(why, this._language), tone: "error" });
   }
 
   private _ask(title: string, message: string | undefined, run: () => void): void {

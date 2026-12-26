@@ -1,17 +1,31 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { inkOn } from "./color-config";
+import { localize } from "../localize";
+import { fittedRadius, shapePath } from "./shapes";
+import { spring, springTransition } from "./motion";
 
 // A Material snackbar for the whole suite: one element on document.body, so it
 // is not clipped by a card and is reused by every card that needs one. Inverse
 // surface, one line of text, an optional action, gone after a few seconds.
 // Announced through aria-live.
+//
+// A failure is a larger surface: the reason under what failed, an icon in a
+// cookie shape that turns in, longer on screen and closed by hand if wanted.
 
 const TAG = "m3-snackbar";
 const DEFAULT_MS = 5000;
+/** Two lines to read, and nobody was waiting for them. */
+const ERROR_MIN_MS = 9000;
+const BADGE = 52;
+const BADGE_SHAPE = shapePath("cookie", BADGE / 2, BADGE / 2, fittedRadius(BADGE, "cookie"));
 
 export interface SnackbarOptions {
   message: string;
+  /** What it is about, above the message. For `error`. */
+  title?: string;
+  /** The icon of an `error`. */
+  icon?: string;
   action?: { label: string; onAction: () => void };
   durationMs?: number;
   /** `error` paints the bar in the theme's error colour, for a failed action. */
@@ -29,7 +43,27 @@ export class M3Snackbar extends LitElement {
     this._opts = opts;
     this._open = true;
     this._raise();
-    this._timer = window.setTimeout(() => this.hide(), opts.durationMs ?? DEFAULT_MS);
+    void this._enter();
+    this._timer = window.setTimeout(() => this.hide(), opts.tone === "error" ? Math.max(opts.durationMs ?? 0, ERROR_MIN_MS) : (opts.durationMs ?? DEFAULT_MS));
+  }
+
+  /**
+   * The way in is played here: showing the popover again starts its styles
+   * afresh, so a CSS transition has nothing to run from and the bar just stood
+   * there. The way out is the transition's.
+   */
+  private async _enter(): Promise<void> {
+    await this.updateComplete;
+    const bar = this.renderRoot.querySelector<HTMLElement>(".bar");
+    if (!bar?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const error = this._opts?.tone === "error";
+    bar.animate({ opacity: [0, 1] }, { duration: 160, easing: "ease" });
+    bar.animate({ transform: [error ? "translateY(48px) scale(0.88)" : "translateY(12px)", "none"] }, spring("default-spatial", this));
+    if (error) {
+      this.renderRoot
+        .querySelector(".badge")
+        ?.animate({ transform: ["rotate(-140deg) scale(0.4)", "none"] }, { ...spring("slow-spatial", this), pseudoElement: "::before" });
+    }
   }
 
   /**
@@ -62,13 +96,23 @@ export class M3Snackbar extends LitElement {
 
   protected render() {
     const o = this._opts;
+    const error = o?.tone === "error";
+    const ink = error ? inkOn("var(--error-color, #db4437)", this) : "";
     return html`
-      <div class="bar ${this._open ? "open" : ""} ${o?.action ? "with-action" : ""} ${o?.tone === "error" ? "error" : ""}" role=${o?.tone === "error" ? "alert" : "status"} aria-live=${o?.tone === "error" ? "assertive" : "polite"}
-        style=${o?.tone === "error" ? `color: ${inkOn("var(--error-color, #db4437)", this)};` : nothing}>
+      <div class="bar ${this._open ? "open" : ""} ${o?.action ? "with-action" : ""} ${error ? "error" : ""}" role=${error ? "alert" : "status"} aria-live=${error ? "assertive" : "polite"}
+        style=${error ? `color: ${ink}; --bar-ink: ${ink};` : nothing}>
         ${o
-          ? html`<span class="msg">${o.message}</span>
+          ? html`${error
+                ? html`<span class="badge" aria-hidden="true"><ha-icon .icon=${o.icon ?? "mdi:alert-outline"}></ha-icon></span>`
+                : nothing}
+              <span class="msg">${o.title ? html`<span class="title">${o.title}</span>` : nothing}${o.message}</span>
               ${o.action && this._open
                 ? html`<button class="action" @click=${this._act}>${o.action.label}</button>`
+                : nothing}
+              ${error && this._open
+                ? html`<button class="close" aria-label=${localize("dialog_close", document.documentElement.lang)} @click=${this.hide}>
+                    <ha-icon icon="mdi:close"></ha-icon>
+                  </button>`
                 : nothing}`
           : nothing}
       </div>
@@ -117,7 +161,72 @@ export class M3Snackbar extends LitElement {
       padding-right: 8px;
     }
     .bar.error {
+      gap: 14px;
+      width: min(480px, calc(100vw - 24px));
+      max-width: none;
+      min-height: 84px;
+      padding: 16px 10px 16px 16px;
+      border-radius: 28px;
       background: var(--error-color, #db4437);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      transform: translateY(32px) scale(0.92);
+      transition: opacity 160ms ease, ${unsafeCSS(springTransition(["transform"], "default-spatial"))};
+    }
+    .bar.error.open {
+      transform: none;
+    }
+    .error .msg {
+      font-size: 14px;
+      line-height: 20px;
+      overflow-wrap: anywhere;
+    }
+    .title {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 22px;
+      margin-bottom: 2px;
+    }
+    .badge {
+      position: relative;
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: ${unsafeCSS(BADGE)}px;
+      height: ${unsafeCSS(BADGE)}px;
+      /* The bar's ink as the fill, its fill as the ink: legible in any theme. */
+      color: var(--error-color, #db4437);
+      --mdc-icon-size: 26px;
+    }
+    .badge::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--bar-ink);
+      clip-path: path("${unsafeCSS(BADGE_SHAPE)}");
+    }
+    .badge ha-icon {
+      position: relative;
+    }
+    .close {
+      flex: none;
+      align-self: flex-start;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin: -8px 0;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      --mdc-icon-size: 22px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .close:active {
+      background: color-mix(in srgb, currentColor 14%, transparent);
     }
     .bar.error .action {
       color: inherit;
@@ -141,11 +250,13 @@ export class M3Snackbar extends LitElement {
       border-radius: 20px;
       cursor: pointer;
     }
-    .action:focus-visible {
+    .action:focus-visible,
+    .close:focus-visible {
       outline: 2px solid currentColor;
     }
     @media (prefers-reduced-motion: reduce) {
-      .bar {
+      .bar,
+      .bar.error {
         transition: none;
       }
     }

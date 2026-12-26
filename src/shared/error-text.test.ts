@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { errorMessage, errorReason, isConnectionLost } from "./error-text";
+import { errorNotice, errorReason, isConnectionLost } from "./error-text";
 import { localize } from "../localize";
 
 const LOST = { type: "result", success: false, error: { code: 3, message: "Connection lost" } };
@@ -33,12 +33,12 @@ describe("errorReason", () => {
     expect(errorReason({ message: "x".repeat(900) }, "en")).toHaveLength(160);
   });
 
-  it("puts what failed in front", () => {
-    expect(errorMessage("Kameras $&", new Error("Busy"), "de")).toBe("„Kameras $&“ hat nicht geklappt: Busy");
+  it("puts what failed in the title and why below", () => {
+    expect(errorNotice("Kameras", new Error("Busy $&"), "de")).toEqual({ title: "Kameras", message: "Hat nicht geklappt: Busy $&" });
   });
 
   it("does not claim a failure when only the answer was lost", () => {
-    expect(errorMessage("Haustür", LOST, "de")).toBe(localize("common_failed_unsure", "de").replace("{name}", "Haustür"));
+    expect(errorNotice("Haustür", LOST, "de").message).toBe(localize("common_failed_unsure", "de"));
   });
 });
 

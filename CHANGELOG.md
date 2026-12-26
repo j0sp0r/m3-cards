@@ -28,7 +28,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   read Home Assistant's errors the same way, name the action or device, and say
   so when the connection dropped and it is unclear whether a command arrived.
   Camera movement, lock, pet, counter and active card have clearer texts.
-- **Red message bar:** readable text on themes with a light error color.
+- **Red message bar in the Material 3 Expressive look:** larger, with what
+  failed as a title, an icon in a cookie shape, a spring as it comes in and a
+  close button. It stays for nine seconds, and its text is readable on themes
+  with a light error color. Errors in the editors and on the lock card have a
+  surface of their own.
 
 ## [3.0.0-beta.2] – 2026-12-26
 

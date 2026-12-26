@@ -13,7 +13,7 @@ import {
   type PetNotifySettings,
   type PetNotifyTexts,
 } from "../shared/pet-notify";
-import { errorMessage, errorReason } from "../shared/error-text";
+import { errorNotice, errorReason } from "../shared/error-text";
 
 // The pet card's notifications, shown in its editor.
 //
@@ -198,7 +198,7 @@ export class M3PetPanel extends LitElement {
       this._dirty = false;
       showSnackbar({ message: this._t("pet_n_saved") });
     } catch (e) {
-      showSnackbar({ message: `${this._t("pet_n_failed")}: ${errorReason(e, this._language)}`, tone: "error" });
+      showSnackbar({ title: this._t("pet_n_failed"), message: errorReason(e, this._language), tone: "error" });
     } finally {
       this._busy = false;
     }
@@ -215,7 +215,7 @@ export class M3PetPanel extends LitElement {
     try {
       await setAutomationEnabled(this.hass, this.automationId, on);
     } catch (e) {
-      showSnackbar({ message: errorMessage(this._t(on ? "pet_n_resume" : "pet_n_pause"), e, this._language), tone: "error" });
+      showSnackbar({ ...errorNotice(this._t(on ? "pet_n_resume" : "pet_n_pause"), e, this._language), tone: "error" });
     }
   }
 
@@ -225,7 +225,7 @@ export class M3PetPanel extends LitElement {
     try {
       await this.hass.callService("automation", "trigger", { skip_condition: true }, { entity_id: id }, false);
     } catch (e) {
-      showSnackbar({ message: errorMessage(this._t("pet_n_test"), e, this._language), tone: "error" });
+      showSnackbar({ ...errorNotice(this._t("pet_n_test"), e, this._language), tone: "error" });
     }
   }
 

@@ -165,7 +165,7 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
       this._patch(patch);
       showSnackbar({ message: this._t("editor_pet_helpers_done") });
     } catch (e) {
-      showSnackbar({ message: `${this._t("pet_n_failed")}: ${errorReason(e, this._language)}`, tone: "error" });
+      showSnackbar({ title: this._t("pet_n_failed"), message: errorReason(e, this._language), tone: "error" });
     } finally {
       this._creating = false;
     }
@@ -192,7 +192,7 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
       this._patch({ food: { ...(c.food ?? {}), entity: `input_number.${item.id}`, unit } });
       showSnackbar({ message: this._t("editor_pet_helpers_done") });
     } catch (e) {
-      showSnackbar({ message: `${this._t("pet_n_failed")}: ${errorReason(e, this._language)}`, tone: "error" });
+      showSnackbar({ title: this._t("pet_n_failed"), message: errorReason(e, this._language), tone: "error" });
     } finally {
       this._creating = false;
     }

@@ -219,7 +219,11 @@ export const notifyStyles = css`
   }
 
   .notify-status.error {
-    color: var(--error-color, #db4437);
+    padding: 12px 16px;
+    border-radius: 16px;
+    line-height: 1.4;
+    background: color-mix(in srgb, var(--error-color, #db4437) 18%, transparent);
+    color: var(--primary-text-color);
   }
 
   .notify-toggle-row {

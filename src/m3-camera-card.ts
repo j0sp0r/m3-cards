@@ -108,7 +108,7 @@ import {
 } from "./shared/camera-events";
 import { LiveController, imageRetryDelay, liveMode, playerShowsPicture, snapshotUrl } from "./shared/camera-stream";
 import { panBy, toggleZoomAt, zoomAt, ZOOM_NONE, type ZoomState } from "./shared/zoom-pan";
-import { errorMessage, errorReason, isConnectionLost } from "./shared/error-text";
+import { errorNotice, errorReason, isConnectionLost } from "./shared/error-text";
 
 console.info(
   `%c M3-CAMERA-CARD %c v${CARD_VERSION} `,
@@ -683,7 +683,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         }, undefined, false);
         return true;
       } catch (e) {
-        showSnackbar({ message: errorMessage(name || `${domain}.${service}`, e, this._lang), tone: "error" });
+        showSnackbar({ ...errorNotice(name || `${domain}.${service}`, e, this._lang), tone: "error" });
         return false;
       }
     }
@@ -2867,7 +2867,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         font-weight: 600;
         color: #fff;
         background: color-mix(in srgb, #000 62%, transparent);
-        white-space: nowrap;
+        width: max-content;
+        max-width: calc(100% - 24px);
+        box-sizing: border-box;
+        text-align: center;
         pointer-events: none;
         animation: cam-fade 180ms ease-out;
       }
