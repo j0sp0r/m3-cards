@@ -29,6 +29,7 @@ import { TapHoldGesture } from "./shared/gestures";
 import { ShowMoreMotion } from "./shared/show-more";
 import { shouldAnimate } from "./shared/animation";
 import { spring } from "./shared/motion";
+import { FLOW, leaveTile, TileFlow } from "./shared/tile-flow";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { confirmDialogStyles, openConfirmDialog } from "./shared/confirm-dialog";
 import { showSnackbar } from "./shared/snackbar";
@@ -110,11 +111,10 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
 
   constructor() {
     super();
-    new ShowMoreMotion(
-      this,
-      () => `${this._expanded}|${this._filter ?? ""}|${this._shown.map((i) => i.id).join()}`,
-      () => this._animate && !this._closing,
-    );
+    const toggles = (): string => String(this._expanded);
+    const moves = (): boolean => this._animate && !this._closing;
+    new ShowMoreMotion(this, toggles, moves);
+    new TileFlow(this, () => `${this._filter ?? ""}|${this._shown.map((i) => i.id).join()}`, toggles, moves, ".tile, .room, .more", ".tile, .room, .more, .filters");
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
@@ -154,6 +154,8 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     this._gestures.forEach((g) => g.cancel());
     this._gone.forEach((timer) => window.clearTimeout(timer));
     this._gone.clear();
+    this._exits.forEach((exit) => exit.cancel());
+    this._exits.clear();
   }
 
   private get _language(): string {
@@ -248,6 +250,9 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
       if (!on.has(id) && watched.has(id)) continue;
       window.clearTimeout(timer);
       this._gone.delete(id);
+      // Back on while it was shrinking away.
+      this._exits.get(id)?.cancel();
+      this._exits.delete(id);
     }
     const out = [...live];
     this._shown.forEach((was, index) => {
@@ -258,11 +263,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         if (this._over.has(was.id)) return;
         this._gone.set(
           was.id,
-          window.setTimeout(() => {
-            this._gone.delete(was.id);
-            this._over.add(was.id);
-            this.requestUpdate();
-          }, ACTIVE_LINGER_MS),
+          window.setTimeout(() => this._exit(was.id), ACTIVE_LINGER_MS),
         );
       }
       out.splice(Math.min(index, out.length), 0, was);
@@ -270,6 +271,47 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     this._over.clear();
     return out;
   }
+
+  private readonly _exits = new Map<string, Animation>();
+
+  /** Its time as "off" is up: it shrinks away in its place, then the others close the gap. */
+  private _exit(id: string): void {
+    const drop = (ids: string[]): void => {
+      for (const one of ids) {
+        this._gone.delete(one);
+        this._exits.delete(one);
+        this._over.add(one);
+      }
+      this.requestUpdate();
+    };
+    if (this._shown.every((i) => this._gone.has(i.id))) {
+      // Nothing left on: the tiles go with the card, once the last one is due.
+      this._due.add(id);
+      if (this._shown.every((i) => this._due.has(i.id) || this._exits.has(i.id))) {
+        this._due.clear();
+        drop(this._shown.map((i) => i.id));
+      }
+      return;
+    }
+    const due = [...this._due, id].filter((one) => this._gone.has(one));
+    this._due.clear();
+    for (const one of due) {
+      const tile = this.renderRoot.querySelector<HTMLElement>(`.tile[data-id="${one}"]`);
+      if (!tile || !this._animate || typeof tile.animate !== "function") {
+        drop([one]);
+        continue;
+      }
+      // The last one of a room takes the room's heading along.
+      const room = tile.closest("section");
+      const alone = room && Array.from(room.querySelectorAll<HTMLElement>(".tile")).every((t) => t === tile || this._exits.has(t.dataset.id!));
+      const exit = leaveTile(alone ? room : tile);
+      this._exits.set(one, exit);
+      exit.onfinish = () => drop([one]);
+    }
+  }
+
+  /** Off for long enough, but waiting for the rest: the whole card is about to go. */
+  private readonly _due = new Set<string>();
 
   private _isGone(id: string): boolean {
     return this._closing || this._gone.has(id);
@@ -307,9 +349,10 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     this._leaving = this.animate(
       [
         { height: `${height}px`, opacity: 1, transform: "none", overflow: "clip" },
-        { height: "0px", opacity: 0, transform: "scale(0.96)", overflow: "clip" },
+        { opacity: 0, offset: 0.7 },
+        { height: "0px", opacity: 0, transform: "scale(0.94)", overflow: "clip" },
       ],
-      { ...spring("slow-effects", this), fill: "forwards" },
+      { ...FLOW, fill: "forwards" },
     );
     const animation = this._leaving;
     animation.onfinish = () => {
@@ -644,7 +687,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
   private _renderRooms(visible: ActiveItem[], all: ActiveItem[]) {
     const nameOf = (id: string): string => (this.hass && areaInfo(this.hass, id)?.name) || id;
     const full = new Map(byRoom(all, nameOf, this._language).map((r) => [r.areaId, r.items]));
-    return byRoom(visible, nameOf, this._language).map((room) => {
+    return repeat(byRoom(visible, nameOf, this._language), (room) => room.areaId, (room) => {
       const items = (full.get(room.areaId) ?? room.items).filter((i) => !this._isGone(i.id));
       return html`<section>
         <div class="room">
@@ -693,6 +736,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
       <div
         class="tile m3-no-state ${gone ? "gone" : "on"} ${i.long && !gone ? "long" : ""}"
         style=${`--m3a: ${color}; --m3a-ink: ${inkOn(color, this)};${i.long ? ` --m3a-long: ${foregroundOn(ACTIVE_LONG_COLOR, surface, 4.5, this)};` : ""}`}
+        data-id=${i.id}
         role="button"
         tabindex="0"
         aria-label=${label}
@@ -822,7 +866,11 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         font-size: 13px;
         font-weight: 600;
         --mdc-icon-size: 16px;
-        transition: border-radius 0.25s ease, background-color 0.2s ease;
+        transition: border-radius 0.4s cubic-bezier(0.2, 0, 0, 1), background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .filter ha-icon {
+        transition: color 0.3s ease;
       }
 
       .filter .n {
@@ -833,7 +881,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: ${HEIGHT.chipAction / 2}px;
         background: var(--m3a-chip-on);
         color: var(--m3a-chip-ink);
-        box-shadow: none;
+        box-shadow: inset 0 0 0 1px transparent;
       }
 
       .grid {
@@ -988,6 +1036,17 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         opacity: 0.7;
       }
 
+      /* Fades while it waits, so that its going does not come out of nowhere. */
+      .tile.gone {
+        animation: wait ${ACTIVE_LINGER_MS}ms cubic-bezier(0.6, 0, 1, 1) forwards;
+      }
+
+      @keyframes wait {
+        to {
+          opacity: 0.5;
+        }
+      }
+
       .more {
         display: flex;
         align-items: center;
@@ -1013,11 +1072,13 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
       .no-animations *,
       .no-animations {
         transition: none !important;
+        animation: none !important;
       }
 
       @media (prefers-reduced-motion: reduce) {
         * {
           transition: none !important;
+          animation: none !important;
         }
       }
 

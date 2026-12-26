@@ -1753,6 +1753,9 @@ kleiner konfigurierte Kachel angehoben und nicht abgeschnitten wird.
   Ein zweiter Tipp in dieser Zeit schaltet wieder ein, „Rückgängig“ ebenso.
 - Geht das letzte Gerät aus, verschwindet die Karte ohne Lücke (Sections und
   Masonry). Beim Bearbeiten des Dashboards bleibt sie sichtbar.
+- Bewegung: Die ausgeschaltete Kachel verblasst, schrumpft weg, und die übrigen
+  gleiten in die Lücke, auch seitlich. Beim Filtern (auch schnell
+  hintereinander) springt nichts. Mit `animation: off` geht alles sofort.
 - Steckdose mit `in_use_above`: darunter sofort aus, darüber und ohne Messwert
   mit Nachfrage; „Alle aus“ lässt sie an und nennt sie.
 - Ein Gerät, das nicht reagiert, bleibt an und wird gemeldet.
