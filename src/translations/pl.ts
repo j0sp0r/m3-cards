@@ -2494,6 +2494,8 @@ const pl: CustomTranslations = {
   editor_heading_collapse_entity: "Zapisz stan zwinięcia w encji pomocniczej (opcjonalnie)",
   editor_heading_collapse_hint: "Jeśli nie podano encji, przeglądarka zapamiętuje stan – oddzielnie dla każdego urządzenia.",
   editor_heading_collapse_unavailable: "Ten widok nie obsługuje zwijania; nagłówek zachowuje się jak w wariancie „Prosty”.",
+  editor_heading_connect_cards: "Połącz karty poniżej w listę",
+  editor_heading_connect_cards_helper: "Obowiązuje do następnego nagłówka. Rozwinięta karta wychodzi z listy.",
   status_default_name: "Status",
   status_yes: "Tak",
   status_no: "Nie",

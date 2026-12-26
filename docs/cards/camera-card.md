@@ -172,8 +172,8 @@ cameras:
 ### Folding away
 
 Cameras that are switched off have nothing to show. With `collapsible: true`
-the card folds to its header, and `power_entity` puts an On/Off pill there,
-the size of the appliance card's, which opens and closes the card:
+the card folds to its header, and with `power_entity` the open card carries an
+On/Off pill; folded, the line under the name says which:
 
 ```yaml
 type: custom:m3-camera-card

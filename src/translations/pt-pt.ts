@@ -2465,6 +2465,8 @@ const ptPt: CustomTranslations = {
   editor_heading_collapse_entity: "Guardar o estado de recolha num auxiliar (opcional)",
   editor_heading_collapse_hint: "Sem uma entidade, o browser recorda o estado, separadamente por dispositivo.",
   editor_heading_collapse_unavailable: "Esta visualização não suporta o colapso; o título comporta-se como “Simples”.",
+  editor_heading_connect_cards: "Unir os cartões abaixo numa lista",
+  editor_heading_connect_cards_helper: "Aplica-se até ao próximo título. Um cartão aberto sai da lista.",
   status_default_name: "Estado",
   status_yes: "Sim",
   status_no: "Não",

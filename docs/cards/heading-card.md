@@ -142,6 +142,23 @@ default_collapsed: true
 collapse_state_entity: input_boolean.media_section_collapsed
 ```
 
+### Cards joined into a list
+
+`connect_cards: true` joins the cards below the heading into one list, up to the
+next heading: a hairline between them, tight corners inside, round ones at the
+ends. It suits cards that belong together and are folded, such as a group of
+meters. A card you unfold steps out of the list and goes back in when it folds.
+
+```yaml
+type: custom:m3-heading-card
+title: Electricity
+connect_cards: true
+```
+
+The cards themselves need no setting. Only M3 cards across the full width join;
+two half-width cards beside each other, or a card of another kind, end the run.
+While the dashboard is being edited the cards stand apart.
+
 ### Configuration options
 
 | Option | Type | Default | Description |
@@ -166,6 +183,7 @@ collapse_state_entity: input_boolean.media_section_collapsed
 | `scroll_duration` | number | `240` | How long that scroll takes, in milliseconds. `0` jumps straight there. The browser's own smooth scroll picks a duration from the distance and is slower than a tap wants to be, so the card drives it itself |
 | `collapse_memory` | string | `device` | `collapsible` only: where the fold is remembered. `device` keeps it for good, so a card left open is still open next time. `session` keeps it only while the app is running: it follows you around the dashboard and is gone at the next start, so every start shows the overview again. Ignored when `collapse_state_entity` is set — the helper is then the answer |
 | `collapse_state_entity` | string | – | `collapsible` only: an `input_boolean` holding the state |
+| `connect_cards` | boolean | `false` | Joins the cards below, up to the next heading, into one list; an unfolded card steps out |
 | `animation` | string | `auto` | Motion. `auto` follows the system's reduce-motion setting; `off` stops every transition and animation in the card. `auto`, `on` or `off` |
 
 </details>

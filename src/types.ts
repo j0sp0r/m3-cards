@@ -3699,6 +3699,8 @@ export interface M3HeadingCardConfig {
   badge_position?: "title" | "right";
   action?: M3HeadingActionConfig;
   tap_action?: HaActionConfig;
+  /** The cards below, up to the next heading, join into one list; an open one steps out. */
+  connect_cards?: boolean;
   /** Collapsible only. */
   default_collapsed?: boolean;
   /** Collapsible only: an input_boolean holding the state, instead of localStorage. */

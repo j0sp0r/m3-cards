@@ -23,6 +23,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   cost, energy flow and waste; the system card could already, and now has the
   switch in its editor. Folded, each keeps its main reading: the power, the
   charge level, the amount, the next collection.
+- **Heading card: `connect_cards`** joins the cards below it, up to the next
+  heading, into one list with tight inner corners. A card you unfold steps out.
 - **Heating card: `power_position`** — `right` puts each tile's on/off button
   on the right, the name on the left. The editor also has fields for the name,
   icon and humidity sensor of each listed thermostat now.

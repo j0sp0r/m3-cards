@@ -58,6 +58,7 @@ import { findStateRule, numericState } from "./shared/state-rules";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { iconWell } from "./shared/icon-well";
+import { ConnectedCards } from "./shared/connected-cards";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 
 const EASING = unsafeCSS(STANDARD_EASING);
@@ -135,7 +136,10 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     super.connectedCallback();
     // The DOM around the card is only settled once the view has laid itself
     // out, so the first collapse is applied a frame later rather than here.
-    requestAnimationFrame(() => this._applyCollapse());
+    requestAnimationFrame(() => {
+      this._applyCollapse();
+      this._connect();
+    });
   }
 
   public disconnectedCallback(): void {
@@ -145,6 +149,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     // Leaving hidden siblings behind would make cards vanish for good when a
     // collapsed heading is deleted from the dashboard.
     this._restoreHidden();
+    this._connected.stop();
   }
 
   protected firstUpdated(changed: PropertyValues): void {
@@ -166,6 +171,17 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     if (wanted !== this._collapsed) this._collapsed = wanted;
     // A tap's own fold runs its animation and applies the state itself.
     if (!this._folding) this._applyCollapse();
+    this._connect();
+  }
+
+  private readonly _connected = new ConnectedCards();
+
+  /** `connect_cards`: the cards below as one list (shared/connected-cards.ts). */
+  private _connect(): void {
+    const start = this._config?.connect_cards === true && this.isConnected && !this._editing ? this._gridItem() : undefined;
+    const box = start?.parentElement;
+    if (!start || !box) this._connected.stop();
+    else this._connected.start(box, () => this._below(start));
   }
 
   private get _language(): string {

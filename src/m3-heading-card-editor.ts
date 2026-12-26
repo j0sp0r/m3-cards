@@ -75,7 +75,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
     // The divider has no title and no icon at all, so offering them would be
     // offering controls that change nothing.
     if (this._style === "divider") {
-      return [{ name: "label", selector: { text: {} } }];
+      return [{ name: "label", selector: { text: {} } }, { name: "connect_cards", selector: { boolean: {} } }];
     }
     return [
       { name: "title", required: true, selector: { text: {} } },
@@ -92,6 +92,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
         },
       },
       { name: "tap_action", selector: { ui_action: {} } },
+      { name: "connect_cards", selector: { boolean: {} } },
     ];
   }
 
@@ -171,6 +172,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
     if (next.badge_position === "title") delete next.badge_position;
     if (next.decimals === undefined || next.decimals === null || next.decimals === "") delete next.decimals;
     if (next.scroll_on_expand === false) delete next.scroll_on_expand;
+    if (next.connect_cards === false) delete next.connect_cards;
     if (Array.isArray(next.count_entities) && next.count_entities.length === 0) {
       delete next.count_entities;
     }
@@ -227,10 +229,14 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
       collapse_state_entity: "editor_heading_collapse_entity",
       collapse_memory: "editor_vacuum_collapse_memory",
       scroll_on_expand: "editor_room_scroll_on_expand",
+      connect_cards: "editor_heading_connect_cards",
     };
     const key = labelMap[schema.name];
     return key ? this._t(key) : schema.name;
   };
+
+  private _computeHelper = (schema: SchemaEntry): string | undefined =>
+    schema.name === "connect_cards" ? this._t("editor_heading_connect_cards_helper") : undefined;
 
   protected render() {
     if (!this.hass || !this._config) return nothing;
@@ -239,13 +245,14 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
 
     const contentData =
       style === "divider"
-        ? { label: cfg.label ?? "" }
+        ? { label: cfg.label ?? "", connect_cards: cfg.connect_cards ?? false }
         : {
             title: cfg.title ?? "",
             show_icon: cfg.show_icon ?? true,
             icon: cfg.icon ?? "",
             title_size: cfg.title_size ?? HEADING_TITLE_SIZE,
             tap_action: cfg.tap_action,
+            connect_cards: cfg.connect_cards ?? false,
           };
 
     return html`
@@ -271,6 +278,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
+              .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
             ></ha-form>
             ${colorRow(this._t("editor_mode_color"), cfg.color, (v) => this._colorChanged(v))}

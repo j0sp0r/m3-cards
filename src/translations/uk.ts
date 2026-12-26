@@ -2689,6 +2689,8 @@ const uk: CustomTranslations = {
   editor_heading_collapse_entity: "Зберігайте складку в помічнику (необов’язково)",
   editor_heading_collapse_hint: "Без сутності браузер запам’ятовує стан окремо для кожного пристрою.",
   editor_heading_collapse_unavailable: "Це подання не підтримує згортання; заголовок поводиться як «Простий».",
+  editor_heading_connect_cards: "З’єднати картки нижче у список",
+  editor_heading_connect_cards_helper: "Діє до наступного заголовка. Розгорнута картка виходить зі списку.",
   status_default_name: "Стан",
   status_yes: "Так",
   status_no: "Ні",

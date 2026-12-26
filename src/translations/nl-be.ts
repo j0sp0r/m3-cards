@@ -2353,6 +2353,8 @@ const nlBe: CustomTranslations = {
   editor_heading_collapse_entity: "Inklapstatus bewaren in een helper (optioneel)",
   editor_heading_collapse_hint: "Zonder entiteit onthoudt de browser de status afzonderlijk per toestel.",
   editor_heading_collapse_unavailable: "Deze weergave ondersteunt geen inklappen; de kop gedraagt zich als “Eenvoudig”.",
+  editor_heading_connect_cards: "Kaarten eronder tot een lijst verbinden",
+  editor_heading_connect_cards_helper: "Geldt tot de volgende kop. Een uitgeklapte kaart komt los van de lijst.",
   status_default_name: "Status",
   status_yes: "Ja",
   status_no: "Nee",
