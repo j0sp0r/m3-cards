@@ -3867,3 +3867,12 @@ export const PET_WARN_COLOR = PALETTE.light;
 export const PET_ERROR_COLOR = "#f28b82";
 /** The snackbar after ticking something off, with its Rückgängig. */
 export const PET_SNACKBAR_MS = 4000;
+
+// Stacked bars of the energy card: the smallest a series' share is drawn, the
+// gap between shares, and how long a tapped bar's value or breakdown stays.
+export const ENERGY_STACK_SEGMENT_MIN_HEIGHT = 3;
+export const ENERGY_STACK_SEGMENT_GAP = 2;
+export const ENERGY_BUBBLE_MS = 2000;
+export const ENERGY_STACK_BUBBLE_MS = 4000;
+// Past shares are tinted harder than a single bar: the colours have to stay apart.
+export const ENERGY_STACK_TINT_PERCENT = 50;

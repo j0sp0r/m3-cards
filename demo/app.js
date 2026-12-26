@@ -250,6 +250,12 @@ function views() {
             { entity: "sensor.wallbox_power", name: "Wallbox", icon: "mdi:ev-station" },
           ] },
         { type: "custom:m3-energy-card", entity: "sensor.solar_energy", name: t("Solar production", "PV-Erzeugung"), icon: "mdi:solar-power", accent_color: "#f0c46e", period: "day", days: 7 },
+        { type: "custom:m3-energy-card", name: t("Energy", "Energie"), statistic_type: "change", period: "day", days: 7, show_values: true,
+          entities: [
+            { entity: "sensor.gas_energy", name: "Gas", color: "#f6c49b" },
+            { entity: "sensor.grid_import", name: t("Grid", "Netz"), color: "#a9c7f5" },
+            { entity: "sensor.heat_pump_energy", name: t("Heat pump", "Wärmepumpe"), color: "#a6dcc6" },
+          ] },
       ]],
     ],
     household: [

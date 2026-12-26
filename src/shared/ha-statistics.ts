@@ -1,4 +1,4 @@
-import { toBase } from "./energy-flow-units";
+import { convertVolume, isEnergyUnit, isVolumeUnit, toBase } from "./energy-flow-units";
 import type { HomeAssistant } from "../types";
 
 export type StatisticType = "change" | "state";
@@ -81,9 +81,6 @@ function localMonthKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-/** Volume units Home Assistant can normalize statistics into. */
-const VOLUME_UNITS = new Set(["L", "mL", "m³", "ft³", "CCF", "gal", "fl. oz."]);
-
 // `recorder/statistics_during_period`'s `units` param normalizes mixed
 // source units within one unit *class* (e.g. Wh/kWh/MWh all -> kWh) — it has
 // no effect on statistics outside the requested class(es), so it's safe to
@@ -98,13 +95,19 @@ const VOLUME_UNITS = new Set(["L", "mL", "m³", "ft³", "CCF", "gal", "fl. oz."]
 // printed beside it: 57 L of watering showed up as "0.06 L", while the daily
 // chart, which asks for no unit at all, had it right. A wrong number under a
 // right label is worse than either.
-function statisticsUnitsFor(hass: HomeAssistant, entityIds: string[]): Record<string, string> {
+//
+// `targetVolume` is for a caller that adds several entities up and needs all
+// of them in one of their units (the stacked energy card).
+function statisticsUnitsFor(hass: HomeAssistant, entityIds: string[], targetVolume?: string): Record<string, string> {
   const attributes = hass.states[entityIds[0]]?.attributes;
+  // A gas meter that counts energy (kWh, Wh) is not a volume.
+  if (isEnergyUnit(attributes?.unit_of_measurement as string | undefined)) return { energy: "kWh" };
+  if (targetVolume) return { volume: targetVolume };
   if (attributes?.device_class === "gas" || attributes?.device_class === "water") {
     const unit = String(attributes.unit_of_measurement ?? "");
     // An unrecognised unit would be rejected outright, so fall back to the
     // class's base unit and let the values speak for themselves.
-    return { volume: VOLUME_UNITS.has(unit) ? unit : "m³" };
+    return { volume: isVolumeUnit(unit) ? unit : "m³" };
   }
   return { energy: "kWh" };
 }
@@ -135,6 +138,7 @@ export async function fetchEnergyDays(
   entityId: string,
   days: number,
   statisticType: StatisticType,
+  targetVolume?: string,
 ): Promise<EnergyDaysResult> {
   const todayMidnight = new Date();
   todayMidnight.setHours(0, 0, 0, 0);
@@ -156,7 +160,7 @@ export async function fetchEnergyDays(
       statistic_ids: [entityId],
       period: "day",
       types: [statisticType],
-      units: statisticsUnitsFor(hass, [entityId]),
+      units: statisticsUnitsFor(hass, [entityId], targetVolume),
     });
     const rows = response[entityId];
     if (rows && rows.length > 0) {
@@ -188,7 +192,7 @@ export async function fetchEnergyDays(
   const byDay = new Map<string, number>();
   for (const p of points) {
     if (p.lu === undefined) continue;
-    const raw = toBase(parseFloat(p.s ?? ""), unit, "energy");
+    const raw = convertVolume(toBase(parseFloat(p.s ?? ""), unit, "energy"), unit, targetVolume);
     if (isNaN(raw)) continue;
     const key = localDayKey(new Date(p.lu * 1000));
     byDay.set(key, Math.max(byDay.get(key) ?? 0, raw));
@@ -208,6 +212,7 @@ export async function fetchEnergyHours(
   entityId: string,
   hours: number,
   statisticType: StatisticType,
+  targetVolume?: string,
 ): Promise<EnergyDaysResult> {
   const currentHourStart = new Date();
   currentHourStart.setMinutes(0, 0, 0);
@@ -229,7 +234,7 @@ export async function fetchEnergyHours(
       statistic_ids: [entityId],
       period: "hour",
       types: [statisticType],
-      units: statisticsUnitsFor(hass, [entityId]),
+      units: statisticsUnitsFor(hass, [entityId], targetVolume),
     });
     const rows = response[entityId];
     if (rows && rows.length > 0) {
@@ -261,7 +266,7 @@ export async function fetchEnergyHours(
   const byHour = new Map<string, number>();
   for (const p of points) {
     if (p.lu === undefined) continue;
-    const raw = toBase(parseFloat(p.s ?? ""), unit, "energy");
+    const raw = convertVolume(toBase(parseFloat(p.s ?? ""), unit, "energy"), unit, targetVolume);
     if (isNaN(raw)) continue;
     const key = localHourKey(new Date(p.lu * 1000));
     byHour.set(key, Math.max(byHour.get(key) ?? 0, raw));
@@ -302,6 +307,7 @@ export async function fetchEnergyMonths(
   entityId: string,
   months: number,
   statisticType: StatisticType,
+  targetVolume?: string,
 ): Promise<EnergyMonthsResult> {
   const completedCount = months - 1;
   const now = new Date();
@@ -328,7 +334,7 @@ export async function fetchEnergyMonths(
       statistic_ids: [entityId],
       period: "day",
       types: [statisticType],
-      units: statisticsUnitsFor(hass, [entityId]),
+      units: statisticsUnitsFor(hass, [entityId], targetVolume),
     });
     const rows = response[entityId];
     if (rows && rows.length > 0) {
@@ -362,6 +368,7 @@ export async function fetchMonthToDateSum(
   hass: HomeAssistant,
   entityId: string,
   statisticType: StatisticType,
+  targetVolume?: string,
 ): Promise<number> {
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -376,7 +383,7 @@ export async function fetchMonthToDateSum(
       statistic_ids: [entityId],
       period: "day",
       types: [statisticType],
-      units: statisticsUnitsFor(hass, [entityId]),
+      units: statisticsUnitsFor(hass, [entityId], targetVolume),
     });
     const rows = response[entityId] ?? [];
     let total = 0;
@@ -498,6 +505,7 @@ export async function fetchCurrentPeriodChangeSum(
   entityIds: string[],
   periodStart: Date,
   granularity: "5minute" | "hour" | "day" = "5minute",
+  targetVolume?: string,
 ): Promise<number> {
   if (entityIds.length === 0) return 0;
   try {
@@ -508,7 +516,7 @@ export async function fetchCurrentPeriodChangeSum(
       statistic_ids: entityIds,
       period: granularity,
       types: ["change"],
-      units: statisticsUnitsFor(hass, entityIds),
+      units: statisticsUnitsFor(hass, entityIds, targetVolume),
     });
     let total = 0;
     for (const id of entityIds) {

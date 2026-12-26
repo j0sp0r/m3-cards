@@ -34,9 +34,16 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   of a thin line, so it is easy to see.
 - **Top consumers card: `layout: bar`** — one 100 % bar with a legend instead
   of the rows. Without it nothing changes.
+- **Energy card: stacked bars** — `entities` draws one segment per sensor, for
+  example gas, grid and heat pump in one card, with the total in the header, a
+  legend with each sensor's value and a breakdown on tap. Before, comparing
+  meters took one card each and their sum was shown nowhere. Cards with
+  `entity` alone are unchanged.
 
 ### Fixed
 
+- **Energy card: gas meters that count energy in Wh or MWh** were not converted
+  to kWh, because a `gas` device class was always read as a volume.
 - **Updates card: updates from the Marketplace** are a group of their own again.
   Since Home Assistant 2026.11, where HACS became the Marketplace, they were
   listed as firmware and had no install button. In the config the group is still
