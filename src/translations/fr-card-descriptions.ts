@@ -1,5 +1,6 @@
 // French descriptions for the "Add card" picker.
 export const frenchCardDescriptions = new Map([
+  ["m3-active-card", "Les lampes, prises et lecteurs allumés en ce moment, un appui les éteint — et aucune carte quand rien n'est allumé."],
   ["m3-alarm-card", "Un panneau d'alarme — Alarmo ou toute autre intégration — avec boutons de mode, clavier numérique et compte à rebours du délai d'entrée, aux couleurs du thème."],
   ["m3-appliance-card", "Un appareil électroménager avec son état et ses commandes du quotidien sur une même carte : progression, curseurs, pastilles de programme, boutons d'action et puces d'état."],
   ["m3-aquarium-card", "Un aquarium en un coup d'œil : paramètres de l'eau, éclairage et équipements dans une seule carte."],

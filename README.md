@@ -8,7 +8,7 @@
 
 Native Lovelace cards for Home Assistant in the style of Material 3 Expressive —
 built with TypeScript + [Lit](https://lit.dev), **without** any dependency on
-`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **71 cards**, one
+`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **72 cards**, one
 design language, installed in one go from Home Assistant's Marketplace.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
@@ -228,6 +228,7 @@ card links to its own page with the full documentation.
 | [Remote](cards/remote-card.md) | `m3-remote-card` | A remote control for a TV or streaming box — a directional ring instead of a 3×3 grid, with per-brand key profiles |
 | [Vehicle](cards/vehicle-card.md) | `m3-vehicle-card` | One car — charge or tank, range, lock, location, alerts and actions — for any integration, electric, combustion or hybrid |
 | [Timer](cards/timer-card.md) | `m3-timer-card` | The timers of a timer list, such as a voice assistant's, with the time left, a wavy progress line, pause, +1 min and cancel |
+| [Active](cards/active-card.md) | `m3-active-card` | The lamps, sockets and players that are on right now, one tap switches it off — and no card while nothing is on |
 | [Departures](cards/departures-card.md) | `m3-departures-card` | Live public-transport departures from any transit integration, with line colours, delays, platforms and when to leave |
 | [Pet](cards/pet-card.md) | `m3-pet-card` | Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the editor |
 | [Plants](cards/plant-card.md) | `m3-plant-card` | Soil moisture of every plant, the thirstiest on top, with how long each has been dry |
@@ -742,6 +743,10 @@ Every thermostat as a tile that fills to its target; hold and drag up or down to
 ### M3 Timer Card
 
 The timers of a timer list, such as a voice assistant's, with the time left, a wavy progress line, pause, +1 min and cancel → [Documentation](cards/timer-card.md)
+
+### M3 Active Card
+
+The lamps, sockets and players that are on right now, one tap switches it off — and no card while nothing is on → [Documentation](cards/active-card.md)
 
 ### M3 Departures Card
 

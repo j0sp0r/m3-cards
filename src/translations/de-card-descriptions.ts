@@ -1,5 +1,6 @@
 // German descriptions for the card picker; English is the fallback in each card.
 export const germanCardDescriptions = new Map<string, string>([
+  ["m3-active-card", "Lampen, Steckdosen und Player, die gerade an sind, ein Tipp schaltet aus — und keine Karte, solange nichts an ist."],
   ["m3-alarm-card", "Eine Alarmzentrale — Alarmo oder jede andere Integration — mit Modus-Knöpfen, Tastenfeld und Countdown der Eingangsverzögerung, in den Farben des Themes."],
   ["m3-appliance-card", "Ein Haushaltsgerät mit Status und Alltagsbedienung auf einer Karte: Fortschritt, Regler, Programm-Pillen, Aktionsknöpfe und Status-Chips."],
   ["m3-aquarium-card", "Eine Material-3-Spezialkarte für Aquarien: Wasserwerte, Beleuchtung und Geräte in einer Kachel."],

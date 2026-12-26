@@ -1,5 +1,6 @@
 // Simplified Chinese card descriptions for the "Add card" picker.
 export const chineseCardDescriptions = new Map([
+  ["m3-active-card", "当前开启的灯、插座和播放器，轻触即可关闭；没有设备开启时卡片不显示。"],
   ["m3-alarm-card", "安防面板，含模式按钮、键盘与进入延时倒计时，适配 Alarmo 等集成。"],
   ["m3-appliance-card", "单台家电一卡搞定：进度、滑块、程序胶囊、操作按钮和状态标签。"],
   ["m3-aquarium-card", "水族箱一览：水质数值、灯光与设备状态都集中在同一张卡上。"],

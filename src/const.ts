@@ -3876,3 +3876,29 @@ export const ENERGY_BUBBLE_MS = 2000;
 export const ENERGY_STACK_BUBBLE_MS = 4000;
 // Past shares are tinted harder than a single bar: the colours have to stay apart.
 export const ENERGY_STACK_TINT_PERCENT = 50;
+
+// ---- m3-active-card -------------------------------------------------------
+export const DEFAULT_ACTIVE_RADIUS = RADIUS.card;
+export const DEFAULT_ACTIVE_ICON = "mdi:power-plug-outline";
+export const DEFAULT_ACTIVE_DOMAINS = ["light", "switch", "fan", "media_player", "climate", "input_boolean"] as const;
+/** `idle` is left out: a cast speaker idles for good, and the card would never go. */
+export const DEFAULT_ACTIVE_MEDIA_STATES = ["playing", "paused", "buffering", "on"] as const;
+export const DEFAULT_ACTIVE_MAX_ITEMS = 8;
+export const ACTIVE_COLORS = {
+  light: PALETTE.light,
+  switch: PALETTE.dryAuto,
+  media_player: PALETTE.media,
+  climate: PALETTE.heat,
+  fan: PALETTE.home,
+} as const;
+/** On for longer than this many minutes stands first, in amber. */
+export const ACTIVE_LONG_ON = { light: 180, switch: 240, media_player: 240, climate: 120, fan: 180 } as const;
+export const ACTIVE_LONG_COLOR = PALETTE.solar;
+/** How far back the recorder is asked when a device was switched on. */
+export const ACTIVE_HISTORY_DAYS = 3;
+/** A device that has not answered after this long is shown again. */
+export const ACTIVE_OFF_TIMEOUT_MS = 10_000;
+export const ACTIVE_TILE_HEIGHT = 52;
+export const ACTIVE_ICON_SIZE = 42;
+/** A device that went off stays this long, drawn as off, before it leaves the card. */
+export const ACTIVE_LINGER_MS = 2500;

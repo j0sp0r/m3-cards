@@ -6294,3 +6294,83 @@ export interface M3PetCardConfig extends DetailModeConfig, Omit<CardFoldConfig, 
   secondary_text_color?: string;
   card_version?: string;
 }
+
+// ---- m3-active-card -----------------------------------------------------
+
+export type ActiveKind = "light" | "switch" | "media_player" | "climate" | "fan";
+
+export interface ActiveEntityConfig {
+  entity: string;
+  name?: string;
+  icon?: string;
+  /** The tile's colour, in place of its kind's. */
+  color?: string;
+  /** The measured power in W; left out, the power sensor on the same device. */
+  power_entity?: string;
+  /**
+   * Above this many watts the device counts as in use: switching it off asks
+   * first (or is refused, `in_use_action: block`), and "All off" leaves it on.
+   * Overrides the card's `in_use_above`; 0 turns the check off.
+   */
+  in_use_above?: number;
+  /**
+   * What tells whether the device is in use, when its own socket does not: a
+   * power sensor of another device, held against `in_use_above`, or an entity
+   * that is on while the device is used.
+   */
+  in_use_entity?: string;
+  in_use_action?: "confirm" | "block";
+  /** Never switched by "All off" or "Room off"; on its own only after a question. */
+  protected?: boolean;
+  long_on_minutes?: number;
+  tap_action?: HaActionConfig;
+  hold_action?: HaActionConfig;
+}
+
+export interface M3ActiveCardConfig extends DetailModeConfig {
+  type: string;
+  entities?: (string | ActiveEntityConfig)[];
+  /** Every entity (or device) carrying one of these Home Assistant labels. */
+  label?: string | string[];
+  /** Which kinds of entity the label brings in. */
+  domains?: string[];
+  /** Keeps what the label brings in to these areas. */
+  areas?: string[];
+  exclude?: { entities?: string[]; areas?: string[]; labels?: string[]; device_classes?: string[] };
+  /** The threshold for every measured socket and switch without its own. */
+  in_use_above?: number;
+  in_use_action?: "confirm" | "block";
+  /** Entities "All off" never switches, as `protected: true` on an entry. */
+  protected?: string[];
+  /** The media player states that count as on. @default playing, paused, buffering, on */
+  media_active_states?: string[];
+  media_off?: "turn_off" | "pause";
+  name?: string;
+  icon?: string;
+  /** One colour for every tile, in place of a colour per kind. */
+  color?: string;
+  view?: "tiles" | "rooms";
+  columns?: number;
+  max_items?: number;
+  show_header?: boolean;
+  /** The chips that filter by kind, from two kinds on. @default true */
+  show_filters?: boolean;
+  /** The "All off" button. @default true */
+  show_all_off?: boolean;
+  /** Minutes after which a device counts as on for long, per kind; 0 is never. */
+  long_on_minutes?: Partial<Record<ActiveKind, number>>;
+  confirm_all?: boolean;
+  /** Nothing on: no card at all, or one line that says so. @default hide */
+  when_empty?: "hide" | "row";
+  /** Left out, a tap on a tile switches the device off. */
+  tap_action?: HaActionConfig;
+  hold_action?: HaActionConfig;
+  animation?: "auto" | "on" | "off";
+  glass_background?: boolean;
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_background?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_version?: string;
+}

@@ -1,6 +1,7 @@
 // Polish card descriptions for the "Add card" picker. Written by the
 // maintainer alongside @Jurny123's translation (#76); corrections welcome.
 export const polishCardDescriptions = new Map([
+  ["m3-active-card", "Lampy, gniazdka i odtwarzacze, które są teraz włączone, dotknięcie wyłącza — a gdy nic nie działa, karta znika."],
   ["m3-alarm-card", "Panel alarmowy dla Alarmo i innych integracji: przyciski trybów, klawiatura i odliczanie czasu na wejście."],
   ["m3-departures-card", "Odjazdy komunikacji miejskiej na żywo z dowolnej integracji: kolory linii, minuty do odjazdu, opóźnienia, perony, odwołane kursy i kiedy wyjść."],
   ["m3-lock-card", "Zamki do drzwi, jeden lub kilka: stan w kolorach motywu, przyciski zamykania, otwierania i otwarcia drzwi, klawiatura dla zamków z kodem."],

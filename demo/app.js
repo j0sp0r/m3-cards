@@ -148,6 +148,7 @@ function views() {
       [t("At a glance", "Auf einen Blick"), [
         { type: "custom:m3-energy-flow-card", source: "entities", solar_entity: "sensor.solar_power", grid_entity: "sensor.grid_power", battery_entity: "sensor.battery_power", battery_soc_entity: "sensor.battery_soc", home_entity: "sensor.house_power" },
         { type: "custom:m3-lights-overview-card", auto_discover: true },
+        { type: "custom:m3-active-card", entities: ["light.living_ceiling", "light.floor_lamp", "light.kitchen", { entity: "switch.desk_plug", in_use_above: 10 }, "switch.tv_plug"] },
       ]],
       [t("Scenes", "Szenen"), [
         { type: "custom:m3-chip-buttons-card", wrap: true, buttons: [
@@ -398,6 +399,7 @@ function views() {
           { ...supply, layout: "list_only", variant: "layout: list_only" },
           { type: "custom:m3-calendar-card", entities: ["calendar.family", "calendar.school"], view: "month", variant: "view: month" },
           { type: "custom:m3-lights-overview-card", auto_discover: true, view: "entities", variant: "view: entities" },
+          { type: "custom:m3-active-card", view: "rooms", color: "primary", when_empty: "row", entities: ["light.living_ceiling", "light.floor_lamp", "light.kids_room", "light.desk", "switch.tv_plug"], variant: "view: rooms" },
         ]],
         // Rooms folded to one row each, opening onto their buttons — the way the
         // author's own socket overview is built.

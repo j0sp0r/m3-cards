@@ -6,6 +6,16 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- **New card: Active (`m3-active-card`, card 72)** — the lamps, sockets and
+  players that are on right now, each a tile, and a tap switches it off;
+  nothing on, no card. It shows only what you list or label. A socket can
+  carry a threshold (`in_use_above`): above it the computer or monitor behind
+  it counts as in use, switching it off asks first and "All off" leaves it on.
+  With undo, protected devices, filters by kind, a view by room and devices
+  that have been on for long at the top.
+
 ## [3.0.0-beta.2] – 2026-12-26
 
 ### Added
