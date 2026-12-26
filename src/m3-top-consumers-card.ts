@@ -38,6 +38,9 @@ import {
   TOP_CONSUMERS_COMPACT_ROW_RADIUS,
   TOP_CONSUMERS_FLIP_DURATION_MS,
   TOP_CONSUMERS_REFRESH_MS,
+  TOP_CONSUMERS_BAR_TINT_PERCENT,
+  TOP_CONSUMERS_BAR_HEIGHT,
+  TOP_CONSUMERS_BAR_LABEL_MIN_PERCENT,
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
@@ -58,6 +61,7 @@ import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { iconWell } from "./shared/icon-well";
+import { shareSegments } from "./shared/share-segments";
 
 console.info(
   `%c M3-TOP-CONSUMERS-CARD %c v${CARD_VERSION} `,
@@ -523,7 +527,9 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
 
           ${allRows.length === 0
             ? html`<div class="empty-state">${this._t("top_consumers_empty").replace("{period}", periodLabel)}</div>`
-            : html`
+            : this._config.layout === "bar" && total > 0
+              ? this._renderShareBar(allRows, costMode, currency)
+              : html`
                 <div class="row-list">
                   ${repeat(
                     visibleRows,
@@ -566,6 +572,72 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
               `}
         </div>
       </ha-card>
+    `;
+  }
+
+  /** `layout: bar`: every row as its share of one bar, the names and values below. */
+  private _renderShareBar(rows: ConsumerRow[], costMode: boolean, currency: string) {
+    const restMode = this._config!.rest_mode ?? "collapse";
+    const topCount = restMode === "show_all" ? rows.length : (this._config!.top_count ?? DEFAULT_TOP_CONSUMERS_COUNT);
+    const segments = shareSegments(rows, (r) => (costMode ? (r.cost ?? 0) : r.kwh), topCount);
+    const restRows = rows.slice(topCount);
+    const expandable = restMode === "collapse";
+    const toggle = () => {
+      if (expandable) this._expanded = !this._expanded;
+    };
+    const format = (v: number) => (costMode ? formatCurrency(v, currency, this._language) : this._formatKwh(v));
+    const tint = (color: string) => tintOn(this, color, TOP_CONSUMERS_BAR_TINT_PERCENT, TINT.container);
+    const color = (row?: ConsumerRow) => row?.color ?? "var(--secondary-text-color)";
+    const labelled = (percent: number) => percent >= TOP_CONSUMERS_BAR_LABEL_MIN_PERCENT;
+
+    return html`
+      <div class="share-bar" style=${`gap: ${segments.length > 20 ? 1 : 2}px;`} aria-hidden="true">
+        ${segments.map(
+          (s) => html`
+            <div
+              class="share-segment ${!s.row && !expandable ? "static" : ""}"
+              style=${`flex-grow: ${s.share}; min-width: min(6px, ${60 / segments.length}%); background: ${tint(color(s.row))}; color: ${tintInk(this, color(s.row), TOP_CONSUMERS_BAR_TINT_PERCENT, TINT.container, 4.5)};`}
+              @click=${s.row ? this._moreInfo(s.row.entity) : toggle}
+            >
+              ${labelled(s.percent)
+                ? html`<ha-icon icon=${s.row?.icon ?? "mdi:dots-horizontal"}></ha-icon><span>${s.percent} %</span>`
+                : nothing}
+            </div>
+          `,
+        )}
+      </div>
+      <div class="share-legend">
+        ${segments.map((s) => {
+          const label = s.row?.name ?? this._t("top_consumers_other");
+          return html`
+            <button
+              class="share-entry"
+              ?disabled=${!s.row && !expandable}
+              aria-expanded=${!s.row && expandable ? String(this._expanded) : nothing}
+              title=${label}
+              @click=${s.row ? this._moreInfo(s.row.entity) : toggle}
+            >
+              <span class="share-dot" style=${`background: ${tint(color(s.row))};`}></span>
+              <span class="share-name">${label}</span>
+              <span class="share-percent">
+                ${costMode
+                  ? `${this._formatKwh(s.row ? s.row.kwh : restRows.reduce((sum, r) => sum + r.kwh, 0))} kWh · `
+                  : ""}${s.percent} %
+              </span>
+              <span class="share-value">${format(s.value)}</span>
+            </button>
+          `;
+        })}
+      </div>
+      ${expandable && this._expanded && restRows.length > 0
+        ? html`<div class="row-list compact-list">
+            ${repeat(
+              restRows,
+              (r) => r.key,
+              (r) => this._renderCompactRow(r, costMode, currency),
+            )}
+          </div>`
+        : nothing}
     `;
   }
 
@@ -659,6 +731,108 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
         display: flex;
         flex-direction: column;
         gap: ${TOP_CONSUMERS_ROW_GAP}px;
+      }
+
+      .share-bar {
+        display: flex;
+        gap: 2px;
+        height: ${TOP_CONSUMERS_BAR_HEIGHT}px;
+        border-radius: ${TOP_CONSUMERS_ROW_RADIUS}px;
+        overflow: hidden;
+      }
+
+      .share-segment {
+        flex-basis: 0;
+        /* The label below answers to the segment's own width. */
+        container-type: inline-size;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .share-segment.static {
+        cursor: default;
+      }
+
+      .share-segment ha-icon {
+        --mdc-icon-size: 17px;
+      }
+
+      /* A narrow segment drops the icon first, then the text: never clipped. */
+      @container (max-width: 64px) {
+        .share-segment ha-icon {
+          display: none;
+        }
+      }
+
+      @container (max-width: 34px) {
+        .share-segment span {
+          display: none;
+        }
+      }
+
+      .share-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        margin-top: 8px;
+      }
+
+      .share-entry {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        max-width: 100%;
+        padding: 4px 0;
+        border: none;
+        background: none;
+        font-family: inherit;
+        font-size: 13px;
+        color: var(--m3p-text);
+        cursor: pointer;
+      }
+
+      .share-entry:disabled {
+        cursor: default;
+      }
+
+      .share-entry:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+      }
+
+      .share-dot {
+        flex-shrink: 0;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+      }
+
+      .share-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .share-percent {
+        opacity: 0.6;
+        color: var(--m3p-secondary-text);
+      }
+
+      .share-value {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .share-legend + .compact-list {
+        margin-top: 8px;
       }
 
       .row {

@@ -287,6 +287,18 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
           },
         },
       },
+      {
+        name: "layout",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "rows", label: this._t("editor_top_consumers_layout_rows") },
+              { value: "bar", label: this._t("editor_top_consumers_layout_bar") },
+            ],
+          },
+        },
+      },
       { name: "top_count", selector: { number: { min: TOP_CONSUMERS_MIN_COUNT, max: TOP_CONSUMERS_MAX_COUNT, mode: "slider", step: 1 } } },
       {
         name: "rest_mode",
@@ -375,6 +387,9 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
     ];
   }
 
+  private _computeHelper = (schema: SchemaEntry): string | undefined =>
+    schema.name === "layout" ? this._t("editor_top_consumers_layout_helper") : undefined;
+
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       source: "editor_top_consumers_source",
@@ -386,6 +401,7 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
       name: "editor_name",
       icon: "editor_icon",
       subtitle: "editor_energy_subtitle",
+      layout: "editor_top_consumers_layout",
       top_count: "editor_top_consumers_top_count",
       rest_mode: "editor_top_consumers_rest_mode",
       unit_mode: "editor_top_consumers_unit_mode",
@@ -534,6 +550,7 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
       icon: this._config.icon,
       subtitle: this._config.subtitle,
       unit_mode: this._config.unit_mode ?? "energy",
+      layout: this._config.layout ?? "rows",
       top_count: this._config.top_count ?? DEFAULT_TOP_CONSUMERS_COUNT,
       rest_mode: this._config.rest_mode ?? "collapse",
     };
@@ -575,6 +592,7 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
+              .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
             ></ha-form>
           </div>
