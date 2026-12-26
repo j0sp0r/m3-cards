@@ -1910,7 +1910,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
               ? // The embedded card carries the icon and the name already;
                 // the header keeps only where it is and the two buttons.
                 html`<div class="titles">${crumb ? html`<div class="crumb solo">${crumb}</div>` : nothing}</div>`
-              : html`<div class="icon"><ha-icon icon=${this._icon(st)}></ha-icon></div>
+              : html`<div class="icon" m3-icon><ha-icon icon=${this._icon(st)}></ha-icon></div>
                   <div class="titles">
                     ${crumb ? html`<div class="crumb">${crumb}</div>` : nothing}
                     <div class="title">${title}</div>

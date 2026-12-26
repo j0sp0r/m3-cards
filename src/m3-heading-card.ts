@@ -500,6 +500,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     return html`
       <div
         class="icon"
+        m3-icon
         style=${`background: ${iconWell(background)}; color: ${foregroundOn(color, background, 3, this)};`}
       >
         <ha-icon icon=${cfg.icon ?? DEFAULT_HEADING_ICON}></ha-icon>

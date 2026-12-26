@@ -310,7 +310,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
           @click=${tap}
           @keydown=${tap ? activateOnKey(tap) : undefined}
         >
-          <div class="well"><ha-icon icon=${icon}></ha-icon></div>
+          <div class="well" m3-icon><ha-icon icon=${icon}></ha-icon></div>
           <div class="text">
             <div class="name">${this._timerName(t)}</div>
             <div class="meta">${this._t(status)}</div>

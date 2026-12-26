@@ -2,7 +2,6 @@ import { css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
 import { ICON_WELL_VAR, iconWellsOff } from "./icon-well";
 import { foregroundColor, inkOn, tintInk, tintOn } from "./color-config";
 import { formatNumber } from "./formatting";
-import { fittedRadius, shapePath } from "./shapes";
 import { spring } from "./motion";
 import { isReducedMotion } from "./animation";
 import { TINT } from "./tokens";
@@ -16,13 +15,20 @@ import { TINT } from "./tokens";
 
 /** What the icon says about the state of a folded card. */
 export interface HeaderMark {
-  /** `running`: filled. `off`: a neutral circle. `attention`: the cookie shape. */
+  /** `running`: filled. `off`: neutral. `attention`: tinted in the warning's colour. */
   kind: "running" | "off" | "attention";
   style?: string;
 }
 
 export function foldMark(host: HTMLElement, kind: HeaderMark["kind"], color?: string): HeaderMark {
   if (kind === "off" || !color) return { kind };
+  // The same tint an open card's icon has: the colour must not jump on a fold.
+  if (kind === "attention") {
+    return {
+      kind,
+      style: `--fold-mark: ${tintOn(host, color, undefined, TINT.container)}; --fold-mark-ink: ${tintInk(host, color, undefined, TINT.container, 3)};`,
+    };
+  }
   // Without a well the dark ink would stand on the card itself.
   const ink = iconWellsOff(host) ? foregroundColor(host, color) : inkOn(color, host);
   return { kind, style: `--fold-mark: ${color}; --fold-mark-ink: ${ink};` };
@@ -100,9 +106,6 @@ export function moveFoldParts(inner: HTMLElement | null, before: FoldParts, allo
   }
 }
 
-const MARK_BOX = 44;
-const COOKIE = shapePath("cookie", MARK_BOX / 2, MARK_BOX / 2, fittedRadius(MARK_BOX, "cookie"));
-
 export const foldedRowStyles = css`
   /* A transform does nothing on an inline element. */
   span[data-fold-part] {
@@ -147,25 +150,18 @@ export const foldedRowStyles = css`
     display: flex;
   }
 
-  .m3-icon-swatch.mark-running {
+  .m3-icon-swatch.mark-running,
+  .m3-icon-swatch.mark-attention {
     background: var(${unsafeCSS(ICON_WELL_VAR)}, var(--fold-mark));
     color: var(--fold-mark-ink);
   }
 
   .m3-icon-swatch.mark-off {
-    border-radius: 50%;
     background: var(
       ${unsafeCSS(ICON_WELL_VAR)},
       color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent)
     );
     color: var(--m3p-secondary-text, var(--secondary-text-color));
-  }
-
-  .m3-icon-swatch.mark-attention {
-    border-radius: 0;
-    clip-path: path("${unsafeCSS(COOKIE)}");
-    background: var(${unsafeCSS(ICON_WELL_VAR)}, var(--fold-mark));
-    color: var(--fold-mark-ink);
   }
 
   /* A chevron alone never takes a line of its own. */

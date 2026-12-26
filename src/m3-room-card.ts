@@ -1658,11 +1658,16 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
               aria-label=${iconAction ? name : nothing}
               @click=${iconAction ? this._onIconTap : nothing}
               @keydown=${iconAction ? activateOnKey(this._onIconTap) : nothing}
-              style=${pictureInIcon
-                ? `background-image: ${picture};`
-                : `background: ${iconWell(headerBackground)}; color: ${foregroundOn(occupied && showPresence ? presenceColor : accent, headerBackground, 3, this)};`}
             >
-              ${pictureInIcon ? nothing : html`<ha-icon icon=${icon}></ha-icon>`}
+              <div
+                class="room-well"
+                m3-icon
+                style=${pictureInIcon
+                  ? `background-image: ${picture};`
+                  : `background: ${iconWell(headerBackground)}; color: ${foregroundOn(occupied && showPresence ? presenceColor : accent, headerBackground, 3, this)};`}
+              >
+                ${pictureInIcon ? nothing : html`<ha-icon icon=${icon}></ha-icon>`}
+              </div>
               ${occupied && showPresence ? html`<span class="dot"></span>` : nothing}
             </div>
             <div class="text">
@@ -1780,15 +1785,23 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         width: ${ROOM_HEADER_ICON}px;
         height: ${ROOM_HEADER_ICON}px;
         border-radius: ${ROOM_HEADER_ICON_RADIUS}px;
+        --mdc-icon-size: 28px;
+      }
+
+      /* The surface apart from the box: a shape (icon_shape) cuts it, and the
+         presence dot at the corner stays whole. */
+      .room-well {
+        width: 100%;
+        height: 100%;
+        border-radius: inherit;
         display: flex;
         align-items: center;
         justify-content: center;
-        --mdc-icon-size: 28px;
       }
 
       /* area_picture: icon (#43). The photo fills the well; the presence dot
          still sits on its corner. */
-      .room-icon.picture {
+      .room-icon.picture .room-well {
         background-size: cover;
         background-position: center;
       }

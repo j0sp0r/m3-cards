@@ -516,7 +516,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         }));
     return html`
       <div class="header">
-        <div class="header-icon">
+        <div class="header-icon" m3-icon>
           <ha-icon icon=${cfg.icon ?? DEFAULT_TIME_ICON}></ha-icon>
         </div>
         <div class="header-text">
@@ -634,7 +634,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         }));
     return html`
       <div class="compact">
-        <div class="header-icon">
+        <div class="header-icon" m3-icon>
           <ha-icon icon=${cfg.icon ?? DEFAULT_TIME_ICON}></ha-icon>
         </div>
         <div class="header-text">

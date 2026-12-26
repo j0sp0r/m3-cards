@@ -317,6 +317,31 @@ Unset, nothing changes. Where a surface was filled solid with dark ink on it
 its colour instead, so it still reads on the card. Buttons that are controls
 rather than icons, such as a power button, keep their surface.
 
+## The shape of the icons
+
+`icon_shape` gives the icon at the top left of a card one of Material 3
+Expressive's shapes. It works on every card that has such an icon, folded or
+open, and the editor shows the shapes to pick from under **Appearance**:
+
+```yaml
+type: custom:m3-battery-card
+icon_shape: cookie_7
+```
+
+`square` (rounded), `circle`, `arch`, `slanted`, `pentagon`, `gem`, `cookie_4`,
+`cookie_6`, `cookie_7`, `cookie_9`, `cookie_12`, `clover`, `flower`, `burst`.
+Left out, a card keeps its own shape, a rounded square on most of them.
+
+For the whole dashboard, set it in your theme. A card's own `icon_shape` wins:
+
+```yaml
+# in your theme
+m3-icon-shape: cookie_7
+```
+
+With `shape_by_state` the icon stays a circle while the device is off and takes
+the chosen shape while it is on.
+
 ## Your own translations
 
 The cards ship in German, English, French, Dutch (Belgian Dutch, used for every Dutch

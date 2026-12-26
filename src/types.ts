@@ -2206,6 +2206,8 @@ export type AquariumCameraStyle = "none" | "thumbnail" | "banner" | "live";
 
 export interface M3AquariumCardConfig extends NotifyConfigBase, DetailModeConfig {
   type: string;
+  /** The icon's shape (shared/icon-shape.ts); every card reads it, this one hands it to its view. */
+  icon_shape?: string;
   /**
    * `full` (default): the redesigned card. `compact`: one row. `classic`:
    * the layout before 2.16, unchanged.

@@ -426,7 +426,7 @@ export class M3VacuumMaintenanceCard
       icon: cfg.icon ?? DEFAULT_VACUUM_MAINT_ICON,
       name,
       subtitle,
-      mark: folded && due > 0 ? foldMark(this, "attention", accent) : undefined,
+      mark: cfg.collapsible && due > 0 ? foldMark(this, "attention", accent) : undefined,
       right: trailing,
       onClick: action && isActionable(action) ? () => handleAction(this, this.hass, action, cfg.entity) : undefined,
     });

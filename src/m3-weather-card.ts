@@ -606,7 +606,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
                 >
                   ${showCurrent
                     ? html`
-                        <div class="header-icon-swatch" data-fold-part="icon">
+                        <div class="header-icon-swatch" m3-icon data-fold-part="icon">
                           <ha-icon icon=${headerIcon}></ha-icon>
                         </div>
                         <div class="header-text">

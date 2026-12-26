@@ -828,7 +828,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     return html`
       <div class="tile" role="button" tabindex="0" @click=${() => this._headerTap()} @keydown=${activateOnKey(() => this._headerTap())}>
         <div class="tile-top">
-          <div class="tile-well"><ha-icon icon=${this._icon(activity)}></ha-icon></div>
+          <div class="tile-well" m3-icon><ha-icon icon=${this._icon(activity)}></ha-icon></div>
           ${this._batteryPill()}
         </div>
         <div class="tile-bottom">
@@ -954,7 +954,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       icon: cfg.icon ?? this._stateRule()?.icon ?? activityIcon(activity) ?? DEFAULT_VACUUM_ICON,
       name,
       subtitle: this._statusText(activity, pending),
-      mark: !folded
+      mark: !cfg.collapsible
         ? undefined
         : activity === "unavailable"
           ? foldMark(this, "off")

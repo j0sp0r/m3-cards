@@ -531,10 +531,10 @@ export class M3RouterDiagnosticsCard
 
     const folded = this._fold.folded;
     const verdictCss = resolveThemeColor(findings > 1 ? (cfg.hot_color ?? ROUTER_COLOR_WEAK) : (cfg.warn_color ?? ROUTER_COLOR_FAIR));
-    const mark = folded && findings > 0 ? foldMark(this, "attention", verdictCss) : undefined;
+    const mark = this._fold.enabled && findings > 0 ? foldMark(this, "attention", verdictCss) : undefined;
     return html`
       <div class="m3-header">
-        <div class="m3-icon-swatch diag-swatch ${mark ? `mark-${mark.kind}` : ""}" style=${mark?.style ?? nothing}><ha-icon icon=${cfg.icon ?? DEFAULT_ROUTER_DIAG_ICON}></ha-icon></div>
+        <div class="m3-icon-swatch diag-swatch ${mark ? `mark-${mark.kind}` : ""}" m3-icon style=${mark?.style ?? nothing}><ha-icon icon=${cfg.icon ?? DEFAULT_ROUTER_DIAG_ICON}></ha-icon></div>
         <div class="m3-text-block">
           <div class="m3-name">${name}</div>
           <div class="m3-subtitle">${subtitle}</div>

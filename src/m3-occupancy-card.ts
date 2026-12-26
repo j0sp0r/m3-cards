@@ -525,7 +525,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
     }
     return html`
       <div class="header">
-        <div class="header-icon" data-fold-part="icon">
+        <div class="header-icon" m3-icon data-fold-part="icon">
           <ha-icon icon=${cfg.icon ?? DEFAULT_OCCUPANCY_ICON}></ha-icon>
         </div>
         <div class="header-text">

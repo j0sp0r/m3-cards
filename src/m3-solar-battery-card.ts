@@ -409,7 +409,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         @click=${onHeader}
         @keydown=${activateOnKey(onHeader)}
       >
-        <div class="squircle" data-fold-part="icon">
+        <div class="squircle" m3-icon data-fold-part="icon">
           <ha-icon icon=${this._batteryIcon(soc, phase)}></ha-icon>
         </div>
         <div class="text">
@@ -472,7 +472,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
       this._run(cfg.tap_action, cfg.soc);
     };
-    const icon = html`<div class="squircle c-icon"><ha-icon icon=${this._batteryIcon(soc, phase)}></ha-icon></div>`;
+    const icon = html`<div class="squircle c-icon" m3-icon><ha-icon icon=${this._batteryIcon(soc, phase)}></ha-icon></div>`;
     const pill = html`<span class="phase-pill phase-${phase}" role="status"><ha-icon icon=${this._pillIcon(phase)}></ha-icon>${status}</span>`;
     let body: TemplateResult;
     if (layout === "row") {

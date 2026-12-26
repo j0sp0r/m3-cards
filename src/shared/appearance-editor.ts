@@ -13,6 +13,7 @@ import {
 import type { SchemaEntry } from "./editor-helpers";
 import { RADIUS_PRESETS } from "../const";
 import { localize, type TranslationKey } from "../localize";
+import { ICON_SHAPES, iconShapeCss, isIconShape, type IconShape } from "./icon-shape";
 
 // The "Erscheinungsbild" (glass background + radius + per-corner radius)
 // panel is identical across every card editor. This module owns both the
@@ -26,6 +27,7 @@ export interface AppearanceConfigBase {
   detail_mode?: DetailMode;
   detail_options?: DetailModeConfig["detail_options"];
   haptics?: boolean;
+  icon_shape?: string;
   radius?: number;
   corners?: CornerRadiusConfig;
 }
@@ -335,6 +337,58 @@ export function renderHapticsField(params: DetailModeFieldParams): TemplateResul
   `;
 }
 
+/** Cards with no icon of their own at the top left, so with nothing to shape. */
+export const NO_ICON_SHAPE_CARDS: ReadonlySet<string> = new Set([
+  "m3-chip-buttons-card",
+  "m3-clock-card",
+  "m3-energy-usage-card",
+  "m3-group-card",
+  "m3-nav-card",
+  "m3-popup-card",
+  "m3-search-card",
+]);
+
+/**
+ * `icon_shape`: the shapes as they look, to pick from. The first entry is the
+ * card's own shape (or the theme's) and leaves nothing in the YAML.
+ */
+export function renderIconShapeField(params: DetailModeFieldParams): TemplateResult | typeof nothing {
+  const { language, config, onValueChanged } = params;
+  const tag = (config.type ?? "").replace(/^custom:/, "");
+  if (!tag.startsWith("m3-") || NO_ICON_SHAPE_CARDS.has(tag)) return nothing;
+  const t = (key: TranslationKey) => localize(key, language);
+  const current = isIconShape(config.icon_shape) ? config.icon_shape : undefined;
+  const pick = (shape: IconShape | undefined) =>
+    onValueChanged(new CustomEvent("value-changed", { detail: { value: { icon_shape: shape } } }));
+  const option = (shape: IconShape | undefined) => {
+    const on = shape === current;
+    const label = shape ? t(`editor_icon_shape_${shape}` as TranslationKey) : t("editor_icon_shape_default");
+    const fill = on ? "var(--primary-color)" : "color-mix(in srgb, var(--primary-text-color) 22%, transparent)";
+    return html`<button
+      type="button"
+      title=${label}
+      aria-label=${label}
+      aria-pressed=${on ? "true" : "false"}
+      style=${`width: 48px; height: 48px; padding: 6px; margin: 0; border: 2px solid ${on ? "var(--primary-color)" : "transparent"}; border-radius: 16px; background: none; cursor: pointer;`}
+      @click=${() => pick(shape)}
+    >
+      <span
+        style=${`display: block; width: 32px; height: 32px; ${shape ? `background: ${fill}; ${iconShapeCss(shape)}` : `box-sizing: border-box; border: 2px dashed ${on ? "var(--primary-color)" : "var(--secondary-text-color)"}; border-radius: 12px;`}`}
+      ></span>
+    </button>`;
+  };
+  return html`
+    <div style="margin: 8px 0;">
+      <div style="margin-bottom: 4px; color: var(--primary-text-color);">
+        ${t("editor_icon_shape")}: ${current ? t(`editor_icon_shape_${current}` as TranslationKey) : t("editor_icon_shape_default")}
+      </div>
+      <div role="group" aria-label=${t("editor_icon_shape")} style="display: flex; flex-wrap: wrap; gap: 4px;">
+        ${option(undefined)}${ICON_SHAPES.map(option)}
+      </div>
+    </div>
+  `;
+}
+
 function withOwnLabels(
   computeLabel: (schema: SchemaEntry) => string,
   language: string,
@@ -455,6 +509,7 @@ export function renderAppearanceSection(params: RadiusCornerFieldsParams): Templ
           .computeLabel=${label}
           @value-changed=${params.onValueChanged}
         ></ha-form>
+        ${renderIconShapeField(params)}
         ${renderRadiusCornerFields(params)}
         ${renderStateFoldFields(params)}
         ${renderDetailModeField(params)}

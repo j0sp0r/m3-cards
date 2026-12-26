@@ -24,7 +24,7 @@ import {
   renderRadiusCornerFields,
   renderDetailModeField,
   type AppearanceState,
-  renderHapticsField,
+  renderHapticsField, renderIconShapeField,
 } from "./shared/appearance-editor";
 import {
   chipButtonLabelMap,
@@ -488,6 +488,12 @@ export class M3ButtonCardEditor
               @value-changed=${this._valueChanged}
             ></ha-form>
             ${renderDetailModeField({
+              hass: this.hass,
+              language: this._language,
+              config: this._config,
+              onValueChanged: this._valueChanged.bind(this),
+            })}
+            ${renderIconShapeField({
               hass: this.hass,
               language: this._language,
               config: this._config,

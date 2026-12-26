@@ -578,7 +578,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
                 right: this._fold.right(hero ? foldReading(hero.number, hero.symbol) : undefined, String(cfg.title || this._t("tariff_title"))),
               })
             : html`<div class="header">
-            <div class="head-icon" data-fold-part="icon"><ha-icon icon=${cfg.icon || DEFAULT_TARIFF_ICON}></ha-icon></div>
+            <div class="head-icon" m3-icon data-fold-part="icon"><ha-icon icon=${cfg.icon || DEFAULT_TARIFF_ICON}></ha-icon></div>
             <div class="head-text">
               <div class="title">${cfg.title || this._t("tariff_title")}</div>
               <div class="subtitle">${periodLabel} · ${this._kwh(this._data ? totalKwh : undefined)}</div>

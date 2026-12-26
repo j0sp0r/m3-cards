@@ -454,7 +454,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
             style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
           >
             <div class="main-row">
-              <div class="main-icon" style=${`background: ${iconWell(tintOn(this, accentColor, this._config.accent_opacity, TINT.container))}; color: ${tintInk(this, accentColor, this._config.accent_opacity, TINT.container, 3)};`}>
+              <div class="main-icon" m3-icon style=${`background: ${iconWell(tintOn(this, accentColor, this._config.accent_opacity, TINT.container))}; color: ${tintInk(this, accentColor, this._config.accent_opacity, TINT.container, 3)};`}>
                 <ha-icon icon=${icon}></ha-icon>
               </div>
               <div class="main-text">
@@ -561,7 +561,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
             : html`<div class="main-row">
             <div
               class="main-icon"
-              data-fold-part="icon"
+              m3-icon data-fold-part="icon"
               style=${`background: ${iconWell(tintOn(this, isCredit ? COST_BETTER_COLOR : accentColor, this._config.accent_opacity, TINT.container))}; color: ${tintInk(this, isCredit ? COST_BETTER_COLOR : accentColor, this._config.accent_opacity, TINT.container, 3)};`}
             >
               <ha-icon icon=${icon}></ha-icon>

@@ -535,7 +535,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
     return html`
       <div class="hero ${dimmed}" style=${`--m3s-accent: ${entry.colorCss};`}>
         <div class="hero-head">
-          <div class="hero-icon" style=${`background: ${iconWell(tintOn(this, entry.colorCss, undefined, TINT.container))}; color: ${tintInk(this, entry.colorCss, undefined, TINT.container, 3)};`}>
+          <div class="hero-icon" m3-icon style=${`background: ${iconWell(tintOn(this, entry.colorCss, undefined, TINT.container))}; color: ${tintInk(this, entry.colorCss, undefined, TINT.container, 3)};`}>
             <ha-icon icon=${entry.icon}></ha-icon>
           </div>
           <div class="hero-text">

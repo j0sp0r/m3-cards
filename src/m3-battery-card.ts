@@ -3,7 +3,7 @@ import { parseMaxLevel, visibleRowCount } from "./shared/battery-limit";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
-import { foldChip, foldMark } from "./shared/folded-row";
+import { foldChip } from "./shared/folded-row";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -470,9 +470,11 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
 
     const attentionCount = rows.filter((r) => r.stage !== "ok").length;
     const criticalCount = rows.filter((r) => r.stage === "critical").length;
-    const worstStage = rows.reduce<BatteryStage>((worst, r) => {
-      return STAGE_ORDER[r.stage] < STAGE_ORDER[worst] ? r.stage : worst;
-    }, "ok");
+    // An empty battery is what the header is for: a sensor that is merely out
+    // of reach turned the icon grey beside a red count.
+    const worstStage =
+      (["critical", "low"] as const).find((stage) => rows.some((r) => r.stage === stage)) ??
+      rows.reduce<BatteryStage>((worst, r) => (STAGE_ORDER[r.stage] < STAGE_ORDER[worst] ? r.stage : worst), "ok");
 
     const { visible: visibleRows, hidden: hiddenRows, note } = this._splitRows(rows);
     const hiddenCount = hiddenRows.length;
@@ -526,10 +528,9 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
             icon: headerIcon,
             name,
             subtitle,
-            mark: this._fold.folded && attentionCount > 0 ? foldMark(this, "attention", criticalCount > 0 ? BATTERY_COLOR_CRITICAL : headerColor) : undefined,
             right: this._fold.right(this._fold.folded
               ? criticalCount > 0
-                ? foldChip(this, BATTERY_COLOR_CRITICAL, "mdi:battery-alert-variant-outline", String(criticalCount))
+                ? foldChip(this, headerColor, "mdi:battery-alert-variant-outline", String(criticalCount))
                 : undefined
               : criticalCount > 0
                 ? html`

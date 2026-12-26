@@ -630,7 +630,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
                 right: this._fold.right(allOk ? undefined : foldChip(this, headColor, "mdi:lan-disconnect", String(visible.length)), String(title)),
               })
             : html`<div class="header">
-            <div class="head-icon" data-fold-part="icon">
+            <div class="head-icon" m3-icon data-fold-part="icon">
               <ha-icon icon=${allOk ? "mdi:wifi" : cfg.icon || DEFAULT_AVAILABILITY_ICON}></ha-icon>
             </div>
             <div class="head-text">

@@ -1,3 +1,4 @@
+import { syncIconShape, themeIconShape } from "../shared/icon-shape";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, HassEntity, M3AquariumCardConfig } from "../types";
@@ -169,6 +170,7 @@ export class M3AquariumView extends LitElement {
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    syncIconShape(this, this._config?.icon_shape, themeIconShape(this));
     if (changed.has("hass")) this._fold.sync(false);
     syncDialogOpenState(this.renderRoot.querySelector("dialog.m3-confirm") as HTMLDialogElement | null, this._confirm !== undefined);
   }

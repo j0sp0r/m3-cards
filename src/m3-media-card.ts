@@ -1679,6 +1679,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
           ${iconToggle
             ? html`<button
                 class="icon-swatch icon-toggle ${off ? "is-off" : ""}"
+                m3-icon
                 ?disabled=${entity.state === "unavailable"}
                 aria-label=${this._t("media_power")}
                 aria-pressed=${off ? "false" : "true"}
@@ -1687,7 +1688,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
               >
                 <ha-icon icon=${this._playerIcon}></ha-icon>
               </button>`
-            : html`<div class="icon-swatch">
+            : html`<div class="icon-swatch" m3-icon>
                 <ha-icon icon=${this._playerIcon}></ha-icon>
               </div>`}
           <div class="compact-text">
@@ -1726,7 +1727,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         @click=${() => this._fireMoreInfo()}
         @keydown=${activateOnKey(() => this._fireMoreInfo())}
       >
-        <div class="icon-swatch">
+        <div class="icon-swatch" m3-icon>
           <ha-icon icon=${this._playerIcon}></ha-icon>
         </div>
         <div class="compact-text">

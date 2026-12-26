@@ -1650,7 +1650,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         subtitle: folded && cfg.power_entity
           ? foldLine(this._t(powered ? "camera_power_on" : "camera_power_off"), midSentence(this._powerSince(), this._lang))
           : subtitle,
-        mark: folded && (cfg.power_entity ? !powered : unavailable) ? foldMark(this, "off") : undefined,
+        mark: cfg.collapsible && !ringing && (cfg.power_entity ? !powered : unavailable) ? foldMark(this, "off") : undefined,
         right,
       })}
       ${folded

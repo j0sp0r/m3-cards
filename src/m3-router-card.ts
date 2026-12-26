@@ -445,7 +445,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       link === "offline" ? "mdi:router-wireless-off" : (cfg.icon ?? DEFAULT_ROUTER_ICON);
     const folded = this._fold.folded;
     const offlineCss = resolveThemeColor(cfg.offline_color ?? ROUTER_COLOR_WEAK);
-    const mark = !folded || link === "online" ? undefined : link === "offline" ? foldMark(this, "attention", offlineCss) : foldMark(this, "off");
+    const mark = this._fold.enabled && link === "unknown" ? foldMark(this, "off") : undefined;
     return html`
       <div
         class="m3-header m3-no-state"
@@ -455,7 +455,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
         @click=${this._onHeaderTap}
         @keydown=${activateOnKey(this._onHeaderTap)}
       >
-        <div class="m3-icon-swatch router-swatch ${mark ? `mark-${mark.kind}` : ""}" style=${mark?.style ?? nothing}><ha-icon icon=${icon}></ha-icon></div>
+        <div class="m3-icon-swatch router-swatch ${mark ? `mark-${mark.kind}` : ""}" m3-icon style=${mark?.style ?? nothing}><ha-icon icon=${icon}></ha-icon></div>
         <div class="m3-text-block">
           <div class="m3-name">${name}</div>
           <div class="m3-subtitle ${folded ? "" : "status"}">${this._subtitle(link)}</div>

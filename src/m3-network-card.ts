@@ -849,7 +849,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
                 right: this._fold.right(noSource || unreadable ? undefined : foldReading(String(onlineCount), this._t("net_online")), String(title)),
               })
             : html`<div class="header">
-            <div class="head-icon" data-fold-part="icon"><ha-icon icon=${routerOffline ? "mdi:router-wireless-off" : cfg.icon || DEFAULT_NETWORK_ICON}></ha-icon></div>
+            <div class="head-icon" m3-icon data-fold-part="icon"><ha-icon icon=${routerOffline ? "mdi:router-wireless-off" : cfg.icon || DEFAULT_NETWORK_ICON}></ha-icon></div>
             <div class="head-text">
               <div class="title">${title}</div>
               ${subtitle ? html`<div class="subtitle">${subtitle}</div>` : nothing}

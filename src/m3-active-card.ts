@@ -755,7 +755,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         @keydown=${on["@keydown"]}
       >
         ${i.kind === "light" ? html`<div class="fill" style=${`width: ${brightness === undefined ? 0 : Math.max(4, brightness / 2.55)}%;`}></div>` : nothing}
-        <div class="well">
+        <div class="well" m3-icon>
           <ha-state-icon .hass=${this.hass} .stateObj=${this.hass!.states[i.id] ?? i.state} .icon=${i.config.icon}></ha-state-icon>
         </div>
         <div class="text">

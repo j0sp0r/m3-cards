@@ -7,6 +7,7 @@ import { attachCardHaptics } from "./card-haptics";
 import { TRANSLATIONS_LOADED_EVENT } from "../localize";
 import { shouldAnimate, type AnimationMode } from "./animation";
 import { applyMotionScheme, syncStill } from "./motion";
+import { syncIconShape, themeIconShape, type IconShape } from "./icon-shape";
 
 // Jinja2 in a card's own config, for every card at once.
 //
@@ -73,6 +74,8 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
   class TemplatedCardElement extends Base {
     private readonly _templates = new ConfigTemplateResolver(() => this.requestUpdate());
     private _detachHaptics?: () => void;
+    private _themeShape?: IconShape;
+    private _shapeThemes?: unknown;
     // Translations from a user's own resource module may arrive after this card
     // has rendered in English (localize.ts). Nothing about the card changed, so
     // nothing else would ask for the render that shows them.
@@ -92,6 +95,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       window.addEventListener(TRANSLATIONS_LOADED_EVENT, this._onTranslations);
       // A theme with `--m3-motion: standard` gets the standard springs here.
       applyMotionScheme(this);
+      this._shapeThemes = undefined;
       // A light vibration on every tap on a control (shared/card-haptics.ts).
       // `haptics: false` turns it off per card; a card that fires its own
       // haptics sets `ownHaptics` so a tap does not vibrate twice.
@@ -139,6 +143,14 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
     protected update(changed: PropertyValues): void {
       const mode = ((this as unknown as TemplatedCardHost)._config as { animation?: AnimationMode } | undefined)?.animation;
       syncStill(this, !shouldAnimate(mode));
+      // `icon_shape`, or the theme's: read again only when the theme changed.
+      const { _config, hass } = this as unknown as TemplatedCardHost;
+      const themes = (hass as { themes?: unknown } | undefined)?.themes ?? this;
+      if (themes !== this._shapeThemes && this.isConnected) {
+        this._shapeThemes = themes;
+        this._themeShape = themeIconShape(this);
+      }
+      syncIconShape(this, (_config as { icon_shape?: unknown } | undefined)?.icon_shape, this._themeShape);
       super.update(changed);
     }
 

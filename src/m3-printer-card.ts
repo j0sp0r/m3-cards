@@ -1618,7 +1618,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       icon,
       name,
       subtitle: folded && minutesLeft !== undefined ? foldLine(stage, this._endCaption()) : stage,
-      mark: !folded
+      mark: !cfg.collapsible
         ? undefined
         : state === "offline"
           ? foldMark(this, "off")

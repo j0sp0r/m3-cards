@@ -595,7 +595,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
           <div class="header m3-no-state" role="button" tabindex="0" aria-expanded=${this._showFull ? "true" : nothing} @click=${onHeader} @keydown=${activateOnKey(onHeader)}>
-            <div class="head-icon"><ha-icon icon=${cfg.icon || DEFAULT_DYNAMIC_TARIFF_ICON}></ha-icon></div>
+            <div class="head-icon" m3-icon><ha-icon icon=${cfg.icon || DEFAULT_DYNAMIC_TARIFF_ICON}></ha-icon></div>
             <div class="head-text">
               <div class="title">${name}</div>
               <div class="subtitle">${dayLabel}${m.average !== undefined ? ` · Ø ${this._num(m.average, factor, decimals)} ${unit}/kWh` : ""}</div>

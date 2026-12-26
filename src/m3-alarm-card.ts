@@ -376,7 +376,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
             @click=${this._onHeader}
             @keydown=${activateOnKey(this._onHeader)}
           >
-            <div class="squircle ${phase === "arming" || phase === "pending" || phase === "triggered" ? "pulse" : ""}">
+            <div class="squircle ${phase === "arming" || phase === "pending" || phase === "triggered" ? "pulse" : ""}" m3-icon>
               <ha-icon icon=${icon}></ha-icon>
             </div>
             <div class="text">

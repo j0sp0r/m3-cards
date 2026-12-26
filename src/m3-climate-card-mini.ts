@@ -558,6 +558,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
           <div class="header">
             <div
               class="icon-swatch ${active ? "active" : ""}"
+              m3-icon
               role="button"
               tabindex="0"
               aria-label=${name}

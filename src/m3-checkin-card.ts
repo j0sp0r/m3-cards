@@ -1000,15 +1000,15 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
 
       /* The live dot: on the header icon while checked in, breathing out a
          ring as a recording light does. Out has no dot at all. */
-      .card-inner.style-status .m3-icon-swatch {
+      .card-inner.style-status .m3-header {
         position: relative;
       }
 
-      .card-inner.style-status.in .m3-icon-swatch::after {
+      .card-inner.style-status.in .m3-header::after {
         content: "";
         position: absolute;
-        top: -2px;
-        right: -2px;
+        top: calc(50% - 24px);
+        left: calc(46px - ${CHECKIN_DOT_SIZE}px);
         width: ${CHECKIN_DOT_SIZE}px;
         height: ${CHECKIN_DOT_SIZE}px;
         border-radius: 50%;
@@ -1226,7 +1226,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
         transition: none;
       }
 
-      .no-animations .m3-icon-swatch::after {
+      .no-animations .m3-header::after {
         animation: none;
       }
 
@@ -1240,7 +1240,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
           transition: none;
         }
 
-        .card-inner.style-status.in .m3-icon-swatch::after {
+        .card-inner.style-status.in .m3-header::after {
           animation: none;
         }
       }

@@ -349,6 +349,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       >
         <div
           class="hero-icon"
+          m3-icon
           style=${`background: ${iconWell(tintOn(this, color, undefined, TINT.container))}; color: ${tintInk(this, color, undefined, TINT.container, 3)};`}
         >
           <ha-icon icon=${this._config!.icon ?? TRANSIT_TYPE_ICONS[d.type]}></ha-icon>

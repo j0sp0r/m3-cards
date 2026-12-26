@@ -56,6 +56,7 @@ export function renderCardHeader(params: {
     >
       <div
         class="m3-icon-swatch ${iconInteractive ? "interactive" : ""} ${params.image ? "has-image" : ""} ${params.shape === undefined ? "" : params.shape ? "shaped on" : "shaped"} ${params.mark ? `mark-${params.mark.kind}` : ""}"
+        m3-icon
         data-fold-part="icon"
         style=${params.image ? `background-image: ${params.image};` : (params.mark?.style ?? nothing)}
         role=${iconInteractive ? "button" : nothing}

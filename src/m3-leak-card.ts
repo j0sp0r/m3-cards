@@ -565,7 +565,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
                 right: this._fold.right(undefined, String(title)),
               })
             : html`<div class="banner ${state}">
-            <div data-fold-part="icon" class="banner-icon ${state === "alarm" && animate ? "pulse" : ""}">
+            <div m3-icon data-fold-part="icon" class="banner-icon ${state === "alarm" && animate ? "pulse" : ""}">
               <ha-icon icon=${bannerIcon}></ha-icon>
             </div>
             <div class="banner-text">

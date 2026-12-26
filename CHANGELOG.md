@@ -23,6 +23,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   cost, energy flow and waste; the system card could already, and now has the
   switch in its editor. Folded, each keeps its main reading: the power, the
   charge level, the amount, the next collection.
+- **`icon_shape`, on every card with an icon at the top left:** the shape of its
+  surface, picked in the editor from fourteen Material 3 Expressive shapes —
+  rounded square, circle, arch, pentagon, cookies, clover, flower and more. A
+  theme sets it for the whole dashboard with `m3-icon-shape`. Left out, nothing
+  changes.
 - **Heading card: `connect_cards`** joins the cards below it, up to the next
   heading, into one list with tight inner corners. A card you unfold steps out.
 - **Heating card: `power_position`** — `right` puts each tile's on/off button
@@ -33,8 +38,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 - **Folded cards look alike.** Every folded card is one row of the same height:
   icon, name, a line under it, one reading, the chevron. The colour sits on the
-  icon, which also tells the state: filled while something runs, a grey circle
-  when it is off, a cookie shape when something needs attention. A coloured
+  icon, which also tells the state: filled while something runs, grey when it
+  is off, tinted in the warning's colour when something needs attention, and the
+  same folded and open. A coloured
   chip now only appears for a warning. Power summary, cost, weather and waste
   shrink from their large head to the row, and the icon and the figure travel
   between the two.
@@ -46,6 +52,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 - **Heating, climate overview and lights overview card:** the editor has the
   switch for `scroll_on_expand` too; it was YAML only.
+- **Battery card:** the icon is red as soon as one battery is nearly empty. A
+  sensor out of reach turned it grey, beside a red count.
 - **Folding cards stay folded** when you leave the page and come back. A card
   folded by hand looked itself up under the next page's address on the way out,
   found nothing and opened.

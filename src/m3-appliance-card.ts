@@ -965,7 +965,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
               : row && remaining !== undefined
                 ? foldLine(subtitle, this._endCaption())
                 : subtitle));
-    const mark = !row
+    const mark = !cfg.collapsible
       ? undefined
       : unavailable || raw === "off" || raw === "inactive"
         ? foldMark(this, "off")

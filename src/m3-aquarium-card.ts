@@ -1089,7 +1089,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
                   ${thumbnailMode
                     ? this._renderCameraThumbnail()
                     : html`
-                        <div class="icon-swatch" style=${`background: ${iconWell(tintOn(this, accentColor, this._config.accent_opacity, TINT.container))}; color: ${tintInk(this, accentColor, this._config.accent_opacity, TINT.container, 3)};`}>
+                        <div class="icon-swatch" m3-icon style=${`background: ${iconWell(tintOn(this, accentColor, this._config.accent_opacity, TINT.container))}; color: ${tintInk(this, accentColor, this._config.accent_opacity, TINT.container, 3)};`}>
                           <ha-icon icon=${icon}></ha-icon>
                         </div>
                       `}

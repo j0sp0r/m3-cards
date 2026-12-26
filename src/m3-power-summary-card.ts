@@ -452,6 +452,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
           >
             <div
               class="main-icon"
+              m3-icon
               data-fold-part="icon"
               style=${`background: ${iconWell(tintOn(this, mainColor, this._config.flow_tint_opacity, TINT.container))}; color: ${foregroundColor(this, mainColor)};`}
             >

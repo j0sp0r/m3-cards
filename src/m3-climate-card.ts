@@ -833,7 +833,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         @click=${() => this._fireMoreInfo(this._config?.entity)}
         @keydown=${activateOnKey(() => this._fireMoreInfo(this._config?.entity))}
       >
-        <div class="icon-container">
+        <div class="icon-container" m3-icon>
           <ha-icon icon=${v.icon}></ha-icon>
         </div>
         <div class="header-text">

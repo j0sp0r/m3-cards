@@ -409,7 +409,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         @click=${() => onTap?.()}
         @keydown=${onTap ? activateOnKey(onTap) : undefined}
       >
-        <div class="squircle ${lockMoving(phase) ? "pulse" : ""}">
+        <div class="squircle ${lockMoving(phase) ? "pulse" : ""}" m3-icon>
           <ha-icon icon=${icon}></ha-icon>
         </div>
         <div class="text">
@@ -500,6 +500,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         <div class="row-main ${this._confirm?.entity === e.entity ? "asking" : ""}">
           <div
             class="well ${lockMoving(phase) ? "pulse" : ""}"
+            m3-icon
             role="button"
             tabindex="0"
             aria-label=${name}

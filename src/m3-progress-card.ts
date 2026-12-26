@@ -431,7 +431,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
           style=${`border-radius: ${radius};${fill || (cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "")}`}
         >
           <div class="header">
-            <div class="icon-swatch">
+            <div class="icon-swatch" m3-icon>
               <ha-icon icon=${icon}></ha-icon>
             </div>
             <div class="text-block">

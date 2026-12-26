@@ -411,7 +411,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
                   : undefined,
               String(title),
             ),
-            mark: this._fold.folded && summary !== "open" && summary !== "clear" ? foldMark(this, "off") : undefined,
+            mark: this._fold.enabled && summary !== "open" && summary !== "clear" ? foldMark(this, "off") : undefined,
           })}
           ${this._fold.folded
             ? nothing

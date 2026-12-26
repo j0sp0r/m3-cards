@@ -159,6 +159,7 @@ export class M3HumidifierCardMini extends TemplatedCard(LitElement) implements L
           <div class="header">
             <div
               class="icon-swatch ${on ? "active" : ""}"
+              m3-icon
               role="button"
               tabindex="0"
               aria-label=${name}

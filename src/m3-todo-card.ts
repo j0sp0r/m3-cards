@@ -681,7 +681,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
       entityId;
     return html`
       <div class="header">
-        <div class="header-icon">
+        <div class="header-icon" m3-icon>
           <ha-icon icon=${cfg.icon ?? DEFAULT_TODO_ICON}></ha-icon>
         </div>
         <div class="header-text">

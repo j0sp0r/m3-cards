@@ -553,7 +553,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
 
     return html`
       <div class="m3-header">
-        <div class="swatch"><ha-icon icon=${cfg.icon ?? this._defaults.icon}></ha-icon></div>
+        <div class="swatch" m3-icon><ha-icon icon=${cfg.icon ?? this._defaults.icon}></ha-icon></div>
         <div class="m3-text-block">
           <div class="m3-name">${name}</div>
           <div class="m3-subtitle accent">${subtitle}</div>

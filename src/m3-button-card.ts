@@ -825,6 +825,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
                     class="icon-container ${active ? "active" : ""} ${
                       shaped ? "shaped" : ""
                     } ${stateActive ? "on" : ""}"
+                    m3-icon
                     @click=${this._onIconClick}
                     @pointerdown=${this._onIconPointerDown}
                     @pointerup=${this._onIconPointerUp}

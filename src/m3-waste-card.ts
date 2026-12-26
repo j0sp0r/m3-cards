@@ -49,7 +49,7 @@ import { iconWell } from "./shared/icon-well";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
-import { foldLine, foldMark, foldReading } from "./shared/folded-row";
+import { foldLine, foldReading } from "./shared/folded-row";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { wasteDays, withoutDeviceName } from "./shared/waste";
 import { parseCalendarDate } from "./shared/ha-calendar";
@@ -470,7 +470,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         )}
       </div>`;
     }
-    return html`<div class="hero-icon" style=${`background: ${iconWell(tintOn(this, primaryColor, undefined, TINT.container))}; color: ${tintInk(this, primaryColor, undefined, TINT.container, 3)};`}>
+    return html`<div class="hero-icon" m3-icon style=${`background: ${iconWell(tintOn(this, primaryColor, undefined, TINT.container))}; color: ${tintInk(this, primaryColor, undefined, TINT.container, 3)};`}>
       ${this._glyph(sameDayStreams[0])}
     </div>`;
   }
@@ -574,7 +574,6 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
                 subtitle: next
                   ? foldLine(next.daysTo! > 1 && next.date && this._weekdayShort(next.date), sameDay.map((s) => s.name).join(", "))
                   : this._t("waste_none_label"),
-                mark: escalate && !acked ? foldMark(this, "attention", accentColor) : undefined,
                 right: this._fold.right(
                   escalate
                     ? ackButton
@@ -594,7 +593,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
             @click=${this._showFull ? () => (this._showFull = false) : nothing}
             @keydown=${this._showFull ? clickOnKey : nothing}
           >
-            <div data-fold-part="icon">${this._renderHeroIcon(sameDay.length ? sameDay : [{ icon: this._config.icon || DEFAULT_WASTE_ICON } as WasteStream], primaryColor, heroIconMode)}</div>
+            <div m3-icon data-fold-part="icon">${this._renderHeroIcon(sameDay.length ? sameDay : [{ icon: this._config.icon || DEFAULT_WASTE_ICON } as WasteStream], primaryColor, heroIconMode)}</div>
             <div class="hero-text">
               <div class="hero-label">${heroLabel}</div>
               <div class="hero-main ${escalate ? "big" : ""}"><span data-fold-part="reading">${heroMain}</span></div>
@@ -656,7 +655,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
     }
     const s = sameDay[0];
     const color = s?.color ?? DEFAULT_WASTE_COLOR;
-    return html`<div class="c-icon" style=${`background: ${iconWell(tintOn(this, color, undefined, TINT.container))}; color: ${tintInk(this, color, undefined, TINT.container, 3)};`}>
+    return html`<div class="c-icon" m3-icon style=${`background: ${iconWell(tintOn(this, color, undefined, TINT.container))}; color: ${tintInk(this, color, undefined, TINT.container, 3)};`}>
       ${this._glyph(s, fallbackIcon)}
     </div>`;
   }

@@ -582,6 +582,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
     return html`
       <div
         class="well"
+        m3-icon
         style=${`width: ${size}px; height: ${size}px; border-radius: ${radius}px; background: ${iconWell(background)}; color: ${foregroundOn(color, background, 3, this)}; --mdc-icon-size: ${Math.round(size * 0.52)}px;`}
       >
         <ha-icon icon=${icon}></ha-icon>

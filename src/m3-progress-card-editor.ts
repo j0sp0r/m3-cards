@@ -25,7 +25,7 @@ import {
   cornerPresetPatch,
   renderRadiusCornerFields,
   type AppearanceState,
-  renderHapticsField,
+  renderHapticsField, renderIconShapeField,
 } from "./shared/appearance-editor";
 import {
   notifyServiceSchema,
@@ -646,6 +646,12 @@ export class M3ProgressCardEditor
               @value-changed=${this._valueChanged}
             ></ha-form>
             <div class="hint">${this._t("editor_progress_hide_when_ready_helper")}</div>
+            ${renderIconShapeField({
+              hass: this.hass,
+              language: this._language,
+              config: this._config,
+              onValueChanged: this._valueChanged.bind(this),
+            })}
             ${renderHapticsField({
               hass: this.hass,
               language: this._language,
