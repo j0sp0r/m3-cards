@@ -295,6 +295,7 @@ const zh: Record<TranslationKey, string> = {
   updates_all_finished: "已安装更新：{n}",
   updates_all_failed_title: "未安装更新：{n}",
   updates_all_failed_hint: "原因请查看 Home Assistant 日志。",
+  updates_all_open_log: "打开日志",
   updates_status_ok: "全部已是最新",
   updates_status_one: "有 1 个更新",
   updates_status_many: "有 {n} 个更新",

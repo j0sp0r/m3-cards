@@ -97,6 +97,8 @@ export class M3Snackbar extends LitElement {
   protected render() {
     const o = this._opts;
     const error = o?.tone === "error";
+    const action =
+      o?.action && this._open ? html`<button class="action" @click=${this._act}>${o.action.label}</button>` : nothing;
     const ink = error ? inkOn("var(--error-color, #db4437)", this) : "";
     return html`
       <div class="bar ${this._open ? "open" : ""} ${o?.action ? "with-action" : ""} ${error ? "error" : ""}" role=${error ? "alert" : "status"} aria-live=${error ? "assertive" : "polite"}
@@ -105,10 +107,10 @@ export class M3Snackbar extends LitElement {
           ? html`${error
                 ? html`<span class="badge" aria-hidden="true"><ha-icon .icon=${o.icon ?? "mdi:alert-outline"}></ha-icon></span>`
                 : nothing}
-              <span class="msg">${o.title ? html`<span class="title">${o.title}</span>` : nothing}${o.message}</span>
-              ${o.action && this._open
-                ? html`<button class="action" @click=${this._act}>${o.action.label}</button>`
-                : nothing}
+              <span class="msg"
+                >${o.title ? html`<span class="title">${o.title}</span>` : nothing}${o.message}${error ? action : nothing}</span
+              >
+              ${error ? nothing : action}
               ${error && this._open
                 ? html`<button class="close" aria-label=${localize("dialog_close", document.documentElement.lang)} @click=${this.hide}>
                     <ha-icon icon="mdi:close"></ha-icon>
@@ -228,8 +230,14 @@ export class M3Snackbar extends LitElement {
     .close:active {
       background: color-mix(in srgb, currentColor 14%, transparent);
     }
+    /* Under the text, filled with the bar's ink: a way on, not an aside. */
     .bar.error .action {
-      color: inherit;
+      display: block;
+      min-height: 40px;
+      margin-top: 10px;
+      padding: 0 18px;
+      background: var(--bar-ink);
+      color: var(--error-color, #db4437);
     }
     .bar.open {
       opacity: 1;

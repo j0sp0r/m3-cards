@@ -159,6 +159,7 @@ const ptPt: CustomTranslations = {
   updates_all_finished: "Atualizações instaladas: {n}",
   updates_all_failed_title: "Atualizações não instaladas: {n}",
   updates_all_failed_hint: "O motivo está no registo do Home Assistant.",
+  updates_all_open_log: "Abrir registo",
   updates_status_ok: "Tudo em dia",
   updates_status_one: "1 atualização disponível",
   updates_status_many: "{n} atualizações disponíveis",

@@ -285,6 +285,7 @@ const de: Record<TranslationKey, string> = {
   updates_all_finished: "Updates installiert: {n}",
   updates_all_failed_title: "Updates nicht installiert: {n}",
   updates_all_failed_hint: "Der Grund steht im Protokoll von Home Assistant.",
+  updates_all_open_log: "Protokoll öffnen",
   updates_status_ok: "Alles aktuell",
   updates_status_one: "1 Update verfügbar",
   updates_status_many: "{n} Updates verfügbar",

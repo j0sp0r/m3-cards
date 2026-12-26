@@ -90,7 +90,7 @@ import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/g
 import { OptimisticState } from "./shared/optimistic-state";
 import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from "./shared/confirm-dialog";
 import { syncDialogOpenState } from "./shared/popup-card";
-import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget, foldOnIdle } from "./shared/collapse-state";
+import { homePath, foldHides, readCollapsed, writeCollapsed, type CollapseTarget, foldOnIdle } from "./shared/collapse-state";
 import { foldArrowStyles, renderFoldArrow, fadeInNewBlocks, foldBlocks } from "./shared/fold-arrow";
 import { hassChangeMatters } from "./shared/should-update";
 import { infoChipStyles, renderInfoChips } from "./shared/info-chips";
@@ -299,7 +299,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
   private get _foldTarget(): CollapseTarget {
     return {
       entity: this._config?.collapse_state_entity,
-      storageKey: `m3-printer-folded:${location.pathname}:${this._config?.entity ?? ""}`,
+      storageKey: `m3-printer-folded:${homePath(this)}:${this._config?.entity ?? ""}`,
       defaultCollapsed: this._config?.default_collapsed,
       memory: this._config?.collapse_memory,
     };

@@ -1,6 +1,6 @@
 import { html, nothing, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from "lit";
 import type { HomeAssistant } from "../types";
-import { foldOnIdle, readCollapsed, writeCollapsed, type CollapseMemory, type CollapseTarget } from "./collapse-state";
+import { foldOnIdle, homePath, readCollapsed, writeCollapsed, type CollapseMemory, type CollapseTarget } from "./collapse-state";
 import { fadeInNewBlocks, foldBlocks, renderFoldArrow } from "./fold-arrow";
 import { ScrollReveal, easeAndReveal } from "./scroll-reveal";
 import { standing } from "./leaving";
@@ -65,7 +65,7 @@ export class CardFold implements ReactiveController {
   private get _target(): CollapseTarget {
     return {
       entity: this._cfg?.collapse_state_entity,
-      storageKey: `${this._prefix}:${location.pathname}:${this._key}`,
+      storageKey: `${this._prefix}:${homePath(this._host)}:${this._key}`,
       defaultCollapsed: this._cfg?.default_collapsed,
       memory: this._cfg?.collapse_memory,
     };

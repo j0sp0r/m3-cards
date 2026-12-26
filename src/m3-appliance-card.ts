@@ -134,7 +134,7 @@ import {
 import { formatNumber, formatClock } from "./shared/formatting";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
-import { foldHides, foldOnIdle, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { homePath, foldHides, foldOnIdle, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { hassChangeMatters } from "./shared/should-update";
@@ -339,7 +339,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
   private get _foldTarget(): CollapseTarget {
     return {
       entity: this._config?.collapse_state_entity,
-      storageKey: `m3-appliance-folded:${location.pathname}:${this._config?.entity ?? ""}`,
+      storageKey: `m3-appliance-folded:${homePath(this)}:${this._config?.entity ?? ""}`,
       defaultCollapsed: this._config?.default_collapsed,
       memory: this._config?.collapse_memory,
     };

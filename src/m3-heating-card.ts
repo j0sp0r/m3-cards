@@ -26,7 +26,7 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { standing } from "./shared/leaving";
-import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { homePath, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { fadeInNewBlocks, foldArrowStyles, foldBlocks, renderFoldArrow } from "./shared/fold-arrow";
 import { formatNumber } from "./shared/formatting";
 import { hassChangeMatters } from "./shared/should-update";
@@ -140,7 +140,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     const cfg = this._config;
     return {
       entity: cfg?.collapse_state_entity,
-      storageKey: `m3-heating-folded:${location.pathname}:${cfg?.name ?? ""}:${this._entityIds().join(",")}`,
+      storageKey: `m3-heating-folded:${homePath(this)}:${cfg?.name ?? ""}:${this._entityIds().join(",")}`,
       defaultCollapsed: cfg?.default_collapsed,
       memory: cfg?.collapse_memory,
     };

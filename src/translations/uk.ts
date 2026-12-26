@@ -227,6 +227,7 @@ const uk: CustomTranslations = {
   updates_all_finished: "Установлено оновлень: {n}",
   updates_all_failed_title: "Не встановлено оновлень: {n}",
   updates_all_failed_hint: "Причина є в журналі Home Assistant.",
+  updates_all_open_log: "Відкрити журнал",
   updates_status_ok: "Усе оновлено",
   updates_status_one: "Доступне 1 оновлення",
   updates_status_many: "Доступно оновлень: {n}",

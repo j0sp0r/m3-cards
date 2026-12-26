@@ -43,6 +43,21 @@ function storeFor(memory: CollapseMemory | undefined): Storage | null {
   }
 }
 
+const homes = new WeakMap<object, string>();
+
+/**
+ * The page a card belongs to, for its key in browser storage: the address when
+ * it was set up, not the one it is asked at. Home Assistant keeps a left view
+ * and its cards; rendered once more on the way out, a card looked itself up
+ * under the next page's address, found nothing and opened, and was still open
+ * on coming back.
+ */
+export function homePath(card: object): string {
+  let path = homes.get(card);
+  if (path === undefined) homes.set(card, (path = location.pathname));
+  return path;
+}
+
 export function readCollapsed(
   hass: HomeAssistant | undefined,
   target: CollapseTarget,

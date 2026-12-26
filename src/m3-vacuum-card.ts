@@ -82,7 +82,7 @@ import {
   levelSliderStyles,
   type LevelStep,
 } from "./shared/level-slider";
-import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget, foldOnIdle } from "./shared/collapse-state";
+import { homePath, foldHides, readCollapsed, writeCollapsed, type CollapseTarget, foldOnIdle } from "./shared/collapse-state";
 import { foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
 import {
   ChipRowController,
@@ -375,7 +375,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       entity: this._config?.collapse_state_entity,
       // Keyed on the vacuum, so two cards for the same robot on one view share
       // a fold — which is what someone expects when they collapse one.
-      storageKey: `m3-vacuum-folded:${location.pathname}:${this._config?.entity ?? ""}`,
+      storageKey: `m3-vacuum-folded:${homePath(this)}:${this._config?.entity ?? ""}`,
       defaultCollapsed: this._config?.default_collapsed,
       memory: this._config?.collapse_memory,
     };

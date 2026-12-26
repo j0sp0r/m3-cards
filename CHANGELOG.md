@@ -27,6 +27,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 - **Heating, climate overview and lights overview card:** the editor has the
   switch for `scroll_on_expand` too; it was YAML only.
+- **Folding cards stay folded** when you leave the page and come back. A card
+  folded by hand looked itself up under the next page's address on the way out,
+  found nothing and opened.
 - **Updates card:** the notification follows `include_types` like the list does
   (set it up again to apply it), and updates of a hidden group no longer show
   for a moment after loading.

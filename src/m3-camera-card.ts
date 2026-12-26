@@ -61,7 +61,7 @@ import {
   resolveCornerRadius,
 } from "./const";
 import { buildCssVars, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn, tintInk } from "./shared/color-config";
-import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { homePath, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { foldEaseMs, easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
 import { ScrollReveal } from "./shared/scroll-reveal";
 import { loadingIndicatorStyles, renderLoadingIndicator } from "./shared/loading-indicator";
@@ -1434,7 +1434,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   private get _foldTarget(): CollapseTarget {
     return {
       entity: this._config?.collapse_state_entity,
-      storageKey: `m3-camera-folded:${location.pathname}:${this._cameras.map((c) => c.id).join(",")}`,
+      storageKey: `m3-camera-folded:${homePath(this)}:${this._cameras.map((c) => c.id).join(",")}`,
       defaultCollapsed: this._config?.default_collapsed,
       memory: this._config?.collapse_memory,
     };

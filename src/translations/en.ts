@@ -282,6 +282,7 @@ const en = {
   updates_all_finished: "Updates installed: {n}",
   updates_all_failed_title: "Updates not installed: {n}",
   updates_all_failed_hint: "The reason is in Home Assistant's log.",
+  updates_all_open_log: "Open log",
   updates_status_ok: "Everything up to date",
   updates_status_one: "1 update available",
   updates_status_many: "{n} updates available",

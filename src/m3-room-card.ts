@@ -96,7 +96,7 @@ import { findStateRule, numericState } from "./shared/state-rules";
 import { chipStateText } from "./shared/info-chips";
 import { guessRoomIcon } from "./shared/room-icons";
 import { cssUrl } from "./shared/css-safe";
-import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { homePath, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { hassChangeMatters } from "./shared/should-update";
 import { createCards, updateCardsHass } from "./shared/card-helpers";
 import { roomCardConditionEntities, roomCardVisible } from "./shared/room-cards";
@@ -284,7 +284,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       entity: this._config?.collapse_state_entity,
       // The area is what identifies the card; two cards for the same room on
       // one view would share a fold, which is the behaviour a person expects.
-      storageKey: `m3-room-folded:${location.pathname}:${this._config?.area ?? ""}`,
+      storageKey: `m3-room-folded:${homePath(this)}:${this._config?.area ?? ""}`,
       defaultCollapsed: this._config?.default_collapsed,
       memory: this._config?.collapse_memory,
     };

@@ -51,7 +51,7 @@ import {
   resolveThemeColor,
   tintOn,
 } from "./shared/color-config";
-import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { homePath, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { ScrollReveal } from "./shared/scroll-reveal";
 import { formatNumber } from "./shared/formatting";
 import { findStateRule, numericState } from "./shared/state-rules";
@@ -191,7 +191,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
   private get _storageKey(): string {
     // Cards carry no id, so the key is built from what identifies this heading
     // to a reader: the view it is on and its own title.
-    return `${STORAGE_PREFIX}:${location.pathname}:${this._config?.title ?? ""}`;
+    return `${STORAGE_PREFIX}:${homePath(this)}:${this._config?.title ?? ""}`;
   }
 
   private get _collapseTarget(): CollapseTarget {

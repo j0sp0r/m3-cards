@@ -46,7 +46,7 @@ import { activateOnKey } from "./shared/a11y";
 import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from "./shared/confirm-dialog";
 import { syncDialogOpenState } from "./shared/popup-card";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
-import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { homePath, foldHides, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { foldArrowStyles, renderFoldArrow } from "./shared/fold-arrow";
 import { resolveCommonColors, resolveThemeColor, tintOn, foregroundOn } from "./shared/color-config";
 import { formatNumber } from "./shared/formatting";
@@ -164,7 +164,7 @@ export class M3VacuumMaintenanceCard
   private get _foldTarget(): CollapseTarget {
     return {
       entity: this._config?.collapse_state_entity,
-      storageKey: `m3-vacuum-maint-folded:${location.pathname}:${this._config?.entity ?? ""}`,
+      storageKey: `m3-vacuum-maint-folded:${homePath(this)}:${this._config?.entity ?? ""}`,
       defaultCollapsed: this._config?.default_collapsed,
       memory: this._config?.collapse_memory,
     };

@@ -76,7 +76,7 @@ import { formatClock, formatNumber } from "./shared/formatting";
 import { buildWavePath } from "./shared/wave";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
-import { foldHides, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { homePath, foldHides, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import {
   easeFoldHeight,
   foldArrowStyles,
@@ -239,7 +239,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
     const key = typeof c?.energy?.battery === "string" ? c.energy.battery : (c?.name ?? "");
     return {
       entity: c?.collapse_state_entity,
-      storageKey: `m3-vehicle-folded:${location.pathname}:${key}`,
+      storageKey: `m3-vehicle-folded:${homePath(this)}:${key}`,
       defaultCollapsed: c?.default_collapsed,
       memory: c?.collapse_memory,
     };

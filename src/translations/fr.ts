@@ -288,6 +288,7 @@ const fr: Record<TranslationKey, string> = {
   updates_all_finished: "Mises à jour installées : {n}",
   updates_all_failed_title: "Mises à jour non installées : {n}",
   updates_all_failed_hint: "La raison figure dans le journal de Home Assistant.",
+  updates_all_open_log: "Ouvrir le journal",
   updates_status_ok: "Tout est à jour",
   updates_status_one: "1 mise à jour disponible",
   updates_status_many: "{n} mises à jour disponibles",

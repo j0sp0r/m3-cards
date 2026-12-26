@@ -147,6 +147,7 @@ const nlBe: CustomTranslations = {
   updates_all_finished: "Updates geïnstalleerd: {n}",
   updates_all_failed_title: "Updates niet geïnstalleerd: {n}",
   updates_all_failed_hint: "De reden staat in het logboek van Home Assistant.",
+  updates_all_open_log: "Logboek openen",
   updates_status_ok: "Alles is up-to-date",
   updates_status_one: "1 update beschikbaar",
   updates_status_many: "{n} updates beschikbaar",

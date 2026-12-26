@@ -43,7 +43,7 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { ScrollReveal, easeAndReveal } from "./shared/scroll-reveal";
 import { standing } from "./shared/leaving";
-import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
+import { homePath, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { fadeInNewBlocks, foldArrowStyles, foldBlocks, renderFoldArrow } from "./shared/fold-arrow";
 import { floorHeadingStyles, groupByFloor, renderFloorGroups } from "./shared/floor-groups";
 import { areaOrder, discoverLightRooms, entityNameFrom, type DiscoveredLightRoom } from "./shared/ha-registry";
@@ -280,7 +280,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     const cfg = this._config;
     return {
       entity: cfg?.collapse_state_entity,
-      storageKey: `m3-lights-overview-folded:${location.pathname}:${cfg?.name ?? ""}:${cfg?.view ?? "rooms"}`,
+      storageKey: `m3-lights-overview-folded:${homePath(this)}:${cfg?.name ?? ""}:${cfg?.view ?? "rooms"}`,
       defaultCollapsed: cfg?.default_collapsed,
       memory: cfg?.collapse_memory,
     };

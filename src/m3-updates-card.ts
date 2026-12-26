@@ -67,6 +67,7 @@ import { isHiddenEntity, labelFilter } from "./shared/ha-registry";
 import { iconWell } from "./shared/icon-well";
 import { updateGroup } from "./shared/update-group";
 import { showSnackbar } from "./shared/snackbar";
+import { navigateTo } from "./shared/actions";
 import { errorReason, isConnectionLost } from "./shared/error-text";
 import { canBackup, canInstall, isFirmware, updateRun, type RunResult } from "./shared/update-run";
 import "./shared/updates-sheet";
@@ -417,6 +418,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
             title: localize("updates_all_failed_title", language).replace("{n}", String(failed.length)),
             message: `${failed.join(", ")}${failed.length ? ". " : ""}${error !== undefined ? errorReason(error, language) : localize("updates_all_failed_hint", language)}`,
             tone: "error",
+            action: { label: localize("updates_all_open_log", language), onAction: () => void this._openLog() },
           });
         } else if (done.length) {
           showSnackbar({ message: localize("updates_all_finished", language).replace("{n}", String(done.length)) });
@@ -424,6 +426,13 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       },
     );
   };
+
+  /** The sheet lies over every page, so it goes first. */
+  private async _openLog(): Promise<void> {
+    await this.renderRoot.querySelector<M3UpdatesSheet>("m3-updates-sheet")?.dismiss(true);
+    // On the window: the card may have gone with its view by now.
+    navigateTo(window, "/config/logs");
+  }
 
   private _renderCountChip(pending: number) {
     const run = updateRun.active;

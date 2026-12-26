@@ -166,6 +166,7 @@ const pl: CustomTranslations = {
   updates_all_finished: "Zainstalowane aktualizacje: {n}",
   updates_all_failed_title: "Niezainstalowane aktualizacje: {n}",
   updates_all_failed_hint: "Przyczynę znajdziesz w dzienniku Home Assistant.",
+  updates_all_open_log: "Otwórz dziennik",
   updates_status_ok: "Wszystko jest aktualne",
   updates_status_one: "Dostępna 1 aktualizacja",
   updates_status_many: "Dostępne {n} aktualizacje",
