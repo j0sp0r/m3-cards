@@ -130,7 +130,7 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </p>
 
 <p align="center"><sub>
-  3.0 is a beta: the Marketplace installs 2.20 until you pick 3.0.0-beta.1 under ⋮ → <i>Install another version</i>.<br>
+  3.0 is a beta: the Marketplace installs 2.20 until you pick 3.0.0-beta.2 under ⋮ → <i>Install another version</i>.<br>
   Earlier: <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.20.0">2.20</a> ·
   <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.11.0">2.11</a> ·
   <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.10.0">2.10</a> ·

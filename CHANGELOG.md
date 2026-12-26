@@ -6,6 +6,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.0.0-beta.2] – 2026-12-26
+
 ### Added
 
 - **Multi graph card: `smoothing`** — `none` draws real readings, so a short

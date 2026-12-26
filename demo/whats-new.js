@@ -5,20 +5,35 @@
 // this page still shows the release before.
 
 export const WHATS_NEW = {
-  version: "3.0.0-beta.1",
-  date: "2026-12-24",
+  version: "3.0.0-beta.2",
+  date: "2026-12-26",
   /** The release in a sentence or two, for the head of the page. */
   summary: {
-    en: "The biggest release so far, and mostly one about quality: every card moves on Material 3's springs, headers, chips and text sizes match across the suite, and all eight languages are complete. New are a history card, a mini humidifier card, compact cards that open in a sheet, expressive sliders, and twenty more cards that fold. This is a beta: tell us what you find.",
-    de: "Das bisher größte Release, und vor allem eines für die Qualität: Alle Karten bewegen sich mit den Federn von Material 3, Köpfe, Chips und Schriftgrößen passen überall zusammen, und alle acht Sprachen sind vollständig. Neu sind eine Verlaufskarte, eine kleine Luftbefeuchter-Karte, kompakte Karten, die sich in einem Sheet öffnen, ausdrucksstarke Regler und zwanzig weitere Karten zum Einklappen. Das ist eine Beta: Sag uns, was dir auffällt.",
+    en: "The biggest release so far, and mostly one about quality: every card moves on Material 3's springs, headers, chips and text sizes match across the suite, and all eight languages are complete. New are a history card, a mini humidifier card, compact cards that open in a sheet, expressive sliders, and twenty more cards that fold. The second beta adds what you asked for over Christmas, first below. Tell us what you find.",
+    de: "Das bisher größte Release, und vor allem eines für die Qualität: Alle Karten bewegen sich mit den Federn von Material 3, Köpfe, Chips und Schriftgrößen passen überall zusammen, und alle acht Sprachen sind vollständig. Neu sind eine Verlaufskarte, eine kleine Luftbefeuchter-Karte, kompakte Karten, die sich in einem Sheet öffnen, ausdrucksstarke Regler und zwanzig weitere Karten zum Einklappen. Die zweite Beta bringt, was ihr euch über Weihnachten gewünscht habt, gleich hier oben. Sag uns, was dir auffällt.",
   },
   /** Counts for the chips beside the summary; a zero hides its chip. */
-  counts: { cards: 2, features: 23 },
+  counts: { cards: 2, features: 34 },
   /**
    * @param t (en, de) => the text in the demo's language
    * @param nav (view key) => that view's path
    */
   sections: (t) => [
+    [t("New in beta 2", "Neu in Beta 2"), [
+      { type: "custom:m3-energy-card", name: t("Energy", "Energie"), statistic_type: "change", period: "day", days: 7, show_values: true, variant: "entities",
+        entities: [
+          { entity: "sensor.gas_energy", name: "Gas", color: "#f6c49b" },
+          { entity: "sensor.grid_import", name: t("Grid", "Netz"), color: "#a9c7f5" },
+          { entity: "sensor.heat_pump_energy", name: t("Heat pump", "Wärmepumpe"), color: "#a6dcc6" },
+        ],
+        note: t("Several meters in one card, stacked, with their total. Tap a bar for the breakdown.", "Mehrere Zähler in einer Karte, gestapelt, mit ihrer Summe. Tipp einen Balken an für die Aufteilung.") },
+      { type: "custom:m3-battery-card", auto_discover: true, max_level: 30, max_visible: 0, variant: "max_level: 30",
+        note: t("Only the batteries that need attention.", "Nur die Batterien, um die du dich kümmern musst.") },
+      { type: "custom:m3-cover-card", entity: "cover.living_room", positions: [0, 25, 50, 75, 100], variant: "positions" },
+      { type: "custom:m3-heading-card", style: "status", title: t("Car", "Auto"), icon: "mdi:car", badge: "sensor.car_battery", badge_position: "right", states: [{ below: 20, color: "red" }, { below: 70, color: "orange" }, { color: "green" }], variant: "states · badge_position: right" },
+      { type: "custom:m3-lights-overview-card", view: "entities", brightness_slider: true, use_light_color: true, variant: "use_light_color" },
+      { type: "custom:m3-lock-card", entity: "lock.front_door", state_labels: true, variant: "state_labels" },
+    ]],
     [t("New card: History", "Neue Karte: Verlauf"), [
       { type: "custom:m3-history-card", entities: ["binary_sensor.front_door", "binary_sensor.terrace_door", "cover.garage_door", { entity: "sensor.washer_state", icon: "mdi:washing-machine" }],
         note: t(
