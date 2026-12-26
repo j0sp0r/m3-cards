@@ -30,6 +30,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Media card: a playing Plex player** no longer leaves the card blank. Plex
   reports `media_content_id` as a number, which the card tried to read as a file
   path (#214).
+- **Tariff card: `offpeak` no longer counts as "Peak".** With tariffs named
+  "Peak" and "Off-peak", a `utility_meter` on `offpeak` showed the peak tariff
+  and its price as the active one.
 
 ## [3.0.0-beta.1] – 2026-12-24
 
