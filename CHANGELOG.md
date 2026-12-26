@@ -27,6 +27,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   Since Home Assistant 2026.11, where HACS became the Marketplace, they were
   listed as firmware and had no install button. In the config the group is still
   called `hacs`.
+- **Media card: a playing Plex player** no longer leaves the card blank. Plex
+  reports `media_content_id` as a number, which the card tried to read as a file
+  path (#214).
 
 ## [3.0.0-beta.1] – 2026-12-24
 
