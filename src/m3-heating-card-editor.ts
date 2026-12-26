@@ -1,7 +1,7 @@
 import { DEFAULT_HEATING_RADIUS } from "./const";
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { HomeAssistant, LovelaceCardEditor, M3HeatingCardConfig } from "./types";
+import type { HomeAssistant, LovelaceCardEditor, M3HeatingCardConfig, M3HeatingRoomConfig } from "./types";
 import { localize, type TranslationKey } from "./localize";
 import { initAppearanceState, renderSimpleAppearance, type AppearanceState } from "./shared/appearance-editor";
 import { fireEvent, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
@@ -57,8 +57,55 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
           },
         },
       },
+      {
+        name: "power_position",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "left", label: this._t("editor_heating_power_left") },
+              { value: "right", label: this._t("editor_heating_power_right") },
+            ],
+          },
+        },
+      },
       ...this._foldSchema(),
     ];
+  }
+
+  /** A listed thermostat's own name, icon and humidity sensor. */
+  private _renderRoom(item: string | M3HeatingRoomConfig) {
+    const room = typeof item === "string" ? { entity: item } : item;
+    const known = this.hass?.states[room.entity]?.attributes.friendly_name as string | undefined;
+    const schema: SchemaEntry[] = [
+      { name: "name", selector: { text: {} } },
+      { name: "icon", selector: { icon: {} } },
+      ...(this._config?.show_humidity ? [{ name: "humidity_entity", selector: { entity: { domain: "sensor", device_class: "humidity" } } }] : []),
+    ];
+    return html`<ha-expansion-panel outlined .header=${room.name || known || room.entity}>
+      <ha-form
+        .hass=${this.hass}
+        .data=${room}
+        .schema=${schema}
+        .computeLabel=${this._computeLabel}
+        @value-changed=${(ev: CustomEvent) => {
+          ev.stopPropagation();
+          this._setRoom(room.entity, ev.detail.value as Partial<M3HeatingRoomConfig>);
+        }}
+      ></ha-form>
+    </ha-expansion-panel>`;
+  }
+
+  private _setRoom(entity: string, value: Partial<M3HeatingRoomConfig>): void {
+    if (!this._config) return;
+    const entities = (this._config.entities ?? []).map((e) => {
+      if ((typeof e === "string" ? e : e.entity) !== entity) return e;
+      const next = { ...(typeof e === "string" ? {} : e), ...value, entity };
+      for (const key of ["name", "icon", "humidity_entity"] as const) if (!next[key]) delete next[key];
+      return Object.keys(next).length > 1 ? next : entity;
+    });
+    this._config = { ...this._config, entities };
+    fireEvent(this, "config-changed", { config: this._config });
   }
 
   /** Folding needs the header and a card round the tiles, so not with `entity`. */
@@ -107,6 +154,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       show_now_line: "editor_heating_show_now_line",
       shape_by_state: "editor_heating_shape_by_state",
       off_style: "editor_heating_off_style",
+      power_position: "editor_heating_power_position",
       glass_background: "editor_glass_background",
       collapsible: "editor_vacuum_collapsible",
       default_collapsed: "editor_vacuum_default_collapsed",
@@ -146,6 +194,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
     if (!next.tile_size) delete next.tile_size;
     if (!next.tile_height) delete next.tile_height;
     if (!next.step) delete next.step;
+    if (!next.power_position || next.power_position === "left") delete next.power_position;
     if (!next.off_style || next.off_style === "grey") delete next.off_style;
     this._config = next;
     fireEvent(this, "config-changed", { config: next });
@@ -164,6 +213,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       show_now_line: c.show_now_line ?? false,
       shape_by_state: c.shape_by_state ?? true,
       off_style: c.off_style ?? "grey",
+      power_position: c.power_position ?? "left",
       collapsible: c.collapsible ?? false,
       default_collapsed: c.default_collapsed ?? false,
       collapse_memory: c.collapse_memory ?? "device",
@@ -176,6 +226,12 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
         .computeLabel=${this._computeLabel}
         @value-changed=${this._valueChanged}
       ></ha-form>
+      ${!c.entity && c.entities?.length
+        ? html`<div class="rooms">
+            <p class="hint">${this._t("editor_heating_rooms")}</p>
+            ${c.entities.map((e) => this._renderRoom(e))}
+          </div>`
+        : nothing}
       <p class="hint">${this._t("editor_heating_hint")}</p>
       ${renderSimpleAppearance({
         hass: this.hass,
@@ -197,6 +253,17 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
   static styles = [
     editorStyles,
     css`
+      .rooms {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .rooms ha-form {
+        display: block;
+        padding: 8px 0;
+      }
+
       .hint {
         font-size: 12px;
         opacity: 0.7;

@@ -119,6 +119,7 @@ default_collapsed: true
 | `show_now_line` | boolean | `false` | A dashed line at the temperature now |
 | `shape_by_state` | boolean | `true` | Icon well round while off, squared while on |
 | `off_style` | `grey` \| `plain` | `grey` | A switched-off tile: grey, or the bare glass of an off button card |
+| `power_position` | `left` \| `right` | `left` | The side of the tile the on/off button sits on |
 | `chips` | list | – | Action chips: `name`, `icon`, `tap_action` |
 | `collapsible` | boolean | `false` | A fold arrow in the header; folded, only the header and its summary show |
 | `default_collapsed` | boolean | `false` | Start folded |

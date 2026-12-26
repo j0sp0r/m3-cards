@@ -548,7 +548,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
 
     return html`
       <div
-        class="room swiper ${room.heating ? "heating" : ""} ${active ? "" : `inactive${this._config?.off_style === "plain" ? " off-plain" : ""}`} ${dragging ? "dragging" : ""}"
+        class="room swiper ${room.heating ? "heating" : ""} ${active ? "" : `inactive${this._config?.off_style === "plain" ? " off-plain" : ""}`} ${this._config?.power_position === "right" ? "power-right" : ""} ${dragging ? "dragging" : ""}"
         style=${vars}
         role="group"
         aria-label=${label}
@@ -744,6 +744,19 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         gap: 10px;
         min-width: 0;
+        container-type: inline-size;
+      }
+
+      /* power_position: right — the name takes the left, the arrows line up
+         under the button. */
+      .power-right .top {
+        flex-direction: row-reverse;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .power-right .arrows {
+        right: ${14 + HEATING_WELL / 2 - 16}px;
       }
 
       .well {
@@ -788,6 +801,13 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+
+      /* Two tiles to a phone's width: a room's name fits whole. */
+      @container (max-width: 150px) {
+        .name {
+          font-size: 13px;
+        }
       }
 
       .arrows {

@@ -15,6 +15,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   it counts as in use, switching it off asks first and "All off" leaves it on.
   With undo, protected devices, filters by kind, a view by room and devices
   that have been on for long at the top.
+- **Heating card: `power_position`** — `right` puts each tile's on/off button
+  on the right, the name on the left. The editor also has fields for the name,
+  icon and humidity sensor of each listed thermostat now.
 
 ## [3.0.0-beta.2] – 2026-12-26
 

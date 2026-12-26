@@ -6044,6 +6044,8 @@ export interface M3HeatingCardConfig extends DetailModeConfig {
    * leaves it on the bare glass, as an off button card is. @default grey
    */
   off_style?: "grey" | "plain";
+  /** The side of the tile its on/off button sits on; the name takes the other. @default left */
+  power_position?: "left" | "right";
   chips?: M3HeatingChipConfig[];
   /**
    * A fold arrow in the header: folded, the card is its header with the
