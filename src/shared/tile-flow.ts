@@ -12,8 +12,8 @@ import type { ReactiveController, ReactiveControllerHost } from "lit";
 type Host = ReactiveControllerHost & HTMLElement & { renderRoot: ParentNode; hasUpdated?: boolean };
 
 /** M3's emphasized easing: a long, soft landing and no overshoot. */
-export const FLOW: KeyframeAnimationOptions = { duration: 480, easing: "cubic-bezier(0.2, 0, 0, 1)" };
-const LEAVE: KeyframeAnimationOptions = { duration: 320, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" };
+export const FLOW: KeyframeAnimationOptions = { duration: 300, easing: "cubic-bezier(0.2, 0, 0, 1)" };
+const LEAVE: KeyframeAnimationOptions = { duration: 200, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" };
 
 interface Spot {
   x: number;
@@ -142,7 +142,7 @@ export class TileFlow implements ReactiveController {
     });
     // First in the card, so that what glides passes over it.
     inner.prepend(el);
-    const fade = el.animate({ opacity: 0, scale: 0.94 }, { duration: 220, easing: "ease-out", fill: "forwards" });
+    const fade = el.animate({ opacity: 0, scale: 0.94 }, { duration: 160, easing: "ease-out", fill: "forwards" });
     fade.onfinish = fade.oncancel = () => el.remove();
   }
 }
