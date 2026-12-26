@@ -4,6 +4,7 @@ import {
   axisLabels,
   bucketCount,
   curveRuns,
+  yOnRuns,
   graphScale,
   mean,
   median,
@@ -362,5 +363,19 @@ describe("formatValue", () => {
     expect(formatValue(-0.2, 0, "de")).toBe("0");
     expect(formatValue(-0.04, 1, "de")).toBe("0,0");
     expect(formatValue(-0.6, 0, "de")).toBe("-1");
+  });
+});
+
+describe("yOnRuns", () => {
+  const runs = [[{ x: 0, y: 10 }, { x: 10, y: 20 }], [{ x: 30, y: 5 }]];
+  it("gives the line's own height, between two points as well", () => {
+    expect(yOnRuns(runs, 10)).toBe(20);
+    expect(yOnRuns(runs, 5)).toBe(15);
+    expect(yOnRuns(runs, 30)).toBe(5);
+  });
+  it("is undefined in a gap and past the ends", () => {
+    expect(yOnRuns(runs, 20)).toBeUndefined();
+    expect(yOnRuns(runs, 31)).toBeUndefined();
+    expect(yOnRuns([], 1)).toBeUndefined();
   });
 });

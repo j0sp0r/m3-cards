@@ -92,6 +92,7 @@ import {
   resolveFocus,
   resolveRanges,
   smoothCurve,
+  yOnRuns,
   stepMeans,
   stepPeaks,
   highestIndex,
@@ -809,6 +810,11 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
 
     const scrubX = scrub !== undefined ? x(scrub) : undefined;
     const scrubV = scrub !== undefined && focusRow && !focusRow.foreign ? focusRow.values[scrub] : null;
+    // The dot sits on the line as drawn, which is softened; the tooltip keeps the reading (#210).
+    const scrubY =
+      scale && scrubX !== undefined && scrubV !== null && scrubV !== undefined
+        ? (yOnRuns(focusLine.runs, scrubX) ?? scale.y(scrubV))
+        : undefined;
     const scrubT = scrub !== undefined ? t0 + ((scrub + 0.5) / n) * (t1 - t0) : undefined;
     const tooltip =
       scrubX !== undefined && scrubT !== undefined
@@ -849,8 +855,8 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
           )}
           ${scrubX !== undefined
             ? svg`<line class="scrub" x1=${scrubX} x2=${scrubX} y1="0" y2=${height}></line>
-                ${scrubV !== null && scrubV !== undefined
-                  ? svg`<circle class="end" cx=${scrubX} cy=${scale.y(scrubV)} r=${MULTI_GRAPH_DOT_R} style=${`fill: ${focusStroke};`}></circle>`
+                ${scrubY !== undefined
+                  ? svg`<circle class="end" cx=${scrubX} cy=${scrubY} r=${MULTI_GRAPH_DOT_R} style=${`fill: ${focusStroke};`}></circle>`
                   : nothing}`
             : nothing}
         `

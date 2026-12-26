@@ -350,6 +350,21 @@ export function curveRuns(values: readonly (number | null)[], x: (i: number) => 
   return runs;
 }
 
+/**
+ * The height of a drawn line at `x`: the point of the run there, or between its
+ * two neighbours. Undefined where no line is drawn.
+ */
+export function yOnRuns(runs: readonly (readonly XY[])[], x: number): number | undefined {
+  for (const run of runs) {
+    if (!run.length || x < run[0].x || x > run[run.length - 1].x) continue;
+    const i = run.findIndex((p) => p.x >= x);
+    const b = run[i];
+    const a = run[i - 1];
+    return !a || b.x === a.x ? b.y : a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
+  }
+  return undefined;
+}
+
 export interface AxisLabel {
   /** 0 at the window's start, 1 at now. */
   at: number;
