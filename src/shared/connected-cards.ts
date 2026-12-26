@@ -1,4 +1,5 @@
 import { RADIUS } from "./tokens";
+import { isReducedMotion } from "./animation";
 import { springTransition } from "./motion";
 
 // `connect_cards` on a heading: the cards below it join into one list, the
@@ -45,7 +46,7 @@ function adopt(card: HTMLElement): void {
       :host([${ATTR}]) ha-card,
       :host([${ATTR}]) .card-inner {
         border-radius: var(--m3-list-radius) !important;
-        transition: ${springTransition(["border-radius"], "fast-effects")};
+        transition: ${springTransition(["border-radius"], "slow-effects")};
       }
       :host([${ATTR}][m3-still]) ha-card,
       :host([${ATTR}][m3-still]) .card-inner {
@@ -70,8 +71,12 @@ function cardIn(item: HTMLElement): HTMLElement | undefined {
   return card.shadowRoot?.querySelector("ha-card") ? card : undefined;
 }
 
+// What a closing card fades out (leaving.ts) still has its open chevron.
+// Counted, the card joined the list only once that was gone, with a jump.
 const isOpen = (card: HTMLElement) =>
-  !!card.shadowRoot?.querySelector('.m3-fold:not(.folded), .pill-toggle[aria-expanded="true"]');
+  Array.from(
+    card.shadowRoot?.querySelectorAll('.m3-fold:not(.folded), .pill-toggle[aria-expanded="true"]') ?? [],
+  ).some((el) => !el.closest("[data-m3-leaving]"));
 
 const ownRadius = (card: HTMLElement): string => {
   const set = (card.shadowRoot?.querySelector("ha-card") as HTMLElement | null)?.style.borderRadius ?? "";
@@ -81,6 +86,7 @@ const ownRadius = (card: HTMLElement): string => {
 /** Joins the cards of a heading, and keeps them joined while they load, fold and change. */
 export class ConnectedCards {
   private _done = new Map<HTMLElement, HTMLElement>();
+  private _open = new Map<HTMLElement, boolean>();
   private _size?: ResizeObserver;
   private _list?: MutationObserver;
   private _box?: HTMLElement;
@@ -104,6 +110,7 @@ export class ConnectedCards {
     this._unwatch();
     for (const [item, card] of this._done) this._clear(item, card);
     this._done.clear();
+    this._open.clear();
   }
 
   apply(): void {
@@ -121,6 +128,10 @@ export class ConnectedCards {
       return el.offsetTop - (prev.offsetTop + prev.offsetHeight) - own;
     });
     const now = new Map<HTMLElement, HTMLElement>();
+    // Only a fold moves the gap; while the page loads it is simply there.
+    const open = new Map(cards.flatMap((c) => (c ? [[c, isOpen(c)] as const] : [])));
+    const folding = [...open].some(([c, is]) => this._open.has(c) && this._open.get(c) !== is);
+    this._open = open;
     items.forEach((item, i) => {
       const card = cards[i];
       if (!card) return;
@@ -132,7 +143,15 @@ export class ConnectedCards {
       adopt(card);
       set(card, "--m3-list-radius", `${t} ${t} ${b} ${b}`);
       if (!card.hasAttribute(ATTR)) card.setAttribute(ATTR, "");
-      if (top) set(item, "margin-top", `${Math.round((SEAM - gaps[i]) * 10) / 10}px`);
+      if (folding && !isReducedMotion() && !card.hasAttribute("m3-still")) {
+        item.style.transition = springTransition(["margin-top"], "slow-effects");
+      }
+      const margin = Math.round((SEAM - gaps[i]) * 10) / 10;
+      // Measured in whole pixels, so on the way it reads a little off each time.
+      if (top) {
+        const has = parseFloat(item.style.marginTop);
+        if (!(Math.abs(has - margin) < 1.6)) set(item, "margin-top", `${margin}px`);
+      }
       else if (item.style.marginTop) item.style.removeProperty("margin-top");
     });
     for (const [item, card] of this._done) if (now.get(item) !== card) this._clear(item, card);
@@ -141,6 +160,7 @@ export class ConnectedCards {
 
   private _clear(item: HTMLElement, card: HTMLElement): void {
     item.style.removeProperty("margin-top");
+    item.style.removeProperty("transition");
     card.style.removeProperty("--m3-list-radius");
     card.removeAttribute(ATTR);
   }

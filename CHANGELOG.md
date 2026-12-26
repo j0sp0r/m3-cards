@@ -71,6 +71,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   Assistant and names System Monitor, not Glances.
 - **Status and appliance cards:** a version such as "24.2.1" is no longer cut to
   24.2.
+- **Folding a card up in a connected list** is one movement: its corners and the
+  gap close along with the height instead of jumping at the end, and the old
+  head is gone before the text of the row appears in its place.
 - **Remote card:** the volume and channel keys wrap in time on a narrow card.
 - **Heating, climate overview and lights overview card:** the editor has the
   switch for `scroll_on_expand` too; it was YAML only.

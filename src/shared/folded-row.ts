@@ -2,6 +2,7 @@ import { css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
 import { ICON_WELL_VAR, iconWellsOff } from "./icon-well";
 import { foregroundColor, inkOn, tintInk, tintOn } from "./color-config";
 import { formatNumber } from "./formatting";
+import { HEAD_OUT } from "./leaving";
 import { spring } from "./motion";
 import { isReducedMotion } from "./animation";
 import { TINT } from "./tokens";
@@ -113,6 +114,18 @@ export function moveFoldParts(inner: HTMLElement | null, before: FoldParts, allo
   if (!inner || !allowed || isReducedMotion()) return;
   for (const [name, now] of foldParts(inner)) {
     const was = before.get(name);
+    // Its twin sets off from the same spot.
+    const leaving = was && was.el !== now.el ? was.el.closest("[data-m3-leaving]") : null;
+    if (leaving) {
+      (was!.el as HTMLElement).style.visibility = "hidden";
+      // The text of the new head once the old one is off the spot.
+      if (name === "icon") {
+        for (const el of Array.from(inner.querySelectorAll(".m3-text-block, .fold-chip"))) {
+          if (el.closest("[data-m3-leaving]")) continue;
+          el.animate([{ opacity: 0 }, { opacity: 1 }], { ...spring("default-effects", inner), delay: HEAD_OUT.duration * 0.6, fill: "backwards" });
+        }
+      }
+    }
     if (!was || was.el === now.el || !(now.el instanceof HTMLElement) || !was.h || !now.h) continue;
     now.el.animate(
       [

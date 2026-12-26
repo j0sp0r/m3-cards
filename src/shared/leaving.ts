@@ -28,6 +28,9 @@ export type Standing = Map<HTMLElement, Place>;
 const LIVE = "video, iframe, object, dialog, hui-card, hui-image, ha-camera-stream, ha-hls-player, ha-web-rtc-player";
 
 const MARK = "data-m3-leaving";
+const HEAD = '[data-fold-part="icon"]';
+/** How long the old head takes to go; the new one's text follows (folded-row.ts). */
+export const HEAD_OUT = { duration: 90, easing: "linear" };
 
 function scaleOf(inner: HTMLElement, box: DOMRect): number {
   // Rects are in screen pixels, styles in the card's own: they differ when an
@@ -95,7 +98,9 @@ export function playLeaving(inner: HTMLElement | null, before: Standing | undefi
     const now = el.getBoundingClientRect();
     el.style.left = `${was.x - (now.left - box.left) / scale}px`;
     el.style.top = `${was.y - (now.top - box.top) / scale}px`;
-    const fade = el.animate({ opacity: 0 }, { ...timing, fill: "forwards" });
+    // A head that a smaller one replaces goes first, or the two read over each other.
+    const head = el.matches(HEAD) || !!el.querySelector(HEAD);
+    const fade = el.animate({ opacity: 0 }, { ...(head ? HEAD_OUT : timing), fill: "forwards" });
     fade.onfinish = fade.oncancel = () => el.remove();
   }
 }
