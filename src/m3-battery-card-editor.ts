@@ -340,6 +340,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
       { name: "max_visible", selector: { number: { min: 0, step: 1, mode: "box" } } },
+      { name: "max_level", selector: { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },
       { name: "show_healthy_toggle", selector: { boolean: {} } },
       { name: "show_charging", selector: { boolean: {} } },
     ];
@@ -368,6 +369,8 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
   private _computeHelper = (schema: SchemaEntry): string | undefined =>
     schema.name === "max_visible"
       ? this._t("editor_max_visible_helper")
+      : schema.name === "max_level"
+        ? this._t("editor_battery_max_level_helper")
       : schema.name === "show_charging"
         ? this._t("editor_battery_show_charging_helper")
         : undefined;
@@ -389,6 +392,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       low: "editor_battery_threshold_low",
       medium: "editor_battery_threshold_medium",
       max_visible: "editor_battery_max_visible",
+      max_level: "editor_battery_max_level",
       show_healthy_toggle: "editor_battery_show_healthy_toggle",
       show_charging: "editor_battery_show_charging",
       charging_entity: "editor_battery_charging_entity",
@@ -445,7 +449,12 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
 
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
-    this._config = { ...this._config, ...ev.detail.value };
+    const next = { ...this._config, ...ev.detail.value };
+    // An emptied limit field means no limit: drop the key instead of keeping
+    // the old number. 0 is a limit of its own and stays.
+    const fromContentForm = "max_visible" in ev.detail.value;
+    if (fromContentForm && (ev.detail.value.max_level ?? "") === "") delete next.max_level;
+    this._config = next;
     fireEvent(this, "config-changed", { config: this._config });
     this._refreshDiscoveredCount();
   }
@@ -549,6 +558,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       name: this._config.name,
       icon: this._config.icon,
       max_visible: this._config.max_visible ?? 3,
+      max_level: this._config.max_level,
       show_healthy_toggle: this._config.show_healthy_toggle ?? true,
       show_charging: this._config.show_charging ?? false,
     };

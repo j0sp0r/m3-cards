@@ -1008,6 +1008,11 @@ export interface M3BatteryCardConfig extends NotifyConfigBase, DetailModeConfig,
   name_strip?: string[];
   thresholds?: BatteryThresholds;
   max_visible?: number;
+  /**
+   * Only batteries at or below this level (0-100) show as full rows, plus the
+   * unavailable ones; the rest sit behind "show more". Unset shows all.
+   */
+  max_level?: number;
   show_healthy_toggle?: boolean;
   show_trend?: boolean;
   /**

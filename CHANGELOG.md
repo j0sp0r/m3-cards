@@ -20,6 +20,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **State bars (history card, detail sheet):** a stretch where nothing is known,
   such as a sensor that was unavailable, is an outlined, hatched block instead
   of a thin line, so it is easy to see.
+- **Battery card: `max_level`** — only batteries at or below this level show as
+  rows, plus unavailable ones; the rest sit behind "show more". Without it
+  nothing changes.
 
 ### Fixed
 
