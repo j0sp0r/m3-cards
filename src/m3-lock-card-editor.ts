@@ -20,6 +20,7 @@ const DEFAULTS: Partial<Record<keyof M3LockCardConfig, unknown>> = {
   show_open: true,
   confirm_open: true,
   confirm_unlock: false,
+  state_labels: false,
   animation: "auto",
 };
 
@@ -100,6 +101,7 @@ export class M3LockCardEditor extends LitElement implements LovelaceCardEditor {
       show_open: "editor_lock_show_open",
       confirm_open: "editor_lock_confirm_open",
       confirm_unlock: "editor_lock_confirm_unlock",
+      state_labels: "editor_lock_state_labels",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
       ...radiusLabelMap,
@@ -183,11 +185,13 @@ export class M3LockCardEditor extends LitElement implements LovelaceCardEditor {
                 show_open: cfg.show_open ?? true,
                 confirm_open: cfg.confirm_open ?? true,
                 confirm_unlock: cfg.confirm_unlock ?? false,
+                state_labels: cfg.state_labels ?? false,
               }}
               .schema=${[
                 { name: "show_open", selector: { boolean: {} } },
                 { name: "confirm_open", selector: { boolean: {} } },
                 { name: "confirm_unlock", selector: { boolean: {} } },
+                { name: "state_labels", selector: { boolean: {} } },
               ]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}

@@ -83,6 +83,29 @@ action:
       entity_id: [switch.desk, switch.tv, switch.lamp]
 ```
 
+#### Color by value
+
+`states` colors the chip by its value; the heading's own icon keeps its color.
+The first matching rule applies, and one without a condition is the "otherwise".
+A rule may also set an `icon` or a `label`. With `count_entities` the value is
+the number of entities that are on.
+
+```yaml
+type: custom:m3-heading-card
+style: status
+title: Server
+icon: mdi:server
+badge: sensor.memory_usage
+decimals: 1
+badge_position: right
+states:
+  - above: 90
+    color: red
+  - above: 70
+    color: orange
+  - color: green
+```
+
 The button squashes its corners and lifts its tint for half a second after a
 tap. It carries no state of its own, so that is the only confirmation that the
 tap landed. Under 260px the label drops and the icon stays.
@@ -134,6 +157,9 @@ collapse_state_entity: input_boolean.media_section_collapsed
 | `tap_action` | action | `none` | On the whole heading. Fixed to "collapse" for `collapsible` |
 | `badge` | string | – | `status` only: fixed text, or an entity id |
 | `count_entities` | list | – | `status` only: the chip counts how many are on |
+| `decimals` | number | – | Decimal places of a numeric `badge` entity. Without it the number looks as Home Assistant shows it |
+| `states` | list | – | `status` only: the chip's color, icon or text by its value, first match wins (see [Color by value](#color-by-value)) |
+| `badge_position` | string | `title` | `status` only: `title` puts the chip behind the title, `right` at the end of the row |
 | `action` | object | – | `status` only: `{ name, icon, tap_action }` |
 | `default_collapsed` | boolean | `false` | `collapsible` only |
 | `scroll_on_expand` | boolean | `false` | `collapsible` only: scrolls the cards below into view after they unfold. A collapsed section near the bottom of a view opens downwards, off the screen — so the thing you just asked to see is the thing you cannot see |

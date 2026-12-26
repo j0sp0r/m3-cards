@@ -14,15 +14,24 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Button card and chips: `select_menu`** — a tap on a `select` or an
   `input_select` opens its options as a menu, one row high instead of a button
   per option.
+- **Battery card: `max_level`** — only batteries at or below this level show as
+  rows, plus unavailable ones; the rest sit behind "show more". Without it
+  nothing changes (#220).
+- **Heading card: `states`, `decimals` and `badge_position`** — the badge's color,
+  icon or text by its value, its decimal places, and a place at the right end of
+  the row (#211, #212, #213).
+- **Lights overview: `use_light_color`** — a tile that is on takes the color its
+  lamp shines in (#215).
+- **Lock card: `state_labels`** — the active button names the state, "Locked"
+  instead of "Lock" (#223).
 
 ### Changed
 
+- **Heading card: a badge showing an entity** writes its number and state as Home
+  Assistant does, "23,1 %" on a German profile instead of "23.1 %" (#212).
 - **State bars (history card, detail sheet):** a stretch where nothing is known,
   such as a sensor that was unavailable, is an outlined, hatched block instead
   of a thin line, so it is easy to see.
-- **Battery card: `max_level`** — only batteries at or below this level show as
-  rows, plus unavailable ones; the rest sit behind "show more". Without it
-  nothing changes.
 
 ### Fixed
 
@@ -35,7 +44,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   path (#214).
 - **Tariff card: `offpeak` no longer counts as "Peak".** With tariffs named
   "Peak" and "Off-peak", a `utility_meter` on `offpeak` showed the peak tariff
-  and its price as the active one.
+  and its price as the active one (#222).
+- **Multi graph card: the dot under the pointer** sits on the line. The line is
+  softened, the dot was not (#210).
 
 ## [3.0.0-beta.1] – 2026-12-24
 

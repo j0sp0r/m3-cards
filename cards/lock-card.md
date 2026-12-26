@@ -81,6 +81,7 @@ it is typed — it is not stored or logged.
 | `show_open` | `true` | The "Open" button, for locks that support it |
 | `confirm_open` | `true` | A second tap before opening |
 | `confirm_unlock` | `false` | A second tap before unlocking |
+| `state_labels` | `false` | The active button names the state ("Locked") instead of the action ("Lock"); the other one keeps its action |
 | `shape_by_state` | `false` | The card's corners square off while everything is locked |
 | `accent_color` | green | The locked colour |
 | `text_color`, `secondary_text_color`, `card_background` | theme | Colours |

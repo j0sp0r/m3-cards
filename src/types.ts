@@ -3665,6 +3665,12 @@ export interface M3HeadingCardConfig {
   badge?: string;
   /** Status only: the badge counts how many of these are on. */
   count_entities?: string[];
+  /** Decimal places of a numeric `badge` entity. Default: the entity's own display precision. */
+  decimals?: number;
+  /** The badge's color, icon and text by its value; the first matching rule applies (#211). */
+  states?: StatusRule[];
+  /** Status only: `right` moves the badge to the end of the row. @default "title" */
+  badge_position?: "title" | "right";
   action?: M3HeadingActionConfig;
   tap_action?: HaActionConfig;
   /** Collapsible only. */
@@ -4691,6 +4697,8 @@ export interface M3LightsOverviewCardConfig extends EntityFilterConfig, DetailMo
    * Google Home — drag sideways to dim, tap to toggle (#88). @default false
    */
   brightness_slider?: boolean;
+  /** Entities view: a tile that is on takes its lamp's own color, `on_color` where there is none. @default false */
+  use_light_color?: boolean;
   /** With `brightness_slider`: change the light once, on letting go. @default false */
   update_on_release?: boolean;
   /**
@@ -4937,6 +4945,8 @@ export interface M3LockCardConfig extends DetailModeConfig, StateShapeConfig {
   confirm_open?: boolean;
   /** Ask the same before unlocking. Default false. */
   confirm_unlock?: boolean;
+  /** The active button names the state ("Locked") instead of the action ("Lock"). Default false. */
+  state_labels?: boolean;
   /** The locked colour. Default the suite's green. */
   accent_color?: string;
   text_color?: string;

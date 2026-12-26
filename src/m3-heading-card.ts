@@ -10,6 +10,7 @@ import type {
   LovelaceCardEditor,
   LovelaceGridOptions,
   M3HeadingCardConfig,
+  StatusRule,
 } from "./types";
 import {
   CARD_VERSION,
@@ -52,6 +53,8 @@ import {
 } from "./shared/color-config";
 import { readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { ScrollReveal } from "./shared/scroll-reveal";
+import { formatNumber } from "./shared/formatting";
+import { findStateRule, numericState } from "./shared/state-rules";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { iconWell } from "./shared/icon-well";
@@ -405,8 +408,17 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
   // ---- status variant ------------------------------------------------------
 
   private _badgeText(): string | undefined {
+    return this._badge()?.text;
+  }
+
+  /** The badge's text, and the first of `states` its value matches. */
+  private _badge(): { text: string; rule?: StatusRule } | undefined {
     const cfg = this._config;
     if (!cfg) return undefined;
+    const ruled = (text: string, raw: string) => {
+      const rule = findStateRule(cfg.states, raw, numericState(raw));
+      return { text: rule?.label || text, rule };
+    };
 
     if (cfg.count_entities?.length) {
       let on = 0;
@@ -416,14 +428,25 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
         // would be a claim the card cannot support.
         if (state === "on") on++;
       }
-      return this._t("heading_badge_active").replace("{n}", String(on));
+      return ruled(this._t("heading_badge_active").replace("{n}", String(on)), String(on));
     }
 
     if (!cfg.badge) return undefined;
     const stateObj = this.hass?.states[cfg.badge];
-    if (!stateObj) return cfg.badge;
+    if (!stateObj) return ruled(cfg.badge, cfg.badge);
+    const raw = stateObj.state;
     const unit = stateObj.attributes?.unit_of_measurement as string | undefined;
-    return unit ? `${stateObj.state} ${unit}` : stateObj.state;
+    const value = numericState(raw);
+    if (cfg.decimals !== undefined && value !== undefined) {
+      const text = formatNumber(this._language, value, {
+        minimumFractionDigits: cfg.decimals,
+        maximumFractionDigits: cfg.decimals,
+      });
+      return ruled(unit ? `${text} ${unit}` : text, raw);
+    }
+    // Home Assistant's own text: the profile's number format, the entity's
+    // precision, and "On" in the reader's language.
+    return ruled(this.hass?.formatEntityState?.(stateObj) ?? (unit ? `${raw} ${unit}` : raw), raw);
   }
 
   private _runAction = (e: Event): void => {
@@ -491,15 +514,16 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   private _renderBadge(): TemplateResult | typeof nothing {
-    const text = this._badgeText();
-    if (!text) return nothing;
-    const color = this._color;
+    const badge = this._badge();
+    if (!badge?.text) return nothing;
+    const { text, rule } = badge;
+    const color = rule?.color ? resolveThemeColor(rule.color) : this._color;
     const background = tintOn(this, color, undefined, HEADING_BADGE_TINT);
     return html`
       <span
         class="badge"
         style=${`background: ${background}; color: ${foregroundOn(color, background, 4.5, this)};`}
-        >${text}</span
+        >${rule?.icon ? html`<ha-icon icon=${rule.icon}></ha-icon>` : nothing}${text}</span
       >
     `;
   }
@@ -614,6 +638,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     if (style === "card") return this._renderCardStyle();
 
     const collapsible = style === "collapsible";
+    const badgeRight = cfg.badge_position === "right";
     const tappable = collapsible || isActionable(cfg.tap_action);
     const interactive = tappable && (collapsible || !!cfg.tap_action);
 
@@ -630,8 +655,9 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
           @keydown=${interactive ? activateOnKey(this._onHeadingTap) : nothing}
         >
           ${this._renderIcon()} ${this._renderTitle()}
-          ${style === "status" ? this._renderBadge() : nothing}
+          ${style === "status" && !badgeRight ? this._renderBadge() : nothing}
           <span class="spacer"></span>
+          ${style === "status" && badgeRight ? this._renderBadge() : nothing}
           ${style === "status" ? this._renderAction() : nothing}
           ${collapsible ? this._renderArrow() : nothing}
         </div>
@@ -712,6 +738,8 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
       padding: 0 8px;
       display: inline-flex;
       align-items: center;
+      gap: 4px;
+      --mdc-icon-size: 14px;
       font-size: 11px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;

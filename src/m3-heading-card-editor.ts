@@ -5,7 +5,9 @@ import type {
   HomeAssistant,
   LovelaceCardEditor,
   M3HeadingCardConfig,
+  StatusRule,
 } from "./types";
+import { renderStateRulesEditor, stateRulesEditorStyles } from "./shared/state-rules-editor";
 import {
   HEADING_TITLE_SIZE,
   HEADING_TITLE_SIZE_MAX,
@@ -101,6 +103,23 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
         name: "count_entities",
         selector: { entity: { multiple: true } },
       },
+      { name: "decimals", selector: { number: { min: 0, max: 4, mode: "box" } } },
+      ...(this._style === "status"
+        ? [
+            {
+              name: "badge_position",
+              selector: {
+                select: {
+                  mode: "dropdown",
+                  options: [
+                    { value: "title", label: this._t("editor_heading_badge_title") },
+                    { value: "right", label: this._t("editor_heading_badge_right") },
+                  ],
+                },
+              },
+            },
+          ]
+        : []),
     ];
   }
 
@@ -149,12 +168,20 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
     }
     // Defaults stay out of the YAML.
     if (next.collapse_memory === "device") delete next.collapse_memory;
+    if (next.badge_position === "title") delete next.badge_position;
+    if (next.decimals === undefined || next.decimals === null || next.decimals === "") delete next.decimals;
     if (next.scroll_on_expand === false) delete next.scroll_on_expand;
     if (Array.isArray(next.count_entities) && next.count_entities.length === 0) {
       delete next.count_entities;
     }
     this._emit(next as unknown as M3HeadingCardConfig);
   }
+
+  private _rulesChanged = (rules: StatusRule[]): void => {
+    if (!this._config) return;
+    const { states: _drop, ...rest } = this._config;
+    this._emit(rules.length ? { ...rest, states: rules } : rest);
+  };
 
   private _actionChanged(ev: CustomEvent): void {
     if (!this._config) return;
@@ -193,6 +220,8 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
       badge: "editor_heading_badge",
       subtitle: "editor_heading_subtitle",
       count_entities: "editor_heading_count_entities",
+      decimals: "editor_status_decimals",
+      badge_position: "editor_heading_badge_position",
       name: "editor_heading_action_name",
       default_collapsed: "editor_heading_default_collapsed",
       collapse_state_entity: "editor_heading_collapse_entity",
@@ -261,12 +290,21 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
                 <div class="panel-content">
                   <ha-form
                     .hass=${this.hass}
-                    .data=${{ subtitle: cfg.subtitle ?? "", badge: cfg.badge ?? "", count_entities: cfg.count_entities ?? [] }}
+                    .data=${{ subtitle: cfg.subtitle ?? "", badge: cfg.badge ?? "", count_entities: cfg.count_entities ?? [], decimals: cfg.decimals, badge_position: cfg.badge_position ?? "title" }}
                     .schema=${this._statusSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${this._valueChanged}
                   ></ha-form>
                   <div class="hint">${this._t("editor_heading_count_hint")}</div>
+                  ${style === "status"
+                    ? renderStateRulesEditor({
+                        hass: this.hass,
+                        rules: cfg.states ?? [],
+                        onChange: this._rulesChanged,
+                        t: (key) => this._t(key),
+                        hint: "editor_heading_states_hint",
+                      })
+                    : nothing}
                   <div class="action-block">
                     <div class="hint">${this._t("editor_heading_action")}</div>
                     <ha-form
@@ -311,6 +349,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
 
   static styles = [
     editorStyles,
+    stateRulesEditorStyles,
     css`
       .action-block {
         display: flex;

@@ -196,6 +196,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       { name: "shape_by_state", selector: { boolean: {} } },
       { name: "show_area", selector: { boolean: {} } },
       nameSourceSchema((k) => this._t(k)),
+      { name: "use_light_color", selector: { boolean: {} } },
       { name: "brightness_slider", selector: { boolean: {} } },
       ...(this._config?.brightness_slider
         ? [
@@ -317,6 +318,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       show_count: "editor_lights_show_count",
       show_area: "editor_lights_show_area",
       name_source: "editor_name_source",
+      use_light_color: "editor_light_use_light_color",
       brightness_slider: "editor_lights_brightness_slider",
       update_on_release: "editor_light_update_on_release",
       slider_direction: "editor_lights_slider_direction",
@@ -529,6 +531,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       shape_by_state: cfg.shape_by_state ?? false,
       show_area: cfg.show_area ?? true,
       name_source: cfg.name_source ?? (cfg.hide_device_name ? "entity" : "full"),
+      use_light_color: cfg.use_light_color ?? false,
       brightness_slider: cfg.brightness_slider ?? false,
       update_on_release: cfg.update_on_release ?? false,
       slider_direction: cfg.slider_direction ?? "horizontal",

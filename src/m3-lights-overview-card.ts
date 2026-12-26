@@ -35,6 +35,7 @@ import {
   LIGHT_DRAG_SETTLE_MS,
   LIGHTS_SLIDER_HOLD_MS,
 } from "./const";
+import { lightColorHex } from "./shared/color-picker";
 import { resolveThemeColor, buildCssVars, resolveCommonColors, tintInk, tintOn, foregroundOn } from "./shared/color-config";
 import { tileSizeVars } from "./shared/tile-size";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
@@ -105,6 +106,8 @@ interface LightsOverviewTile {
   secondary?: string;
   /** A single light that dims, in the "entities" view: its brightness in percent (0 while off). */
   brightness?: number;
+  /** `use_light_color`: the color the lamp shines in, while it is on and says so. */
+  lightColor?: string;
 }
 
 /** Whether a light can be dimmed, read off its colour modes (or a brightness it reports). */
@@ -446,6 +449,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
               secondary: showArea ? room.name : undefined,
               areaName: room.name,
               areaId: room.areaId,
+              lightColor: cfg.use_light_color === true && on ? lightColorHex(st.attributes) : undefined,
               brightness:
                 cfg.brightness_slider && id.startsWith("light.") && switchableSet.has(id) && isDimmable(st)
                   ? on
@@ -966,7 +970,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     const listeners = slider ? this._sliderListeners(tile, tapHold) : tapHold;
     const pct = slider ? (this._drag?.key === tile.key ? this._drag.pct : tile.brightness!) : undefined;
     const on = slider ? pct! > 0 : tile.onCount > 0;
-    const color = on ? onColor : offColor;
+    const color = on ? (tile.lightColor ?? onColor) : offColor;
     const stateLabel = slider && on ? `${pct} %` : on ? this._t("lights_overview_on") : this._t("lights_overview_off");
     const ariaLabel = `${tile.name}: ${stateLabel}`;
 

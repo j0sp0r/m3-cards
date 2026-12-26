@@ -533,7 +533,9 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         const confirming = this._confirm?.entity === entity && this._confirm.action === action;
         const label = confirming
           ? this._t(action === "open" ? "lock_confirm_open" : "lock_confirm_unlock")
-          : this._t(`lock_action_${action}` as TranslationKey);
+          : active && action !== "open" && this._config?.state_labels === true
+            ? this._phaseText(phase)
+            : this._t(`lock_action_${action}` as TranslationKey);
         return html`<button
           class="btn action-${action} ${active ? "active" : ""} ${target ? "target" : ""} ${confirming ? "confirming" : ""} ${phase === "jammed" ? "jammed" : ""}"
           aria-pressed=${String(active)}
