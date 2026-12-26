@@ -19,6 +19,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   on the right, the name on the left. The editor also has fields for the name,
   icon and humidity sensor of each listed thermostat now.
 
+### Fixed
+
+- **Heating, climate overview and lights overview card:** the editor has the
+  switch for `scroll_on_expand` too; it was YAML only.
+
 ## [3.0.0-beta.2] – 2026-12-26
 
 ### Added

@@ -282,6 +282,7 @@ area_picture: banner
 | `collapsible` | boolean | `false` | Fold the card down to its header. On a card narrower than 260px (a half-width slot on a phone) the fold pill sits under the name instead of beside it |
 | `shape_by_state` | boolean | `false` | An idle category tile rounds out and its icon well becomes a circle; an active one keeps its corners and squircle, as on the button card |
 | `default_collapsed` | boolean | `false` | |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | Scroll the card into view when it unfolds, clear of a docked navbar; how long that takes, in ms |
 | `folded_sensors` | boolean \| list | `false` | The room at a glance while folded. One kind (e.g. `[temperature]`) sits as a chip beside the name. More than one stay as a row under the header, folded or open; the other chips sit with the tiles and fold away with them. `true` keeps the whole row. Windows and doors show only while one is open. Kinds: `temperature`, `humidity`, `power`, `windows`, `doors`; needs `show_sensors` |
 | `collapse_state_entity` | string | – | An `input_boolean` holding the folded state |
 | `strip_area_name` | boolean | `false` | Remove the room's name from a single device's name. Off because it assumes a convention |

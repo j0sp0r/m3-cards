@@ -115,6 +115,7 @@ entities:
 | `show_axis` | boolean | `true` | The times below the bars |
 | `accent_color` | string | `primary` | The header icon and the chosen period |
 | `collapsible` / `default_collapsed` | boolean | `false` | Folds to the header |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | Scroll the card into view when it unfolds, clear of a docked navbar; how long that takes, in ms |
 | `detail_mode` | `sheet` \| `more_info` | `sheet` | What a tap on a name opens |
 | `text_color` / `secondary_text_color` | string | theme default | Text colours |
 | `card_background` | string | glass/solid background | Card background |

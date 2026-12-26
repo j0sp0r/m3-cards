@@ -296,6 +296,7 @@ actions:
 | `devices` | list | – | Feeders, litter boxes, fountains, see above |
 | `collapsible` | boolean | `false` | A chevron in the header that folds the card |
 | `default_collapsed` | boolean | `false` | Start folded |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | Scroll the card into view when it unfolds, clear of a docked navbar; how long that takes, in ms |
 | `detail_mode` | string | `sheet` | `more_info` opens Home Assistant's dialog instead of the M3 detail sheet |
 | `show_header` | boolean | `true` | The header |
 | `glass_background` | boolean | `true` | Frosted glass |

@@ -18,4 +18,16 @@ describe("state and fold options in the editor", () => {
       if (opts.idle) expect(src).toMatch(/foldOnIdle|new CardFold\(/);
     });
   }
+
+  // And the other way round: a card that can scroll into view as it unfolds
+  // has the switch for it, here or in its own editor.
+  const EDITORS = import.meta.glob("../m3-*-card-editor.ts", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+  for (const [file, src] of Object.entries(SOURCES)) {
+    if (!/new CardFold\(|scroll_on_expand/.test(src)) continue;
+    const tag = file.slice(3, -3);
+    it(`${tag} offers scroll_on_expand`, () => {
+      const own = /scroll_on_expand/.test(EDITORS[`../${tag}-editor.ts`] ?? "");
+      expect(own || STATE_FOLD_OPTIONS[`custom:${tag}`]?.scroll === true).toBe(true);
+    });
+  }
 });

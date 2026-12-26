@@ -95,6 +95,7 @@ Lovelace card built from `popup.card`, with `[[area_id]]`, `[[entity_id]]`,
 | `columns` | number | auto | Tiles per row (1–6); left out, as many as fit, and a lone tile takes the whole width |
 | `collapsible` | boolean | `false` | A fold arrow in the header; folded, only the header and its summary show (needs the header) |
 | `default_collapsed` | boolean | `false` | Start folded |
+| `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | Scroll the card into view when it unfolds, clear of a docked navbar; how long that takes, in ms |
 | `collapse_memory` | `device` \| `session` | `device` | Where the fold is remembered |
 | `collapse_state_entity` | string | – | An `input_boolean` holding the fold, the same on every device |
 | `hide_empty_rooms` | boolean | `false` | Drop rooms with no matching lights |
