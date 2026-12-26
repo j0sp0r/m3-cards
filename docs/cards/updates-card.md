@@ -75,6 +75,21 @@ autorenew icon instead of a button: Home Assistant installs those itself.
 The remaining rows open the more-info dialog with the changelog and HA's own
 install button; `inline_install: true` puts a small button in the row instead.
 
+### Update all
+
+A tap on the counter in the header opens the list of every pending update, each
+with a tick, and one button that installs what is ticked. Everything is ticked
+except **firmware**: it can take hours, and a device that loses power meanwhile
+may be damaged. A group you put in `no_install_types` yourself cannot be ticked.
+
+Home Assistant works through the list by itself, one update after the other, so
+the app can be closed. An update that fails does not stop the rest, and what was
+not installed is named at the end. Core or the operating system goes last, since
+it restarts the system; only one of the two fits in a run. Updates that support
+it can be backed up first; the switch starts as set in Home Assistant.
+
+The list is for administrators. `update_all: false` turns it off.
+
 ### Backup chip, skipped updates, expander
 
 `backup_entity` (a timestamp sensor, e.g.
@@ -126,6 +141,7 @@ Rather than sitting on a frozen banner, the card then shows "Disconnected —
 | `max_visible` | number | `5` | Rows shown directly, rest behind "show more" (`0` = all) |
 | `require_confirm` | boolean | `true` | Install button asks once |
 | `inline_install` | boolean | `false` | Small install button inside the row |
+| `update_all` | boolean | `true` | A tap on the counter opens the list to install all pending updates |
 | `show_uptodate` | boolean | `true` | Expander for components that are already current |
 | `show_skipped` | boolean | `true` | Show skipped updates dimmed at the end |
 | `show_release_notes` | boolean | `true` | Tapping the version line opens more-info |

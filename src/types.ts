@@ -2391,6 +2391,8 @@ export interface M3UpdatesCardConfig extends NotifyConfigBase, DetailModeConfig,
   notify_exclude_entities?: string[];
   require_confirm?: boolean;
   inline_install?: boolean;
+  /** A tap on the counter opens the list to install them all. Default true. */
+  update_all?: boolean;
   /**
    * How many pending updates are shown directly, most important first
    * (group_order decides what "important" means). The rest collapse behind

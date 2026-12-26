@@ -709,6 +709,19 @@ export class Sim {
       case "frontend/set_user_data":
         this.userData[msg.key] = msg.value;
         return null;
+      case "execute_script":
+        // The updates card's "update all": one after the other, a few seconds each.
+        for (const step of msg.sequence.filter((x) => x.action === "update.install")) {
+          const id = step.target.entity_id;
+          for (let p = 0; p < 100; p += 20) {
+            this.set(id, "on", { in_progress: true, update_percentage: p });
+            this.flush();
+            await new Promise((r) => setTimeout(r, 400));
+          }
+          this.set(id, "off", { in_progress: false, update_percentage: null, installed_version: this.states[id]?.attributes.latest_version });
+          this.flush();
+        }
+        return { context: { id: "demo" }, response: null };
       case "history/history_during_period":
         return this._history(msg);
       case "recorder/statistics_during_period":

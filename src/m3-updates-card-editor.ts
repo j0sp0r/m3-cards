@@ -45,6 +45,7 @@ import {
   type NotifyAutomationSpec,
 } from "./shared/notify-editor";
 import { errorReason } from "./shared/error-text";
+import { updateGroup } from "./shared/update-group";
 
 // `s.name` on an update entity reads "AdGuard Home Update", which would make
 // the message say "Update" twice. Add-ons and integrations carry a clean
@@ -133,7 +134,9 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
       if (excluded.has(id)) return false;
       const st = this.hass!.states[id];
       // Unreachable entities would only ever contribute noise to a digest.
-      return !!st && !st.attributes.restored && st.state !== "unavailable" && st.state !== "unknown";
+      if (!st || st.attributes.restored || st.state === "unavailable" || st.state === "unknown") return false;
+      // Only the groups the card shows.
+      return !cfg.include_types?.length || cfg.include_types.includes(updateGroup(this.hass, id, st, cfg.type_patterns));
     });
   }
 
@@ -322,6 +325,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
       { name: "show_release_notes", selector: { boolean: {} } },
       { name: "require_confirm", selector: { boolean: {} } },
       { name: "inline_install", selector: { boolean: {} } },
+      { name: "update_all", selector: { boolean: {} } },
     ];
   }
 
@@ -370,6 +374,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
       show_release_notes: "editor_updates_show_release_notes",
       require_confirm: "editor_updates_require_confirm",
       inline_install: "editor_updates_inline_install",
+      update_all: "editor_updates_update_all",
       backup_entity: "editor_updates_backup_entity",
       backup_warn_days: "editor_updates_backup_warn_days",
       notify_service: "editor_updates_notify_service",
@@ -489,6 +494,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
       show_release_notes: this._config.show_release_notes ?? true,
       require_confirm: this._config.require_confirm ?? true,
       inline_install: this._config.inline_install ?? false,
+      update_all: this._config.update_all ?? true,
     };
     const backupData = {
       backup_entity: this._config.backup_entity ?? "",

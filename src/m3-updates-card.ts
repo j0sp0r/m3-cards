@@ -65,6 +65,12 @@ import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { isHiddenEntity, labelFilter } from "./shared/ha-registry";
 import { iconWell } from "./shared/icon-well";
+import { updateGroup } from "./shared/update-group";
+import { showSnackbar } from "./shared/snackbar";
+import { errorReason, isConnectionLost } from "./shared/error-text";
+import { canBackup, canInstall, isFirmware, updateRun, type RunResult } from "./shared/update-run";
+import "./shared/updates-sheet";
+import type { M3UpdatesSheet, UpdateSheetRow } from "./shared/updates-sheet";
 
 console.info(
   `%c M3-UPDATES-CARD %c v${CARD_VERSION} `,
@@ -85,23 +91,6 @@ interface UpdateRow {
   picture?: string;
   skipped: boolean;
 }
-
-// Which registry platform an update entity comes from is a far more reliable
-// signal than its entity_id: a mirrored second instance exposes entities named
-// exactly like the local ones (home_assistant_core_update_2), so matching on
-// "home_assistant_core" alone would render two indistinguishable core boxes.
-const PLATFORM_GROUPS: Record<string, UpdateGroup> = {
-  hacs: "hacs",
-  // HACS since Home Assistant 2026.11; the group keeps its name in the config.
-  marketplace: "hacs",
-  remote_homeassistant: "remote",
-};
-
-const CORE_PATTERNS: [RegExp, UpdateGroup][] = [
-  [/home_?assistant_core/, "core"],
-  [/operating_system/, "os"],
-  [/supervisor/, "supervisor"],
-];
 
 const GROUP_ICONS: Record<UpdateGroup, string> = {
   core: "mdi:home-assistant",
@@ -196,8 +185,16 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
    */
   private _lastRunning?: string;
 
+  private _unsubscribeRun?: () => void;
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    this._unsubscribeRun = updateRun.subscribe(() => this.requestUpdate());
+  }
+
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._unsubscribeRun?.();
     if (this._confirmTimer) window.clearTimeout(this._confirmTimer);
   }
 
@@ -211,6 +208,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       show_skipped: true,
       show_release_notes: true,
       require_confirm: true,
+      update_all: true,
       ...config,
     };
     this._loadPlatforms();
@@ -254,6 +252,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
 
   protected updated(): void {
     if (this.hass && !this._platformsRequested) this._loadPlatforms();
+    updateRun.watch(this.hass);
   }
 
   private get _language(): string {
@@ -265,20 +264,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   private _groupFor(entityId: string, st: HassEntity): UpdateGroup {
-    for (const [needle, group] of Object.entries(this._config?.type_patterns ?? {})) {
-      if (entityId.includes(needle)) return group;
-    }
-    const platform = this._platforms[entityId];
-    const mapped = platform ? PLATFORM_GROUPS[platform] : undefined;
-    if (mapped) return mapped;
-    if (platform === "hassio" || !platform) {
-      for (const [re, group] of CORE_PATTERNS) if (re.test(entityId)) return group;
-      if (platform === "hassio") return "addon";
-    }
-    // Everything else that isn't the supervisor or the Marketplace is device firmware —
-    // including integrations that never set device_class (e.g. tapo_control).
-    if (platform) return "firmware";
-    return st.attributes.device_class === "firmware" ? "firmware" : "other";
+    return updateGroup(this.hass, entityId, st, this._config?.type_patterns, this._platforms[entityId]);
   }
 
   private _groupOrder(): UpdateGroup[] {
@@ -384,6 +370,75 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
     void Promise.resolve(this.hass.callService("update", "install", {}, { entity_id: row.entity })).catch(() => undefined);
   }
 
+  // ---- update all --------------------------------------------------------
+
+  private _sheetRow(row: UpdateRow): UpdateSheetRow {
+    const st = this.hass?.states[row.entity];
+    const color = this._groupColor(row.group);
+    const bg = tintOn(this, color, undefined, TINT.container);
+    // `no_install_types` left at its default means "not by accident", which a
+    // tick is not; written into the config it means no.
+    const blocked = this._config?.no_install_types?.includes(row.group) || !canInstall(st);
+    return {
+      entity: row.entity,
+      name: row.name,
+      group: row.group,
+      groupLabel: this._groupLabel(row.group),
+      icon: GROUP_ICONS[row.group],
+      picture: row.picture,
+      from: row.installed,
+      to: row.latest,
+      percentage: row.percentage,
+      bg: iconWell(bg),
+      fg: tintInk(this, color, undefined, TINT.container, 3),
+      firmware: isFirmware(row.group, st),
+      backup: canBackup(st),
+      inProgress: row.inProgress,
+      locked: row.autoUpdate ? this._t("updates_auto_update") : blocked ? this._t("updates_readonly") : undefined,
+    };
+  }
+
+  private _openAll = (e: Event): void => {
+    e.stopPropagation();
+    this.renderRoot.querySelector<M3UpdatesSheet>("m3-updates-sheet")?.open(e.currentTarget as HTMLElement);
+  };
+
+  private _startAll = (rows: UpdateSheetRow[], backup: boolean): void => {
+    if (!this.hass) return;
+    const language = this._language;
+    updateRun.start(
+      this.hass,
+      rows,
+      new Set(backup ? rows.filter((r) => r.backup).map((r) => r.entity) : []),
+      isConnectionLost,
+      ({ done, failed, error }: RunResult) => {
+        if (failed.length || error !== undefined) {
+          showSnackbar({
+            title: localize("updates_all_failed_title", language).replace("{n}", String(failed.length)),
+            message: `${failed.join(", ")}${failed.length ? ". " : ""}${error !== undefined ? errorReason(error, language) : localize("updates_all_failed_hint", language)}`,
+            tone: "error",
+          });
+        } else if (done.length) {
+          showSnackbar({ message: localize("updates_all_finished", language).replace("{n}", String(done.length)) });
+        }
+      },
+    );
+  };
+
+  private _renderCountChip(pending: number) {
+    const run = updateRun.active;
+    if (!pending && !run) return nothing;
+    const done = run ? updateRun.items.filter((i) => updateRun.status(i.entity, this.hass) === "done").length : 0;
+    const content = html`<ha-icon icon=${run ? "mdi:progress-download" : "mdi:package-up"}></ha-icon>
+      <span>${run ? `${done}/${updateRun.items.length}` : pending}</span>`;
+    // Running a script is for administrators, like Home Assistant's own update page.
+    if (this._config?.update_all === false || !this.hass?.user?.is_admin) return html`<div class="count-chip">${content}</div>`;
+    const label = `${this._t("updates_all_title")} (${pending})`;
+    return html`<button class="count-chip tappable m3-target" title=${this._t("updates_all_title")} aria-label=${label} @click=${this._openAll}>
+      ${content}
+    </button>`;
+  }
+
   // HA's own more-info dialog renders release_summary and release_url, so the
   // version line just opens it rather than shipping a second changelog view.
   private _openReleaseNotes(entityId: string): void {
@@ -481,12 +536,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
     // Same header grammar as the other list cards: the card's own name on the
     // left with the status as subtitle, counters on the right.
     const backupChip = this._renderBackupChip();
-    const countChip = pending.length
-      ? html`<div class="count-chip">
-          <ha-icon icon="mdi:package-up"></ha-icon>
-          <span>${pending.length}</span>
-        </div>`
-      : nothing;
+    const countChip = this._renderCountChip(pending.length);
     const headerChips =
       backupChip === nothing && countChip === nothing
         ? undefined
@@ -617,6 +667,16 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
               `}
         </div>
       </ha-card>
+      ${this._config.update_all === false
+        ? nothing
+        : html`<m3-updates-sheet
+            .hass=${this.hass}
+            .language=${this._language}
+            .glass=${this._config.glass_background !== false}
+            .animated=${shouldAnimate(this._config.animation)}
+            .rows=${pending.map((r) => this._sheetRow(r))}
+            .onStart=${this._startAll}
+          ></m3-updates-sheet>`}
     `;
   }
 
@@ -872,6 +932,23 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         color: var(--upd-chip-fg, var(--m3p-icon-color));
         font-size: 13px;
         font-weight: 600;
+      }
+
+      button.count-chip {
+        border: none;
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: border-radius 200ms ${unsafeCSS(STANDARD_EASING)};
+      }
+
+      button.count-chip:active {
+        border-radius: 8px;
+      }
+
+      button.count-chip:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
       }
 
       .count-chip ha-icon {
