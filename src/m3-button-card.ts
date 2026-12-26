@@ -61,6 +61,7 @@ import { TapHoldGesture } from "./shared/gestures";
 import { handleAction } from "./shared/actions";
 import { SUPPORTS_CONTAINER_UNITS } from "./shared/css-support";
 import { SliderIntent, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
+import { pickEntity } from "./shared/stub-entity";
 
 const HOLD_DURATION_MS = 500;
 const DOUBLE_TAP_WINDOW_MS = 250;
@@ -121,7 +122,8 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public static getStubConfig(hass: HomeAssistant): M3ButtonCardConfig {
-    const entity = Object.keys(hass?.states ?? {})[0] ?? "";
+    const entity =
+      pickEntity(hass, { domains: ["light"] }) || pickEntity(hass, { domains: ["switch", "input_boolean", "fan"] });
     return {
       type: "custom:m3-button-card",
       entity,
@@ -685,8 +687,8 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
       ? iconWellsOff(this)
         ? foregroundColor(this, color)
         : inkOn(iconBgActive, this)
-      : foregroundOn(color, iconBgActive);
-    const iconInkInactive = foregroundOn(inactiveColor, iconBgInactive);
+      : foregroundOn(color, iconBgActive, 3, this);
+    const iconInkInactive = foregroundOn(inactiveColor, iconBgInactive, 3, this);
     const name =
       this._config.name ||
       entity?.attributes.friendly_name ||
@@ -927,6 +929,15 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
     /* Icon over text: one row's height cut both off. */
     :host([vertical]) {
       min-height: 112px;
+    }
+
+    /* Measured by its own box, so its content cannot give it a height in the
+       "Add card" dialog (shared/picker-tile.ts) either. */
+    :host([m3-picker]) ha-card {
+      height: 56px !important;
+    }
+    :host([m3-picker]) .card-inner {
+      height: 100% !important;
     }
 
     ha-card {

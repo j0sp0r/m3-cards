@@ -409,7 +409,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
             ${this._valueContent(row)}
           </div>`
         : html`
-            <div class="battery-value" style=${`color: ${foregroundOn(color, listRowSurface(this), 4.5)};`}>
+            <div class="battery-value" style=${`color: ${foregroundOn(color, listRowSurface(this), 4.5, this)};`}>
               ${this._valueContent(row)}
             </div>
           `,
@@ -503,10 +503,10 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
     const toggleBg = tintOn(this, BATTERY_COLOR_OK, undefined, TINT.low);
     const cssVars = buildCssVars({
       "bat-toggle-bg": toggleBg,
-      "bat-toggle-ink": foregroundOn(BATTERY_COLOR_OK, toggleBg, 4.5),
+      "bat-toggle-ink": foregroundOn(BATTERY_COLOR_OK, toggleBg, 4.5, this),
       // The critical chip's label and glyph on its 18 % tint.
       "bat-critical-fg": tintInk(this, BATTERY_COLOR_CRITICAL, undefined, TINT.container),
-      "m3p-icon-color": foregroundOn(headerColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(headerColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -683,7 +683,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       .empty-state {
         text-align: center;
         font-size: 13px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         padding: 16px 0;
         color: var(--m3p-secondary-text);
       }
@@ -837,10 +837,6 @@ windowWithCards.customCards.push({
   name: "M3 Battery Card",
   description:
     "Every battery level in one list, found automatically, coloured by threshold and sorted.",
-  // false: HA's "Add card" dialog builds a real, hass-wired element of every
-  // registered type just to draw its preview thumbnail. This card discovers
-  // its entities as soon as it sees a hass, so leaving the preview on runs a
-  // full-house scan for everyone who opens that dialog.
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

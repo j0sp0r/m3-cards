@@ -7,6 +7,9 @@ import { attachCardHaptics } from "./card-haptics";
 import { TRANSLATIONS_LOADED_EVENT } from "../localize";
 import { shouldAnimate, type AnimationMode } from "./animation";
 import { applyMotionScheme, syncStill } from "./motion";
+import { releaseCardPicker, syncCardPicker } from "./picker-tile";
+import { askLine, renderPlaceholder, type AskFor } from "./card-placeholder";
+import { syncSurface } from "./color-config";
 import { syncIconShape, themeIconShape, type IconShape } from "./icon-shape";
 
 // Jinja2 in a card's own config, for every card at once.
@@ -66,6 +69,11 @@ interface TemplatedCardHost {
 export interface TemplatedCardMixin {
   /** The config as the author wrote it, templates unrendered. */
   readonly rawConfig: unknown;
+  /**
+   * For `setConfig`, instead of throwing when the one thing a card is about is
+   * not chosen yet: the card shows what to pick until a config arrives.
+   */
+  askFor(what: AskFor): void;
 }
 
 export const TemplatedCard = <T extends Constructor<LitElement>>(
@@ -75,6 +83,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
     private readonly _templates = new ConfigTemplateResolver(() => this.requestUpdate());
     private _detachHaptics?: () => void;
     private _themeShape?: IconShape;
+    private _asking?: AskFor;
     private _shapeThemes?: unknown;
     // Translations from a user's own resource module may arrive after this card
     // has rendered in English (localize.ts). Nothing about the card changed, so
@@ -85,8 +94,15 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       return this._templates.rawConfig;
     }
 
+    public askFor(what: AskFor): void {
+      this._asking = what;
+      (this as unknown as TemplatedCardHost)._config = undefined;
+      this.requestUpdate();
+    }
+
     public connectedCallback(): void {
       super.connectedCallback();
+      syncCardPicker(this);
       // Home Assistant keeps view elements in a cache and re-inserts the same
       // card when you navigate back, and a reconnect changes no property — so
       // without this nothing would ask for the update that reopens the
@@ -113,6 +129,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       this._detachHaptics?.();
       this._detachHaptics = undefined;
       closeSheetOf(this);
+      releaseCardPicker(this);
       super.disconnectedCallback();
     }
 
@@ -149,8 +166,23 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       if (themes !== this._shapeThemes && this.isConnected) {
         this._shapeThemes = themes;
         this._themeShape = themeIconShape(this);
+        syncSurface(this);
       }
       syncIconShape(this, (_config as { icon_shape?: unknown } | undefined)?.icon_shape, this._themeShape);
+      if (this._asking && !_config) {
+        // The card's own render has nothing to work with; this one update
+        // draws the placeholder in its stead.
+        const own = this as unknown as { render?: () => unknown };
+        const what = this._asking;
+        own.render = () => renderPlaceholder(this, askLine(what, hass?.locale?.language ?? hass?.language));
+        try {
+          super.update(changed);
+        } finally {
+          delete own.render;
+        }
+        return;
+      }
+      this._asking = undefined;
       super.update(changed);
     }
 

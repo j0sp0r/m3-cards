@@ -146,6 +146,7 @@ import { infoChipStyles, renderInfoChips } from "./shared/info-chips";
 import { TemplatedCard } from "./shared/templated-card";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { openEntityDetail } from "./shared/entity-detail";
+import { hasClass, pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-APPLIANCE-CARD %c v${CARD_VERSION} `,
@@ -310,17 +311,14 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
   }
 
   public static getStubConfig(hass: HomeAssistant): M3ApplianceCardConfig {
-    const sensors = Object.keys(hass?.states ?? {}).filter((eid) => eid.startsWith("sensor."));
-    const guess =
-      sensors.find((eid) => /washer|washing|dryer|dishwasher|oven|waschmaschine|trockner/.test(eid)) ??
-      sensors[0] ??
-      "";
-    return {
-      type: "custom:m3-appliance-card",
-      entity: guess,
-      glass_background: true,
-      accent_color: NEW_CARD_ACCENT,
-    };
+    const entity = pickEntity(hass, {
+      domains: ["sensor"],
+      test: (st, id) =>
+        !st.attributes?.unit_of_measurement &&
+        /washer|washing|dryer|dishwasher|oven|waschmaschine|trockner|sp(ue|ü|u)lmaschine|backofen/i.test(id),
+      prefer: [(_st, id) => /machine_state|operation_state|status|state|zustand|vorgang/i.test(id), hasClass("enum")],
+    });
+    return { type: "custom:m3-appliance-card", entity, glass_background: true, accent_color: NEW_CARD_ACCENT };
   }
 
   public setConfig(config: M3ApplianceCardConfig): void {
@@ -818,7 +816,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       // re-styled — one fewer place for this card to drift from its siblings.
       "m3p-icon-bg": iconBg,
       "m3a-pill-bg": tintOn(this, accent, cfg.accent_opacity, STATUS_PILL_TINT),
-      "m3a-pill-ink": foregroundOn(accent, tintOn(this, accent, cfg.accent_opacity, STATUS_PILL_TINT), 3, this),
+      "m3a-pill-ink": foregroundOn(accent, tintOn(this, accent, cfg.accent_opacity, STATUS_PILL_TINT), 4.5, this),
       "m3p-icon-color": foregroundOn(accent, iconBg, 3, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -1692,7 +1690,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
 
     .reading-caption {
       font-size: ${APPLIANCE_CAPTION_SIZE}px;
-      opacity: 0.5;
+      opacity: max(0.5, var(--m3-quiet-min, 0));
       color: var(--m3p-secondary-text);
     }
 
@@ -1827,7 +1825,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       gap: 6px;
       min-width: 0;
       font-size: ${APPLIANCE_LABEL_SIZE}px;
-      opacity: 0.5;
+      opacity: max(0.5, var(--m3-quiet-min, 0));
       color: var(--m3p-secondary-text);
       overflow: hidden;
       text-overflow: ellipsis;

@@ -79,6 +79,7 @@ import { fetchValueHoursAgo } from "./shared/ha-statistics";
 import { hassChangeMatters } from "./shared/should-update";
 import { findStateRule, numericState } from "./shared/state-rules";
 import { TemplatedCard } from "./shared/templated-card";
+import { hasClass, pickEntity } from "./shared/stub-entity";
 
 const EASING = unsafeCSS(STANDARD_EASING);
 
@@ -188,12 +189,14 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public static getStubConfig(hass: HomeAssistant): M3StatusCardConfig {
-    const entity =
-      Object.keys(hass?.states ?? {}).find((eid) => eid.startsWith("sensor.")) ?? "";
+    const items = ["temperature", "humidity", "power"]
+      .map((c) => pickEntity(hass, { domains: ["sensor"], test: hasClass(c) }))
+      .filter(Boolean)
+      .map((entity) => ({ entity }));
     return {
       type: "custom:m3-status-card",
       layout: "auto",
-      items: entity ? [{ entity }] : [],
+      items,
       glass_background: true,
       accent_color: NEW_CARD_ACCENT,
     };
@@ -211,7 +214,8 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
       glass_background: true,
       animation: "auto",
       ...config,
-      items,
+      // A row the editor has just added has no entity yet.
+      items: items.filter((i) => typeof i === "string" || (i as { entity?: string }).entity !== ""),
     };
   }
 
@@ -798,7 +802,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .empty {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
@@ -832,7 +836,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
       .hero-label {
         font-size: ${STATUS_HERO_LABEL_SIZE}px;
         font-weight: 600;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-text, var(--primary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;
@@ -887,7 +891,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
       .hero-unit {
         flex-shrink: 0;
         font-weight: 700;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         letter-spacing: 0;
       }
 
@@ -902,7 +906,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .hero-secondary {
         font-size: ${STATUS_SECONDARY_SIZE}px;
-        opacity: 0.4;
+        opacity: max(0.4, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;
@@ -933,7 +937,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .trend-caption {
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;
@@ -987,7 +991,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
         font-size: ${STATUS_TILE_LABEL_SIZE}px;
         font-weight: 600;
         letter-spacing: 0.2px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;

@@ -38,7 +38,7 @@ import {
 } from "./const";
 import { ShowMoreMotion } from "./shared/show-more";
 import { ArmGuard } from "./shared/arm-guard";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import {
   buildCssVars,
@@ -69,6 +69,7 @@ import {
   type LockPhase,
 } from "./shared/lock";
 import { errorReason, isConnectionLost } from "./shared/error-text";
+import { pickEntity } from "./shared/stub-entity";
 
 const EASING = unsafeCSS(STANDARD_EASING);
 
@@ -137,13 +138,12 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   public static getStubConfig(hass: HomeAssistant): M3LockCardConfig {
-    const entity = Object.keys(hass?.states ?? {}).find((e) => e.startsWith("lock.")) ?? "";
-    return { type: "custom:m3-lock-card", entity };
+    return { type: "custom:m3-lock-card", entity: pickEntity(hass, { domains: ["lock"] }) };
   }
 
   public setConfig(config: M3LockCardConfig): void {
     if (!config?.entity && !config?.entities?.length) {
-      throw new Error("m3-lock-card: " + localizeConfigError("config_either_field_required", this.hass).replace("{field}", "entity").replace("{other}", "entities"));
+      return this.askFor("entity");
     }
     this._config = { glass_background: true, animation: "auto", ...config };
   }
@@ -671,7 +671,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
       .subtitle {
         font-size: 12px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;

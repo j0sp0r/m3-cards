@@ -254,7 +254,7 @@ export const levelSliderStyles = css`
   .level-name {
     font-size: 11px;
     font-weight: 600;
-    opacity: 0.55;
+    opacity: max(0.55, var(--m3-quiet-min, 0));
   }
 
   /* The whole point of the slider: the current step gets real type, instead of

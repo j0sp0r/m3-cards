@@ -584,15 +584,15 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     const iconWell = tintOn(this, colors.ok, undefined, TINT.container);
     const overdueChip = tintOn(this, colors.overdue, undefined, TINT.container);
     const cssVars = buildCssVars({
-      "m3p-icon-color": foregroundOn(colors.ok, iconWell),
+      "m3p-icon-color": foregroundOn(colors.ok, iconWell, 3, this),
       "m3p-icon-bg": iconWell,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "pl-sub": thirsty.length ? foregroundColor(this, accent) : secondaryTextColorCss ?? "var(--secondary-text-color)",
       "pl-chip-bg": overdueChip,
-      "pl-chip-fg": foregroundOn(colors.overdue, overdueChip, 4.5),
+      "pl-chip-fg": foregroundOn(colors.overdue, overdueChip, 4.5, this),
       "pl-valve-bg": tintOn(this, colors.wet, undefined, TINT.container),
-      "pl-valve-fg": foregroundOn(colors.wet, tintOn(this, colors.wet, undefined, TINT.container), 4.5),
+      "pl-valve-fg": foregroundOn(colors.wet, tintOn(this, colors.wet, undefined, TINT.container), 4.5, this),
       "pl-valve-on": fillColor(this, colors.wet),
       "pl-valve-on-fg": inkOn(fillColor(this, colors.wet)),
     });
@@ -712,7 +712,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     };
     const chipFill = fillColor(this, color);
     const chipTint = tintOn(this, color, undefined, TINT.container);
-    const chipStyle = worst === "overdue" ? `background: ${chipFill}; color: ${inkOn(chipFill)};` : `background: ${chipTint}; color: ${foregroundOn(color, chipTint, 4.5)};`;
+    const chipStyle = worst === "overdue" ? `background: ${chipFill}; color: ${inkOn(chipFill)};` : `background: ${chipTint}; color: ${foregroundOn(color, chipTint, 4.5, this)};`;
     const cardTint = worst === "ok" ? c.cardBackgroundCss : tintOn(this, color, undefined, worst === "overdue" ? 14 : 10);
     const wells = (n: number) =>
       html`<span class="wells">${(c.thirsty.length ? c.thirsty : c.rows).slice(0, n).map((r) => this._well(r, c.colors, layout === "pill" ? 34 : 40, true))}</span>`;
@@ -1246,6 +1246,6 @@ windowWithCards.customCards.push({
   type: "m3-plant-card",
   name: "M3 Plant Card",
   description: "Plants and their soil moisture: the thirstiest on top, how long they have been dry, and a valve to water them.",
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

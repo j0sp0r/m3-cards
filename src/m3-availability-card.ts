@@ -762,7 +762,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
       }
       .subtitle {
         font-size: 12px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--av-secondary, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;

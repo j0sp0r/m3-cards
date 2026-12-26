@@ -2,7 +2,7 @@ import { FitRow } from "./shared/chart-fit";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
-import { foldNumber, foldReading } from "./shared/folded-row";
+import { powerPill, foldNumber, foldReading } from "./shared/folded-row";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -39,12 +39,12 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, tintInk, foregroundOn , foregroundVars, tintBackground } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn , foregroundVars, tintBackground } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { activateOnKey, clickOnKey } from "./shared/a11y";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate } from "./shared/animation";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from "./shared/confirm-dialog";
 import { syncDialogOpenState } from "./shared/popup-card";
@@ -52,6 +52,7 @@ import { decimalSeparator, formatNumber, parseDecimal } from "./shared/formattin
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { errorReason } from "./shared/error-text";
+import { hasClass, pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-COUNTER-CARD %c v${CARD_VERSION} `,
@@ -94,13 +95,12 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public static getStubConfig(hass: HomeAssistant): M3CounterCardConfig {
-    const entities = Object.keys(hass?.states ?? {}).filter((eid) =>
-      eid.startsWith("sensor."),
-    );
-    const entity =
-      entities.find((eid) => /zahler|zaehler|counter|total/.test(eid)) ??
-      entities[0] ??
-      "";
+    const entity = pickEntity(hass, {
+      domains: ["sensor"],
+      test: (st) =>
+        hasClass("energy", "gas", "water")(st) && String(st.attributes?.state_class ?? "").startsWith("total"),
+      prefer: [(_st, id) => /z(ae|ä|a)hler|counter|meter|total/i.test(id)],
+    });
     return {
       type: "custom:m3-counter-card",
       entity,
@@ -121,7 +121,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
   public setConfig(config: M3CounterCardConfig): void {
     this._fold.configure(config, foldKey(config));
     if (!config.entity) {
-      throw new Error("m3-counter-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
+      return this.askFor("sensor");
     }
     this._config = {
       glass_background: true,
@@ -539,7 +539,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
     // measured against the well.
     const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.container);
     const cssVars = buildCssVars({
-      "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(accentColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -557,7 +557,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
 
     const folded = this._fold.folded;
     const foldedReading = showPowerChip
-      ? foldReading(this._formatNumber(powerValue, 0), "W")
+      ? powerPill(this, this._powerChipColor(powerValue), `${this._formatNumber(powerValue, 0)} W`, this._config.power_chip_opacity)
       : unavailable
         ? undefined
         : foldReading(foldNumber(rawValue, this._language), unit);
@@ -583,15 +583,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
                 ? html`
                     <div class="header-right">
                       ${showPowerChip
-                        ? html`
-                            <div
-                              class="power-chip"
-                              style=${`color: ${tintInk(this, this._powerChipColor(powerValue), this._config.power_chip_opacity, TINT.container)}; background: ${tintOn(this, this._powerChipColor(powerValue), this._config.power_chip_opacity, TINT.container)};`}
-                            >
-                              <ha-icon icon="mdi:lightning-bolt"></ha-icon>
-                              <span>${this._formatNumber(powerValue, 0)} W</span>
-                            </div>
-                          `
+                        ? powerPill(this, this._powerChipColor(powerValue), `${this._formatNumber(powerValue, 0)} W`, this._config.power_chip_opacity)
                         : nothing}
                       ${this._renderAdjustButton()}
                     </div>
@@ -681,22 +673,6 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
     glassCardStyles,
     cardHeaderStyles,
     css`
-      .power-chip {
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        height: 28px;
-        padding: 0 10px;
-        border-radius: 14px;
-        font-size: 13px;
-        font-weight: 600;
-      }
-
-      .power-chip ha-icon {
-        --mdc-icon-size: 14px;
-      }
-
       .digit-row {
         display: flex;
         align-items: flex-end;
@@ -801,14 +777,14 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         align-self: center;
         font-size: 14px;
         font-weight: 500;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
 
       .ticker {
         text-align: center;
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -894,7 +870,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
       .adjust-caution {
         font-size: 11px;
         line-height: 1.35;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 

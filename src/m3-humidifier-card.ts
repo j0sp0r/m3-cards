@@ -70,11 +70,12 @@ import { shouldAnimate, isReducedMotion, STANDARD_EASING } from "./shared/animat
 import { activateOnKey } from "./shared/a11y";
 import { DragThrottle } from "./shared/drag-throttle";
 import { buildWavePath, lerpStep } from "./shared/wave";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { HUMIDIFIER_ACTION_KEYS, readHumidifier, setHumidityTarget, type HumidifierReading } from "./shared/humidifier";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
+import { pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-HUMIDIFIER-CARD %c v${CARD_VERSION} `,
@@ -154,11 +155,9 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
   );
 
   public static getStubConfig(hass: HomeAssistant): M3HumidifierCardConfig {
-    const states = hass?.states ?? {};
-    const humidifier = Object.keys(states).find((e) => e.startsWith("humidifier."));
     return {
       type: "custom:m3-humidifier-card",
-      entity: humidifier ?? "",
+      entity: pickEntity(hass, { domains: ["humidifier"] }),
       glass_background: true,
     };
   }
@@ -169,7 +168,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
   private _fold = new CardFold(this, "m3-humidifier-folded");
 
   public setConfig(config: M3HumidifierCardConfig): void {
-    if (!config?.entity) throw new Error(localizeConfigError("config_entity_required", this.hass));
+    if (!config?.entity) return this.askFor("entity");
     this._config = {
       glass_background: true,
       animation: "auto",
@@ -1202,7 +1201,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
 
     .reading-caption {
       font-size: ${HUMIDIFIER_CAPTION_SIZE}px;
-      opacity: 0.5;
+      opacity: max(0.5, var(--m3-quiet-min, 0));
       color: var(--m3h-secondary);
     }
 
@@ -1221,7 +1220,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
 
     .block-label {
       font-size: ${HUMIDIFIER_LABEL_SIZE}px;
-      opacity: 0.5;
+      opacity: max(0.5, var(--m3-quiet-min, 0));
       color: var(--m3h-secondary);
     }
 

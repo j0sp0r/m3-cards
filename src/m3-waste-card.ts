@@ -118,7 +118,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   public static getStubConfig(hass: HomeAssistant): M3WasteCardConfig {
-    const sensors = Object.keys(hass.states).filter(
+    const sensors = Object.keys(hass?.states ?? {}).filter(
       (id) =>
         id.startsWith("sensor.") &&
         /waste|abfall|m(ü|ue)ll|tonne|collection|abfuhr/i.test(id) &&
@@ -707,7 +707,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       urgency === "today"
         ? `background: ${accent}; color: ${inkOn(accent, this)};`
         : urgency === "tomorrow"
-          ? `background: ${tintOn(this, accent, undefined, TINT.strong)}; color: ${foregroundOn(accent, tintOn(this, accent, undefined, TINT.strong), 4.5)};`
+          ? `background: ${tintOn(this, accent, undefined, TINT.strong)}; color: ${foregroundOn(accent, tintOn(this, accent, undefined, TINT.strong), 4.5, this)};`
           : "";
     // Several bins on one day: a tap asks which one rather than opening the
     // first and leaving the others out of reach.
@@ -857,8 +857,8 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       isNext ? TINT.subtle : TINT.faint,
     );
     const iconBgCss = tintOn(this, unknown ? "var(--primary-text-color)" : s.color, undefined, TINT.low);
-    const rowInkCss = unknown ? "var(--m3p-secondary-text)" : foregroundOn(s.color, rowBgCss, 4.5);
-    const iconInkCss = unknown ? "var(--m3p-secondary-text)" : foregroundOn(s.color, iconBgCss);
+    const rowInkCss = unknown ? "var(--m3p-secondary-text)" : foregroundOn(s.color, rowBgCss, 4.5, this);
+    const iconInkCss = unknown ? "var(--m3p-secondary-text)" : foregroundOn(s.color, iconBgCss, 3, this);
     return html`
       <div
         class="waste-row ${isNext ? "next" : ""} ${unknown ? "unknown" : ""}"
@@ -1024,7 +1024,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .tl-label {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
       .tl-track {
@@ -1052,7 +1052,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         justify-content: space-between;
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -1100,7 +1100,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .row-sub {
         font-size: 11px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
       .row-days {

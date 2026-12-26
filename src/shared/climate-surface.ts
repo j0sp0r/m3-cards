@@ -65,7 +65,7 @@ export function resolveSetpointSurface(
   const bg = tintOn(host, modeColor, opacity, defaultPercent);
   return {
     bg,
-    ink: foregroundOn(modeColor, bg, inkTarget),
+    ink: foregroundOn(modeColor, bg, inkTarget, host),
     line: tintOn(host, modeColor, undefined, linePercent),
   };
 }
@@ -144,7 +144,7 @@ export const heroTempStyles = css`
     font-weight: 400;
     letter-spacing: 0.01em;
     color: var(--primary-text-color);
-    opacity: 0.55;
+    opacity: max(0.55, var(--m3-quiet-min, 0));
   }
 
   .hero-hum ha-icon {
@@ -239,6 +239,6 @@ export const heroTempStyles = css`
     font-weight: ${unsafeCSS(HERO_TEMP_UNIT_WEIGHT)};
     letter-spacing: 0;
     color: var(--primary-text-color);
-    opacity: 0.45;
+    opacity: max(0.45, var(--m3-quiet-min, 0));
   }
 `;

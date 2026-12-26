@@ -836,14 +836,14 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .main-label {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
       .main-breakdown {
         margin-top: 2px;
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         font-variant-numeric: tabular-nums;
       }
@@ -953,7 +953,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
         display: flex;
         justify-content: space-between;
         font-size: 11px;
-        opacity: 0.4;
+        opacity: max(0.4, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -1035,7 +1035,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .nav-label {
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -1085,7 +1085,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .tariff-label {
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -1098,7 +1098,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
       .empty-state {
         text-align: center;
         font-size: 13px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         padding: 8px 0;
         color: var(--m3p-secondary-text);
       }

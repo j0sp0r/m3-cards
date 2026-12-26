@@ -1,4 +1,4 @@
-import { localizeConfigError } from "./localize";
+import { localize, localizeConfigError } from "./localize";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -15,6 +15,7 @@ import { resolveThemeColor } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { GroupChildrenController } from "./shared/group-children";
 import { TemplatedCard } from "./shared/templated-card";
+import { pickEntities } from "./shared/stub-entity";
 
 // Wraps arbitrary Lovelace cards in one shared frame instead of each keeping
 // its own. The frame suppression itself lives in shared/glass-card.ts (a
@@ -42,18 +43,22 @@ export class M3GroupCard extends TemplatedCard(LitElement) implements LovelaceCa
     return document.createElement("m3-group-card-editor") as unknown as LovelaceCardEditor;
   }
 
-  public static getStubConfig(): M3GroupCardConfig {
+  public static getStubConfig(hass?: HomeAssistant): M3GroupCardConfig {
+    // An empty frame shows nobody what a group is.
+    const lights = pickEntities(hass, { domains: ["light", "switch"], prefer: [(_st, id) => id.startsWith("light.")], count: 2 });
     return {
       type: "custom:m3-group-card",
-      cards: [],
+      cards: [
+        { type: "custom:m3-heading-card", title: localize("heading_default_title", hass?.locale?.language ?? hass?.language) },
+        ...lights.map((entity) => ({ type: "custom:m3-button-card", entity, show_state: true }))],
     };
   }
 
   public setConfig(config: M3GroupCardConfig): void {
-    if (!config || !Array.isArray(config.cards)) {
+    if (!config || (config.cards !== undefined && !Array.isArray(config.cards))) {
       throw new Error("m3-group-card: " + localizeConfigError("config_field_list", this.hass).replace("{field}", "cards") + ".");
     }
-    this._config = { glass_background: true, ...config };
+    this._config = { glass_background: true, ...config, cards: config.cards ?? [] };
   }
 
   protected updated(changed: PropertyValues): void {
@@ -103,7 +108,11 @@ export class M3GroupCard extends TemplatedCard(LitElement) implements LovelaceCa
           class="card-inner ${glassCardClass(this._config.glass_background)}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          <div class="group-children" style=${`gap: ${gap}px;${grid}`}>${this._children}</div>
+          <div class="group-children" style=${`gap: ${gap}px;${grid}`}>
+            ${this._config.cards.length
+              ? this._children
+              : html`<div class="group-empty">${localize("group_empty", this.hass.locale?.language ?? this.hass.language)}</div>`}
+          </div>
         </div>
       </ha-card>
     `;
@@ -114,6 +123,12 @@ export class M3GroupCard extends TemplatedCard(LitElement) implements LovelaceCa
     css`
       .card-inner {
         padding: 0;
+      }
+
+      .group-empty {
+        padding: 4px;
+        font-size: 13px;
+        color: var(--secondary-text-color);
       }
 
       .group-children {

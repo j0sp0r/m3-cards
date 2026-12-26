@@ -75,11 +75,12 @@ import {
 import { energySeries, stackUnit, liveSeriesValue } from "./shared/energy-stack";
 import { getSolarEntities, fetchSolarForecast } from "./shared/ha-energy";
 import { shouldAnimate } from "./shared/animation";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
+import { hasClass, pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-ENERGY-CARD %c v${CARD_VERSION} `,
@@ -172,20 +173,13 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public static getStubConfig(hass: HomeAssistant): M3EnergyCardConfig {
-    const entities = Object.keys(hass?.states ?? {}).filter(
-      (eid) => eid.startsWith("sensor."),
-    );
-    const preferred = entities.find((eid) => {
-      const st = hass.states[eid];
-      const deviceClass = st?.attributes?.device_class;
-      return (
-        deviceClass === "energy" &&
-        (/solar/.test(eid) || /daily/.test(eid))
-      );
-    });
     return {
       type: "custom:m3-energy-card",
-      entity: preferred ?? entities[0] ?? "",
+      entity: pickEntity(hass, {
+        domains: ["sensor"],
+        test: hasClass("energy"),
+        prefer: [(_st, id) => /solar|daily/.test(id)],
+      }),
       glass_background: true,
       accent_color: NEW_CARD_ACCENT,
     };
@@ -196,7 +190,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
     const mode = config.mode ?? "consumption";
     const usesEnergyDashboard = mode === "solar" && config.source === "energy";
     if (!config.entity && !usesEnergyDashboard && !energySeries(config).length) {
-      throw new Error(localizeConfigError("config_energy_required", this.hass));
+      return this.askFor("sensor");
     }
     this._config = {
       glass_background: true,
@@ -1113,7 +1107,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
     const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.container);
     const cssVars = buildCssVars({
       "m3p-accent": accentColor,
-      "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(accentColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -1436,7 +1430,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .current-unit {
         font-size: 11px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -1452,7 +1446,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         text-align: center;
         font-size: 11px;
         color: var(--m3p-text);
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -1691,7 +1685,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         flex: 1;
         text-align: center;
         font-size: 11px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         white-space: nowrap;
         min-width: 0;

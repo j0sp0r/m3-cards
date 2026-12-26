@@ -63,6 +63,7 @@ import {
   type ReminderState,
 } from "./shared/vacuum-reminders";
 import { openEntityDetail } from "./shared/entity-detail";
+import { pickEntity } from "./shared/stub-entity";
 
 /**
  * The other half of the vacuum pair: what is wearing out, what the dock can be
@@ -106,12 +107,12 @@ export class M3VacuumMaintenanceCard
   }
 
   public static getStubConfig(hass: HomeAssistant): M3VacuumMaintenanceCardConfig {
-    const entity = Object.keys(hass.states).find((e) => e.startsWith("vacuum."));
-    return { type: "custom:m3-vacuum-maintenance-card", entity: entity ?? "" };
+    const entity = pickEntity(hass, { domains: ["vacuum"] });
+    return { type: "custom:m3-vacuum-maintenance-card", entity };
   }
 
   public setConfig(config: M3VacuumMaintenanceCardConfig): void {
-    if (!config.entity) throw new Error("m3-vacuum-maintenance-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
+    if (!config.entity) return this.askFor("entity");
     if (!config.entity.startsWith("vacuum.")) {
       throw new Error("m3-vacuum-maintenance-card: " + localizeConfigError("config_vacuum_entity_required", this.hass));
     }
@@ -905,7 +906,7 @@ export class M3VacuumMaintenanceCard
       .block-label {
         font-size: 11px;
         font-weight: 600;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         margin-bottom: -4px;
       }
 
@@ -988,13 +989,13 @@ export class M3VacuumMaintenanceCard
       .stat-unit {
         font-size: 11px;
         font-weight: 600;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         margin-left: 2px;
       }
 
       .stat-label {
         font-size: ${unsafeCSS(VACUUM_STAT_LABEL_SIZE)}px;
-        opacity: 0.45;
+        opacity: max(0.45, var(--m3-quiet-min, 0));
       }
 
       .settings {

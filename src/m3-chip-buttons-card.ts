@@ -23,6 +23,7 @@ import {
 } from "./shared/chip-buttons";
 import { TapHoldGesture } from "./shared/gestures";
 import { TemplatedCard } from "./shared/templated-card";
+import { pickEntities } from "./shared/stub-entity";
 
 console.info(
   `%c M3-CHIP-BUTTONS-CARD %c v${CARD_VERSION} `,
@@ -50,10 +51,11 @@ export class M3ChipButtonsCard extends TemplatedCard(LitElement) implements Love
     ) as unknown as LovelaceCardEditor;
   }
 
-  public static getStubConfig(): M3ChipButtonsCardConfig {
+  public static getStubConfig(hass?: HomeAssistant): M3ChipButtonsCardConfig {
+    const found = pickEntities(hass, { domains: ["light", "switch", "input_boolean"], prefer: [(_st, id) => id.startsWith("light.")], count: 3 });
     return {
       type: "custom:m3-chip-buttons-card",
-      buttons: [{}],
+      buttons: found.length ? found.map((entity) => ({ entity })) : [{}],
     };
   }
 

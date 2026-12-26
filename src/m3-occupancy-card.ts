@@ -587,7 +587,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
 
       .empty {
         font-size: 12px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3o-secondary-text);
         padding: 8px 2px;
       }
@@ -630,7 +630,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
 
       .header-sub {
         font-size: 12px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3o-secondary-text);
       }
 
@@ -844,7 +844,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
         display: flex;
         justify-content: space-between;
         font-size: 11px;
-        opacity: 0.35;
+        opacity: max(0.35, var(--m3-quiet-min, 0));
         color: var(--m3o-secondary-text);
         padding: 0 ${OCCUPANCY_ROW_PADDING_X}px;
       }
@@ -933,10 +933,6 @@ windowWithCards.customCards.push({
   name: "M3 Occupancy Card",
   description:
     "Room occupancy from presence and motion sensors: state, duration and activity per room.",
-  // false: HA's "Add card" dialog builds a real, hass-wired element of every
-  // registered type just to draw its preview thumbnail. This card discovers
-  // its entities as soon as it sees a hass, so leaving the preview on runs a
-  // full-house scan for everyone who opens that dialog.
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

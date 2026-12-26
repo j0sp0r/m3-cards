@@ -80,11 +80,11 @@ describe("resolveSetpointSurface", () => {
     const gegen = (css: string) =>
       contrastRatio(parseColor(css)!, parseColor(wash)!);
 
-    expect(gegen(foregroundOn(HEAT, wash, SETPOINT_INK_TARGET))).toBeLessThan(
+    expect(gegen(foregroundOn(HEAT, wash, SETPOINT_INK_TARGET, undefined))).toBeLessThan(
       MODE_PILL_INK_TARGET,
     );
     expect(
-      gegen(foregroundOn(HEAT, wash, MODE_PILL_INK_TARGET)),
+      gegen(foregroundOn(HEAT, wash, MODE_PILL_INK_TARGET, undefined)),
     ).toBeGreaterThanOrEqual(MODE_PILL_INK_TARGET);
   });
 

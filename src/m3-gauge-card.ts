@@ -38,7 +38,7 @@ import { formatNumber } from "./shared/formatting";
 import { TemplatedCard } from "./shared/templated-card";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
-import { foldNumber, foldReading } from "./shared/folded-row";
+import { isPower, powerPill, foldNumber, foldReading } from "./shared/folded-row";
 import { isReducedMotion } from "./shared/animation";
 import {
   angleOf,
@@ -333,7 +333,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
     // measured against the well.
     const iconWellCss = tintOn(this, segmentAColor, this._config.segment_a_opacity, TINT.container);
     const cssVars = buildCssVars({
-      "m3p-icon-color": foregroundOn(segmentAColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(segmentAColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -358,7 +358,11 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
             icon,
             name,
             subtitle: folded ? netLabel : subtitle,
-            right: this._fold.right(folded ? foldReading(foldNumber(Math.abs(net), this._language), unit) : undefined, name),
+            right: this._fold.right(folded
+              ? isPower(unit)
+                ? powerPill(this, segmentAColor, `${foldNumber(Math.abs(net), this._language)} ${unit}`)
+                : foldReading(foldNumber(Math.abs(net), this._language), unit)
+              : undefined, name),
           })}
           ${this._fold.folded
             ? nothing
@@ -464,7 +468,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
     const iconWell = tintOn(this, headColor, undefined, TINT.container);
     const pillBg = tintOn(this, headColor, undefined, TINT.container);
     const cssVars = buildCssVars({
-      "m3p-icon-color": foregroundOn(headColor, iconWell),
+      "m3p-icon-color": foregroundOn(headColor, iconWell, 3, this),
       "m3p-icon-bg": iconWell,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -507,12 +511,16 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
           <div class="needle-head">
             ${renderCardHeader({ icon, name, subtitle: cfg.subtitle || "" })}
             ${current?.label
-              ? html`<div class="range-pill" style=${`background: ${pillBg}; color: ${foregroundOn(headColor, pillBg, 4.5)};`}>${current.label}</div>`
+              ? html`<div class="range-pill" style=${`background: ${pillBg}; color: ${foregroundOn(headColor, pillBg, 4.5, this)};`}>${current.label}</div>`
               : !available
                 ? html`<div class="range-pill neutral">–</div>`
                 : nothing}
             ${this._fold.right(
-              this._fold.folded && available ? foldReading(valueText, cfg.show_unit !== false ? unit : "") : undefined,
+              this._fold.folded && available
+                ? isPower(unit)
+                  ? powerPill(this, headColor, `${valueText} ${unit}`)
+                  : foldReading(valueText, cfg.show_unit !== false ? unit : "")
+                : undefined,
               name,
             ) ?? nothing}
           </div>
@@ -661,13 +669,13 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
         font-size: clamp(10px, 5.8cqi, 12px);
         line-height: 1.15;
         max-width: 66cqi;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
       .no-data {
         font-size: 13px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 

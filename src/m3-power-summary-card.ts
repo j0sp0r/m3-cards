@@ -41,7 +41,7 @@ import { resolveThemeColor, buildCssVars, resolveCommonColors, tintInk, tintOn, 
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { activateOnKey } from "./shared/a11y";
 import { shouldAnimate } from "./shared/animation";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -49,8 +49,9 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { runHaAction, navigateTo, isActionable } from "./shared/actions";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
-import { foldLine, foldMark, foldReading } from "./shared/folded-row";
+import { powerPill, foldLine, foldMark } from "./shared/folded-row";
 import { iconWell } from "./shared/icon-well";
+import { hasClass, pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-POWER-SUMMARY-CARD %c v${CARD_VERSION} `,
@@ -86,12 +87,13 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
   }
 
   public static getStubConfig(hass: HomeAssistant): M3PowerSummaryCardConfig {
-    const powerEntity = Object.values(hass?.states ?? {}).find(
-      (s) => s.entity_id.startsWith("sensor.") && s.attributes.device_class === "power",
-    )?.entity_id;
     return {
       type: "custom:m3-power-summary-card",
-      grid_entity: powerEntity ?? "",
+      grid_entity: pickEntity(hass, {
+        domains: ["sensor"],
+        test: hasClass("power"),
+        prefer: [(_st, id) => /grid|netz|total|gesamt|main|haus/i.test(id)],
+      }),
       glass_background: true,
     };
   }
@@ -102,7 +104,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
   public setConfig(config: M3PowerSummaryCardConfig): void {
     this._fold.configure(config, foldKey(config) || String(config.grid_entity ?? ""));
     if (!config.grid_entity) {
-      throw new Error("m3-power-summary-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "grid_entity"));
+      return this.askFor("sensor");
     }
     this._config = {
       glass_background: true,
@@ -440,7 +442,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
                 ),
                 onClick: this._onTap,
                 mark: gridUnavailable ? foldMark(this, "off") : undefined,
-                right: this._fold.right(gridUnavailable ? undefined : foldReading(displayed.number, displayed.unit), mainLabel),
+                right: this._fold.right(gridUnavailable ? undefined : powerPill(this, mainColor, `${displayed.number} ${displayed.unit}`), mainLabel),
               })
             : html`<div
             class="main-row m3-no-state ${gridUnavailable ? "unavailable" : ""}"
@@ -644,12 +646,12 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
         @click=${this._moreInfo(metric.entity)}
         @keydown=${activateOnKey(this._moreInfo(metric.entity))}
       >
-        <div class="metric-icon" style=${`background: ${iconWell(iconBg)}; color: ${foregroundOn(iconColor, iconBg)};`}>
+        <div class="metric-icon" style=${`background: ${iconWell(iconBg)}; color: ${foregroundOn(iconColor, iconBg, 3, this)};`}>
           <ha-icon icon=${icon}></ha-icon>
         </div>
-        <div class="metric-value" style=${`color: ${unavailable ? "var(--m3p-secondary-text)" : foregroundColor(this, color)};`}>
+        <div class="metric-value" style=${`color: ${unavailable ? "var(--m3p-secondary-text)" : foregroundOn(color, bg, 4.5, this)};`}>
           ${unavailable ? "–" : formatted.number}
-          <span class="metric-unit" style=${`color: ${unavailable ? "var(--m3p-secondary-text)" : foregroundOn(color, bg, 4.5)};`}>${unavailable ? "" : formatted.unit}</span>
+          <span class="metric-unit" style=${`color: ${unavailable ? "var(--m3p-secondary-text)" : foregroundOn(color, bg, 4.5, this)};`}>${unavailable ? "" : formatted.unit}</span>
         </div>
         <div class="metric-name">${name}</div>
       </div>
@@ -759,7 +761,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
 
       .main-label {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -893,7 +895,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
       .metric-name {
         margin-top: 2px;
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;

@@ -27,7 +27,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { buildWavePath } from "./shared/wave";
 import { resolveCommonColors, tintOn, foregroundOn, tintBackground, resolveThemeColor, tintInk } from "./shared/color-config";
@@ -35,6 +35,7 @@ import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/g
 import { TemplatedCard } from "./shared/templated-card";
 import { remainingMinutes } from "./shared/appliance";
 import { VisibleTicker } from "./shared/visible-ticker";
+import { hasClass, pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-PROGRESS-CARD %c v${CARD_VERSION} `,
@@ -77,14 +78,14 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public static getStubConfig(hass: HomeAssistant): M3ProgressCardConfig {
-    const entities = Object.keys(hass?.states ?? {}).filter((eid) =>
-      eid.startsWith("sensor."),
-    );
-    const statusEntity =
-      entities.find((eid) => /status|vorgang/.test(eid)) ?? entities[0] ?? "";
+    const entity = pickEntity(hass, {
+      domains: ["sensor"],
+      test: (st, id) => !st.attributes?.unit_of_measurement && /status|state|vorgang/i.test(id),
+      prefer: [(st) => /^(run|running|printing|cleaning)$/i.test(st.state), hasClass("enum")],
+    });
     return {
       type: "custom:m3-progress-card",
-      entity: statusEntity,
+      entity,
       glass_background: true,
       accent_color: NEW_CARD_ACCENT,
     };
@@ -100,7 +101,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
 
   public setConfig(config: M3ProgressCardConfig): void {
     if (!config.entity) {
-      throw new Error(localizeConfigError("config_progress_required", this.hass));
+      return this.askFor("sensor");
     }
     this._config = {
       glass_background: true,
@@ -424,7 +425,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
 
     return html`
       <ha-card
-        style=${`--m3p-accent: ${stateFillInk(this, this._config, running, accentColor, 3) ?? accentColor}; --m3p-accent-fg: ${stateFillInk(this, this._config, running, accentColor) ?? tintInk(this, accentColor, undefined, TINT.low)}; --m3p-track: ${trackColorCss}; --m3p-dot: ${dotColorCss}; --m3p-icon-color: ${foregroundOn(iconColorCss, iconBackgroundCss)}; --m3p-icon-bg: ${iconBackgroundCss}; --m3p-text: ${textColorCss}; --m3p-secondary-text: ${secondaryTextColorCss}; border-radius: ${radius};`}
+        style=${`--m3p-accent: ${stateFillInk(this, this._config, running, accentColor, 3) ?? accentColor}; --m3p-accent-fg: ${stateFillInk(this, this._config, running, accentColor) ?? tintInk(this, accentColor, undefined, TINT.low)}; --m3p-track: ${trackColorCss}; --m3p-dot: ${dotColorCss}; --m3p-icon-color: ${foregroundOn(iconColorCss, iconBackgroundCss, 3, this)}; --m3p-icon-bg: ${iconBackgroundCss}; --m3p-text: ${textColorCss}; --m3p-secondary-text: ${secondaryTextColorCss}; border-radius: ${radius};`}
       >
         <div
           class="card-inner ${glassCardClass(this._config.glass_background)}"
@@ -579,7 +580,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
 
     .status {
       font-size: 12px;
-      opacity: 0.65;
+      opacity: max(0.65, var(--m3-quiet-min, 0));
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

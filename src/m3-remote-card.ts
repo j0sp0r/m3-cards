@@ -73,13 +73,13 @@ import {
   resolveCornerRadius,
   THEME_PRIMARY,
 } from "./const";
-import { buildCssVars, inkOn, resolveCommonColors, resolveThemeColor, tintOn, tintInk } from "./shared/color-config";
+import { foregroundOn, foregroundColor, buildCssVars, inkOn, resolveCommonColors, resolveThemeColor, tintOn, tintInk } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { cardHeaderStyles } from "./shared/card-header";
 import { handleAction } from "./shared/actions";
 import { mediaPicture, safeImageUrl } from "./shared/css-safe";
 import { fireHaptic } from "./shared/tap-hold";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
@@ -182,7 +182,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
   });
 
   public setConfig(config: M3RemoteCardConfig): void {
-    if (!config.entity) throw new Error("m3-remote-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
+    if (!config.entity) return this.askFor("entity");
     this._config = { ...config };
     this._fold.configure(config, config.entity);
     this._registryLoaded = false;
@@ -488,6 +488,8 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       "m3rc-text": common.textColorCss,
       "m3rc-secondary-text": common.secondaryTextColorCss,
       "m3rc-accent": accentCss,
+      "m3rc-accent-fg": foregroundColor(this, accentCss),
+      "m3rc-accent-tint-ink": foregroundOn(accentCss, tintOn(this, accentCss, undefined, REMOTE_NOW_PLAYING_TINT), 3, this),
       "m3rc-accent-ink": inkOn(accentCss, this),
       "m3rc-accent-tint": tintOn(this, accentCss, undefined, REMOTE_NOW_PLAYING_TINT),
       "m3rc-accent-strong": tintOn(this, accentCss, undefined, REMOTE_ACTIVE_TINT),
@@ -1381,7 +1383,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         align-items: center;
         justify-content: center;
         background: var(--m3rc-accent-tint);
-        color: var(--m3rc-accent);
+        color: var(--m3rc-accent-tint-ink);
       }
 
       .swatch ha-icon {
@@ -1389,7 +1391,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .m3-subtitle.accent {
-        color: var(--m3rc-accent);
+        color: var(--m3rc-accent-fg);
         opacity: 1;
         font-weight: 500;
       }
@@ -1451,7 +1453,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         align-items: center;
         justify-content: center;
         background: rgba(128, 128, 128, 0.2);
-        color: var(--m3rc-accent);
+        color: var(--m3rc-accent-fg);
       }
 
       .art img {
@@ -1479,7 +1481,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .np-meta {
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3rc-secondary-text);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1603,7 +1605,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       .rocker-label {
         font-size: 11px;
         letter-spacing: 0.08em;
-        opacity: 0.45;
+        opacity: max(0.45, var(--m3-quiet-min, 0));
         color: var(--m3rc-secondary-text);
       }
 
@@ -1858,7 +1860,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .apps-label {
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3rc-secondary-text);
         margin-top: 2px;
       }
@@ -2033,7 +2035,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       .card-inner {
         container-type: inline-size;
       }
-      @container (max-width: 260px) {
+      @container (max-width: 280px) {
         .card-inner .controls {
           flex-wrap: wrap;
           justify-content: center;

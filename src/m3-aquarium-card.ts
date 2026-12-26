@@ -75,6 +75,7 @@ import { openEntityDetail } from "./shared/entity-detail";
 import { feedingStatus, type FeedingStatus } from "./shared/aquarium-feeding";
 import { iconWell } from "./shared/icon-well";
 import "./aquarium/aquarium-view";
+import { pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-AQUARIUM-CARD %c v${CARD_VERSION} `,
@@ -258,9 +259,11 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       return undefined;
     };
 
-    const waterTemp = aquaEntities.find(
-      (id) => id.startsWith("sensor.") && states[id]?.attributes.device_class === "temperature",
-    );
+    const waterTemp =
+      pickEntity(hass, {
+        domains: ["sensor"],
+        test: (st, id) => id.toLowerCase().includes("aqua") && st.attributes?.device_class === "temperature",
+      }) || undefined;
     // Claim the temp sensor early so it can't also be picked as a device
     // slot (device_class sensors never match the switch/light domain filter
     // anyway, but this keeps the exclusion logic consistent either way).
@@ -1222,7 +1225,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
 
       .status-line {
         font-size: 11px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1248,7 +1251,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
 
       .water-label {
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         margin-top: 2px;
       }
@@ -1336,7 +1339,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
         display: flex;
         justify-content: space-between;
         font-size: 11px;
-        opacity: 0.35;
+        opacity: max(0.35, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
 
@@ -1613,7 +1616,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
 
       .tile-secondary {
         font-size: 11px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         text-align: center;
         overflow: hidden;

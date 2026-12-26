@@ -83,12 +83,13 @@ import {
   dayIndexOf,
   type CalendarEvent,
 } from "./shared/ha-calendar";
-import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { hassChangeMatters, listEntities } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { allDayOver, resolveLabel, titlePasses } from "./shared/calendar-source";
 import { errorReason } from "./shared/error-text";
+import { pickEntities } from "./shared/stub-entity";
 
 console.info(
   `%c M3-CALENDAR-CARD %c v${CARD_VERSION} `,
@@ -182,9 +183,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
   private _dialogTimer?: number;
 
   public static getStubConfig(hass: HomeAssistant): M3CalendarCardConfig {
-    const calendars = Object.keys(hass?.states ?? {})
-      .filter((e) => e.startsWith("calendar."))
-      .slice(0, 4);
+    const calendars = pickEntities(hass, { domains: ["calendar"], count: 4 });
     return {
       type: "custom:m3-calendar-card",
       entities: calendars,
@@ -195,7 +194,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
   public setConfig(config: M3CalendarCardConfig): void {
     this._fold.configure(config, foldKey(config));
-    if (!config?.entities?.length) throw new Error(localizeConfigError("config_calendar_required", this.hass));
+    if (!config?.entities?.length) return this.askFor("entity");
     this._config = { glass_background: true, animation: "auto", ...config };
     this._hidden = new Set(config.show_calendar_filter ? readHidden(config) : []);
     this._view = config.view ?? "agenda";
@@ -1153,7 +1152,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       padding: 18px 0;
       text-align: center;
       font-size: 11px;
-      opacity: 0.4;
+      opacity: max(0.4, var(--m3-quiet-min, 0));
       color: var(--m3c-secondary);
     }
 
@@ -1323,7 +1322,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
     .day-date {
       font-size: max(11px, calc(${CALENDAR_DAY_DATE_SIZE}px * var(--m3c-scale, 1)));
-      opacity: 0.4;
+      opacity: max(0.4, var(--m3-quiet-min, 0));
       color: var(--m3c-secondary);
     }
 
@@ -1383,7 +1382,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
     .time-end {
       font-size: max(11px, calc(${CALENDAR_TIME_END_SIZE}px * var(--m3c-scale, 1)));
-      opacity: 0.4;
+      opacity: max(0.4, var(--m3-quiet-min, 0));
     }
 
     .all-day {
@@ -1420,7 +1419,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
 
     .sub {
       font-size: max(11px, calc(${CALENDAR_LOCATION_SIZE}px * var(--m3c-scale, 1)));
-      opacity: 0.45;
+      opacity: max(0.45, var(--m3-quiet-min, 0));
       color: var(--m3c-secondary);
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1447,7 +1446,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     .more {
       padding: 8px 12px;
       font-size: calc(11px * var(--m3c-scale, 1));
-      opacity: 0.5;
+      opacity: max(0.5, var(--m3-quiet-min, 0));
       color: var(--m3c-secondary);
     }
 
@@ -1505,7 +1504,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       text-align: center;
       font-size: ${CALENDAR_WEEKDAY_SIZE}px;
       font-weight: 600;
-      opacity: 0.35;
+      opacity: max(0.35, var(--m3-quiet-min, 0));
       color: var(--m3c-secondary);
     }
 
@@ -1649,7 +1648,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       margin-left: auto;
       flex-shrink: 0;
       font-size: calc(11px * var(--m3c-scale, 1));
-      opacity: 0.5;
+      opacity: max(0.5, var(--m3-quiet-min, 0));
       font-variant-numeric: tabular-nums;
     }
 
@@ -1775,7 +1774,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       align-items: center;
       gap: 6px;
       font-size: 11px;
-      opacity: 0.6;
+      opacity: max(0.6, var(--m3-quiet-min, 0));
     }
 
     .sheet-actions {
@@ -1950,10 +1949,6 @@ windowWithCards.customCards.push({
   name: "M3 Calendar Card",
   description:
     "Agenda and month grid for any number of calendars, in one card — with running events marked and multi-day events shown on every day they touch.",
-  // false: connectedCallback() fetches real events from the backend for every
-  // configured calendar as soon as the card mounts. HA's card-picker preview
-  // would pay that network round-trip just to draw a thumbnail — the same
-  // reasoning as the discovering cards, but a live fetch rather than a scan.
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

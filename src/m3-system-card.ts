@@ -3,6 +3,7 @@ import { loadEditor } from "./shared/load-editor";
 import { CARD_VERSION } from "./const";
 import { M3NasCard } from "./m3-nas-card";
 import type { M3NasCardConfig, LovelaceCardEditor, HostSource } from "./types";
+import type { TranslationKey } from "./localize";
 
 // The Home Assistant host and a NAS are the same kind of subject — volumes,
 // CPU, memory, temperature, network, uptime — so this card is the NAS card
@@ -17,6 +18,10 @@ console.info(
 
 @customElement("m3-system-card")
 export class M3SystemCard extends M3NasCard {
+  protected get _defaultName(): TranslationKey {
+    return "system_default_name";
+  }
+
   protected get _source(): HostSource {
     return this._config?.source ?? "systemmonitor";
   }

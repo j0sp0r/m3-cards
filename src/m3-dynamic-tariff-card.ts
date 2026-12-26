@@ -34,7 +34,7 @@ import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveC
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
 import { snapshotCard, playExpandMorph, type MorphSnapshot } from "./shared/expand-morph";
-import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { navigateTo, runHaAction } from "./shared/actions";
@@ -135,7 +135,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
 
   public setConfig(config: M3DynamicTariffCardConfig): void {
     if (!config || (!config.entity && !config.service)) {
-      throw new Error(localizeConfigError("config_dynamic_tariff_source_required", this.hass));
+      return this.askFor("sensor");
     }
     if (config.default_view !== this._config?.default_view) this._view = config.default_view ?? "today";
     this._config = config;
@@ -555,13 +555,13 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       "dt-hero": foregroundColor(this, levelColor),
       "dt-active-bg": activeBg,
       "dt-pill-bg": tintOn(this, levelColor, undefined, TINT.strong),
-      "dt-pill-fg": foregroundOn(levelColor, tintOn(this, levelColor, undefined, TINT.strong), 4.5),
+      "dt-pill-fg": foregroundOn(levelColor, tintOn(this, levelColor, undefined, TINT.strong), 4.5, this),
       "dt-cheap-bg": cheapChip,
-      "dt-cheap-fg": foregroundOn(colors.cheap, cheapChip, 4.5),
+      "dt-cheap-fg": foregroundOn(colors.cheap, cheapChip, 4.5, this),
       "dt-peak-bg": peakChip,
-      "dt-peak-fg": foregroundOn(colors.expensive, peakChip, 4.5),
+      "dt-peak-fg": foregroundOn(colors.expensive, peakChip, 4.5, this),
       "dt-band": tintOn(this, colors.cheap, undefined, TINT.low),
-      "dt-band-fg": foregroundColor(this, colors.cheap),
+      "dt-band-fg": foregroundOn(colors.cheap, tintOn(this, colors.cheap, undefined, TINT.low), 4.5, this),
       "dt-peak-line": foregroundColor(this, colors.expensive),
     });
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_DYNAMIC_TARIFF_RADIUS, cfg.corners);
@@ -712,7 +712,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     const chipTint = tintOn(this, c.colors[lvl], undefined, TINT.container);
     const chipStyle = lvl === "cheap" || lvl === "negative"
       ? `background: ${chipFill}; color: ${inkOn(chipFill)};`
-      : `background: ${chipTint}; color: ${foregroundOn(c.colors[lvl], chipTint, 4.5)};`;
+      : `background: ${chipTint}; color: ${foregroundOn(c.colors[lvl], chipTint, 4.5, this)};`;
     const cardTint = lvl === "expensive" ? tintOn(this, c.colors.expensive, undefined, TINT.low) : c.cardBackgroundCss;
     const badge = this._badge(lvl, layout === "pill" ? 34 : 44, c.colors);
     let body: TemplateResult;
@@ -805,7 +805,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       }
       .subtitle {
         font-size: 12px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--dt-secondary, var(--secondary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1082,8 +1082,8 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         min-width: 170px;
         padding: 8px 10px;
         border-radius: 16px;
-        background: var(--m3-inverse-surface, #e6e1e5);
-        color: var(--m3-inverse-on-surface, #313033);
+        background: var(--m3-inverse-surface, var(--m3-inv, #e6e1e5));
+        color: var(--m3-inverse-on-surface, var(--m3-inv-ink, #313033));
         font-size: 12px;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
         pointer-events: none;
@@ -1391,6 +1391,6 @@ windowWithCards.customCards.push({
   type: "m3-dynamic-tariff-card",
   name: "M3 Dynamic Tariff Card",
   description: "Hourly electricity prices from Tibber, Nord Pool, EPEX Spot or aWATTar: today and tomorrow, the current level and the cheapest window.",
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

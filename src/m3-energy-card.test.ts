@@ -76,7 +76,8 @@ const yesterday = () => {
 describe("stacked energy card", () => {
   it("needs no `entity` beside a list, and one of the two", () => {
     expect(() => card({ entities: ["sensor.gas"] }, {}, () => ({}))).not.toThrow();
-    expect(() => card({ entities: [] }, {}, () => ({}))).toThrow();
+    const empty = card({ entities: [] }, {}, () => ({})) as unknown as { _config?: unknown };
+    expect(empty._config).toBeUndefined();
   });
 
   it("stacks past and running days, each series by its own statistic type", async () => {

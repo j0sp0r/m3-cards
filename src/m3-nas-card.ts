@@ -180,6 +180,10 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
     }
   }
 
+  protected get _defaultName(): TranslationKey {
+    return "nas_default_name";
+  }
+
   protected get _source(): HostSource {
     return this._config?.source ?? "glances";
   }
@@ -444,12 +448,15 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_NAS_RADIUS, cfg.corners);
     const animClass = shouldAnimate(cfg.animation) ? "" : "no-animations";
 
+    const nothingFound = !disks.length && cpu === undefined && mem === undefined && !offline;
     const uptime = this._uptimeText();
     const subtitle = offline
       ? this._t("nas_offline")
       : cfg.show_uptime !== false && uptime
         ? this._t("nas_uptime").replace("{v}", uptime)
-        : this._t("nas_online");
+        : nothingFound
+          ? ""
+          : this._t("nas_online");
 
     const maxVisible = cfg.max_visible ?? DEFAULT_NAS_MAX_VISIBLE;
     const visible = maxVisible > 0 ? disks.slice(0, maxVisible) : disks;
@@ -461,7 +468,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
     const cssVars = buildCssVars({
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
-      "m3p-icon-color": foregroundOn(statusColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(statusColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "nas-status": statusColor,
       // The fill chip's percentage sits on the icon well: text against it.
@@ -479,7 +486,6 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       }),
     });
 
-    const nothingFound = !disks.length && cpu === undefined && mem === undefined && !offline;
 
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
@@ -489,7 +495,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         >
           ${renderCardHeader({
             icon: cfg.icon ?? (offline ? "mdi:nas" : DEFAULT_NAS_ICON),
-            name: cfg.name || this._t("nas_default_name"),
+            name: cfg.name || this._t(this._defaultName),
             subtitle,
             right: this._fold.right(this._fold.folded
               ? fullest === undefined || offline
@@ -502,7 +508,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
                     <ha-icon icon="mdi:harddisk"></ha-icon>
                     <span>${Math.round(fullest)} %</span>
                   </div>`
-                : undefined, String(cfg.name || this._t("nas_default_name"))),
+                : undefined, String(cfg.name || this._t(this._defaultName))),
           })}
           ${this._fold.folded
             ? nothing
@@ -510,7 +516,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
 
           ${nothingFound
             ? html`<div class="empty-state">
-                ${this._t(this._source === "synology_dsm" ? "nas_empty_synology" : "nas_empty")}
+                ${this._t(this._source === "synology_dsm" ? "nas_empty_synology" : this._source === "systemmonitor" ? "system_empty" : "nas_empty")}
               </div>`
             : nothing}
 
@@ -739,7 +745,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
 
       .disk-detail {
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -784,7 +790,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
 
       .stat-label {
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         white-space: nowrap;
       }
@@ -831,7 +837,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         font-size: 11px;
         font-weight: 600;
         letter-spacing: 0.03em;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         padding: 2px 2px 0;
       }
@@ -878,7 +884,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       .sync-state {
         flex-shrink: 0;
         font-size: 11px;
-        opacity: 0.45;
+        opacity: max(0.45, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 

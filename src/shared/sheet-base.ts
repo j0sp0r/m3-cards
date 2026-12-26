@@ -21,6 +21,7 @@ import { anchorFocus, anchorTarget } from "./focus-anchor";
 import { POPUP_CLICK_GUARD_MS } from "./popup-card";
 import { SheetGesture } from "./sheet-gesture";
 import { glassBackground } from "./glass-card";
+import { onLightSurface, syncSurface } from "./color-config";
 
 // The bottom sheet both the detail view and the popup card open in: a modal
 // <dialog> that slides up from the bottom edge on a phone and fades in
@@ -90,7 +91,7 @@ export abstract class M3SheetBase extends LitElement {
 
   /** Extra classes and inline style for the sheet's surface. */
   protected sheetClass(): string {
-    return this.glass ? "glass" : "";
+    return this.glass ? `glass${onLightSurface(this) ? " light" : ""}` : "";
   }
   protected sheetStyle(): string {
     return "";
@@ -115,6 +116,7 @@ export abstract class M3SheetBase extends LitElement {
       const dialog = this._dialog;
       if (!dialog) return;
       prepare?.();
+      syncSurface(this);
       const reopening = dialog.open;
       if (!reopening) dialog.showModal();
       this._holdPage(true);
@@ -348,6 +350,12 @@ export abstract class M3SheetBase extends LitElement {
        frame inside a sheet, a popup's cards keep theirs. */
     .sheet.glass {
       background: ${glassBackground};
+    }
+    /* Over the scrim a light card at 55 % turns into a muddy grey. */
+    .sheet.glass.light {
+      background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color)) 94%, transparent);
+    }
+    .sheet.glass {
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
     }

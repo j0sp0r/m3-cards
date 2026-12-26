@@ -73,7 +73,7 @@ import {
   writeTime,
   parsePresetTime,
 } from "./shared/ha-time";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 
@@ -150,7 +150,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   public setConfig(config: M3TimeCardConfig): void {
-    if (!config.entity) throw new Error(localizeConfigError("config_entity_required", this.hass));
+    if (!config.entity) return this.askFor("entity");
     this._config = {
       glass_background: true,
       animation: "auto",
@@ -968,7 +968,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .header-sub {
         font-size: 12px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3ti-secondary-text);
       }
 

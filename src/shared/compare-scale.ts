@@ -354,7 +354,7 @@ export function compareScaleStyles(params: {
       display: flex;
       justify-content: space-between;
       font-size: 11px;
-      opacity: 0.55;
+      opacity: max(0.55, var(--m3-quiet-min, 0));
       color: var(--m3p-secondary-text);
       margin-top: 2px;
     }

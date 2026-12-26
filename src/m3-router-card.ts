@@ -922,7 +922,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .signal-label {
         font-size: 11px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
       }
 
@@ -956,7 +956,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .signal-unit {
         font-size: 11px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
         white-space: nowrap;
       }
@@ -979,7 +979,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .chip-label {
         font-size: 11px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
       }
 
@@ -994,7 +994,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .section-label {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
         margin-top: 2px;
       }
@@ -1090,7 +1090,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .volume-label {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
       }
 

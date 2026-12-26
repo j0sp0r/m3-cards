@@ -937,18 +937,18 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
     glassCardStyles,
     css`
       ha-card {
-        border-radius: var(--m3t-radius);
+        border-radius: var(--m3t-radius, 28px);
       }
 
       .card-inner {
-        border-radius: var(--m3t-radius);
+        border-radius: var(--m3t-radius, 28px);
         gap: var(--m3-card-gap, 12px);
       }
 
       .hint,
       .empty {
         font-size: 12px;
-        opacity: 0.45;
+        opacity: max(0.45, var(--m3-quiet-min, 0));
         color: var(--m3t-secondary-text);
         text-align: center;
         padding: 10px 0;
@@ -1040,7 +1040,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .header-sub {
         font-size: 12px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3t-secondary-text);
       }
 
@@ -1339,7 +1339,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
       .group-label {
         font-size: 11px;
         font-weight: 600;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3t-secondary-text);
         padding: 2px 4px 0;
       }

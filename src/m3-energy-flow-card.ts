@@ -851,7 +851,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
     const iconWellCss = tintOn(this, textColorCss, this._config.text_opacity, TINT.low);
     const cssVars = buildCssVars({
       "m3p-accent": homeColor,
-      "m3p-icon-color": foregroundOn(textColorCss, iconWellCss),
+      "m3p-icon-color": foregroundOn(textColorCss, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -1161,7 +1161,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
     return html`<ha-icon
       class="node-icon"
       icon=${node.icon}
-      style=${`left: ${(node.x / VIEW_WIDTH) * 100}%; top: ${(cy / viewHeight) * 100}%; width: ${(iconSize / VIEW_WIDTH) * 100}%; color: ${foregroundOn(node.color, fill)};`}
+      style=${`left: ${(node.x / VIEW_WIDTH) * 100}%; top: ${(cy / viewHeight) * 100}%; width: ${(iconSize / VIEW_WIDTH) * 100}%; color: ${foregroundOn(node.color, fill, 3, this)};`}
     ></ha-icon>`;
   }
 
@@ -1329,7 +1329,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       .node-label {
         font-size: 11px;
         fill: var(--m3p-secondary-text);
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         font-family: inherit;
       }
 

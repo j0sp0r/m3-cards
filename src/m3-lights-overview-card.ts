@@ -739,7 +739,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
     const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.low);
     const cssVars = buildCssVars({
-      "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(accentColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -1298,14 +1298,14 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
 
       .tile-count {
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
       .empty-state {
         text-align: center;
         font-size: 13px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         padding: 16px 0;
         color: var(--m3p-secondary-text);
       }
@@ -1327,8 +1327,6 @@ windowWithCards.customCards.push({
   type: "m3-lights-overview-card",
   name: "M3 Lights Overview Card",
   description: "A Material 3 overview of every light, grouped by area automatically.",
-  // false: auto_discover would otherwise run full-house discovery in HA's
-  // card picker preview — see m3-battery-card.ts for the full rationale.
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

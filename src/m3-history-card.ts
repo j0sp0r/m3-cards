@@ -34,7 +34,7 @@ import {
   resolveCornerRadius,
 } from "./const";
 import { PALETTE, TINT, UNAVAILABLE_OPACITY } from "./shared/tokens";
-import {
+import { foregroundOn,
   buildCssVars,
   fillColor,
   foregroundColor,
@@ -85,6 +85,7 @@ import {
   type HistoryKind,
 } from "./shared/history-rows";
 import { localize, localizeConfigError, type TranslationKey } from "./localize";
+import { hasClass, pickEntities } from "./shared/stub-entity";
 
 const EASING = unsafeCSS(STANDARD_EASING);
 
@@ -153,11 +154,15 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public static getStubConfig(hass?: HomeAssistant): M3HistoryCardConfig {
-    // A few things that open or switch, else whatever has words for states.
-    const ids = Object.keys(hass?.states ?? {});
-    const pick = (prefixes: string[]) => ids.filter((id) => prefixes.some((p) => id.startsWith(p)));
-    const found = [...pick(["binary_sensor."]), ...pick(["switch.", "light.", "cover.", "lock."])].slice(0, 3);
-    return { type: "custom:m3-history-card", entities: found };
+    // A few things that open or move, else whatever switches.
+    const opens = pickEntities(hass, {
+      domains: ["binary_sensor"],
+      test: hasClass("door", "window", "opening", "garage_door", "motion", "occupancy", "presence"),
+      prefer: [(st) => Date.now() - Date.parse(st.last_changed) < 86_400_000],
+      count: 3,
+    });
+    const rest = pickEntities(hass, { domains: ["switch", "light", "cover", "lock"], count: 3 - opens.length });
+    return { type: "custom:m3-history-card", entities: [...opens, ...rest] };
   }
 
   public setConfig(config: M3HistoryCardConfig): void {
@@ -491,7 +496,7 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
     const height = Math.min(HISTORY_BAR_HEIGHT_MAX, Math.max(HISTORY_BAR_HEIGHT_MIN, Number(cfg.height) || DEFAULT_HISTORY_BAR_HEIGHT));
     const vars = buildCssVars({
       "m3p-icon-bg": tintOn(this, accent, undefined, TINT.container),
-      "m3p-icon-color": foregroundColor(this, accent, 3),
+      "m3p-icon-color": foregroundOn(accent, tintOn(this, accent, undefined, TINT.container), 3, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "hc-track": tintOn(this, "var(--primary-text-color)", undefined, TINT.low),

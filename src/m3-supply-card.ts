@@ -146,6 +146,9 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       refill_mode: "set",
       list_tap_action: "hero",
       ...config,
+      ...(Array.isArray(config.items)
+        ? { items: config.items.filter((i) => typeof i === "string" || (i as { entity?: string }).entity !== "") }
+        : {}),
     };
     this._heroOverride = undefined;
   }
@@ -674,7 +677,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       middle: html`<div class="row-name">${entry.name}</div>`,
       right: html`
         <div class="row-value">
-          <span class="row-count" style=${`color: ${foregroundOn(entry.colorCss, listRowSurface(this), 4.5)};`}
+          <span class="row-count" style=${`color: ${foregroundOn(entry.colorCss, listRowSurface(this), 4.5, this)};`}
             >${entry.available ? this._formatCount(entry.value) : "–"}</span
           ><span class="row-max">/ ${this._formatCount(entry.packSize)}</span>
         </div>
@@ -697,7 +700,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .empty {
         font-size: 13px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
       }
 
@@ -781,7 +784,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .hero-sub {
         font-size: 12px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -814,14 +817,14 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .hero-max {
         font-size: 13px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
         margin-left: 2px;
       }
 
       .hero-unit {
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
       }
 
@@ -990,7 +993,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .section-title {
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
       }
 
@@ -1018,7 +1021,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .row-max {
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
         margin-left: 2px;
       }

@@ -507,8 +507,11 @@ export class M3RouterDiagnosticsCard
   private _renderHeader(findings: number) {
     const cfg = this._config!;
     const name = cfg.name ?? this._t("router_diagnostics");
-    const subtitle =
-      findings === 0
+    // Nothing found is not the same as nothing wrong.
+    const missing = !cfg.entity && Object.keys(this._found).length === 0;
+    const subtitle = missing
+      ? this._t("router_none_found")
+      : findings === 0
         ? this._t("router_diag_all_clear")
         : findings === 1
           ? this._t("router_diag_finding_one")
@@ -788,7 +791,7 @@ export class M3RouterDiagnosticsCard
 
       .section-label {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
         margin-top: 2px;
       }
@@ -939,7 +942,7 @@ export class M3RouterDiagnosticsCard
 
       .info-label {
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
         overflow: hidden;
         text-overflow: ellipsis;

@@ -38,7 +38,7 @@ import {
   COMPACT_ROW_MIN_HEIGHT_PX,
   COMPACT_PILL_MIN_HEIGHT_PX,
 } from "./const";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { snapshotCard, playExpandMorph, type MorphSnapshot } from "./shared/expand-morph";
 import {
@@ -140,7 +140,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     const soc =
       Object.keys(states).find(
         (e) => e.startsWith("sensor.") && states[e].attributes?.device_class === "battery" && /stream|solix|zendure|speicher|storage|home_battery|powerstream/i.test(e),
-      ) ?? Object.keys(states).find((e) => e.startsWith("sensor.") && states[e].attributes?.device_class === "battery") ?? "";
+      ) ?? "";
     return { type: "custom:m3-solar-battery-card", soc };
   }
 
@@ -149,7 +149,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
 
   public setConfig(config: M3SolarBatteryCardConfig): void {
     this._fold.configure(config, foldKey(config) || String(config.soc));
-    if (!config?.soc) throw new Error("m3-solar-battery-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "soc"));
+    if (!config?.soc) return this.askFor("sensor");
     this._config = { glass_background: true, animation: "auto", ...config };
   }
 
@@ -872,7 +872,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       .subtitle {
         margin-top: 2px;
         font-size: 12px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;

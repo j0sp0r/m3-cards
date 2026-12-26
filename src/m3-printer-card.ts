@@ -75,7 +75,7 @@ import {
   PRINTER_DETAIL_CHIP_RADIUS,
   CARD_VERSION,
 } from "./const";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { STANDARD_EASING, isReducedMotion, shouldAnimate } from "./shared/animation";
 import { runHaAction, isActionable } from "./shared/actions";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
@@ -110,6 +110,7 @@ import {
 } from "./shared/printer";
 import { openEntityDetail } from "./shared/entity-detail";
 import { activateOnKey, clickOnKey } from "./shared/a11y";
+import { pickEntity } from "./shared/stub-entity";
 
 /**
  * A 3D printer as one card instead of sixteen tiles.
@@ -221,14 +222,18 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public static getStubConfig(hass: HomeAssistant): M3PrinterCardConfig {
-    const entity =
-      Object.keys(hass.states).find((e) => /printer|_3d|bambu/i.test(e) && e.startsWith("sensor.")) ??
-      Object.keys(hass.states).find((e) => /printer/i.test(e));
-    return { type: "custom:m3-printer-card", entity: entity ?? "" };
+    const entity = pickEntity(hass, {
+      domains: ["sensor"],
+      // Its status, not the socket it is plugged into.
+      test: (st, id) =>
+        !st.attributes?.unit_of_measurement && (/bambu/i.test(id) || (/printer|_3d/i.test(id) && /stat(us|e)|stage/i.test(id))),
+      prefer: [(_st, id) => /print_status|current_state|print_state/i.test(id)],
+    });
+    return { type: "custom:m3-printer-card", entity };
   }
 
   public setConfig(config: M3PrinterCardConfig): void {
-    if (!config.entity) throw new Error("m3-printer-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
+    if (!config.entity) return this.askFor("entity");
     this._config = config;
     this._folded = config.collapsible ? readCollapsed(this.hass, this._foldTarget) : false;
     this._discovered = undefined;
@@ -2166,13 +2171,13 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
 
       .temp-label {
         font-size: ${unsafeCSS(PRINTER_TEMP_LABEL_SIZE)}px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
       }
 
       .section-label {
         font-size: 11px;
         font-weight: 600;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         margin-bottom: -6px;
       }
 
@@ -2296,7 +2301,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         font-size: 11px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
       }
 
       /* Below the warning threshold the number carries the same amber as the
@@ -2464,7 +2469,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
         flex: 0 0 auto;
         font-size: 12px;
         font-weight: 600;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
       }
 
       .accessory.on .accessory-value {

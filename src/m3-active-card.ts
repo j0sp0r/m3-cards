@@ -19,7 +19,7 @@ import {
   resolveCornerRadius,
 } from "./const";
 import { HEIGHT, PALETTE, TINT } from "./shared/tokens";
-import { buildCssVars, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintBackground, tintOn } from "./shared/color-config";
+import { foregroundColor, buildCssVars, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintBackground, tintOn } from "./shared/color-config";
 import { glassBackground, glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { discoveryChangeMatters, hassChangeMatters } from "./shared/should-update";
@@ -50,6 +50,8 @@ import {
 import { groupCalls, offCall, restoreCalls, runCall, type OffCall } from "./shared/active-off";
 import { localize, localizeConfigError, localizeCount, type TranslationKey } from "./localize";
 import { errorReason } from "./shared/error-text";
+import { inCardDialog } from "./shared/picker-tile";
+import { pickEntities } from "./shared/stub-entity";
 
 // What is on right now, each device a tile as the button card draws one that is
 // on; a tap switches it off. It then stands there a moment longer, round and
@@ -124,9 +126,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public static getStubConfig(hass?: HomeAssistant): M3ActiveCardConfig {
-    const entities = Object.keys(hass?.states ?? {})
-      .filter((id) => id.startsWith("light."))
-      .slice(0, 3);
+    const entities = pickEntities(hass, { domains: ["light"], prefer: [(st) => st.state === "on"], count: 3 });
     return { type: "custom:m3-active-card", entities, glass_background: true };
   }
 
@@ -174,7 +174,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   private _editing(): boolean {
-    if (this.editMode || this.preview) return true;
+    if (this.editMode || this.preview || inCardDialog(this)) return true;
     const wrapper = this.parentElement as unknown as { editMode?: boolean; preview?: boolean } | null;
     return !!(wrapper?.editMode || wrapper?.preview);
   }
@@ -598,7 +598,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const vars = buildCssVars({
       "m3p-icon-bg": well,
-      "m3p-icon-color": foregroundOn(accent, well),
+      "m3p-icon-color": foregroundOn(accent, well, 3, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "m3a-quiet": tintBackground("var(--primary-text-color)", undefined, 8),
@@ -678,7 +678,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         aria-pressed=${on ? "true" : "false"}
         @click=${() => (this._filter = kind)}
       >
-        ${kind ? html`<ha-icon icon=${KIND_ICONS[kind]} style=${on ? nothing : `color: ${ACTIVE_COLORS[kind]};`}></ha-icon>` : nothing}
+        ${kind ? html`<ha-icon icon=${KIND_ICONS[kind]} style=${on ? nothing : `color: ${foregroundColor(this, resolveThemeColor(ACTIVE_COLORS[kind]), 3)};`}></ha-icon>` : nothing}
         <span>${this._t(kind ? KIND_KEYS[kind] : "active_all")}</span><span class="n">${n}</span>
       </button>`;
     };

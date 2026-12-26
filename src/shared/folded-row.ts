@@ -60,6 +60,24 @@ export function foldChip(host: HTMLElement, color: string, icon: string, text: s
   </div>`;
 }
 
+/** Watts, as opposed to a total. */
+export const isPower = (unit: string | undefined): boolean => /^[kM]?W$/.test(unit ?? "");
+
+/**
+ * What is flowing right now, the same on a folded card and in an open header:
+ * a pill in the card's colour with the bolt. Totals, days and degrees stay
+ * plain figures, and a warning has its own icon and colour.
+ */
+export function powerPill(host: HTMLElement, color: string, text: string, opacity?: number): TemplateResult {
+  return html`<div
+    class="fold-chip power"
+    data-fold-part="power"
+    style=${`background: ${tintOn(host, color, opacity, TINT.container)}; color: ${tintInk(host, color, opacity, TINT.container)};`}
+  >
+    <ha-icon icon="mdi:lightning-bolt"></ha-icon><span>${text}</span>
+  </div>`;
+}
+
 /** Joins what a line has to say, leaving out what is missing. */
 export function foldLine(...parts: (string | undefined | null | false)[]): string {
   return parts.filter(Boolean).join(" · ");

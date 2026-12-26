@@ -74,7 +74,7 @@ import {
   type RoomCategoryDef,
   SHAPE_OFF_TILE_RADIUS,
 } from "./const";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { ScrollReveal } from "./shared/scroll-reveal";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
@@ -232,7 +232,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
   public setConfig(config: M3RoomCardConfig): void {
     config = filterAliases(config, "include_labels", "excluded_entities");
-    if (!config.area) throw new Error("m3-room-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "area"));
+    if (!config.area) return this.askFor("room");
     this._config = { glass_background: true, animation: "auto", show_sensors: true, ...config };
     this._folded = this._config.collapsible ? readCollapsed(this.hass, this._foldTarget) : false;
     void this._syncCards();
@@ -1682,7 +1682,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
                     // The appliance cards' pill: the accent as a tint, the
                     // same on every card that shows its state this way.
                     const bg = tintOn(this, accent, undefined, STATUS_PILL_TINT);
-                    return `background: ${bg}; color: ${foregroundOn(accent, bg, 3, this)};`;
+                    return `background: ${bg}; color: ${foregroundOn(accent, bg, 4.5, this)};`;
                   })()}
                   aria-expanded=${String(!this._folded)}
                   aria-label=${`${name}: ${pillText}`}
@@ -2044,7 +2044,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .tile-badge {
         font-size: 11px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;
@@ -2058,7 +2058,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .empty {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
@@ -2458,7 +2458,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         flex: 1;
         min-width: 0;
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
         line-height: 1.3;

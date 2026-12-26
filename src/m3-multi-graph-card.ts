@@ -3,7 +3,7 @@ import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
-import { foldReading } from "./shared/folded-row";
+import { isPower, powerPill, foldReading } from "./shared/folded-row";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -52,7 +52,7 @@ import {
 } from "./const";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
-import {
+import { foregroundOn,
   buildCssVars,
   fillColor,
   foregroundColor,
@@ -658,7 +658,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
     const segFill = fillColor(this, accent);
     const vars = buildCssVars({
       "m3p-icon-bg": iconBg,
-      "m3p-icon-color": foregroundColor(this, accent, 3),
+      "m3p-icon-color": foregroundOn(accent, iconBg, 3, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "tg-hero": foregroundColor(this, accent, 3),
@@ -694,7 +694,11 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
             icon: cfg.icon ?? classProfile(this._class).icon,
             name: cfg.name ?? this._classText("title"),
             subtitle,
-            right: this._fold.right(this._fold.folded ? foldReading(summary.value === undefined ? "–" : this._fmt(summary.value), heroUnit) : html`<div class="hero">
+            right: this._fold.right(this._fold.folded
+              ? summary.value !== undefined && isPower(heroUnit)
+                ? powerPill(this, accent, `${this._fmt(summary.value)} ${heroUnit}`)
+                : foldReading(summary.value === undefined ? "–" : this._fmt(summary.value), heroUnit)
+              : html`<div class="hero">
               <div class="hero-value">
                 <span class="hero-n" data-fold-part="reading">${summary.value === undefined ? "–" : this._fmt(summary.value)}</span><span class="hero-u"
                   >${heroUnit}</span

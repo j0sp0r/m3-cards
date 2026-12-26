@@ -56,7 +56,7 @@ import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { computeBarHeights } from "./shared/bar-chart";
 import { outdoorTemperatureGradient } from "./shared/temperature-color";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { formatNumber } from "./shared/formatting";
 import { TemplatedCard } from "./shared/templated-card";
@@ -65,6 +65,7 @@ import { runHaAction, navigateTo, isActionable } from "./shared/actions";
 import { isMissingState } from "./shared/entity-actions";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { uses12Hour } from "./shared/ha-time";
+import { pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-WEATHER-CARD %c v${CARD_VERSION} `,
@@ -245,10 +246,9 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
   private _lastKnown?: { state: string; attributes: Record<string, unknown>; timestamp: number };
 
   public static getStubConfig(hass: HomeAssistant): M3WeatherCardConfig {
-    const entities = Object.keys(hass?.states ?? {}).filter((eid) => eid.startsWith("weather."));
     return {
       type: "custom:m3-weather-card",
-      entity: entities[0] ?? "",
+      entity: pickEntity(hass, { domains: ["weather"] }),
       glass_background: true,
       accent_color: NEW_CARD_ACCENT,
     };
@@ -265,7 +265,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
   public setConfig(config: M3WeatherCardConfig): void {
     this._fold.configure(config, foldKey(config));
     if (!config.entity) {
-      throw new Error(localizeConfigError("config_weather_required", this.hass));
+      return this.askFor("entity");
     }
     this._config = {
       glass_background: true,
@@ -551,7 +551,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
     const headerColor = (this._config.condition_colors && conditionColor(displayState, daytimeNow)) || accentColor;
     const iconWellCss = tintOn(this, headerColor, this._config.accent_opacity, TINT.container);
     const cssVars = buildCssVars({
-      "m3p-icon-color": foregroundOn(headerColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(headerColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       // Chip text on the well: measured against the well, 4.5.
       "m3p-chip-fg": foregroundOn(headerColor, iconWellCss, 4.5, this),
@@ -1088,7 +1088,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       .header-stale {
         font-size: 11px;
         color: var(--m3p-secondary-text);
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -1211,7 +1211,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
 
       .hint-text {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
 
@@ -1328,13 +1328,13 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
 
       .precip-label {
         font-size: 11px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
 
       .hour-label {
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
         white-space: nowrap;
       }
@@ -1431,7 +1431,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         flex-shrink: 0;
         width: 26px;
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
         text-align: right;
       }

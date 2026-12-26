@@ -63,13 +63,14 @@ import {
   renderExpressiveTrack,
 } from "./shared/expressive-slider";
 import { hexToHs, hsToRgb, lightColorHex, rgbToHex, rgbToHs } from "./shared/color-picker";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { DragThrottle } from "./shared/drag-throttle";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { runHaAction, navigateTo } from "./shared/actions";
 import { TapHold } from "./shared/tap-hold";
+import { pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-LIGHT-CARD %c v${CARD_VERSION} `,
@@ -127,12 +128,9 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
   private readonly _hsThrottle = new DragThrottle<[number, number]>((hs) => this._setHsNow(hs), LIGHT_THROTTLE_MS);
 
   public static getStubConfig(hass: HomeAssistant): M3LightCardConfig {
-    const entities = Object.keys(hass?.states ?? {}).filter((eid) =>
-      eid.startsWith("light."),
-    );
     return {
       type: "custom:m3-light-card",
-      entity: entities[0] ?? "",
+      entity: pickEntity(hass, { domains: ["light"], prefer: [(st) => st.state === "on"] }),
       glass_background: true,
     };
   }
@@ -155,7 +153,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
   public setConfig(config: M3LightCardConfig): void {
     this._fold.configure(config, foldKey(config));
     if (!config.entity) {
-      throw new Error(localizeConfigError("config_light_required", this.hass));
+      return this.askFor("entity");
     }
     this._config = {
       glass_background: true,
@@ -685,7 +683,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     // measured against the well.
     const iconWellCss = tintOn(this, activeColor, this._config.accent_opacity, unavailable || !effectiveOn ? TINT.low : TINT.container);
     const cssVars = buildCssVars({
-      "m3p-icon-color": foregroundOn(activeColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(activeColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -1240,7 +1238,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
         right: 0;
         font-size: 11px;
         font-weight: 700;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
 

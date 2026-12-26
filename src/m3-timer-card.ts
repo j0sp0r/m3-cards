@@ -247,7 +247,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const vars = buildCssVars({
       "m3p-icon-bg": well,
-      "m3p-icon-color": foregroundOn(headerColor, well),
+      "m3p-icon-color": foregroundOn(headerColor, well, 3, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "m3t-accent": accent,

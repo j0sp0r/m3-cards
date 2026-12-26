@@ -325,6 +325,23 @@ export function tintOn(
   return out;
 }
 
+/**
+ * What only a light ground needs, as custom properties on the element: quiet
+ * text no fainter than 4.5:1 (the same alpha gives less contrast on white), an
+ * inverse surface that is dark, and the ink for a fill in the theme's primary.
+ */
+export function syncSurface(host: HTMLElement): void {
+  const light = onLightSurface(host);
+  const set = (name: string, value: string) => {
+    if (host.style.getPropertyValue(name) !== value) host.style.setProperty(name, value);
+  };
+  set("--m3-quiet-min", light ? "0.65" : "0");
+  set("--m3-inv", light ? "#313033" : "#e6e1e5");
+  set("--m3-inv-ink", light ? "#f4eff4" : "#313033");
+  set("--m3-inv-action", light ? "#b5d19c" : "#4f6a3a");
+  set("--m3-on-primary", inkOn("var(--primary-color)", host));
+}
+
 /** Whether the card stands on a light ground. */
 export function onLightSurface(host: HTMLElement | undefined): boolean {
   const surface = parseColor(surfaceOf(host));
@@ -370,9 +387,9 @@ export function foregroundOn(
   colorCss: string,
   surfaceCss: string,
   target = 3,
-  host?: HTMLElement,
+  host: HTMLElement | undefined,
 ): string {
-  // The host is optional but matters: without it a colour given as a custom
+  // The host has to be named: without it a colour given as a custom
   // property cannot be parsed, and this silently hands back the input — the
   // same quiet no-op that left the waste card's rows uncorrected.
   const out = readableCached(resolveVarCss(host, colorCss), surfaceCss, target);

@@ -1,6 +1,6 @@
 import { LitElement, html, css, nothing, unsafeCSS } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { inkOn } from "./color-config";
+import { syncSurface, inkOn } from "./color-config";
 import { localize } from "../localize";
 import { fittedRadius, shapePath } from "./shapes";
 import { spring, springTransition } from "./motion";
@@ -97,6 +97,7 @@ export class M3Snackbar extends LitElement {
   protected render() {
     const o = this._opts;
     const error = o?.tone === "error";
+    if (o) syncSurface(this);
     const action =
       o?.action && this._open ? html`<button class="action" @click=${this._act}>${o.action.label}</button>` : nothing;
     const ink = error ? inkOn("var(--error-color, #db4437)", this) : "";
@@ -151,8 +152,8 @@ export class M3Snackbar extends LitElement {
       box-sizing: border-box;
       padding: 6px 16px;
       border-radius: 12px;
-      background: var(--m3-inverse-surface, #e6e1e5);
-      color: var(--m3-inverse-on-surface, #313033);
+      background: var(--m3-inverse-surface, var(--m3-inv, #e6e1e5));
+      color: var(--m3-inverse-on-surface, var(--m3-inv-ink, #313033));
       font: 500 14px/1.35 var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
       opacity: 0;
@@ -251,7 +252,7 @@ export class M3Snackbar extends LitElement {
     .action {
       border: none;
       background: none;
-      color: var(--m3-inverse-primary, #4f6a3a);
+      color: var(--m3-inverse-primary, var(--m3-inv-action, #4f6a3a));
       font: inherit;
       font-weight: 700;
       padding: 10px 12px;

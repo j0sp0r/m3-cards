@@ -602,7 +602,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
       "eu-text": textColorCss,
       "eu-secondary": secondaryTextColorCss,
       "eu-self-bg": okBg,
-      "eu-self-fg": foregroundOn(USAGE_BATTERY_COLOR, okBg, 4.5),
+      "eu-self-fg": foregroundOn(USAGE_BATTERY_COLOR, okBg, 4.5, this),
     });
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_USAGE_RADIUS, cfg.corners);
 
@@ -779,7 +779,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         font-size: 18px;
         font-weight: 500;
         margin-left: 4px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
       }
       .self {
         display: inline-flex;
@@ -893,8 +893,8 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         min-width: 170px;
         padding: 8px 10px;
         border-radius: 16px;
-        background: var(--m3-inverse-surface, #e6e1e5);
-        color: var(--m3-inverse-on-surface, #313033);
+        background: var(--m3-inverse-surface, var(--m3-inv, #e6e1e5));
+        color: var(--m3-inverse-on-surface, var(--m3-inv-ink, #313033));
         font-size: 12px;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
       }

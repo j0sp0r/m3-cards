@@ -59,7 +59,7 @@ import {
   resolveCornerRadius,
   CLIMATE_FRAMED_PADDING,
 } from "./const";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import {
   resolveActionGlow,
@@ -74,7 +74,7 @@ import {
 import { hassChangeMatters } from "./shared/should-update";
 import { formatNumber } from "./shared/formatting";
 import { renderMissingEntity } from "./shared/glass-card";
-import { tintOn, foregroundColor, resolveThemeColor, inkOn } from "./shared/color-config";
+import { foregroundOn, tintOn, foregroundColor, resolveThemeColor, inkOn } from "./shared/color-config";
 import { shouldAnimate } from "./shared/animation";
 import { migrateAnimationsField } from "./shared/config-migration";
 import { activateOnKey } from "./shared/a11y";
@@ -97,6 +97,7 @@ import {
   type TargetBound,
 } from "./shared/climate-target";
 import { openEntityDetail } from "./shared/entity-detail";
+import { heats, pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-CLIMATE-CARD %c v${CARD_VERSION} `,
@@ -143,12 +144,10 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
   public static getStubConfig(
     hass: HomeAssistant,
   ): M3ClimateCardConfig {
-    const climateEntity = Object.keys(hass?.states ?? {}).find((eid) =>
-      eid.startsWith("climate."),
-    );
+    const climateEntity = pickEntity(hass, { domains: ["climate"], prefer: [heats] });
     return {
       type: "custom:m3-climate-card",
-      entity: climateEntity ?? "",
+      entity: climateEntity,
       show_presets: true,
       show_sensors: true,
       glass_background: true,
@@ -170,7 +169,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
   public setConfig(config: M3ClimateCardConfig): void {
     if (!config.entity) {
-      throw new Error(localizeConfigError("config_climate_required", this.hass));
+      return this.askFor("entity");
     }
     this._config = migrateAnimationsField({
       show_presets: true,
@@ -901,7 +900,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
     return html`
       <ha-card
-        style=${`--m3-mode-color: ${v.modeColor}; --m3-icon-color: ${v.iconColor}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-bg: ${tintOn(this, v.iconColor, config.icon_opacity, TINT.container)}; --m3-plus-bg: ${tintOn(this, plusColor, config.plus_opacity, TINT.container)}; --m3-minus-bg: ${tintOn(this, minusColor, config.minus_opacity, TINT.subtle)}; border-radius: ${v.radius};`}
+        style=${`--m3-mode-color: ${v.modeColor}; --m3-icon-color: ${v.iconColor}; --m3-icon-ink: ${foregroundOn(v.iconColor, tintOn(this, v.iconColor, config.icon_opacity, TINT.container), 3, this)}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-bg: ${tintOn(this, v.iconColor, config.icon_opacity, TINT.container)}; --m3-plus-bg: ${tintOn(this, plusColor, config.plus_opacity, TINT.container)}; --m3-minus-bg: ${tintOn(this, minusColor, config.minus_opacity, TINT.subtle)}; border-radius: ${v.radius};`}
         class=${v.dimUnavailable ? "unavailable" : ""}
       >
         <div
@@ -1312,7 +1311,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
     return html`
       <ha-card
-        style=${`--m3-mode-color: ${v.modeColor}; --m3-icon-color: ${v.iconColor}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-bg: ${tintOn(this, v.iconColor, config.icon_opacity, TINT.subtle)}; --m3-plus-bg: ${tintOn(this, plusColor, config.plus_opacity, TINT.container)}; --m3-minus-bg: ${tintOn(this, minusColor, config.minus_opacity, TINT.subtle)}; --m3-setpoint-bg: ${setpoint.bg}; --m3-setpoint-ink: ${setpoint.ink}; --m3-setpoint-line: ${setpoint.line}; --m3-mode-pill-bg: ${modePill.bg}; --m3-mode-pill-ink: ${modePill.ink}; --m3-mode-pill-line: ${modePill.line}; --m3-hero-ink: ${heroInk}; border-radius: ${v.radius};`}
+        style=${`--m3-mode-color: ${v.modeColor}; --m3-icon-color: ${v.iconColor}; --m3-icon-ink: ${foregroundOn(v.iconColor, tintOn(this, v.iconColor, config.icon_opacity, TINT.subtle), 3, this)}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-bg: ${tintOn(this, v.iconColor, config.icon_opacity, TINT.subtle)}; --m3-plus-bg: ${tintOn(this, plusColor, config.plus_opacity, TINT.container)}; --m3-minus-bg: ${tintOn(this, minusColor, config.minus_opacity, TINT.subtle)}; --m3-setpoint-bg: ${setpoint.bg}; --m3-setpoint-ink: ${setpoint.ink}; --m3-setpoint-line: ${setpoint.line}; --m3-mode-pill-bg: ${modePill.bg}; --m3-mode-pill-ink: ${modePill.ink}; --m3-mode-pill-line: ${modePill.line}; --m3-hero-ink: ${heroInk}; border-radius: ${v.radius};`}
         class=${v.dimUnavailable ? "unavailable" : ""}
       >
         <div
@@ -1702,7 +1701,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       align-items: center;
       justify-content: center;
       background: var(--m3-icon-background, var(--m3-icon-bg));
-      color: var(--m3-icon-color);
+      color: var(--m3-icon-ink, var(--m3-icon-color));
     }
 
     .icon-container ha-icon {
@@ -2148,7 +2147,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
     .stepper-display .label {
       font-size: 11px;
-      opacity: 0.6;
+      opacity: max(0.6, var(--m3-quiet-min, 0));
       color: var(--primary-text-color);
     }
 

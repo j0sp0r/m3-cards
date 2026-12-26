@@ -48,8 +48,30 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   camera and vehicle card had it inside the status pill, and at phone width the
   vacuum card lost it altogether. Room cards keep theirs.
 
+- **Power is a pill wherever it is the current draw** (W, kW): with the bolt, in
+  the card's colour, folded and open alike. Totals, days and degrees stay plain
+  figures; a warning keeps its own icon and colour.
+- **The "Add card" dialog shows thirteen more cards live**, among them battery,
+  calendar, leak, lights overview, occupancy, plants and updates. A card there
+  is as tall as its content and fades out at 340px, so one that finds thirty
+  rooms no longer stretches the whole row.
+- **New cards start with something that suits them:** a thermostat rather than a
+  fan controller, a lamp in reach, a real meter; nothing hidden, no diagnostics.
+- **A card without its entity says what to pick** instead of showing Home
+  Assistant's red error, also after clearing the field in the editor.
+
 ### Fixed
 
+- **Light themes:** sheets are light instead of muddy grey, small secondary text
+  and icons on tinted grounds are legible, the short message bar and the tariff
+  tooltips are dark on light, and buttons in the theme's primary have readable
+  ink.
+- **Nothing found is no longer "all fine":** leak and router diagnostics cards
+  say that no sensor or router was found. The system card calls itself Home
+  Assistant and names System Monitor, not Glances.
+- **Status and appliance cards:** a version such as "24.2.1" is no longer cut to
+  24.2.
+- **Remote card:** the volume and channel keys wrap in time on a narrow card.
 - **Heating, climate overview and lights overview card:** the editor has the
   switch for `scroll_on_expand` too; it was YAML only.
 - **Battery card:** the icon is red as soon as one battery is nearly empty. A

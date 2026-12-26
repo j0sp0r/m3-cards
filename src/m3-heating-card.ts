@@ -37,6 +37,7 @@ import { runHaAction, navigateTo } from "./shared/actions";
 import { stopSwipe } from "./shared/swipe";
 import { setpointColor } from "./shared/temperature-color";
 import { localize, type TranslationKey } from "./localize";
+import { heats, pickEntities } from "./shared/stub-entity";
 
 // The heating at a glance, one tile per thermostat (a design the author had
 // drawn, after Tapo's app). Each tile is a level: it fills from the bottom to
@@ -113,7 +114,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
 
   public static getStubConfig(hass?: HomeAssistant): M3HeatingCardConfig {
     // The picker's preview shows three rooms, not every thermostat in the house (#140).
-    const climates = Object.keys(hass?.states ?? {}).filter((id) => id.startsWith("climate.")).slice(0, 3);
+    const climates = pickEntities(hass, { domains: ["climate"], prefer: [heats], count: 3 });
     return { type: "custom:m3-heating-card", glass_background: true, ...(climates.length ? { entities: climates } : {}) };
   }
 
@@ -451,7 +452,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
     const headerWell = heatingCount ? tintOn(this, heat, undefined, TINT.strong) : tintOn(this, heat, undefined, TINT.low);
     const vars = buildCssVars({
       "m3p-icon-bg": headerWell,
-      "m3p-icon-color": foregroundOn(heat, headerWell),
+      "m3p-icon-color": foregroundOn(heat, headerWell, 3, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "m3h-heat": heat,
@@ -671,6 +672,10 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--m3h-size, ${HEATING_TILE_SIZE}px)), 1fr));
         gap: ${HEATING_GRID_GAP}px;
+      }
+      /* The "Add card" tile is too narrow for two at their usual size. */
+      :host([m3-picker]) .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .grid.fixed-columns {
         grid-template-columns: repeat(var(--m3h-columns), minmax(0, 1fr));

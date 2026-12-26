@@ -55,7 +55,8 @@ export function findStateRule(
  */
 export function numericState(raw: string): number | undefined {
   const trimmed = raw.trim();
-  if (!/^-?[\d.,]+$/.test(trimmed)) return undefined;
+  // One separator at most: "24.2.1" is a version, not 24.2.
+  if (!/^-?\d*[.,]?\d+$/.test(trimmed)) return undefined;
   const parsed = parseFloat(trimmed.replace(",", "."));
   return Number.isFinite(parsed) ? parsed : undefined;
 }

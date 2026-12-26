@@ -533,7 +533,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
     const iconWellCss = tintOn(this, "var(--primary-color)", undefined, TINT.low);
     const cssVars = buildCssVars({
       "presence-chip-bg": chipBgCss,
-      "presence-chip-ink": foregroundOn(PRESENCE_COLOR_HOME, chipBgCss, 4.5),
+      "presence-chip-ink": foregroundOn(PRESENCE_COLOR_HOME, chipBgCss, 4.5, this),
       "m3p-icon-color": foregroundOn("var(--primary-color)", iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
@@ -751,7 +751,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
       .empty-state {
         padding: 12px 0;
         font-size: 13px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
 
@@ -835,7 +835,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
 
       .person-status {
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -845,7 +845,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
 
       .person-since {
         font-size: 11px;
-        opacity: 0.45;
+        opacity: max(0.45, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
 
@@ -1016,10 +1016,6 @@ windowWithCards.customCards.push({
   type: "m3-presence-card",
   name: "M3 Presence Card",
   description: "Who is home: person and device_tracker entities with avatars and status rings.",
-  // false: HA's "Add card" dialog builds a real, hass-wired element of every
-  // registered type just to draw its preview thumbnail. This card discovers
-  // its entities as soon as it sees a hass, so leaving the preview on runs a
-  // full-house scan for everyone who opens that dialog.
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

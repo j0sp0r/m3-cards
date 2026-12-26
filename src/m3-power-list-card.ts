@@ -3,7 +3,7 @@ import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
-import { foldReading } from "./shared/folded-row";
+import { powerPill } from "./shared/folded-row";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -333,7 +333,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
     // measured against the well.
     const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.container);
     const cssVars = buildCssVars({
-      "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(accentColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -369,12 +369,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
             icon,
             name,
             subtitle,
-            right: this._fold.right(this._fold.folded ? foldReading(this._formatNumber(totalPower), "W") : html`
-              <div class="total-value">
-                <div class="total-number" data-fold-part="reading">${this._formatNumber(totalPower)}</div>
-                <div class="total-unit">${this._t("power_list_total_suffix")}</div>
-              </div>
-            `, String(name)),
+            right: this._fold.right(allRows.length ? powerPill(this, accentColor, `${this._formatNumber(totalPower)} W`) : undefined, String(name)),
           })}
           ${this._fold.folded
             ? nothing
@@ -534,24 +529,6 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
     cardHeaderStyles,
     listRowStyles,
     css`
-      .total-value {
-        flex-shrink: 0;
-        text-align: right;
-      }
-
-      .total-number {
-        font-size: 20px;
-        font-weight: 700;
-        line-height: 1.1;
-        color: var(--pl-accent-fg, var(--pl-accent));
-      }
-
-      .total-unit {
-        font-size: 11px;
-        opacity: 0.6;
-        color: var(--m3p-secondary-text);
-      }
-
       .row-name {
         position: relative;
         flex: 1;
@@ -625,7 +602,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
       .empty-state {
         text-align: center;
         font-size: 13px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         padding: 16px 0;
         color: var(--m3p-secondary-text);
       }
@@ -687,10 +664,6 @@ windowWithCards.customCards.push({
   name: "M3 Power List Card",
   description:
     "Power sensors such as smart plugs as a list, with sorting, a threshold filter and share bars.",
-  // false: HA's "Add card" dialog builds a real, hass-wired element of every
-  // registered type just to draw its preview thumbnail. This card discovers
-  // its entities as soon as it sees a hass, so leaving the preview on runs a
-  // full-house scan for everyone who opens that dialog.
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

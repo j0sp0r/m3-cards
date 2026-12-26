@@ -28,7 +28,7 @@ import {
 import { buildCssVars, fillColor, foregroundColor, foregroundOn, onLightSurface, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { formatNumber } from "./shared/formatting";
@@ -123,7 +123,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
   public setConfig(config: M3TariffCardConfig): void {
     this._fold.configure(config, foldKey(config));
     if (!config || !Array.isArray(config.tariffs) || config.tariffs.length < 1) {
-      throw new Error(localizeConfigError("config_tariff_meter_required", this.hass));
+      return this.askFor("sensor");
     }
     if (this._config?.collection_key !== config.collection_key) {
       this._follow?.stop();
@@ -549,9 +549,9 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "m3p-icon-bg": iconWell,
-      "m3p-icon-color": foregroundOn(base, iconWell),
+      "m3p-icon-color": foregroundOn(base, iconWell, 3, this),
       "tf-icon-bg": iconWell,
-      "tf-icon-fg": foregroundOn(base, iconWell),
+      "tf-icon-fg": foregroundOn(base, iconWell, 3, this),
       "tf-hero": foregroundColor(this, base),
       "tf-active-bg": activeBg,
       "tf-active-fg": activeTariff ? foregroundOn(strong[active.index], activeBg, 3, this) : "var(--secondary-text-color)",
@@ -680,7 +680,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .subtitle {
         font-size: 12px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--tf-secondary, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;
@@ -871,8 +871,8 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         min-width: 170px;
         padding: 8px 10px;
         border-radius: 16px;
-        background: var(--m3-inverse-surface, #e6e1e5);
-        color: var(--m3-inverse-on-surface, #313033);
+        background: var(--m3-inverse-surface, var(--m3-inv, #e6e1e5));
+        color: var(--m3-inverse-on-surface, var(--m3-inv-ink, #313033));
         font-size: 12px;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
       }
@@ -941,6 +941,6 @@ windowWithCards.customCards.push({
   type: "m3-tariff-card",
   name: "M3 Tariff Card",
   description: "Electricity use and cost over two or more tariffs (peak / off-peak), with the active tariff.",
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

@@ -32,7 +32,7 @@ import {
   resolveCornerRadius,
 } from "./const";
 import { ShowMoreMotion } from "./shared/show-more";
-import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import {
   buildCssVars,
@@ -65,6 +65,7 @@ import {
   type AlarmPhase,
 } from "./shared/alarm";
 import { keypadStyles, renderKeypad } from "./shared/alarm-keypad";
+import { pickEntity } from "./shared/stub-entity";
 
 const EASING = unsafeCSS(STANDARD_EASING);
 
@@ -115,12 +116,11 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   public static getStubConfig(hass: HomeAssistant): M3AlarmCardConfig {
-    const entity = Object.keys(hass?.states ?? {}).find((e) => e.startsWith("alarm_control_panel.")) ?? "";
-    return { type: "custom:m3-alarm-card", entity };
+    return { type: "custom:m3-alarm-card", entity: pickEntity(hass, { domains: ["alarm_control_panel"] }) };
   }
 
   public setConfig(config: M3AlarmCardConfig): void {
-    if (!config?.entity) throw new Error("m3-alarm-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
+    if (!config?.entity) return this.askFor("entity");
     this._config = { glass_background: true, animation: "auto", ...config };
   }
 

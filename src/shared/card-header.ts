@@ -175,7 +175,7 @@ export const cardHeaderStyles = css`
 
   .m3-subtitle {
     font-size: 12px;
-    opacity: 0.65;
+    opacity: max(0.65, var(--m3-quiet-min, 0));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

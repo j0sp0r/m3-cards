@@ -112,7 +112,7 @@ import {
   isExpressiveSlider,
   renderExpressiveTrack,
 } from "./shared/expressive-slider";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { cssUrl, mediaPicture, safeImageUrl } from "./shared/css-safe";
@@ -132,6 +132,7 @@ import type { M3MediaPlayerMenu, PlayerLabel } from "./shared/media-player-menu"
 import "./shared/cassette/cassette";
 import { localYear } from "./shared/cassette/year-source";
 import { compactDeviceLabel, isCompactPlayingLayout, resolveCompactExtras } from "./shared/media-compact";
+import { pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-MEDIA-CARD %c v${CARD_VERSION} `,
@@ -597,10 +598,12 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   public static getStubConfig(hass: HomeAssistant): M3MediaCardConfig {
-    const entities = Object.keys(hass?.states ?? {}).filter((eid) => eid.startsWith("media_player."));
     return {
       type: "custom:m3-media-card",
-      entity: entities[0] ?? "",
+      entity: pickEntity(hass, {
+        domains: ["media_player"],
+        prefer: [(st) => st.state === "playing", (st) => st.state === "paused", (st) => st.state !== "off"],
+      }),
       glass_background: true,
       accent_color: NEW_CARD_ACCENT,
     };
@@ -615,7 +618,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   public setConfig(config: M3MediaCardConfig): void {
     if (!config.entity) {
-      throw new Error(localizeConfigError("config_media_required", this.hass));
+      return this.askFor("entity");
     }
     this._config = {
       glass_background: true,
@@ -1572,7 +1575,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     const solid = stateFillInk(this, this._config, playing, accentColor, 3) ?? accentColor;
     const onFill = stateFillInk(this, this._config, playing, accentColor);
     const cssVars = buildCssVars({
-      "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(accentColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       // Chip text on the well: measured against the well, 4.5.
       "m3p-chip-fg": foregroundOn(accentColor, iconWellCss, 4.5, this),
@@ -3076,7 +3079,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .compact-status {
         font-size: 12px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -3231,7 +3234,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .meta-source {
         font-size: 11px;
-        opacity: 0.45;
+        opacity: max(0.45, var(--m3-quiet-min, 0));
       }
 
       a.meta-chip.link {
@@ -3449,7 +3452,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         flex-shrink: 0;
         min-width: 28px;
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
         font-variant-numeric: tabular-nums;
       }
@@ -3600,7 +3603,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         justify-content: space-between;
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
 

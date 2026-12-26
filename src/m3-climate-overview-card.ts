@@ -966,7 +966,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
     // measured against the well.
     const iconWellCss = tintOn(this, accentColor, this._config.accent_opacity, TINT.low);
     const cssVars = buildCssVars({
-      "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(accentColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -1369,7 +1369,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
       .empty-state {
         text-align: center;
         font-size: 13px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         padding: 16px 0;
         color: var(--m3p-secondary-text);
       }
@@ -1568,10 +1568,6 @@ windowWithCards.customCards.push({
   name: "M3 Climate Overview Card",
   description:
     "A Material 3 overview of every room-climate sensor, grouped by area automatically.",
-  // false: HA's "Add card" dialog builds a real, hass-wired element of every
-  // registered type just to draw its preview thumbnail. This card discovers
-  // its entities as soon as it sees a hass, so leaving the preview on runs a
-  // full-house scan for everyone who opens that dialog.
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

@@ -123,6 +123,7 @@ import {
   vacuumProgress,
 } from "./shared/vacuum";
 import { openEntityDetail } from "./shared/entity-detail";
+import { pickEntity } from "./shared/stub-entity";
 
 /** The small actions beside Start, in the row and in the split button's menu. */
 type SecondaryButton = Exclude<VacuumSecondaryAction, "rooms">;
@@ -252,12 +253,12 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   public static getStubConfig(hass: HomeAssistant): M3VacuumCardConfig {
-    const entity = Object.keys(hass.states).find((e) => e.startsWith("vacuum."));
-    return { type: "custom:m3-vacuum-card", entity: entity ?? "" };
+    const entity = pickEntity(hass, { domains: ["vacuum"] });
+    return { type: "custom:m3-vacuum-card", entity };
   }
 
   public setConfig(config: M3VacuumCardConfig): void {
-    if (!config.entity) throw new Error("m3-vacuum-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
+    if (!config.entity) return this.askFor("entity");
     if (!config.entity.startsWith("vacuum.")) {
       throw new Error("m3-vacuum-card: " + localizeConfigError("config_vacuum_entity_required", this.hass));
     }

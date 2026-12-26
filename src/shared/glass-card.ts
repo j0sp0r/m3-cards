@@ -1,4 +1,5 @@
 import { css, html, type TemplateResult } from "lit";
+import { localize } from "../localize";
 
 // Shared M3 card frame: the "glass" translucent/blurred background used by
 // every card in this project, plus the "solid" theme-background fallback.
@@ -104,7 +105,7 @@ export function renderMissingEntity(entityId: string): TemplateResult {
   return html`
     <ha-card>
       <div class="card-inner glass">
-        <div class="missing-entity">${entityId}: entity not found</div>
+        <div class="missing-entity">${localize("card_entity_missing", globalThis.document?.documentElement?.lang).replace("{id}", () => entityId)}</div>
       </div>
     </ha-card>
   `;

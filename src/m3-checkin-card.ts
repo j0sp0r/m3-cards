@@ -56,7 +56,7 @@ import {
   CARD_VERSION,
 } from "./const";
 import { stopSwipe } from "./shared/swipe";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { buildCssVars, foregroundColor, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
 import { glassBackground, glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
@@ -82,6 +82,7 @@ import {
   type CheckinModelConfig,
   type CheckinState,
 } from "./shared/checkin";
+import { pickEntity } from "./shared/stub-entity";
 
 const EASING = unsafeCSS(STANDARD_EASING);
 const MISSING_STATES = new Set(["unavailable", "unknown", ""]);
@@ -156,14 +157,16 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   public static getStubConfig(hass: HomeAssistant): M3CheckinCardConfig {
-    const booleans = Object.keys(hass?.states ?? {}).filter((e) => e.startsWith("input_boolean."));
-    const entity = booleans.find((e) => /check|anwesen|presence/i.test(e)) ?? booleans[0] ?? "";
+    const entity = pickEntity(hass, {
+      domains: ["input_boolean"],
+      test: (_st, id) => /check|anwesen|presence/i.test(id),
+    });
     return { type: "custom:m3-checkin-card", entity, style: "segmented" };
   }
 
   public setConfig(config: M3CheckinCardConfig): void {
     const hasMap = !!config?.user_entity_map && Object.keys(config.user_entity_map).length > 0;
-    if (!config?.entity && !hasMap) throw new Error("m3-checkin-card: " + localizeConfigError("config_either_field_required", this.hass).replace("{field}", "entity").replace("{other}", "user_entity_map"));
+    if (!config?.entity && !hasMap) return this.askFor("entity");
     this._config = { glass_background: true, animation: "auto", ...config, entity: config.entity ?? "" };
     // The status style's running time moves off the clock's minute; ten
     // seconds keeps it close. The others only show minutes in a subtitle.
@@ -851,7 +854,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
         border-radius: ${CHECKIN_SEGMENT_RADIUS_OFF}px;
         background: transparent;
         color: var(--m3p-text, var(--primary-text-color));
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         font-family: inherit;
         font-size: 13px;
         font-weight: 600;

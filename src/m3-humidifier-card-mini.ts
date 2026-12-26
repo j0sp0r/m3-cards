@@ -14,7 +14,7 @@ import {
   HUMIDIFIER_MODE_COLORS,
   resolveCornerRadius,
 } from "./const";
-import { localize, localizeConfigError, type TranslationKey } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { activateOnKey } from "./shared/a11y";
 import { shouldAnimate } from "./shared/animation";
 import { fillColor, foregroundOn, inkOn, resolveThemeColor, tintOn } from "./shared/color-config";
@@ -28,6 +28,7 @@ import { hassChangeMatters } from "./shared/should-update";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { TemplatedCard } from "./shared/templated-card";
 import { TINT } from "./shared/tokens";
+import { pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-HUMIDIFIER-CARD-MINI %c v${CARD_VERSION} `,
@@ -62,13 +63,13 @@ export class M3HumidifierCardMini extends TemplatedCard(LitElement) implements L
   public static getStubConfig(hass: HomeAssistant): M3HumidifierCardMiniConfig {
     return {
       type: "custom:m3-humidifier-card-mini",
-      entity: Object.keys(hass?.states ?? {}).find((id) => id.startsWith("humidifier.")) ?? "",
+      entity: pickEntity(hass, { domains: ["humidifier"] }),
       glass_background: true,
     };
   }
 
   public setConfig(config: M3HumidifierCardMiniConfig): void {
-    if (!config?.entity) throw new Error(localizeConfigError("config_entity_required", this.hass));
+    if (!config?.entity) return this.askFor("entity");
     this._config = { glass_background: true, ...config };
   }
 
@@ -135,8 +136,8 @@ export class M3HumidifierCardMini extends TemplatedCard(LitElement) implements L
     const well = tintOn(this, color, undefined, on ? TINT.container : TINT.low);
     const solid = cfg.power_fill === "solid" && on;
     const powerBg = solid ? fillColor(this, color) : tintOn(this, color, undefined, on ? TINT.strong : TINT.low);
-    const powerInk = solid ? inkOn(powerBg, this) : foregroundOn(color, powerBg);
-    const wellInk = foregroundOn(color, well);
+    const powerInk = solid ? inkOn(powerBg, this) : foregroundOn(color, powerBg, 3, this);
+    const wellInk = foregroundOn(color, well, 3, this);
 
     const radius = resolveCornerRadius(stateRadius(cfg, on, DEFAULT_MINI_RADIUS), cfg.corners);
     const fill = stateFill(this, cfg, on, color);

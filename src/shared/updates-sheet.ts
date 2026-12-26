@@ -408,7 +408,7 @@ export class M3UpdatesSheet extends M3SheetBase {
         border-color: transparent;
         border-radius: 8px;
         background: var(--primary-color);
-        color: var(--text-primary-color, #1c1c1c);
+        color: var(--m3-on-primary, #1c1c1c);
       }
       .tick.waiting,
       .tick.running {
@@ -447,7 +447,7 @@ export class M3UpdatesSheet extends M3SheetBase {
       }
       .switch.on {
         background: var(--primary-color);
-        color: var(--text-primary-color, #1c1c1c);
+        color: var(--m3-on-primary, #1c1c1c);
       }
       .switch.on::after {
         inset-inline-start: 26px;
@@ -480,7 +480,7 @@ export class M3UpdatesSheet extends M3SheetBase {
         border: none;
         border-radius: 28px;
         background: var(--primary-color);
-        color: var(--text-primary-color, #1c1c1c);
+        color: var(--m3-on-primary, #1c1c1c);
         font-size: 16px;
         font-weight: 700;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);

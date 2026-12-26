@@ -19,7 +19,7 @@ import {
   BUTTON_SHAPE_ON_RADIUS,
   MINI_ACTIVE_FILL_TINT,
 } from "./const";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { glassCardClass } from "./shared/glass-card";
 import { miniTileStyles } from "./shared/mini-tile";
 import { hassChangeMatters } from "./shared/should-update";
@@ -41,6 +41,7 @@ import {
   type TargetBound,
 } from "./shared/climate-target";
 import { openEntityDetail } from "./shared/entity-detail";
+import { heats, pickEntity } from "./shared/stub-entity";
 
 console.info(
   `%c M3-CLIMATE-CARD-MINI %c v${CARD_VERSION} `,
@@ -79,12 +80,10 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
   public static getStubConfig(
     hass: HomeAssistant,
   ): M3ClimateCardMiniConfig {
-    const climateEntity = Object.keys(hass?.states ?? {}).find((eid) =>
-      eid.startsWith("climate."),
-    );
+    const climateEntity = pickEntity(hass, { domains: ["climate"], prefer: [heats] });
     return {
       type: "custom:m3-climate-card-mini",
-      entity: climateEntity ?? "",
+      entity: climateEntity,
       glass_background: true,
     };
   }
@@ -98,7 +97,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
 
   public setConfig(config: M3ClimateCardMiniConfig): void {
     if (!config.entity) {
-      throw new Error(localizeConfigError("config_climate_required", this.hass));
+      return this.askFor("entity");
     }
     this._config = migrateAnimationsField({
       glass_background: true,
@@ -548,7 +547,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
 
     return html`
       <ha-card
-        style=${`--m3-mode-color: ${modeColor}; --m3-icon-active-color: ${foregroundOn(iconActiveColor, iconActiveBg)}; --m3-icon-inactive-color: ${foregroundOn(iconInactiveColor, iconInactiveBg)}; --m3-power-active-color: ${solidPower ? inkOn(powerActiveBg, this) : foregroundOn(powerActiveColor, powerActiveBg)}; --m3-power-inactive-color: ${foregroundOn(powerInactiveColor, powerInactiveBg)}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-inactive-bg: ${iconInactiveBg}; --m3-icon-active-bg: ${iconActiveBg}; --m3-power-inactive-bg: ${powerInactiveBg}; --m3-power-active-bg: ${powerActiveBg}; --m3-minus-bg: ${minusBg}; --m3-plus-bg: ${plusBg}; border-radius: ${radius};`}
+        style=${`--m3-mode-color: ${modeColor}; --m3-icon-active-color: ${foregroundOn(iconActiveColor, iconActiveBg, 3, this)}; --m3-icon-inactive-color: ${foregroundOn(iconInactiveColor, iconInactiveBg, 3, this)}; --m3-power-active-color: ${solidPower ? inkOn(powerActiveBg, this) : foregroundOn(powerActiveColor, powerActiveBg, 3, this)}; --m3-power-inactive-color: ${foregroundOn(powerInactiveColor, powerInactiveBg, 3, this)}; --m3-plus-color: ${plusColor}; --m3-minus-color: ${minusColor}; --m3-icon-inactive-bg: ${iconInactiveBg}; --m3-icon-active-bg: ${iconActiveBg}; --m3-power-inactive-bg: ${powerInactiveBg}; --m3-power-active-bg: ${powerActiveBg}; --m3-minus-bg: ${minusBg}; --m3-plus-bg: ${plusBg}; border-radius: ${radius};`}
         class=${dimUnavailable ? "unavailable" : ""}
       >
         <div

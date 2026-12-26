@@ -437,7 +437,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
     const rowSurfaceCss = this._rowSurface();
     const cssVars = buildCssVars({
       "tc-row-bg": rowSurfaceCss,
-      "m3p-icon-color": foregroundOn(accentColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(accentColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
@@ -678,7 +678,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
           <div class="row-name">${row.name}</div>
           <div class="row-percent">${subtitle}</div>
         </div>
-        <div class="row-value" style=${`color: ${foregroundOn(row.color, this._rowSurface(), 4.5)};`}>
+        <div class="row-value" style=${`color: ${foregroundOn(row.color, this._rowSurface(), 4.5, this)};`}>
           ${costMode ? formatCurrency(rowValue, currency, this._language) : this._formatKwh(rowValue)}
         </div>
       </div>
@@ -702,7 +702,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
           <ha-icon icon=${row.icon}></ha-icon>
         </div>
         <div class="row-name">${row.name}</div>
-        <div class="row-value" style=${`color: ${foregroundOn(row.color, this._rowSurface(), 4.5)};`}>
+        <div class="row-value" style=${`color: ${foregroundOn(row.color, this._rowSurface(), 4.5, this)};`}>
           ${costMode ? formatCurrency(rowValue, currency, this._language) : this._formatKwh(rowValue)}
         </div>
       </div>
@@ -728,7 +728,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
 
       .total-unit {
         font-size: 11px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -925,7 +925,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
 
       .row-percent {
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -988,7 +988,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
       .empty-state {
         text-align: center;
         font-size: 13px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         padding: 16px 0;
         color: var(--m3p-secondary-text);
       }

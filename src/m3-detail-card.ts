@@ -71,7 +71,7 @@ import {
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { shouldAnimate, isReducedMotion, STANDARD_EASING } from "./shared/animation";
 import { formatClock, formatNumber, formatDayMonth, formatSpan } from "./shared/formatting";
-import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail, openEntitySettings } from "./shared/entity-detail";
@@ -118,6 +118,7 @@ import { entityAccent, entityIcon } from "./shared/entity-look";
 import { findStateRule, numericState } from "./shared/state-rules";
 import { stopSwipe } from "./shared/swipe";
 import type { PopupCardHandle } from "./shared/popup-card";
+import { hasClass, pickEntity } from "./shared/stub-entity";
 
 const EASING = unsafeCSS(STANDARD_EASING);
 
@@ -226,7 +227,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
   private _observed?: Element;
 
   public setConfig(config: M3DetailCardConfig): void {
-    if (!config?.entity) throw new Error("m3-detail-card: " + localizeConfigError("config_field_required", this.hass).replace("{field}", "entity"));
+    if (!config?.entity) return this.askFor("entity");
     if (config.entity !== this._config?.entity) {
       this._picked = this._storedRange(config.entity);
       this._detailsOpen = this._storedDetailsOpen(config.entity);
@@ -242,10 +243,11 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
 
   public static getStubConfig(hass?: HomeAssistant): M3DetailCardConfig {
     // A temperature reads well in the picker's preview; any measurement otherwise.
-    const ids = Object.keys(hass?.states ?? {}).filter(
-      (id) => id.startsWith("sensor.") && hass!.states[id].attributes?.state_class === "measurement",
-    );
-    const entity = ids.find((id) => hass!.states[id].attributes?.device_class === "temperature") ?? ids[0] ?? "";
+    const entity = pickEntity(hass, {
+      domains: ["sensor"],
+      test: (st) => st.attributes?.state_class === "measurement",
+      prefer: [hasClass("temperature")],
+    });
     return { type: "custom:m3-detail-card", entity };
   }
 
@@ -2185,7 +2187,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .related-title {
         font-size: 13px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         margin: 4px 0 2px;
         color: var(--dc-secondary);
       }
@@ -2280,7 +2282,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .crumb {
         font-size: 11px;
-        opacity: 0.45;
+        opacity: max(0.45, var(--m3-quiet-min, 0));
         color: var(--dc-secondary);
         white-space: nowrap;
         overflow: hidden;
@@ -2295,7 +2297,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
          label rather than a footnote. */
       .crumb.solo {
         font-size: 13px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
       }
 
       .title {
@@ -2454,7 +2456,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .since {
         font-size: 12px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--dc-secondary);
       }
 
@@ -2513,7 +2515,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         height: 14px;
         margin-top: -6px;
         font-size: 11px;
-        opacity: 0.35;
+        opacity: max(0.35, var(--m3-quiet-min, 0));
         font-variant-numeric: tabular-nums;
       }
       .tick {
@@ -2627,7 +2629,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .tile-label {
         font-size: 11px;
-        opacity: 0.42;
+        opacity: max(0.42, var(--m3-quiet-min, 0));
         margin-top: 2px;
         color: var(--dc-secondary);
       }

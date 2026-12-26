@@ -557,7 +557,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
     const cssVars = buildCssVars({
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
-      "m3p-icon-color": foregroundOn(statusColor, iconWellCss),
+      "m3p-icon-color": foregroundOn(statusColor, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       "upd-status": statusColor,
       "upd-accent": updColor,
@@ -1183,7 +1183,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
 
       .row-type {
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         display: flex;
         align-items: center;
@@ -1327,7 +1327,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       .compact-version {
         flex-shrink: 0;
         font-size: 11px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
@@ -1343,7 +1343,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
         font-size: 12px;
         font-family: inherit;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         cursor: pointer;
         transition: border-radius 350ms ${unsafeCSS(STANDARD_EASING)};
@@ -1503,9 +1503,6 @@ windowWithCards.customCards.push({
   name: "M3 Updates Card",
   description:
     "Every available update (Core, OS, Supervisor, add-ons, Marketplace, firmware) with a status line and install buttons.",
-  // false: this card reads the entity registry over the websocket and scans
-  // every update entity in the house. HA's card-picker preview would run
-  // both just to draw a thumbnail. See m3-battery-card.ts.
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

@@ -15,7 +15,8 @@ import { TapHoldGesture } from "./shared/gestures";
 import { runHaAction, navigateTo } from "./shared/actions";
 import { openEntityDetail } from "./shared/entity-detail";
 import { hassChangeMatters } from "./shared/should-update";
-import { TRANSLATIONS_LOADED_EVENT, localize } from "./localize";
+import { TRANSLATIONS_LOADED_EVENT, localize, localizeConfigError } from "./localize";
+import { hasClass, pickEntity } from "./shared/stub-entity";
 
 // An M3 badge (#86): Home Assistant's badges — the pills along the top of a
 // view — in the suite's look. Material 3 Expressive, held still: a frosted
@@ -55,14 +56,12 @@ export class M3Badge extends LitElement {
 
   public static getStubConfig(hass?: HomeAssistant): M3BadgeConfig {
     const entity =
-      Object.keys(hass?.states ?? {}).find((e) => e.startsWith("sensor.") && /temperature|temperatur/.test(e)) ??
-      Object.keys(hass?.states ?? {}).find((e) => e.startsWith("sensor.")) ??
-      "sun.sun";
+      pickEntity(hass, { domains: ["sensor"], test: hasClass("temperature") }) || pickEntity(hass, { domains: ["sensor"] }) || "sun.sun";
     return { type: "custom:m3-badge", entity };
   }
 
   public setConfig(config: M3BadgeConfig): void {
-    if (!config?.entity) throw new Error("m3-badge: entity is required");
+    if (!config?.entity) throw new Error("m3-badge: " + localizeConfigError("config_entity_required", this.hass));
     this._config = config;
   }
 

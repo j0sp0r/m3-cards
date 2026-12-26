@@ -183,7 +183,8 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
       (id) =>
         id.startsWith("sensor.") &&
         hass.states[id].attributes?.device_class === "battery" &&
-        /car|auto|vehicle|_ev_|_ev$|soc|state_of_charge|tesla|ioniq|id[._]?[3-7]|zoe|leaf|polestar|enyaq|kona|niro/i.test(id),
+        /car|auto|vehicle|_ev_|_ev$|tesla|ioniq|id[._]?[3-7]|zoe|leaf|polestar|enyaq|kona|niro/i.test(id) &&
+        !/stream|solix|zendure|speicher|storage|home_battery|powerstream/i.test(id),
     );
     return { type: "custom:m3-vehicle-card", energy: battery ? { battery } : {} };
   }

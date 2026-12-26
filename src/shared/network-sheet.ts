@@ -343,7 +343,7 @@ export class M3NetworkSheet extends M3SheetBase {
       .btn.filled {
         border-color: transparent;
         background: var(--primary-color);
-        color: var(--text-primary-color, #1c1c1c);
+        color: var(--m3-on-primary, #1c1c1c);
       }
       .btn:focus-visible,
       .close:focus-visible {

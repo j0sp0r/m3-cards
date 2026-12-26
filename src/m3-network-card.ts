@@ -1016,7 +1016,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
       }
       .subtitle {
         font-size: 12px;
-        opacity: 0.65;
+        opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--nw-secondary, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;

@@ -48,6 +48,7 @@ import {
   type TransitType,
 } from "./shared/transit";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
+import { renderPlaceholder } from "./shared/card-placeholder";
 
 // Live departures from a stop, from whichever transit integration provides
 // them: Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, or
@@ -276,6 +277,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
     // with four minutes to walk, is not "the next departure" for anyone.
     const hero = cfg.show_hero !== false ? (all.find((d) => !d.cancelled && reachable(d, now)) ?? all[0]) : undefined;
     const firstEntity = stops.find((s) => this.hass!.states[s.entity])?.entity;
+    if (!stops.length) return renderPlaceholder(this, this._t("departures_no_entity"));
     const body =
       layout === "row"
         ? this._renderRow(all, message)

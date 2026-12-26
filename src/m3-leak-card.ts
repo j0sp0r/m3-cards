@@ -1,6 +1,6 @@
 import { clickOnKey } from "./shared/a11y";
 import { filterAliases } from "./shared/config-migration";
-import { TINT } from "./shared/tokens";
+import { PALETTE, TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
 import { foldMark } from "./shared/folded-row";
@@ -42,7 +42,7 @@ import {
   NEW_CARD_ACCENT,
 } from "./const";
 import { ArmGuard } from "./shared/arm-guard";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, foregroundVars, tintBackground, tintInk } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundOn, foregroundVars, tintInk } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { shouldAnimate, isReducedMotion } from "./shared/animation";
 import { renderListRow, listRowStyles , listRowSurface} from "./shared/list-row";
@@ -53,6 +53,7 @@ import { lastSeen, deviceSiblings } from "./shared/last-seen";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
+import { askLine } from "./shared/card-placeholder";
 
 console.info(
   `%c M3-LEAK-CARD %c v${CARD_VERSION} `,
@@ -478,14 +479,14 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(this._config);
     const accent = this._config.accent_color ? resolveThemeColor(this._config.accent_color) : DEFAULT_LEAK_ACCENT;
 
-    const bannerColor = state === "alarm" ? LEAK_ALARM_COLOR : state === "stale" ? LEAK_STALE_COLOR : accent;
+    const bannerColor = state === "alarm" ? LEAK_ALARM_COLOR : state === "stale" ? LEAK_STALE_COLOR : rows.length ? accent : PALETTE.off;
     const cssVars = buildCssVars({
       "m3p-icon-color": bannerColor,
       // The open valve's blue as a label on its 20 % tint.
       "leak-valve-fg": tintInk(this, "#6ba7dc", undefined, TINT.container),
-      "m3p-icon-bg": tintBackground(bannerColor, undefined, 18),
+      "m3p-icon-bg": tintOn(this, bannerColor, undefined, TINT.container),
       // Chip text on the well: measured against the well, 4.5.
-      "m3p-chip-fg": foregroundOn(bannerColor, tintBackground(bannerColor, undefined, 18), 4.5, this),
+      "m3p-chip-fg": foregroundOn(bannerColor, tintOn(this, bannerColor, undefined, TINT.container), 4.5, this),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "leak-alarm": LEAK_ALARM_COLOR,
@@ -499,8 +500,8 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
       // Fills keep the accent; these twins carry it where it is text.
       // Measured against the row wash these badges actually sit on; against
       // the card they land at 4.46:1.
-      "leak-alarm-fg": foregroundOn(LEAK_ALARM_COLOR, listRowSurface(this), 4.5),
-      "leak-stale-fg": foregroundOn(LEAK_STALE_COLOR, listRowSurface(this), 4.5),
+      "leak-alarm-fg": foregroundOn(LEAK_ALARM_COLOR, listRowSurface(this), 4.5, this),
+      "leak-stale-fg": foregroundOn(LEAK_STALE_COLOR, listRowSurface(this), 4.5, this),
       ...foregroundVars(this, {
         "m3p-icon-color": bannerColor,
       }),
@@ -527,6 +528,10 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
       const s = staleRows[0];
       const since = s?.rowState === "stale" ? s.lastSeen : s?.changedAt;
       subtitle = s ? this._t("leak_stale_sub").replace("{name}", s.name).replace("{t}", this._duration(since)) : "";
+    } else if (!rows.length) {
+      bannerIcon = this._config.icon || "mdi:water-off-outline";
+      title = this._t("leak_none");
+      subtitle = askLine("sensor", this._language);
     } else {
       bannerIcon = this._config.icon || "mdi:shield-check";
       title = this._t("leak_ok_title");
@@ -813,7 +818,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
          wrapped word by word and spilled out of the fixed-height row. */
       .lr-sub {
         font-size: 11px;
-        opacity: 0.55;
+        opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -950,10 +955,6 @@ windowWithCards.customCards.push({
   name: "M3 Leak Card",
   description:
     "Water leak sensors: calm when dry, impossible to miss on alarm, with a direct shut-off action.",
-  // false: HA's "Add card" dialog builds a real, hass-wired element of every
-  // registered type just to draw its preview thumbnail. This card discovers
-  // its entities as soon as it sees a hass, so leaving the preview on runs a
-  // full-house scan for everyone who opens that dialog.
-  preview: false,
+  preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

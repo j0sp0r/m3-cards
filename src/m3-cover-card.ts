@@ -41,6 +41,8 @@ import { openEntityDetail } from "./shared/entity-detail";
 import { findStateRule, numericState } from "./shared/state-rules";
 import { infoChipStyles, renderInfoChips } from "./shared/info-chips";
 import { navigateTo, runHaAction } from "./shared/actions";
+import { pickEntity } from "./shared/stub-entity";
+import { askLine, renderPlaceholder } from "./shared/card-placeholder";
 
 console.info(
   `%c M3-COVER-CARD %c v${CARD_VERSION} `,
@@ -120,11 +122,10 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   public static getStubConfig(hass: HomeAssistant): M3CoverCardConfig {
-    const covers = Object.keys(hass.states).filter((id) => id.startsWith("cover."));
     return {
       type: "custom:m3-cover-card",
       mode: "single",
-      entity: covers[0] ?? "",
+      entity: pickEntity(hass, { domains: ["cover"] }),
       glass_background: true,
       accent_color: NEW_CARD_ACCENT,
     };
@@ -844,8 +845,8 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     // they keep the colour they had without one.
     const baseAccent = this._accent();
     const cssVars = buildCssVars({
-      "cv-accent": ruleColor ? foregroundOn(baseAccent, tintOn(this, baseAccent, undefined, TINT.container)) : undefined,
-      "m3p-icon-color": foregroundOn(accent, iconWellCss),
+      "cv-accent": ruleColor ? foregroundOn(baseAccent, tintOn(this, baseAccent, undefined, TINT.container), 3, this) : undefined,
+      "m3p-icon-color": foregroundOn(accent, iconWellCss, 3, this),
       "m3p-icon-bg": iconWellCss,
       // Chip text on the well: measured against the well, 4.5.
       "m3p-chip-fg": foregroundOn(accent, iconWellCss, 4.5, this),
@@ -865,7 +866,8 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         down_entity: this._config.down_entity,
         stop_entity: this._config.stop_entity,
       });
-      body = m ? this._renderSingle(m) : html`<div class="empty">${this._t("cover_no_entity")}</div>`;
+      if (!m) return renderPlaceholder(this, askLine("entity", this._language));
+      body = this._renderSingle(m);
     }
 
     return html`
@@ -1247,7 +1249,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .grp-status {
         font-size: 11px;
-        opacity: 0.5;
+        opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
       .grp-row .btn-row {
@@ -1270,7 +1272,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       .empty {
         padding: 16px;
         font-size: 14px;
-        opacity: 0.6;
+        opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 

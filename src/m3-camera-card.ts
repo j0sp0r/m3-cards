@@ -72,7 +72,7 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { swipeProgress } from "./shared/checkin";
 import { stopSwipe } from "./shared/swipe";
-import { localize, type TranslationKey, localizeConfigError, localizeCount } from "./localize";
+import { localize, type TranslationKey, localizeCount } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { hassChangeMatters } from "./shared/should-update";
 import { handleAction, navigateTo, safeActionUrl } from "./shared/actions";
@@ -273,7 +273,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
   public setConfig(config: M3CameraCardConfig): void {
     const cameras = normalizeCameras(config);
-    if (!cameras.length) throw new Error(localizeConfigError("config_camera_required", this.hass));
+    if (!cameras.length) return this.askFor("entity");
     this._config = config;
     this._cameras = cameras;
     this._folded = config.collapsible ? readCollapsed(this.hass, this._foldTarget) : false;
