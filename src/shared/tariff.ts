@@ -19,6 +19,8 @@ export interface ScheduleEntry {
 }
 
 const norm = (s: string | undefined) => (s ?? "").trim().toLowerCase();
+/** Letters and digits only: "offpeak", "off_peak" and "Off-peak" are one name. */
+const compact = (s: string | undefined) => norm(s).replace(/[^\p{L}\p{N}]/gu, "");
 
 /** The tariff a state names: by name, short name, or a 1-based index. */
 export function tariffFromState(state: string | undefined, tariffs: TariffLike[]): number {
@@ -27,8 +29,18 @@ export function tariffFromState(state: string | undefined, tariffs: TariffLike[]
   let i = tariffs.findIndex((t) => norm(t.name) === s || (t.short && norm(t.short) === s));
   if (i >= 0) return i;
   // A utility_meter select often says "peak" / "offpeak" while the card's
-  // names are "Peak hours" — accept a name that contains the state.
-  i = tariffs.findIndex((t) => norm(t.name).includes(s) || s.includes(norm(t.name)));
+  // names are "Peak hours" — accept a name that contains the state. "peak" is
+  // also part of "Off-peak hours", so the name closest in length wins.
+  const c = compact(state);
+  let closest = Infinity;
+  tariffs.forEach((t, index) => {
+    const name = compact(t.name);
+    const gap = Math.abs(name.length - c.length);
+    if (name && c && (name.includes(c) || c.includes(name)) && gap < closest) {
+      closest = gap;
+      i = index;
+    }
+  });
   if (i >= 0) return i;
   const n = Number(s);
   return Number.isInteger(n) && n >= 1 && n <= tariffs.length ? n - 1 : -1;

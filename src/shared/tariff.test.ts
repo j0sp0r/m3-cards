@@ -16,6 +16,19 @@ describe("tariffFromState", () => {
     expect(tariffFromState("unavailable", HPHC)).toBe(-1);
     expect(tariffFromState("nuit", HPHC)).toBe(-1);
   });
+
+  it("tells peak from off-peak, however it is written and in any order", () => {
+    for (const [peak, offPeak] of [["Peak", "Off-peak"], ["Peak hours", "Off-peak hours"]]) {
+      const peakFirst = [{ name: peak }, { name: offPeak }];
+      const offPeakFirst = [{ name: offPeak }, { name: peak }];
+      for (const state of ["offpeak", "off_peak", "off-peak", "Off peak"]) {
+        expect(tariffFromState(state, peakFirst), state).toBe(1);
+        expect(tariffFromState(state, offPeakFirst), state).toBe(0);
+      }
+      expect(tariffFromState("peak", peakFirst)).toBe(0);
+      expect(tariffFromState("peak", offPeakFirst)).toBe(1);
+    }
+  });
 });
 
 describe("activeFromSchedule", () => {
