@@ -126,7 +126,7 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v3.0.0-beta.1"><img src="docs/images/release-3.0-beta.jpg" alt="What's new in the 3.0 beta, as a Christmas tree of cards: a mini humidifier card, springs in every move, full cards in a sheet, 20 more cards that fold, faster to load, and eight complete languages" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v3.0.0-beta.2"><img src="docs/images/release-3.0-beta2.jpg" alt="What's new in 3.0 beta 2: several meters stacked in one energy card, top consumers as one bar, weak batteries only, colors by value, favorite cover positions, lights in their own color, and due dates" width="880"></a>
 </p>
 
 <p align="center"><sub>
