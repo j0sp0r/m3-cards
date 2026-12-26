@@ -2,6 +2,7 @@ import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldReading } from "./shared/folded-row";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -552,7 +553,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
             icon,
             name,
             subtitle,
-            right: this._fold.right(total > 0
+            right: this._fold.right(this._fold.folded ? (total > 0 ? foldReading(String(homeCount)) : undefined) : total > 0
                 ? html`
                     <div class="presence-chip ${homeCount === 0 ? "empty" : "some"}" title=${homeCount === 0 ? this._t("presence_nobody_home") : nothing}>
                       ${homeCount === 0

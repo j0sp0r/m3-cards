@@ -8,7 +8,7 @@ import type { StateShapeConfig } from "./shared/state-shape";
 import type { CardFoldConfig } from "./shared/card-fold";
 import type { ModeButtonsStyle } from "./shared/mode-buttons";
 /** The fold options a card that folds through CardFold adds to its config. */
-type CardFold = Omit<CardFoldConfig, "animation" | "accent_color">;
+type CardFold = Omit<CardFoldConfig, "animation">;
 import type { AlarmMode, AlarmModeConfig } from "./shared/alarm";
 import type { TransitFields, TransitSource, TransitType } from "./shared/transit";
 
@@ -730,6 +730,8 @@ export interface PowerMetricConfig {
 
 export interface M3PowerSummaryCardConfig extends DetailModeConfig, CardFold {
   type: string;
+  /** The title of the folded card; without it the flow's own label. */
+  name?: string;
   grid_entity: string;
   grid_sign?: GridSignConvention;
   /**

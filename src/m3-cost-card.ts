@@ -60,7 +60,9 @@ import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldReading } from "./shared/folded-row";
 import { iconWell } from "./shared/icon-well";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 
 console.info(
   `%c M3-COST-CARD %c v${CARD_VERSION} `,
@@ -433,6 +435,8 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
     const icon = this._config.icon || DEFAULT_COST_ICON;
 
     const cssVars = buildCssVars({
+      "m3p-icon-bg": iconWell(tintOn(this, accentColor, this._config.accent_opacity, TINT.container)),
+      "m3p-icon-color": tintInk(this, accentColor, this._config.accent_opacity, TINT.container, 3),
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "cost-accent": accentColor,
@@ -547,9 +551,17 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
           class="card-inner ${glassCardClass(this._config.glass_background)} ${shouldAnimate(this._config.animation) ? "" : "no-animations"}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          <div class="main-row">
+          ${this._fold.folded
+            ? renderCardHeader({
+                icon,
+                name: this._config.name || this._t("cost_default_name"),
+                subtitle: label,
+                right: this._fold.right(foldReading(amountNumber, currencySymbol, this._config.currency_position === "before"), label),
+              })
+            : html`<div class="main-row">
             <div
               class="main-icon"
+              data-fold-part="icon"
               style=${`background: ${iconWell(tintOn(this, isCredit ? COST_BETTER_COLOR : accentColor, this._config.accent_opacity, TINT.container))}; color: ${tintInk(this, isCredit ? COST_BETTER_COLOR : accentColor, this._config.accent_opacity, TINT.container, 3)};`}
             >
               <ha-icon icon=${icon}></ha-icon>
@@ -557,10 +569,10 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
             <div class="main-text">
               <div class="main-label">${label}</div>
               <div class="main-value" style=${isCredit ? `color: ${COST_BETTER_COLOR};` : nothing}>
-                ${this._withSymbol(
+                <span data-fold-part="reading">${this._withSymbol(
                   amountNumber,
                   html`<span class="main-unit ${this._config.currency_position === "before" ? "before" : ""}">${currencySymbol}</span>`,
-                )}
+                )}</span>
               </div>
               ${this._exportSoFar !== undefined && this._importSoFar !== undefined
                 ? html`<div class="main-breakdown">
@@ -570,8 +582,8 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
                   </div>`
                 : nothing}
             </div>
-            ${this._fold.right(undefined, label, accentColor) ?? nothing}
-          </div>
+            ${this._fold.right(undefined, label) ?? nothing}
+          </div>`}
           ${this._fold.folded
             ? nothing
             : html`
@@ -793,6 +805,7 @@ export class M3CostCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   static styles = [
+    cardHeaderStyles,
     cardFoldStyles,
     glassCardStyles,
     css`

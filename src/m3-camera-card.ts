@@ -62,7 +62,8 @@ import {
 } from "./const";
 import { buildCssVars, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintOn, tintInk } from "./shared/color-config";
 import { homePath, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
-import { foldEaseMs, easeFoldHeight, foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
+import { foldEaseMs, easeFoldHeight, foldArrowStyles, renderFoldArrow } from "./shared/fold-arrow";
+import { foldLine, foldMark, midSentence } from "./shared/folded-row";
 import { ScrollReveal } from "./shared/scroll-reveal";
 import { loadingIndicatorStyles, renderLoadingIndicator } from "./shared/loading-indicator";
 import { sinceParts } from "./shared/appliance";
@@ -1544,15 +1545,15 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     });
   };
 
-  /** On or Off, as the dryer says it; on a folding card the pill is also the fold. */
+  /** On or Off, as the dryer says it, and the chevron of a folding card. */
   private _renderPower(folded: boolean, name: string): TemplateResult | undefined {
     const cfg = this._config;
     const st = cfg?.power_entity ? this.hass?.states[cfg.power_entity] : undefined;
-    if (!cfg?.power_entity) {
-      return cfg?.collapsible
-        ? renderFoldArrow({ folded, accent: resolveThemeColor(cfg.accent_color ?? "primary"), host: this, label: name, onToggle: this._toggleFold })
+    const arrow = cfg?.collapsible
+        ? renderFoldArrow({ folded, host: this, label: name, onToggle: this._toggleFold })
         : undefined;
-    }
+    // Folded, the line under the name says on or off.
+    if (!cfg?.power_entity || folded) return arrow;
     const on = st?.state === "on";
     const text = this._t(on ? "camera_power_on" : "camera_power_off");
     // The appliance cards' pill in both states — tinted, with the colour as ink —
@@ -1565,17 +1566,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const ink = foregroundOn(accent, bg, 4.5, this);
     const style = `background: ${bg}; color: ${ink};`;
     const body = html`<ha-icon icon="mdi:power"></ha-icon>${text}`;
-    return cfg.collapsible
-      ? html`<button
-          class="power-pill pill-toggle ${on ? "on" : ""}"
-          style=${style}
-          aria-expanded=${String(!folded)}
-          aria-label=${`${name}: ${text}`}
-          @click=${this._toggleFold}
-        >
-          ${body}${renderPillChevron(folded)}
-        </button>`
-      : html`<span class="power-pill ${on ? "on" : ""}" style=${style}>${body}</span>`;
+    return html`<span class="power-pill ${on ? "on" : ""}" style=${style}>${body}</span>${arrow ?? nothing}`;
   }
 
   /** "Since 2 h" under the name of a folded card: how long the cameras have been on or off. */
@@ -1656,7 +1647,10 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       ${headerless ? nothing : renderCardHeader({
         icon: ringing ? "mdi:bell-ring-outline" : cam.icon ?? this._defaultIcon(cam),
         name: ringing ? this._t("camera_ringing") : headerName,
-        subtitle: folded ? (this._powerSince() ?? "") : subtitle,
+        subtitle: folded && cfg.power_entity
+          ? foldLine(this._t(powered ? "camera_power_on" : "camera_power_off"), midSentence(this._powerSince(), this._lang))
+          : subtitle,
+        mark: folded && (cfg.power_entity ? !powered : unavailable) ? foldMark(this, "off") : undefined,
         right,
       })}
       ${folded
@@ -2342,7 +2336,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     cardHeaderStyles,
     confirmDialogStyles,
     foldArrowStyles,
-    pillChevronStyles,
+    
     loadingIndicatorStyles,
     css`
       /* The dryer's pill: the same size, so a camera card beside an appliance card matches. */

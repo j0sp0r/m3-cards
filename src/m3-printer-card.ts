@@ -92,6 +92,7 @@ import { confirmDialogStyles, renderConfirmDialog, type ConfirmRequest } from ".
 import { syncDialogOpenState } from "./shared/popup-card";
 import { homePath, foldHides, readCollapsed, writeCollapsed, type CollapseTarget, foldOnIdle } from "./shared/collapse-state";
 import { foldArrowStyles, renderFoldArrow, fadeInNewBlocks, foldBlocks } from "./shared/fold-arrow";
+import { foldLine, foldMark, foldReading } from "./shared/folded-row";
 import { hassChangeMatters } from "./shared/should-update";
 import { infoChipStyles, renderInfoChips } from "./shared/info-chips";
 import { TemplatedCard } from "./shared/templated-card";
@@ -1475,7 +1476,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
           style=${`border-radius: ${radius};${surface}`}
         >
           ${body("camera")}
-          ${this._renderHeader(state, foldable)}
+          ${this._renderHeader(state, foldable, accent)}
           ${body("progress")}
           ${body("temps")}
           ${this._renderControls(state, pending)}
@@ -1568,7 +1569,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     });
   }
 
-  private _renderHeader(state: PrinterState, foldable: boolean) {
+  private _renderHeader(state: PrinterState, foldable: boolean, accent: string) {
     const cfg = this._config!;
     const running = isRunning(state);
     // The stage wording alone. Layer and time left moved under the wave, where
@@ -1580,8 +1581,13 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     // A pill, as the vacuum card shows its battery. Next to the fold chevron a
     // loose two-line figure read as crammed; a contained shape does not.
     const minutesLeft = cfg.layout === "appliance" && running ? this._remainingMinutes() : undefined;
+    const folded = foldable && this._folded;
     const readout =
-      minutesLeft !== undefined
+      folded && running && (minutesLeft !== undefined || progress !== undefined)
+        ? minutesLeft !== undefined
+          ? foldReading(this._durationParts(minutesLeft))
+          : foldReading(formatNumber(this._language, progress!, { maximumFractionDigits: 0 }), "%")
+      : minutesLeft !== undefined
         ? html`
             <div class="reading hero">
               <div class="reading-value">${this._durationParts(minutesLeft)}</div>
@@ -1598,7 +1604,6 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     const arrow = foldable
       ? renderFoldArrow({
           folded: this._folded,
-          accent: "var(--m3pr-accent)",
           host: this,
           label: name,
           onToggle: this._toggleFold,
@@ -1612,7 +1617,16 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     return renderCardHeader({
       icon,
       name,
-      subtitle: stage,
+      subtitle: folded && minutesLeft !== undefined ? foldLine(stage, this._endCaption()) : stage,
+      mark: !folded
+        ? undefined
+        : state === "offline"
+          ? foldMark(this, "off")
+          : state === "error"
+            ? foldMark(this, "attention", accent)
+            : running
+              ? foldMark(this, "running", accent)
+              : undefined,
       onClick: this._compact.opened ? this._compact.close : this._onTap,
       right: trailing,
     });

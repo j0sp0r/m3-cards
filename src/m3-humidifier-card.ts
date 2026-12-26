@@ -753,7 +753,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
             onClick: this._compact.opened ? this._compact.close : undefined,
             right:
               current === undefined
-                ? this._fold.arrow(accent, cfg.name ?? cfg.entity)
+                ? this._fold.arrow(cfg.name ?? cfg.entity)
                 : html`<div class="fold-right">
                     <div class="reading">
                       <div class="reading-value">
@@ -764,7 +764,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
                       </div>
                       <div class="reading-caption">${this._t("humidifier_current")}</div>
                     </div>
-                    ${this._fold.arrow(accent, cfg.name ?? cfg.entity) ?? nothing}
+                    ${this._fold.arrow(cfg.name ?? cfg.entity) ?? nothing}
                   </div>`,
           })}
           ${this._fold.folded ? nothing : html`${this._renderTankHint()} ${blocks}`}

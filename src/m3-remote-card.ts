@@ -559,7 +559,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
           <div class="m3-subtitle accent">${subtitle}</div>
         </div>
         ${this._renderPower()}
-        ${this._fold.arrow(resolveThemeColor(cfg.accent_color ?? THEME_PRIMARY), name) ?? nothing}
+        ${this._fold.arrow(name) ?? nothing}
       </div>
     `;
   }

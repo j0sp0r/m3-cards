@@ -573,8 +573,9 @@ finish_action:
 …with the button as one more trigger of the status sensor, turning `finished`
 into `idle`.
 
-On a collapsible card the pill is the fold: a chevron at its end, the whole
-pill the button. While a run is on, the suite's chevron sits beside the time.
+On a collapsible card the chevron sits beside the pill or the time. Folded,
+"Ready" and "Off" move into the line under the name; your own `status_chip`
+stays a chip.
 
 ### Notifications
 

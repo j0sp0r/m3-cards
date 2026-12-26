@@ -5,7 +5,7 @@ import { fadeInNewBlocks, foldBlocks, renderFoldArrow } from "./fold-arrow";
 import { ScrollReveal, easeAndReveal } from "./scroll-reveal";
 import { standing } from "./leaving";
 import { shouldAnimate } from "./animation";
-import { resolveThemeColor } from "./color-config";
+import { foldParts, moveFoldParts } from "./folded-row";
 
 // Folding for a card that did not fold before, the way the folding cards do
 // it: a chevron in the header, the body left out while folded, the height
@@ -23,8 +23,6 @@ export interface CardFoldConfig {
   scroll_duration?: number;
   fold_when_idle?: boolean;
   animation?: "auto" | "on" | "off";
-  /** Read only for the chevron's tint when the card passes none. */
-  accent_color?: string;
 }
 
 type Host = ReactiveControllerHost & HTMLElement & { hass?: HomeAssistant; renderRoot: HTMLElement | DocumentFragment };
@@ -99,6 +97,7 @@ export class CardFold implements ReactiveController {
     const before = inner?.offsetHeight ?? 0;
     const stood = standing(inner);
     const blocks = foldBlocks(inner);
+    const parts = foldParts(inner);
     this.folded = !this.folded;
     writeCollapsed(this._host.hass, this._target, this.folded);
     const opening = !this.folded;
@@ -114,6 +113,7 @@ export class CardFold implements ReactiveController {
       // The blocks an unfold brings back come in one after another rather
       // than stand there finished while the edge uncovers them.
       if (opening) fadeInNewBlocks(inner, blocks, animate);
+      moveFoldParts(inner, parts, animate);
     });
   };
 
@@ -122,17 +122,17 @@ export class CardFold implements ReactiveController {
    * shows there — the hero reading, the chips — stays while folded, so a
    * folded card still tells the one thing it is for (#179).
    */
-  right(existing: unknown, label: string, accent?: string): TemplateResult | undefined {
-    const arrow = this.arrow(accent ?? resolveThemeColor(this._cfg?.accent_color || "primary"), label);
+  right(existing: unknown, label: string): TemplateResult | undefined {
+    const arrow = this.arrow(label);
     const has = existing !== undefined && existing !== null && existing !== nothing && existing !== "";
     if (!arrow) return has ? html`${existing}` : undefined;
     return has ? html`<div class="m3-fold-right">${existing}${arrow}</div>` : arrow;
   }
 
   /** The chevron for the header, or nothing when the card does not fold. */
-  arrow(accent: string, label: string): TemplateResult | undefined {
+  arrow(label: string): TemplateResult | undefined {
     if (!this.enabled) return undefined;
-    return renderFoldArrow({ folded: this.folded, accent, host: this._host, label, onToggle: this.toggle });
+    return renderFoldArrow({ folded: this.folded, host: this._host, label, onToggle: this.toggle });
   }
 }
 

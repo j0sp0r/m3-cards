@@ -700,7 +700,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
                   subtitle: html`<span class="mood-text">${this._subtitle(mood, open)}</span>`,
                   right: html`<div class="head-right">
                     ${next ? html`<span class="next">${next}</span>` : nothing}
-                    ${this._fold.arrow(accent, name) ?? nothing}
+                    ${this._fold.arrow(name) ?? nothing}
                   </div>`,
                 })}
               </div>`}

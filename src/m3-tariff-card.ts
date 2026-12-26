@@ -2,6 +2,8 @@ import { AxisLabels, TipInside } from "./shared/chart-fit";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldReading } from "./shared/folded-row";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -544,6 +546,10 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
     const cssVars = buildCssVars({
       "tf-text": textColorCss,
       "tf-secondary": secondaryTextColorCss,
+      "m3p-text": textColorCss,
+      "m3p-secondary-text": secondaryTextColorCss,
+      "m3p-icon-bg": iconWell,
+      "m3p-icon-color": foregroundOn(base, iconWell),
       "tf-icon-bg": iconWell,
       "tf-icon-fg": foregroundOn(base, iconWell),
       "tf-hero": foregroundColor(this, base),
@@ -564,8 +570,15 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
           class="card-inner ${glassCardClass(cfg.glass_background)} ${animate ? "" : "no-animations"}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          <div class="header">
-            <div class="head-icon"><ha-icon icon=${cfg.icon || DEFAULT_TARIFF_ICON}></ha-icon></div>
+          ${this._fold.folded
+            ? renderCardHeader({
+                icon: cfg.icon || DEFAULT_TARIFF_ICON,
+                name: cfg.title || this._t("tariff_title"),
+                subtitle: `${periodLabel} · ${this._kwh(this._data ? totalKwh : undefined)}`,
+                right: this._fold.right(hero ? foldReading(hero.number, hero.symbol) : undefined, String(cfg.title || this._t("tariff_title"))),
+              })
+            : html`<div class="header">
+            <div class="head-icon" data-fold-part="icon"><ha-icon icon=${cfg.icon || DEFAULT_TARIFF_ICON}></ha-icon></div>
             <div class="head-text">
               <div class="title">${cfg.title || this._t("tariff_title")}</div>
               <div class="subtitle">${periodLabel} · ${this._kwh(this._data ? totalKwh : undefined)}</div>
@@ -574,7 +587,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
               ${hero ? html`${hero.number}<span class="hero-sym">${hero.symbol}</span>` : "–"}
             </div>
             ${this._fold.right(undefined, String(cfg.title || this._t("tariff_title"))) ?? nothing}
-          </div>
+          </div>`}
           ${this._fold.folded
             ? nothing
             : html`
@@ -629,6 +642,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   static styles = [
+    cardHeaderStyles,
     cardFoldStyles,
     glassCardStyles,
     css`

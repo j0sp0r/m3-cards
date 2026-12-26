@@ -1,5 +1,6 @@
 import { css, html, nothing, type TemplateResult } from "lit";
 import { activateOnKey } from "./a11y";
+import type { HeaderMark } from "./folded-row";
 
 // Shared header row used by the M3 data cards (energy, gauge): a 44px/16px
 // squircle icon, a name + subtitle text block, and an optional right-aligned
@@ -29,6 +30,8 @@ export function renderCardHeader(params: {
    * a circle (off); left out, the swatch keeps its usual shape.
    */
   shape?: boolean;
+  /** What the icon says while the card is folded (shared/folded-row.ts). */
+  mark?: HeaderMark;
   /** `name_wrap`: up to two lines before the ellipsis, instead of one (#40). */
   wrapName?: boolean;
 }): TemplateResult {
@@ -52,8 +55,9 @@ export function renderCardHeader(params: {
       @keydown=${interactive && params.onClick ? activateOnKey(params.onClick) : nothing}
     >
       <div
-        class="m3-icon-swatch ${iconInteractive ? "interactive" : ""} ${params.image ? "has-image" : ""} ${params.shape === undefined ? "" : params.shape ? "shaped on" : "shaped"}"
-        style=${params.image ? `background-image: ${params.image};` : nothing}
+        class="m3-icon-swatch ${iconInteractive ? "interactive" : ""} ${params.image ? "has-image" : ""} ${params.shape === undefined ? "" : params.shape ? "shaped on" : "shaped"} ${params.mark ? `mark-${params.mark.kind}` : ""}"
+        data-fold-part="icon"
+        style=${params.image ? `background-image: ${params.image};` : (params.mark?.style ?? nothing)}
         role=${iconInteractive ? "button" : nothing}
         tabindex=${iconInteractive ? "0" : nothing}
         aria-label=${iconInteractive ? (params.iconLabel ?? params.name) : nothing}

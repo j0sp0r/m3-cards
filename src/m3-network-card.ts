@@ -1,6 +1,8 @@
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldMark, foldReading } from "./shared/folded-row";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { ShowMoreMotion } from "./shared/show-more";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
@@ -781,6 +783,10 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
     const cssVars = buildCssVars({
       "nw-text": textColorCss,
       "nw-secondary": secondaryTextColorCss,
+      "m3p-text": textColorCss,
+      "m3p-secondary-text": secondaryTextColorCss,
+      "m3p-icon-bg": headBg,
+      "m3p-icon-color": foregroundOn(head, headBg, 3, this),
       "nw-head-bg": headBg,
       "nw-head-fg": foregroundOn(head, headBg, 3, this),
       "nw-hero": foregroundColor(this, ok),
@@ -834,8 +840,16 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
           class="card-inner ${glassCardClass(cfg.glass_background)} ${this._animate ? "" : "no-animations"}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          <div class="header">
-            <div class="head-icon"><ha-icon icon=${routerOffline ? "mdi:router-wireless-off" : cfg.icon || DEFAULT_NETWORK_ICON}></ha-icon></div>
+          ${this._fold.folded
+            ? renderCardHeader({
+                icon: routerOffline ? "mdi:router-wireless-off" : cfg.icon || DEFAULT_NETWORK_ICON,
+                name: title,
+                subtitle: subtitle || "",
+                mark: routerOffline || problemCount > 0 ? foldMark(this, "attention", head) : undefined,
+                right: this._fold.right(noSource || unreadable ? undefined : foldReading(String(onlineCount), this._t("net_online")), String(title)),
+              })
+            : html`<div class="header">
+            <div class="head-icon" data-fold-part="icon"><ha-icon icon=${routerOffline ? "mdi:router-wireless-off" : cfg.icon || DEFAULT_NETWORK_ICON}></ha-icon></div>
             <div class="head-text">
               <div class="title">${title}</div>
               ${subtitle ? html`<div class="subtitle">${subtitle}</div>` : nothing}
@@ -847,7 +861,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
                   <div class="hero-of">${this._t("net_online")}</div>
                 </div>`}
             ${this._fold.right(undefined, String(title)) ?? nothing}
-          </div>
+          </div>`}
           ${this._fold.folded
             ? nothing
             : html`
@@ -927,6 +941,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   static styles = [
+    cardHeaderStyles,
     cardFoldStyles,
     glassCardStyles,
     css`

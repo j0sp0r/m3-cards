@@ -38,6 +38,7 @@ import { formatNumber } from "./shared/formatting";
 import { TemplatedCard } from "./shared/templated-card";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldNumber, foldReading } from "./shared/folded-row";
 import { isReducedMotion } from "./shared/animation";
 import {
   angleOf,
@@ -357,7 +358,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
             icon,
             name,
             subtitle: folded ? netLabel : subtitle,
-            right: this._fold.right(folded ? this._foldReading(this._formatNumber(Math.abs(net)), unit) : undefined, name, segmentAColor),
+            right: this._fold.right(folded ? foldReading(foldNumber(Math.abs(net), this._language), unit) : undefined, name),
           })}
           ${this._fold.folded
             ? nothing
@@ -372,7 +373,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
                       : this._t("gauge_no_data")}
                   </div>`
                 : html`
-                    <div class="net-value" style=${`--len: ${this._formatNumber(Math.abs(net)).length + unit.length * 0.55 + 0.5};`}>
+                    <div class="net-value" data-fold-part="reading" style=${`--len: ${this._formatNumber(Math.abs(net)).length + unit.length * 0.55 + 0.5};`}>
                       ${this._formatNumber(Math.abs(net))}
                       <span class="net-unit">${unit}</span>
                     </div>
@@ -403,11 +404,6 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
         </div>
       </ha-card>
     `;
-  }
-
-  /** What the gauge shows, beside the name while it is folded away. */
-  private _foldReading(value: string, unit: string) {
-    return html`<div class="fold-reading">${value}${unit ? html`<span class="fold-unit">${unit}</span>` : nothing}</div>`;
   }
 
   // ---- style: needle (#56) ---------------------------------------------------
@@ -516,9 +512,8 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
                 ? html`<div class="range-pill neutral">–</div>`
                 : nothing}
             ${this._fold.right(
-              this._fold.folded && available ? this._foldReading(valueText, cfg.show_unit !== false ? unit : "") : undefined,
+              this._fold.folded && available ? foldReading(valueText, cfg.show_unit !== false ? unit : "") : undefined,
               name,
-              headColor,
             ) ?? nothing}
           </div>
           ${this._fold.folded
@@ -699,20 +694,6 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
       .needle-head > :first-child {
         flex: 1;
         min-width: 0;
-      }
-      .fold-reading {
-        flex: 0 0 auto;
-        font-size: 20px;
-        font-weight: 700;
-        color: var(--m3p-text);
-        white-space: nowrap;
-        font-variant-numeric: tabular-nums;
-      }
-      .fold-unit {
-        font-size: 13px;
-        font-weight: 500;
-        opacity: 0.7;
-        margin-left: 3px;
       }
       .range-pill {
         flex: 0 0 auto;

@@ -2,6 +2,7 @@ import { FitRow } from "./shared/chart-fit";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldNumber, foldReading } from "./shared/folded-row";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -554,6 +555,12 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
       }),
     });
 
+    const folded = this._fold.folded;
+    const foldedReading = showPowerChip
+      ? foldReading(this._formatNumber(powerValue, 0), "W")
+      : unavailable
+        ? undefined
+        : foldReading(foldNumber(rawValue, this._language), unit);
     const moreInfo = () =>
       openEntityDetail(this, this._config!.entity);
 
@@ -566,9 +573,9 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
           ${renderCardHeader({
             icon,
             name,
-            subtitle,
+            subtitle: folded && !this._config.subtitle && showPowerChip ? this._t("fold_current_power") : subtitle,
             onClick: moreInfo,
-            right: this._fold.right(// The blocker counts too: a blocked pencil is the whole point of
+            right: this._fold.right(folded ? foldedReading : // The blocker counts too: a blocked pencil is the whole point of
               // drawing one. Gating on the target alone meant `adjustable` on a
               // plain sensor still showed nothing at all — unless a power chip
               // happened to open the header for it.

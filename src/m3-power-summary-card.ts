@@ -37,7 +37,7 @@ import {
   SUMMARY_VALUE_LERP_MS,
   resolveCornerRadius,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundVars, foregroundColor, foregroundOn , tintBackground } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintInk, tintOn, foregroundVars, foregroundColor, foregroundOn , tintBackground } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { activateOnKey } from "./shared/a11y";
 import { shouldAnimate } from "./shared/animation";
@@ -49,6 +49,7 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { runHaAction, navigateTo, isActionable } from "./shared/actions";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldLine, foldMark, foldReading } from "./shared/folded-row";
 import { iconWell } from "./shared/icon-well";
 
 console.info(
@@ -390,6 +391,8 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
       "ps-accent-bg": tintOn(this, accentColor, this._config.accent_opacity, TINT.container),
       "ps-producer": producerColor,
       "ps-main": mainColor,
+      "m3p-icon-bg": iconWell(tintOn(this, mainColor, this._config.flow_tint_opacity, TINT.container)),
+      "m3p-icon-color": tintInk(this, mainColor, this._config.flow_tint_opacity, TINT.container, 3),
       ...foregroundVars(this, {
         "ps-accent": accentColor,
         "ps-producer": producerColor,
@@ -427,7 +430,19 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
           class="card-inner ${glassCardClass(this._config.glass_background)} ${animate ? "" : "no-animations"}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          <div
+          ${this._fold.folded
+            ? renderCardHeader({
+                icon: mainIcon,
+                name: this._config.name || mainLabel,
+                subtitle: foldLine(
+                  this._config.name && mainLabel,
+                  showSelfSufficiency && !gridUnavailable && this._t("fold_self_sufficient").replace("{n}", String(Math.round(selfSufficiency))),
+                ),
+                onClick: this._onTap,
+                mark: gridUnavailable ? foldMark(this, "off") : undefined,
+                right: this._fold.right(gridUnavailable ? undefined : foldReading(displayed.number, displayed.unit), mainLabel),
+              })
+            : html`<div
             class="main-row m3-no-state ${gridUnavailable ? "unavailable" : ""}"
             role="button"
             tabindex="0"
@@ -437,15 +452,16 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
           >
             <div
               class="main-icon"
+              data-fold-part="icon"
               style=${`background: ${iconWell(tintOn(this, mainColor, this._config.flow_tint_opacity, TINT.container))}; color: ${foregroundColor(this, mainColor)};`}
             >
               <ha-icon icon=${mainIcon}></ha-icon>
             </div>
             <div class="main-text">
               <div class="main-label">${mainLabel}</div>
-              <div class="main-value">
+              <div class="main-value"><span data-fold-part="reading">
                 ${gridUnavailable ? "–" : displayed.number}
-                <span class="main-unit">${gridUnavailable ? "" : displayed.unit}</span>
+                <span class="main-unit">${gridUnavailable ? "" : displayed.unit}</span></span>
               </div>
             </div>
             ${showSelfSufficiency && !gridUnavailable
@@ -456,8 +472,8 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
                   </div>
                 `
               : nothing}
-            ${this._fold.right(undefined, mainLabel, mainColor) ?? nothing}
-          </div>
+            ${this._fold.right(undefined, mainLabel) ?? nothing}
+          </div>`}
 
           ${showSplitBar && !this._fold.folded
             ? html`

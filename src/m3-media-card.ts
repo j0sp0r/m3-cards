@@ -613,11 +613,6 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   /** collapsible: while playing, the mini row when folded. */
   private _fold = new CardFold(this, "m3-media-folded");
 
-  private get _foldAccent(): string {
-    if (this._config?.accent_color) return resolveThemeColor(this._config.accent_color);
-    return (this._config?.use_artwork_color ? this._artworkColor : undefined) ?? DEFAULT_MEDIA_ACCENT;
-  }
-
   public setConfig(config: M3MediaCardConfig): void {
     if (!config.entity) {
       throw new Error(localizeConfigError("config_media_required", this.hass));
@@ -1623,7 +1618,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
                 ? this._renderCassetteIdle(entity, attrs, name)
                 : this._renderCompact(entity, attrs, name)}
           ${isPlaybackState && !this._config.volume_only && this._fold.enabled && !this._fold.folded && (this._config.playing_layout ?? "full") === "full"
-            ? html`<div class="fold-corner">${this._fold.arrow(accentColor, name)}</div>`
+            ? html`<div class="fold-corner">${this._fold.arrow(name)}</div>`
             : nothing}
         </div>
       </ha-card>
@@ -2120,7 +2115,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
               </button>`
             : nothing}
           ${this._renderCustomButtons("transport-btn")}
-          ${this._fold.arrow(this._foldAccent, p.name) ?? nothing}
+          ${this._fold.arrow(p.name) ?? nothing}
         </div>
         ${p.mini || this._mediaLess
           ? nothing

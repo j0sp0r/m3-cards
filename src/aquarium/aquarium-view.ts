@@ -552,7 +552,7 @@ export class M3AquariumView extends LitElement {
             <ha-icon icon="mdi:video-outline"></ha-icon>
           </button>`
         : nothing}
-      ${this._fold.arrow(this._accent, name) ?? nothing}
+      ${this._fold.arrow(name) ?? nothing}
     `;
     return html`<div class="head ${light?.on ? "swim" : ""} ${onBanner ? "on-banner" : ""}">
       ${renderCardHeader({

@@ -3,6 +3,7 @@ import { isEnergyUnit, toBase } from "./shared/energy-flow-units";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldNumber, foldReading } from "./shared/folded-row";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -1126,6 +1127,14 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       }),
     });
 
+    // Folded, the line says what the figure beside it covers.
+    const foldedLine =
+      mode === "solar" && forecastDayTotal !== undefined
+        ? this._t("energy_solar_expected").replace("{value}", foldNumber(forecastDayTotal, this._language)).replace("{unit}", unit)
+        : mode !== "solar" && period === "month"
+          ? currentMonthName.charAt(0).toLocaleUpperCase(this._language) + currentMonthName.slice(1)
+          : this._t(mode !== "solar" && period === "hour" ? "fold_this_hour" : "waste_today");
+
     return html`
       <ha-card style=${`${cssVars} border-radius: ${radius};`}>
         <div
@@ -1135,14 +1144,14 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
           ${renderCardHeader({
             icon,
             name,
-            subtitle,
+            subtitle: this._fold.folded ? foldedLine : subtitle,
             // A stacked card has no one sensor to open; its legend does that.
             onClick: !stacked && this._config.entity
               ? () => openEntityDetail(this, this._config!.entity!)
               : undefined,
-            right: this._fold.right(html`
+            right: this._fold.right(this._fold.folded ? foldReading(foldNumber(currentValue, this._language), unit) : html`
               <div class="current-value">
-                <div class="current-number">${this._formatNumber(currentValue)}</div>
+                <div class="current-number" data-fold-part="reading">${this._formatNumber(currentValue)}</div>
                 <div class="current-unit">
                   ${mode === "solar"
                     ? forecastDayTotal !== undefined

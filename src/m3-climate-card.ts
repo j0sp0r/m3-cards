@@ -871,7 +871,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
                 </div>
               `
             : nothing}
-          ${this._fold.arrow(v.modeColor, v.name) ?? nothing}
+          ${this._fold.arrow(v.name) ?? nothing}
         </div>
       </div>
     `;

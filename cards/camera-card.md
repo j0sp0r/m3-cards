@@ -372,7 +372,7 @@ Up to three round buttons sit beside Watch live; more go into a menu.
 | `show_still_time` | boolean | `true` | `false` hides the time chip on the still picture |
 | `chip_layout` | `scroll` \| `wrap` \| `icons` | `scroll` | The chips that switch cameras: one row to swipe, wrapped onto more rows, or icons with the name on the chosen one only |
 | `live_button_color` | colour | green | The Watch live button's colour; its ink is picked to match |
-| `collapsible` | boolean | `false` | Folds the card to its header. With `power_entity` the pill is the fold and the card folds by itself when the power goes off |
+| `collapsible` | boolean | `false` | Folds the card to its header. With `power_entity` the line under the name says on or off and the card folds by itself when the power goes off |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an unfolding card scrolls itself into view, clear of a docked navbar |
 | `default_collapsed`, `collapse_state_entity`, `collapse_memory` | | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |
 | `name` | string | – | The header's name while folded, instead of the selected camera's |

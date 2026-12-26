@@ -86,6 +86,7 @@ tap_action:
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `grid_entity` | string | – | Instantaneous power at the grid connection, in W (required) |
+| `name` | string | – | Title of the folded card; without it the label of the flow ("Drawing from the grid") |
 | `layout` | `full` \| `compact` | `full` | `compact`: one row, main value plus one line of the others |
 | `main_value` | `grid` \| `consumption` | `grid` | The large value in compact layout |
 | `tap_action` | action | `more-info` | Tap on the main row — icon, label and number — (full) or the tile (compact); more-info opens the main value's entity |

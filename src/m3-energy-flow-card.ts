@@ -54,6 +54,7 @@ import { handleAction, isActionable } from "./shared/actions";
 import { activateOnKey } from "./shared/a11y";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldReading } from "./shared/folded-row";
 import { iconWell } from "./shared/icon-well";
 
 console.info(
@@ -905,10 +906,9 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
                 subtitle: reading ? this._t(power ? "flow_self_sufficiency_now" : "flow_self_sufficiency") : subtitle,
                 right: this._fold.right(
                   reading
-                    ? html`<span class="self-sufficiency-value" style=${`color: ${foregroundColor(this, selfSufficiencyColor)};`}>${Math.round(selfSufficiency)} %</span>`
+                    ? foldReading(String(Math.round(selfSufficiency)), "%")
                     : undefined,
                   name,
-                  homeColor,
                 ),
               })
             : nothing}

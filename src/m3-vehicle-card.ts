@@ -82,7 +82,6 @@ import {
   foldArrowStyles,
   pillChevronStyles,
   renderFoldArrow,
-  renderPillChevron,
 } from "./shared/fold-arrow";
 import { hassChangeMatters } from "./shared/should-update";
 import { infoChipStyles, renderInfoChips } from "./shared/info-chips";
@@ -445,10 +444,10 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
   private _renderHeader(v: ResolvedVehicle, foldable: boolean, folded: boolean, now: number) {
     const cfg = this._config!;
     const name = cfg.name ?? this._t("vehicle_default_name");
-    const pill = v.lock ? this._renderLockPill(v.lock, name, foldable, folded) : nothing;
+    const pill = v.lock ? this._renderLockPill(v.lock) : nothing;
     const arrow =
-      foldable && !v.lock
-        ? renderFoldArrow({ folded, accent: "var(--m3v-accent)", host: this, label: name, onToggle: this._toggleFold })
+      foldable
+        ? renderFoldArrow({ folded, host: this, label: name, onToggle: this._toggleFold })
         : nothing;
     return renderCardHeader({
       icon: cfg.icon ?? DEFAULT_VEHICLE_ICON,
@@ -461,7 +460,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   /** "Locked" in green, "Open" in amber, a dash in grey; the fold when the card folds. */
-  private _renderLockPill(lock: LockState, name: string, foldable: boolean, folded: boolean) {
+  private _renderLockPill(lock: LockState) {
     const color = lock === "locked" ? VEHICLE_COLOR_OK : lock === "unlocked" || lock === "jammed" ? VEHICLE_COLOR_WARN : VEHICLE_COLOR_NEUTRAL;
     const tint = tintOn(this, color, undefined, VEHICLE_PILL_TINT);
     const style = `--m3v-pill: ${tint}; --m3v-pill-ink: ${tintInk(this, color, undefined, VEHICLE_PILL_TINT)};`;
@@ -476,20 +475,9 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
               ? this._t("vehicle_lock_moving")
               : "–";
     const body = html`<ha-icon icon=${LOCK_ICONS[lock]}></ha-icon><span>${text}</span>`;
-    if (!foldable) {
-      return html`<span class="lock-pill" style=${style} role="status" aria-label=${`${this._t("vehicle_lock_label")}: ${text}`}
+    return html`<span class="lock-pill" style=${style} role="status" aria-label=${`${this._t("vehicle_lock_label")}: ${text}`}
         >${body}</span
       >`;
-    }
-    return html`<button
-      class="lock-pill pill-toggle"
-      style=${style}
-      aria-expanded=${String(!folded)}
-      aria-label=${`${name}: ${this._t("vehicle_lock_label")} ${text}`}
-      @click=${this._toggleFold}
-    >
-      ${body}${renderPillChevron(folded)}
-    </button>`;
   }
 
   // ---- energy ---------------------------------------------------------------------

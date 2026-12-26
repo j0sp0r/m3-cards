@@ -3,6 +3,7 @@ import { parseMaxLevel, visibleRowCount } from "./shared/battery-limit";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldChip, foldMark } from "./shared/folded-row";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -525,7 +526,12 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
             icon: headerIcon,
             name,
             subtitle,
-            right: this._fold.right(criticalCount > 0
+            mark: this._fold.folded && attentionCount > 0 ? foldMark(this, "attention", criticalCount > 0 ? BATTERY_COLOR_CRITICAL : headerColor) : undefined,
+            right: this._fold.right(this._fold.folded
+              ? criticalCount > 0
+                ? foldChip(this, BATTERY_COLOR_CRITICAL, "mdi:battery-alert-variant-outline", String(criticalCount))
+                : undefined
+              : criticalCount > 0
                 ? html`
                     <div class="critical-chip">
                       <ha-icon icon="mdi:battery-alert-variant-outline"></ha-icon>

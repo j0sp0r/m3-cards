@@ -27,6 +27,19 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   on the right, the name on the left. The editor also has fields for the name,
   icon and humidity sensor of each listed thermostat now.
 
+### Changed
+
+- **Folded cards look alike.** Every folded card is one row of the same height:
+  icon, name, a line under it, one reading, the chevron. The colour sits on the
+  icon, which also tells the state: filled while something runs, a grey circle
+  when it is off, a cookie shape when something needs attention. A coloured
+  chip now only appears for a warning. Power summary, cost, weather and waste
+  shrink from their large head to the row, and the icon and the figure travel
+  between the two.
+- **The chevron is separate and neutral on every card.** Appliance, vacuum,
+  camera and vehicle card had it inside the status pill, and at phone width the
+  vacuum card lost it altogether. Room cards keep theirs.
+
 ### Fixed
 
 - **Heating, climate overview and lights overview card:** the editor has the

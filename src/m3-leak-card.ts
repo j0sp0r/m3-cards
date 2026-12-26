@@ -3,6 +3,8 @@ import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldMark } from "./shared/folded-row";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -554,8 +556,16 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
           class="card-inner ${glassCardClass(this._config.glass_background)} state-${state} ${animate ? "" : "no-animations"}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          <div class="banner ${state}">
-            <div class="banner-icon ${state === "alarm" && animate ? "pulse" : ""}">
+          ${this._fold.folded && state !== "alarm"
+            ? renderCardHeader({
+                icon: bannerIcon,
+                name: title,
+                subtitle,
+                mark: state === "stale" ? foldMark(this, "attention", bannerColor) : undefined,
+                right: this._fold.right(undefined, String(title)),
+              })
+            : html`<div class="banner ${state}">
+            <div data-fold-part="icon" class="banner-icon ${state === "alarm" && animate ? "pulse" : ""}">
               <ha-icon icon=${bannerIcon}></ha-icon>
             </div>
             <div class="banner-text">
@@ -566,7 +576,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
               ? html`<div class="banner-right">${this._testDueChip()}${this._valveChip()}</div>`
               : nothing}
             ${state === "alarm" ? nothing : (this._fold.right(undefined, String(title)) ?? nothing)}
-          </div>
+          </div>`}
           ${this._fold.folded && state !== "alarm"
             ? nothing
             : html`
@@ -634,6 +644,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   static styles = [
+    cardHeaderStyles,
     cardFoldStyles,
     glassCardStyles,
     listRowStyles,

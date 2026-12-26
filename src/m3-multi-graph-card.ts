@@ -3,6 +3,7 @@ import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldReading } from "./shared/folded-row";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, svg, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -693,9 +694,9 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
             icon: cfg.icon ?? classProfile(this._class).icon,
             name: cfg.name ?? this._classText("title"),
             subtitle,
-            right: this._fold.right(html`<div class="hero">
+            right: this._fold.right(this._fold.folded ? foldReading(summary.value === undefined ? "–" : this._fmt(summary.value), heroUnit) : html`<div class="hero">
               <div class="hero-value">
-                <span class="hero-n">${summary.value === undefined ? "–" : this._fmt(summary.value)}</span><span class="hero-u"
+                <span class="hero-n" data-fold-part="reading">${summary.value === undefined ? "–" : this._fmt(summary.value)}</span><span class="hero-u"
                   >${heroUnit}</span
                 >
               </div>

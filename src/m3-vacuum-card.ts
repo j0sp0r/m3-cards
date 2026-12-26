@@ -83,7 +83,8 @@ import {
   type LevelStep,
 } from "./shared/level-slider";
 import { homePath, foldHides, readCollapsed, writeCollapsed, type CollapseTarget, foldOnIdle } from "./shared/collapse-state";
-import { foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
+import { foldArrowStyles, renderFoldArrow } from "./shared/fold-arrow";
+import { foldMark, foldReading } from "./shared/folded-row";
 import {
   ChipRowController,
   chipButtonsStyles,
@@ -927,21 +928,13 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     // show_battery (#105): "never", or "not_full" — hidden at 100 %.
     const { level, charging } = this._shownBattery();
 
+    const folded = cfg.collapsible === true && this._folded;
+    const accent = this._accent(activity);
     const trailing = html`
-      ${level !== undefined
-        ? cfg.collapsible
-          ? html`
-              <button
-                class="battery pill-toggle"
-                style=${this._batteryPillStyle(level)}
-                aria-expanded=${String(!this._folded)}
-                aria-label=${`${name}: ${this._t("vacuum_battery")} ${Math.round(level)} %`}
-                @click=${this._toggleFold}
-              >
-                <ha-icon icon=${this._batteryIcon(level, charging)}></ha-icon>
-                <span>${Math.round(level)} %</span>${renderPillChevron(this._folded)}
-              </button>
-            `
+      ${level === undefined
+        ? nothing
+        : folded && level > VACUUM_BATTERY_LOW
+          ? foldReading(String(Math.round(level)), "%")
           : html`
               <div
                 class="battery"
@@ -951,16 +944,9 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
                 <ha-icon icon=${this._batteryIcon(level, charging)}></ha-icon>
                 <span>${Math.round(level)} %</span>
               </div>
-            `
-        : nothing}
-      ${cfg.collapsible && level === undefined
-        ? renderFoldArrow({
-            folded: this._folded,
-            accent: "var(--m3v-accent)",
-            host: this,
-            label: name,
-            onToggle: this._toggleFold,
-          })
+            `}
+      ${cfg.collapsible
+        ? renderFoldArrow({ folded: this._folded, host: this, label: name, onToggle: this._toggleFold })
         : nothing}
     `;
 
@@ -968,6 +954,15 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       icon: cfg.icon ?? this._stateRule()?.icon ?? activityIcon(activity) ?? DEFAULT_VACUUM_ICON,
       name,
       subtitle: this._statusText(activity, pending),
+      mark: !folded
+        ? undefined
+        : activity === "unavailable"
+          ? foldMark(this, "off")
+          : activity === "error"
+            ? foldMark(this, "attention", accent)
+            : activity === "cleaning" || activity === "returning"
+              ? foldMark(this, "running", accent)
+              : undefined,
       onClick: () => this._headerTap(),
       right: trailing,
     });
@@ -2289,7 +2284,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
     glassCardStyles,
     levelSliderStyles,
     foldArrowStyles,
-    pillChevronStyles,
+    
     cardHeaderStyles,
     chipButtonsStyles,
     popupCardStyles,

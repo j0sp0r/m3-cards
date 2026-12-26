@@ -2,6 +2,7 @@ import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldNumber, foldReading } from "./shared/folded-row";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -508,15 +509,19 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
             icon,
             name,
             subtitle,
-            right: this._fold.right(costMode
+            right: this._fold.right(this._fold.folded
+              ? costMode
+                ? foldReading(formatCurrency(total, currency, this._language))
+                : foldReading(foldNumber(total, this._language), "kWh")
+              : costMode
               ? html`
                   <div class="total-value">
-                    <div class="total-number">${formatCurrency(total, currency, this._language)}</div>
+                    <div class="total-number" data-fold-part="reading">${formatCurrency(total, currency, this._language)}</div>
                   </div>
                 `
               : html`
                   <div class="total-value">
-                    <div class="total-number">${this._formatKwh(total)}</div>
+                    <div class="total-number" data-fold-part="reading">${this._formatKwh(total)}</div>
                     <div class="total-unit">${this._t("top_consumers_total_suffix")}</div>
                   </div>
                 `, String(name)),

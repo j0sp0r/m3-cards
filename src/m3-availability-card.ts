@@ -1,6 +1,8 @@
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldChip, foldMark } from "./shared/folded-row";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -37,7 +39,7 @@ import {
   resolveCornerRadius,
 } from "./const";
 import { ArmGuard } from "./shared/arm-guard";
-import { buildCssVars, foregroundColor, foregroundOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
+import { buildCssVars, foregroundColor, foregroundOn, resolveCommonColors, resolveThemeColor, tintInk, tintOn } from "./shared/color-config";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { captureRowRects, flipRows } from "./shared/list-row";
@@ -563,6 +565,10 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
     const cssVars = buildCssVars({
       "av-text": textColorCss,
       "av-secondary": secondaryTextColorCss,
+      "m3p-text": textColorCss,
+      "m3p-secondary-text": secondaryTextColorCss,
+      "m3p-icon-bg": tintOn(this, headColor, undefined, TINT.container),
+      "m3p-icon-color": tintInk(this, headColor, undefined, TINT.container, 3),
       "av-warn": warn,
       "av-crit": crit,
       "av-ok": ok,
@@ -615,8 +621,16 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
           class="card-inner ${glassCardClass(cfg.glass_background)} ${this._animate ? "" : "no-animations"} ${allOk ? "all-ok" : ""}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          <div class="header">
-            <div class="head-icon">
+          ${this._fold.folded
+            ? renderCardHeader({
+                icon: allOk ? "mdi:wifi" : cfg.icon || DEFAULT_AVAILABILITY_ICON,
+                name: title,
+                subtitle,
+                mark: allOk ? undefined : foldMark(this, "attention", headColor),
+                right: this._fold.right(allOk ? undefined : foldChip(this, headColor, "mdi:lan-disconnect", String(visible.length)), String(title)),
+              })
+            : html`<div class="header">
+            <div class="head-icon" data-fold-part="icon">
               <ha-icon icon=${allOk ? "mdi:wifi" : cfg.icon || DEFAULT_AVAILABILITY_ICON}></ha-icon>
             </div>
             <div class="head-text">
@@ -632,7 +646,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
                   <div class="hero-of">${this._t("avail_of").replace("{n}", String(watched))}</div>
                 </div>`}
             ${this._fold.right(undefined, String(title)) ?? nothing}
-          </div>
+          </div>`}
           ${this._fold.folded
             ? nothing
             : html`
@@ -709,6 +723,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
   }
 
   static styles = [
+    cardHeaderStyles,
     cardFoldStyles,
     glassCardStyles,
     css`

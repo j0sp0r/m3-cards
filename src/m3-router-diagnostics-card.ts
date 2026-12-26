@@ -1,6 +1,7 @@
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldChip, foldMark } from "./shared/folded-row";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -528,20 +529,27 @@ export class M3RouterDiagnosticsCard
       if (v) extras.push({ icon: "mdi:devices", text: v });
     }
 
+    const folded = this._fold.folded;
+    const verdictCss = resolveThemeColor(findings > 1 ? (cfg.hot_color ?? ROUTER_COLOR_WEAK) : (cfg.warn_color ?? ROUTER_COLOR_FAIR));
+    const mark = folded && findings > 0 ? foldMark(this, "attention", verdictCss) : undefined;
     return html`
       <div class="m3-header">
-        <div class="diag-swatch"><ha-icon icon=${cfg.icon ?? DEFAULT_ROUTER_DIAG_ICON}></ha-icon></div>
+        <div class="m3-icon-swatch diag-swatch ${mark ? `mark-${mark.kind}` : ""}" style=${mark?.style ?? nothing}><ha-icon icon=${cfg.icon ?? DEFAULT_ROUTER_DIAG_ICON}></ha-icon></div>
         <div class="m3-text-block">
           <div class="m3-name">${name}</div>
           <div class="m3-subtitle">${subtitle}</div>
         </div>
-        <div class="verdict-chip">
-          <ha-icon icon=${findings === 0 ? "mdi:shield-check-outline" : "mdi:alert-outline"}></ha-icon>
-          <span>${chipText}</span>
-        </div>
+        ${folded
+          ? findings > 0
+            ? foldChip(this, verdictCss, "mdi:alert-outline", chipText)
+            : nothing
+          : html`<div class="verdict-chip">
+              <ha-icon icon=${findings === 0 ? "mdi:shield-check-outline" : "mdi:alert-outline"}></ha-icon>
+              <span>${chipText}</span>
+            </div>`}
         ${this._fold.right(undefined, String(name)) ?? nothing}
       </div>
-      ${extras.length
+      ${extras.length && !folded
         ? html`<div class="chips">
             ${extras.map(
               (x) => html`<div class="chip">

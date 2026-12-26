@@ -1,6 +1,8 @@
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
+import { foldLine, foldMark, foldReading } from "./shared/folded-row";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, svg, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
@@ -579,8 +581,20 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
           class="card-inner ${glassCardClass(this._config.glass_background)} ${animClass}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          ${this._config.show_clock ? this._renderClock() : nothing}
-          ${showCurrent || chips.length > 0
+          ${this._config.show_clock && !this._fold.folded ? this._renderClock() : nothing}
+          ${this._fold.folded
+            ? renderCardHeader({
+                icon: headerIcon,
+                name: conditionText,
+                subtitle: staleHint ?? foldLine(...chips.map((c) => this._chipText(c, attrs, tempUnit))),
+                onClick: isActionable(this._tapAction) ? () => this._onHeaderTap() : undefined,
+                mark: unavailable && !stale ? foldMark(this, "off") : undefined,
+                right: this._fold.right(
+                  currentTemp !== undefined ? foldReading(this._formatNumber(currentTemp, this._decimals), tempUnit || "°") : undefined,
+                  String(name),
+                ),
+              })
+            : showCurrent || chips.length > 0
             ? html`
                 <div
                   class="header m3-no-state ${isActionable(this._tapAction) ? "" : "static"}"
@@ -592,12 +606,12 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
                 >
                   ${showCurrent
                     ? html`
-                        <div class="header-icon-swatch">
+                        <div class="header-icon-swatch" data-fold-part="icon">
                           <ha-icon icon=${headerIcon}></ha-icon>
                         </div>
                         <div class="header-text">
                           <div class="header-temp">
-                            ${currentTemp !== undefined ? `${this._formatNumber(currentTemp, this._decimals)}°` : html`<span class="no-value">–</span>`}
+                            ${currentTemp !== undefined ? html`<span data-fold-part="reading">${this._formatNumber(currentTemp, this._decimals)}°</span>` : html`<span class="no-value">–</span>`}
                           </div>
                           <div class="header-condition">${conditionText}</div>
                           ${staleHint ? html`<div class="header-stale">${staleHint}</div>` : nothing}
@@ -654,11 +668,12 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
     `;
   }
 
-  private _renderChip(type: WeatherChipType, attrs: Record<string, unknown>, tempUnit: string) {
+  /** What a chip says: "25 km/h". Undefined when there is no reading. */
+  private _chipText(type: WeatherChipType, attrs: Record<string, unknown>, tempUnit: string): string | undefined {
     const meta = CHIP_META[type];
     const own = this._sensorReading(type);
     const raw = own ? own.value : attrs[meta.attr];
-    if (raw === undefined || raw === null) return nothing;
+    if (raw === undefined || raw === null) return undefined;
     const unit = meta.unitAttr ? ((attrs[meta.unitAttr] as string) ?? "") : (meta.fallbackUnit ?? "");
     // An own sensor brings its own unit; UV has none worth printing.
     const displayUnit = own
@@ -669,10 +684,16 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         ? tempUnit
         : unit;
     const value = typeof raw === "number" ? this._formatNumber(raw, type === "wind_speed" ? 0 : 0) : String(raw);
+    return `${value}${displayUnit ? ` ${displayUnit}` : ""}`;
+  }
+
+  private _renderChip(type: WeatherChipType, attrs: Record<string, unknown>, tempUnit: string) {
+    const text = this._chipText(type, attrs, tempUnit);
+    if (text === undefined) return nothing;
     return html`
       <div class="chip">
-        <ha-icon icon=${meta.icon}></ha-icon>
-        <span>${value}${displayUnit ? ` ${displayUnit}` : ""}</span>
+        <ha-icon icon=${CHIP_META[type].icon}></ha-icon>
+        <span>${text}</span>
       </div>
     `;
   }
@@ -957,6 +978,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   static styles = [
+    cardHeaderStyles,
     cardFoldStyles,
     glassCardStyles,
     css`

@@ -761,7 +761,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
                 name,
                 subtitle,
                 right: foldable
-                  ? renderFoldArrow({ folded, accent: accentColor, host: this, label: name, onToggle: this._toggleFold })
+                  ? renderFoldArrow({ folded, host: this, label: name, onToggle: this._toggleFold })
                   : undefined,
               })}
 

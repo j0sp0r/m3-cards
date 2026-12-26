@@ -482,7 +482,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
                 name: cfg.name ?? this._t("heating_default_name"),
                 subtitle,
                 right: foldable
-                  ? renderFoldArrow({ folded, accent: heat, host: this, label: cfg.name ?? this._t("heating_default_name"), onToggle: this._toggleFold })
+                  ? renderFoldArrow({ folded, host: this, label: cfg.name ?? this._t("heating_default_name"), onToggle: this._toggleFold })
                   : undefined,
               })}
           ${folded

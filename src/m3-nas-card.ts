@@ -3,6 +3,7 @@ import { TINT } from "./shared/tokens";
 import { formatNumber } from "./shared/formatting";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldChip, foldMark, foldReading } from "./shared/folded-row";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing , type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -438,6 +439,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         ? this._diskColor(fullest)
         : NAS_COLOR_ACCENT;
 
+    const warned = offline || (fullest !== undefined && fullest >= (cfg.disk_warn ?? DEFAULT_NAS_DISK_WARN));
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_NAS_RADIUS, cfg.corners);
     const animClass = shouldAnimate(cfg.animation) ? "" : "no-animations";
@@ -489,7 +491,14 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
             icon: cfg.icon ?? (offline ? "mdi:nas" : DEFAULT_NAS_ICON),
             name: cfg.name || this._t("nas_default_name"),
             subtitle,
-            right: this._fold.right(fullest !== undefined && !offline
+            mark: this._fold.folded && warned ? foldMark(this, "attention", statusColor) : undefined,
+            right: this._fold.right(this._fold.folded
+              ? fullest === undefined || offline
+                ? undefined
+                : warned
+                  ? foldChip(this, statusColor, "mdi:harddisk", `${Math.round(fullest)} %`)
+                  : foldReading(String(Math.round(fullest)), "%")
+              : fullest !== undefined && !offline
                 ? html`<div class="fill-chip">
                     <ha-icon icon="mdi:harddisk"></ha-icon>
                     <span>${Math.round(fullest)} %</span>

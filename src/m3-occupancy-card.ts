@@ -2,6 +2,8 @@ import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldReading } from "./shared/folded-row";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -50,7 +52,7 @@ import {
   resolveCornerRadius,
   NEW_CARD_ACCENT,
 } from "./const";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundVars, foregroundOn } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintInk, tintOn, foregroundVars, foregroundOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { activateOnKey } from "./shared/a11y";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
@@ -445,6 +447,10 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
       "m3o-accent": accent,
       "m3o-accent-tint": tintOn(this, accent, cfg.accent_opacity, TINT.container),
       "m3o-chip-fg": foregroundOn(accent, tintOn(this, accent, cfg.accent_opacity, TINT.container), 4.5, this),
+      "m3p-text": textColorCss,
+      "m3p-secondary-text": secondaryTextColorCss,
+      "m3p-icon-bg": tintOn(this, accent, cfg.accent_opacity, TINT.container),
+      "m3p-icon-color": tintInk(this, accent, cfg.accent_opacity, TINT.container, 3),
       "m3o-text": textColorCss,
       "m3o-secondary-text": secondaryTextColorCss,
       "m3o-radius": resolveCornerRadius(cfg.radius ?? DEFAULT_OCCUPANCY_RADIUS, cfg.corners),
@@ -508,9 +514,18 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
 
   private _renderHeader(occupied: number, total: number): TemplateResult {
     const cfg = this._config!;
+    if (this._fold.folded) {
+      const name = cfg.name ?? this._t("occupancy_default_name");
+      return renderCardHeader({
+        icon: cfg.icon ?? DEFAULT_OCCUPANCY_ICON,
+        name,
+        subtitle: this._t("occupancy_subtitle", { belegt: occupied, gesamt: total }),
+        right: this._fold.right(occupied > 0 ? foldReading(String(occupied)) : undefined, String(name)),
+      });
+    }
     return html`
       <div class="header">
-        <div class="header-icon">
+        <div class="header-icon" data-fold-part="icon">
           <ha-icon icon=${cfg.icon ?? DEFAULT_OCCUPANCY_ICON}></ha-icon>
         </div>
         <div class="header-text">
@@ -556,6 +571,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
   }
 
   static styles = [
+    cardHeaderStyles,
     cardFoldStyles,
     glassCardStyles,
     floorHeadingStyles,

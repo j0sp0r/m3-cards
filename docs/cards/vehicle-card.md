@@ -199,8 +199,7 @@ shows it. `visible` takes the same conditions as an alert.
 ### Folding
 
 `collapsible: true` folds the card to its header and charge. With a lock, the
-lock pill is the fold button (with its chevron); without one, the round
-chevron is. `collapse_blocks` names what folds (default: chips, actions,
+lock pill stands beside the chevron that folds the card. `collapse_blocks` names what folds (default: chips, actions,
 footer); alerts always stay. `default_collapsed`, `collapse_memory` and
 `collapse_state_entity` work as on the other folding cards.
 

@@ -80,7 +80,9 @@ import {
 } from "./shared/solar-battery";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldReading } from "./shared/folded-row";
 import { iconWell } from "./shared/icon-well";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 
 const EASING = unsafeCSS(STANDARD_EASING);
 
@@ -296,6 +298,8 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "sb-icon-bg": iconBg,
+      "m3p-icon-bg": iconBg,
+      "m3p-icon-color": foregroundOn(batteryColor, iconBg, 3, this),
       "sb-icon-ink": foregroundOn(batteryColor, iconBg, 3, this),
       "sb-pill-bg": pillBg,
       "sb-pill-ink": foregroundOn(statusColor, pillBg, 4.5, this),
@@ -377,17 +381,25 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     const details = [modeText ?? (cfg.subtitle || undefined), totalCapacity ? `${this._num(totalCapacity, 2)} kWh` : undefined]
       .filter(Boolean)
       .join(" · ");
-    // Folded, the pill carries the charge level and the line below the name
+    // Folded, the charge level is the reading and the line below the name says
     // what the battery does, so nothing essential goes with the body.
     const folded = this._folded && soc !== undefined;
     const subtitle = folded ? this._statusText(phase, net) : details;
-    const phaseText = folded ? `${Math.round(soc)} %` : this._phaseText(phase);
+    const phaseText = this._phaseText(phase);
     const pillIcon = this._pillIcon(phase);
     // Opened from a compact layout, the header folds it back (#176).
     const onHeader = () => (this._showFull ? (this._showFull = false) : this._run(cfg.tap_action, cfg.soc));
     const pill = html`<span class="phase-pill phase-${phase}" role="status" aria-live="polite">
       <ha-icon icon=${pillIcon}></ha-icon>${phaseText}
     </span>`;
+    if (this._folded)
+      return renderCardHeader({
+        icon: this._batteryIcon(soc, phase),
+        name,
+        subtitle,
+        onClick: onHeader,
+        right: this._fold.right(folded ? foldReading(String(Math.round(soc)), "%") : undefined, name),
+      });
     return html`
       <div
         class="header m3-no-state"
@@ -397,7 +409,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         @click=${onHeader}
         @keydown=${activateOnKey(onHeader)}
       >
-        <div class="squircle">
+        <div class="squircle" data-fold-part="icon">
           <ha-icon icon=${this._batteryIcon(soc, phase)}></ha-icon>
         </div>
         <div class="text">
@@ -526,7 +538,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
     return html`
       <div class="hero">
         <div class="soc-block">
-          <div class="soc" aria-label=${soc === undefined ? DASH : `${Math.round(soc)} %`}>
+          <div class="soc" data-fold-part="reading" aria-label=${soc === undefined ? DASH : `${Math.round(soc)} %`}>
             ${soc === undefined ? DASH : html`${Math.round(soc)}<span class="soc-unit">%</span>`}
           </div>
           ${stored !== undefined
@@ -800,6 +812,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
   }
 
   static styles = [
+    cardHeaderStyles,
     cardFoldStyles,
     glassCardStyles,
     css`
@@ -848,7 +861,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
 
       .title {
         font-size: 15px;
-        font-weight: 500;
+        font-weight: 700;
         line-height: 1.2;
         color: var(--m3p-text, var(--primary-text-color));
         overflow: hidden;
@@ -857,7 +870,9 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .subtitle {
+        margin-top: 2px;
         font-size: 12px;
+        opacity: 0.65;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;

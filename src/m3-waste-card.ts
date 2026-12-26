@@ -48,6 +48,8 @@ import { openEntityDetail } from "./shared/entity-detail";
 import { iconWell } from "./shared/icon-well";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
+import { foldLine, foldMark, foldReading } from "./shared/folded-row";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { wasteDays, withoutDeviceName } from "./shared/waste";
 import { parseCalendarDate } from "./shared/ha-calendar";
@@ -381,6 +383,9 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _weekday(date: Date): string {
     return new Intl.DateTimeFormat(this._language, { weekday: "long" }).format(date);
   }
+  private _weekdayShort(date: Date): string {
+    return new Intl.DateTimeFormat(this._language, { weekday: "short" }).format(date);
+  }
   private _shortDate(date: Date): string {
     return new Intl.DateTimeFormat(this._language, { day: "numeric", month: "short" }).format(date);
   }
@@ -503,6 +508,8 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "waste-accent": accentColor,
+      "m3p-icon-bg": iconWell(tintOn(this, primaryColor, undefined, TINT.container)),
+      "m3p-icon-color": tintInk(this, primaryColor, undefined, TINT.container, 3),
       // Fills keep the accent; these twins carry it where it is text.
       ...foregroundVars(this, {
         "waste-accent": accentColor,
@@ -540,6 +547,13 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
 
     // Only the full layout folds; the compact ones are small already.
     const foldable = this._layout === "full";
+    const ackButton = html`<button class="ack-btn ${acked ? "done" : ""}" @click=${(e: Event) => {
+                  // The hero folds back on a tap; acknowledging is not one.
+                  e.stopPropagation();
+                  this._ack(ackKey);
+                }} aria-label=${this._t("waste_ack")}>
+                  <ha-icon icon="mdi:check"></ha-icon>
+                </button>`;
     // Beside the chevron the names need the room, and they give the count.
     const showCount = sameDay.length > 1 && !escalate && !(foldable && this._fold.enabled);
     const timelineDays = Math.max(7, Math.min(28, this._config.timeline_days ?? WASTE_TIMELINE_DAYS));
@@ -553,7 +567,26 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
           class="card-inner ${glassCardClass(this._config.glass_background)} ${escalate ? "escalate" : ""} ${animate ? "" : "no-animations"} ${this._layout === "full" ? "" : "opened"}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          <div
+          ${foldable && this._fold.folded
+            ? renderCardHeader({
+                icon: sameDay.length === 1 ? sameDay[0].icon : this._config.icon || DEFAULT_WASTE_ICON,
+                name: escalate ? heroLabel : this._t("waste_next_label"),
+                subtitle: next
+                  ? foldLine(next.daysTo! > 1 && next.date && this._weekdayShort(next.date), sameDay.map((s) => s.name).join(", "))
+                  : this._t("waste_none_label"),
+                mark: escalate && !acked ? foldMark(this, "attention", accentColor) : undefined,
+                right: this._fold.right(
+                  escalate
+                    ? ackButton
+                    : !next
+                      ? undefined
+                      : next.daysTo! > 1
+                        ? foldReading(String(next.daysTo), this._t("waste_days_unit"))
+                        : foldReading(this._daysHero(next.daysTo!)),
+                  heroLabel,
+                ),
+              })
+            : html`<div
             class="hero ${escalate ? "escalate" : ""} ${this._showFull ? "folds" : ""}"
             role=${this._showFull ? "button" : nothing}
             tabindex=${this._showFull ? "0" : nothing}
@@ -561,26 +594,20 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
             @click=${this._showFull ? () => (this._showFull = false) : nothing}
             @keydown=${this._showFull ? clickOnKey : nothing}
           >
-            ${this._renderHeroIcon(sameDay.length ? sameDay : [{ icon: this._config.icon || DEFAULT_WASTE_ICON } as WasteStream], primaryColor, heroIconMode)}
+            <div data-fold-part="icon">${this._renderHeroIcon(sameDay.length ? sameDay : [{ icon: this._config.icon || DEFAULT_WASTE_ICON } as WasteStream], primaryColor, heroIconMode)}</div>
             <div class="hero-text">
               <div class="hero-label">${heroLabel}</div>
-              <div class="hero-main ${escalate ? "big" : ""}">${heroMain}</div>
+              <div class="hero-main ${escalate ? "big" : ""}"><span data-fold-part="reading">${heroMain}</span></div>
               <div class="hero-sub">${heroSub}</div>
             </div>
             ${showCount
               ? html`<div class="count-chip">${this._t("waste_count").replace("{n}", String(sameDay.length))}</div>`
               : nothing}
             ${escalate
-              ? html`<button class="ack-btn ${acked ? "done" : ""}" @click=${(e: Event) => {
-                  // The hero folds back on a tap; acknowledging is not one.
-                  e.stopPropagation();
-                  this._ack(ackKey);
-                }} aria-label=${this._t("waste_ack")}>
-                  <ha-icon icon="mdi:check"></ha-icon>
-                </button>`
+              ? ackButton
               : nothing}
-            ${foldable ? this._fold.right(undefined, heroLabel, accentColor) ?? nothing : nothing}
-          </div>
+            ${foldable ? this._fold.right(undefined, heroLabel) ?? nothing : nothing}
+          </div>`}
           ${foldable && this._fold.folded
             ? nothing
             : html`
@@ -854,6 +881,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   static styles = [
+    cardHeaderStyles,
     cardFoldStyles,
     glassCardStyles,
     css`
@@ -948,6 +976,11 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+      .m3-header .ack-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
       }
       /* The chevron takes some of the line; which bins it is stays readable. */
       .hero:has(> .m3-fold) .hero-sub {

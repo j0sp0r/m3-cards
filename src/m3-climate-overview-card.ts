@@ -923,8 +923,8 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
   }
 
   /** The outlier chip and, on a folding card, the arrow beside it. */
-  private _headerRight(chip: TemplateResult | undefined, accent: string, label: string): TemplateResult | undefined {
-    const arrow = this._fold.arrow(accent, label);
+  private _headerRight(chip: TemplateResult | undefined, label: string): TemplateResult | undefined {
+    const arrow = this._fold.arrow(label);
     if (!arrow) return chip;
     return chip ? html`<div class="fold-right">${chip}${arrow}</div>` : arrow;
   }
@@ -1001,7 +1001,6 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
                       </div>
                     `
                   : undefined,
-                  accentColor,
                   name,
                 ),
               })}

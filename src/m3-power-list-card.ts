@@ -3,6 +3,7 @@ import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldReading } from "./shared/folded-row";
 import { ShowMoreMotion } from "./shared/show-more";
 import { LitElement, html, css, unsafeCSS, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -368,9 +369,9 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
             icon,
             name,
             subtitle,
-            right: this._fold.right(html`
+            right: this._fold.right(this._fold.folded ? foldReading(this._formatNumber(totalPower), "W") : html`
               <div class="total-value">
-                <div class="total-number">${this._formatNumber(totalPower)}</div>
+                <div class="total-number" data-fold-part="reading">${this._formatNumber(totalPower)}</div>
                 <div class="total-unit">${this._t("power_list_total_suffix")}</div>
               </div>
             `, String(name)),

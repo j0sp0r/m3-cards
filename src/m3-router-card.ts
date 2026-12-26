@@ -1,5 +1,6 @@
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldChip, foldMark } from "./shared/folded-row";
 import { LitElement, html, css, svg, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -442,6 +443,9 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
           : this._t("router_unknown");
     const icon =
       link === "offline" ? "mdi:router-wireless-off" : (cfg.icon ?? DEFAULT_ROUTER_ICON);
+    const folded = this._fold.folded;
+    const offlineCss = resolveThemeColor(cfg.offline_color ?? ROUTER_COLOR_WEAK);
+    const mark = !folded || link === "online" ? undefined : link === "offline" ? foldMark(this, "attention", offlineCss) : foldMark(this, "off");
     return html`
       <div
         class="m3-header m3-no-state"
@@ -451,15 +455,19 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
         @click=${this._onHeaderTap}
         @keydown=${activateOnKey(this._onHeaderTap)}
       >
-        <div class="router-swatch"><ha-icon icon=${icon}></ha-icon></div>
+        <div class="m3-icon-swatch router-swatch ${mark ? `mark-${mark.kind}` : ""}" style=${mark?.style ?? nothing}><ha-icon icon=${icon}></ha-icon></div>
         <div class="m3-text-block">
           <div class="m3-name">${name}</div>
-          <div class="m3-subtitle status">${this._subtitle(link)}</div>
+          <div class="m3-subtitle ${folded ? "" : "status"}">${this._subtitle(link)}</div>
         </div>
-        <div class="status-chip">
-          <ha-icon icon=${link === "online" ? "mdi:check" : "mdi:close"}></ha-icon>
-          <span>${label}</span>
-        </div>
+        ${folded
+          ? link === "offline"
+            ? foldChip(this, offlineCss, "mdi:wifi-off", label)
+            : nothing
+          : html`<div class="status-chip">
+              <ha-icon icon=${link === "online" ? "mdi:check" : "mdi:close"}></ha-icon>
+              <span>${label}</span>
+            </div>`}
         ${this._fold.right(undefined, String(name)) ?? nothing}
       </div>
     `;

@@ -2,6 +2,7 @@ import { spring, springTransition } from "./motion";
 import { html, css, unsafeCSS, type TemplateResult } from "lit";
 import { HEADING_ARROW, HEADING_ARROW_RADIUS, HEADING_ARROW_RADIUS_COLLAPSED, HEADING_ARROW_TINT } from "../const";
 import { foregroundOn, tintOn } from "./color-config";
+import { foldedRowStyles } from "./folded-row";
 
 // The chevron that says "this card folds".
 //
@@ -17,8 +18,6 @@ import { foregroundOn, tintOn } from "./color-config";
 
 export interface FoldArrowOptions {
   folded: boolean;
-  /** Tinted from this, so the arrow belongs to whatever the card is showing. */
-  accent: string;
   /** The element resolving the tint — needed for the theme-aware mix. */
   host: HTMLElement;
   label: string;
@@ -26,11 +25,13 @@ export interface FoldArrowOptions {
 }
 
 export function renderFoldArrow(options: FoldArrowOptions): TemplateResult {
-  const background = tintOn(options.host, options.accent, undefined, HEADING_ARROW_TINT);
+  // Neutral on every card: the colour belongs to the icon and to what needs
+  // looking at, not to the control every card has.
+  const background = tintOn(options.host, "var(--primary-text-color)", undefined, HEADING_ARROW_TINT);
   return html`
     <button
       class="m3-fold ${options.folded ? "folded" : ""}"
-      style=${`background: ${background}; color: ${foregroundOn(options.accent, background, 3, options.host)};`}
+      style=${`background: ${background}; color: ${foregroundOn("var(--secondary-text-color)", background, 3, options.host)};`}
       aria-expanded=${String(!options.folded)}
       aria-label=${options.label}
       @click=${options.onToggle}
@@ -41,6 +42,7 @@ export function renderFoldArrow(options: FoldArrowOptions): TemplateResult {
 }
 
 export const foldArrowStyles = css`
+  ${foldedRowStyles}
   /* A header's own trailing content with the chevron after it (CardFold.right). */
   .m3-fold-right {
     display: flex;
@@ -50,6 +52,7 @@ export const foldArrowStyles = css`
   }
 
   .m3-fold {
+    position: relative;
     flex: 0 0 auto;
     width: ${HEADING_ARROW}px;
     height: ${HEADING_ARROW}px;
@@ -62,6 +65,13 @@ export const foldArrowStyles = css`
     cursor: pointer;
     --mdc-icon-size: 18px;
     transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
+  }
+
+  /* A 26px arrow, a finger-sized target. */
+  .m3-fold::after {
+    content: "";
+    position: absolute;
+    inset: -11px -12px -11px -7px;
   }
 
   /* The icon turns, not the button — rotating the whole thing would carry the
@@ -190,6 +200,8 @@ export function fadeInNewBlocks(inner: HTMLElement | null, before: Set<Element>,
   if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   let index = 0;
   for (const child of Array.from(inner.children)) {
+    // A new head whose icon travels here (folded-row.ts) is there at once.
+    if (child.querySelector?.('[data-fold-part="icon"]')) continue;
     if (before.has(child) || !(child instanceof HTMLElement) || typeof child.animate !== "function") continue;
     // Opacity on the effects spring (never overshoots), the drop on the spatial one.
     const delay = Math.min(index, FOLD_FADE_MAX_STEPS) * FOLD_FADE_STAGGER_MS;

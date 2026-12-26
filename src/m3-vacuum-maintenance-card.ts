@@ -48,6 +48,7 @@ import { syncDialogOpenState } from "./shared/popup-card";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { homePath, foldHides, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
 import { foldArrowStyles, renderFoldArrow } from "./shared/fold-arrow";
+import { foldChip, foldMark } from "./shared/folded-row";
 import { resolveCommonColors, resolveThemeColor, tintOn, foregroundOn } from "./shared/color-config";
 import { formatNumber } from "./shared/formatting";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
@@ -362,7 +363,7 @@ export class M3VacuumMaintenanceCard
             colors.cardBackgroundCss ? ` background: ${colors.cardBackgroundCss};` : ""
           }`}
         >
-          ${this._renderHeader(due, unread)}
+          ${this._renderHeader(due, unread, accent)}
           ${hidden("parts") || !parts.length
             ? nothing
             : html`<div class="parts">${parts.map((p) => this._renderPart(p))}</div>`}
@@ -386,7 +387,7 @@ export class M3VacuumMaintenanceCard
 
   /** The suite's shared header, with the due-count chip and the fold arrow in
    *  its trailing slot. */
-  private _renderHeader(due: number, unread = false) {
+  private _renderHeader(due: number, unread: boolean, accent: string) {
     const cfg = this._config!;
     const name = cfg.name ?? this._t("vacuum_maint_title");
     const subtitle =
@@ -396,9 +397,12 @@ export class M3VacuumMaintenanceCard
           : this._t("vacuum_maint_all_ok")
         : localizeCount("vacuum_maint_due", due, this._language);
 
+    const folded = cfg.collapsible === true && this._folded;
     const trailing = html`
       ${due > 0
-        ? html`
+        ? folded
+          ? foldChip(this, accent, "mdi:alert-outline", String(due))
+          : html`
             <span class="due-chip">
               <ha-icon icon="mdi:alert-outline"></ha-icon>
               <span>${due}</span>
@@ -408,7 +412,6 @@ export class M3VacuumMaintenanceCard
       ${cfg.collapsible
         ? renderFoldArrow({
             folded: this._folded,
-            accent: "var(--m3vm-accent)",
             host: this,
             label: name,
             onToggle: this._toggleFold,
@@ -423,6 +426,7 @@ export class M3VacuumMaintenanceCard
       icon: cfg.icon ?? DEFAULT_VACUUM_MAINT_ICON,
       name,
       subtitle,
+      mark: folded && due > 0 ? foldMark(this, "attention", accent) : undefined,
       right: trailing,
       onClick: action && isActionable(action) ? () => handleAction(this, this.hass, action, cfg.entity) : undefined,
     });

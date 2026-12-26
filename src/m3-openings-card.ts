@@ -2,6 +2,7 @@ import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldMark, foldReading } from "./shared/folded-row";
 import { LitElement, html, css, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -401,7 +402,16 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
             icon: this._headerIcon(summary, open[0]),
             name: title,
             subtitle: this._subtitle(summary, rows, closed, missing),
-            right: this._fold.right(this._headerRight(summary, open.length), String(title)),
+            // All closed is said by the line; the figure is for what stands open.
+            right: this._fold.right(
+              !this._fold.folded
+                ? this._headerRight(summary, open.length)
+                : summary === "open"
+                  ? foldReading(String(open.length), this._t("openings_open_label"))
+                  : undefined,
+              String(title),
+            ),
+            mark: this._fold.folded && summary !== "open" && summary !== "clear" ? foldMark(this, "off") : undefined,
           })}
           ${this._fold.folded
             ? nothing
