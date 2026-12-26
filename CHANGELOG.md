@@ -24,6 +24,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   lamp shines in (#215).
 - **Lock card: `state_labels`** — the active button names the state, "Locked"
   instead of "Lock" (#223).
+- **Multi graph card: `states`** — a curve's color by its reading now, for all of
+  them or per entry in `entities` (#209).
+- **To-do card: `show_due` and `sort_by: due`** — when an item is due, and the
+  earliest first (#217).
+- **Cover card: `positions`** — buttons that move the cover to favorite
+  positions (#218).
 - **Top consumers card: `layout: bar`** — one 100 % bar with a legend instead
   of the rows. Without it nothing changes (#221).
 - **Energy card: stacked bars** — `entities` draws one segment per sensor, for

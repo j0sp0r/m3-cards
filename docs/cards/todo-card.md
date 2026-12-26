@@ -118,6 +118,8 @@ stored as "Fruit: apples" reads as "apples" beneath a "Fruit" heading.
 | `show_completed` | boolean | `true` | Show the completed block |
 | `show_clear_completed` | boolean | `true` | Offer "clear completed" |
 | `group_by_category` | boolean | `false` | Group by `Category:` prefix |
+| `show_due` | boolean | `false` | When an item is due, at the end of its row: "tomorrow", "28.12."; overdue ones in red |
+| `sort_by` | `list` \| `due` | `list` | `due` puts the earliest first and items without a date behind them; dragging is off then |
 | `reorderable` | boolean | `false` | Drag handle for reordering |
 | `accent_color` | string | `#5dcaa5`; `primary` on a card added from the card picker | Accent for icon, chip and checkmarks |
 | `accent_opacity` | number | `18` | Tint strength |

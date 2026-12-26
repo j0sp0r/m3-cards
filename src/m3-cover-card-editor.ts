@@ -173,6 +173,17 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
                 },
               },
             ]),
+        {
+          name: "positions",
+          selector: {
+            select: {
+              multiple: true,
+              custom_value: true,
+              mode: "dropdown",
+              options: ["0", "25", "50", "75", "100"].map((v) => ({ value: v, label: `${v} %` })),
+            },
+          },
+        },
         { name: "show_slider", selector: { boolean: {} } },
         ...(this._config?.show_slider === false
           ? []
@@ -237,6 +248,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
       show_since: "editor_cover_show_since",
       icon_entity: "editor_cover_icon_entity",
       icon_attribute: "editor_cover_icon_attribute",
+      positions: "editor_cover_positions",
       show_slider: "editor_cover_show_slider",
       slider_style: "editor_cover_slider_style",
       preview_style: "editor_cover_preview_style",
@@ -257,7 +269,16 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
 
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
-    this._emit({ ...this._config, ...(ev.detail.value as Record<string, unknown>) } as M3CoverCardConfig);
+    const next: Record<string, unknown> = { ...this._config, ...(ev.detail.value as Record<string, unknown>) };
+    if (Array.isArray(next.positions)) {
+      // The picker works in text; the config holds numbers, lowest first.
+      const positions = [...new Set(next.positions.map((p) => parseFloat(String(p))))]
+        .filter((p) => p >= 0 && p <= 100)
+        .sort((a, b) => a - b);
+      if (positions.length) next.positions = positions;
+      else delete next.positions;
+    }
+    this._emit(next as unknown as M3CoverCardConfig);
   }
 
   // ---- group entity list ---------------------------------------------------
@@ -420,6 +441,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
       icon: this._config.icon,
       show_preview: this._config.show_preview ?? true,
       show_since: this._config.show_since ?? false,
+      positions: (this._config.positions ?? []).map(String),
       show_slider: this._config.show_slider ?? true,
       slider_style: this._config.slider_style ?? "plain",
       preview_style: this._config.preview_style ?? "auto",

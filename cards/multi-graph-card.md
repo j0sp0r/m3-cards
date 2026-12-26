@@ -206,6 +206,7 @@ in Home Assistant, else the device class (none for %, ppm, lx, W).
 | `show_focus_range` | `true` | The focused sensor's lowest and highest reading in the footer |
 | `show_ranges` | `true` | Range picker in the footer (hidden anyway with a single range) |
 | `height` | `130` | Height of the graph in px |
+| `states` | – | Every curve's color by its reading now: rules with `above`, `below`, `value` or `regex` and a `color`, first match wins. An entry in `entities` can have its own `states` |
 | `accent_color` | theme primary | Header icon, the large value and the active range |
 | `text_color` / `secondary_text_color` | theme default | Title / subtitle and labels |
 | `card_background` | glass/solid background | Card background |

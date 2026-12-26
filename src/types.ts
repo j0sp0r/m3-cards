@@ -2484,6 +2484,8 @@ export interface M3CoverCardConfig extends DetailModeConfig {
   show_master?: boolean;
   row_tap_action?: "more-info" | "toggle";
   invert_position?: boolean;
+  /** Buttons that move the cover to these positions in percent (#218), single mode. */
+  positions?: number[];
   /** The position goes out once, when the slider is let go, not while it is dragged (#169). */
   set_on_release?: boolean;
   tilt_step?: number;
@@ -3473,6 +3475,10 @@ export interface M3TodoCardConfig
   show_completed?: boolean;
   show_clear_completed?: boolean;
   group_by_category?: boolean;
+  /** When an item is due, at the end of its row (#217). @default false */
+  show_due?: boolean;
+  /** `due`: the earliest first, items without a date behind them; dragging is off then. @default "list" */
+  sort_by?: "list" | "due";
   reorderable?: boolean;
   accent_color?: string;
   accent_opacity?: number;
@@ -5195,9 +5201,13 @@ export interface MultiGraphEntityConfig {
   name?: string;
   /** Overrides the palette. */
   color?: string;
+  /** This curve's color by its reading now, first match wins; in place of the card's `states`. */
+  states?: StatusRule[];
 }
 
 export interface M3MultiGraphCardConfig extends EntityFilterConfig, CardFold {
+  /** Every curve's color by its reading now, first match wins (#209). */
+  states?: StatusRule[];
   type: string;
   /**
    * What is compared: a sensor device class — temperature (the default),

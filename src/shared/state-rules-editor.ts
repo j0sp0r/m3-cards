@@ -36,6 +36,8 @@ export interface StateRulesEditorParams {
   hint?: TranslationKey;
   /** Whether a rule can rename the state. Off where nothing shows a label. */
   withLabel?: boolean;
+  /** Whether a rule can set an icon. Off where only the color changes. */
+  withIcon?: boolean;
 }
 
 export function conditionKind(rule: StatusRule): ConditionKind {
@@ -54,7 +56,7 @@ function pruned<T extends object>(value: T): T {
   return out as T;
 }
 
-function ruleSchema(kind: ConditionKind, withLabel: boolean): SchemaEntry[] {
+function ruleSchema(kind: ConditionKind, withLabel: boolean, withIcon: boolean): SchemaEntry[] {
   const condition: SchemaEntry[] =
     kind === "value" || kind === "regex"
       ? [{ name: kind, selector: { text: {} } }]
@@ -64,7 +66,7 @@ function ruleSchema(kind: ConditionKind, withLabel: boolean): SchemaEntry[] {
   return [
     ...condition,
     ...(withLabel ? [{ name: "label", selector: { text: {} } }] : []),
-    { name: "icon", selector: { icon: {} } },
+    ...(withIcon ? [{ name: "icon", selector: { icon: {} } }] : []),
   ];
 }
 
@@ -110,7 +112,7 @@ export function renderStateRulesEditor(p: StateRulesEditorParams): TemplateResul
           <ha-form
             .hass=${p.hass}
             .data=${rule}
-            .schema=${ruleSchema(kind, withLabel)}
+            .schema=${ruleSchema(kind, withLabel, p.withIcon !== false)}
             .computeLabel=${computeLabel}
             @value-changed=${(ev: CustomEvent) => {
               ev.stopPropagation();

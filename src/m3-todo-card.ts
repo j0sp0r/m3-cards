@@ -50,11 +50,12 @@ import {
   NEW_CARD_ACCENT,
 } from "./const";
 import { ArmGuard } from "./shared/arm-guard";
-import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundVars, foregroundOn } from "./shared/color-config";
+import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroundVars, foregroundOn, foregroundColor } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { activateOnKey } from "./shared/a11y";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { fetchTodoItems, todoSupports, TODO_FEATURE, type TodoItem } from "./shared/ha-todo";
+import { dueLabel, parseDue, sortByDue } from "./shared/todo-due";
 import { collectSupplyChips } from "./shared/supply-chips";
 import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters, discoveryChangeMatters } from "./shared/should-update";
@@ -624,7 +625,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
 
     const accent = resolveThemeColor(cfg.accent_color ?? DEFAULT_TODO_ACCENT);
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
-    const open = this._open;
+    const open = cfg.sort_by === "due" ? sortByDue(this._open) : this._open;
     const done = this._done;
     const available = this._available;
 
@@ -634,6 +635,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
       // The count on that tint is text: measured against the tint, not the card.
       "m3t-chip-fg": foregroundOn(accent, tintOn(this, accent, cfg.accent_opacity, TINT.container), 4.5, this),
       "m3t-text": textColorCss,
+      "m3t-late": foregroundColor(this, "#e57368", 4.5),
       "m3t-secondary-text": secondaryTextColorCss,
       "m3t-radius": resolveCornerRadius(cfg.radius ?? DEFAULT_TODO_RADIUS, cfg.corners),
       // Fills keep the accent; these twins carry it where it is text.
@@ -791,7 +793,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
     if (this._editing === item.uid) return this._renderEditRow(item);
     const done = item.status === "completed";
     const press = this._pressHandlers(item);
-    const reorder = this._config?.reorderable && todoSupports(this.hass, (this._entityId ?? ""), TODO_FEATURE.move);
+    const reorder = this._config?.reorderable && this._config.sort_by !== "due" && todoSupports(this.hass, (this._entityId ?? ""), TODO_FEATURE.move);
     return html`
       <div
         class="row ${this._duplicate === item.uid ? "pulse" : ""} ${this._dragging === item.uid ? "dragging" : ""}"
@@ -826,9 +828,21 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         <div class="row-text ${done ? "done" : ""}" title=${item.summary}>
           ${stripCategory(item.summary, label)}
         </div>
+        ${this._renderDue(item)}
         ${reorder ? html`<ha-icon class="grip" icon="mdi:drag-horizontal-variant"></ha-icon>` : nothing}
       </div>
     `;
+  }
+
+  private _renderDue(item: TodoItem) {
+    const due = this._config?.show_due ? parseDue(item.due) : undefined;
+    if (!due) return nothing;
+    const now = new Date();
+    const late = due.at < now;
+    const today = due.at.toDateString() === now.toDateString();
+    return html`<span class="due ${late ? "late" : today ? "today" : ""}">
+      <ha-icon icon=${late ? "mdi:calendar-alert" : "mdi:calendar"}></ha-icon>${dueLabel(due, now, this._language, this.hass?.locale?.date_format)}
+    </span>`;
   }
 
   private _renderEditRow(item: TodoItem): TemplateResult {
@@ -1255,6 +1269,29 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+      }
+
+      .due {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        --mdc-icon-size: 14px;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--m3t-text);
+        opacity: 0.7;
+        white-space: nowrap;
+      }
+
+      .due.today,
+      .due.late {
+        font-weight: 700;
+        opacity: 1;
+      }
+
+      .due.late {
+        color: var(--m3t-late);
       }
 
       .row-text.done {

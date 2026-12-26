@@ -9,6 +9,7 @@ import {
   MULTI_GRAPH_PALETTE_TONAL,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
+import { renderStateRulesEditor, stateRulesEditorStyles } from "./shared/state-rules-editor";
 import { fireEvent, colorRow, listRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
 import {
@@ -699,6 +700,15 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
               this._colorChanged("secondary_text_color", v),
             )}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
+            ${renderStateRulesEditor({
+              hass: this.hass,
+              rules: cfg.states ?? [],
+              onChange: (states) => this._patch({ states }),
+              t: (key) => this._t(key),
+              hint: "editor_multigraph_states_hint",
+              withLabel: false,
+              withIcon: false,
+            })}
           </div>
         </ha-expansion-panel>
 
@@ -743,6 +753,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
 
   static styles = [
     editorStyles,
+    stateRulesEditorStyles,
     css`
       ha-alert {
         display: block;

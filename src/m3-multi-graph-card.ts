@@ -63,6 +63,7 @@ import {
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { discoveryChangeMatters, hassChangeMatters } from "./shared/should-update";
+import { findStateRule, numericState } from "./shared/state-rules";
 import { TemplatedCard } from "./shared/templated-card";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { SLIDER_TOUCH_ACTION, SliderIntent } from "./shared/slider-intent";
@@ -415,7 +416,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
       return {
         entry,
         name: this._nameOf(entry),
-        color: resolveThemeColor(entry.color ?? MULTI_GRAPH_PALETTE_TONAL[i % MULTI_GRAPH_PALETTE_TONAL.length]),
+        color: resolveThemeColor(this._ruleColor(entry, st?.state) ?? entry.color ?? MULTI_GRAPH_PALETTE_TONAL[i % MULTI_GRAPH_PALETTE_TONAL.length]),
         live: numericOf(st?.state),
         unit: units[i] || unit,
         foreign,
@@ -425,6 +426,12 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
       };
     });
     return { rows: sortEntries(listed, this._config?.sort, this._language), unit, shown };
+  }
+
+  /** The color `states` gives a curve for its reading now. */
+  private _ruleColor(entry: MultiGraphEntityConfig, raw: string | undefined): string | undefined {
+    if (raw === undefined) return undefined;
+    return findStateRule(entry.states ?? this._config?.states, raw, numericState(raw))?.color;
   }
 
   private _summary(rows: Row[], focus = 0): { value?: number; label: string; unit?: string } {

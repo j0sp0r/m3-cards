@@ -633,6 +633,27 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     `;
   }
 
+  /** `positions`: one button per favorite position (#218). */
+  private _renderPositions(m: CoverModel): unknown {
+    const listed = this._config?.positions;
+    if (!Array.isArray(listed) || !(m.features & COVER_FEATURE.SET_POSITION)) return nothing;
+    const positions = listed.map(Number).filter((p) => Number.isFinite(p) && p >= 0 && p <= 100);
+    if (!positions.length) return nothing;
+    return html`<div class="positions ${m.available ? "" : "dimmed"}" role="group" aria-label=${m.name}>
+      ${positions.map((p) => {
+        const here = m.position !== undefined && Math.abs(m.position - p) <= 1;
+        return html`<button
+          class="pbtn ${here ? "active" : ""}"
+          aria-pressed=${String(here)}
+          ?disabled=${!m.available}
+          @click=${() => this._setPosition(m, p)}
+        >
+          ${p} %
+        </button>`;
+      })}
+    </div>`;
+  }
+
   private _renderSliderWave(): unknown {
     // Static decorative wave along the fill's centre line.
     const path = buildWavePath(0, 200, 2, 22, 0, 6, 4);
@@ -711,7 +732,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
             </div>
             ${this._renderSlider(m)}
           `}
-      ${this._renderTilt(m)} ${this._renderChips()}
+      ${this._renderPositions(m)} ${this._renderTilt(m)} ${this._renderChips()}
     `;
   }
 
@@ -870,6 +891,42 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       .m3-subtitle:empty,
       .grp-status:empty {
         display: none;
+      }
+
+      .positions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));
+        gap: 6px;
+      }
+
+      .pbtn {
+        height: 36px;
+        padding: 0 4px;
+        border: none;
+        border-radius: 18px;
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
+        color: var(--m3p-text, var(--primary-text-color));
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .pbtn.active {
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--m3p-icon-color) 20%, var(--ha-card-background, var(--card-background-color)));
+        color: var(--m3p-chip-fg, var(--m3p-icon-color-fg, var(--m3p-icon-color)));
+      }
+
+      .pbtn:disabled {
+        cursor: default;
+      }
+
+      .pbtn:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
       }
 
       .pos-chip {
