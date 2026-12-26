@@ -24,6 +24,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   lamp shines in (#215).
 - **Lock card: `state_labels`** — the active button names the state, "Locked"
   instead of "Lock" (#223).
+- **Top consumers card: `layout: bar`** — one 100 % bar with a legend instead
+  of the rows. Without it nothing changes (#221).
+- **Energy card: stacked bars** — `entities` draws one segment per sensor, for
+  example gas, grid and heat pump in one card, with the total in the header, a
+  legend with each sensor's value and a breakdown on tap. Before, comparing
+  meters took one card each and their sum was shown nowhere. Cards with
+  `entity` alone are unchanged (#219).
 
 ### Changed
 
@@ -32,13 +39,6 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **State bars (history card, detail sheet):** a stretch where nothing is known,
   such as a sensor that was unavailable, is an outlined, hatched block instead
   of a thin line, so it is easy to see.
-- **Top consumers card: `layout: bar`** — one 100 % bar with a legend instead
-  of the rows. Without it nothing changes.
-- **Energy card: stacked bars** — `entities` draws one segment per sensor, for
-  example gas, grid and heat pump in one card, with the total in the header, a
-  legend with each sensor's value and a breakdown on tap. Before, comparing
-  meters took one card each and their sum was shown nowhere. Cards with
-  `entity` alone are unchanged.
 
 ### Fixed
 
