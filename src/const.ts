@@ -2607,7 +2607,7 @@ export const DEFAULT_VACUUM_ICON = "mdi:robot-vacuum";
 /* The header is the suite's shared one (shared/card-header.ts), so its
    swatch, name and subtitle sizes live there rather than here. Only the tint
    is the card's own, because the state colour it mixes is. */
-export const VACUUM_ICON_TINT = TINT.medium;
+export const VACUUM_ICON_TINT = TINT.container;
 
 /* A camera map (Dreame) has no timestamp state to key the picture on, so the
    card refetches it: every few seconds while the robot is out, rarely while
@@ -2802,7 +2802,7 @@ export const VACUUM_STAT_LABEL_SIZE = 11;
 
 export const DEFAULT_PRINTER_RADIUS = RADIUS.card;
 export const DEFAULT_PRINTER_ICON = "mdi:printer-3d";
-export const PRINTER_ICON_TINT = TINT.medium;
+export const PRINTER_ICON_TINT = TINT.container;
 
 /** Primary/secondary control row. Taller than the vacuum's, because a printer
  *  has four buttons where the vacuum has three. */
@@ -2898,7 +2898,7 @@ export const PRINTER_PROGRESS_PILL_RADIUS = VACUUM_BATTERY_RADIUS;
 // The wave, the buttons and the pills are the printer's, so the two read alike.
 export const DEFAULT_VEHICLE_RADIUS = RADIUS.card;
 export const DEFAULT_VEHICLE_ICON = "mdi:car";
-export const VEHICLE_ICON_TINT = TINT.medium;
+export const VEHICLE_ICON_TINT = TINT.container;
 /** The car's own colour: green while all is well. */
 export const VEHICLE_COLOR_OK = PALETTE.ok;
 /** Amber: unlocked, low, an alert, stale data. */

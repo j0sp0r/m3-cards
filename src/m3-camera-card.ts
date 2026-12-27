@@ -1603,6 +1603,9 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     const animate = shouldAnimate(cfg.animation);
 
     const stateColor = ringing ? CAMERA_RING_COLOR : det ? KIND_COLOR[det.kind] : undefined;
+    // A colour of its own for the icon, on or off, as the power pill has it.
+    const accent = cfg.accent_color ? resolveThemeColor(cfg.accent_color) : undefined;
+    const accentBg = accent && tintOn(this, accent, undefined, STATUS_PILL_TINT);
     const cssVars = buildCssVars({
       "cam-text": textColorCss,
       "cam-secondary": secondaryTextColorCss,
@@ -1610,8 +1613,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       "m3p-text": textColorCss,
       "m3p-icon-bg": stateColor
         ? `color-mix(in srgb, ${stateColor} 26%, transparent)`
-        : "color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent)",
-      "m3p-icon-color": stateColor ?? textColorCss,
+        : (accentBg ?? "color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent)"),
+      "m3p-icon-color": stateColor ?? (accent ? foregroundOn(accent, accentBg!, 3, this) : textColorCss),
       // live_button_color (#105): the Watch live button's fill and its ink.
       "cam-live": cfg.live_button_color ? resolveThemeColor(cfg.live_button_color) : undefined,
       "cam-live-ink": cfg.live_button_color ? inkOn(resolveThemeColor(cfg.live_button_color), this) : undefined,
@@ -1653,7 +1656,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         subtitle: folded && cfg.power_entity
           ? foldLine(this._t(powered ? "camera_power_on" : "camera_power_off"), midSentence(this._powerSince(), this._lang))
           : subtitle,
-        mark: cfg.collapsible && !ringing && (cfg.power_entity ? !powered : unavailable) ? foldMark(this, "off") : undefined,
+        mark: cfg.collapsible && !ringing && !(accent && cfg.power_entity) && (cfg.power_entity ? !powered : unavailable) ? foldMark(this, "off") : undefined,
         right,
       })}
       ${folded

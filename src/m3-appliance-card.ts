@@ -970,7 +970,8 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
                 : subtitle));
     const mark = !cfg.collapsible
       ? undefined
-      : unavailable || raw === "off" || raw === "inactive"
+      : // A rule that gives "off" a colour means it: that one stays.
+        unavailable || ((raw === "off" || raw === "inactive") && !rule?.color)
         ? foldMark(this, "off")
         : running
           ? foldMark(this, "running", accent)

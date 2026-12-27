@@ -99,6 +99,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Appliance card:** a folded card keeps the colour its rule gives to "off"
+  instead of turning grey.
+- **Camera card:** `accent_color` colours the icon too, on or off, and is in the
+  editor.
+- **Vacuum, printer and vehicle cards:** the icon's ground is as strong as on
+  the other cards, so cards in a column match.
 - **Remote card:** the gaps in the ring are equally wide from the middle to the
   rim (#228).
 - **Light, humidifier and appliance cards:** leaving the page within half a second

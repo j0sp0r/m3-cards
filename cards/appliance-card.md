@@ -668,7 +668,7 @@ does nothing. Notifications need an entity, so the editor blocks them here.
 | `name_wrap` | `false` | A long name takes two lines instead of being cut off with "…" after one. The header grows by a few pixels when it does |
 | `unavailable_style` | `dimmed` | While the entity is `unavailable`/`unknown`: `dimmed` (greyed out), `normal` (full colour, the status line still says so) or `hidden` (card left out), as on the button and climate cards |
 | `attribute` | — | Read this attribute instead of the state |
-| `states` | — | Rule list for the status line: `value` / `regex` / `above` / `below`, plus `label`, `icon`, `color` |
+| `states` | — | Rule list for the status line: `value` / `regex` / `above` / `below`, plus `label`, `icon`, `color`. A folded card that is off has a grey icon, unless the rule for that state names a `color` |
 | `progress.percentage_entity` | — | 0–100. Without it the bar is indeterminate |
 | `progress.remaining_entity` | — | Minutes, seconds, `1:24:00`, or a completion timestamp |
 | `progress.done_at_full` | `true` | 100 % with no time left counts as done even while the state still says running (a dryer in anti-crease). `false` lets the state decide, for an estimate that reaches 0 before the machine stops |

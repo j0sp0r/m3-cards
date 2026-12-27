@@ -108,6 +108,7 @@ const LABELS: Record<string, TranslationKey> = {
   show_header: "editor_camera_show_header",
   show_still_time: "editor_camera_show_still_time",
   chip_layout: "editor_camera_chip_layout",
+  accent_color: "editor_todo_accent_color",
   live_button_color: "editor_camera_live_button_color",
   ring_timeout: "editor_camera_ring_timeout",
   auto_live_on_motion: "editor_camera_auto_live",
@@ -508,6 +509,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
               show_header: c.show_header !== false,
               show_still_time: c.show_still_time !== false,
               chip_layout: c.chip_layout ?? "scroll",
+              accent_color: c.accent_color,
               live_button_color: c.live_button_color,
               collapsible: c.collapsible ?? false,
               scroll_on_expand: c.scroll_on_expand ?? false,
@@ -539,6 +541,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
                     },
                   ]
                 : []),
+              { name: "accent_color", selector: { ui_color: {} } },
               { name: "live_button_color", selector: { ui_color: {} } },
               { name: "collapsible", selector: { boolean: {} } },
               ...(c.collapsible
