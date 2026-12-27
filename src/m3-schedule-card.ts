@@ -110,6 +110,19 @@ type Subscribe = (cb: (events: { change_type: string; schedule_id: string; item:
  * A schedule helper for the week: seen at a glance, changed by dragging, by
  * step or by typing. Alike days share a row and are changed together.
  */
+/** One row before or after a change, for the movement between the two. */
+interface RowShot {
+  row: HTMLElement;
+  rail: HTMLElement;
+  head: HTMLElement | null;
+  open: boolean;
+  height: number;
+  margin: string;
+  box: { x: number; y: number; w: number; h: number };
+  headY: number;
+  parts: { clone: HTMLElement; x: number; y: number; w: number }[];
+}
+
 @customElement("m3-schedule-card")
 export class M3ScheduleCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
@@ -128,6 +141,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
   @query(".day-row.open .rail") private _rail?: HTMLElement;
 
   private readonly _compact = new CompactCard(this, () => this._config);
+  private _moves: Animation[] = [];
   private readonly _fold = new CardFold(this, "m3-schedule-folded", () => false);
   private readonly _draft = new ScheduleDraft();
   private readonly _hold = new HoldRepeat();
@@ -556,27 +570,102 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
 
   // ---- Opening and closing --------------------------------------------------
 
-  /** Runs a change that moves rows, and lets them grow and shrink into it. */
+  /**
+   * Runs a change that opens, closes or resizes rows, as one movement: the row
+   * grows, the rail glides to its new place and height, what comes in fades
+   * in, what goes fades out where it stood.
+   *
+   * No height here may also have a CSS transition: the new sizes are measured
+   * right after the render, and a transition would still report the old ones.
+   */
   private async _ease(change: () => void): Promise<void> {
-    const rows = (): HTMLElement[] => [...this.renderRoot.querySelectorAll<HTMLElement>(".day-row")];
-    const before = new Map(rows().map((r) => [r.dataset.k, r.offsetHeight]));
+    const before = new Map(this._rowShots().map((s) => [s.row.dataset.k, s]));
     change();
     this.requestUpdate();
     await this.updateComplete;
     if (!before.size || !shouldAnimate(this._config?.animation)) return;
-    for (const r of rows()) {
-      const a = before.get(r.dataset.k);
-      const b = r.offsetHeight;
-      if (a === undefined) r.animate([{ opacity: 0 }, { opacity: 1 }], spring("default-effects", this));
-      else if (Math.abs(a - b) > 1)
-        r.animate(
-          [
-            { height: `${a}px`, overflow: "clip" },
-            { height: `${b}px`, overflow: "clip" },
-          ],
-          spring(b > a ? "default-spatial" : "slow-effects", this),
+    // Taken up where a running one stands, but measured without it.
+    for (const a of this._moves) a.cancel();
+    this._moves = [];
+    this.renderRoot.querySelectorAll(".gone").forEach((el) => el.remove());
+    const after = this._rowShots();
+    const shrinks = after.some((s) => (before.get(s.row.dataset.k)?.height ?? 0) - s.height > 1);
+    // One spring for every row: a day that closes while another one opens must
+    // not run ahead of it. A shrinking row may not overshoot, it would be cut.
+    const move = spring(shrinks ? "slow-effects" : "default-spatial", this);
+    const fade = spring("default-effects", this);
+    const play = (el: Element | null | undefined, from: Keyframe, to: Keyframe, timing: KeyframeAnimationOptions): void => {
+      if (el) this._moves.push(el.animate([from, to], timing));
+    };
+    for (const now of after) {
+      const { row, rail, head } = now;
+      const was = before.get(row.dataset.k);
+      if (!was) {
+        play(row, { opacity: 0 }, { opacity: 1 }, fade);
+        continue;
+      }
+      const turned = was.open !== now.open;
+      if (Math.abs(was.height - now.height) > 1)
+        play(row, { height: `${was.height}px`, overflow: "clip" }, { height: `${now.height}px`, overflow: "clip" }, move);
+      const [a, b] = [was.box, now.box];
+      if ([a.x - b.x, a.y - b.y, a.w - b.w, a.h - b.h].some((d) => Math.abs(d) > 0.5))
+        play(
+          rail,
+          { transform: `translate(${a.x - b.x}px, ${a.y - b.y}px)`, width: `${a.w}px`, height: `${a.h}px` },
+          { transform: "none", width: `${b.w}px`, height: `${b.h}px` },
+          move,
         );
+      if (!turned) continue;
+      if (was.margin !== now.margin) play(row, { margin: was.margin }, { margin: now.margin }, move);
+      const dy = was.headY - now.headY;
+      if (Math.abs(dy) > 0.5) play(head?.querySelector(".days-name"), { transform: `translateY(${dy}px)` }, { transform: "none" }, move);
+      play(head?.querySelector(".times"), { opacity: 0 }, { opacity: 1 }, fade);
+      for (const gone of was.parts) {
+        const { clone, x, y, w } = gone;
+        Object.assign(clone.style, { position: "absolute", margin: "0", left: `${x}px`, top: `${y}px`, width: `${w}px`, pointerEvents: "none", animation: "none" });
+        clone.inert = true;
+        clone.classList.add("gone");
+        row.append(clone);
+        const out = clone.animate([{ opacity: 1 }, { opacity: 0 }], { ...spring("fast-effects", this), fill: "forwards" });
+        const drop = (): void => clone.remove();
+        void out.finished.then(drop, drop);
+        this._moves.push(out);
+      }
     }
+  }
+
+  /** Where every row and its parts are, in the card's own pixels. */
+  private _rowShots(): RowShot[] {
+    return [...this.renderRoot.querySelectorAll<HTMLElement>(".day-row")].map((row) => {
+      const r = row.getBoundingClientRect();
+      // Screen pixels and the card's own differ in a zoomed dashboard.
+      const zoom = r.width / row.offsetWidth || 1;
+      const place = (el: Element): { x: number; y: number; w: number; h: number } => {
+        const p = el.getBoundingClientRect();
+        return { x: (p.left - r.left) / zoom, y: (p.top - r.top) / zoom, w: p.width / zoom, h: p.height / zoom };
+      };
+      const rail = row.querySelector<HTMLElement>(":scope > .rail")!;
+      const head = row.querySelector<HTMLElement>(":scope > .head");
+      const name = head?.querySelector(".days-name");
+      const open = row.classList.contains("open");
+      const at = name && place(name);
+      return {
+        row,
+        rail,
+        head,
+        open,
+        height: r.height / zoom,
+        margin: getComputedStyle(row).margin,
+        box: place(rail),
+        headY: at ? at.y + at.h / 2 : 0,
+        parts: open
+          ? [...row.querySelectorAll<HTMLElement>(":scope > .days:not(.gone), :scope > .under:not(.gone)")].map((el) => {
+              const { x, y, w } = place(el);
+              return { clone: el.cloneNode(true) as HTMLElement, x, y, w };
+            })
+          : [],
+      };
+    });
   }
 
   private _openRow(days?: number[]): void {
@@ -992,7 +1081,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
       data-k=${d}
       style=${`--rt: ${round(!prev || isOpen(prev))}; --rb: ${round(!next || isOpen(next))};`}
     >
-      <button class="head" aria-expanded=${open ? "true" : "false"} aria-label=${label} ?disabled=${this._dead} @click=${() => this._openRow(open ? undefined : days)}>
+      <button class="head m3-no-state" aria-expanded=${open ? "true" : "false"} aria-label=${label} ?disabled=${this._dead} @click=${() => this._openRow(open ? undefined : days)}>
         <span class="days-name">${lane ? capital(this._day(d)) : this._days(days, true)}${today && !lane ? html`<small>${this._t("schedule_today")}</small>` : nothing}</span>
         ${lane ? nothing : html`<span class="times">${open ? this._hours(list) : this._summary(days, today)}</span>`}
         ${open ? html`<ha-icon icon="mdi:chevron-up"></ha-icon>` : nothing}
@@ -1487,8 +1576,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         border-radius: var(--rt) var(--rt) var(--rb) var(--rb);
         transition:
           ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))},
-          ${unsafeCSS(springTransition(["background-color"], "default-effects"))},
-          ${unsafeCSS(springTransition(["margin"], "default-spatial"))};
+          ${unsafeCSS(springTransition(["background-color"], "default-effects"))};
       }
       .day-row.open {
         --t-track: var(--t-ctl);
@@ -1514,7 +1602,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         content: "";
         position: absolute;
         inset: 0;
-        border-radius: inherit;
+        border-radius: var(--rt) var(--rt) var(--rb) var(--rb);
         z-index: 3;
       }
       .day-row:not(.open) .head:active::after {
@@ -1571,9 +1659,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         margin-top: 8px;
         border-radius: 8px;
         background: var(--t-track);
-        transition:
-          ${unsafeCSS(springTransition(["height"], "default-spatial"))},
-          ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
+        transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
       }
       .open .rail {
         height: ${SCHEDULE_RAIL_HEIGHT}px;
@@ -1746,7 +1832,8 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       /* ---- under the rail ---- */
-      .under {
+      .under,
+      .day-row > .days {
         animation: appear var(--m3-spring-default-effects-ms) var(--m3-spring-default-effects);
       }
       @keyframes appear {
