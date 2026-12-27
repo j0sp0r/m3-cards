@@ -276,6 +276,8 @@ area_picture: banner
 | `categories` | list | – | Per category: `{ domain, name, icon, color, hidden, badge, tap_action, category_picker_mode, entities, add_entities, active_entity, active_style, active_icon, active_color }`. `category_picker_mode` overrides the card setting (`inline` or `dialog`), inheriting it when unset; `entities` keeps only the devices named there, for a room where naming two beats excluding thirteen; `add_entities` brings in devices of any kind, from other rooms too (see [Devices in another tile](#devices-in-another-tile)); `active_entity` decides whether the tile is active, `active_style` (`tint`, `badge`, `dot`, `none`) how that shows |
 | `show_sensors` | boolean | `true` | |
 | `temperature_entity` / `humidity_entity` / `power_entity` | string | discovered | |
+| `heating_tint` | boolean | `false` | The temperature in orange while the room is being heated: a thermostat that reports `heating`, or, if it reports nothing, one whose target is above the reading |
+| `heating_entities` | list | the area's thermostats | What says that it heats, also a pump, a relay or a valve position |
 | `power_threshold` | number | `5` | Watts |
 | `extra_sensors` | list | – | More chips, in order: an entity id, or `{ entity, icon, color, states }`. Without an `icon` the entity's own is shown, or its device class's; `states` are rules (`value`, `regex`, `above`, `below` → `icon`, `color`, `label`), first match wins |
 | `show_windows` | boolean | `true` | The window and door chip |

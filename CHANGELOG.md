@@ -25,6 +25,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   in reverse. With presets, oscillation, direction, fine dust, filter and
   temperature, and only what the device can do. As a row, tile or pill too. The
   details of a fan open with it.
+- **Room card: `heating_tint`** — the temperature turns orange while the room is
+  being heated. The area's thermostats are found by themselves;
+  `heating_entities` names a pump, a relay or a valve instead.
 - **Updates card: update all** — a tap on the counter lists every pending update
   with a tick and installs what is ticked with one button. Home Assistant works
   through the list by itself, even with the app closed, and what restarts the

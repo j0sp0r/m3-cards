@@ -473,6 +473,10 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       { name: "show_sensors", selector: { boolean: {} } },
       { name: "show_windows", selector: { boolean: {} } },
       { name: "temperature_entity", selector: { entity: { domain: "sensor" } } },
+      { name: "heating_tint", selector: { boolean: {} } },
+      ...(this._config?.heating_tint
+        ? [{ name: "heating_entities", selector: { entity: { multiple: true, domain: ["climate", "binary_sensor", "switch", "valve", "sensor"] } } }]
+        : []),
       { name: "humidity_entity", selector: { entity: { domain: "sensor" } } },
       { name: "power_entity", selector: { entity: { domain: "sensor" } } },
       {
@@ -585,7 +589,8 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
     const next: Record<string, unknown> = { ...this._config, ...patch };
     if (next.area_picture === "none") delete next.area_picture;
     if (Array.isArray(next.folded_sensors) && next.folded_sensors.length === 0) delete next.folded_sensors;
-    for (const key of ["include_labels", "exclude_labels"]) {
+    if (!next.heating_tint) delete next.heating_tint;
+    for (const key of ["include_labels", "exclude_labels", "heating_entities"]) {
       if (Array.isArray(next[key]) && (next[key] as unknown[]).length === 0) delete next[key];
     }
     for (const key of [
@@ -695,6 +700,8 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       show_sensors: "editor_room_show_sensors",
       show_windows: "editor_room_show_windows",
       temperature_entity: "editor_room_temperature",
+      heating_tint: "editor_room_heating_tint",
+      heating_entities: "editor_room_heating_entities",
       humidity_entity: "editor_room_humidity",
       power_entity: "editor_room_power",
       power_threshold: "editor_room_power_threshold",
@@ -1156,6 +1163,8 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                 show_sensors: cfg.show_sensors ?? true,
                 show_windows: cfg.show_windows ?? true,
                 temperature_entity: cfg.temperature_entity ?? "",
+                heating_tint: cfg.heating_tint ?? false,
+                heating_entities: cfg.heating_entities ?? [],
                 humidity_entity: cfg.humidity_entity ?? "",
                 power_entity: cfg.power_entity ?? "",
                 power_threshold: cfg.power_threshold ?? ROOM_POWER_THRESHOLD,

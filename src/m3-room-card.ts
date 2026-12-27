@@ -1,5 +1,6 @@
 import { filterAliases } from "./shared/config-migration";
 import { TINT } from "./shared/tokens";
+import { heatingOn } from "./shared/heating-on";
 import { foldEaseMs } from "./shared/fold-arrow";
 import { springTransition } from "./shared/motion";
 import { iconWell, iconWellsOff } from "./shared/icon-well";
@@ -73,6 +74,7 @@ import {
   resolveCornerRadius,
   type RoomCategoryDef,
   SHAPE_OFF_TILE_RADIUS,
+  DEFAULT_HEATING_COLOR,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import { ScrollReveal } from "./shared/scroll-reveal";
@@ -163,6 +165,8 @@ interface Chip {
   /** From `extra_sensors`: never taken for the room's own temperature or power, whatever its icon. */
   extra?: boolean;
   text: string;
+  /** Read aloud and on hover, where the chip says more than its text. */
+  label?: string;
   color?: string;
   /** The entity whose history the chip opens, where exactly one is behind it.
    * A summed power chip has no single entity and a window chip over several
@@ -516,6 +520,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     if (cfg) {
       ids.push(
         cfg.temperature_entity,
+        ...this._heaters(),
         cfg.humidity_entity,
         cfg.power_entity,
         cfg.presence_entity,
@@ -925,6 +930,13 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     };
   }
 
+  /** `heating_tint`: what tells that the room is being heated. A thermostat left out of the tiles still heats. */
+  private _heaters(): string[] {
+    const cfg = this._config;
+    if (!cfg?.heating_tint) return [];
+    return cfg.heating_entities?.length ? cfg.heating_entities : this.allAreaEntities().filter((id) => id.startsWith("climate."));
+  }
+
   private _chips(): Chip[] {
     const cfg = this._config;
     if (!cfg || cfg.show_sensors === false) return [];
@@ -939,8 +951,9 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     const powerList = cfg.power_entities ?? [];
     const power = cfg.power_entity ?? this._findSensor("power");
 
-    const tempChip = this._chipFor(temperature, "mdi:thermometer");
-    if (tempChip) chips.push(tempChip);
+    const heating = this._heaters().some((id) => heatingOn(this.hass?.states[id]));
+    const tempChip = this._chipFor(temperature, "mdi:thermometer", heating ? DEFAULT_HEATING_COLOR : undefined);
+    if (tempChip) chips.push(heating ? { ...tempChip, label: `${tempChip.text}, ${this._t("room_heating")}` } : tempChip);
     const humChip = this._chipFor(humidity, "mdi:water-percent");
     if (humChip) chips.push(humChip);
 
@@ -1405,7 +1418,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       if (kind === "temperature") {
         const temp = chips.find((c) => c.icon === "mdi:thermometer");
         // "21.4 °C" reads as "21.4°" at this size; the unit is plain from the icon.
-        if (temp) items.push({ key: kind, icon: temp.icon, text: temp.text.replace(/\s*°\s*[CF]$/i, "°"), label: temp.text });
+        if (temp) items.push({ key: kind, icon: temp.icon, text: temp.text.replace(/\s*°\s*[CF]$/i, "°"), color: temp.color, label: temp.label ?? temp.text });
       } else if (kind === "humidity") {
         const hum = chips.find((c) => c.icon === "mdi:water-percent");
         if (hum) items.push({ key: kind, icon: hum.icon, text: hum.text.replace(/\s+%$/, "%"), label: hum.text });
@@ -1460,7 +1473,8 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
               style=${style}
               role="button"
               tabindex="0"
-              aria-label=${chip.text}
+              aria-label=${chip.label ?? chip.text}
+              title=${chip.label ?? nothing}
               @click=${open}
               @keydown=${activateOnKey(open)}
             >

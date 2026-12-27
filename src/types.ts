@@ -3867,6 +3867,10 @@ export interface M3RoomCardConfig extends DetailModeConfig {
   category_picker_mode?: "inline" | "dialog";
   show_sensors?: boolean;
   temperature_entity?: string;
+  /** The temperature in orange while the room is being heated. @default false */
+  heating_tint?: boolean;
+  /** What says so; the area's thermostats without it. */
+  heating_entities?: string[];
   humidity_entity?: string;
   power_entity?: string;
   /**
