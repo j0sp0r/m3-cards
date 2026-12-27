@@ -424,42 +424,42 @@ export class M3ClimateCardEditor
     };
 
     return html`
-      <div class="editor">
-        <ha-form
+      <m3-frame>
+        <m3-form
           .hass=${this.hass}
           .data=${{ entity: this._config.entity }}
           .schema=${this._entitySchema()}
           .computeLabel=${this._computeLabel}
           @value-changed=${this._valueChanged}
-        ></ha-form>
+        ></m3-form>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_sensors")}>
+        <m3-panel .header=${this._t("editor_sensors")}>
           <ha-icon slot="leading-icon" icon="mdi:thermometer"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${sensorsData}
               .schema=${this._sensorsSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_element_colors_helper")}</div>
@@ -520,20 +520,20 @@ export class M3ClimateCardEditor
               ),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_behavior")}>
+        <m3-panel .header=${this._t("editor_behavior")}>
           <ha-icon slot="leading-icon" icon="mdi:tune"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${behaviorData}
               .schema=${this._behaviorSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -549,7 +549,7 @@ export class M3ClimateCardEditor
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 

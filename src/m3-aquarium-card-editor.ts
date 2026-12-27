@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -746,22 +746,22 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
     return html`
       <div class="slot-block">
         <div class="slot-label">${this._t(labelKey)}</div>
-        <ha-form
+        <m3-form
           .hass=${this.hass}
           .data=${{ entity: cfg?.entity ?? "", name: cfg?.name ?? "", icon: cfg?.icon ?? "", mode: cfg?.mode ?? "" }}
           .schema=${this._deviceSlotSchema()}
           .computeLabel=${this._computeLabel}
           @value-changed=${(ev: CustomEvent) => this._deviceSlotChanged(slot, ev)}
-        ></ha-form>
+        ></m3-form>
         ${slot === "heater"
           ? html`
-              <ha-form
+              <m3-form
                 .hass=${this.hass}
                 .data=${{ heater_power_entity: this._config?.heater_power_entity ?? "" }}
                 .schema=${this._heaterPowerSchema()}
                 .computeLabel=${this._computeLabel}
                 @value-changed=${this._heaterPowerChanged}
-              ></ha-form>
+              ></m3-form>
             `
           : nothing}
       </div>
@@ -777,13 +777,13 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
         (t, i) => html`
           <div class="override-row">
             <div class="override-form">
-              <ha-form
+              <m3-form
                 .hass=${this.hass}
                 .data=${{ name: t.name ?? "", icon: t.icon ?? "", last: t.last ?? t.entity ?? "", interval_days: t.interval_days, due_time: t.due_time, button_label: t.button_label ?? "" }}
                 .schema=${this._taskSchema()}
                 .computeLabel=${this._computeLabel}
                 @value-changed=${(ev: CustomEvent) => this._taskChanged(i, ev)}
-              ></ha-form>
+              ></m3-form>
             </div>
             <button class="remove-btn" aria-label=${this._t("editor_camera_remove")} @click=${() => this._removeTask(i)}>
               <ha-icon icon="mdi:close"></ha-icon>
@@ -887,17 +887,17 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
     const animationData = { animation: this._config.animation ?? "auto" };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_aquarium_general")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_aquarium_general")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:fishbowl-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${generalData}
               .schema=${this._generalSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${colorRow(
               this._t("editor_aquarium_accent_color"),
               this._config.accent_color,
@@ -910,34 +910,34 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
               },
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_aquarium_water")}>
+        <m3-panel .header=${this._t("editor_aquarium_water")}>
           <ha-icon slot="leading-icon" icon="mdi:thermometer-water"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${waterData}
               .schema=${this._waterSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._targetRangeChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_aquarium_devices")}>
+        <m3-panel .header=${this._t("editor_aquarium_devices")}>
           <ha-icon slot="leading-icon" icon="mdi:pump"></ha-icon>
           <div class="panel-content">
             ${this._classic
               ? nothing
               : html`<div class="hint">${this._t("editor_aq_mode_hint")}</div>
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${{ max_devices_per_row: this._config.max_devices_per_row ?? 5 }}
                     .schema=${[{ name: "max_devices_per_row", selector: { number: { mode: "box", min: 1, max: 8, step: 1 } } }]}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${this._valueChanged}
-                  ></ha-form>`}
+                  ></m3-form>`}
             ${this._renderDeviceSlot("light_day", "editor_aquarium_light_day")}
             ${this._renderDeviceSlot("light_night", "editor_aquarium_light_night")}
             ${this._renderDeviceSlot("pump", "editor_aquarium_pump")}
@@ -949,13 +949,13 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
               (d, i) => html`
                 <div class="override-row">
                   <div class="override-form">
-                    <ha-form
+                    <m3-form
                       .hass=${this.hass}
                       .data=${{ entity: d.entity, name: d.name ?? "", icon: d.icon ?? "", mode: d.mode ?? "" }}
                       .schema=${this._extraDeviceSchema()}
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._extraDeviceChanged(i, ev)}
-                    ></ha-form>
+                    ></m3-form>
                     ${colorRow(this._t("editor_color"), d.color, (v) => this._extraDeviceColorChanged(i, v))}
                   </div>
                   <button class="remove-btn" @click=${() => this._removeExtraDevice(i)}>
@@ -969,43 +969,43 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
               ${this._t("editor_aquarium_add_device")}
             </button>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_aquarium_camera")}>
+        <m3-panel .header=${this._t("editor_aquarium_camera")}>
           <ha-icon slot="leading-icon" icon="mdi:cctv"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${cameraData}
               .schema=${this._classic ? this._classicCameraSchema() : this._cameraSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_aquarium_schedule")}>
+        <m3-panel .header=${this._t("editor_aquarium_schedule")}>
           <ha-icon slot="leading-icon" icon="mdi:sun-clock-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${scheduleMetaData}
               .schema=${this._scheduleMetaSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_aquarium_schedule_helper")}</div>
             ${phases.map(
               (p, i) => html`
                 <div class="override-row">
                   <div class="override-form">
-                    <ha-form
+                    <m3-form
                       .hass=${this.hass}
                       .data=${{ device: p.device ?? p.type ?? "day", start: p.start ?? p.from, end: p.end ?? p.to }}
                       .schema=${this._phaseSchema()}
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._phaseChanged(i, ev)}
-                    ></ha-form>
+                    ></m3-form>
                     ${colorRow(this._t("editor_color"), p.color, (v) => this._phaseColorChanged(i, v))}
                   </div>
                   <button class="remove-btn" @click=${() => this._removePhase(i)}>
@@ -1019,29 +1019,29 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
               ${this._t("editor_aquarium_add_phase")}
             </button>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_aquarium_maintenance")}>
+        <m3-panel .header=${this._t("editor_aquarium_maintenance")}>
           <ha-icon slot="leading-icon" icon="mdi:broom"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${maintenanceData}
               .schema=${this._maintenanceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_aquarium_cleaning_interval_helper")}</div>
 
             <div class="sub-header">${this._t("editor_aquarium_reminder")}</div>
             <div class="hint">${this._t("editor_aquarium_reminder_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${reminderData}
               .schema=${this._reminderSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${notifyTokenHint(this._language, ["tage"])}</div>
             ${renderNotifyControls({
               hass: this.hass,
@@ -1063,13 +1063,13 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
 
             <div class="sub-header">${this._t("editor_aquarium_feeding")}</div>
             <div class="hint">${this._t("editor_aquarium_feeding_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${feedingData}
               .schema=${this._feedingSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_aquarium_feeding_reminder_hint")}</div>
             ${renderNotifyControls({
               hass: this.hass,
@@ -1091,9 +1091,9 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
 
             ${this._classic ? nothing : this._renderTasks()}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${opacityRow(this._t("editor_aquarium_tile_tint_opacity"), this._config.tile_tint_opacity, 17, (v) => this._opacityChanged("tile_tint_opacity", v))}
@@ -1101,21 +1101,21 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -1130,87 +1130,13 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     notifyStyles,
-    css`
-      .slot-block {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        padding-bottom: 8px;
-        margin-bottom: 8px;
-        border-bottom: 1px solid rgba(127, 127, 127, 0.2);
-      }
-
-      .slot-block:last-of-type {
-        border-bottom: none;
-      }
-
-      .slot-label {
-        font-size: 12px;
-        font-weight: 600;
-        opacity: 0.7;
-        color: var(--primary-text-color);
-      }
-
-      .sub-header {
-        font-size: 13px;
-        font-weight: 600;
-        opacity: 0.7;
-        color: var(--primary-text-color);
-        margin-top: 4px;
-      }
-
-      .override-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-
-      .override-form {
-        flex: 1;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .remove-btn {
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
-      }
-
-    `,
   ];
 }
 

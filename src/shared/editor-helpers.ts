@@ -1,13 +1,16 @@
-import { html, css, nothing } from "lit";
+import { html, css } from "lit";
 import { stampVersion } from "./config-migration";
-import { localize, type TranslationKey } from "../localize";
-import { THEME_COLOR_TOKENS } from "../const";
+import type { TranslationKey } from "../localize";
+import "./m3-frame";
+import "./m3-switch";
 
 export interface SchemaEntry {
   name: string;
   selector: Record<string, unknown>;
   required?: boolean;
   default?: unknown;
+  /** How m3-form draws it, where the selector alone does not say. */
+  look?: "color" | "fill" | "shape" | "radius" | "corners" | "states";
 }
 
 // The version stamp belongs on the way out of an editor, because that is the
@@ -46,82 +49,71 @@ export function opacityRow(
   defaultValue: number,
   onChange: (value: number) => void,
 ) {
-  const current = value ?? defaultValue;
-  return html`
-    <div class="opacity-row">
-      <span class="opacity-label">${label}</span>
-      <input
-        type="range"
-        min="0"
-        max="100"
-        step="1"
-        .value=${String(current)}
-        @input=${(e: Event) => onChange(Number((e.target as HTMLInputElement).value))}
-      />
-      <span class="opacity-value">${current}%</span>
-    </div>
-  `;
+  return html`<m3-form
+    .data=${{ [OPACITY]: value ?? defaultValue }}
+    .schema=${[{ name: OPACITY, selector: { number: { min: 0, max: 100, step: 1, mode: "slider", unit_of_measurement: "%" } }, default: defaultValue, label }]}
+    @value-changed=${(e: CustomEvent) => {
+      e.stopPropagation();
+      onChange((e.detail.value as Record<string, number>)[OPACITY]);
+    }}
+  ></m3-form>`;
 }
 
-// A free-text color field with a live swatch preview, used for every
-// optional color override across the M3 card editors (not an ha-form
-// selector, since these accept HA color tokens, hex, or any CSS color).
-// Pass `opacity` when this color is used as a `color-mix(...)` background
-// tint somewhere in the card, to expose a strength slider alongside it.
+// A colour: named ones to tap, any other as text or from the browser's picker
+// (ha-form has nothing that takes HA's colour names, hex and CSS alike). An
+// emptied field comes as "". Pass `opacity` when the colour is used as a
+// `color-mix(...)` background somewhere in the card, for a slider beside it.
 export function colorRow(
   label: string,
   value: string | undefined,
   onChange: (value: string) => void,
   opacity?: ColorOpacityOption,
 ) {
-  // The native swatch only understands a hex, so a named token is resolved to
-  // one for it — otherwise picking "red" left the swatch showing grey. Taken
-  // from the button card's own copy of this row, which is being deleted in
-  // favour of this one.
-  const token = value ? THEME_COLOR_TOKENS[value] : undefined;
-  const hexValue = /^#[0-9a-fA-F]{6}$/.test(value ?? "")
-    ? (value as string)
-    : token && /^#[0-9a-fA-F]{6}$/.test(token)
-      ? token
-      : "#888888";
-  // Every card resolves a colour through the same token list, so "primary" has
-  // always meant "whatever the theme's accent is" — under Material You, the
-  // tone generated from the wallpaper. Nobody would guess to type it into a
-  // free-text field, though, which is why it needed a button of its own.
-  // Clicking it again clears the field, which puts the card back on its own
-  // default rather than on a colour the theme picked.
-  const themeToken = value === "primary" || value === "accent";
-  return html`
-    <div class="color-row">
-      <label class="color-label">${label}</label>
-      <input
-        type="text"
-        class="color-text"
-        .value=${value ?? ""}
-        placeholder=${localize("editor_color_placeholder", document.documentElement.lang)}
-        @input=${(e: Event) => onChange((e.target as HTMLInputElement).value)}
-      />
-      <input
-        type="color"
-        class="swatch"
-        .value=${hexValue}
-        @input=${(e: Event) => onChange((e.target as HTMLInputElement).value)}
-      />
-      <button
-        type="button"
-        class="theme-color ${themeToken ? "active" : ""}"
-        title=${localize(
-          "editor_use_theme_color",
-          document.documentElement.lang,
-        )}
-        aria-pressed=${themeToken ? "true" : "false"}
-        @click=${() => onChange(themeToken ? "" : "primary")}
-      >
-        <ha-icon icon="mdi:palette-swatch-outline"></ha-icon>
-      </button>
-      ${opacity ? opacityRow(opacity.label, opacity.value, opacity.defaultValue, opacity.onChange) : nothing}
-    </div>
-  `;
+  return html`<m3-form
+    .data=${{ [COLOR]: value, ...(opacity ? { [OPACITY]: opacity.value } : {}) }}
+    .schema=${[
+      { name: COLOR, selector: { color: opacity ? { opacity: opacity.defaultValue } : {} }, look: "color", keys: opacity ? [OPACITY] : [], label },
+    ]}
+    @value-changed=${(e: CustomEvent) => {
+      e.stopPropagation();
+      const patch = e.detail.patch as Record<string, unknown>;
+      if (COLOR in patch) onChange((patch[COLOR] as string | undefined) ?? "");
+      if (opacity && OPACITY in patch) opacity.onChange((patch[OPACITY] as number | undefined) ?? opacity.defaultValue);
+    }}
+  ></m3-form>`;
+}
+
+/** Names the two helpers use for themselves; the editor's own keys stay out of it. */
+const COLOR = "color-row";
+const OPACITY = "opacity-row";
+
+/** One line of text that is no option of its own: thresholds, JSON, a new reading. */
+export function textRow(
+  label: string,
+  value: string,
+  onChange: (value: string) => void,
+  options: { placeholder?: string; lazy?: boolean; type?: "text" | "number" } = {},
+) {
+  return html`<m3-form
+    .data=${{ "text-row": value }}
+    .schema=${[{ name: "text-row", selector: { text: options }, label }]}
+    @value-changed=${(e: CustomEvent) => {
+      e.stopPropagation();
+      onChange((e.detail.patch as Record<string, string | undefined>)["text-row"] ?? "");
+    }}
+  ></m3-form>`;
+}
+
+/** A choice that is no option of its own, such as what a rule compares. */
+export function choiceRow(label: string, value: string, options: { value: string; label: string }[], onChange: (value: string) => void) {
+  return html`<m3-form
+    .data=${{ "choice-row": value }}
+    .schema=${[{ name: "choice-row", selector: { select: { options } }, label }]}
+    @value-changed=${(e: CustomEvent) => {
+      e.stopPropagation();
+      onChange((e.detail.patch as Record<string, string>)["choice-row"]);
+    }}
+  ></m3-form>`;
 }
 
 // A comma-separated free-text list field (e.g. status-mapping values).
@@ -130,24 +122,20 @@ export function listRow(
   values: string[],
   onChange: (values: string[]) => void,
 ) {
-  return html`
-    <div class="color-row">
-      <label class="color-label">${label}</label>
-      <input
-        type="text"
-        class="color-text list-input"
-        .value=${values.join(", ")}
-        @input=${(e: Event) => {
-          const raw = (e.target as HTMLInputElement).value;
-          const parsed = raw
-            .split(",")
-            .map((s) => s.trim())
-            .filter((s) => s.length > 0);
-          onChange(parsed);
-        }}
-      />
-    </div>
-  `;
+  return html`<m3-form
+    .data=${{ "list-row": values.join(", ") }}
+    .schema=${[{ name: "list-row", selector: { text: { lazy: true } }, label }]}
+    @value-changed=${(e: CustomEvent) => {
+      e.stopPropagation();
+      const raw = (e.detail.patch as Record<string, string | undefined>)["list-row"] ?? "";
+      onChange(
+        raw
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0),
+      );
+    }}
+  ></m3-form>`;
 }
 
 /** The `name_source` dropdown (#203), for the cards that find their entities. */
@@ -168,133 +156,252 @@ export function nameSourceSchema(t: (key: TranslationKey) => string): SchemaEntr
   };
 }
 
-// Shared editor chrome: expansion-panel spacing, ha-form block display,
-// hint text, and the color-row/list-row input styling above.
+// What stands between the forms of an editor: explanations, list entries with
+// their buttons, status lines. `m3-frame` in the selectors so that they win over
+// an editor's own rule for the same class.
 export const editorStyles = css`
-  /* A hint that is a caution rather than an explanation. */
-  .hint.warn {
-    color: var(--error-color, #e57368);
-    opacity: 0.9;
-  }
-
-  .editor {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  ha-expansion-panel {
-    border-radius: 12px;
-    --expansion-panel-summary-padding: 0 8px;
-    --ha-card-border-radius: 12px;
-  }
-
-  .panel-content {
-    padding: 12px 16px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  ha-form {
+  :host {
     display: block;
   }
-
-  .hint {
-    font-size: 12px;
-    opacity: 0.6;
-    color: var(--primary-text-color);
+  [data-m3-miss] {
+    display: none !important;
   }
-
-  .color-row {
+  .panel-content,
+  .panel,
+  .stack {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 8px;
+    flex-direction: column;
+    gap: 2px;
+  }
+  m3-frame > m3-panel[open]:not(:first-child) {
+    margin-top: 10px;
+  }
+  m3-frame > m3-panel[open]:not(:last-child) {
+    margin-bottom: 10px;
+  }
+  m3-frame > m3-form + m3-panel:not([open]) {
+    margin-top: 10px;
   }
 
-  .color-label {
-    flex-basis: 100%;
+  m3-frame .hint {
+    margin: 0;
+    padding: 8px 16px;
     font-size: 13px;
-    color: var(--secondary-text-color, var(--primary-text-color));
+    line-height: 1.4;
+    opacity: 1;
+    color: var(--secondary-text-color);
   }
-
-  .color-text {
-    flex: 1;
-    min-width: 120px;
-    height: 40px;
-    box-sizing: border-box;
-    padding: 0 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(127, 127, 127, 0.4);
-    background: transparent;
+  /* A hint that is a caution rather than an explanation. */
+  m3-frame .hint.warn,
+  m3-frame .hint.error,
+  m3-frame .notify-status.error,
+  m3-frame .calibration-status.error {
+    margin: 2px 0;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--error-color, #db4437) 18%, transparent);
     color: var(--primary-text-color);
+  }
+  m3-frame :is(.notify-blocked, .notify-status.success, .calibration-status.success, .calibration-current) {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+  m3-frame .notify-state {
+    padding: 14px 16px;
+    border-radius: 8px;
     font-size: 14px;
-    font-family: inherit;
   }
 
-  .list-input {
-    min-width: 100%;
+  /* An entry of a list: its head, its form, its buttons, joined to one block. */
+  m3-frame
+    :is(.entry-block, .rule-block, .item-block, .entry, .item, .tariff, .list-item, .slot-block, .cat, .block, .action-block, .override-form, .rooms, .rows, .slots, .slot-row, .chip-buttons-list, .group-cards-list, .group-cards-rows, .camera-rows, .helpers, .order-list, .mode-list) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    border: none;
   }
-
-  .swatch {
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
+  m3-frame :is(.entry-block, .rule-block, .item-block, .entry, .item, .tariff, .list-item, .slot-block, .cat, .block, .action-block, .slot-row):not(:last-child) {
+    margin-bottom: 10px;
+  }
+  m3-frame :is(.entry-head, .item-head, .tariff-head, .cat-head, .tile-head, .order-row, .mode-row, .ent, .calibration-current) {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 56px;
+    margin: 0;
+    padding: 0 8px 0 16px;
+    box-sizing: border-box;
     border: none;
     border-radius: 8px;
+    background: var(--m3e-seg);
+    font-size: 15px;
+  }
+  m3-frame :is(.entry-title, .item-title, .tariff-title, .cat-name, .tile-name, .order-name, .ent-name) {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--primary-text-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  m3-frame :is(.sub-heading, .sub-header, .block-title, .slot-label, .order-title, .action-title) {
+    margin: 0;
+    padding: 12px 16px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 1;
+    color: var(--primary-color);
+  }
+  /* A form with its remove button beside it. */
+  m3-frame :is(.override-row, .sensor-row, .entry-row, .person-row, .scene-row, .list-row, .source-row, .chip-row, .seg-row) {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    margin: 0;
     padding: 0;
-    background: none;
-    cursor: pointer;
+    border: none;
+  }
+  m3-frame :is(.override-row, .sensor-row, .entry-row, .person-row, .scene-row, .list-row, .source-row, .chip-row, .seg-row):not(:last-child) {
+    margin-bottom: 8px;
+  }
+  m3-frame :is(.override-row, .sensor-row, .entry-row, .person-row, .scene-row, .list-row, .source-row, .chip-row, .seg-row) > :is(m3-form, .override-form) {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
   }
 
-  .theme-color {
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
+  m3-frame :is(button.add-btn, button.add, .link-btn, .suggest-btn, .notify-btn, .calibrate-btn) {
+    width: 100%;
+    height: auto;
+    min-height: 52px;
+    margin: 0;
+    padding: 8px 16px;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
+    border: none;
     border-radius: 8px;
-    border: 1px solid rgba(127, 127, 127, 0.4);
-    background: transparent;
-    color: var(--secondary-text-color, var(--primary-text-color));
+    background: var(--m3e-seg);
+    color: var(--primary-color);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
     --mdc-icon-size: 20px;
   }
-
-  /* Pressed, not merely hovered: the button reports whether the colour is the
-     theme's, so it has to look different while it is. */
-  .theme-color.active {
-    border-color: var(--primary-color);
-    color: var(--primary-color);
+  m3-frame .remove-btn {
+    flex: none;
+    width: 52px;
+    height: auto;
+    min-height: 52px;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 8px;
+    background: var(--m3e-seg);
+    color: var(--error-color);
+    cursor: pointer;
+    --mdc-icon-size: 20px;
   }
-
-  .opacity-row {
-    flex-basis: 100%;
+  m3-frame :is(.icon-btn, .move, .order-btn) {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--secondary-text-color);
+    cursor: pointer;
+    --mdc-icon-size: 20px;
+  }
+  m3-frame .entry-actions:has(.icon-btn) {
     display: flex;
+    justify-content: flex-end;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--m3e-seg);
+  }
+  m3-frame :is(button.small, button.remove) {
+    height: 40px;
+    margin: 0;
+    padding: 0 16px;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
+    border: none;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--primary-color) 20%, transparent);
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    --mdc-icon-size: 18px;
   }
-
-  .opacity-label {
-    flex-shrink: 0;
-    min-width: 90px;
-    font-size: 12px;
-    color: var(--secondary-text-color, var(--primary-text-color));
-    opacity: 0.7;
+  m3-frame button.remove {
+    background: color-mix(in srgb, var(--error-color, #db4437) 18%, transparent);
   }
-
-  .opacity-row input[type="range"] {
-    flex: 1;
-    accent-color: var(--primary-color);
+  m3-frame .small {
+    align-self: flex-start;
+    margin: 6px 16px;
   }
-
-  .opacity-value {
-    flex-shrink: 0;
-    min-width: 32px;
-    text-align: right;
-    font-size: 12px;
-    color: var(--secondary-text-color, var(--primary-text-color));
+  m3-frame :is(.row-actions, .chip-add) .small {
+    margin: 0;
+  }
+  m3-frame .small.filled {
+    background: var(--primary-color);
+    color: var(--m3-on-primary, var(--text-primary-color));
+  }
+  m3-frame :is(.row-actions, .chip-buttons-row-actions, .group-row-actions, .chip-add) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 16px;
+  }
+  m3-frame button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  m3-frame button:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
+  }
+  m3-frame ha-button {
+    align-self: flex-start;
+    margin: 6px 0 6px 16px;
+  }
+  m3-frame :is(.row-actions, .chip-buttons-row-actions, .group-row-actions, .chip-add) ha-button {
+    margin: 0;
+  }
+  m3-frame :is(textarea, input[type="text"], input[type="number"]) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 16px;
+    background: var(--m3e-field);
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 15px;
+  }
+  m3-frame :is(textarea, input):focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
   }
 `;

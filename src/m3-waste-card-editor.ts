@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -491,49 +491,51 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
     };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_waste_mode")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_waste_mode")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:trash-can-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${modeData}
               .schema=${this._modeSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_waste_mode_hint")}</div>
             ${this._config.mode === "reminder" && !this._config.ack_entity
               ? html`<div class="hint">${this._t("editor_waste_ack_hint")}</div>`
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_waste_bins")} expanded>
+        <m3-panel .header=${this._t("editor_waste_bins")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:delete-variant"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ auto_discover: this._config.auto_discover ?? true }}
               .schema=${this._discoverSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${this._entities.map(
               (e, index) => html`
                 <div class="sensor-row">
-                  <ha-form
+                  <div class="override-form">
+<m3-form
                     .hass=${this.hass}
                     .data=${{ entity: e.entity, name: e.name ?? "", icon: e.icon ?? "" }}
                     .schema=${this._entityRowSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${(ev: CustomEvent) => this._entityChanged(index, ev)}
-                  ></ha-form>
+                  ></m3-form>
+${colorRow(this._t("editor_waste_color"), e.color, (v) => this._entityColorChanged(index, v))}
+</div>
                   <button class="remove-btn" @click=${() => this._removeEntity(index)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
-                ${colorRow(this._t("editor_waste_color"), e.color, (v) => this._entityColorChanged(index, v))}
               `,
             )}
             <button class="add-btn" @click=${() => this._addEntity()}>
@@ -546,12 +548,12 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
               (v) => this._emit({ ...this._config!, name_strip: v }),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_waste_calendar")}>
+        <m3-panel .header=${this._t("editor_waste_calendar")}>
           <ha-icon slot="leading-icon" icon="mdi:calendar-month-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ calendar_entity: this._config.calendar_entity ?? "", calendar_only_listed: this._config.calendar_only_listed ?? false }}
               .schema=${this._calendarSchema()}
@@ -563,25 +565,22 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
                 if (!next.calendar_only_listed) delete next.calendar_only_listed;
                 this._emit(next);
               }}
-            ></ha-form>
+            ></m3-form>
             ${this._config.calendar_entity
               ? html`
                   <div class="hint">${this._t("editor_waste_events_hint")}</div>
                   ${this._calendarEvents.map(
                     (e, index) => html`
                       <div class="sensor-row">
-                        <ha-form
+                        <div class="override-form">
+<m3-form
                           .hass=${this.hass}
                           .data=${{ match: e.match, name: e.name ?? "", icon: e.icon ?? "", hide: e.hide ?? false }}
                           .schema=${this._calendarEventSchema()}
                           .computeLabel=${this._computeLabel}
                           @value-changed=${(ev: CustomEvent) => this._calendarEventChanged(index, ev)}
-                        ></ha-form>
-                        <button class="remove-btn" @click=${() => this._writeCalendarEvents(this._calendarEvents.filter((_, i) => i !== index))}>
-                          <ha-icon icon="mdi:close"></ha-icon>
-                        </button>
-                      </div>
-                      ${e.hide
+                        ></m3-form>
+${e.hide
                         ? nothing
                         : colorRow(this._t("editor_waste_color"), e.color, (v) => {
                             const list = [...this._calendarEvents];
@@ -589,6 +588,11 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
                             list[index] = v ? { ...rest, color: v } : rest;
                             this._writeCalendarEvents(list);
                           })}
+</div>
+                        <button class="remove-btn" @click=${() => this._writeCalendarEvents(this._calendarEvents.filter((_, i) => i !== index))}>
+                          <ha-icon icon="mdi:close"></ha-icon>
+                        </button>
+                      </div>
                     `,
                   )}
                   <button class="add-btn" @click=${() => this._writeCalendarEvents([...this._calendarEvents, { match: "" }])}>
@@ -598,27 +602,27 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
                 `
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_supply_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${displayData}
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_waste_notify")}>
+        <m3-panel .header=${this._t("editor_waste_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_waste_notify_hint")}</div>
             <div class="hint">${this._t("editor_waste_notify_scope_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 notify_entities: this._config.notify_entities ?? [],
@@ -629,7 +633,7 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
               .schema=${this._notifySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${notifyTokenHint(this._language, ["tonnen"])}</div>
             ${renderNotifyControls({
               hass: this.hass,
@@ -645,9 +649,9 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
               onSetup: () => this._setupNotify(),
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_todo_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v))}
@@ -655,12 +659,12 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ animation: this._config.animation ?? "auto" }}
               .schema=${[
@@ -680,10 +684,10 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
               ]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -698,52 +702,13 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     notifyStyles,
-    css`
-      .sensor-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .sensor-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-      .remove-btn {
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
-      }
-    `,
   ];
 }
 

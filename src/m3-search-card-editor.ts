@@ -183,31 +183,31 @@ export class M3SearchCardEditor extends LitElement implements LovelaceCardEditor
     const animationData = { animation: cfg.animation ?? "auto" };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_content")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_content")} expanded>
           <ha-icon slot="leading-icon" icon=${DEFAULT_SEARCH_ICON}></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_search_placeholder_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_behavior")} expanded>
+        <m3-panel .header=${this._t("editor_behavior")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${behaviorData}
               .schema=${this._behaviorSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_search_mode_hint")}</div>
             ${cfg.mode === "command" && !quickBarModeAvailable(this.hass, "command")
               ? html`<div class="hint warn">${this._t("editor_search_admin_warning")}</div>`
@@ -217,23 +217,23 @@ export class M3SearchCardEditor extends LitElement implements LovelaceCardEditor
               : html`<div class="hint warn">${this._t("editor_search_shortcuts_warning")}</div>`}
             <div class="hint">${this._t("editor_search_tap_action_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_search_assist")}>
+        <m3-panel .header=${this._t("editor_search_assist")}>
           <ha-icon slot="leading-icon" icon=${DEFAULT_SEARCH_ASSIST_ICON}></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${assistData}
               .schema=${this._assistSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_search_assist_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_search_accent_color"), cfg.accent_color, (v) =>
@@ -249,21 +249,21 @@ export class M3SearchCardEditor extends LitElement implements LovelaceCardEditor
               this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -278,7 +278,7 @@ export class M3SearchCardEditor extends LitElement implements LovelaceCardEditor
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 

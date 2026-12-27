@@ -241,51 +241,51 @@ export class M3TimeCardEditor extends LitElement implements LovelaceCardEditor {
     const animationData = { animation: this._config.animation ?? "auto" };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entity")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entity")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:clock-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${entityData}
               .schema=${this._entitySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_time_operation")}>
+        <m3-panel .header=${this._t("editor_time_operation")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${operationData}
               .schema=${this._operationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${listRow(this._t("editor_time_presets"), this._config.presets ?? [], (v) =>
               this._emit({ ...this._config!, presets: v }),
             )}
             <div class="hint">${this._t("editor_time_presets_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_supply_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${displayData}
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_time_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v))}
@@ -293,21 +293,21 @@ export class M3TimeCardEditor extends LitElement implements LovelaceCardEditor {
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -322,7 +322,7 @@ export class M3TimeCardEditor extends LitElement implements LovelaceCardEditor {
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 

@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -12,10 +12,11 @@ import {
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import {
+  colorRow,
+  editorStyles,
   fireEvent,
   opacityRow,
   type SchemaEntry,
-  type ColorOpacityOption,
 } from "./shared/editor-helpers";
 import {
   initAppearanceState,
@@ -175,36 +176,6 @@ export class M3ClimateCardMiniEditor
     return key ? this._t(key) : schema.name;
   };
 
-  private _colorRow(
-    label: string,
-    value: string | undefined,
-    onChange: (value: string) => void,
-    opacity?: ColorOpacityOption,
-  ) {
-    const hexValue = /^#[0-9a-fA-F]{6}$/.test(value ?? "") ? (value as string) : "#888888";
-    return html`
-      <div class="color-row">
-        <label class="color-label">${label}</label>
-        <input
-          type="text"
-          class="color-text"
-          .value=${value ?? ""}
-          placeholder=${this._t("editor_color_placeholder")}
-          @input=${(e: Event) => onChange((e.target as HTMLInputElement).value)}
-        />
-        <input
-          type="color"
-          class="swatch"
-          .value=${hexValue}
-          @input=${(e: Event) => onChange((e.target as HTMLInputElement).value)}
-        />
-        ${opacity
-          ? opacityRow(opacity.label, opacity.value, opacity.defaultValue, opacity.onChange)
-          : nothing}
-      </div>
-    `;
-  }
-
   private _modeColorChanged(mode: keyof ModeColorOverrides, value: string): void {
     if (!this._config) return;
     const mode_colors = { ...(this._config.mode_colors ?? {}) };
@@ -320,38 +291,38 @@ export class M3ClimateCardMiniEditor
     };
 
     return html`
-      <div class="editor">
-        <ha-form
+      <m3-frame>
+        <m3-form
           .hass=${this.hass}
           .data=${{ entity: this._config.entity }}
           .schema=${this._entitySchema()}
           .computeLabel=${this._computeLabel}
           @value-changed=${this._valueChanged}
-        ></ha-form>
+        ></m3-form>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_appearance")}>
+        <m3-panel .header=${this._t("editor_appearance")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${appearanceData}
               .schema=${this._appearanceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${renderDetailModeField({
               hass: this.hass,
               language: this._language,
@@ -384,7 +355,7 @@ export class M3ClimateCardMiniEditor
               onCornerValueChanged: this._cornerValueChanged.bind(this),
             })}
             <div class="hint">${this._t("editor_element_colors_helper")}</div>
-            ${this._colorRow(
+            ${colorRow(
               this._t("editor_icon_active_color"),
               this._config?.icon_active_color,
               (v) => this._elementColorChanged("icon_active_color", v),
@@ -395,7 +366,7 @@ export class M3ClimateCardMiniEditor
                 onChange: (v) => this._opacityChanged("icon_active_opacity", v),
               },
             )}
-            ${this._colorRow(
+            ${colorRow(
               this._t("editor_icon_inactive_color"),
               this._config?.icon_inactive_color,
               (v) => this._elementColorChanged("icon_inactive_color", v),
@@ -406,7 +377,7 @@ export class M3ClimateCardMiniEditor
                 onChange: (v) => this._opacityChanged("icon_inactive_opacity", v),
               },
             )}
-            ${this._colorRow(
+            ${colorRow(
               this._t("editor_power_active_color"),
               this._config?.power_active_color,
               (v) => this._elementColorChanged("power_active_color", v),
@@ -417,7 +388,7 @@ export class M3ClimateCardMiniEditor
                 onChange: (v) => this._opacityChanged("power_active_opacity", v),
               },
             )}
-            ${this._colorRow(
+            ${colorRow(
               this._t("editor_power_inactive_color"),
               this._config?.power_inactive_color,
               (v) => this._elementColorChanged("power_inactive_color", v),
@@ -428,12 +399,12 @@ export class M3ClimateCardMiniEditor
                 onChange: (v) => this._opacityChanged("power_inactive_opacity", v),
               },
             )}
-            ${this._colorRow(
+            ${colorRow(
               this._t("editor_plus_active_color"),
               this._config?.plus_active_color,
               (v) => this._elementColorChanged("plus_active_color", v),
             )}
-            ${this._colorRow(
+            ${colorRow(
               this._t("editor_plus_inactive_color"),
               this._config?.plus_inactive_color,
               (v) => this._elementColorChanged("plus_inactive_color", v),
@@ -444,12 +415,12 @@ export class M3ClimateCardMiniEditor
               20,
               (v) => this._opacityChanged("plus_opacity", v),
             )}
-            ${this._colorRow(
+            ${colorRow(
               this._t("editor_minus_active_color"),
               this._config?.minus_active_color,
               (v) => this._elementColorChanged("minus_active_color", v),
             )}
-            ${this._colorRow(
+            ${colorRow(
               this._t("editor_minus_inactive_color"),
               this._config?.minus_inactive_color,
               (v) => this._elementColorChanged("minus_inactive_color", v),
@@ -462,114 +433,19 @@ export class M3ClimateCardMiniEditor
             )}
             <div class="hint">${this._t("editor_color_helper")}</div>
             ${MODE_KEYS.map((mode) =>
-              this._colorRow(
+              colorRow(
                 `${this._t(mode as TranslationKey)} – ${this._t("editor_mode_color")}`,
                 this._config?.mode_colors?.[mode] ?? DEFAULT_MODE_COLORS[mode],
                 (v) => this._modeColorChanged(mode, v),
               ),
             )}
           </div>
-        </ha-expansion-panel>
-      </div>
+        </m3-panel>
+      </m3-frame>
     `;
   }
 
-  static styles = css`
-    .editor {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    ha-expansion-panel {
-      border-radius: 12px;
-      --expansion-panel-summary-padding: 0 8px;
-      --ha-card-border-radius: 12px;
-    }
-
-    .panel-content {
-      padding: 12px 16px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    ha-form {
-      display: block;
-    }
-
-    .hint {
-      font-size: 12px;
-      opacity: 0.6;
-      color: var(--primary-text-color);
-    }
-
-    .color-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px 8px;
-    }
-
-    .color-label {
-      flex-basis: 100%;
-      font-size: 13px;
-      color: var(--secondary-text-color, var(--primary-text-color));
-    }
-
-    .color-text {
-      flex: 1;
-      min-width: 120px;
-      height: 40px;
-      box-sizing: border-box;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(127, 127, 127, 0.4);
-      background: transparent;
-      color: var(--primary-text-color);
-      font-size: 14px;
-      font-family: inherit;
-    }
-
-    .swatch {
-      flex-shrink: 0;
-      width: 40px;
-      height: 40px;
-      border: none;
-      border-radius: 8px;
-      padding: 0;
-      background: none;
-      cursor: pointer;
-    }
-
-    .opacity-row {
-      flex-basis: 100%;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .opacity-label {
-      flex-shrink: 0;
-      min-width: 90px;
-      font-size: 12px;
-      color: var(--secondary-text-color, var(--primary-text-color));
-      opacity: 0.7;
-    }
-
-    .opacity-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--primary-color);
-    }
-
-    .opacity-value {
-      flex-shrink: 0;
-      min-width: 32px;
-      text-align: right;
-      font-size: 12px;
-      color: var(--secondary-text-color, var(--primary-text-color));
-    }
-  `;
+  static styles = editorStyles;
 }
 
 declare global {

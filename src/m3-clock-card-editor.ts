@@ -422,22 +422,22 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
       expanded = false,
     ) =>
       schema.length
-        ? html`<ha-expansion-panel outlined .header=${this._t(header)} ?expanded=${expanded}>
+        ? html`<m3-panel .header=${this._t(header)} ?expanded=${expanded}>
             <ha-icon slot="leading-icon" icon=${icon}></ha-icon>
             <div class="panel-content">
-              <ha-form
+              <m3-form
                 .hass=${this.hass}
                 .data=${data}
                 .schema=${schema}
                 .computeLabel=${this._computeLabel}
                 @value-changed=${this._valueChanged}
-              ></ha-form>
+              ></m3-form>
             </div>
-          </ha-expansion-panel>`
+          </m3-panel>`
         : nothing;
 
     return html`
-      <div class="editor">
+      <m3-frame>
         ${panel(
           "editor_clock_style_section",
           "mdi:palette-swatch-outline",
@@ -508,7 +508,7 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           this._extrasSchema(),
         )}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_clock_colors_section")}>
+        <m3-panel .header=${this._t("editor_clock_colors_section")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(
@@ -523,7 +523,7 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
             )}
             <p class="hint">${this._t("editor_clock_zones_hint")}</p>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -544,7 +544,7 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           { animation: cfg.animation ?? "auto" },
           this._animationSchema(),
         )}
-      </div>
+      </m3-frame>
     `;
   }
 

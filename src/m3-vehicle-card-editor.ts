@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing, type TemplateResult } from "lit";
+import { LitElement, html, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HaActionConfig,
@@ -259,7 +259,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
       },
     ];
     return this._panel("editor_vehicle_general", "mdi:car-info", true, html`
-      <ha-form
+      <m3-form
         .hass=${this.hass}
         .data=${{
           name: c.name ?? "",
@@ -281,7 +281,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
           }
           this._patch(v);
         }}
-      ></ha-form>
+      ></m3-form>
       <div class="hint">${this._t("editor_vehicle_template_hint")}</div>
     `);
   }
@@ -303,13 +303,13 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
       return templated ? `${this._t(f.label)} · ${this._t("editor_vehicle_template")}` : this._t(f.label);
     };
     return this._panel("editor_vehicle_energy", "mdi:battery-charging-high", false, html`
-      <ha-form
+      <m3-form
         .hass=${this.hass}
         .data=${{ ...this._slotData(fields, read), capacity_kwh: c.energy?.capacity_kwh }}
         .schema=${schema}
         .computeLabel=${labelled}
         @value-changed=${this._energyChanged}
-      ></ha-form>
+      ></m3-form>
       ${drive !== "fuel" ? html`<div class="hint">${this._t("editor_vehicle_charge_hint")}</div>` : nothing}
     `);
   }
@@ -326,13 +326,13 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
       return f ? this._t(f.label) : this._label(s);
     };
     return this._panel("editor_vehicle_status", "mdi:map-marker-radius", false, html`
-      <ha-form
+      <m3-form
         .hass=${this.hass}
         .data=${{ ...this._slotData(STATUS, read), stale_after_minutes: c.stale_after_minutes ?? 0 }}
         .schema=${schema}
         .computeLabel=${labelled}
         @value-changed=${this._statusChanged}
-      ></ha-form>
+      ></m3-form>
     `);
   }
 
@@ -400,7 +400,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
             const next = moveChip(list, i, by);
             if (next) this._setActions(next);
           })}
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${data}
             .schema=${schema}
@@ -421,7 +421,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
               next[i] = item;
               this._setActions(next);
             }}
-          ></ha-form>
+          ></m3-form>
           <ha-button class="remove" @click=${() => this._setActions(list.filter((_, j) => j !== i))}
             >${this._t("editor_vehicle_remove")}</ha-button
           >
@@ -491,7 +491,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
             const next = moveChip(list, i, by);
             if (next) this._setAlerts(next);
           })}
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${data}
             .schema=${schema}
@@ -525,7 +525,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
               next[i] = item;
               this._setAlerts(next);
             }}
-          ></ha-form>
+          ></m3-form>
           <ha-button class="remove" @click=${() => this._setAlerts(list.filter((_, j) => j !== i))}
             >${this._t("editor_vehicle_remove")}</ha-button
           >
@@ -576,7 +576,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
     ];
     const folds = c.collapse_blocks ?? [...VEHICLE_DEFAULT_FOLD];
     return this._panel("editor_vehicle_fold", "mdi:unfold-less-horizontal", false, html`
-      <ha-form
+      <m3-form
         .hass=${this.hass}
         .data=${{
           collapsible: c.collapsible ?? false,
@@ -603,7 +603,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
           if (v.collapse_memory === "device") v.collapse_memory = undefined;
           this._patch(v);
         }}
-      ></ha-form>
+      ></m3-form>
       <div class="hint">${this._t("editor_vehicle_fold_hint")}</div>
     `);
   }
@@ -681,7 +681,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
     const any = Object.values(reasons).some(Boolean);
     return this._panel("editor_notify", "mdi:bell-outline", false, html`
       <div class="hint">${this._t("editor_vehicle_notify_hint")}</div>
-      <ha-form
+      <m3-form
         .hass=${this.hass}
         .data=${{
           notify_service: c.notify_service ?? [],
@@ -702,7 +702,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
           this._patch(v);
           if (this._config?.notify_enabled) await this._setupNotify();
         }}
-      ></ha-form>
+      ></m3-form>
       ${renderNotifyControls({
         hass: this.hass,
         enabled: c.notify_enabled ?? false,
@@ -723,14 +723,14 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
     const color = (field: "accent_color" | "text_color" | "secondary_text_color" | "card_background", v: string) =>
       this._patch({ [field]: v || undefined });
     return html`
-      <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+      <m3-panel .header=${this._t("editor_progress_colors")}>
         <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
         <div class="panel-content">
           ${colorRow(this._t("editor_light_accent_color"), c.accent_color, (v) => color("accent_color", v))}
           ${colorRow(this._t("editor_progress_text_color"), c.text_color, (v) => color("text_color", v))}
           ${colorRow(this._t("editor_progress_secondary_text_color"), c.secondary_text_color, (v) => color("secondary_text_color", v))}
           ${colorRow(this._t("editor_progress_card_background"), c.card_background, (v) => color("card_background", v))}
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{ animation: c.animation ?? "auto" }}
             .schema=${[
@@ -753,9 +753,9 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
               const a = (ev.detail.value as { animation?: string }).animation;
               this._patch({ animation: a === "auto" ? undefined : a });
             }}
-          ></ha-form>
+          ></m3-form>
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
       ${renderAppearanceSection({
         hass: this.hass!,
         language: this._language,
@@ -787,30 +787,25 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
   }
 
   private _panel(header: TranslationKey, icon: string, expanded: boolean, body: TemplateResult): TemplateResult {
-    return html`<ha-expansion-panel outlined .header=${this._t(header)} ?expanded=${expanded}>
+    return html`<m3-panel .header=${this._t(header)} ?expanded=${expanded}>
       <ha-icon slot="leading-icon" icon=${icon}></ha-icon>
       <div class="panel-content">${body}</div>
-    </ha-expansion-panel>`;
+    </m3-panel>`;
   }
 
   protected render() {
     if (!this.hass || !this._config) return nothing;
-    return html`<div class="editor">
+    return html`<m3-frame>
       ${this._renderGeneral()} ${this._renderEnergy()} ${this._renderStatus()} ${this._renderChips()}
       ${this._renderActions()} ${this._renderAlerts()} ${this._renderFold()} ${this._renderNotify()}
       ${this._renderAppearance()}
-    </div>`;
+    </m3-frame>`;
   }
 
   static styles = [
     editorStyles,
     chipsEditorStyles,
     notifyStyles,
-    css`
-      .entry-block ha-form {
-        display: block;
-      }
-    `,
   ];
 }
 

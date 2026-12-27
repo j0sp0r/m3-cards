@@ -131,7 +131,7 @@ export function renderGroupCardsListEditor(params: GroupCardsListEditorParams): 
   const renderRow = (card: LovelaceCardConfig, index: number): TemplateResult => {
     const hasElementEditor = !!customElements.get("hui-card-element-editor");
     return html`
-      <ha-expansion-panel outlined .header=${itemLabel(card, index)}>
+      <m3-panel .header=${itemLabel(card, index)}>
         <ha-icon slot="leading-icon" class=${sortable ? "drag-handle" : ""} icon=${sortable ? "mdi:drag" : "mdi:card-outline"}></ha-icon>
         <div class="panel-content">
           ${hasElementEditor
@@ -177,7 +177,7 @@ export function renderGroupCardsListEditor(params: GroupCardsListEditorParams): 
             <ha-button class="remove" @click=${() => remove(index)}>${removeLabel}</ha-button>
           </div>
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   };
 

@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3NetworkCardConfig, NetworkRouterConfig } from "./types";
 import {
@@ -253,12 +253,12 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
 
   private _panel(header: TranslationKey, icon: string, data: unknown, schema: SchemaEntry[], onChange: (ev: CustomEvent) => void, expanded = false) {
     return html`
-      <ha-expansion-panel outlined .header=${this._t(header)} ?expanded=${expanded}>
+      <m3-panel .header=${this._t(header)} ?expanded=${expanded}>
         <ha-icon slot="leading-icon" icon=${icon}></ha-icon>
         <div class="panel-content">
-          <ha-form .hass=${this.hass} .data=${data} .schema=${schema} .computeLabel=${this._computeLabel} @value-changed=${onChange}></ha-form>
+          <m3-form .hass=${this.hass} .data=${data} .schema=${schema} .computeLabel=${this._computeLabel} @value-changed=${onChange}></m3-form>
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -274,7 +274,7 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
     };
     for (const f of ROUTER_FIELDS) routerData[`router_${f}`] = r[f] ?? "";
     return html`
-      <div class="card-config">
+      <m3-frame>
         ${this._panel("editor_net_router", "mdi:router-wireless", routerData, this._routerSchema(), (e) => this._routerChanged(e), true)}
         ${this._panel(
           "editor_net_sources",
@@ -336,11 +336,11 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
-  static styles = [editorStyles, css``];
+  static styles = [editorStyles];
 }
 
 declare global {

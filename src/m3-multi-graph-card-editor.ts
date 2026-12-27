@@ -542,13 +542,13 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
   // ---- render -----------------------------------------------------------------
 
   private _form(data: Record<string, unknown>, schema: SchemaEntry[], onChange: (ev: CustomEvent) => void = this._valueChanged) {
-    return html`<ha-form
+    return html`<m3-form
       .hass=${this.hass}
       .data=${data}
       .schema=${schema}
       .computeLabel=${this._computeLabel}
       @value-changed=${onChange.bind(this)}
-    ></ha-form>`;
+    ></m3-form>`;
   }
 
   protected render() {
@@ -562,14 +562,14 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
     const focusIndex = resolveFocus(cfg.default_focus, curves.map((c) => ({ entity: c.entity })));
 
     return html`
-      <div class="editor">
+      <m3-frame>
         ${mixed
           ? html`<ha-alert alert-type="warning"
               >${this._t("editor_multigraph_mixed_units").replace("{units}", mixed.units.join(", ")).replace("{unit}", mixed.unit)}</ha-alert
             >`
           : nothing}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")} expanded>
+        <m3-panel .header=${this._t("editor_content")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -586,9 +586,9 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
               this._nameStripChanged(v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+        <m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:home-search-outline"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -620,13 +620,13 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
               (entry, index) => html`
                 <div class="entry">
                   <div class="entry-row">
-                    <ha-form
+                    <m3-form
                       .hass=${this.hass}
                       .data=${{ entity: entry.entity, name: entry.name ?? "" }}
                       .schema=${this._entrySchema()}
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._entryChanged(index, ev)}
-                    ></ha-form>
+                    ></m3-form>
                     <div class="entry-actions">
                       <button class="icon-btn" aria-label=${this._t("editor_multigraph_move_up")} ?disabled=${index === 0} @click=${() => this._moveEntry(index, -1)}>
                         <ha-icon icon="mdi:arrow-up"></ha-icon>
@@ -656,9 +656,9 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
               <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_multigraph_add")}
             </button>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_multigraph_section_graph")}>
+        <m3-panel .header=${this._t("editor_multigraph_section_graph")}>
           <ha-icon slot="leading-icon" icon="mdi:chart-bell-curve-cumulative"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -689,9 +689,9 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
               this._graphChanged,
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(`${this._t("editor_multigraph_accent")} (primary)`, cfg.accent_color, (v) => this._colorChanged("accent_color", v))}
@@ -710,9 +710,9 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
               withIcon: false,
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
             ${this._form({ animation: cfg.animation ?? "auto" }, [
@@ -732,7 +732,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
             ])}
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -747,7 +747,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
@@ -758,68 +758,6 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
       ha-alert {
         display: block;
         margin-bottom: 8px;
-      }
-      .entry {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        padding-bottom: 8px;
-        border-bottom: 1px solid var(--divider-color, rgba(127, 127, 127, 0.2));
-      }
-      .entry-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .entry-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-      .entry-actions {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .icon-btn {
-        flex-shrink: 0;
-        width: 36px;
-        height: 36px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .icon-btn[disabled] {
-        opacity: 0.35;
-        cursor: default;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
-      }
-      .link-btn {
-        border: none;
-        background: none;
-        padding: 0 0 0 4px;
-        color: var(--primary-color);
-        font: inherit;
-        cursor: pointer;
-        text-decoration: underline;
       }
     `,
   ];

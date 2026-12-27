@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3DynamicTariffCardConfig } from "./types";
 import { DEFAULT_DYNAMIC_TARIFF_RADIUS, DEFAULT_DYNAMIC_TARIFF_WINDOW } from "./const";
@@ -361,11 +361,11 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
   private _renderNotify() {
     const c = this._config!;
     return html`
-      <ha-expansion-panel outlined .header=${this._t("editor_dt_notify")}>
+      <m3-panel .header=${this._t("editor_dt_notify")}>
         <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
         <div class="panel-content">
           <div class="hint">${this._t("editor_dt_notify_hint")}</div>
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{
               notify_advance: c.notify_advance ?? 0,
@@ -381,7 +381,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
             ]}
             .computeLabel=${this._computeLabel}
             @value-changed=${this._valueChanged}
-          ></ha-form>
+          ></m3-form>
           <div class="hint">${notifyTokenHint(this._language, ["n", "von", "bis", "preis", "minuten"])}</div>
           ${renderNotifyControls({
             hass: this.hass,
@@ -400,7 +400,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
             onSetup: () => void this._setupNotify(),
           })}
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -408,22 +408,22 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
     if (!this.hass || !this._config) return nothing;
     const c = this._config;
     return html`
-      <div class="card-config">
-        <ha-expansion-panel outlined .header=${this._t("editor_dt_source")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_dt_source")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:chart-bar"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ entity: c.entity ?? "", service: c.service ?? "", tomorrow_entity: c.tomorrow_entity ?? "" }}
               .schema=${this._sourceSchema()}
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_dt_source_hint")}</div>
-            <ha-expansion-panel outlined .header=${this._t("editor_dt_advanced")}>
+            <m3-panel .header=${this._t("editor_dt_advanced")}>
               <div class="panel-content">
-                <ha-form
+                <m3-form
                   .hass=${this.hass}
                   .data=${{
                     today_attribute: c.today_attribute ?? "",
@@ -438,15 +438,15 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
                   .computeLabel=${this._computeLabel}
                   .computeHelper=${this._computeHelper}
                   @value-changed=${this._valueChanged}
-                ></ha-form>
+                ></m3-form>
               </div>
-            </ha-expansion-panel>
+            </m3-panel>
           </div>
-        </ha-expansion-panel>
-        <ha-expansion-panel outlined .header=${this._t("editor_dt_display")}>
+        </m3-panel>
+        <m3-panel .header=${this._t("editor_dt_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 name: c.name ?? "",
@@ -463,13 +463,13 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
-        <ha-expansion-panel outlined .header=${this._t("editor_dt_levels")}>
+        </m3-panel>
+        <m3-panel .header=${this._t("editor_dt_levels")}>
           <ha-icon slot="leading-icon" icon="mdi:stairs"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 levels: c.levels ?? "relative",
@@ -481,10 +481,10 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
-        <ha-expansion-panel outlined .header=${this._t("editor_sb_colors")}>
+        </m3-panel>
+        <m3-panel .header=${this._t("editor_sb_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_dt_cheap_color"), c.cheap_color, (v) => this._colorChanged("cheap_color", v))}
@@ -496,7 +496,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
             ${colorRow(this._t("editor_progress_secondary_text_color"), c.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), c.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
         ${renderAppearanceSection({
           hass: this.hass,
@@ -512,20 +512,13 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
         ${this._renderNotify()}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     notifyStyles,
-    css`
-      .hint {
-        font-size: 13px;
-        color: var(--secondary-text-color);
-        margin: 4px 0 8px;
-      }
-    `,
   ];
 }
 

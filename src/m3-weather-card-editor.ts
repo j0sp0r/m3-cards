@@ -305,51 +305,51 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
     const animationData = { animation: this._config.animation ?? "auto" };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:weather-partly-cloudy"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${entityData}
               .schema=${this._entitySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._entityChanged}
-            ></ha-form>
+            ></m3-form>
             ${!this._hasWeatherEntity ? html`<div class="hint">${this._t("editor_weather_no_entity_hint")}</div>` : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_weather_days_helper")}</div>
             <div class="hint">${this._t("editor_weather_chips_helper")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_weather_sensors")}>
+        <m3-panel .header=${this._t("editor_weather_sensors")}>
           <ha-icon slot="leading-icon" icon="mdi:thermometer-lines"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${this._config.sensors ?? {}}
               .schema=${this._sensorSchema()}
               .computeLabel=${this._sensorLabel}
               @value-changed=${this._sensorsChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_weather_sensors_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(
@@ -369,21 +369,21 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -398,7 +398,7 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 

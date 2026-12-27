@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, M3BadgeConfig } from "./types";
 import { localize, type TranslationKey } from "./localize";
@@ -27,7 +27,7 @@ export class M3BadgeEditor extends LitElement {
       { name: "entity", required: true, selector: { entity: {} } },
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
-      { name: "color", selector: { text: {} } },
+      { name: "color", selector: { color: {} }, look: "color" },
       {
         name: "layout",
         selector: {
@@ -90,33 +90,28 @@ export class M3BadgeEditor extends LitElement {
       show_icon: c.show_icon ?? true,
     };
     return html`
-      <ha-form
-        .hass=${this.hass}
-        .data=${data}
-        .schema=${this._schema()}
-        .computeLabel=${this._computeLabel}
-        .computeHelper=${this._computeHelper}
-        @value-changed=${this._valueChanged}
-      ></ha-form>
-      ${renderDetailModeField({
-        hass: this.hass,
-        language: this._language,
-        config: this._config,
-        onValueChanged: (ev: CustomEvent) => this._valueChanged(ev),
-      })}
-      <p class="hint">${this._t("editor_badge_states_hint")}</p>
+      <m3-frame>
+        <m3-form
+          .hass=${this.hass}
+          .data=${data}
+          .schema=${this._schema()}
+          .computeLabel=${this._computeLabel}
+          .computeHelper=${this._computeHelper}
+          @value-changed=${this._valueChanged}
+        ></m3-form>
+        ${renderDetailModeField({
+          hass: this.hass,
+          language: this._language,
+          config: this._config,
+          onValueChanged: (ev: CustomEvent) => this._valueChanged(ev),
+        })}
+        <p class="hint">${this._t("editor_badge_states_hint")}</p>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .hint {
-        font-size: 12px;
-        opacity: 0.7;
-        margin: 12px 0 0;
-      }
-    `,
   ];
 }
 

@@ -104,14 +104,14 @@ export class M3DoorbellCardEditor extends LitElement implements LovelaceCardEdit
       events_hours: c.events_hours ?? DEFAULT_CAMERA_EVENTS_HOURS,
     };
     return html`
-      <div class="card-config">
-        <ha-form
+      <m3-frame>
+        <m3-form
           .hass=${this.hass}
           .data=${data}
           .schema=${schema}
           .computeLabel=${this._computeLabel}
           @value-changed=${this._valueChanged}
-        ></ha-form>
+        ></m3-form>
       ${renderSimpleAppearance({
         hass: this.hass,
         language: this.hass?.locale?.language ?? this.hass?.language ?? "en",
@@ -126,7 +126,7 @@ export class M3DoorbellCardEditor extends LitElement implements LovelaceCardEdit
         computeLabel: this._computeLabel,
         onValueChanged: this._valueChanged.bind(this),
       })}
-      </div>
+      </m3-frame>
     `;
   }
 

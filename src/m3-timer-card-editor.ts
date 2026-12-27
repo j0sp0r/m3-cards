@@ -1,5 +1,5 @@
 import { DEFAULT_TIMER_RADIUS } from "./const";
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3TimerCardConfig } from "./types";
 import { localize, type TranslationKey } from "./localize";
@@ -30,7 +30,7 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
       { name: "entity", selector: { entity: { domain: "timer_list" } } },
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
-      { name: "color", selector: { text: {} } },
+      { name: "color", selector: { color: {} }, look: "color" },
       { name: "tap_action", selector: { ui_action: {} } },
       { name: "timer_tap_action", selector: { ui_action: {} } },
       { name: "show_controls", selector: { boolean: {} } },
@@ -94,40 +94,35 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
       wave_style: c.wave_style ?? "wavy",
     };
     return html`
-      <ha-form
-        .hass=${this.hass}
-        .data=${data}
-        .schema=${this._schema()}
-        .computeLabel=${this._computeLabel}
-        @value-changed=${this._valueChanged}
-      ></ha-form>
-      <p class="hint">${this._t("editor_timer_hint")}</p>
-      ${renderSimpleAppearance({
-        hass: this.hass,
-        language: this._language,
-        config: this._config,
-        defaultRadius: DEFAULT_TIMER_RADIUS,
-        state: this._appearance,
-        setState: (state) => (this._appearance = state),
-        write: (config) => {
-          this._config = config as M3TimerCardConfig;
-          fireEvent(this, "config-changed", { config: this._config });
-        },
-        computeLabel: this._computeLabel,
-        onValueChanged: this._valueChanged.bind(this),
-      })}
+      <m3-frame>
+        <m3-form
+          .hass=${this.hass}
+          .data=${data}
+          .schema=${this._schema()}
+          .computeLabel=${this._computeLabel}
+          @value-changed=${this._valueChanged}
+        ></m3-form>
+        <p class="hint">${this._t("editor_timer_hint")}</p>
+        ${renderSimpleAppearance({
+          hass: this.hass,
+          language: this._language,
+          config: this._config,
+          defaultRadius: DEFAULT_TIMER_RADIUS,
+          state: this._appearance,
+          setState: (state) => (this._appearance = state),
+          write: (config) => {
+            this._config = config as M3TimerCardConfig;
+            fireEvent(this, "config-changed", { config: this._config });
+          },
+          computeLabel: this._computeLabel,
+          onValueChanged: this._valueChanged.bind(this),
+        })}
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .hint {
-        font-size: 12px;
-        opacity: 0.7;
-        margin: 12px 0 0;
-      }
-    `,
   ];
 }
 

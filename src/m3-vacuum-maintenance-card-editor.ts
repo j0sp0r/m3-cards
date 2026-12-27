@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -540,58 +540,58 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
     };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_vacuum_device")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_vacuum_device")} expanded>
           <ha-icon slot="leading-icon" icon=${DEFAULT_VACUUM_MAINT_ICON}></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${deviceData}
               .schema=${this._deviceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_vacuum_entity_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_vacuum_maint")} expanded>
+        <m3-panel .header=${this._t("editor_vacuum_maint")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:gauge"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${thresholdData}
               .schema=${this._thresholdSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_vacuum_display")}>
+        <m3-panel .header=${this._t("editor_vacuum_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-list-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${displayData}
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_vacuum_reset_hint")}</div>
             <div class="hint">${this._t("editor_vacuum_collapse_blocks_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("vacuum_reminders")}>
+        <m3-panel .header=${this._t("vacuum_reminders")}>
           <ha-icon slot="leading-icon" icon="mdi:calendar-refresh-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_vacuum_reminders_hint")}</div>
             ${(cfg.reminders ?? []).map(
               (reminder, index) => html`
-                <ha-expansion-panel outlined .header=${reminder.name || `#${index + 1}`}>
+                <m3-panel .header=${reminder.name || `#${index + 1}`}>
                   <div class="panel-content">
-                    <ha-form
+                    <m3-form
                       .hass=${this.hass}
                       .data=${{
                         name: reminder.name ?? "",
@@ -603,7 +603,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
                       .schema=${this._reminderSchema()}
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._reminderChanged(index, ev)}
-                    ></ha-form>
+                    ></m3-form>
                     ${reminder.counter_entity
                       ? nothing
                       : html`
@@ -626,16 +626,16 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
                       ${this._t("editor_appliance_remove")}
                     </button>
                   </div>
-                </ha-expansion-panel>
+                </m3-panel>
               `,
             )}
             <button class="add-btn" @click=${() => this._addReminder()}>
               <ha-icon icon="mdi:plus"></ha-icon>
             </button>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_vacuum_notify")}>
+        <m3-panel .header=${this._t("editor_vacuum_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             ${renderNotifyControls({
@@ -649,19 +649,19 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
               onToggle: (enabled) => void this._toggleNotify(enabled),
               onSetup: () => void this._setupNotify(),
             })}
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${notifyData}
               .schema=${this._notifySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_vacuum_notify_parts_hint")}</div>
             <div class="hint">${notifyTokenHint(this._language, ["teile", "anzahl"])}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_search_accent_color"), cfg.accent_color, (v) =>
@@ -674,7 +674,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
               this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
 
@@ -691,48 +691,13 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     notifyStyles,
-    // This editor's three list buttons — add a reminder, create its helper,
-    // remove it — were carrying classes nothing styled, so they rendered as
-    // bare browser buttons inside an otherwise Material form.
-    css`
-      .add-btn,
-      .remove-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
-      }
-
-      .add-btn[disabled] {
-        opacity: 0.5;
-        cursor: default;
-      }
-
-      .remove-btn {
-        color: var(--error-color, #e57368);
-      }
-
-      .hint.error {
-        color: var(--error-color, #e57368);
-        opacity: 0.9;
-      }
-    `,
   ];
 }
 

@@ -124,25 +124,25 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
       return_to_origin: this._config.return_to_origin ?? false,
     };
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_popup_general")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_popup_general")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:dock-bottom"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${data}
               .schema=${this._schema()}
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_appearance")}>
+        <m3-panel .header=${this._t("editor_appearance")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 width: this._config.width !== undefined ? String(this._config.width) : "",
@@ -156,7 +156,7 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) =>
               this._colorChanged("card_background", v),
             )}
@@ -167,9 +167,9 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
               this._colorChanged("secondary_text_color", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_group_cards")} expanded>
+        <m3-panel .header=${this._t("editor_group_cards")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:view-stream-outline"></ha-icon>
           <div class="panel-content">
             ${renderGroupCardsListEditor({
@@ -191,8 +191,8 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
               addOtherHint: this._t("editor_group_add_other_hint"),
             })}
           </div>
-        </ha-expansion-panel>
-      </div>
+        </m3-panel>
+      </m3-frame>
     `;
   }
 

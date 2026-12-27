@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -10,6 +10,7 @@ import type {
 import { DEFAULT_STATUS_RADIUS, STATUS_TREND_DEFAULT_HOURS } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import {
+  choiceRow,
   colorRow,
   editorStyles,
   fireEvent,
@@ -390,21 +391,21 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
     const animationData = { animation: this._config.animation ?? "auto" };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_status_items")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_status_items")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:format-list-numbered"></ha-icon>
           <div class="panel-content">
             ${this._items.map(
               (item, index) => html`
                 <div class="item-block">
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${item}
                     .schema=${this._itemSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${(ev: CustomEvent) =>
                       this._patchItem(index, ev.detail.value as Partial<M3StatusItemConfig>)}
-                  ></ha-form>
+                  ></m3-form>
                   ${colorRow(this._t("editor_mode_color"), item.color, (v) =>
                     this._patchItem(index, { color: v }),
                   )}
@@ -418,19 +419,19 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
               >${this._t("editor_status_add_item")}</ha-button
             >
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${this._items.length
           ? html`
-              <ha-expansion-panel outlined .header=${this._t("editor_status_states")}>
+              <m3-panel .header=${this._t("editor_status_states")}>
                 <ha-icon slot="leading-icon" icon="mdi:swap-horizontal"></ha-icon>
                 <div class="panel-content">
                   <div class="hint">${this._t("editor_status_rules_hint")}</div>
                   ${this._items.map(
                     (item, index) => html`
-                      <ha-expansion-panel outlined .header=${this._itemLabel(item, index)}>
+                      <m3-panel .header=${this._itemLabel(item, index)}>
                         <div class="panel-content">
-                          <ha-form
+                          <m3-form
                             .hass=${this.hass}
                             .data=${{ preset: item.preset ?? "" }}
                             .schema=${this._presetSchema()}
@@ -441,47 +442,26 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
                                   | M3StatusItemConfig["preset"]
                                   | undefined,
                               })}
-                          ></ha-form>
+                          ></m3-form>
                           ${this._rules(index).map((rule, ruleIndex) => {
                             const kind = this._conditionKind(rule);
                             return html`
                               <div class="rule-block">
-                                <ha-select
-                                  .label=${this._t("editor_status_rule_condition")}
-                                  .value=${kind}
-                                  naturalMenuWidth
-                                  @selected=${(ev: Event) =>
-                                    this._conditionChanged(
-                                      index,
-                                      ruleIndex,
-                                      (ev.target as HTMLSelectElement).value as ConditionKind,
-                                    )}
-                                  @closed=${(ev: Event) => ev.stopPropagation()}
-                                >
-                                  <mwc-list-item value="value"
-                                    >${this._t("editor_status_rule_value")}</mwc-list-item
-                                  >
-                                  <mwc-list-item value="regex"
-                                    >${this._t("editor_status_rule_regex")}</mwc-list-item
-                                  >
-                                  <mwc-list-item value="above"
-                                    >${this._t("editor_status_rule_above")}</mwc-list-item
-                                  >
-                                  <mwc-list-item value="below"
-                                    >${this._t("editor_status_rule_below")}</mwc-list-item
-                                  >
-                                  <mwc-list-item value="else"
-                                    >${this._t("editor_status_preset_none")}</mwc-list-item
-                                  >
-                                </ha-select>
-                                <ha-form
+                                ${choiceRow(this._t("editor_status_rule_condition"), kind, [
+                                  { value: "value", label: this._t("editor_status_rule_value") },
+                                  { value: "regex", label: this._t("editor_status_rule_regex") },
+                                  { value: "above", label: this._t("editor_status_rule_above") },
+                                  { value: "below", label: this._t("editor_status_rule_below") },
+                                  { value: "else", label: this._t("editor_status_preset_none") },
+                                ], (v) => this._conditionChanged(index, ruleIndex, v as ConditionKind))}
+                                <m3-form
                                   .hass=${this.hass}
                                   .data=${rule}
                                   .schema=${this._ruleSchema(kind)}
                                   .computeLabel=${this._computeLabel}
                                   @value-changed=${(ev: CustomEvent) =>
                                     this._ruleChanged(index, ruleIndex, ev)}
-                                ></ha-form>
+                                ></m3-form>
                                 ${colorRow(this._t("editor_mode_color"), rule.color, (v) =>
                                   this._ruleColorChanged(index, ruleIndex, v),
                                 )}
@@ -497,30 +477,30 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
                             >${this._t("editor_status_add_rule")}</ha-button
                           >
                         </div>
-                      </ha-expansion-panel>
+                      </m3-panel>
                     `,
                   )}
                 </div>
-              </ha-expansion-panel>
+              </m3-panel>
             `
           : nothing}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_status_display")}>
+        <m3-panel .header=${this._t("editor_status_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${displayData}
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${this._items.some((i) => i.entity)
           ? html`
-              <ha-expansion-panel outlined .header=${this._t("editor_status_trend_section")}>
+              <m3-panel .header=${this._t("editor_status_trend_section")}>
                 <ha-icon slot="leading-icon" icon="mdi:trending-up"></ha-icon>
                 <div class="panel-content">
                   ${this._items.map((item, index) =>
@@ -528,7 +508,7 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
                       ? html`
                           <div class="item-block">
                             <div class="hint">${this._itemLabel(item, index)}</div>
-                            <ha-form
+                            <m3-form
                               .hass=${this.hass}
                               .data=${{
                                 trend: item.trend ?? false,
@@ -542,17 +522,17 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
                                   index,
                                   ev.detail.value as Partial<M3StatusItemConfig>,
                                 )}
-                            ></ha-form>
+                            ></m3-form>
                           </div>
                         `
                       : nothing,
                   )}
                 </div>
-              </ha-expansion-panel>
+              </m3-panel>
             `
           : nothing}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_clock_accent_color"), this._config.accent_color, (v) =>
@@ -572,23 +552,23 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
               (v) => this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">
               ${this._t("editor_progress_animation_reduced_motion_hint")}
             </div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -603,36 +583,12 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .item-block,
-      .rule-block {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 12px;
-        border: 1px solid rgba(127, 127, 127, 0.3);
-        border-radius: 12px;
-      }
-
-      .rule-block {
-        border-style: dashed;
-      }
-
-      ha-select {
-        width: 100%;
-      }
-
-      .remove {
-        align-self: flex-end;
-        --mdc-theme-primary: var(--error-color, #e57368);
-      }
-    `,
   ];
 }
 

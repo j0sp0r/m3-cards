@@ -1,4 +1,5 @@
 import { html, type TemplateResult } from "lit";
+import { stateKeyLabel } from "./state-labels";
 import type { HomeAssistant, ChipButtonConfig } from "../types";
 import { CHIP_STATE_COLOR_KEYS } from "../const";
 import { localize, type TranslationKey } from "../localize";
@@ -9,10 +10,10 @@ import { isSelectDomain } from "./entity-actions";
 // shared/chip-buttons.ts). Mirrors shared/radius-editor.ts's convention: pure
 // functions returning SchemaEntry[] + a label map, plus one render function
 // for the whole list — a consuming editor mixes these into its own
-// <ha-form>/panel layout rather than duplicating the fields.
+// <m3-form>/panel layout rather than duplicating the fields.
 //
 // This is the deliberate UX difference from Bubble Card's sub-buttons editor
-// (.claude/docs/NOTES.md): one flat <ha-form> per chip instead of 4-5 nested
+// (.claude/docs/NOTES.md): one flat <m3-form> per chip instead of 4-5 nested
 // ha-expansion-panels, and explicit Up/Down buttons instead of a Move-Left/
 // Right dropdown menu.
 
@@ -21,8 +22,8 @@ export function chipButtonSchema(item?: ChipButtonConfig): SchemaEntry[] {
     { name: "entity", selector: { entity: {} } },
     { name: "name", selector: { text: {} } },
     { name: "icon", selector: { icon: {} } },
-    { name: "color", selector: { text: {} } },
-    { name: "inactive_color", selector: { text: {} } },
+    { name: "color", selector: { color: {} }, look: "color" },
+    { name: "inactive_color", selector: { color: {} }, look: "color" },
     { name: "use_entity_color", selector: { boolean: {} } },
     { name: "show_name", selector: { boolean: {} } },
     { name: "show_state", selector: { boolean: {} } },
@@ -69,26 +70,6 @@ export function chipButtonFormData(item: ChipButtonConfig): ChipButtonConfig {
     interactive: item.interactive ?? true,
     show_name: item.show_name ?? true,
   };
-}
-
-// Labels for the state-colour keys in const.ts. The one map for both
-// state-colors panels: this chip editor (CHIP_STATE_COLOR_KEYS) and
-// m3-button-card's own (EDITABLE_STATE_COLOR_KEYS, a subset of it).
-const stateKeyLabelMap: Record<string, TranslationKey> = {
-  on: "editor_state_on",
-  open: "editor_state_open",
-  unlocked: "editor_state_unlocked",
-  locked: "editor_state_locked",
-  home: "editor_state_home",
-  playing: "editor_state_playing",
-  active: "editor_state_active",
-  detected: "editor_state_detected",
-  wet: "editor_state_wet",
-};
-
-export function stateKeyLabel(key: string, language: string): string {
-  const translationKey = stateKeyLabelMap[key];
-  return translationKey ? localize(translationKey, language) : key.charAt(0).toUpperCase() + key.slice(1);
 }
 
 export interface ChipButtonsListEditorParams {
@@ -148,18 +129,18 @@ export function renderChipButtonsListEditor(params: ChipButtonsListEditorParams)
     <div class="chip-buttons-list">
       ${items.map(
         (item, index) => html`
-          <ha-expansion-panel outlined .header=${itemLabel(item, index)}>
+          <m3-panel .header=${itemLabel(item, index)}>
             <ha-icon slot="leading-icon" icon=${item.icon || "mdi:gesture-tap-button"}></ha-icon>
             <div class="panel-content">
-              <ha-form
+              <m3-form
                 .hass=${hass}
                 .data=${chipButtonFormData(item)}
                 .schema=${chipButtonSchema(item)}
                 .computeLabel=${computeLabel}
                 @value-changed=${(ev: CustomEvent) =>
                   patch(index, ev.detail.value as Partial<ChipButtonConfig>)}
-              ></ha-form>
-              <ha-expansion-panel outlined .header=${localize("editor_chip_buttons_state_colors", language)}>
+              ></m3-form>
+              <m3-panel .header=${localize("editor_chip_buttons_state_colors", language)}>
                 <ha-icon slot="leading-icon" icon="mdi:format-color-fill"></ha-icon>
                 <div class="panel-content">
                   <div class="hint">${localize("editor_chip_buttons_state_colors_helper", language)}</div>
@@ -169,7 +150,7 @@ export function renderChipButtonsListEditor(params: ChipButtonsListEditorParams)
                     ),
                   )}
                 </div>
-              </ha-expansion-panel>
+              </m3-panel>
               <div class="chip-buttons-row-actions">
                 <ha-icon-button
                   .disabled=${index === 0}
@@ -188,7 +169,7 @@ export function renderChipButtonsListEditor(params: ChipButtonsListEditorParams)
                 <ha-button class="remove" @click=${() => remove(index)}>${removeLabel}</ha-button>
               </div>
             </div>
-          </ha-expansion-panel>
+          </m3-panel>
         `,
       )}
       <ha-button raised @click=${add}>${addLabel}</ha-button>

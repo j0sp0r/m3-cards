@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3EnergyCardConfig, EnergySeriesConfig } from "./types";
 import {
@@ -533,13 +533,13 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
         (entry, index) => html`
           <div class="entry">
             <div class="entry-row">
-              <ha-form
+              <m3-form
                 .hass=${this.hass}
                 .data=${{ entity: entry.entity, name: entry.name ?? "", statistic_type: entry.statistic_type ?? this._cardStatisticType }}
                 .schema=${this._seriesSchema()}
                 .computeLabel=${this._computeLabel}
                 @value-changed=${(ev: CustomEvent) => this._seriesChanged(index, ev)}
-              ></ha-form>
+              ></m3-form>
               <div class="entry-actions">
                 <button class="icon-btn" aria-label=${this._t("editor_multigraph_move_up")} ?disabled=${index === 0} @click=${() => this._moveSeries(index, -1)}>
                   <ha-icon icon="mdi:arrow-up"></ha-icon>
@@ -719,53 +719,53 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
     };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:database"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${entitiesData}
               .schema=${this._entitiesSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${this._renderSeries()}
             ${this._showFallbackHint && !this._series
               ? html`<div class="hint">${this._t("editor_energy_fallback_hint")}</div>`
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         <!-- A report reads one sensor, so a stacked card has none. -->
         ${this._series
           ? nothing
           : html`
-        <ha-expansion-panel outlined .header=${this._t("editor_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_notify_hint")}</div>
             <div class="hint">${this._t("editor_energy_notify_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${notifyData}
               .schema=${this._notifySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${this._notifySupported
               ? html`<div class="hint">${this._t(this._notifyScopeHint)}</div>`
               : nothing}
@@ -787,10 +787,10 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
               onSetup: () => this._setupNotify(),
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
             `}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_progress_colors_helper")}</div>
@@ -848,21 +848,21 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
                 `
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:chart-bar"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -877,71 +877,13 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     notifyStyles,
-    css`
-      .entry {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        padding-bottom: 8px;
-        border-bottom: 1px solid var(--divider-color, rgba(127, 127, 127, 0.2));
-      }
-      .entry-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .entry-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-      .entry-actions {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .icon-btn {
-        flex-shrink: 0;
-        width: 36px;
-        height: 36px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .icon-btn[disabled] {
-        opacity: 0.35;
-        cursor: default;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
-      }
-      .hint.warn {
-        color: var(--warning-color, #ffa600);
-      }
-    `,
   ];
 }
 

@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3TariffCardConfig, TariffEntryConfig } from "./types";
 import { DEFAULT_TARIFF_HISTORY_DAYS, DEFAULT_TARIFF_RADIUS } from "./const";
@@ -118,7 +118,7 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
       { name: "price_entity", selector: { entity: { domain: ["sensor", "input_number", "number"] } } },
       { name: "price_value", selector: { number: { min: 0, step: 0.0001, mode: "box" } } },
       { name: "cost", selector: { entity: { domain: "sensor" } } },
-      { name: "color", selector: { text: {} } },
+      { name: "color", selector: { color: {} }, look: "color" },
     ];
   }
 
@@ -281,11 +281,11 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
   private _renderNotify() {
     const c = this._config!;
     return html`
-      <ha-expansion-panel outlined .header=${this._t("editor_tariff_notify")}>
+      <m3-panel .header=${this._t("editor_tariff_notify")}>
         <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
         <div class="panel-content">
           <div class="hint">${this._t("editor_tariff_notify_hint")}</div>
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{
               notify_tariffs: c.notify_tariffs ?? [],
@@ -297,7 +297,7 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
             .schema=${this._notifySchema()}
             .computeLabel=${this._computeLabel}
             @value-changed=${this._valueChanged}
-          ></ha-form>
+          ></m3-form>
           <div class="hint">${notifyTokenHint(this._language, ["tarif", "preis", "bis"])}</div>
           ${renderNotifyControls({
             hass: this.hass,
@@ -316,7 +316,7 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
             onSetup: () => void this._setupNotify(),
           })}
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -334,8 +334,8 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
       active_until: c.active_until,
     };
     return html`
-      <div class="card-config">
-        <ha-expansion-panel outlined .header=${this._t("editor_tariff_tariffs")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_tariff_tariffs")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:cash-multiple"></ha-icon>
           <div class="panel-content">
             ${(c.tariffs ?? []).map(
@@ -352,7 +352,7 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
                     <ha-icon icon="mdi:delete-outline"></ha-icon>
                   </button>
                 </div>
-                <ha-form
+                <m3-form
                   .hass=${this.hass}
                   .data=${{
                     name: t.name,
@@ -366,26 +366,26 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
                   .schema=${this._tariffSchema()}
                   .computeLabel=${this._computeLabel}
                   @value-changed=${(e: CustomEvent) => this._tariffChanged(i, e)}
-                ></ha-form>
+                ></m3-form>
               </div>`,
             )}
             <button class="add-btn" @click=${() => this._add()}>
               <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_tariff_add")}
             </button>
           </div>
-        </ha-expansion-panel>
-        <ha-expansion-panel outlined .header=${this._t("editor_tariff_active")}>
+        </m3-panel>
+        <m3-panel .header=${this._t("editor_tariff_active")}>
           <ha-icon slot="leading-icon" icon="mdi:clock-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${general}
               .schema=${this._generalSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
         ${renderAppearanceSection({
           hass: this.hass,
@@ -401,60 +401,13 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
         ${this._renderNotify()}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     notifyStyles,
-    css`
-      .tariff {
-        border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
-        border-radius: 12px;
-        padding: 8px 12px 12px;
-        margin-bottom: 10px;
-      }
-      .tariff-head {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        margin-bottom: 6px;
-      }
-      .tariff-title {
-        flex: 1;
-        font-weight: 600;
-      }
-      .icon-btn {
-        width: 36px;
-        height: 36px;
-        border: none;
-        border-radius: 12px;
-        background: transparent;
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: grid;
-        place-items: center;
-      }
-      .icon-btn:disabled {
-        opacity: 0.3;
-        cursor: default;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font: inherit;
-      }
-    `,
   ];
 }
 

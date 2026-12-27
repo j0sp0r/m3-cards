@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -307,13 +307,13 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
       ${rows.map(
         (row, i) => html`
           <div class="list-row">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${row}
               .schema=${schema}
               .computeLabel=${this._computeLabel}
               @value-changed=${(ev: CustomEvent) => this._listChanged(field, rows, i, ev)}
-            ></ha-form>
+            ></m3-form>
             <button
               type="button"
               class="remove-btn"
@@ -420,11 +420,11 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
     const resolvedRight = rightMode === "auto" ? defaults.rightColumn : rightMode;
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_remote_device")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_remote_device")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:remote-tv"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 entity: cfg.entity ?? "",
@@ -437,16 +437,16 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
               .schema=${this._deviceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_remote_entity_hint")}</div>
             <div class="hint">${this._t("editor_remote_profile_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_remote_dpad")}>
+        <m3-panel .header=${this._t("editor_remote_dpad")}>
           <ha-icon slot="leading-icon" icon="mdi:circle-double"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 dpad_size: cfg.dpad_size ?? DEFAULT_REMOTE_DPAD_SIZE,
@@ -456,14 +456,14 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
               .schema=${this._dpadSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_remote_columns")}>
+        <m3-panel .header=${this._t("editor_remote_columns")}>
           <ha-icon slot="leading-icon" icon="mdi:view-column-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 right_column: rightMode,
@@ -473,7 +473,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
               .schema=${this._columnsSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${resolvedRight === "custom"
               ? this._renderList(
                   "right_buttons",
@@ -483,12 +483,12 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
                 )
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_remote_rows")}>
+        <m3-panel .header=${this._t("editor_remote_rows")}>
           <ha-icon slot="leading-icon" icon="mdi:dots-grid"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 show_transport: cfg.show_transport ?? defaults.showTransport,
@@ -497,7 +497,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
               .schema=${this._rowsSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_remote_function_buttons")}</div>
             ${this._functionButtons.length
               ? nothing
@@ -509,12 +509,12 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
               {} as RemoteButtonConfig,
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_remote_apps")}>
+        <m3-panel .header=${this._t("editor_remote_apps")}>
           <ha-icon slot="leading-icon" icon="mdi:apps"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 app_style: cfg.app_style ?? defaults.appStyle,
@@ -524,7 +524,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
               .schema=${this._appsSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${sources.length
               ? html`<button type="button" class="add-btn wide" @click=${() => this._importSources()}>
                   <ha-icon icon="mdi:import"></ha-icon>
@@ -540,12 +540,12 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
               (i, v) => this._appColorChanged(i, v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_remote_display")}>
+        <m3-panel .header=${this._t("editor_remote_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 show_now_playing: cfg.show_now_playing ?? defaults.showNowPlaying,
@@ -556,11 +556,11 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v))}
@@ -568,12 +568,12 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ animation: cfg.animation ?? "auto" }}
               .schema=${[
@@ -593,9 +593,9 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
               ]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -610,51 +610,12 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .list-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .list-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-      .remove-btn {
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: rgba(127, 127, 127, 0.14);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: rgba(127, 127, 127, 0.14);
-        color: var(--primary-text-color);
-        font-family: inherit;
-        font-size: 13px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-      }
-    `,
   ];
 }
 

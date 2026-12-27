@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3CheckinCardConfig } from "./types";
 import { CHECKIN_COLOR_CHECKOUT, CHECKIN_COLOR_IN, CHECKIN_COLOR_OFF, CHECKIN_OPTIMISTIC_MS, DEFAULT_CHECKIN_RADIUS } from "./const";
@@ -289,14 +289,14 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
   // ---- render ---------------------------------------------------------------
 
   private _form(data: Record<string, unknown>, schema: SchemaEntry[]) {
-    return html`<ha-form
+    return html`<m3-form
       .hass=${this.hass}
       .data=${data}
       .schema=${schema}
       .computeLabel=${this._computeLabel}
       .computeHelper=${this._computeHelper}
       @value-changed=${this._valueChanged}
-    ></ha-form>`;
+    ></m3-form>`;
   }
 
   protected render() {
@@ -307,8 +307,8 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
       Object.fromEntries(keys.map((k) => [k, (cfg as unknown as Record<string, unknown>)[k] ?? DEFAULTS[k as keyof M3CheckinCardConfig]]));
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_checkin_section_entity")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_checkin_section_entity")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:account-check"></ha-icon>
           <div class="panel-content">
             ${this._form(pick(["entity"]), this._entitySchema())}
@@ -317,7 +317,7 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
             ${this._people.map(
               ([user, entity], index) => html`
                 <div class="person-row">
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${{ user: /^user \d+$/.test(user) ? "" : user, entity }}
                     .schema=${[
@@ -329,7 +329,7 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
                       ev.stopPropagation();
                       this._personChanged(index, ev);
                     }}
-                  ></ha-form>
+                  ></m3-form>
                   <button class="remove-btn" aria-label=${this._t("editor_checkin_remove_person")} @click=${() => this._removePerson(index)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
@@ -343,9 +343,9 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
               ? this._form({ show_people: cfg.show_people ?? true }, [{ name: "show_people", selector: { boolean: {} } }])
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_checkin_section_style")} expanded>
+        <m3-panel .header=${this._t("editor_checkin_section_style")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -357,16 +357,16 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
               ? colorRow(this._t("editor_checkin_color_checkout"), cfg.color_checkout, (v) => this._colorChanged("color_checkout", v))
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_supply_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             ${this._form(pick(["name", "icon", "icon_off", "since_entity", "status_in", "status_out"]), this._displaySchema())}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_behavior")}>
+        <m3-panel .header=${this._t("editor_behavior")}>
           <ha-icon slot="leading-icon" icon="mdi:tune"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -374,9 +374,9 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
               this._behaviorSchema(),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(`${this._t("editor_checkin_color")} (${CHECKIN_COLOR_IN})`, cfg.color, (v) => this._colorChanged("color", v))}
@@ -388,9 +388,9 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
             ${this._form({ animation: cfg.animation ?? "auto" }, [
@@ -410,7 +410,7 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
             ])}
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -425,56 +425,12 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .sub-heading {
-        margin-top: 8px;
-        font-size: 14px;
-        font-weight: 600;
-      }
-      .person-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .person-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-      .remove-btn {
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
-      }
-    `,
   ];
 }
 

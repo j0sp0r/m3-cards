@@ -1,5 +1,5 @@
 import { DEFAULT_HEATING_RADIUS } from "./const";
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3HeatingCardConfig, M3HeatingRoomConfig } from "./types";
 import { localize, type TranslationKey } from "./localize";
@@ -31,7 +31,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       ...(this._config?.entity ? [] : [{ name: "entities", selector: { entity: { domain: "climate", multiple: true } } }]),
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
-      { name: "color", selector: { text: {} } },
+      { name: "color", selector: { color: {} }, look: "color" },
       { name: "color_by_temperature", selector: { boolean: {} } },
       { name: "show_humidity", selector: { boolean: {} } },
       ...(this._config?.entity && this._config?.show_humidity
@@ -82,8 +82,8 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       { name: "icon", selector: { icon: {} } },
       ...(this._config?.show_humidity ? [{ name: "humidity_entity", selector: { entity: { domain: "sensor", device_class: "humidity" } } }] : []),
     ];
-    return html`<ha-expansion-panel outlined .header=${room.name || known || room.entity}>
-      <ha-form
+    return html`<m3-panel .header=${room.name || known || room.entity}>
+      <m3-form
         .hass=${this.hass}
         .data=${room}
         .schema=${schema}
@@ -92,8 +92,8 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
           ev.stopPropagation();
           this._setRoom(room.entity, ev.detail.value as Partial<M3HeatingRoomConfig>);
         }}
-      ></ha-form>
-    </ha-expansion-panel>`;
+      ></m3-form>
+    </m3-panel>`;
   }
 
   private _setRoom(entity: string, value: Partial<M3HeatingRoomConfig>): void {
@@ -219,57 +219,41 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       collapse_memory: c.collapse_memory ?? "device",
     };
     return html`
-      <ha-form
-        .hass=${this.hass}
-        .data=${data}
-        .schema=${this._schema()}
-        .computeLabel=${this._computeLabel}
-        @value-changed=${this._valueChanged}
-      ></ha-form>
-      ${!c.entity && c.entities?.length
-        ? html`<div class="rooms">
-            <p class="hint">${this._t("editor_heating_rooms")}</p>
-            ${c.entities.map((e) => this._renderRoom(e))}
-          </div>`
-        : nothing}
-      <p class="hint">${this._t("editor_heating_hint")}</p>
-      ${renderSimpleAppearance({
-        hass: this.hass,
-        language: this._language,
-        config: this._config,
-        defaultRadius: DEFAULT_HEATING_RADIUS,
-        state: this._appearance,
-        setState: (state) => (this._appearance = state),
-        write: (config) => {
-          this._config = config as M3HeatingCardConfig;
-          fireEvent(this, "config-changed", { config: this._config });
-        },
-        computeLabel: this._computeLabel,
-        onValueChanged: this._valueChanged.bind(this),
-      })}
+      <m3-frame>
+        <m3-form
+          .hass=${this.hass}
+          .data=${data}
+          .schema=${this._schema()}
+          .computeLabel=${this._computeLabel}
+          @value-changed=${this._valueChanged}
+        ></m3-form>
+        ${!c.entity && c.entities?.length
+          ? html`<div class="rooms">
+              <p class="hint">${this._t("editor_heating_rooms")}</p>
+              ${c.entities.map((e) => this._renderRoom(e))}
+            </div>`
+          : nothing}
+        <p class="hint">${this._t("editor_heating_hint")}</p>
+        ${renderSimpleAppearance({
+          hass: this.hass,
+          language: this._language,
+          config: this._config,
+          defaultRadius: DEFAULT_HEATING_RADIUS,
+          state: this._appearance,
+          setState: (state) => (this._appearance = state),
+          write: (config) => {
+            this._config = config as M3HeatingCardConfig;
+            fireEvent(this, "config-changed", { config: this._config });
+          },
+          computeLabel: this._computeLabel,
+          onValueChanged: this._valueChanged.bind(this),
+        })}
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .rooms {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .rooms ha-form {
-        display: block;
-        padding: 8px 0;
-      }
-
-      .hint {
-        font-size: 12px;
-        opacity: 0.7;
-        margin: 12px 0 0;
-      }
-    `,
   ];
 }
 

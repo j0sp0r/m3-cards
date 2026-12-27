@@ -203,8 +203,8 @@ export class M3ChipButtonsCardEditor
     const animationData = { animation: this._config.animation ?? "auto" };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_chip_buttons_chips")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_chip_buttons_chips")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">
             ${renderChipButtonsListEditor({
@@ -220,22 +220,22 @@ export class M3ChipButtonsCardEditor
               itemLabel: (item, index) => this._itemLabel(item, index),
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_chip_buttons_layout")}>
+        <m3-panel .header=${this._t("editor_chip_buttons_layout")}>
           <ha-icon slot="leading-icon" icon="mdi:view-sequential-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${layoutData}
               .schema=${this._layoutSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(
@@ -244,20 +244,20 @@ export class M3ChipButtonsCardEditor
               (v) => this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -272,24 +272,13 @@ export class M3ChipButtonsCardEditor
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     css`
-      .chip-buttons-list {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-
-      .chip-buttons-row-actions {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-      }
 
       .chip-buttons-row-actions .remove {
         margin-left: auto;

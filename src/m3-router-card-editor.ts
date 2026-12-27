@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -12,7 +12,7 @@ import {
   DEFAULT_ROUTER_RADIUS,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { textRow, fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
 import {
   initAppearanceState,
@@ -216,18 +216,7 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
   ) {
     const current = this._config?.[field]?.length ? this._config[field]! : fallback;
     const text = current.map((t) => t.min).join(", ");
-    return html`
-      <div class="color-row">
-        <label class="color-label">${label}</label>
-        <input
-          type="text"
-          class="color-text list-input"
-          .value=${text}
-          placeholder=${fallback.map((t) => t.min).join(", ")}
-          @change=${(e: Event) => this._thresholdsChanged(field, (e.target as HTMLInputElement).value, fallback)}
-        />
-      </div>
-    `;
+    return textRow(label, text, (v) => this._thresholdsChanged(field, v, fallback), { placeholder: fallback.map((t) => t.min).join(", "), lazy: true });
   }
 
   private _thresholdsChanged(
@@ -364,17 +353,17 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
     };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:router-wireless"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${sourceData}
               .schema=${this._sourceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_router_connection_hint")}</div>
             <div class="hint">${this._t("editor_router_prefix_hint")}</div>
             ${cfg.auto_discover === false
@@ -387,51 +376,51 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
                     : this._t("router_no_data")}
                 </div>`}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_router_signal")}>
+        <m3-panel .header=${this._t("editor_router_signal")}>
           <ha-icon slot="leading-icon" icon="mdi:signal"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${signalData}
               .schema=${this._signalSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_router_optical_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_router_throughput")}>
+        <m3-panel .header=${this._t("editor_router_throughput")}>
           <ha-icon slot="leading-icon" icon="mdi:swap-vertical"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${throughputData}
               .schema=${this._throughputSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_router_throughput_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_router_data")}>
+        <m3-panel .header=${this._t("editor_router_data")}>
           <ha-icon slot="leading-icon" icon="mdi:chart-donut"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${dataData}
               .schema=${this._dataSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_router_data_limit_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_router_thresholds")}>
+        <m3-panel .header=${this._t("editor_router_thresholds")}>
           <ha-icon slot="leading-icon" icon="mdi:tune-variant"></ha-icon>
           <div class="panel-content">
             ${this._thresholdRow(
@@ -461,9 +450,9 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
             )}
             <div class="hint">${this._t("editor_router_thresholds_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_router_value_map")}>
+        <m3-panel .header=${this._t("editor_router_value_map")}>
           <ha-icon slot="leading-icon" icon="mdi:rename-outline"></ha-icon>
           <div class="panel-content">
             <textarea
@@ -475,9 +464,9 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
             ></textarea>
             <div class="hint">${this._t("editor_router_value_map_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v))}
@@ -489,7 +478,7 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
 
@@ -506,26 +495,12 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .map-input {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 10px 12px;
-        border-radius: 8px;
-        border: 1px solid rgba(127, 127, 127, 0.4);
-        background: transparent;
-        color: var(--primary-text-color);
-        font-size: 14px;
-        font-family: inherit;
-        resize: vertical;
-      }
-    `,
   ];
 }
 

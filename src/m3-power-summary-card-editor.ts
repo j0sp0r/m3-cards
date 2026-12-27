@@ -257,21 +257,21 @@ export class M3PowerSummaryCardEditor extends LitElement implements LovelaceCard
       .join("\n");
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:database"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${entitiesData}
               .schema=${this._entitiesSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_summary_metrics")}>
+        <m3-panel .header=${this._t("editor_summary_metrics")}>
           <ha-icon slot="leading-icon" icon="mdi:view-grid-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_summary_metrics_helper")}</div>
@@ -282,22 +282,22 @@ export class M3PowerSummaryCardEditor extends LitElement implements LovelaceCard
               @change=${(e: Event) => this._metricsChanged((e.target as HTMLTextAreaElement).value)}
             ></textarea>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_summary_export_color"), this._config.export_color, (v) => this._colorChanged("export_color", v))}
@@ -319,21 +319,21 @@ export class M3PowerSummaryCardEditor extends LitElement implements LovelaceCard
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:transmission-tower"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -348,7 +348,7 @@ export class M3PowerSummaryCardEditor extends LitElement implements LovelaceCard
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
@@ -356,14 +356,6 @@ export class M3PowerSummaryCardEditor extends LitElement implements LovelaceCard
     editorStyles,
     css`
       .metrics-textarea {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 10px 12px;
-        border-radius: 8px;
-        border: 1px solid rgba(127, 127, 127, 0.4);
-        background: transparent;
-        color: var(--primary-text-color);
-        font-size: 13px;
         font-family: monospace;
         resize: vertical;
       }

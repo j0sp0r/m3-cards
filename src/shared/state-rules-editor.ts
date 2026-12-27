@@ -1,7 +1,7 @@
 import { css, html, type TemplateResult } from "lit";
 import type { HomeAssistant, StatusRule } from "../types";
 import type { TranslationKey } from "../localize";
-import { colorRow, type SchemaEntry } from "./editor-helpers";
+import { choiceRow, colorRow, type SchemaEntry } from "./editor-helpers";
 
 // The editor for a list of state rules (`StatusRule`): a condition picker, the
 // condition's field, then label, icon and colour. Written for the appliance
@@ -95,21 +95,14 @@ export function renderStateRulesEditor(p: StateRulesEditorParams): TemplateResul
       const kind = conditionKind(rule);
       return html`
         <div class="rule-block">
-          <ha-select
-            .label=${t("editor_status_rule_condition")}
-            .value=${kind}
-            naturalMenuWidth
-            @selected=${(ev: Event) =>
-              setCondition(index, (ev.target as HTMLSelectElement).value as ConditionKind)}
-            @closed=${(ev: Event) => ev.stopPropagation()}
-          >
-            <mwc-list-item value="value">${t("editor_status_rule_value")}</mwc-list-item>
-            <mwc-list-item value="regex">${t("editor_status_rule_regex")}</mwc-list-item>
-            <mwc-list-item value="above">${t("editor_status_rule_above")}</mwc-list-item>
-            <mwc-list-item value="below">${t("editor_status_rule_below")}</mwc-list-item>
-            <mwc-list-item value="else">${t("editor_status_preset_none")}</mwc-list-item>
-          </ha-select>
-          <ha-form
+          ${choiceRow(t("editor_status_rule_condition"), kind, [
+            { value: "value", label: t("editor_status_rule_value") },
+            { value: "regex", label: t("editor_status_rule_regex") },
+            { value: "above", label: t("editor_status_rule_above") },
+            { value: "below", label: t("editor_status_rule_below") },
+            { value: "else", label: t("editor_status_preset_none") },
+          ], (v) => setCondition(index, v as ConditionKind))}
+          <m3-form
             .hass=${p.hass}
             .data=${rule}
             .schema=${ruleSchema(kind, withLabel, p.withIcon !== false)}
@@ -123,7 +116,7 @@ export function renderStateRulesEditor(p: StateRulesEditorParams): TemplateResul
               }) as StatusRule;
               onChange(next);
             }}
-          ></ha-form>
+          ></m3-form>
           ${colorRow(t("editor_mode_color"), rule.color, (v) => {
             const next = [...rules];
             const { color: _drop, ...rest } = next[index];

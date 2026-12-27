@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing, type TemplateResult } from "lit";
+import { LitElement, html, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   ApplianceBlock,
@@ -764,14 +764,14 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
         return html`
           <div class="entry-block">
             <div class="entry-title">${this._entryLabel(entry, index)}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${data}
               .schema=${this._entrySchema(field)}
               .computeLabel=${this._computeLabel}
               @value-changed=${(ev: CustomEvent) =>
                 this._patchEntry(field, index, ev.detail.value as Record<string, unknown>)}
-            ></ha-form>
+            ></m3-form>
             ${field === "selects"
               ? listRow(
                   this._t("editor_appliance_select_options"),
@@ -785,7 +785,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
             )}
             ${field === "chips"
               ? html`
-                  <ha-expansion-panel
+                  <m3-panel
                     outlined
                     .header=${this._t("editor_appliance_chip_states")}
                   >
@@ -796,7 +796,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                         }),
                       )}
                     </div>
-                  </ha-expansion-panel>
+                  </m3-panel>
                 `
               : nothing}
             <ha-button class="remove" @click=${() => this._removeEntry(field, index)}
@@ -814,12 +814,12 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
     const cfg = this._config;
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_appliance_device")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_appliance_device")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:washing-machine"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_appliance_entity_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 entity: cfg.entity ?? "",
@@ -839,12 +839,12 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               .schema=${this._deviceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_appliance_popup_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_appliance_states")}>
+        <m3-panel .header=${this._t("editor_appliance_states")}>
           <ha-icon slot="leading-icon" icon="mdi:swap-horizontal"></ha-icon>
           <div class="panel-content">
             ${this._renderRules(cfg.states ?? [], (rules) =>
@@ -855,13 +855,13 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               ),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_appliance_progress")}>
+        <m3-panel .header=${this._t("editor_appliance_progress")}>
           <ha-icon slot="leading-icon" icon="mdi:progress-clock"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_appliance_progress_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 percentage_entity: cfg.progress?.percentage_entity ?? "",
@@ -885,7 +885,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                     : ((({ progress: _drop, ...rest }) => rest)(cfg) as M3ApplianceCardConfig),
                 );
               }}
-            ></ha-form>
+            ></m3-form>
             ${colorRow(this._t("editor_mode_color"), cfg.progress?.color, (v) =>
               this._emit({
                 ...cfg,
@@ -893,24 +893,24 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               }),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_appliance_sliders")}>
+        <m3-panel .header=${this._t("editor_appliance_sliders")}>
           <ha-icon slot="leading-icon" icon="mdi:tune-variant"></ha-icon>
           <div class="panel-content">${this._renderList("sliders")}</div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_appliance_selects")}>
+        <m3-panel .header=${this._t("editor_appliance_selects")}>
           <ha-icon slot="leading-icon" icon="mdi:format-list-bulleted"></ha-icon>
           <div class="panel-content">${this._renderList("selects")}</div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_appliance_buttons")}>
+        <m3-panel .header=${this._t("editor_appliance_buttons")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">${this._renderList("buttons")}</div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_appliance_chips")}>
+        <m3-panel .header=${this._t("editor_appliance_chips")}>
           <ha-icon slot="leading-icon" icon="mdi:card-text-outline"></ha-icon>
           <div class="panel-content">
             ${renderChipsEditor({
@@ -934,20 +934,20 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               renderRules: (rules, set) => this._renderRules(rules, set),
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_appliance_layout")}>
+        <m3-panel .header=${this._t("editor_appliance_layout")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ layout: cfg.layout ?? ALL_BLOCKS }}
               .schema=${this._layoutSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_appliance_layout_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 collapsible: cfg.collapsible ?? false,
@@ -959,16 +959,16 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               .schema=${this._foldSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._foldChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_appliance_collapse_blocks_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_appliance_notify_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 notify_service: cfg.notify_service ?? [],
@@ -978,22 +978,22 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               .schema=${this._notifySchema()}
               .computeLabel=${this._notifyLabel}
               @value-changed=${this._notifyTextChanged}
-            ></ha-form>
-            <ha-form
+            ></m3-form>
+            <m3-form
               .hass=${this.hass}
               .data=${{ notify_on_start: cfg.notify_on_start ?? false }}
               .schema=${[{ name: "notify_on_start", selector: { boolean: {} } }]}
               .computeLabel=${() => this._t("editor_appliance_notify_on_start")}
               @value-changed=${this._startChanged}
-            ></ha-form>
+            ></m3-form>
             ${cfg.notify_on_start
-              ? html`<ha-form
+              ? html`<m3-form
                     .hass=${this.hass}
                     .data=${{ notify_start_message: cfg.notify_start_message ?? this._defaultText("notify_start_message") }}
                     .schema=${[{ name: "notify_start_message", selector: { text: { multiline: true } } }]}
                     .computeLabel=${() => this._t("editor_appliance_notify_start_text")}
                     @value-changed=${this._notifyTextChanged}
-                  ></ha-form>
+                  ></m3-form>
                   <div class="hint">${this._t("editor_appliance_notify_start_text_hint")}</div>`
               : nothing}
             <div class="hint">${notifyTokenHint(this._language, ["geraet"])}</div>
@@ -1014,13 +1014,13 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               onSetup: () => this._setupNotify(),
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${cfg.entity
-              ? html`<ha-form
+              ? html`<m3-form
                   .hass=${this.hass}
                   .data=${{ unavailable_style: cfg.unavailable_style ?? "dimmed" }}
                   .schema=${[
@@ -1039,7 +1039,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                   ]}
                   .computeLabel=${this._computeLabel}
                   @value-changed=${this._valueChanged}
-                ></ha-form>`
+                ></m3-form>`
               : nothing}
             ${colorRow(this._t("editor_clock_accent_color"), cfg.accent_color, (v) =>
               this._colorChanged("accent_color", v),
@@ -1056,21 +1056,21 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ animation: cfg.animation ?? "auto", wave_style: cfg.wave_style ?? "wavy" }}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -1085,7 +1085,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
@@ -1094,39 +1094,6 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
     notifyStyles,
     chipsEditorStyles,
     stateRulesEditorStyles,
-    css`
-      .entry-block,
-      .rule-block {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 12px;
-        border: 1px solid rgba(127, 127, 127, 0.3);
-        border-radius: 12px;
-      }
-
-      .rule-block {
-        border-style: dashed;
-      }
-
-      .entry-title {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--primary-text-color);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      ha-select {
-        width: 100%;
-      }
-
-      .remove {
-        align-self: flex-end;
-        --mdc-theme-primary: var(--error-color, #e57368);
-      }
-    `,
   ];
 }
 

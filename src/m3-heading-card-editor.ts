@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { renderAnimationPanel, renderHapticsField, renderIconShapeField } from "./shared/appearance-editor";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -256,31 +256,31 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
           };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_heading_variant")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_heading_variant")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:shape-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ style }}
               .schema=${this._variantSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_heading_content")} expanded>
+        <m3-panel .header=${this._t("editor_heading_content")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:format-text"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${colorRow(this._t("editor_mode_color"), cfg.color, (v) => this._colorChanged(v))}
             ${renderIconShapeField({
               hass: this.hass,
@@ -295,20 +295,20 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
               onValueChanged: this._valueChanged.bind(this),
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${style === "status" || style === "card"
           ? html`
-              <ha-expansion-panel outlined .header=${this._t("editor_heading_status")}>
+              <m3-panel .header=${this._t("editor_heading_status")}>
                 <ha-icon slot="leading-icon" icon="mdi:counter"></ha-icon>
                 <div class="panel-content">
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${{ subtitle: cfg.subtitle ?? "", badge: cfg.badge ?? "", count_entities: cfg.count_entities ?? [], decimals: cfg.decimals, badge_position: cfg.badge_position ?? "title" }}
                     .schema=${this._statusSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${this._valueChanged}
-                  ></ha-form>
+                  ></m3-form>
                   <div class="hint">${this._t("editor_heading_count_hint")}</div>
                   ${style === "status"
                     ? renderStateRulesEditor({
@@ -321,25 +321,25 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
                     : nothing}
                   <div class="action-block">
                     <div class="hint">${this._t("editor_heading_action")}</div>
-                    <ha-form
+                    <m3-form
                       .hass=${this.hass}
                       .data=${cfg.action ?? {}}
                       .schema=${this._actionSchema()}
                       .computeLabel=${this._computeLabel}
                       @value-changed=${this._actionChanged}
-                    ></ha-form>
+                    ></m3-form>
                   </div>
                 </div>
-              </ha-expansion-panel>
+              </m3-panel>
             `
           : nothing}
 
         ${style === "collapsible"
           ? html`
-              <ha-expansion-panel outlined .header=${this._t("editor_heading_behavior")}>
+              <m3-panel .header=${this._t("editor_heading_behavior")}>
                 <ha-icon slot="leading-icon" icon="mdi:chevron-down"></ha-icon>
                 <div class="panel-content">
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${{
                       default_collapsed: cfg.default_collapsed ?? false,
@@ -350,30 +350,20 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
                     .schema=${this._behaviorSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${this._valueChanged}
-                  ></ha-form>
+                  ></m3-form>
                   <div class="hint">${this._t("editor_heading_collapse_hint")}</div>
                 </div>
-              </ha-expansion-panel>
+              </m3-panel>
             `
           : nothing}
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     stateRulesEditorStyles,
-    css`
-      .action-block {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 12px;
-        border: 1px dashed rgba(127, 127, 127, 0.4);
-        border-radius: 12px;
-      }
-    `,
   ];
 }
 

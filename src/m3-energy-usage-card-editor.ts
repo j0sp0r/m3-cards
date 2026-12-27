@@ -236,11 +236,11 @@ export class M3EnergyUsageCardEditor extends LitElement implements LovelaceCardE
   private _renderNotify() {
     const c = this._config!;
     return html`
-      <ha-expansion-panel outlined .header=${this._t("editor_usage_notify")}>
+      <m3-panel .header=${this._t("editor_usage_notify")}>
         <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
         <div class="panel-content">
           <div class="hint">${this._t("editor_usage_notify_hint")}</div>
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{
               notify_mode: c.notify_mode ?? "daily",
@@ -252,7 +252,7 @@ export class M3EnergyUsageCardEditor extends LitElement implements LovelaceCardE
             .schema=${this._notifySchema()}
             .computeLabel=${this._computeLabel}
             @value-changed=${this._valueChanged}
-          ></ha-form>
+          ></m3-form>
           <div class="hint">${notifyTokenHint(this._language, [...REPORT_TOKENS])}</div>
           ${renderNotifyControls({
             hass: this.hass,
@@ -271,7 +271,7 @@ export class M3EnergyUsageCardEditor extends LitElement implements LovelaceCardE
             onSetup: () => void this._setupNotify(),
           })}
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -294,19 +294,19 @@ export class M3EnergyUsageCardEditor extends LitElement implements LovelaceCardE
       collection_key: c.collection_key ?? "",
     };
     return html`
-      <div class="card-config">
-        <ha-expansion-panel outlined .header=${this._t("editor_usage_parts")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_usage_parts")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:chart-bar-stacked"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${data}
               .schema=${this._schema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
         ${renderAppearanceSection({
           hass: this.hass,
@@ -322,7 +322,7 @@ export class M3EnergyUsageCardEditor extends LitElement implements LovelaceCardE
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
         ${this._renderNotify()}
-      </div>
+      </m3-frame>
     `;
   }
 

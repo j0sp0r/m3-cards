@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3CostCardConfig } from "./types";
 import {
@@ -696,17 +696,17 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
     const notifyPeriodWarning = this._notifyPeriodWarning();
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_cost_price_section")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_cost_price_section")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:cash-multiple"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${priceData}
               .schema=${this._priceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${this._config.base_fee
               ? html`<div class="hint">${this._t("editor_cost_base_fee_helper")}</div>`
               : nothing}
@@ -714,32 +714,32 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
               ? html`<div class="hint">${this._t("editor_cost_daily_fee_helper")}</div>`
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_notify_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${notifyData}
               .schema=${this._notifySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_cost_notify_entity_hint")}</div>
             ${this._notifyMode === "month_end"
               ? html`<div class="hint">${this._t("editor_cost_notify_month_end_hint")}</div>`
@@ -766,9 +766,9 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
               onSetup: () => this._setupNotify(),
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(
@@ -786,21 +786,21 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:cash-multiple"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -815,18 +815,13 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     notifyStyles,
-    css`
-      .hint.warn {
-        color: var(--warning-color, #ff9800);
-      }
-    `,
   ];
 }
 

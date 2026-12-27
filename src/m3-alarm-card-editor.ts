@@ -167,11 +167,11 @@ export class M3AlarmCardEditor extends LitElement implements LovelaceCardEditor 
     const cfg = this._config;
     const ticked = this._configured.length;
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined expanded .header=${this._t("editor_alarm_entity")}>
+      <m3-frame>
+        <m3-panel expanded .header=${this._t("editor_alarm_entity")}>
           <ha-icon slot="leading-icon" icon="mdi:shield-home-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ entity: cfg.entity ?? "", name: cfg.name ?? "", compact: cfg.compact ?? false }}
               .schema=${[
@@ -181,22 +181,22 @@ export class M3AlarmCardEditor extends LitElement implements LovelaceCardEditor 
               ]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_alarm_modes")}>
+        <m3-panel .header=${this._t("editor_alarm_modes")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_alarm_modes_hint")}</div>
             <div class="mode-list">
               ${this._rows.map(({ cfg: m, on }, i) => html`
                 <div class="mode-row ${on ? "on" : ""}">
-                  <label class="mode-pick">
-                    <input type="checkbox" .checked=${on} @change=${() => this._toggle(m.mode)} />
-                    <ha-icon icon=${m.icon ?? ALARM_MODE_ICONS[m.mode]}></ha-icon>
+                  <div class="mode-pick">
+                                        <ha-icon icon=${m.icon ?? ALARM_MODE_ICONS[m.mode]}></ha-icon>
                     <span>${m.name ?? this._t(`alarm_mode_${m.mode}` as TranslationKey)}</span>
-                  </label>
+                  </div>
+                  <m3-switch .checked=${on} .label=${m.name ?? this._t(`alarm_mode_${m.mode}` as TranslationKey)} @change=${() => this._toggle(m.mode)}></m3-switch>
                   <button class="move" aria-label=${this._t("editor_alarm_move_up")} ?disabled=${!on || i === 0} @click=${() => this._move(m.mode, -1)}>
                     <ha-icon icon="mdi:arrow-up"></ha-icon>
                   </button>
@@ -207,12 +207,12 @@ export class M3AlarmCardEditor extends LitElement implements LovelaceCardEditor 
               `)}
             </div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_alarm_sensors")}>
+        <m3-panel .header=${this._t("editor_alarm_sensors")}>
           <ha-icon slot="leading-icon" icon="mdi:door-open"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ show_sensors: cfg.show_sensors ?? true, sensors: cfg.sensors ?? [] }}
               .schema=${[
@@ -221,11 +221,11 @@ export class M3AlarmCardEditor extends LitElement implements LovelaceCardEditor 
               ]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_light_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v))}
@@ -233,7 +233,7 @@ export class M3AlarmCardEditor extends LitElement implements LovelaceCardEditor 
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
 
@@ -250,31 +250,14 @@ export class M3AlarmCardEditor extends LitElement implements LovelaceCardEditor 
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     css`
-      .mode-list {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        margin-top: 8px;
-      }
 
-      .mode-row {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        padding: 2px 4px;
-        border-radius: 12px;
-      }
-
-      .mode-row.on {
-        background: color-mix(in srgb, var(--primary-color) 10%, transparent);
-      }
 
       .mode-pick {
         flex: 1;
@@ -285,27 +268,6 @@ export class M3AlarmCardEditor extends LitElement implements LovelaceCardEditor 
         min-height: 40px;
       }
 
-      .mode-pick input {
-        width: 18px;
-        height: 18px;
-        accent-color: var(--primary-color);
-      }
-
-      .move {
-        border: none;
-        background: none;
-        color: var(--primary-text-color);
-        width: 36px;
-        height: 36px;
-        border-radius: 18px;
-        cursor: pointer;
-        --mdc-icon-size: 18px;
-      }
-
-      .move:disabled {
-        opacity: 0.3;
-        cursor: default;
-      }
     `,
   ];
 }

@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -331,10 +331,10 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
       ...(source ? [{ name: "icon_attribute", selector: { attribute: { entity_id: source } } }] : []),
     ];
     return html`
-      <ha-expansion-panel outlined .header=${this._t("editor_cover_icon_states")}>
+      <m3-panel .header=${this._t("editor_cover_icon_states")}>
         <ha-icon slot="leading-icon" icon="mdi:palette-swatch-outline"></ha-icon>
         <div class="panel-content">
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{ icon_entity: cfg.icon_entity ?? "", icon_attribute: cfg.icon_attribute ?? "" }}
             .schema=${schema}
@@ -351,7 +351,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
               if ((v.icon_entity ?? "") !== (cfg.icon_entity ?? "")) delete next.icon_attribute;
               this._emit(next);
             }}
-          ></ha-form>
+          ></m3-form>
           ${renderStateRulesEditor({
             hass: this.hass,
             rules: cfg.icon_states ?? [],
@@ -361,14 +361,14 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
             withLabel: false,
           })}
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
   private _renderChips() {
     const cfg = this._config!;
     return html`
-      <ha-expansion-panel outlined .header=${this._t("editor_appliance_chips")}>
+      <m3-panel .header=${this._t("editor_appliance_chips")}>
         <ha-icon slot="leading-icon" icon="mdi:card-text-outline"></ha-icon>
         <div class="panel-content">
           ${renderChipsEditor({
@@ -385,7 +385,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
               renderStateRulesEditor({ hass: this.hass, rules, onChange: set, t: (k) => this._t(k) }),
           })}
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -458,36 +458,36 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
     };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_cover_mode")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_cover_mode")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:window-shutter"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${modeData}
               .schema=${this._modeSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_cover_entities")} expanded>
+        <m3-panel .header=${this._t("editor_cover_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:window-open-variant"></ha-icon>
           <div class="panel-content">
             ${mode === "single"
-              ? html`<ha-form
+              ? html`<m3-form
                   .hass=${this.hass}
                   .data=${singleData}
                   .schema=${this._singleEntitySchema()}
                   .computeLabel=${this._computeLabel}
                   @value-changed=${this._valueChanged}
-                ></ha-form>`
+                ></m3-form>`
               : html`
                   ${this._entities.map(
                     (e, index) => html`
                       <div class="sensor-row">
-                        <ha-form
+                        <m3-form
                           .hass=${this.hass}
                           .data=${{
                             entity_type: e.entity_type ?? "cover",
@@ -501,7 +501,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
                           .schema=${this._entityRowSchema(e)}
                           .computeLabel=${this._computeLabel}
                           @value-changed=${(ev: CustomEvent) => this._entityChanged(index, ev)}
-                        ></ha-form>
+                        ></m3-form>
                         <button class="remove-btn" @click=${() => this._removeEntity(index)}>
                           <ha-icon icon="mdi:close"></ha-icon>
                         </button>
@@ -514,38 +514,38 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
                   </button>
                 `}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_supply_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${displayData}
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_cover_behavior")}>
+        <m3-panel .header=${this._t("editor_cover_behavior")}>
           <ha-icon slot="leading-icon" icon="mdi:tune"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${behaviorData}
               .schema=${this._behaviorSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_cover_travel_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${this._renderIconStates()} ${this._renderChips()}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_todo_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v))}
@@ -553,12 +553,12 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ animation: this._config.animation ?? "auto" }}
               .schema=${[
@@ -578,10 +578,10 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
               ]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -596,7 +596,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
@@ -604,45 +604,6 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
     editorStyles,
     chipsEditorStyles,
     stateRulesEditorStyles,
-    css`
-      .sensor-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .sensor-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-      .remove-btn {
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
-      }
-    `,
   ];
 }
 

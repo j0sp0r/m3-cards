@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -16,7 +16,7 @@ import {
   DEFAULT_ROUTER_RADIUS,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { textRow, fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
 import {
   initAppearanceState,
@@ -236,13 +236,13 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
       ${rows.map(
         (row, i) => html`
           <div class="sensor-row">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${row}
               .schema=${schema}
               .computeLabel=${this._computeLabel}
               @value-changed=${(ev: CustomEvent) => this._rowChanged(field, rows, i, ev)}
-            ></ha-form>
+            ></m3-form>
             <button
               type="button"
               class="remove-btn"
@@ -360,31 +360,31 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
     };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:stethoscope"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${sourceData}
               .schema=${this._sourceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_router_prefix_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_router_temperatures")}>
+        <m3-panel .header=${this._t("editor_router_temperatures")}>
           <ha-icon slot="leading-icon" icon="mdi:thermometer"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${tempData}
               .schema=${this._tempSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_router_temperature_entities")}</div>
             ${this._temperatures.length
               ? nothing
@@ -394,64 +394,55 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
                     : this._t("router_no_data")}
                 </div>`}
             ${this._renderRows("temperature_entities", this._temperatures, this._tempRowSchema())}
-            <div class="color-row">
-              <label class="color-label">${this._t("editor_router_throttle_entities")}</label>
-              <input
-                type="text"
-                class="color-text list-input"
-                .value=${(cfg.throttle_entities ?? []).join(", ")}
-                placeholder=${discoveredThrottles.join(", ")}
-                @change=${(e: Event) => this._throttleChanged((e.target as HTMLInputElement).value)}
-              />
-            </div>
+            ${textRow(this._t("editor_router_throttle_entities"), (cfg.throttle_entities ?? []).join(", "), (v) => this._throttleChanged(v), { placeholder: discoveredThrottles.join(", "), lazy: true })}
             <div class="hint">${this._t("editor_router_throttle_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_router_info_entities")}>
+        <m3-panel .header=${this._t("editor_router_info_entities")}>
           <ha-icon slot="leading-icon" icon="mdi:antenna"></ha-icon>
           <div class="panel-content">
             ${this._renderRows("info_entities", this._infos, this._infoRowSchema())}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_router_check_entities")}>
+        <m3-panel .header=${this._t("editor_router_check_entities")}>
           <ha-icon slot="leading-icon" icon="mdi:lan-connect"></ha-icon>
           <div class="panel-content">
             ${this._renderRows("check_entities", this._checks, this._checkRowSchema())}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_supply_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${displayData}
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_router_reboot")}>
+        <m3-panel .header=${this._t("editor_router_reboot")}>
           <ha-icon slot="leading-icon" icon="mdi:restart"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${rebootData}
               .schema=${this._rebootSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${cfg.confirm_reboot === false
               ? html`<div class="hint warn">${this._t("editor_router_confirm_reboot_hint")}</div>`
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v))}
@@ -462,12 +453,12 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ animation: cfg.animation ?? "auto" }}
               .schema=${[
@@ -487,9 +478,9 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
               ]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -504,48 +495,12 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .sensor-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .sensor-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-      .remove-btn {
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: rgba(127, 127, 127, 0.14);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: rgba(127, 127, 127, 0.14);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-    `,
   ];
 }
 

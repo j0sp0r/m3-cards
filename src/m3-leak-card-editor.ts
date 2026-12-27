@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -375,18 +375,18 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
     };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_occupancy_sensors")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_occupancy_sensors")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:water-alert-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${sensorsData}
               .schema=${this._sensorsSchema()}
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${(this._config.auto_discover ?? true)
               ? nothing
               : html`
@@ -394,7 +394,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
                   ${this._sensors.map(
                     (sensor, index) => html`
                       <div class="sensor-row">
-                        <ha-form
+                        <m3-form
                           .hass=${this.hass}
                           .data=${{
                             entity: sensor.entity,
@@ -406,7 +406,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
                           .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
                           @value-changed=${(ev: CustomEvent) => this._sensorChanged(index, ev)}
-                        ></ha-form>
+                        ></m3-form>
                         <button class="remove-btn" @click=${() => this._removeSensor(index)}>
                           <ha-icon icon="mdi:close"></ha-icon>
                         </button>
@@ -424,55 +424,55 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
               (v) => this._emit({ ...this._config!, name_strip: v }),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_leak_shutoff")}>
+        <m3-panel .header=${this._t("editor_leak_shutoff")}>
           <ha-icon slot="leading-icon" icon="mdi:valve"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${shutoffData}
               .schema=${this._shutoffSchema()}
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_leak_monitoring")}>
+        <m3-panel .header=${this._t("editor_leak_monitoring")}>
           <ha-icon slot="leading-icon" icon="mdi:clock-alert-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${monitorData}
               .schema=${this._monitorSchema()}
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_supply_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${displayData}
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_leak_notify")}>
+        <m3-panel .header=${this._t("editor_leak_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-alert-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_leak_notify_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 notify_service: this._config.notify_service ?? [],
@@ -483,7 +483,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${notifyTokenHint(this._language, ["ort"])}</div>
             ${renderNotifyControls({
               hass: this.hass,
@@ -499,9 +499,9 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
               onSetup: () => this._setupNotify(),
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_todo_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v))}
@@ -509,12 +509,12 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ animation: this._config.animation ?? "auto" }}
               .schema=${[
@@ -535,10 +535,10 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -553,52 +553,13 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     notifyStyles,
-    css`
-      .sensor-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .sensor-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-      .remove-btn {
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
-      }
-    `,
   ];
 }
 

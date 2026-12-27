@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -287,15 +287,16 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
     const cfg = this._config;
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_calendar_calendars")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_calendar_calendars")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:calendar-multiple"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_calendar_hint")}</div>
             ${this._sources.map(
               (source, index) => html`
                 <div class="source-row">
-                  <ha-form
+<div class="override-form">
+                  <m3-form
                     .hass=${this.hass}
                     .data=${{
                       entity: source.entity,
@@ -308,13 +309,14 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
                     .schema=${this._sourceSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${(e: CustomEvent) => this._sourceChanged(index, e)}
-                  ></ha-form>
+                  ></m3-form>
                   ${colorRow(this._t("editor_calendar_color"), source.color, (v) =>
                     this._sourceColorChanged(index, v),
                   )}
                   ${colorRow(this._t("editor_calendar_text_color"), source.text_color, (v) =>
                     this._sourceColorChanged(index, v, "text_color"),
                   )}
+</div>
                   <button class="remove-btn" @click=${() => this._removeSource(index)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
@@ -326,12 +328,12 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
               ${this._t("editor_calendar_add")}
             </button>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_calendar_view")} expanded>
+        <m3-panel .header=${this._t("editor_calendar_view")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:view-agenda-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 view: cfg.view ?? "agenda",
@@ -344,15 +346,15 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
               .schema=${this._viewSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_calendar_hide_past_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_calendar_display")}>
+        <m3-panel .header=${this._t("editor_calendar_display")}>
           <ha-icon slot="leading-icon" icon="mdi:format-text"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 name: cfg.name ?? "",
@@ -369,11 +371,11 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) =>
@@ -389,12 +391,12 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
               this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ animation: cfg.animation ?? "auto" }}
               .schema=${[
@@ -414,9 +416,9 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
               ]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -431,29 +433,12 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .source-row {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        padding: 10px 34px 10px 10px;
-        border: 1px dashed rgba(127, 127, 127, 0.4);
-        border-radius: 12px;
-      }
-
-      .remove-btn {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-      }
-    `,
   ];
 }
 

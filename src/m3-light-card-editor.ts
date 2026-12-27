@@ -1,10 +1,10 @@
 import { sliderStyleField } from "./shared/control-style-editor";
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3LightCardConfig, LightSceneConfig } from "./types";
 import { DEFAULT_LIGHT_RADIUS } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fireEvent, colorRow, listRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { textRow, fireEvent, colorRow, listRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
 import {
   initAppearanceState,
@@ -306,98 +306,99 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
     const scenes = this._config.scenes ?? [];
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:lightbulb-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${entityData}
               .schema=${this._entitySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_light_use_light_color_helper")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("light_color_temp_label")}>
+        <m3-panel .header=${this._t("light_color_temp_label")}>
           <ha-icon slot="leading-icon" icon="mdi:thermometer"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${colorTempToggleData}
               .schema=${this._colorTempToggleSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_light_show_color_temp_helper")}</div>
             ${showColorTemp
               ? html`
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${colorTempData}
                     .schema=${this._colorTempSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${this._colorTempPresetChanged}
-                  ></ha-form>
+                  ></m3-form>
                 `
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("light_color_wheel_label")}>
+        <m3-panel .header=${this._t("light_color_wheel_label")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-swatch-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${colorData}
               .schema=${this._colorSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${listRow(
               this._t("editor_light_color_palette"),
               this._config.color_palette ?? [],
               (v) => this._paletteChanged(v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_scenes")}>
+        <m3-panel .header=${this._t("editor_scenes")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_light_scenes_helper")}</div>
             ${scenes.map(
               (scene, i) => html`
                 <div class="scene-row">
-                  <ha-form
+                  <div class="override-form">
+                    <m3-form
                     .hass=${this.hass}
                     .data=${{ entity: scene.entity ?? "", service: scene.service ?? "", name: scene.name ?? "", icon: scene.icon ?? "" }}
                     .schema=${this._sceneSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${(ev: CustomEvent) => this._sceneChanged(i, ev)}
-                  ></ha-form>
-                  <input
-                    type="text"
-                    class="color-text"
-                    .value=${scene.service_data ? JSON.stringify(scene.service_data) : ""}
-                    placeholder=${this._t("editor_light_scene_service_data")}
-                    @change=${(e: Event) => this._sceneServiceDataChanged(i, (e.target as HTMLInputElement).value)}
-                  />
+                  ></m3-form>
+                    ${textRow(
+                      this._t("editor_light_scene_service_data"),
+                      scene.service_data ? JSON.stringify(scene.service_data) : "",
+                      (v) => this._sceneServiceDataChanged(i, v),
+                      { lazy: true },
+                    )}
+                  </div>
                   <button class="remove-btn" @click=${() => this._removeScene(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
@@ -409,23 +410,23 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
               ${this._t("editor_light_add_scene")}
             </button>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_light_show_members")}>
+        <m3-panel .header=${this._t("editor_light_show_members")}>
           <ha-icon slot="leading-icon" icon="mdi:lightbulb-group-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${membersData}
               .schema=${this._membersSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_light_show_members_helper")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(
@@ -445,21 +446,21 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -474,54 +475,12 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .scene-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-
-      .scene-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-
-      .remove-btn {
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
-      }
-    `,
   ];
 }
 

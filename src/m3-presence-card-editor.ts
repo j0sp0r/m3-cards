@@ -1,9 +1,9 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3PresenceCardConfig } from "./types";
 import { DEFAULT_PRESENCE_RADIUS } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fireEvent, colorRow, opacityRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { textRow, fireEvent, colorRow, opacityRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
 import {
   initAppearanceState,
@@ -304,51 +304,51 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
     };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:account-group"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${entitiesData}
               .schema=${this._entitiesSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${contentData.show_map ? html`<div class="hint">${this._t("editor_presence_show_map_helper")}</div>` : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_interactions")}>
+        <m3-panel .header=${this._t("editor_interactions")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${actionsData}
               .schema=${this._actionsSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_presence_actions_hint")}</div>
             <div class="hint">${this._t("editor_presence_popups_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_presence_home_color"), this._config.home_color, (v) => this._colorChanged("home_color", v))}
@@ -362,19 +362,10 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
             ${this._zoneEntries().map(
               ([zoneName, color], i) => html`
                 <div class="override-row">
-                  <input
-                    type="text"
-                    class="color-text"
-                    .value=${zoneName}
-                    placeholder=${this._t("editor_presence_zone_example")}
-                    @input=${(e: Event) => this._zoneNameChanged(i, (e.target as HTMLInputElement).value)}
-                  />
-                  <input
-                    type="color"
-                    class="swatch"
-                    .value=${/^#[0-9a-fA-F]{6}$/.test(color) ? color : "#a58fe8"}
-                    @input=${(e: Event) => this._zoneColorChanged(i, (e.target as HTMLInputElement).value)}
-                  />
+                  <div class="override-form">
+                    ${textRow(this._t("editor_presence_zone_example"), zoneName, (v) => this._zoneNameChanged(i, v))}
+                    ${colorRow(this._t("editor_mode_color"), color, (v) => this._zoneColorChanged(i, v))}
+                  </div>
                   <button class="remove-btn" @click=${() => this._removeZone(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
@@ -386,21 +377,21 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
               ${this._t("editor_battery_add_override")}
             </button>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -415,49 +406,12 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .override-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .remove-btn {
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
-      }
-    `,
   ];
 }
 

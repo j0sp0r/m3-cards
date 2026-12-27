@@ -134,11 +134,11 @@ function dressField(el: HTMLElement, first: boolean): void {
 const watched = new WeakSet<ShadowRoot>();
 
 /** Dresses what is in `root`, and what HA puts there later: a list exists only while it is open. */
-function dress(root: ShadowRoot, selector: HTMLElement): void {
+function dress(root: ShadowRoot, selector: HTMLElement, several = false): void {
   if (!watched.has(root)) {
     watched.add(root);
     // Runs before the next paint, so nothing is seen undressed first.
-    new MutationObserver(() => dress(root, selector)).observe(root, { childList: true, subtree: true });
+    new MutationObserver(() => dress(root, selector, several)).observe(root, { childList: true, subtree: true });
   }
   for (const el of root.querySelectorAll<HTMLElement>("*")) {
     const name = el.localName;
@@ -146,12 +146,12 @@ function dress(root: ShadowRoot, selector: HTMLElement): void {
     const css = DRESS[name];
     if (!css && isLeaf(name)) continue;
     if (!el.shadowRoot) {
-      if (!customElements.get(name)) void customElements.whenDefined(name).then(() => root.host.isConnected && dress(root, selector));
+      if (!customElements.get(name)) void customElements.whenDefined(name).then(() => root.host.isConnected && dress(root, selector, several));
       continue;
     }
     if (css) adopt(el.shadowRoot, sheet(css));
-    if (name === "ha-picker-field") dressField(el, el === first(selector));
-    if (!isLeaf(name)) dress(el.shadowRoot, selector);
+    if (name === "ha-picker-field") dressField(el, !several && el === first(selector));
+    if (!isLeaf(name)) dress(el.shadowRoot, selector, several);
   }
 }
 
@@ -166,6 +166,11 @@ function find(root: ParentNode): HTMLElement | undefined {
 }
 
 const first = (selector: HTMLElement): HTMLElement | undefined => (selector.shadowRoot ? find(selector.shadowRoot) : undefined);
+
+/** For a selector that is more than one field (several entities, a time): its fields and lists, without a title of ours. */
+export function dressHaPopups(selector: HTMLElement): void {
+  if (selector.shadowRoot) dress(selector.shadowRoot, selector, true);
+}
 
 /**
  * Draws the field of an `ha-selector` as a row, and its list to match. False

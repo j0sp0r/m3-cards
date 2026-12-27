@@ -190,11 +190,11 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
   private _renderNotify() {
     const cfg = this._config!;
     return html`
-      <ha-expansion-panel outlined .header=${this._t("editor_notify")}>
+      <m3-panel .header=${this._t("editor_notify")}>
         <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
         <div class="panel-content">
           <div class="hint">${this._t("editor_printer_notify_hint")}</div>
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{
               notify_service: cfg.notify_service ?? [],
@@ -204,22 +204,22 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
             .schema=${[notifyServiceSchema(this.hass), notifyTitleSchema("notify_title"), notifyMessageSchema("notify_message")]}
             .computeLabel=${this._notifyLabel}
             @value-changed=${this._notifyTextChanged}
-          ></ha-form>
-          <ha-form
+          ></m3-form>
+          <m3-form
             .hass=${this.hass}
             .data=${{ notify_on_start: cfg.notify_on_start ?? false }}
             .schema=${[{ name: "notify_on_start", selector: { boolean: {} } }]}
             .computeLabel=${() => this._t("editor_appliance_notify_on_start")}
             @value-changed=${this._startChanged}
-          ></ha-form>
+          ></m3-form>
           ${cfg.notify_on_start
-            ? html`<ha-form
+            ? html`<m3-form
                   .hass=${this.hass}
                   .data=${{ notify_start_message: cfg.notify_start_message ?? this._defaultText("notify_start_message") }}
                   .schema=${[{ name: "notify_start_message", selector: { text: { multiline: true } } }]}
                   .computeLabel=${() => this._t("editor_appliance_notify_start_text")}
                   @value-changed=${this._notifyTextChanged}
-                ></ha-form>
+                ></m3-form>
                 <div class="hint">${this._t("editor_appliance_notify_start_text_hint")}</div>`
             : nothing}
           <div class="hint">${notifyTokenHint(this._language, ["geraet"])}</div>
@@ -236,7 +236,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
             onSetup: () => this._setupNotify(),
           })}
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -664,23 +664,23 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       hint?: TranslationKey,
       expanded = false,
     ) => html`
-      <ha-expansion-panel outlined .header=${this._t(header)} ?expanded=${expanded}>
+      <m3-panel .header=${this._t(header)} ?expanded=${expanded}>
         <ha-icon slot="leading-icon" icon=${icon}></ha-icon>
         <div class="panel-content">
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${data}
             .schema=${schema}
             .computeLabel=${this._computeLabel}
             @value-changed=${this._valueChanged}
-          ></ha-form>
+          ></m3-form>
           ${hint ? html`<div class="hint">${this._t(hint)}</div>` : nothing}
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
 
     return html`
-      <div class="editor">
+      <m3-frame>
         ${panel("editor_printer_device", DEFAULT_PRINTER_ICON, deviceData, this._deviceSchema(), "editor_printer_entity_hint", true)}
         ${panel("editor_printer_camera", "mdi:cctv", cameraData, this._cameraSchema(), "editor_printer_camera_live_hint")}
         ${panel("editor_printer_display", "mdi:view-dashboard-outline", displayData, this._displaySchema())}
@@ -688,15 +688,15 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
         ${panel("editor_printer_sensors", "mdi:tune", sensorData, this._sensorSchema(), "editor_printer_sensors_hint")}
         ${panel("editor_printer_actions", "mdi:gesture-tap-button", actionData, this._actionSchema(), "editor_printer_actions_hint")}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_printer_accessories")}>
+        <m3-panel .header=${this._t("editor_printer_accessories")}>
           <ha-icon slot="leading-icon" icon="mdi:power-plug-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_printer_accessories_hint")}</div>
             ${(cfg.accessories ?? []).map(
               (accessory, index) => html`
-                <ha-expansion-panel outlined .header=${accessory.name || accessory.entity || `#${index + 1}`}>
+                <m3-panel .header=${accessory.name || accessory.entity || `#${index + 1}`}>
                   <div class="panel-content">
-                    <ha-form
+                    <m3-form
                       .hass=${this.hass}
                       .data=${{
                         entity: accessory.entity ?? "",
@@ -707,21 +707,21 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
                       .schema=${this._accessorySchema()}
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._accessoryChanged(index, ev)}
-                    ></ha-form>
+                    ></m3-form>
                     <button class="remove-btn" @click=${() => this._removeAccessory(index)}>
                       ${this._t("editor_appliance_remove")}
                     </button>
                   </div>
-                </ha-expansion-panel>
+                </m3-panel>
               `,
             )}
             <button class="add-btn" @click=${() => this._addAccessory()}>
               <ha-icon icon="mdi:plus"></ha-icon>
             </button>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_appliance_chips")}>
+        <m3-panel .header=${this._t("editor_appliance_chips")}>
           <ha-icon slot="leading-icon" icon="mdi:card-text-outline"></ha-icon>
           <div class="panel-content">
             ${renderChipsEditor({
@@ -736,28 +736,28 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
               onTileAppearanceChange: (value) => this._setOptional("tile_appearance", value),
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${this._renderNotify()}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_printer_states")}>
+        <m3-panel .header=${this._t("editor_printer_states")}>
           <ha-icon slot="leading-icon" icon="mdi:swap-horizontal"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_printer_states_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ state_map: cfg.state_map ?? {} }}
               .schema=${[{ name: "state_map", selector: { object: {} } }]}
               .computeLabel=${() => this._t("editor_printer_states")}
               @value-changed=${this._stateMapChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ unavailable_style: cfg.unavailable_style ?? "dimmed" }}
               .schema=${[
@@ -776,7 +776,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
               ]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${colorRow(this._t("editor_search_accent_color"), cfg.accent_color, (v) =>
               this._colorChanged("accent_color", v),
             )}
@@ -787,7 +787,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
               this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
 
@@ -804,7 +804,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 

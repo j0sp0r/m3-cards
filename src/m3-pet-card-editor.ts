@@ -223,7 +223,7 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
   };
 
   private _form(data: unknown, schema: SchemaEntry[], onChange: (e: CustomEvent) => void): TemplateResult {
-    return html`<ha-form .hass=${this.hass} .data=${data} .schema=${schema} .computeLabel=${this._computeLabel} @value-changed=${onChange}></ha-form>`;
+    return html`<m3-form .hass=${this.hass} .data=${data} .schema=${schema} .computeLabel=${this._computeLabel} @value-changed=${onChange}></m3-form>`;
   }
 
   // ---- devices -------------------------------------------------------------------
@@ -262,7 +262,7 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
       { name: "entities", selector: { entity: { multiple: true } } },
       { name: "exclude", selector: { entity: { multiple: true } } },
     ];
-    return html`<ha-expansion-panel outlined .header=${title} .secondary=${this._t(`pet_device_kind_${plan.kind}` as TranslationKey)}>
+    return html`<m3-panel .header=${title} .secondary=${this._t(`pet_device_kind_${plan.kind}` as TranslationKey)}>
       <ha-icon slot="leading-icon" icon=${d.icon ?? "mdi:devices"}></ha-icon>
       <div class="panel-content">
         ${this._form(
@@ -308,14 +308,14 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
           </button>
         </div>
       </div>
-    </ha-expansion-panel>`;
+    </m3-panel>`;
   }
 
   private _panel(header: string, icon: string, body: unknown, expanded = false): TemplateResult {
-    return html`<ha-expansion-panel outlined .header=${header} ?expanded=${expanded}>
+    return html`<m3-panel .header=${header} ?expanded=${expanded}>
       <ha-icon slot="leading-icon" icon=${icon}></ha-icon>
       <div class="panel-content">${body}</div>
-    </ha-expansion-panel>`;
+    </m3-panel>`;
   }
 
   private _slotEditor(slots: PetSlotConfig[], write: (slots: PetSlotConfig[]) => void): TemplateResult {
@@ -387,7 +387,7 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
     const resolved = resolveTasks(c, this._text);
 
     const taskRows = tasks.map(
-      (t, i) => html`<ha-expansion-panel outlined .header=${t.name || this._t("editor_pet_new_task")} .secondary=${this._t(`editor_pet_type_${t.type}` as TranslationKey)}>
+      (t, i) => html`<m3-panel .header=${t.name || this._t("editor_pet_new_task")} .secondary=${this._t(`editor_pet_type_${t.type}` as TranslationKey)}>
         ${sortable ? html`<ha-icon slot="leading-icon" class="drag-handle" icon="mdi:drag"></ha-icon>` : html`<ha-icon slot="leading-icon" icon=${t.icon ?? "mdi:check"}></ha-icon>`}
         <div class="panel-content">
           ${this._form(
@@ -410,10 +410,10 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
             <button class="small remove" @click=${() => this._removeTask(i)}>${this._t("editor_pet_remove_task")}</button>
           </div>
         </div>
-      </ha-expansion-panel>`,
+      </m3-panel>`,
     );
 
-    return html`<div class="card-config">
+    return html`<m3-frame>
       ${this._panel(
         this._t("editor_pet_section_pet"),
         "mdi:paw",
@@ -607,67 +607,14 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
           this._patch(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "glass_background" && x === true ? undefined : x])) as Partial<M3PetCardConfig>);
         },
       })}
-    </div>`;
+    </m3-frame>`;
   }
 
   static styles = [
     editorStyles,
     css`
-      .rows,
-      .slots {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-      .slots {
-        margin-top: 12px;
-      }
-      .slot-row {
-        padding: 8px 0;
-        border-top: 1px solid var(--divider-color);
-      }
       .drag-handle {
         cursor: grab;
-      }
-      .row-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 12px;
-      }
-      .small {
-        border: none;
-        border-radius: 18px;
-        height: 36px;
-        padding: 0 16px;
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-        background: color-mix(in srgb, var(--primary-color) 16%, transparent);
-        color: var(--primary-text-color);
-        width: fit-content;
-      }
-      .small:disabled {
-        opacity: 0.5;
-        cursor: default;
-      }
-      .small.filled {
-        background: var(--primary-color);
-        color: var(--text-primary-color, #fff);
-      }
-      .remove {
-        background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent);
-      }
-      .helpers {
-        margin-top: 12px;
-      }
-      .hint {
-        margin: 12px 0 0;
-        font-size: 13px;
-        color: var(--secondary-text-color);
-      }
-      ha-expansion-panel + ha-expansion-panel {
-        margin-top: 8px;
       }
     `,
   ];

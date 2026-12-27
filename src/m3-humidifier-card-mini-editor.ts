@@ -86,13 +86,13 @@ export class M3HumidifierCardMiniEditor extends LitElement implements LovelaceCa
   }
 
   private _form(data: Record<string, unknown>, schema: SchemaEntry[]) {
-    return html`<ha-form
+    return html`<m3-form
       .hass=${this.hass}
       .data=${data}
       .schema=${schema}
       .computeLabel=${this._computeLabel}
       @value-changed=${this._valueChanged}
-    ></ha-form>`;
+    ></m3-form>`;
   }
 
   private _patchCorners(key: string, px: number): void {
@@ -104,12 +104,12 @@ export class M3HumidifierCardMiniEditor extends LitElement implements LovelaceCa
     const cfg = this._config;
     const percent = { number: { min: 0, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } };
     return html`
-      <div class="editor">
+      <m3-frame>
         ${this._form({ entity: cfg.entity ?? "" }, [
           { name: "entity", required: true, selector: { entity: { domain: ["humidifier", "switch", "fan"] } } },
         ])}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -140,9 +140,9 @@ export class M3HumidifierCardMiniEditor extends LitElement implements LovelaceCa
               ],
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_humidifier_readings")}>
+        <m3-panel .header=${this._t("editor_humidifier_readings")}>
           <ha-icon slot="leading-icon" icon="mdi:water-percent"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -158,9 +158,9 @@ export class M3HumidifierCardMiniEditor extends LitElement implements LovelaceCa
               ],
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => {
@@ -185,7 +185,7 @@ export class M3HumidifierCardMiniEditor extends LitElement implements LovelaceCa
               ],
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: cfg, onValueChanged: this._valueChanged.bind(this) })}
         ${renderAppearanceSection({
@@ -218,7 +218,7 @@ export class M3HumidifierCardMiniEditor extends LitElement implements LovelaceCa
           },
           onCornerValueChanged: (key: string, ev: CustomEvent) => this._patchCorners(key, ev.detail.value[key] as number),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 

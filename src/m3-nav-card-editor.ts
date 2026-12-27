@@ -204,7 +204,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
     // does not quietly throw someone's chosen width away.
     const px = typeof value === "number" ? value : undefined;
     return html`
-      <ha-form
+      <m3-form
         .hass=${this.hass}
         .data=${{ width_fit: fit }}
         .schema=${this._widthSchema()}
@@ -213,18 +213,18 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           const on = (ev.detail.value as { width_fit: boolean }).width_fit === true;
           apply(on ? "fit" : px);
         }}
-      ></ha-form>
+      ></m3-form>
       ${withHint ? html`<div class="hint">${this._t("editor_nav_width_hint")}</div>` : nothing}
       ${px !== undefined
         ? html`
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ width_px: px }}
               .schema=${this._widthPixelSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${(ev: CustomEvent) =>
                 apply((ev.detail.value as { width_px: number }).width_px)}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_nav_width_px_hint")}</div>
           `
         : nothing}
@@ -238,7 +238,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
     move: (from: number, to: number) => void,
   ) {
     const step = (delta: number) => (e: Event) => {
-      // Without this the click reaches the expansion panel underneath and
+      // Without this the click reaches the panel underneath and
       // folds it shut on every press.
       e.stopPropagation();
       e.preventDefault();
@@ -345,7 +345,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
     return [
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
-      { name: "color", selector: { text: {} } },
+      { name: "color", selector: { color: {} }, look: "color" },
       this._pathSelector(),
       { name: "tap_action", selector: { ui_action: {} } },
     ];
@@ -1089,7 +1089,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           ]
         : []),
     ];
-    return html`<ha-form
+    return html`<m3-form
       .hass=${this.hass}
       .data=${{
         enabled: on,
@@ -1128,7 +1128,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
         }
         this._emit(next);
       }}
-    ></ha-form>`;
+    ></m3-form>`;
   }
 
   private _rootChanged(ev: CustomEvent): void {
@@ -1313,7 +1313,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
     const source = this._badgeSource(item);
     const hasSubmenu = (item.submenu ?? []).length > 0;
     return html`
-      <ha-expansion-panel outlined .header=${this._itemLabel(item, index)}>
+      <m3-panel .header=${this._itemLabel(item, index)}>
         <!-- In the header, not in the body: reordering four entries should not
              mean opening four panels, scrolling to the bottom of each and
              closing it again. Clicks are stopped so an arrow does not also
@@ -1326,7 +1326,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           )}
         </div>
         <div class="panel-content">
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${item}
             .schema=${this._itemSchema()}
@@ -1334,7 +1334,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
             .computeHelper=${this._computeHelper}
             @value-changed=${(ev: CustomEvent) =>
               this._patchItem(index, ev.detail.value as Partial<NavItemConfig>)}
-          ></ha-form>
+          ></m3-form>
           <div class="hint">${this._t("editor_nav_item_path_hint")}</div>
           ${colorRow(this._t("editor_mode_color"), item.color, (v) =>
             this._colorChanged(index, v),
@@ -1342,7 +1342,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
 
           <div class="block">
             <div class="block-title">${this._t("editor_nav_badge")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ badge_source: source }}
               .schema=${this._badgeSourceSchema()}
@@ -1352,24 +1352,24 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                   index,
                   (ev.detail.value as { badge_source: string }).badge_source,
                 )}
-            ></ha-form>
+            ></m3-form>
             ${source !== "none"
               ? html`
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${item.badge ?? {}}
                     .schema=${this._badgeFieldSchema(source)}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${(ev: CustomEvent) => this._badgeChanged(index, ev)}
-                  ></ha-form>
-                  <ha-form
+                  ></m3-form>
+                  <m3-form
                     .hass=${this.hass}
                     .data=${{ badge_style: item.badge_style ?? "count" }}
                     .schema=${this._badgeStyleSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${(ev: CustomEvent) =>
                       this._patchItem(index, ev.detail.value as Partial<NavItemConfig>)}
-                  ></ha-form>
+                  ></m3-form>
                   <div class="hint">${this._t("editor_nav_badge_hint")}</div>
                 `
               : nothing}
@@ -1381,14 +1381,14 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
             ${(item.submenu ?? []).map(
               (entry, entryIndex) => html`
                 <div class="block">
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${entry}
                     .schema=${this._submenuSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${(ev: CustomEvent) =>
                       this._submenuEntryChanged(index, entryIndex, ev)}
-                  ></ha-form>
+                  ></m3-form>
                   <ha-button
                     class="remove"
                     @click=${() => this._removeSubmenuEntry(index, entryIndex)}
@@ -1402,50 +1402,50 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
             >
           </div>
 
-          <ha-expansion-panel outlined .header=${this._t("editor_nav_advanced")}>
+          <m3-panel .header=${this._t("editor_nav_advanced")}>
             <div class="panel-content">
               <div class="hint">${this._t("editor_nav_actions")}</div>
-              <ha-form
+              <m3-form
                 .hass=${this.hass}
                 .data=${item}
                 .schema=${this._itemActionSchema()}
                 .computeLabel=${this._computeLabel}
                 @value-changed=${(ev: CustomEvent) =>
                   this._patchItem(index, ev.detail.value as Partial<NavItemConfig>)}
-              ></ha-form>
+              ></m3-form>
               <div class="hint">
                 ${hasSubmenu
                   ? this._t("editor_nav_action_hint_submenu")
                   : this._t("editor_nav_action_hint")}
               </div>
-              <ha-form
+              <m3-form
                 .hass=${this.hass}
                 .data=${item}
                 .schema=${this._itemAdvancedSchema()}
                 .computeLabel=${this._itemHiddenLabel}
                 @value-changed=${(ev: CustomEvent) =>
                   this._patchItem(index, ev.detail.value as Partial<NavItemConfig>)}
-              ></ha-form>
+              ></m3-form>
               <div class="hint">${this._t("editor_nav_template_hint")}</div>
               ${source !== "none"
                 ? html`
-                    <ha-form
+                    <m3-form
                       .hass=${this.hass}
                       .data=${item.badge ?? {}}
                       .schema=${this._badgeAdvancedSchema()}
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._badgeChanged(index, ev)}
-                    ></ha-form>
+                    ></m3-form>
                   `
                 : nothing}
             </div>
-          </ha-expansion-panel>
+          </m3-panel>
 
           <ha-button class="remove" @click=${() => this._removeItem(index)}
             >${this._t("editor_nav_remove_item")}</ha-button
           >
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -1454,20 +1454,20 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
     const cfg = this._config;
 
     return html`
-      <div class="editor">
+      <m3-frame>
         <div class="hint intro">${this._t("editor_nav_intro")}</div>
-        <ha-form
+        <m3-form
           .hass=${this.hass}
           .data=${{ config_from: cfg.config_from ?? "" }}
           .schema=${[{ name: "config_from", selector: { text: {} } }]}
           .computeLabel=${this._computeLabel}
           @value-changed=${this._rootChanged}
-        ></ha-form>
+        ></m3-form>
         <div class="hint">${this._t("editor_nav_config_from_hint")}</div>
-        <ha-expansion-panel outlined .header=${this._t("editor_nav_layout")} expanded>
+        <m3-panel .header=${this._t("editor_nav_layout")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:dock-bottom"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 style: cfg.style ?? "footer",
@@ -1477,7 +1477,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               .schema=${this._layoutSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._rootChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_nav_style_hint")}</div>
             ${this._usesSplitLayouts
               ? nothing
@@ -1488,19 +1488,19 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                   this._emit(next);
                 })}
 
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ split: this._usesSplitLayouts }}
               .schema=${this._splitToggleSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${(ev: CustomEvent) =>
                 this._splitToggled((ev.detail.value as { split: boolean }).split === true)}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_nav_different_widths_hint")}</div>
 
             ${this._usesSplitLayouts
               ? html`
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${{ breakpoint: cfg.breakpoint ?? NAV_DEFAULT_BREAKPOINT }}
                     .schema=${[
@@ -1513,19 +1513,19 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                     ]}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${this._rootChanged}
-                  ></ha-form>
+                  ></m3-form>
                   <div class="hint">${this._t("editor_nav_breakpoint_hint")}</div>
 
                   <div class="block">
                     <div class="block-title">${this._t("editor_nav_desktop")}</div>
-                    <ha-form
+                    <m3-form
                       .hass=${this.hass}
                       .data=${cfg.desktop ?? {}}
                       .schema=${this._perWidthSchema(false)}
                       .computeLabel=${this._layoutHiddenLabel}
                       @value-changed=${(ev: CustomEvent) =>
                         this._perWidthChanged("desktop", ev)}
-                    ></ha-form>
+                    ></m3-form>
                     ${this._renderWidth(
                       cfg.desktop?.max_width,
                       (v) => this._perWidthWidth("desktop", v),
@@ -1535,14 +1535,14 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
 
                   <div class="block">
                     <div class="block-title">${this._t("editor_nav_mobile")}</div>
-                    <ha-form
+                    <m3-form
                       .hass=${this.hass}
                       .data=${cfg.mobile ?? {}}
                       .schema=${this._perWidthSchema(false)}
                       .computeLabel=${this._layoutHiddenLabel}
                       @value-changed=${(ev: CustomEvent) =>
                         this._perWidthChanged("mobile", ev)}
-                    ></ha-form>
+                    ></m3-form>
                     ${this._renderWidth(
                       cfg.mobile?.max_width,
                       (v) => this._perWidthWidth("mobile", v),
@@ -1552,9 +1552,9 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                 `
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_nav_items")} expanded>
+        <m3-panel .header=${this._t("editor_nav_items")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:format-list-bulleted"></ha-icon>
           <div class="panel-content">
             ${this._items.length
@@ -1572,7 +1572,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               ? html`
               <div class="block">
                 <div class="block-title">${this._t("editor_nav_action_button")}</div>
-                <ha-form
+                <m3-form
                   .hass=${this.hass}
                   .data=${{ action_button_on: this._hasActionButton }}
                   .schema=${[{ name: "action_button_on", selector: { boolean: {} } }]}
@@ -1582,14 +1582,14 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                       (ev.detail.value as { action_button_on: boolean })
                         .action_button_on === true,
                     )}
-                ></ha-form>
+                ></m3-form>
                 ${this._hasActionButton
-                  ? html`<ha-form
+                  ? html`<m3-form
                   .hass=${this.hass}
                   .data=${{ ...cfg.action_button, shape: cfg.action_button?.shape ?? "round" }}
                   .schema=${[
                     { name: "icon", selector: { icon: {} } },
-                    { name: "color", selector: { text: {} } },
+                    { name: "color", selector: { color: {} }, look: "color" },
                     {
                       name: "shape",
                       selector: {
@@ -1619,7 +1619,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                     }
                     this._emit(next);
                   }}
-                      ></ha-form>`
+                      ></m3-form>`
                   : nothing}
                 <div class="hint">${this._t("editor_nav_action_button_hint")}</div>
   
@@ -1640,14 +1640,14 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                             )}
                           </span>
                         </div>
-                        <ha-form
+                        <m3-form
                           .hass=${this.hass}
                           .data=${entry}
                           .schema=${this._actionMenuSchema()}
                           .computeLabel=${this._computeLabel}
                           @value-changed=${(ev: CustomEvent) =>
                             this._actionMenuChanged(index, ev)}
-                        ></ha-form>
+                        ></m3-form>
                         <ha-button
                           class="remove"
                           @click=${() =>
@@ -1668,14 +1668,14 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                 `
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${this._usesSheet
           ? html`
-              <ha-expansion-panel outlined .header=${this._t("editor_nav_sheet")}>
+              <m3-panel .header=${this._t("editor_nav_sheet")}>
                 <ha-icon slot="leading-icon" icon="mdi:dock-window"></ha-icon>
                 <div class="panel-content">
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${{
                       sheet_title: cfg.sheet_title ?? "",
@@ -1689,36 +1689,36 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                     .schema=${this._sheetSchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${this._rootChanged}
-                  ></ha-form>
+                  ></m3-form>
 
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${{ snap_half: (cfg.snap_points?.length ?? 0) > 2 }}
                     .schema=${[{ name: "snap_half", selector: { boolean: {} } }]}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${this._snapHalfChanged}
-                  ></ha-form>
+                  ></m3-form>
 
                   <div class="block">
                     <div class="hint">${this._t("editor_nav_sheet_action_icon")}</div>
-                    <ha-form
+                    <m3-form
                       .hass=${this.hass}
                       .data=${cfg.sheet_action ?? {}}
                       .schema=${this._sheetActionSchema()}
                       .computeLabel=${this._computeLabel}
                       @value-changed=${this._sheetActionChanged}
-                    ></ha-form>
+                    ></m3-form>
                   </div>
 
                   <div class="block">
                     <div class="block-title">${this._t("editor_nav_sheet_items")}</div>
-                    <ha-form
+                    <m3-form
                       .hass=${this.hass}
                       .data=${{ sheet_item_style: cfg.sheet_item_style ?? "grid" }}
                       .schema=${this._sheetStyleSchema()}
                       .computeLabel=${this._computeLabel}
                       @value-changed=${this._rootChanged}
-                    ></ha-form>
+                    ></m3-form>
                     <div class="hint">${this._t("editor_nav_sheet_style_hint")}</div>
                     ${this._sheetItems.map(
                       (item, index) => html`
@@ -1735,7 +1735,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                               )}
                             </span>
                           </div>
-                          <ha-form
+                          <m3-form
                             .hass=${this.hass}
                             .data=${item}
                             .schema=${this._sheetItemSchema(
@@ -1744,7 +1744,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                             .computeLabel=${this._computeLabel}
                             @value-changed=${(ev: CustomEvent) =>
                               this._sheetItemChanged(index, ev)}
-                          ></ha-form>
+                          ></m3-form>
                           <ha-button
                             class="remove"
                             @click=${() =>
@@ -1768,16 +1768,16 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
 
                   <div class="hint">${this._t("editor_nav_sheet_cards_hint")}</div>
                 </div>
-              </ha-expansion-panel>
+              </m3-panel>
             `
           : nothing}
 
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config!, onValueChanged: this._rootChanged.bind(this) })}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_nav_appearance")}>
+        <m3-panel .header=${this._t("editor_nav_appearance")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 label_visibility: cfg.label_visibility ?? "always",
@@ -1792,7 +1792,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               .schema=${this._appearanceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._rootChanged}
-            ></ha-form>
+            ></m3-form>
             ${renderDetailModeField({
               hass: this.hass,
               language: this._language,
@@ -1806,9 +1806,9 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
             )}
 
 
-            <ha-expansion-panel outlined .header=${this._t("editor_nav_advanced")}>
+            <m3-panel .header=${this._t("editor_nav_advanced")}>
               <div class="panel-content">
-                <ha-form
+                <m3-form
                   .hass=${this.hass}
                   .data=${{
                     icon_size: cfg.icon_size ?? 22,
@@ -1829,16 +1829,16 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                   .computeLabel=${this._computeLabel}
                   .computeHelper=${this._computeHelper}
                   @value-changed=${this._rootChanged}
-                ></ha-form>
+                ></m3-form>
               </div>
-            </ha-expansion-panel>
+            </m3-panel>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_nav_behavior")}>
+        <m3-panel .header=${this._t("editor_nav_behavior")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 haptics: cfg.haptics ?? true,
@@ -1856,79 +1856,48 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._rootChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_nav_section_media")}>
+        <m3-panel .header=${this._t("editor_nav_section_media")}>
           <ha-icon slot="leading-icon" icon="mdi:music-box-outline"></ha-icon>
           <div class="panel-content">
             ${this._renderMediaBarForm(cfg)}
             <div class="hint">${this._t("editor_nav_media_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_nav_visibility")}>
+        <m3-panel .header=${this._t("editor_nav_visibility")}>
           <ha-icon slot="leading-icon" icon="mdi:eye-off-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ hidden: cfg.hidden ?? "" }}
               .schema=${this._visibilitySchema()}
               .computeLabel=${this._hiddenLabel}
               @value-changed=${this._rootChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_nav_visibility_hint")}</div>
           </div>
-        </ha-expansion-panel>
-      </div>
+        </m3-panel>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     css`
-      .block {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 12px;
-        border: 1px dashed rgba(127, 127, 127, 0.4);
-        border-radius: 12px;
-      }
 
       .intro {
         margin: 0 4px 4px;
       }
 
-      .block-title {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--primary-text-color);
-        opacity: 0.85;
-      }
-
       .reorder {
         display: flex;
         align-items: center;
-        --mdc-icon-button-size: 36px;
+        --mdc-icon-button-size: 40px; --ha-icon-button-size: 40px;
         --mdc-icon-size: 20px;
-      }
-
-      .tile-head {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .tile-name {
-        flex: 1;
-        min-width: 0;
-        font-size: 13px;
-        font-weight: 600;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
       }
     `,
   ];

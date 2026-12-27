@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   AvailabilityFilterConfig,
@@ -306,11 +306,11 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
   private _renderNotify() {
     const c = this._config!;
     return html`
-      <ha-expansion-panel outlined .header=${this._t("editor_avail_notify")}>
+      <m3-panel .header=${this._t("editor_avail_notify")}>
         <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
         <div class="panel-content">
           <div class="hint">${this._t("editor_avail_notify_hint")}</div>
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{
               notify_minutes: c.notify_minutes ?? DEFAULT_AVAILABILITY_NOTIFY_MINUTES,
@@ -322,7 +322,7 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
             .schema=${this._notifySchema()}
             .computeLabel=${this._computeLabel}
             @value-changed=${(e: CustomEvent) => this._valueChanged(e)}
-          ></ha-form>
+          ></m3-form>
           <div class="hint">${notifyTokenHint(this._language, ["geraet", "minuten"])}</div>
           ${renderNotifyControls({
             hass: this.hass,
@@ -338,7 +338,7 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
             onSetup: () => void this._setupNotify(),
           })}
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -374,19 +374,19 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
 
   private _panel(header: TranslationKey, icon: string, data: unknown, schema: SchemaEntry[], onChange: (ev: CustomEvent) => void, expanded = false, hint?: string) {
     return html`
-      <ha-expansion-panel outlined .header=${this._t(header)} ?expanded=${expanded}>
+      <m3-panel .header=${this._t(header)} ?expanded=${expanded}>
         <ha-icon slot="leading-icon" icon=${icon}></ha-icon>
         <div class="panel-content">
           ${hint ? html`<div class="hint">${hint}</div>` : nothing}
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${data}
             .schema=${schema}
             .computeLabel=${this._computeLabel}
             @value-changed=${onChange}
-          ></ha-form>
+          ></m3-form>
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -414,7 +414,7 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
     const stale = { stale_hours: c.stale_hours ?? 0, stale_integrations: c.stale_integrations ?? [] };
     const display = { show_filters: c.show_filters !== false, max_items: c.max_items ?? DEFAULT_AVAILABILITY_MAX_ITEMS };
     return html`
-      <div class="card-config">
+      <m3-frame>
         ${this._panel("editor_avail_general", "mdi:wifi-off", general, this._generalSchema(), (e) => this._valueChanged(e), true)}
         ${this._panel("editor_avail_scope", "mdi:filter-variant", scope, this._scopeSchema(), (e) => this._scopeChanged(e))}
         ${this._panel("editor_avail_stale", "mdi:clock-alert-outline", stale, this._staleSchema(), (e) => this._valueChanged(e), false, this._t("editor_avail_stale_hint"))}
@@ -434,11 +434,11 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
-  static styles = [editorStyles, notifyStyles, css``];
+  static styles = [editorStyles, notifyStyles];
 }
 
 declare global {

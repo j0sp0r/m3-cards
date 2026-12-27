@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3OpeningsCardConfig, OpeningsEntityConfig } from "./types";
 import {
@@ -277,14 +277,14 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
   // ---- render ---------------------------------------------------------------
 
   private _form(data: Record<string, unknown>, schema: SchemaEntry[]) {
-    return html`<ha-form
+    return html`<m3-form
       .hass=${this.hass}
       .data=${data}
       .schema=${schema}
       .computeLabel=${this._computeLabel}
       .computeHelper=${this._computeHelper}
       @value-changed=${this._valueChanged}
-    ></ha-form>`;
+    ></m3-form>`;
   }
 
   protected render() {
@@ -293,8 +293,8 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
     const auto = this._auto;
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_openings_section_sensors")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_openings_section_sensors")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:window-closed-variant"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -324,13 +324,13 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
             ${this._entries.map(
               (entry, index) => html`
                 <div class="entry-row">
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${entry}
                     .schema=${this._entrySchema()}
                     .computeLabel=${this._computeLabel}
                     @value-changed=${(ev: CustomEvent) => this._entryChanged(index, ev)}
-                  ></ha-form>
+                  ></m3-form>
                   <button class="remove-btn" aria-label=${this._t("editor_openings_remove")} @click=${() => this._removeEntry(index)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
@@ -341,9 +341,9 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
               <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_openings_add")}
             </button>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_supply_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -363,9 +363,9 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
               ],
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_openings_section_warning")}>
+        <m3-panel .header=${this._t("editor_openings_section_warning")}>
           <ha-icon slot="leading-icon" icon="mdi:thermometer-alert"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -381,17 +381,17 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
               ],
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_behavior")}>
+        <m3-panel .header=${this._t("editor_behavior")}>
           <ha-icon slot="leading-icon" icon="mdi:tune"></ha-icon>
           <div class="panel-content">
             ${this._form({ tap_action: cfg.tap_action }, [{ name: "tap_action", selector: { ui_action: {} } }])}
             <div class="hint">${this._t("editor_openings_tap_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(`${this._t("editor_openings_color_open")} (${OPENINGS_COLOR_OPEN})`, cfg.color_open, (v) => this._colorChanged("color_open", v))}
@@ -401,9 +401,9 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
             ${this._form({ animation: cfg.animation ?? "auto" }, [
@@ -423,7 +423,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
             ])}
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -438,65 +438,12 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .sub-heading {
-        margin-top: 8px;
-        font-size: 14px;
-        font-weight: 600;
-      }
-      .entry-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .entry-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-      .remove-btn {
-        flex-shrink: 0;
-        width: 40px;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
-      }
-      .link-btn {
-        border: none;
-        background: none;
-        padding: 0 0 0 4px;
-        color: var(--primary-color);
-        font: inherit;
-        cursor: pointer;
-        text-decoration: underline;
-      }
-    `,
   ];
 }
 

@@ -3,9 +3,9 @@ import { customElement, property, state } from "lit/decorators.js";
 import { RADIUS_PRESETS, THEME_COLOR_TOKENS } from "../const";
 import { localize, type TranslationKey } from "../localize";
 import type { HomeAssistant } from "../types";
-import { stateKeyLabel } from "./chip-buttons-editor";
-import { isChanged, matches, splitLabel, type FormData, type FormField } from "./form-logic";
-import { dressHaField } from "./ha-field-dress";
+import { stateKeyLabel } from "./state-labels";
+import { around, flatten, isChanged, matches, splitLabel, type FormData, type FormField, type FormFrame, type FormStats } from "./form-logic";
+import { dressHaField, dressHaPopups } from "./ha-field-dress";
 import { ICON_SHAPES, iconShapeCss, type IconShape } from "./icon-shape";
 import { SPRINGS, springDurationMs, springLinear, type SpringToken } from "./motion";
 
@@ -25,16 +25,24 @@ interface SelectorOptions {
   step?: number;
   unit_of_measurement?: string;
   multiple?: boolean;
+  reorder?: boolean;
   multiline?: boolean;
   custom_value?: boolean;
   type?: string;
   options?: (string | { value: string; label: string })[];
+  /** Text: tell the change when the field is left, not on every key. */
+  lazy?: boolean;
+  placeholder?: string;
+  /** Corners: other sizes than the usual three. */
+  presets?: Record<string, number>;
   /** Colours: the strength while nothing is set, and the colour then shown. */
   opacity?: number;
   css?: string;
 }
 
 const SWATCHES = ["primary", "red", "orange", "amber", "green", "teal", "blue", "indigo", "purple", "pink", "grey"] as const;
+/** One value picked from a list: Home Assistant draws these as one field, which becomes a row. */
+const ROWS = new Set(["entity", "icon", "ui_action", "area", "floor", "label", "device", "select", "attribute", "ui_color"]);
 const CORNERS = ["top_left", "top_right", "bottom_right", "bottom_left"] as const;
 
 const colorCss = (value: string | undefined): string | undefined => (value ? (THEME_COLOR_TOKENS[value] ?? value) : undefined);
@@ -69,9 +77,10 @@ export class M3Form extends LitElement {
   @state() private _state?: string;
   private readonly _uid = `f${++uid}`;
   private _dressTimer?: number;
+  private _frame?: FormFrame;
 
   private get _language(): string {
-    return this.hass?.locale?.language ?? this.hass?.language ?? "en";
+    return this.hass?.locale?.language ?? this.hass?.language ?? this._frame?.language ?? (document.documentElement.lang || "en");
   }
 
   private _t(key: TranslationKey): string {
@@ -87,13 +96,24 @@ export class M3Form extends LitElement {
     this._open = { ...this._open, [key]: !this._open[key] };
   }
 
+  public connectedCallback(): void {
+    super.connectedCallback();
+    this._frame = around<FormFrame>(this, "m3-frame");
+    this._frame?.add(this);
+    if (this.hasUpdated) this.requestUpdate();
+  }
+
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._frame?.drop(this);
+    this._frame = undefined;
     window.clearTimeout(this._dressTimer);
   }
 
   protected updated(): void {
+    this.toggleAttribute("empty", !this.renderRoot.querySelector(".seg"));
     this._dress(0);
+    this._frame?.touch();
   }
 
   /** HA loads a picker when it is first shown, so its field may be a moment late. */
@@ -106,25 +126,60 @@ export class M3Form extends LitElement {
       box.classList.toggle("dressed", done);
       if (!done) waiting = true;
     }
+    for (const selector of this.renderRoot.querySelectorAll<HTMLElement>(".ha:not([data-row]) > ha-selector")) dressHaPopups(selector);
     if (waiting && tries < 40) this._dressTimer = window.setTimeout(() => this._dress(tries + 1), tries < 10 ? 50 : 200);
   }
 
   private _full(field: FormField): FormField {
+    // An entity is what the card is about, not a setting that was changed.
+    const known = "default" in field || field.name === "entity" ? undefined : this._frame?.defaultOf(field.name);
     return {
       ...field,
+      ...(known ? { default: known.value } : {}),
       label: field.label ?? this.computeLabel?.(field) ?? field.name,
       helper: field.helper ?? this.computeHelper?.(field) ?? "",
     };
   }
 
+  /** For the frame: also while the panel around the form is closed and nothing is drawn. */
+  public stats(query: string, changedOnly: boolean): FormStats {
+    const fields = flatten(this.schema).map((f) => this._full(f));
+    const live = fields.filter((f) => f.active !== false);
+    const changed = live.filter((f) => isChanged(f, this.data));
+    return {
+      changed: changed.length,
+      titles: live.map((f) => splitLabel(f.label ?? "")[0]),
+      hit: query ? fields.some((f) => matches(f, query)) : changedOnly ? changed.length > 0 : true,
+    };
+  }
+
+  /** The panels around the form: closed, there is nothing to draw; found by its name, it shows everything. */
+  private _around(): { closed: boolean; whole: boolean } {
+    let closed = false;
+    let whole = false;
+    let panel = around<HTMLElement & { shown: boolean; whole: boolean }>(this, "m3-panel");
+    while (panel && this._frame?.contains(panel)) {
+      closed ||= !panel.shown;
+      whole ||= panel.whole;
+      panel = around(panel, "m3-panel");
+    }
+    return { closed, whole };
+  }
+
+  private _words = "";
+
   protected render() {
-    const query = this.query.trim();
+    const { closed, whole } = this._around();
+    if (closed) return nothing;
+    const query = whole ? "" : (this.query || this._frame?.query || "").trim();
+    const changedOnly = !query && !whole && (this.changedOnly || !!this._frame?.changedOnly);
+    this._words = query;
     const groups: FormField[][] = [];
-    for (const raw of this.schema) {
+    for (const raw of flatten(this.schema)) {
       const field = this._full(raw);
       const idle = field.active === false;
       if (query ? !matches(field, query) : idle) continue;
-      if (this.changedOnly && !isChanged(field, this.data)) continue;
+      if (changedOnly && !isChanged(field, this.data)) continue;
       const last = groups[groups.length - 1];
       if (field.child && last) last.push(field);
       else groups.push([field]);
@@ -141,7 +196,7 @@ export class M3Form extends LitElement {
   }
 
   private _mark(text: string): TemplateResult | string {
-    const word = this.query.trim().split(/\s+/)[0];
+    const word = this._words.split(/\s+/)[0];
     const at = word ? text.toLowerCase().indexOf(word.toLowerCase()) : -1;
     if (at < 0) return text;
     return html`${text.slice(0, at)}<mark>${text.slice(at, at + word.length)}</mark>${text.slice(at + word.length)}`;
@@ -184,7 +239,7 @@ export class M3Form extends LitElement {
         ${reset && isChanged(field, this.data)
           ? this._restore(`${title}: ${this._t("editor_form_reset")}`, () => {
               this._custom = { ...this._custom, [field.name]: false };
-              this._emit({ [field.name]: undefined });
+              this._emit({ [field.name]: field.default });
             })
           : nothing}
       </div>
@@ -218,43 +273,97 @@ export class M3Form extends LitElement {
       const choices = options.options!.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
       return html`${this._head(field)}${this._choice(field, choices, value)}`;
     }
-    if (type === "number" && options.mode !== "slider") {
+    if (type === "select" && options.multiple && !options.custom_value && !options.reorder && (options.options?.length ?? 99) <= 12) {
+      return html`${this._head(field)}${this._several(field, options, Array.isArray(value) ? value : [])}`;
+    }
+    const slides = type === "number" && options.min !== undefined && options.max !== undefined && (options.mode ?? "slider") === "slider";
+    if (slides) {
+      return html`${this._head(field)}${this._slider(field.label ?? "", Number(value ?? options.min), options, (x) => this._emit({ [field.name]: x }))}`;
+    }
+    if (type === "number") {
       return html`${this._head(field)}${this._number(field.label ?? "", this.data[field.name] as number | undefined, options, (x) => this._emit({ [field.name]: x }))}`;
     }
-    if (type === "text" && !options.multiline && !options.multiple && (options.type ?? "text") === "text") {
+    if (type === "text" && !options.multiple && ["text", "number"].includes(options.type ?? "text")) {
+      const write = (e: Event) => this._emit({ [field.name]: (e.target as HTMLInputElement).value || undefined });
+      if (options.multiline) {
+        return html`${this._head(field, false)}<textarea
+            class="txtf"
+            rows="3"
+            aria-labelledby=${`${this._uid}-${field.name}`}
+            .value=${String(this.data[field.name] ?? "")}
+            @input=${write}
+          ></textarea>`;
+      }
       return html`${this._head(field, false)}<input
           class="txtf"
           type="text"
+          inputmode=${options.type === "number" ? "decimal" : "text"}
+          placeholder=${options.placeholder ?? ""}
           aria-labelledby=${`${this._uid}-${field.name}`}
           .value=${String(this.data[field.name] ?? "")}
-          @input=${(e: Event) => this._emit({ [field.name]: (e.target as HTMLInputElement).value })}
+          @input=${options.lazy ? nothing : write}
+          @change=${options.lazy ? write : nothing}
         />`;
     }
     return this._homeAssistant(field, type, options, value);
   }
 
   private _homeAssistant(field: FormField, type: string, options: SelectorOptions, value: unknown): TemplateResult {
-    const row = !options.multiple && ["entity", "icon", "ui_action", "area", "device"].includes(type);
+    const row = !options.multiple && ROWS.has(type);
     // In one piece: a second line here belongs to the value.
     const title = field.label ?? "";
-    const picture = row && type !== "ui_action" && !!value;
+    const picture = row && !["ui_action", "select", "attribute"].includes(type) && !!value;
     const placeholder = type === "entity" ? this._t("editor_form_none_set") : this._t("editor_form_auto");
-    return html`<div class="ha ${picture ? "pic" : ""}" ?data-row=${row}>
-      ${row
-        ? html`<div class="own" aria-hidden="true"><b>${this._dot(field)}${this._mark(title)}</b>${value ? nothing : html`<small>${placeholder}</small>`}</div>`
-        : nothing}
+    // Several values, a time, a template: under a title like every other field.
+    if (!row) {
+      return html`${this._head(field)}
+        <div class="ha">
+          <ha-selector
+            .hass=${this.hass}
+            .selector=${field.selector}
+            .value=${value}
+            .required=${false}
+            aria-label=${title}
+            @value-changed=${(e: CustomEvent) => {
+              e.stopPropagation();
+              this._emit({ [field.name]: e.detail.value });
+            }}
+          ></ha-selector>
+        </div>`;
+    }
+    return html`<div class="ha ${picture ? "pic" : ""}" data-row>
+      <div class="own" aria-hidden="true">
+        <b>${this._dot(field)}${this._mark(title)}</b>${value || type === "ui_action" ? nothing : html`<small>${placeholder}</small>`}
+      </div>
       <ha-selector
         .hass=${this.hass}
         .selector=${field.selector}
         .value=${value}
         .label=${title}
-        .required=${false}
+        .required=${type === "select"}
         @value-changed=${(e: CustomEvent) => {
           e.stopPropagation();
           this._emit({ [field.name]: e.detail.value });
         }}
       ></ha-selector>
       ${field.helper ? html`<div class="help">${field.helper}</div>` : nothing}
+    </div>`;
+  }
+
+  /** Several of a few: chips to switch on and off, in the order they were picked. */
+  private _several(field: FormField, options: SelectorOptions, value: string[]): TemplateResult {
+    const choices = options.options!.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
+    return html`<div class="chips" role="group" aria-labelledby=${`${this._uid}-${field.name}`}>
+      ${choices.map((o) => {
+        const on = value.includes(o.value);
+        return html`<label class="opt"
+          ><input
+            type="checkbox"
+            .checked=${on}
+            @change=${() => this._emit({ [field.name]: on ? value.filter((v) => v !== o.value) : [...value, o.value] })}
+          /><span class="face">${on ? html`<ha-icon icon="mdi:check"></ha-icon>` : nothing}${this._mark(o.label)}</span></label
+        >`;
+      })}
     </div>`;
   }
 
@@ -294,7 +403,7 @@ export class M3Form extends LitElement {
   }
 
   private _number(label: string, value: number | undefined, o: SelectorOptions, set: (x: number | undefined) => void): TemplateResult {
-    const step = o.step ?? 1;
+    const step = Number(o.step) || 1;
     const clamp = (x: number) => Math.max(o.min ?? -Infinity, Math.min(o.max ?? Infinity, x));
     // Without a value the first step starts at the least one that makes sense.
     const go = (by: number) => set(value === undefined ? clamp(o.min ?? 0) : clamp(Math.round((value + by) * 1000) / 1000));
@@ -317,6 +426,23 @@ export class M3Form extends LitElement {
     </div>`;
   }
 
+  private _slider(label: string, value: number, o: SelectorOptions, set: (x: number) => void): TemplateResult {
+    const [min, max] = [o.min ?? 0, o.max ?? 100];
+    const unit = o.unit_of_measurement ? ` ${o.unit_of_measurement}` : "";
+    return html`<label class="rng"
+      ><input
+        type="range"
+        min=${min}
+        max=${max}
+        step=${o.step ?? 1}
+        aria-label=${label}
+        style=${`--p: ${((value - min) / (max - min || 1)) * 100}%`}
+        .value=${String(value)}
+        @input=${(e: Event) => set(Number((e.target as HTMLInputElement).value))}
+      /><b>${value}${unit}</b></label
+    >`;
+  }
+
   private _shape(field: FormField, value: IconShape | undefined): TemplateResult {
     const name = (s: IconShape | undefined) => this._t(s ? (`editor_icon_shape_${s}` as TranslationKey) : "editor_icon_shape_default");
     return html`${this._head(field)}
@@ -331,8 +457,8 @@ export class M3Form extends LitElement {
       </div>`;
   }
 
-  private _presets(px: number, key: string, label: string, set: (px: number) => void): TemplateResult {
-    const hit = Object.entries(RADIUS_PRESETS).find(([, v]) => v === px)?.[0];
+  private _presets(px: number, key: string, label: string, sizes: Record<string, number>, set: (px: number) => void): TemplateResult {
+    const hit = Object.entries(sizes).find(([, v]) => v === px)?.[0];
     const selected = this._custom[key] || !hit ? "custom" : hit;
     const names: Record<string, TranslationKey> = {
       eckig: "editor_radius_square",
@@ -341,7 +467,7 @@ export class M3Form extends LitElement {
       custom: "editor_form_own",
     };
     return html`<div class="joined tall" role="radiogroup" aria-label=${label}>
-        ${[...Object.keys(RADIUS_PRESETS), "custom"].map(
+        ${[...Object.keys(sizes), "custom"].map(
           (k) => html`<label class="opt">
             <input
               type="radio"
@@ -349,11 +475,11 @@ export class M3Form extends LitElement {
               .checked=${k === selected}
               @change=${() => {
                 this._custom = { ...this._custom, [key]: k === "custom" };
-                if (k !== "custom") set(RADIUS_PRESETS[k]);
+                if (k !== "custom") set(sizes[k]);
               }}
             />
             <span class="face"
-              ><i class="cor" style=${k === "custom" ? "border: none" : `border-top-left-radius: ${RADIUS_PRESETS[k] * 0.72}px`}
+              ><i class="cor" style=${k === "custom" ? "border: none" : `border-top-left-radius: ${Math.min(sizes[k], 28) * 0.72}px`}
                 >${k === "custom" ? html`<ha-icon icon="mdi:tune-variant"></ha-icon>` : nothing}</i
               ><span class="w">${this._t(names[k])}</span></span
             >
@@ -363,8 +489,12 @@ export class M3Form extends LitElement {
       ${selected === "custom" ? this._number(label, px, { min: 0, step: 1, unit_of_measurement: "px" }, (x) => set(x ?? 0)) : nothing}`;
   }
 
+  private _sizes(field: FormField): Record<string, number> {
+    return (field.selector[Object.keys(field.selector)[0]] as SelectorOptions | undefined)?.presets ?? RADIUS_PRESETS;
+  }
+
   private _radius(field: FormField, value: number): TemplateResult {
-    return html`${this._head(field)}${this._presets(value, field.name, field.label ?? "", (px) => this._emit({ [field.name]: px }))}`;
+    return html`${this._head(field)}${this._presets(value, field.name, field.label ?? "", this._sizes(field), (px) => this._emit({ [field.name]: px }))}`;
   }
 
   private _corners(field: FormField): TemplateResult {
@@ -383,7 +513,7 @@ export class M3Form extends LitElement {
                 >`,
               )}<em>${name(this._corner)}</em>
             </div>
-            ${this._presets(px(this._corner), this._corner, name(this._corner), (x) => this._emit({ corners: { ...corners, [this._corner]: x } }))}`
+            ${this._presets(px(this._corner), this._corner, name(this._corner), this._sizes(field), (x) => this._emit({ corners: { ...corners, [this._corner]: x } }))}`
         : nothing}`;
   }
 
@@ -501,6 +631,9 @@ export class M3Form extends LitElement {
 
   static styles = css`
     :host { display: flex; flex-direction: column; gap: 2px; font-size: 15px; color: var(--primary-text-color); }
+    :host([empty]) { display: none; }
+    :host([lead]) .seg:first-child { border-top-left-radius: 28px; border-top-right-radius: 28px; }
+    :host([lead]) .seg:last-child { border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
     ha-icon { --mdc-icon-size: 20px; }
     .seg { background: var(--m3e-seg); border-radius: var(--m3e-seg-radius, 8px); padding: 8px 16px; }
     .f + .f, .f + h4 { margin-top: 4px; }
@@ -618,7 +751,7 @@ export class M3Form extends LitElement {
     .owncol input[type="color"] { width: 56px; padding: 8px; cursor: pointer; }
     .owncol input[type="text"] { flex: 1; min-width: 0; padding: 0 14px; }
     .rng { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 13px; }
-    .rng b { width: 44px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .rng b { min-width: 44px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
     .rng input { flex: 1; min-width: 0; appearance: none; height: 48px; margin: 0; background: none; cursor: pointer; }
     .rng input::-webkit-slider-runnable-track { height: 16px; border-radius: 8px; background: linear-gradient(90deg, var(--primary-color) calc(var(--p) - 3px), transparent 0 calc(var(--p) + 3px), var(--m3e-field) 0); }
     .rng input::-webkit-slider-thumb { appearance: none; width: 4px; height: 36px; margin-top: -10px; border-radius: 2px; background: var(--primary-color); }
@@ -639,9 +772,13 @@ export class M3Form extends LitElement {
     .ha.pic > .own { inset-inline-start: 68px; }
     .own b { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .own small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--secondary-text-color); }
-    .ha:not(.dressed) { padding: 4px 16px; --ha-color-form-background: var(--m3e-field); --ha-border-radius-sm: 12px; }
+    .ha:not([data-row]) { margin: 0; padding: 4px 0 8px; }
+    .seg > .f:last-child > .ha:not([data-row]) { margin-bottom: 0; }
+    .ha[data-row]:not(.dressed) { padding: 4px 16px; }
+    .ha:not(.dressed) { --ha-color-form-background: var(--m3e-field); --ha-border-radius-sm: 12px; }
     .ha .help { padding: 0 16px 10px; }
     .txtf { display: block; box-sizing: border-box; width: 100%; height: 48px; margin-bottom: 8px; padding: 0 16px; border: none; border-radius: 16px; background: var(--m3e-field); color: inherit; font: inherit; font-size: 15px; }
+    textarea.txtf { height: auto; padding: 12px 16px; line-height: 1.4; resize: vertical; }
     .txtf:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 0; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   `;

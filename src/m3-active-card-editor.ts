@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { ActiveEntityConfig, HomeAssistant, LovelaceCardEditor, M3ActiveCardConfig } from "./types";
 import { ACTIVE_LONG_ON, DEFAULT_ACTIVE_DOMAINS, DEFAULT_ACTIVE_MAX_ITEMS, DEFAULT_ACTIVE_RADIUS } from "./const";
@@ -76,7 +76,7 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
   };
 
   private _form(schema: SchemaEntry[], data: Data, onChange: (value: Data) => void) {
-    return html`<ha-form
+    return html`<m3-form
       .hass=${this.hass}
       .data=${data}
       .schema=${schema}
@@ -85,7 +85,7 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
         ev.stopPropagation();
         onChange(ev.detail.value as Data);
       }}
-    ></ha-form>`;
+    ></m3-form>`;
   }
 
   private _select(name: string, options: [string, TranslationKey][]): SchemaEntry {
@@ -147,13 +147,13 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
     const measured = e.power_entity ?? (this.hass ? devicePowerSensor(this.hass, e.entity) : undefined);
     const title = e.name || (this.hass?.states[e.entity]?.attributes.friendly_name as string | undefined) || e.entity;
     const minutes = { number: { min: 0, max: 10080, step: 10, mode: "box", unit_of_measurement: "min" } };
-    return html`<ha-expansion-panel outlined .header=${title} .secondary=${kindOf(e.entity) === "switch" && !measured ? this._t("editor_active_no_meter") : ""}>
+    return html`<m3-panel .header=${title} .secondary=${kindOf(e.entity) === "switch" && !measured ? this._t("editor_active_no_meter") : ""}>
       <div class="panel">
         ${this._form(
           [
             { name: "name", selector: { text: {} } },
             { name: "icon", selector: { icon: {} } },
-            { name: "color", selector: { text: {} } },
+            { name: "color", selector: { color: {} }, look: "color" },
             this._watts(),
             { name: "in_use_entity", selector: { entity: {} } },
             this._actions(),
@@ -168,7 +168,7 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
         )}
         <p class="hint">${this._t("editor_active_in_use_hint")}</p>
       </div>
-    </ha-expansion-panel>`;
+    </m3-panel>`;
   }
 
   protected render() {
@@ -177,10 +177,10 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
     const entries = c.entities ?? [];
     const labels = asList(c.label);
     const panel = (key: TranslationKey, body: unknown, expanded = false) => html`
-      <ha-expansion-panel outlined .header=${this._t(key)} ?expanded=${expanded}><div class="panel">${body}</div></ha-expansion-panel>
+      <m3-panel .header=${this._t(key)} ?expanded=${expanded}><div class="panel">${body}</div></m3-panel>
     `;
     return html`
-      <div class="stack">
+      <m3-frame>
         ${panel(
           "editor_active_devices",
           html`
@@ -242,7 +242,7 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
             [
               { name: "name", selector: { text: {} } },
               { name: "icon", selector: { icon: {} } },
-              { name: "color", selector: { text: {} } },
+              { name: "color", selector: { color: {} }, look: "color" },
               this._select("view", [["tiles", "editor_active_view_tiles"], ["rooms", "editor_active_view_rooms"]]),
               { name: "columns", selector: { number: { min: 1, max: 3, step: 1, mode: "slider" } } },
               { name: "max_items", selector: { number: { min: 1, max: 40, step: 1, mode: "box" } } },
@@ -306,28 +306,12 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
           computeLabel: this._label,
           onValueChanged: (ev: CustomEvent) => this._emit({ ...this._config!, ...(ev.detail.value as Partial<M3ActiveCardConfig>) }),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .stack,
-      .panel {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-      .panel {
-        padding: 12px 0;
-      }
-      .hint {
-        font-size: 12px;
-        opacity: 0.7;
-        margin: 0;
-      }
-    `,
   ];
 }
 

@@ -136,7 +136,7 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
   ];
 
   return html`
-    <ha-form
+    <m3-form
       .hass=${p.hass}
       .data=${{ chip_style: p.style ?? "pill" }}
       .schema=${styleSchema}
@@ -145,9 +145,9 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
         const v = (ev.detail.value as { chip_style?: InfoChipStyle }).chip_style;
         p.onStyleChange(v === "pill" ? undefined : v);
       }}
-    ></ha-form>
+    ></m3-form>
     ${p.style === "tile" && p.onTileAppearanceChange
-      ? html`<ha-form
+      ? html`<m3-form
           .hass=${p.hass}
           .data=${{ tile_appearance: p.tileAppearance ?? "auto" }}
           .schema=${[
@@ -170,7 +170,7 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
             const v = (ev.detail.value as { tile_appearance?: string }).tile_appearance;
             p.onTileAppearanceChange!(v === "active" || v === "inactive" ? v : undefined);
           }}
-        ></ha-form>`
+        ></m3-form>`
       : nothing}
     <div class="hint">${p.t("editor_appliance_chips_hint")}</div>
     ${list.map((entry, index) => {
@@ -199,25 +199,25 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
               ><ha-icon icon="mdi:arrow-down"></ha-icon
             ></ha-icon-button>
           </div>
-          <ha-form
+          <m3-form
             .hass=${p.hass}
             .data=${data}
             .schema=${heading ? HEADING_SCHEMA : chipSchema(p)}
             .computeLabel=${(s: SchemaEntry) => chipLabel(s, p)}
             @value-changed=${(ev: CustomEvent) => patch(index, ev.detail.value as Record<string, unknown>)}
-          ></ha-form>
+          ></m3-form>
           ${heading
             ? nothing
             : colorRow(p.t("editor_mode_color"), entry.color, (v) => patch(index, { color: v }))}
           ${!heading && p.renderRules
             ? html`
-                <ha-expansion-panel outlined .header=${p.t("editor_appliance_chip_states")}>
+                <m3-panel .header=${p.t("editor_appliance_chip_states")}>
                   <div class="panel-content">
                     ${p.renderRules(entry.states ?? [], (rules) =>
                       patch(index, { states: rules.length ? rules : undefined }),
                     )}
                     ${entry.states?.length
-                      ? html`<ha-form
+                      ? html`<m3-form
                           .hass=${p.hass}
                           .data=${{ hide_unmatched: entry.hide_unmatched ?? false }}
                           .schema=${[{ name: "hide_unmatched", selector: { boolean: {} } }]}
@@ -227,10 +227,10 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
                             const on = (ev.detail.value as { hide_unmatched?: boolean }).hide_unmatched;
                             patch(index, { hide_unmatched: on || undefined });
                           }}
-                        ></ha-form>`
+                        ></m3-form>`
                       : nothing}
                   </div>
-                </ha-expansion-panel>
+                </m3-panel>
               `
             : nothing}
           <ha-button class="remove" @click=${() => set(list.filter((_, i) => i !== index))}

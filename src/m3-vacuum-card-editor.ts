@@ -491,71 +491,71 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
     };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_vacuum_device")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_vacuum_device")} expanded>
           <ha-icon slot="leading-icon" icon=${DEFAULT_VACUUM_ICON}></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${deviceData}
               .schema=${this._deviceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_vacuum_entity_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_vacuum_rooms")}>
+        <m3-panel .header=${this._t("editor_vacuum_rooms")}>
           <ha-icon slot="leading-icon" icon="mdi:floor-plan"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${roomsData}
               .schema=${this._roomsSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("vacuum_rooms_hint")}</div>
             ${cfg.entity && !supportsFeature(supported, "CLEAN_AREA")
               ? html`<div class="hint warn">${this._t("vacuum_rooms_none")}</div>`
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_vacuum_display")}>
+        <m3-panel .header=${this._t("editor_vacuum_display")}>
           <ha-icon slot="leading-icon" icon="mdi:map-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${displayData}
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_vacuum_map_zoom_hint")}</div>
             <div class="hint">${this._t("editor_vacuum_map_tap_action_hint")}</div>
             <div class="hint">${this._t("editor_vacuum_map_fit_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_vacuum_behavior")}>
+        <m3-panel .header=${this._t("editor_vacuum_behavior")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${behaviorData}
               .schema=${this._behaviorSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${cfg.start_button === "split" ? html`<div class="hint">${this._t("editor_vacuum_start_hint")}</div>` : nothing}
             <div class="hint">${this._t("editor_vacuum_optimistic_hint")}</div>
             <div class="hint">${this._t("editor_vacuum_collapse_blocks_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_vacuum_notify")}>
+        <m3-panel .header=${this._t("editor_vacuum_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             ${renderNotifyControls({
@@ -569,19 +569,19 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
               onToggle: (enabled) => void this._toggleNotify(enabled),
               onSetup: () => void this._setupNotify(),
             })}
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${notifyData}
               .schema=${this._notifySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_vacuum_notify_error_hint")}</div>
             <div class="hint">${notifyTokenHint(this._language, ["geraet", "fehler"])}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_search_accent_color"), cfg.accent_color, (v) =>
@@ -599,7 +599,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
               this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -614,7 +614,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 

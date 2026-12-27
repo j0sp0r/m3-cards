@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3PlantCardConfig, PlantAreaConfig, PlantEntryConfig } from "./types";
 import { DEFAULT_PLANT_OVERDUE_HOURS, DEFAULT_PLANT_RADIUS, DEFAULT_PLANT_THRESHOLD } from "./const";
@@ -409,17 +409,17 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
   private _renderNotify() {
     const c = this._config!;
     return html`
-      <ha-expansion-panel outlined .header=${this._t("editor_plant_notify")}>
+      <m3-panel .header=${this._t("editor_plant_notify")}>
         <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
         <div class="panel-content">
           <div class="hint">${this._t("editor_plant_notify_hint")}</div>
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{ notify_service: c.notify_service ?? [], notify_title: c.notify_title ?? "", notify_message: c.notify_message ?? "" }}
             .schema=${[notifyServiceSchema(this.hass), notifyTitleSchema(), notifyMessageSchema()]}
             .computeLabel=${this._computeLabel}
             @value-changed=${this._valueChanged}
-          ></ha-form>
+          ></m3-form>
           <div class="hint">${notifyTokenHint(this._language, ["pflanze", "feuchte", "min", "stunden"])}</div>
           ${renderNotifyControls({
             hass: this.hass,
@@ -438,7 +438,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
             onSetup: () => void this._setupNotify(),
           })}
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -446,11 +446,11 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
     if (!this.hass || !this._config) return nothing;
     const c = this._config;
     return html`
-      <div class="card-config">
-        <ha-expansion-panel outlined .header=${this._t("editor_plant_plants")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_plant_plants")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:sprout-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 auto_discover: c.auto_discover ?? false,
@@ -465,7 +465,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
               .schema=${this._sourceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t(c.auto_discover ? "editor_plant_list_hint_auto" : "editor_plant_list_hint")}</div>
             ${(c.plants ?? []).map(
               (p, i) => html`<div class="item">
@@ -475,22 +475,22 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
                     <ha-icon icon="mdi:delete-outline"></ha-icon>
                   </button>
                 </div>
-                <ha-form
+                <m3-form
                   .hass=${this.hass}
                   .data=${p}
                   .schema=${this._plantSchema()}
                   .computeLabel=${this._computeLabel}
                   @value-changed=${(e: CustomEvent) => this._plantChanged(i, e)}
-                ></ha-form>
+                ></m3-form>
               </div>`,
             )}
             <button class="add-btn" @click=${() => this._addPlant()}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_plant_add")}</button>
           </div>
-        </ha-expansion-panel>
-        <ha-expansion-panel outlined .header=${this._t("editor_plant_rules")}>
+        </m3-panel>
+        <m3-panel .header=${this._t("editor_plant_rules")}>
           <ha-icon slot="leading-icon" icon="mdi:water-percent"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 moisture_threshold: c.moisture_threshold ?? DEFAULT_PLANT_THRESHOLD,
@@ -501,13 +501,13 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
-        <ha-expansion-panel outlined .header=${this._t("editor_dt_display")}>
+        </m3-panel>
+        <m3-panel .header=${this._t("editor_dt_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 name: c.name ?? "",
@@ -526,10 +526,10 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
-        <ha-expansion-panel outlined .header=${this._t("editor_plant_areas")}>
+        </m3-panel>
+        <m3-panel .header=${this._t("editor_plant_areas")}>
           <ha-icon slot="leading-icon" icon="mdi:sprinkler-variant"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_plant_areas_hint")}</div>
@@ -541,7 +541,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
                     <ha-icon icon="mdi:delete-outline"></ha-icon>
                   </button>
                 </div>
-                <ha-form
+                <m3-form
                   .hass=${this.hass}
                   .data=${a}
                   .schema=${[
@@ -550,13 +550,13 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
                   ]}
                   .computeLabel=${this._computeLabel}
                   @value-changed=${(e: CustomEvent) => this._areaChanged(i, e)}
-                ></ha-form>
+                ></m3-form>
               </div>`,
             )}
             <button class="add-btn" @click=${() => this._addArea()}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_plant_add_area")}</button>
           </div>
-        </ha-expansion-panel>
-        <ha-expansion-panel outlined .header=${this._t("editor_sb_colors")}>
+        </m3-panel>
+        <m3-panel .header=${this._t("editor_sb_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_plant_ok_color"), c.ok_color, (v) => this._colorChanged("ok_color", v))}
@@ -567,7 +567,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
             ${colorRow(this._t("editor_progress_secondary_text_color"), c.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), c.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
         ${renderAppearanceSection({
           hass: this.hass,
@@ -583,59 +583,13 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
         ${this._renderNotify()}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     notifyStyles,
-    css`
-      .hint {
-        font-size: 13px;
-        color: var(--secondary-text-color);
-        margin: 4px 0 8px;
-      }
-      .item {
-        border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
-        border-radius: 12px;
-        padding: 8px 12px 12px;
-        margin-bottom: 10px;
-      }
-      .item-head {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        margin-bottom: 6px;
-      }
-      .item-title {
-        flex: 1;
-        font-weight: 600;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .icon-btn {
-        border: none;
-        background: none;
-        cursor: pointer;
-        color: var(--secondary-text-color);
-        padding: 4px;
-        border-radius: 50%;
-      }
-      .add-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        border: 1px solid var(--divider-color);
-        background: none;
-        color: var(--primary-color);
-        border-radius: 16px;
-        padding: 6px 14px;
-        font: inherit;
-        cursor: pointer;
-      }
-    `,
   ];
 }
 

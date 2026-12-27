@@ -1,4 +1,4 @@
-import { LitElement, html, css } from "lit";
+import { LitElement, html } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3SolarBatteryCardConfig } from "./types";
 import {
@@ -225,13 +225,13 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
       ${items.map(
         (item, i) => html`
           <div class="list-item">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${item}
               .schema=${this._listSchema(key)}
               .computeLabel=${labelFor}
               @value-changed=${(ev: CustomEvent) => this._itemChanged(key, i, ev)}
-            ></ha-form>
+            ></m3-form>
             <button class="remove" aria-label=${this._t("editor_sb_remove")} @click=${() => this._remove(key, i)}>
               <ha-icon icon="mdi:delete-outline"></ha-icon>
             </button>
@@ -283,21 +283,21 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
   // ---- render -----------------------------------------------------------------
 
   private _form(data: Record<string, unknown>, schema: SchemaEntry[], handler = this._valueChanged) {
-    return html`<ha-form
+    return html`<m3-form
       .hass=${this.hass}
       .data=${data}
       .schema=${schema}
       .computeLabel=${this._computeLabel}
       @value-changed=${handler.bind(this)}
-    ></ha-form>`;
+    ></m3-form>`;
   }
 
   protected render() {
     if (!this.hass || !this._config) return html``;
     const cfg = this._config;
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined expanded .header=${this._t("editor_sb_general")}>
+      <m3-frame>
+        <m3-panel expanded .header=${this._t("editor_sb_general")}>
           <ha-icon slot="leading-icon" icon="mdi:home-battery-outline"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -310,9 +310,9 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
               ],
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined expanded .header=${this._t("editor_sb_battery")}>
+        <m3-panel expanded .header=${this._t("editor_sb_battery")}>
           <ha-icon slot="leading-icon" icon="mdi:battery-70"></ha-icon>
           <div class="panel-content">
             ${this._form({ soc: cfg.soc ?? "", capacity_kwh: cfg.capacity_kwh }, [
@@ -335,9 +335,9 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
               this._sourceChanged,
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_sb_power")}>
+        <m3-panel .header=${this._t("editor_sb_power")}>
           <ha-icon slot="leading-icon" icon="mdi:flash-outline"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -363,9 +363,9 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
               ],
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_sb_inputs")}>
+        <m3-panel .header=${this._t("editor_sb_inputs")}>
           <ha-icon slot="leading-icon" icon="mdi:solar-panel"></ha-icon>
           <div class="panel-content">
             ${this._form({ hide_mppt_without_sun: cfg.hide_mppt_without_sun ?? false }, [
@@ -373,19 +373,19 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
             ])}
             ${this._renderList("mppt", "editor_sb_inputs_hint")}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_sb_extras")}>
+        <m3-panel .header=${this._t("editor_sb_extras")}>
           <ha-icon slot="leading-icon" icon="mdi:battery-plus-outline"></ha-icon>
           <div class="panel-content">${this._renderList("batteries", "editor_sb_extras_hint")}</div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_sb_chips")}>
+        <m3-panel .header=${this._t("editor_sb_chips")}>
           <ha-icon slot="leading-icon" icon="mdi:label-multiple-outline"></ha-icon>
           <div class="panel-content">${this._renderList("chips", "editor_sb_chips_hint")}</div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_sb_display")}>
+        <m3-panel .header=${this._t("editor_sb_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -443,9 +443,9 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
               ],
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_sb_colors")}>
+        <m3-panel .header=${this._t("editor_sb_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_sb_solar_color"), cfg.solar_color, (v) => this._colorChanged("solar_color", v))}
@@ -458,7 +458,7 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
 
@@ -475,56 +475,12 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .list-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 4px;
-        padding: 8px;
-        margin-top: 8px;
-        border-radius: 12px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), transparent);
-      }
-
-      .list-item ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-
-      .remove {
-        border: none;
-        background: none;
-        color: var(--primary-text-color);
-        width: 36px;
-        height: 36px;
-        border-radius: 18px;
-        cursor: pointer;
-        flex-shrink: 0;
-        --mdc-icon-size: 20px;
-      }
-
-      .add {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 10px;
-        height: 36px;
-        padding: 0 14px;
-        border: 1px solid var(--divider-color);
-        border-radius: 18px;
-        background: none;
-        color: var(--primary-color);
-        font: inherit;
-        cursor: pointer;
-        --mdc-icon-size: 18px;
-      }
-    `,
   ];
 }
 

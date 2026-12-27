@@ -260,14 +260,14 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
   // ---- render --------------------------------------------------------------------
 
   private _form(data: Record<string, unknown>, schema: SchemaEntry[], onChange: (ev: CustomEvent) => void = this._valueChanged) {
-    return html`<ha-form
+    return html`<m3-form
       .hass=${this.hass}
       .data=${data}
       .schema=${schema}
       .computeLabel=${this._computeLabel}
       .computeHelper=${this._computeHelper}
       @value-changed=${onChange.bind(this)}
-    ></ha-form>`;
+    ></m3-form>`;
   }
 
   private _renderRules(rules: StatusRule[], onChange: (rules: StatusRule[]) => void) {
@@ -284,7 +284,7 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
     return html`
       <div class="entry">
         <div class="entry-row">
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{ entity: entry.entity, name: entry.name ?? "", icon: entry.icon ?? "" }}
             .schema=${this._entrySchema()}
@@ -293,7 +293,7 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
               ev.stopPropagation();
               this._patchEntry(index, ev.detail.value as HistoryEntityConfig);
             }}
-          ></ha-form>
+          ></m3-form>
           <div class="entry-actions">
             <button class="icon-btn" aria-label=${this._t("editor_multigraph_move_up")} ?disabled=${index === 0} @click=${() => this._moveEntry(index, -1)}>
               <ha-icon icon="mdi:arrow-up"></ha-icon>
@@ -317,9 +317,9 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
         </div>
         ${this._needsRules(entry) ? html`<ha-alert alert-type="info">${this._t("editor_history_number_hint")}</ha-alert>` : nothing}
         ${colorRow(this._t("editor_multigraph_color"), entry.color, (v) => this._patchEntry(index, { color: v || undefined }))}
-        <ha-expansion-panel outlined .header=${this._t("editor_value_colors")}>
+        <m3-panel .header=${this._t("editor_value_colors")}>
           <div class="panel-content">${this._renderRules(entry.states ?? [], (states) => this._patchEntry(index, { states }))}</div>
-        </ha-expansion-panel>
+        </m3-panel>
       </div>
     `;
   }
@@ -331,8 +331,8 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
     const { ranges, initial } = resolveRanges(cfg.ranges, DEFAULT_HISTORY_RANGES, cfg.default_range);
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:format-list-bulleted"></ha-icon>
           <div class="panel-content">
             ${list.map((entry, index) => this._renderEntry(entry, index, list.length))}
@@ -340,9 +340,9 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
               <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_history_add")}
             </button>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -350,9 +350,9 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
               this._contentSchema(),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_history_timelines")}>
+        <m3-panel .header=${this._t("editor_history_timelines")}>
           <ha-icon slot="leading-icon" icon="mdi:chart-timeline"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -370,14 +370,14 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
               this._timelineChanged,
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_value_colors")}>
+        <m3-panel .header=${this._t("editor_value_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:format-color-fill"></ha-icon>
           <div class="panel-content">${this._renderRules(cfg.states ?? [], (states) => this._patch({ states }))}</div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(`${this._t("editor_multigraph_accent")} (primary)`, cfg.accent_color, (v) => this._colorChanged("accent_color", v))}
@@ -387,9 +387,9 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
             )}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
             ${this._form({ animation: cfg.animation ?? "auto" }, [
@@ -409,7 +409,7 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
             ])}
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -424,7 +424,7 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
@@ -434,60 +434,6 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
     css`
       ha-alert {
         display: block;
-      }
-      .entry {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding-bottom: 12px;
-        margin-bottom: 4px;
-        border-bottom: 1px solid var(--divider-color, rgba(127, 127, 127, 0.2));
-      }
-      .entry-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .entry-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-      .entry-actions {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .icon-btn {
-        flex-shrink: 0;
-        width: 36px;
-        height: 36px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .icon-btn[disabled] {
-        opacity: 0.35;
-        cursor: default;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 14px;
-        font-family: inherit;
       }
     `,
   ];

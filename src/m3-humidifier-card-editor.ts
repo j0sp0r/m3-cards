@@ -356,7 +356,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
       ${list.map(
         (chip, index) => html`
           <div class="chip-row">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 entity: chip.entity,
@@ -367,7 +367,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
               .schema=${this._chipSchema(field)}
               .computeLabel=${this._computeLabel}
               @value-changed=${(e: CustomEvent) => this._chipChanged(field, index, e)}
-            ></ha-form>
+            ></m3-form>
             ${colorRow(this._t("editor_humidifier_color"), chip.color, (v) =>
               this._chipColorChanged(field, index, v),
             )}
@@ -392,11 +392,11 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
       !!suggestions.fan || suggestions.controls.length > 0 || suggestions.sensors.length > 0;
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_humidifier_device")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_humidifier_device")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:air-humidifier"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 entity: cfg.entity ?? "",
@@ -407,7 +407,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
               .schema=${this._deviceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
 
             ${hasSuggestions
               ? html`
@@ -445,13 +445,13 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
                 `
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_humidifier_readings")}>
+        <m3-panel .header=${this._t("editor_humidifier_readings")}>
           <ha-icon slot="leading-icon" icon="mdi:water-percent"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_humidifier_readings_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 current_entity: cfg.current_entity ?? "",
@@ -461,28 +461,28 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
               .schema=${this._readingsSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_humidifier_fan")}>
+        <m3-panel .header=${this._t("editor_humidifier_fan")}>
           <ha-icon slot="leading-icon" icon="mdi:fan"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_humidifier_fan_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ fan_entity: cfg.fan_entity ?? "", mode_entity: cfg.mode_entity ?? "" }}
               .schema=${this._fanSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_humidifier_tank")}>
+        <m3-panel .header=${this._t("editor_humidifier_tank")}>
           <ha-icon slot="leading-icon" icon="mdi:cup-water"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 tank_entity: cfg.tank_entity ?? "",
@@ -493,24 +493,24 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
               .schema=${this._tankSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_humidifier_controls")}>
+        <m3-panel .header=${this._t("editor_humidifier_controls")}>
           <ha-icon slot="leading-icon" icon="mdi:toggle-switch-outline"></ha-icon>
           <div class="panel-content">${this._renderChipList("controls")}</div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_humidifier_sensors")}>
+        <m3-panel .header=${this._t("editor_humidifier_sensors")}>
           <ha-icon slot="leading-icon" icon="mdi:gauge"></ha-icon>
           <div class="panel-content">${this._renderChipList("sensors")}</div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_humidifier_display")}>
+        <m3-panel .header=${this._t("editor_humidifier_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 ...compactSizeData(cfg),
@@ -525,12 +525,12 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_humidifier_layout_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) =>
@@ -546,12 +546,12 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
               this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ animation: cfg.animation ?? "auto" }}
               .schema=${[
@@ -571,9 +571,9 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
               ]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -588,64 +588,23 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     css`
-      .chip-row {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        padding: 10px 34px 10px 10px;
-        border: 1px dashed rgba(127, 127, 127, 0.4);
-        border-radius: 12px;
-      }
-
-      .remove-btn {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-      }
 
       .suggestions {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 2px;
         margin-top: 10px;
-        padding: 10px;
-        border: 1px dashed rgba(127, 127, 127, 0.4);
-        border-radius: 12px;
       }
 
       .hint.dim {
         opacity: 0.6;
-      }
-
-      .suggest-btn {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        height: 36px;
-        padding: 0 12px;
-        border: none;
-        border-radius: 12px;
-        cursor: pointer;
-        font-family: inherit;
-        font-size: 13px;
-        text-align: left;
-        color: var(--primary-text-color);
-        background: rgba(127, 127, 127, 0.12);
-      }
-
-      .suggest-btn ha-icon {
-        --mdc-icon-size: 18px;
-        width: 18px;
-        height: 18px;
-        opacity: 0.7;
       }
     `,
   ];

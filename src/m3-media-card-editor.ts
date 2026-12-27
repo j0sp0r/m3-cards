@@ -388,7 +388,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       <div class="hint">${this._t("editor_media_custom_buttons_hint")}</div>
       ${list.map(
         (b, i) => html`<div class="entry">
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{ ...b, show_in: b.show_in ?? "card" }}
             .schema=${this._buttonSchema()}
@@ -402,7 +402,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
               next[i] = v;
               this._setButtons(next);
             }}
-          ></ha-form>
+          ></m3-form>
           <ha-button @click=${() => this._setButtons(list.filter((_, j) => j !== i))}
             >${this._t("editor_appliance_remove")}</ha-button
           >
@@ -445,7 +445,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           entry.name ?? (this.hass?.states[entry.entity]?.attributes.friendly_name as string | undefined) ?? entry.entity;
         return html`<div class="entry">
           <div class="entry-title">${label}</div>
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{ volume_down_action: entry.volume_down_action, volume_up_action: entry.volume_up_action }}
             .schema=${[
@@ -457,7 +457,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
               ev.stopPropagation();
               this._setPlayerVolume(entry.entity, ev.detail.value as Record<string, unknown>);
             }}
-          ></ha-form>
+          ></m3-form>
         </div>`;
       })}
     `;
@@ -583,55 +583,55 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
     const animationData = { animation: this._config.animation ?? "auto" };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:play-circle-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${entityData}
               .schema=${this._entitySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._entityChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_media_custom_buttons")}>
+        <m3-panel .header=${this._t("editor_media_custom_buttons")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">${this._renderButtons()}</div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${this._config.players?.length
-          ? html`<ha-expansion-panel outlined .header=${this._t("editor_media_player_volume")}>
+          ? html`<m3-panel .header=${this._t("editor_media_player_volume")}>
               <ha-icon slot="leading-icon" icon="mdi:volume-plus"></ha-icon>
               <div class="panel-content">${this._renderPlayerVolumes()}</div>
-            </ha-expansion-panel>`
+            </m3-panel>`
           : nothing}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${useArtworkData}
               .schema=${[{ name: "use_artwork_color", selector: { boolean: {} } }] as SchemaEntry[]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._useArtworkColorChanged}
-            ></ha-form>
+            ></m3-form>
             ${colorRow(
               this._t("editor_media_accent_color"),
               this._config.accent_color,
@@ -647,21 +647,21 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -676,27 +676,15 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     css`
-      .entry {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 12px;
-        margin-bottom: 12px;
-        border: 1px solid var(--divider-color);
-        border-radius: 12px;
-      }
       .entry > ha-button {
         align-self: flex-end;
-      }
-      .entry-title {
-        font-weight: 500;
       }
     `,
   ];

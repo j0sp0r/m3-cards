@@ -290,53 +290,53 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
     };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entity")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entity")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:database"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${entityData}
               .schema=${this._entitySchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_detail_graph")}>
+        <m3-panel .header=${this._t("editor_detail_graph")}>
           <ha-icon slot="leading-icon" icon="mdi:chart-bell-curve-cumulative"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${graphData}
               .schema=${this._graphSchema()}
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_behavior")}>
+        <m3-panel .header=${this._t("editor_behavior")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${behaviorData}
               .schema=${this._behaviorSchema()}
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${typeof cfg.control_card === "object"
               ? html`<div class="hint">${this._t("editor_detail_control_card_yaml")}</div>`
               : nothing}
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_color"), cfg.color, (v) => this._colorChanged("color", v))}
@@ -349,9 +349,9 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
               this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_value_colors")}>
+        <m3-panel .header=${this._t("editor_value_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:format-color-fill"></ha-icon>
           <div class="panel-content">
             ${renderStateRulesEditor({
@@ -363,7 +363,7 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
               withLabel: false,
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -378,7 +378,7 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 

@@ -134,8 +134,8 @@ export class M3GroupCardEditor extends LitElement implements LovelaceCardEditor<
     const gapData = { gap: this._config.gap ?? DEFAULT_GROUP_GAP, columns: this._config.columns ?? 1 };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_group_cards")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_group_cards")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:view-stream-outline"></ha-icon>
           <div class="panel-content">
             ${renderGroupCardsListEditor({
@@ -157,29 +157,29 @@ export class M3GroupCardEditor extends LitElement implements LovelaceCardEditor<
               addOtherHint: this._t("editor_group_add_other_hint"),
             })}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_group_layout")}>
+        <m3-panel .header=${this._t("editor_group_layout")}>
           <ha-icon slot="leading-icon" icon="mdi:arrow-split-horizontal"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${gapData}
               .schema=${this._gapSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) =>
               this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -194,7 +194,7 @@ export class M3GroupCardEditor extends LitElement implements LovelaceCardEditor<
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 

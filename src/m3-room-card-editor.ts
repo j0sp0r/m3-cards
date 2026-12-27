@@ -434,7 +434,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
   private _renderExtraSensors(cfg: M3RoomCardConfig) {
     const list = (cfg.extra_sensors ?? []).map((s) => (typeof s === "string" ? { entity: s } : s)).filter((s) => !!s?.entity);
     return html`
-      <ha-form
+      <m3-form
         .hass=${this.hass}
         .data=${{ extra_sensors: list.map((s) => s.entity) }}
         .schema=${[{ name: "extra_sensors", selector: { entity: { multiple: true } } }]}
@@ -444,11 +444,11 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
           const ids = (ev.detail.value as { extra_sensors?: string[] }).extra_sensors ?? [];
           this._setExtraSensors(ids.filter(Boolean).map((id) => list.find((s) => s.entity === id) ?? { entity: id }));
         }}
-      ></ha-form>
+      ></m3-form>
       ${list.map(
         (s, index) => html`
           <div class="hint">${(this.hass?.states[s.entity]?.attributes.friendly_name as string | undefined) ?? s.entity}</div>
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${{ icon: s.icon, color: s.color }}
             .schema=${[
@@ -462,7 +462,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               const entry = { ...rest, ...(icon ? { icon } : {}), ...(color ? { color } : {}) } as RoomExtraSensorConfig;
               this._setExtraSensors(list.map((o, i) => (i === index ? entry : o)));
             }}
-          ></ha-form>
+          ></m3-form>
         `,
       )}
     `;
@@ -738,11 +738,11 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
     const hidden = new Set(cfg.hidden_categories ?? []);
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_room_section")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_room_section")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:floor-plan"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 area: cfg.area ?? "",
@@ -759,12 +759,12 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="block">
               <div class="block-title">${this._t("editor_room_cards")}</div>
               ${this._cards.map(
                 (card, index) => html`
-                  <ha-expansion-panel outlined .header=${this._cardLabel(card, index)}>
+                  <m3-panel .header=${this._cardLabel(card, index)}>
                     <!-- Arrows in the header so reordering does not mean
                          opening and closing every panel on the way. -->
                     <div slot="icons" class="reorder">
@@ -832,14 +832,14 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                             },
                           },
                         };
-                        return html`<ha-expansion-panel
+                        return html`<m3-panel
                           outlined
                           .header=${this._t("editor_nav_visibility")}
                         >
                           <ha-icon slot="leading-icon" icon="mdi:eye-outline"></ha-icon>
                           <div class="panel-content">
                             ${editable
-                              ? html`<ha-form
+                              ? html`<m3-form
                                   .hass=${this.hass}
                                   .data=${{
                                     visible_mode: mode,
@@ -914,12 +914,12 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                                     cards[index] = nextCard;
                                     this._setCards(cards);
                                   }}
-                                ></ha-form>`
+                                ></m3-form>`
                               : html`<div class="hint">
                                   ${this._t("editor_room_card_yaml_only")}
                                 </div>`}
                           </div>
-                        </ha-expansion-panel>`;
+                        </m3-panel>`;
                       })()}
                       <ha-button
                         class="remove"
@@ -932,10 +932,10 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                         >${this._t("editor_room_remove_card")}</ha-button
                       >
                     </div>
-                  </ha-expansion-panel>
+                  </m3-panel>
                 `,
               )}
-              <ha-form
+              <m3-form
                 .hass=${this.hass}
                 .data=${{ add_type: this._addType, add_entities: [] }}
                 .schema=${[
@@ -984,19 +984,19 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                     ),
                   ]);
                 }}
-              ></ha-form>
+              ></m3-form>
               <div class="hint">${this._t("editor_room_cards_hint")}</div>
             </div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${manual
           ? nothing
-          : html`<ha-expansion-panel outlined .header=${this._t("editor_room_categories")}>
+          : html`<m3-panel .header=${this._t("editor_room_categories")}>
           <ha-icon slot="leading-icon" icon="mdi:view-grid-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_room_categories_hint")}</div>
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ include_labels: cfg.include_labels ?? [], exclude_labels: cfg.exclude_labels ?? [] }}
               .schema=${[
@@ -1006,7 +1006,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               .computeLabel=${this._computeLabel}
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${detected.map(
               ({ domain, count }, index) => html`
                 <div class="cat">
@@ -1030,13 +1030,13 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                     >
                       <ha-icon icon="mdi:arrow-down"></ha-icon>
                     </ha-icon-button>
-                    <ha-switch
+                    <m3-switch
                       .checked=${!hidden.has(domain) && !this._override(domain)?.hidden}
                       @change=${(e: Event) =>
                         this._toggleVisible(domain, (e.target as HTMLInputElement).checked)}
-                    ></ha-switch>
+                    ></m3-switch>
                   </div>
-                  <ha-form
+                  <m3-form
                     .hass=${this.hass}
                     .data=${{
                       tile_name: this._override(domain)?.name ?? "",
@@ -1099,7 +1099,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                           ? this._t("editor_room_active_entity_helper")
                           : undefined}
                     @value-changed=${(ev: CustomEvent) => this._categoryValueChanged(domain, ev)}
-                  ></ha-form>
+                  ></m3-form>
                   ${colorRow(this._t("editor_mode_color"), this._override(domain)?.color, (v) =>
                     this._patchCategory(domain, { color: v }),
                   )}
@@ -1111,18 +1111,18 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                     (id) => html`
                       <div class="ent">
                         <span class="ent-name" title=${id}>${this._entityName(id)}</span>
-                        <ha-switch
+                        <m3-switch
                           .checked=${!this._isExcluded(id)}
                           @change=${(e: Event) =>
                             this._setExcluded(id, !(e.target as HTMLInputElement).checked)}
-                        ></ha-switch>
+                        ></m3-switch>
                       </div>
                     `,
                   )}
                 </div>
               `,
             )}
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 category_tap: cfg.category_tap ?? "list",
@@ -1136,7 +1136,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               ]}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_room_strip_area_hint")}</div>
             <div class="hint">${this._t("editor_room_entities_hint")}</div>
             ${listRow(this._t("editor_room_extra_domains"), cfg.extra_domains ?? [], (values) => {
@@ -1146,12 +1146,12 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               this._emit(next);
             })}
           </div>
-        </ha-expansion-panel>`}
+        </m3-panel>`}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_room_sensors")}>
+        <m3-panel .header=${this._t("editor_room_sensors")}>
           <ha-icon slot="leading-icon" icon="mdi:thermometer"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 show_sensors: cfg.show_sensors ?? true,
@@ -1164,8 +1164,8 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               .schema=${this._sensorSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
-            <ha-form
+            ></m3-form>
+            <m3-form
               .hass=${this.hass}
               .data=${{ power_entities: cfg.power_entities ?? [] }}
               .schema=${[
@@ -1191,10 +1191,10 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                 else delete next.power_entities;
                 this._emit(next);
               }}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_room_power_entities_hint")}</div>
             ${this._renderExtraSensors(cfg)}
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ window_entities: cfg.window_entities ?? [] }}
               .schema=${[
@@ -1224,8 +1224,8 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                 else delete next.window_entities;
                 this._emit(next);
               }}
-            ></ha-form>
-            <ha-form
+            ></m3-form>
+            <m3-form
               .hass=${this.hass}
               .data=${{ door_entities: cfg.door_entities ?? [] }}
               .schema=${[
@@ -1252,14 +1252,14 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                 else delete next.door_entities;
                 this._emit(next);
               }}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_room_fold_section")}>
+        <m3-panel .header=${this._t("editor_room_fold_section")}>
           <ha-icon slot="leading-icon" icon="mdi:arrow-collapse-vertical"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 collapsible: cfg.collapsible ?? false,
@@ -1281,15 +1281,15 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               .schema=${this._foldSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_room_collapsible_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_room_presence")}>
+        <m3-panel .header=${this._t("editor_room_presence")}>
           <ha-icon slot="leading-icon" icon="mdi:motion-sensor"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{
                 presence_entity: cfg.presence_entity ?? "",
@@ -1298,11 +1298,11 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               .schema=${this._presenceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_clock_accent_color"), cfg.accent_color, (v) =>
@@ -1320,20 +1320,20 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${{ animation: cfg.animation ?? "auto" }}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -1348,53 +1348,13 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
     css`
-      .cat {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 12px;
-        border: 1px solid rgba(127, 127, 127, 0.3);
-        border-radius: 12px;
-      }
-
-      .cat-head {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .cat-name {
-        flex: 1;
-        min-width: 0;
-        font-size: 14px;
-        font-weight: 600;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .ent {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding-left: 4px;
-      }
-
-      .ent-name {
-        flex: 1;
-        min-width: 0;
-        font-size: 13px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
 
       .cat-count {
         flex-shrink: 0;

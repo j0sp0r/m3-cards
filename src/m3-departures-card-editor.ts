@@ -1,5 +1,5 @@
 import { DEFAULT_DEPARTURES_RADIUS } from "./const";
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3DeparturesCardConfig } from "./types";
 import { localize, type TranslationKey } from "./localize";
@@ -200,40 +200,35 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       show_arrival_options: c.show_arrival_options ?? false,
     };
     return html`
-      <ha-form
-        .hass=${this.hass}
-        .data=${data}
-        .schema=${this._schema()}
-        .computeLabel=${this._computeLabel}
-        @value-changed=${this._valueChanged}
-      ></ha-form>
-      <p class="hint">${this._t("editor_departures_hint")}</p>
-      ${renderSimpleAppearance({
-        hass: this.hass,
-        language: this._language,
-        config: this._config,
-        defaultRadius: DEFAULT_DEPARTURES_RADIUS,
-        state: this._appearance,
-        setState: (state) => (this._appearance = state),
-        write: (config) => {
-          this._config = config as M3DeparturesCardConfig;
-          fireEvent(this, "config-changed", { config: this._config });
-        },
-        computeLabel: this._computeLabel,
-        onValueChanged: this._valueChanged.bind(this),
-      })}
+      <m3-frame>
+        <m3-form
+          .hass=${this.hass}
+          .data=${data}
+          .schema=${this._schema()}
+          .computeLabel=${this._computeLabel}
+          @value-changed=${this._valueChanged}
+        ></m3-form>
+        <p class="hint">${this._t("editor_departures_hint")}</p>
+        ${renderSimpleAppearance({
+          hass: this.hass,
+          language: this._language,
+          config: this._config,
+          defaultRadius: DEFAULT_DEPARTURES_RADIUS,
+          state: this._appearance,
+          setState: (state) => (this._appearance = state),
+          write: (config) => {
+            this._config = config as M3DeparturesCardConfig;
+            fireEvent(this, "config-changed", { config: this._config });
+          },
+          computeLabel: this._computeLabel,
+          onValueChanged: this._valueChanged.bind(this),
+        })}
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .hint {
-        font-size: 12px;
-        opacity: 0.7;
-        margin: 12px 0 0;
-      }
-    `,
   ];
 }
 

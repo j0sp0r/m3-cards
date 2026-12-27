@@ -20,7 +20,49 @@ export interface FormField extends SchemaEntry {
 
 export type FormData = Record<string, unknown>;
 
-const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** Nothing chosen comes as a missing key, "", [] or {}, depending on the field. */
+const settled = (x: unknown): unknown => (x === "" || (typeof x === "object" && x !== null && Object.keys(x).length === 0) ? null : (x ?? null));
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(settled(a)) === JSON.stringify(settled(b));
+
+/** What a form asks the frame around it (m3-frame.ts); without one it stands alone. */
+export interface FormFrame extends HTMLElement {
+  readonly query: string;
+  readonly changedOnly: boolean;
+  readonly language: string;
+  /** What each field shows while nothing is set, or undefined while not known. */
+  defaultOf(name: string): { value: unknown } | undefined;
+  add(form: HTMLElement): void;
+  drop(form: HTMLElement): void;
+  /** A form was drawn anew: counts and hits may have changed. */
+  touch(): void;
+}
+
+/** What a closed panel and the search need to know of a form, drawn or not. */
+export interface FormStats {
+  changed: number;
+  titles: string[];
+  hit: boolean;
+}
+
+/** The nearest ancestor of that name, also out of a shadow root. */
+export function around<T extends HTMLElement>(from: HTMLElement, name: string): T | undefined {
+  let node: HTMLElement | undefined = from;
+  while (node) {
+    const hit: T | null = node.closest<T>(name);
+    if (hit && hit !== from) return hit;
+    node = (node.getRootNode() as ShadowRoot).host as HTMLElement | undefined;
+  }
+  return undefined;
+}
+
+/** The fields of a schema in one list; a grid only sets them side by side. */
+export function flatten(schema: readonly FormField[]): FormField[] {
+  return schema.flatMap((f) => {
+    const inner = (f as { schema?: readonly FormField[] }).schema;
+    return inner ? flatten(inner) : [f];
+  });
+}
 
 /** Changed means another value than the default, not that the key is there. */
 export function isChanged(field: FormField, data: FormData): boolean {

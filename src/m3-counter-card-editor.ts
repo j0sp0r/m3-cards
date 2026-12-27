@@ -4,6 +4,7 @@ import type { HomeAssistant, LovelaceCardEditor, M3CounterCardConfig, PowerThres
 import { DEFAULT_COUNTER_RADIUS } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import {
+  textRow,
   fireEvent,
   colorRow,
   editorStyles,
@@ -212,9 +213,8 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
     fireEvent(this, "config-changed", { config: this._config });
   }
 
-  private _thresholdsChanged(ev: Event): void {
+  private _thresholdsChanged(text: string): void {
     if (!this._config) return;
-    const text = (ev.target as HTMLInputElement).value;
     const thresholds = textToThresholds(text);
     this._config = { ...this._config, power_thresholds: thresholds };
     fireEvent(this, "config-changed", { config: this._config });
@@ -284,25 +284,14 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
     const unit = entity ? (this.hass?.states[entity]?.attributes.unit_of_measurement ?? "") : "";
     const currentValue = entity ? (this.hass?.states[entity]?.state ?? "?") : "?";
     return html`
-      <ha-expansion-panel outlined .header=${this._t("editor_counter_calibration")}>
+      <m3-panel .header=${this._t("editor_counter_calibration")}>
         <ha-icon slot="leading-icon" icon="mdi:target"></ha-icon>
         <div class="panel-content">
           <div class="hint">${this._t("editor_counter_calibration_hint")}</div>
           <div class="calibration-current">
             ${this._t("editor_counter_calibration_current")}: <strong>${currentValue} ${unit}</strong>
           </div>
-          <div class="color-row">
-            <label class="color-label">${this._t("editor_counter_calibration_new_value")}</label>
-            <input
-              type="number"
-              step="any"
-              class="color-text"
-              .value=${this._calibrationValue}
-              @input=${(e: Event) => {
-                this._calibrationValue = (e.target as HTMLInputElement).value;
-              }}
-            />
-          </div>
+          ${textRow(this._t("editor_counter_calibration_new_value"), this._calibrationValue, (v) => (this._calibrationValue = v.replace(",", ".")), { type: "number" })}
           <button
             class="calibrate-btn"
             ?disabled=${this._calibrating || this._calibrationValue.trim() === ""}
@@ -316,7 +305,7 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
               ? html`<div class="calibration-status error">${this._t("editor_counter_calibration_error")}</div>`
               : nothing}
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -342,30 +331,30 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
     const animationData = { animation: this._config.animation ?? "auto" };
 
     return html`
-      <div class="editor">
-        <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+      <m3-frame>
+        <m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:database"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${entitiesData}
               .schema=${this._entitiesSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             ${this._config.adjustable
               ? html`
                   <div class="hint">${this._t("editor_counter_adjust_hint")}</div>
@@ -373,9 +362,9 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
                 `
               : nothing}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(
@@ -405,18 +394,7 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
                 onChange: (v) => this._opacityChanged("power_chip_opacity", v),
               },
             )}
-            <div class="color-row">
-              <label class="color-label"
-                >${this._t("editor_counter_power_thresholds")}</label
-              >
-              <input
-                type="text"
-                class="color-text list-input"
-                .value=${thresholdsToText(this._config.power_thresholds)}
-                placeholder="2000:orange, 3500:red"
-                @change=${this._thresholdsChanged}
-              />
-            </div>
+            ${textRow(this._t("editor_counter_power_thresholds"), thresholdsToText(this._config.power_thresholds), (v) => this._thresholdsChanged(v), { placeholder: "2000:orange, 3500:red", lazy: true })}
             ${colorRow(
               this._t("editor_progress_text_color"),
               this._config.text_color,
@@ -433,21 +411,21 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
               (v) => this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:counter"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${this._isUtilityMeter ? this._renderCalibrationPanel() : nothing}
 
@@ -464,7 +442,7 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
@@ -476,33 +454,12 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
         color: var(--secondary-text-color, var(--primary-text-color));
       }
 
-      .calibrate-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        font-size: 14px;
-        font-family: inherit;
-      }
-
-      .calibrate-btn:disabled {
-        opacity: 0.5;
-        cursor: default;
-      }
-
       .calibration-status {
         font-size: 13px;
       }
 
       .calibration-status.success {
         color: var(--success-color, #4caf50);
-      }
-
-      .calibration-status.error {
-        color: var(--error-color, #db4437);
       }
     `,
   ];

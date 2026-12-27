@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { GaugeSegmentConfig, HomeAssistant, LovelaceCardEditor, M3GaugeCardConfig } from "./types";
 import { DEFAULT_GAUGE_RADIUS } from "./const";
@@ -113,7 +113,7 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
   private _segmentSchema(): SchemaEntry[] {
     return [
       { name: "from", selector: { number: { mode: "box" } } },
-      { name: "color", selector: { text: {} } },
+      { name: "color", selector: { color: {} }, look: "color" },
       { name: "label", selector: { text: {} } },
     ];
   }
@@ -134,30 +134,30 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
       secondary_name: sec?.name,
     };
     return html`
-      <ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+      <m3-panel .header=${this._t("editor_entities")} expanded>
         <ha-icon slot="leading-icon" icon="mdi:gauge"></ha-icon>
         <div class="panel-content">
-          <ha-form
+          <m3-form
             .hass=${this.hass}
             .data=${data}
             .schema=${this._needleSchema()}
             .computeLabel=${this._computeLabel}
             @value-changed=${this._needleChanged}
-          ></ha-form>
+          ></m3-form>
         </div>
-      </ha-expansion-panel>
-      <ha-expansion-panel outlined .header=${this._t("editor_gauge_segments")} expanded>
+      </m3-panel>
+      <m3-panel .header=${this._t("editor_gauge_segments")} expanded>
         <ha-icon slot="leading-icon" icon="mdi:palette-swatch-outline"></ha-icon>
         <div class="panel-content">
           ${(c.segments ?? []).map(
             (seg, i) => html`<div class="seg-row">
-              <ha-form
+              <m3-form
                 .hass=${this.hass}
                 .data=${seg}
                 .schema=${this._segmentSchema()}
                 .computeLabel=${this._computeLabel}
                 @value-changed=${(e: CustomEvent) => this._segmentChanged(i, e)}
-              ></ha-form>
+              ></m3-form>
               <ha-icon-button
                 .label=${"×"}
                 @click=${() => this._removeSegment(i)}
@@ -168,7 +168,7 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
             <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_gauge_add_segment")}
           </button>
         </div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -353,43 +353,43 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
     const animationData = { animation: this._config.animation ?? "auto" };
 
     return html`
-      <div class="editor">
-        <ha-form
+      <m3-frame>
+        <m3-form
           .hass=${this.hass}
           .data=${{ style: this._config.style ?? "default" }}
           .schema=${this._styleSchema()}
           .computeLabel=${this._computeLabel}
           @value-changed=${this._valueChanged}
-        ></ha-form>
+        ></m3-form>
         ${this._needle
           ? this._renderNeedlePanels()
-          : html`<ha-expansion-panel outlined .header=${this._t("editor_entities")} expanded>
+          : html`<m3-panel .header=${this._t("editor_entities")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:database"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${sourceData}
               .schema=${this._sourceSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>`}
+        </m3-panel>`}
 
-        <ha-expansion-panel outlined .header=${this._t("editor_content")}>
+        <m3-panel .header=${this._t("editor_content")}>
           <ha-icon slot="leading-icon" icon="mdi:text-short"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${contentData}
               .schema=${this._contentSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_progress_colors_helper")}</div>
@@ -430,21 +430,21 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
               (v) => this._colorChanged("card_background", v),
             )}
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
-        <ha-expansion-panel outlined .header=${this._t("editor_progress_animation")}>
+        <m3-panel .header=${this._t("editor_progress_animation")}>
           <ha-icon slot="leading-icon" icon="mdi:gauge"></ha-icon>
           <div class="panel-content">
-            <ha-form
+            <m3-form
               .hass=${this.hass}
               .data=${animationData}
               .schema=${this._animationSchema()}
               .computeLabel=${this._computeLabel}
               @value-changed=${this._valueChanged}
-            ></ha-form>
+            ></m3-form>
             <div class="hint">${this._t("editor_progress_animation_reduced_motion_hint")}</div>
           </div>
-        </ha-expansion-panel>
+        </m3-panel>
 
         ${renderAppearanceSection({
           hass: this.hass,
@@ -459,38 +459,12 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
   static styles = [
     editorStyles,
-    css`
-      .seg-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 4px;
-        margin-bottom: 8px;
-      }
-      .seg-row ha-form {
-        flex: 1;
-        min-width: 0;
-      }
-      .add-btn {
-        width: 100%;
-        height: 40px;
-        border: none;
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
-        color: var(--primary-text-color);
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font: inherit;
-      }
-    `,
   ];
 }
 

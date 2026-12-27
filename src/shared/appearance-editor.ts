@@ -1,19 +1,11 @@
 import { html, nothing, type TemplateResult } from "lit";
 import type { HomeAssistant, CornerRadiusConfig, DetailMode, DetailModeConfig } from "../types";
-import {
-  CORNER_KEYS,
-  radiusPreset,
-  radiusPresetSchema,
-  radiusValueSchema,
-  cornersToggleSchema,
-  cornerPresetSchema,
-  cornerValueSchema,
-  radiusLabelMap,
-} from "./radius-editor";
+import { CORNER_KEYS, cornersToggleSchema, radiusLabelMap, radiusPreset, radiusPresetSchema } from "./radius-editor";
 import type { SchemaEntry } from "./editor-helpers";
 import { RADIUS_PRESETS } from "../const";
 import { localize, type TranslationKey } from "../localize";
-import { ICON_SHAPES, iconShapeCss, isIconShape, type IconShape } from "./icon-shape";
+import { isIconShape } from "./icon-shape";
+import type { FormField } from "./form-logic";
 
 // The "Erscheinungsbild" (glass background + radius + per-corner radius)
 // panel is identical across every card editor. This module owns both the
@@ -186,7 +178,7 @@ function renderStateFoldFields(params: RadiusCornerFieldsParams): TemplateResult
   if (!schema.length) return nothing;
   const data: Record<string, unknown> = {};
   for (const s of schema) data[s.name] = s.name === "expand_mode" ? (c.expand_mode ?? "inline") : c[s.name] === true;
-  return html`<ha-form
+  return html`<m3-form
     .hass=${hass}
     .data=${data}
     .schema=${schema}
@@ -197,7 +189,7 @@ function renderStateFoldFields(params: RadiusCornerFieldsParams): TemplateResult
       ev.stopPropagation();
       onValueChanged(new CustomEvent("value-changed", { detail: { value: { ...value, expand_mode: undefined } } }));
     }}
-  ></ha-form>`;
+  ></m3-form>`;
 }
 
 /** Sections of a page rather than cards: there is nothing to put in a sheet. */
@@ -251,7 +243,7 @@ export function renderDetailModeField(params: DetailModeFieldParams): TemplateRe
   const { hass, language, config, onValueChanged } = params;
   if (!supportsDetailMode(config.type)) return nothing;
   return html`
-    <ha-form
+    <m3-form
       .hass=${hass}
       .data=${{ detail_mode: config.detail_mode ?? "sheet" }}
       .schema=${[
@@ -271,7 +263,7 @@ export function renderDetailModeField(params: DetailModeFieldParams): TemplateRe
       .computeLabel=${(schema: SchemaEntry) => localize(OWN_LABELS[schema.name] ?? "editor_detail_mode", language)}
       .computeHelper=${() => localize("editor_detail_mode_helper", language)}
       @value-changed=${onValueChanged}
-    ></ha-form>
+    ></m3-form>
     ${config.detail_mode !== "more_info" && sheetMayShowLight(config) ? renderSheetLightField(params) : nothing}
   `;
 }
@@ -295,7 +287,7 @@ function renderSheetLightField(params: DetailModeFieldParams): TemplateResult {
   const options = config.detail_options ?? {};
   const wave = (options.control_options?.light?.wave_style as string | undefined) ?? "wavy";
   return html`
-    <ha-form
+    <m3-form
       .hass=${hass}
       .data=${{ detail_light_wave: wave }}
       .schema=${[
@@ -328,7 +320,7 @@ function renderSheetLightField(params: DetailModeFieldParams): TemplateResult {
           }),
         );
       }}
-    ></ha-form>
+    ></m3-form>
   `;
 }
 
@@ -354,14 +346,14 @@ export function renderHapticsField(params: DetailModeFieldParams): TemplateResul
   const { hass, language, config, onValueChanged } = params;
   if (!supportsHapticsField(config.type)) return nothing;
   return html`
-    <ha-form
+    <m3-form
       .hass=${hass}
       .data=${{ haptics: config.haptics ?? true }}
       .schema=${[{ name: "haptics", selector: { boolean: {} } }]}
       .computeLabel=${() => localize("editor_haptics", language)}
       .computeHelper=${() => localize("editor_haptics_helper", language)}
       @value-changed=${onValueChanged}
-    ></ha-form>
+    ></m3-form>
   `;
 }
 
@@ -381,40 +373,15 @@ export const NO_ICON_SHAPE_CARDS: ReadonlySet<string> = new Set([
  * card's own shape (or the theme's) and leaves nothing in the YAML.
  */
 export function renderIconShapeField(params: DetailModeFieldParams): TemplateResult | typeof nothing {
-  const { language, config, onValueChanged } = params;
+  const { hass, language, config, onValueChanged } = params;
   const tag = (config.type ?? "").replace(/^custom:/, "");
   if (!tag.startsWith("m3-") || NO_ICON_SHAPE_CARDS.has(tag)) return nothing;
-  const t = (key: TranslationKey) => localize(key, language);
-  const current = isIconShape(config.icon_shape) ? config.icon_shape : undefined;
-  const pick = (shape: IconShape | undefined) =>
-    onValueChanged(new CustomEvent("value-changed", { detail: { value: { icon_shape: shape } } }));
-  const option = (shape: IconShape | undefined) => {
-    const on = shape === current;
-    const label = shape ? t(`editor_icon_shape_${shape}` as TranslationKey) : t("editor_icon_shape_default");
-    const fill = on ? "var(--primary-color)" : "color-mix(in srgb, var(--primary-text-color) 22%, transparent)";
-    return html`<button
-      type="button"
-      title=${label}
-      aria-label=${label}
-      aria-pressed=${on ? "true" : "false"}
-      style=${`width: 48px; height: 48px; padding: 6px; margin: 0; border: 2px solid ${on ? "var(--primary-color)" : "transparent"}; border-radius: 16px; background: none; cursor: pointer;`}
-      @click=${() => pick(shape)}
-    >
-      <span
-        style=${`display: block; width: 32px; height: 32px; ${shape ? `background: ${fill}; ${iconShapeCss(shape)}` : `box-sizing: border-box; border: 2px dashed ${on ? "var(--primary-color)" : "var(--secondary-text-color)"}; border-radius: 12px;`}`}
-      ></span>
-    </button>`;
-  };
-  return html`
-    <div style="margin: 8px 0;">
-      <div style="margin-bottom: 4px; color: var(--primary-text-color);">
-        ${t("editor_icon_shape")}: ${current ? t(`editor_icon_shape_${current}` as TranslationKey) : t("editor_icon_shape_default")}
-      </div>
-      <div role="group" aria-label=${t("editor_icon_shape")} style="display: flex; flex-wrap: wrap; gap: 4px;">
-        ${option(undefined)}${ICON_SHAPES.map(option)}
-      </div>
-    </div>
-  `;
+  return html`<m3-form
+    .hass=${hass}
+    .data=${{ icon_shape: isIconShape(config.icon_shape) ? config.icon_shape : undefined }}
+    .schema=${[{ name: "icon_shape", selector: { shape: {} }, default: undefined, look: "shape", label: localize("editor_icon_shape", language) }]}
+    @value-changed=${onValueChanged}
+  ></m3-form>`;
 }
 
 function withOwnLabels(
@@ -459,65 +426,29 @@ export interface RadiusCornerFieldsParams {
 export function renderRadiusCornerFields(params: RadiusCornerFieldsParams): TemplateResult {
   const { hass, language, config, defaultRadius, state, computeLabel, presets = RADIUS_PRESETS } = params;
   const label = withOwnLabels(computeLabel, language);
-  const radiusPresetData = { radius_preset: radiusPreset(config.radius, defaultRadius, presets) };
-  const radiusValueData = { radius: config.radius ?? defaultRadius };
-  const baseRadius = config.radius ?? defaultRadius;
-  const cornersToggleData = { use_corners: state.showCorners };
+  const patch = (value: Record<string, unknown>) => new CustomEvent("value-changed", { detail: { value } });
+  const fields: FormField[] = [
+    { name: "radius", selector: { radius: { presets } }, default: defaultRadius, look: "radius", label: label(radiusPresetSchema(language)[0]) },
+    { name: "corners", selector: { corners: { presets } }, default: defaultRadius, look: "corners", label: label(cornersToggleSchema()[0]), child: true },
+  ];
 
   return html`
-    <ha-form
+    <m3-form
       .hass=${hass}
-      .data=${radiusPresetData}
-      .schema=${radiusPresetSchema(language)}
-      .computeLabel=${label}
-      @value-changed=${params.onRadiusPresetChanged}
-    ></ha-form>
-    ${state.showCustomRadius
-      ? html`
-          <ha-form
-            .hass=${hass}
-            .data=${radiusValueData}
-            .schema=${radiusValueSchema()}
-            .computeLabel=${label}
-            @value-changed=${params.onValueChanged}
-          ></ha-form>
-        `
-      : nothing}
-    <ha-form
-      .hass=${hass}
-      .data=${cornersToggleData}
-      .schema=${cornersToggleSchema()}
-      .computeLabel=${label}
-      @value-changed=${params.onCornersToggleChanged}
-    ></ha-form>
-    ${state.showCorners
-      ? CORNER_KEYS.map((key) => {
-          const currentPx = config.corners?.[key] ?? baseRadius;
-          const presetVal = state.cornerCustom[key]
-            ? "custom"
-            : radiusPreset(currentPx, defaultRadius, presets);
-          return html`
-            <ha-form
-              .hass=${hass}
-              .data=${{ [key]: presetVal }}
-              .schema=${cornerPresetSchema(key, language)}
-              .computeLabel=${label}
-              @value-changed=${(ev: CustomEvent) => params.onCornerPresetChanged(key, ev)}
-            ></ha-form>
-            ${state.cornerCustom[key]
-              ? html`
-                  <ha-form
-                    .hass=${hass}
-                    .data=${{ [key]: currentPx }}
-                    .schema=${cornerValueSchema(key)}
-                    .computeLabel=${label}
-                    @value-changed=${(ev: CustomEvent) => params.onCornerValueChanged(key, ev)}
-                  ></ha-form>
-                `
-              : nothing}
-          `;
-        })
-      : nothing}
+      .data=${{ radius: config.radius ?? defaultRadius, corners: config.corners ?? (state.showCorners ? {} : undefined) }}
+      .schema=${fields}
+      @value-changed=${(ev: CustomEvent) => {
+        ev.stopPropagation();
+        const touched = ev.detail.patch as { radius?: number; corners?: Record<string, number> };
+        if ("radius" in touched) params.onValueChanged(patch({ radius: touched.radius }));
+        if (!("corners" in touched)) return;
+        if (!touched.corners || !Object.keys(touched.corners).length) return params.onCornersToggleChanged(patch({ use_corners: !!touched.corners }));
+        for (const key of CORNER_KEYS) {
+          const px = touched.corners[key];
+          if (px !== undefined && px !== config.corners?.[key]) params.onCornerValueChanged(key, patch({ [key]: px }));
+        }
+      }}
+    ></m3-form>
   `;
 }
 
@@ -527,23 +458,23 @@ export function renderAppearanceSection(params: RadiusCornerFieldsParams): Templ
   const appearanceData = { glass_background: config.glass_background ?? true };
 
   return html`
-    <ha-expansion-panel outlined .header=${localize("editor_appearance", language)}>
+    <m3-panel .header=${localize("editor_appearance", language)}>
       <ha-icon slot="leading-icon" icon="mdi:card-outline"></ha-icon>
       <div class="panel-content">
-        <ha-form
+        <m3-form
           .hass=${hass}
           .data=${appearanceData}
           .schema=${appearanceSchema()}
           .computeLabel=${label}
           @value-changed=${params.onValueChanged}
-        ></ha-form>
+        ></m3-form>
         ${renderIconShapeField(params)}
         ${renderRadiusCornerFields(params)}
         ${renderStateFoldFields(params)}
         ${renderDetailModeField(params)}
         ${renderHapticsField(params)}
       </div>
-    </ha-expansion-panel>
+    </m3-panel>
   `;
 }
 
@@ -558,10 +489,10 @@ export function renderAnimationPanel(params: DetailModeFieldParams): TemplateRes
   const t = (key: TranslationKey) => localize(key, language);
   const value = (config as { animation?: string }).animation ?? "auto";
   return html`
-    <ha-expansion-panel outlined .header=${t("editor_progress_animation")}>
+    <m3-panel .header=${t("editor_progress_animation")}>
       <ha-icon slot="leading-icon" icon="mdi:wave"></ha-icon>
       <div class="panel-content">
-        <ha-form
+        <m3-form
           .hass=${hass}
           .data=${{ animation: value }}
           .schema=${[
@@ -581,10 +512,10 @@ export function renderAnimationPanel(params: DetailModeFieldParams): TemplateRes
           ]}
           .computeLabel=${() => t("editor_progress_animation")}
           @value-changed=${onValueChanged}
-        ></ha-form>
+        ></m3-form>
         <div class="hint">${t("editor_progress_animation_reduced_motion_hint")}</div>
       </div>
-    </ha-expansion-panel>
+    </m3-panel>
   `;
 }
 

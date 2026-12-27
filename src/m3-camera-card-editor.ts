@@ -441,10 +441,10 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
 
   private _panel(header: string, icon: string, body: unknown, expanded = false) {
     return html`
-      <ha-expansion-panel outlined .header=${header} ?expanded=${expanded}>
+      <m3-panel .header=${header} ?expanded=${expanded}>
         <ha-icon slot="leading-icon" icon=${icon}></ha-icon>
         <div class="panel-content">${body}</div>
-      </ha-expansion-panel>
+      </m3-panel>
     `;
   }
 
@@ -453,9 +453,9 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
     const c = this._config;
     const cameras = this._cameras;
     const form = (data: unknown, schema: SchemaEntry[], onChange: (e: CustomEvent) => void) =>
-      html`<ha-form .hass=${this.hass} .data=${data} .schema=${schema} .computeLabel=${this._computeLabel} @value-changed=${onChange}></ha-form>`;
+      html`<m3-form .hass=${this.hass} .data=${data} .schema=${schema} .computeLabel=${this._computeLabel} @value-changed=${onChange}></m3-form>`;
     return html`
-      <div class="card-config">
+      <m3-frame>
         ${this._panel(
           this._t("editor_camera_cameras"),
           "mdi:cctv",
@@ -465,7 +465,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
               const sortable = cameras.length > 1 && !!customElements.get("ha-sortable");
               const rows = cameras.map(
               (cam, i) => html`
-                <ha-expansion-panel outlined .header=${cam.name ?? (this.hass!.states[cam.camera ?? cam.doorbell ?? ""]?.attributes.friendly_name as string | undefined) ?? cam.camera ?? cam.doorbell ?? "?"} ?expanded=${cameras.length === 1}>
+                <m3-panel .header=${cam.name ?? (this.hass!.states[cam.camera ?? cam.doorbell ?? ""]?.attributes.friendly_name as string | undefined) ?? cam.camera ?? cam.doorbell ?? "?"} ?expanded=${cameras.length === 1}>
                   ${sortable ? html`<ha-icon slot="leading-icon" class="drag-handle" icon="mdi:drag"></ha-icon>` : nothing}
                   <div class="panel-content">
                     ${form(this._cameraData(cam), this._cameraSchema(doorList(cam).length > 0), (e) => this._cameraChanged(i, e))}
@@ -473,7 +473,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
                       ? html`<button class="remove" @click=${() => this._removeCamera(i)}>${this._t("editor_camera_remove")}</button>`
                       : nothing}
                   </div>
-                </ha-expansion-panel>
+                </m3-panel>
               `,
               );
               return sortable
@@ -638,7 +638,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
           onCornerPresetChanged: this._cornerPresetChanged.bind(this),
           onCornerValueChanged: this._cornerValueChanged.bind(this),
         })}
-      </div>
+      </m3-frame>
     `;
   }
 
@@ -646,37 +646,8 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
     editorStyles,
     notifyStyles,
     css`
-      .add,
-      .camera-rows {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
       .drag-handle {
         cursor: grab;
-      }
-      .remove {
-        margin-top: 8px;
-        border: none;
-        border-radius: 18px;
-        height: 36px;
-        padding: 0 16px;
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-        background: color-mix(in srgb, var(--primary-color) 16%, transparent);
-        color: var(--primary-text-color);
-      }
-      .remove {
-        background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent);
-      }
-      .hint {
-        margin: 12px 0 0;
-        font-size: 13px;
-        color: var(--secondary-text-color);
-      }
-      ha-expansion-panel + ha-expansion-panel {
-        margin-top: 8px;
       }
     `,
   ];

@@ -436,11 +436,11 @@ export function renderNotifyControls(options: NotifyControlsOptions): TemplateRe
   const blocked = !!options.blockedReason;
   return html`
     <div class="notify-toggle-row">
-      <ha-switch
+      <m3-switch
         .checked=${options.enabled}
         .disabled=${blocked || options.busy}
         @change=${(e: Event) => options.onToggle((e.target as HTMLInputElement).checked)}
-      ></ha-switch>
+      ></m3-switch>
       <span class="notify-toggle-label">${t("editor_notify_enabled")}</span>
     </div>
     ${blocked ? html`<div class="notify-blocked">${options.blockedReason}</div>` : nothing}
@@ -562,7 +562,7 @@ export class M3NotifyCategory extends LitElement {
     const categories = this._categories ?? [];
     return html`
       ${categories.length
-        ? html`<ha-form
+        ? html`<m3-form
             .hass=${this.hass}
             .data=${{ category: this._current }}
             .schema=${[
@@ -581,7 +581,7 @@ export class M3NotifyCategory extends LitElement {
             ]}
             .computeLabel=${() => t("editor_notify_category")}
             @value-changed=${this._changed}
-          ></ha-form>`
+          ></m3-form>`
         : html`<div class="hint">${t("editor_notify_category_empty")}</div>`}
       ${this._error ? html`<div class="hint error">${this._error}</div>` : nothing}
     `;
