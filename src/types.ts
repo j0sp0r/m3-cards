@@ -76,6 +76,7 @@ export interface HomeAssistant {
   /** False while the websocket is down — states are the last known ones. */
   connected?: boolean;
   formatEntityState?: (stateObj: HassEntity, state?: string) => string;
+  formatEntityAttributeValue?: (stateObj: HassEntity, attribute: string, value?: unknown) => string;
 }
 
 export interface HassEntity {
@@ -3954,6 +3955,53 @@ export interface LovelaceCard<T extends M3CardConfig = M3CardConfig>
   setConfig(config: T): void;
   getCardSize?: () => number | Promise<number>;
   getGridOptions?: () => LovelaceGridOptions;
+}
+
+// ---- m3-fan-card ------------------------------------------------------------
+
+export interface FanPresetConfig {
+  /** The name as the device reports it in `preset_modes`. */
+  preset: string;
+  name?: string;
+  icon?: string;
+}
+export interface M3FanCardConfig extends DetailModeConfig, StateShapeConfig, CompactSizeConfig, Omit<CardFoldConfig, "animation"> {
+  type: string;
+  /** A `fan`; what it cannot do is not drawn. */
+  entity: string;
+  name?: string;
+  icon?: string;
+
+  /** Fine dust, shown as a chip and as a word beside the state. */
+  pm25_entity?: string;
+  /** Up to this many µg/m³ the air is good. @default 12 */
+  pm25_good?: number;
+  /** Up to this many it is moderate, above it bad. @default 35 */
+  pm25_moderate?: number;
+  /** What is left of the filter. */
+  filter_entity?: string;
+  /** At or below this the filter chip turns into a warning. @default 10 */
+  filter_warn?: number;
+  temperature_entity?: string;
+
+  /** Which presets, in which order. Left out: all the device has. */
+  presets?: FanPresetConfig[];
+  /** @default auto: buttons for up to four presets, a menu above that */
+  preset_style?: "auto" | "pills" | "dropdown";
+  /** @default true */
+  show_oscillate?: boolean;
+  /** @default true */
+  show_direction?: boolean;
+
+  accent_color?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_background?: string;
+  glass_background?: boolean;
+  animation?: "auto" | "on" | "off";
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_version?: string;
 }
 
 // ---- m3-humidifier-card ---------------------------------------------------

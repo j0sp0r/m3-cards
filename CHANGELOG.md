@@ -15,6 +15,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   it counts as in use, switching it off asks first and "All off" leaves it on.
   With undo, protected devices, filters by kind, a view by room and devices
   that have been on for long at the top.
+- **New card: Fan (`m3-fan-card`, card 73)** — for fans and air purifiers. The
+  rotor is the slider's handle and turns as fast as the device runs, backwards
+  in reverse. With presets, oscillation, direction, fine dust, filter and
+  temperature, and only what the device can do. As a row, tile or pill too. The
+  details of a fan open with it.
 - **Updates card: update all** — a tap on the counter lists every pending update
   with a tick and installs what is ticked with one button. Home Assistant works
   through the list by itself, even with the app closed, and what restarts the

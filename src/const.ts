@@ -1884,6 +1884,38 @@ export const ROOM_ARROW_TINT = HEADING_ARROW_TINT;
 /** The thermostat sheet the climate overview opens on a room tap. */
 export const CLIMATE_SHEET_MS = ROOM_SHEET_MS;
 
+// ---- m3-fan-card ------------------------------------------------------------
+
+export const DEFAULT_FAN_RADIUS = RADIUS.card;
+/** The rotor on the rail, and in place of the icon on a compact card. */
+export const FAN_ROTOR = 64;
+export const FAN_ROTOR_SMALL = 44;
+export const FAN_RAIL_HEIGHT = 48;
+/** Between the rotor's edge and the rail on either side. */
+export const FAN_RAIL_GAP = 6;
+export const FAN_PRESET_HEIGHT = 50;
+export const FAN_PRESET_RADIUS_ACTIVE = 16;
+/** More presets than this become a menu. */
+export const FAN_PRESET_PILLS_MAX = 4;
+/** On a card narrower than this a long preset name asks for the menu too. */
+export const FAN_NARROW_PX = 340;
+export const FAN_PRESET_LONG_NAME = 12;
+export const FAN_TOGGLE_HEIGHT = 48;
+export const FAN_TOGGLE_RADIUS_ACTIVE = 16;
+export const FAN_CHIP_HEIGHT = 32;
+export const FAN_ROW_GAP = SPACING.rowGap;
+/** The rail's empty part, against the text colour. */
+export const FAN_TRACK_TINT = TINT.medium;
+export const FAN_THROTTLE_MS = 200;
+/** How long a sent value stands before the card believes the device again. */
+export const FAN_SETTLE_MS = 4000;
+/** How much of full speed the rotor shows when the device names none. */
+export const FAN_UNKNOWN_SPEED = 0.45;
+/** PM2.5 in µg/m³ up to which the air is good, and moderate; above it is bad. */
+export const FAN_PM25_GOOD = 12;
+export const FAN_PM25_MODERATE = 35;
+export const FAN_FILTER_WARN = 10;
+
 // ---- m3-humidifier-card ---------------------------------------------------
 
 export const DEFAULT_HUMIDIFIER_RADIUS = RADIUS.card;

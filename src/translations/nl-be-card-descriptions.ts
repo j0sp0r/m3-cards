@@ -25,6 +25,7 @@ export const dutchBeCardDescriptions = new Map([
   ["m3-energy-card", "Staafdiagram van energie per dag, uur of maand. Voor zonne-energie is er een dagverloop met prognose."],
   ["m3-energy-flow-card", "Stroomdiagram van vandaag tussen zonnepanelen, elektriciteitsnet en woning."],
   ["m3-energy-usage-card", "Verbruik uit het energiedashboard per dag, week of maand. Datumkeuze, gestapelde balken en overzicht van bronnen met kosten."],
+  ["m3-fan-card", "Een ventilator of luchtreiniger: de draaiende rotor is de greep van de schuifregelaar, met programma's, zwenken, draairichting, fijnstof en filter — alleen wat het toestel kan."],
   ["m3-gauge-card", "Halfronde meter voor de verhouding tussen twee waarden, zoals netafname en injectie."],
   ["m3-group-card", "Bundelt meerdere kaarten op één gedeeld oppervlak, bijvoorbeeld meerdere rijen compacte knoppen."],
   ["m3-heading-card", "Sectietitel tussen kaarten. Ondersteunt status, actie, scheidingslijn en inklappen."],

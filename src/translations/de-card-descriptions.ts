@@ -26,6 +26,7 @@ export const germanCardDescriptions = new Map<string, string>([
   ["m3-energy-card", "Ein Material-3-Balkendiagramm für Energiewerte pro Tag/Stunde, oder als Solar-Tagesverlauf mit Prognose."],
   ["m3-energy-flow-card", "Ein Material-3-Knoten-Diagramm der heutigen Energieflüsse zwischen PV, Netz und Haus."],
   ["m3-energy-usage-card", "Der Verbrauch aus dem Energie-Dashboard nach Tag, Woche oder Monat: Datumsauswahl, gestapelte Balken und eine Quellentabelle mit Kosten."],
+  ["m3-fan-card", "Ventilator oder Luftreiniger: Der drehende Rotor ist der Griff des Reglers, dazu Programme, Schwenken, Drehrichtung, Feinstaub und Filter — nur, was das Gerät kann."],
   ["m3-gauge-card", "Ein Material-3-Halbkreis-Gauge für das Verhältnis zweier Größen (z. B. Netzbezug vs. Einspeisung)."],
   ["m3-group-card", "Fasst andere Karten (M3 oder nicht) in einem gemeinsamen Rahmen zusammen, sodass z. B. mehrere Chip-Reihen als eine Karte erscheinen."],
   ["m3-heading-card", "Abschnitts-Überschrift zwischen den Karten — schlicht, mit Status und Aktion, als Trenner oder aufklappbar."],

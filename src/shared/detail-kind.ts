@@ -87,7 +87,7 @@ export function withControlOptions(
  *
  * Every one of these takes `entity` alone (checked against each card's
  * setConfig and getStubConfig); the cover card also wants its single mode
- * named. Switches, fans, locks and helpers have no card of their own and get
+ * named. Switches, locks and helpers have no card of their own and get
  * the button card, whose default tap toggles them.
  */
 export function defaultControlCard(entityId: string): Record<string, unknown> | undefined {
@@ -110,8 +110,9 @@ export function defaultControlCard(entityId: string): Record<string, unknown> | 
       return card("m3-humidifier-card");
     case "vacuum":
       return card("m3-vacuum-card");
-    case "switch":
     case "fan":
+      return card("m3-fan-card");
+    case "switch":
     case "lock":
     case "input_boolean":
       return card("m3-button-card", { show_state: true, show_icon_background: true });

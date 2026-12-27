@@ -51,6 +51,7 @@ export * from "./m3-clock-card";
 export * from "./m3-status-card";
 export * from "./m3-heading-card";
 export * from "./m3-room-card";
+export * from "./m3-fan-card";
 export * from "./m3-humidifier-card";
 export * from "./m3-humidifier-card-mini";
 export * from "./m3-calendar-card";

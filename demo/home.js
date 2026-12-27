@@ -79,6 +79,7 @@ function devices() {
     // Living room
     living_ceiling: ["Ceiling Light", "living_room", "Hue White Ambiance", [["light.living_ceiling", "on", { friendly_name: "Ceiling Light", brightness: 180, color_temp_kelvin: 3000, ...ct }]]],
     floor_lamp: ["Floor Lamp", "living_room", "Hue Go", [["light.floor_lamp", "on", { friendly_name: "Floor Lamp", brightness: 140, hs_color: [28, 70], ...rgb }]]],
+    living_fan: ["Fan", "living_room", "Tower fan", [["fan.living_room", "on", { friendly_name: "Fan", percentage: 60, percentage_step: 1, preset_mode: null, preset_modes: ["auto", "sleep", "nature", "turbo"], oscillating: true, direction: "forward", supported_features: 63 }]]],
     tv_strip: ["TV Lightstrip", "living_room", "Hue Lightstrip", [["light.tv_strip", "off", { friendly_name: "TV Lightstrip", hs_color: [265, 60], ...rgb }]]],
     living_speaker: ["Living Room Speaker", "living_room", "Sonos Era 100", [["media_player.living_room", "playing", {
       friendly_name: "Living Room", media_title: "Golden Hour", media_artist: "The Northern Lakes", media_album_name: "Summer Tapes",
@@ -164,6 +165,11 @@ function devices() {
       sensor("sensor.bedroom_window_battery", B(12), "Bedroom Window Battery"),
     ]],
     bedroom_blinds: ["Bedroom Blinds", "bedroom", "Shutter motor", [["cover.bedroom", "closed", { friendly_name: "Bedroom Blinds", current_position: 0, device_class: "shutter", supported_features: 15 }]]],
+    bedroom_purifier: ["Air Purifier", "bedroom", "Air purifier", [
+      ["fan.bedroom_purifier", "on", { friendly_name: "Air Purifier", icon: "mdi:air-purifier", percentage: null, percentage_step: 25, preset_mode: "auto", preset_modes: ["auto", "sleep", "allergy", "turbo"], supported_features: 57 }],
+      sensor("sensor.bedroom_purifier_pm25", ["pm25", "µg/m³", 8], "Air Purifier PM2.5"),
+      sensor("sensor.bedroom_purifier_filter", [undefined, "%", 62], "Air Purifier Filter"),
+    ]],
     humidifier: ["Humidifier", "bedroom", "Humidifier", [["humidifier.bedroom", "off", { friendly_name: "Humidifier", humidity: 50, current_humidity: 54, min_humidity: 30, max_humidity: 70, mode: "normal", available_modes: ["normal", "eco", "sleep"], device_class: "humidifier", supported_features: 1 }]]],
 
     // Leo's room
@@ -194,7 +200,7 @@ function devices() {
       sensor("sensor.bathroom_temperature", T(22.6), "Bathroom Temperature"),
       sensor("sensor.bathroom_humidity", H(63), "Bathroom Humidity"),
     ]],
-    bathroom_fan: ["Bathroom Fan", "bathroom", "Ventilation fan", [["fan.bathroom", "off", { friendly_name: "Bathroom Fan", percentage: 0, preset_modes: ["auto", "boost"], supported_features: 9 }]]],
+    bathroom_fan: ["Bathroom Fan", "bathroom", "Ventilation fan", [["fan.bathroom", "off", { friendly_name: "Bathroom Fan", percentage: 0, percentage_step: 100 / 3, preset_modes: ["auto", "boost"], supported_features: 9 }]]],
     bathroom_leak: ["Bathroom Leak Sensor", "bathroom", "Water leak sensor", [
       ["binary_sensor.bathroom_leak", "off", { friendly_name: "Behind the washbasin", device_class: "moisture" }],
       sensor("sensor.bathroom_leak_battery", B(58), "Bathroom Leak Sensor Battery"),
@@ -489,7 +495,7 @@ export const NAMES_DE = {
     "sensor.dishwasher_state": "Spülmaschine", "sensor.dishwasher_power": "Spülmaschine", "sensor.fridge_power": "Kühlschrank",
     "light.bedroom": "Schlafzimmer", "light.bedside": "Nachttisch", "climate.bedroom": "Schlafzimmer", "climate.bedroom_ac": "Klimaanlage Schlafzimmer",
     "sensor.bedroom_temperature": "Temperatur Schlafzimmer", "sensor.bedroom_humidity": "Luftfeuchte Schlafzimmer",
-    "binary_sensor.bedroom_window": "Schlafzimmerfenster", "cover.bedroom": "Rollo Schlafzimmer", "humidifier.bedroom": "Luftbefeuchter",
+    "binary_sensor.bedroom_window": "Schlafzimmerfenster", "cover.bedroom": "Rollo Schlafzimmer", "humidifier.bedroom": "Luftbefeuchter", "fan.living_room": "Ventilator", "fan.bedroom_purifier": "Luftreiniger", "sensor.bedroom_purifier_pm25": "Luftreiniger Feinstaub", "sensor.bedroom_purifier_filter": "Luftreiniger Filter",
     "light.kids_room": "Leos Zimmer", "climate.kids_room": "Leos Zimmer", "sensor.kids_room_temperature": "Temperatur Leos Zimmer",
     "sensor.kids_room_humidity": "Luftfeuchte Leos Zimmer", "light.desk": "Schreibtischlampe", "climate.office": "Büro",
     "sensor.office_temperature": "Temperatur Büro", "sensor.office_humidity": "Luftfeuchte Büro", "switch.desk_plug": "Schreibtisch-Steckdose",

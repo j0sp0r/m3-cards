@@ -103,6 +103,8 @@ export class CompactCard implements ReactiveController {
 export interface CompactCardParams {
   size: Exclude<CardSize, "full">;
   icon: string;
+  /** Stands where the icon does, instead of it: the fan's rotor. */
+  figure?: TemplateResult;
   name: string;
   /** The line under the name on a row, under the figure on a tile. */
   sub: string;
@@ -138,7 +140,7 @@ function keepFromCard(e: Event): void {
  * `trailing` is not nested in another one.
  */
 export function renderCompactCard(p: CompactCardParams): TemplateResult {
-  const icon = html`<div class="c-icon"><ha-icon icon=${p.icon}></ha-icon></div>`;
+  const icon = p.figure ?? html`<div class="c-icon"><ha-icon icon=${p.icon}></ha-icon></div>`;
   const trailing =
     p.trailing && p.trailing !== nothing
       ? html`<div class="c-trailing" @click=${keepFromCard}>${p.trailing}</div>`

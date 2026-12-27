@@ -39,6 +39,7 @@ describe("detailKind", () => {
 
 describe("defaultControlCard", () => {
   it("names the suite card, with the cover's mode", () => {
+    expect(defaultControlCard("fan.f")).toEqual({ type: "custom:m3-fan-card", entity: "fan.f" });
     expect(defaultControlCard("cover.r")).toEqual({ type: "custom:m3-cover-card", entity: "cover.r", mode: "single" });
     expect(defaultControlCard("lock.front")?.type).toBe("custom:m3-button-card");
     expect(defaultControlCard("sensor.x")).toBeUndefined();

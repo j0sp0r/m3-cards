@@ -153,7 +153,8 @@ export function matches(field: FormField, query: string): boolean {
 /** "Soft — light surface" or "Own corners (each one)": the name, and the line below it. */
 export function splitLabel(label: string): [string, string] {
   const m = label.match(/^(.+?) ?— ?(.+)$/) ?? label.match(/^(.+?) ?[(（](.+)[)）]$/);
-  if (!m || m[2].length <= 3) return [label, ""];
+  // A unit stays with its name, "µg/m³" as well as "px": capitalized it would be another one.
+  if (!m || m[2].length <= 3 || /^[^\s/]{1,3}\/[^\s/]{1,3}$/.test(m[2])) return [label, ""];
   // "kWh" and "collection_key" are written that way.
   const own = /^\S*[A-Z_]/.test(m[2]);
   return [m[1], own ? m[2] : m[2].charAt(0).toUpperCase() + m[2].slice(1)];

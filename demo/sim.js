@@ -459,8 +459,12 @@ export class Sim {
       case "input_boolean":
         return this.set(id, service === "toggle" ? toggle() : service === "turn_on" ? "on" : "off");
       case "fan":
-        if (service === "set_percentage") return this.set(id, data.percentage > 0 ? "on" : "off", { percentage: data.percentage });
-        return this.set(id, service === "toggle" ? toggle() : service === "turn_on" ? "on" : "off", { percentage: service === "turn_off" ? 0 : 60 });
+        if (service === "oscillate") return this.set(id, undefined, { oscillating: data.oscillating });
+        if (service === "set_direction") return this.set(id, undefined, { direction: data.direction });
+        // An automatic mode picks the speed itself and names none.
+        if (data.preset_mode) return this.set(id, "on", { preset_mode: data.preset_mode, percentage: data.preset_mode === "auto" ? null : ({ sleep: 25, nature: 40, allergy: 50 }[data.preset_mode] ?? 100) });
+        if (service === "set_percentage" || data.percentage !== undefined) return this.set(id, data.percentage > 0 ? "on" : "off", { percentage: data.percentage, preset_mode: null });
+        return this.set(id, service === "toggle" ? toggle() : service === "turn_on" ? "on" : "off", { percentage: service === "turn_off" || (service === "toggle" && s.state === "on") ? 0 : 60 });
       case "humidifier":
         if (service === "set_humidity") return this.set(id, undefined, { humidity: data.humidity });
         if (service === "set_mode") return this.set(id, undefined, { mode: data.mode });
@@ -1179,7 +1183,7 @@ const SERVICES = Object.fromEntries(
     ["light", ["turn_on", "turn_off", "toggle"]],
     ["switch", ["turn_on", "turn_off", "toggle"]],
     ["input_boolean", ["turn_on", "turn_off", "toggle"]],
-    ["fan", ["turn_on", "turn_off", "toggle", "set_percentage"]],
+    ["fan", ["turn_on", "turn_off", "toggle", "set_percentage", "set_preset_mode", "oscillate", "set_direction"]],
     ["climate", ["set_temperature", "set_hvac_mode", "set_preset_mode", "set_fan_mode", "set_swing_mode", "set_swing_horizontal_mode", "turn_on", "turn_off"]],
     ["cover", ["open_cover", "close_cover", "stop_cover", "set_cover_position", "toggle"]],
     ["media_player", ["media_play", "media_pause", "media_play_pause", "media_next_track", "media_previous_track", "volume_set", "volume_mute", "select_source", "turn_on", "turn_off", "toggle"]],

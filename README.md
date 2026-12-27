@@ -8,7 +8,7 @@
 
 Native Lovelace cards for Home Assistant in the style of Material 3 Expressive —
 built with TypeScript + [Lit](https://lit.dev), **without** any dependency on
-`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **72 cards**, one
+`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **73 cards**, one
 design language, installed in one go from Home Assistant's Marketplace.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
@@ -171,6 +171,7 @@ card links to its own page with the full documentation.
 | [Climate Mini](cards/climate-card-mini.md) | `m3-climate-card-mini` | Compact climate variant for narrow layouts |
 | [Climate Overview](cards/climate-overview-card.md) | `m3-climate-overview-card` | Room-by-room temperature/humidity, grouped by area |
 | [Weather](cards/weather-card.md) | `m3-weather-card` | Temperature curve, precipitation bars, sun markers |
+| [Fan](cards/fan-card.md) | `m3-fan-card` | A fan or an air purifier — the turning rotor is the slider's handle, with presets, oscillation, direction, fine dust and filter |
 | [Multi Graph](cards/multi-graph-card.md) | `m3-multi-graph-card` | Several sensors of one kind as one graph — temperature, humidity, CO₂, power … — one in focus, the rest faint behind it, with a timeline you can scrub |
 | [Heating](cards/heating-card.md) | `m3-heating-card` | Every thermostat as a tile that fills to its target; hold and drag up or down to change it |
 
@@ -776,6 +777,10 @@ The lamps, sockets and players that are on right now, one tap switches it off �
 ### M3 Departures Card
 
 Live public-transport departures from any transit integration, with line colours, delays, platforms and when to leave → [Documentation](cards/departures-card.md)
+
+### M3 Fan Card
+
+A fan or an air purifier — the turning rotor is the slider's handle, with presets, oscillation, direction, fine dust and filter → [Documentation](cards/fan-card.md)
 
 ### M3 Pet Card
 

@@ -30,6 +30,7 @@ describe("the settings form", () => {
     expect(splitLabel("Soft — light surface")).toEqual(["Soft", "Light surface"]);
     expect(splitLabel("Own corners (each one)")).toEqual(["Own corners", "Each one"]);
     expect(splitLabel("Fixed icon size (px)")).toEqual(["Fixed icon size (px)", ""]);
+    expect(splitLabel("Good up to (µg/m³)")).toEqual(["Good up to (µg/m³)", ""]);
   });
 
   it("writes what was touched and nothing else", () => {
