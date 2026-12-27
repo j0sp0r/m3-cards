@@ -8,7 +8,7 @@
 
 Native Lovelace cards for Home Assistant in the style of Material 3 Expressive —
 built with TypeScript + [Lit](https://lit.dev), **without** any dependency on
-`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **73 cards**, one
+`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **74 cards**, one
 design language, installed in one go from Home Assistant's Marketplace.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
@@ -233,6 +233,7 @@ card links to its own page with the full documentation.
 | [Departures](cards/departures-card.md) | `m3-departures-card` | Live public-transport departures from any transit integration, with line colours, delays, platforms and when to leave |
 | [Pet](cards/pet-card.md) | `m3-pet-card` | Looking after a cat, a dog or any pet — today's feedings, daily chores as rings, occasional ones as bars, the food stock, and notifications set up in the editor |
 | [Plants](cards/plant-card.md) | `m3-plant-card` | Soil moisture of every plant, the thirstiest on top, with how long each has been dry |
+| [Inbox](cards/inbox-card.md) | `m3-inbox-card` | Home Assistant's notifications and your own notices in one list — the most urgent first, swiped away with an undo, and no card when there is nothing |
 
 ### 🛠️ System & maintenance
 
@@ -797,6 +798,10 @@ Soil moisture of every plant, the thirstiest on top, with how long each has been
 ### M3 History Card
 
 Several entities' states as timelines below each other — doors, switches, a washing machine — read together at any moment → [Documentation](cards/history-card.md)
+
+### M3 Inbox Card
+
+Home Assistant's notifications and your own notices in one list — the most urgent first, swiped away with an undo, and no card when there is nothing → [Documentation](cards/inbox-card.md)
 
 ## Development
 

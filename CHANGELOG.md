@@ -15,6 +15,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   it counts as in use, switching it off asks first and "All off" leaves it on.
   With undo, protected devices, filters by kind, a view by room and devices
   that have been on for long at the top.
+- **New card: Inbox (`m3-inbox-card`, card 74)** — Home Assistant's notifications
+  and your own notices, such as "window open and it rains", in one place, the
+  most urgent first. Three layouts: in groups, as one list with the most urgent
+  entry open, or one at a time. Swipe an entry away, with an undo; with nothing
+  to show there is no card. As a row, tile or pill too.
 - **New card: Fan (`m3-fan-card`, card 73)** — for fans and air purifiers. The
   rotor is the slider's handle and turns as fast as the device runs, backwards
   in reverse. With presets, oscillation, direction, fine dust, filter and

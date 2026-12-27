@@ -108,8 +108,8 @@ export interface CompactCardParams {
   name: string;
   /** The line under the name on a row, under the figure on a tile. */
   sub: string;
-  /** The tile's large figure; without a unit it may be a word. */
-  big: { value: string; unit?: string };
+  /** The tile's large figure; without a unit it is taken for a word, unless `figure` says otherwise. */
+  big: { value: string; unit?: string; figure?: boolean };
   /** The pill's text. */
   short: string;
   /** Right of a row and in a tile's corner. Handles its own taps. */
@@ -166,7 +166,7 @@ export function renderCompactCard(p: CompactCardParams): TemplateResult {
       : p.size === "tile"
         ? html`<div class="c-top">${icon}${trailing}</div>
             ${main(html`<div class="c-text">
-              <div class="c-big ${p.big.unit ? "" : "word"}">
+              <div class="c-big ${p.big.unit || p.big.figure ? "" : "word"}">
                 ${p.big.value}${p.big.unit ? html`<span class="c-unit">${p.big.unit}</span>` : nothing}
               </div>
               <div class="c-sub">${p.sub}</div>

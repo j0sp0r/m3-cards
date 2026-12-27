@@ -1884,6 +1884,34 @@ export const ROOM_ARROW_TINT = HEADING_ARROW_TINT;
 /** The thermostat sheet the climate overview opens on a room tap. */
 export const CLIMATE_SHEET_MS = ROOM_SHEET_MS;
 
+// ---- m3-inbox-card ----------------------------------------------------------
+
+export const DEFAULT_INBOX_RADIUS = RADIUS.card;
+export const DEFAULT_INBOX_ICON = "mdi:inbox-full-outline";
+export const DEFAULT_INBOX_MAX_ITEMS = 5;
+/** Between two rows of the connected list. */
+export const INBOX_ROW_GAP = SPACING.rowGap / 2;
+/** The shape that says how urgent an entry is. */
+export const INBOX_SHAPE = 40;
+export const INBOX_BUTTON_HEIGHT = 48;
+export const INBOX_MORE_HEIGHT = 44;
+export const INBOX_PILL_HEIGHT = 36;
+/** A message taller than this is cut at INBOX_CLAMP_PX, with a button for the rest. */
+export const INBOX_LONG_PX = 260;
+export const INBOX_CLAMP_PX = 204;
+/** In the stack: three lines, and the height the pile keeps from entry to entry. */
+export const INBOX_STACK_TEXT_PX = 62;
+export const INBOX_STACK_HEIGHT = 232;
+/** How long "Undo" is there; a notification is deleted only after it. */
+export const INBOX_UNDO_MS = 6000;
+/** How long an entry whose reason has ended says so. */
+export const INBOX_LINGER_MS = 2500;
+/** A button's call that ends nothing gives the button back after this. */
+export const INBOX_BUSY_MS = 10_000;
+/** An urgent entry that was put away comes back after this if it still stands. */
+export const INBOX_URGENT_HIDE_MS = 3_600_000;
+export const INBOX_HISTORY_DAYS = 10;
+
 // ---- m3-fan-card ------------------------------------------------------------
 
 export const DEFAULT_FAN_RADIUS = RADIUS.card;

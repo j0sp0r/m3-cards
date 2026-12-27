@@ -146,6 +146,10 @@ function views() {
         { type: "custom:m3-presence-card", auto_discover: true },
       ]],
       [t("At a glance", "Auf einen Blick"), [
+        { type: "custom:m3-inbox-card", rules: [
+          { title: t("Bedroom window open", "Schlafzimmerfenster offen"), text: t("It is cold outside, and the heating is on.", "Draußen ist es kalt, und die Heizung läuft."), icon: "mdi:window-open-variant", conditions: [{ entity: "binary_sensor.bedroom_window", state: "on" }] },
+          { title: t("Desk still on", "Schreibtisch noch an"), text: t("Nobody is in the office.", "Im Büro ist niemand."), icon: "mdi:desk", level: "info", conditions: [{ entity: "switch.desk_plug", state: "on" }], actions: [{ name: t("Switch off", "Ausschalten"), icon: "mdi:power", tap_action: { action: "perform-action", perform_action: "switch.turn_off", target: { entity_id: "switch.desk_plug" } } }] },
+        ] },
         { type: "custom:m3-energy-flow-card", source: "entities", solar_entity: "sensor.solar_power", grid_entity: "sensor.grid_power", battery_entity: "sensor.battery_power", battery_soc_entity: "sensor.battery_soc", home_entity: "sensor.house_power" },
         { type: "custom:m3-lights-overview-card", auto_discover: true },
         { type: "custom:m3-active-card", entities: ["light.living_ceiling", "light.floor_lamp", "light.kitchen", { entity: "switch.desk_plug", in_use_above: 10 }, "switch.tv_plug"] },

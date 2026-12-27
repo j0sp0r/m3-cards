@@ -54,7 +54,7 @@ Beide Fehler ließen die Seite besser aussehen, als sie war.
 - Ein Handy oder ein per DevTools emuliertes Touch-Gerät für alle Drag-Interaktionen
   (Wave-Slider, Wischen) — Maus-Events allein decken `touch-action`-Konflikte nicht ab.
 
-## Cross-Cutting-Checkliste (für jede der 73 Karten)
+## Cross-Cutting-Checkliste (für jede der 74 Karten)
 
 Diese Punkte gelten kartenübergreifend, weil sie über gemeinsame `shared/*`-Module
 implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichzeitig.
@@ -1747,6 +1747,25 @@ Für die Masonry-Ansicht gilt weiter: Beide Karten haben dort eine Mindesthöhe
 eine Masonry-Spalte keine Höhe vorgibt. Beim Durchgang also prüfen, dass eine
 kleiner konfigurierte Kachel angehoben und nicht abgeschnitten wird.
 
+## Posteingang (`m3-inbox-card`)
+
+- HA-Meldung anlegen (`persistent_notification.create`): erscheint ohne Neuladen,
+  auch wenn die Karte vorher leer und damit ausgeblendet war.
+- Wegwischen in beide Richtungen, schnell und langsam; zu kurz federt zurück.
+  Senkrecht scrollt die Seite, seitlich wechselt nicht die Ansicht.
+- Rückgängig innerhalb von 6 s holt zurück; danach ist die Meldung in HA gelöscht.
+- „Alle löschen“ nimmt nur, was gezeigt wurde, nicht, was in den 6 s dazukommt.
+- Eigene Regel endet: „Erledigt“, dann schließt sich die Lücke. Sensor nicht
+  erreichbar: Eintrag geht ohne „Erledigt“.
+- Regel ausblenden, Seite neu laden: bleibt ausgeblendet. Regel endet und beginnt
+  neu: ist wieder da. Nach einem HA-Neustart ebenfalls noch ausgeblendet.
+- Lange Meldung: „Ganz lesen“. Letzter Eintrag geht: Karte klappt weg.
+- `layout`: Gruppen (Standard), Liste, Stapel. Geht der letzte Eintrag einer
+  Gruppe, schließt sich auch ihre Überschrift. Stapel: „Später“ legt nach hinten
+  und löscht nichts, nach dem letzten kommt wieder der erste.
+- Tastatur: Pfeile, Enter, Entf; der Fokus geht auf den nächsten Eintrag.
+- `animation: off`: nichts bewegt sich, die Zeile folgt trotzdem dem Finger.
+
 ## Ventilator (`m3-fan-card`)
 
 - Rotor ziehen: folgt dem Finger, bis zehn Stufen rastet er ein; ganz links aus,
@@ -1779,7 +1798,7 @@ kleiner konfigurierte Kachel angehoben und nicht abgeschnitten wird.
 1. Alle Cross-Cutting-Punkte (C1–C15) auf mindestens 3 unterschiedlichen Karten
    durchgehen (eine einfache, eine mit Editor-Unterinhalten wie Battery/Power-List,
    eine mit Animation wie Progress/Light).
-2. Jede der 73 Karten mindestens einmal mit einer Minimal-Config und einmal mit
+2. Jede der 74 Karten mindestens einmal mit einer Minimal-Config und einmal mit
    einer voll ausgereizten Config (alle Farben/Optionen gesetzt) rendern.
 3. `CHANGELOG.md` gegen die tatsächlich getesteten Änderungen abgleichen.
 4. Die Kartenzahl abgleichen. Zwei der vier Stellen zählen sich seit der

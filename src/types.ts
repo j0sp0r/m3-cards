@@ -10,6 +10,7 @@ import type { ModeButtonsStyle } from "./shared/mode-buttons";
 /** The fold options a card that folds through CardFold adds to its config. */
 type CardFold = Omit<CardFoldConfig, "animation">;
 import type { AlarmMode, AlarmModeConfig } from "./shared/alarm";
+import type { InboxCondition } from "./shared/inbox";
 import type { TransitFields, TransitSource, TransitType } from "./shared/transit";
 
 export interface HomeAssistant {
@@ -3955,6 +3956,62 @@ export interface LovelaceCard<T extends M3CardConfig = M3CardConfig>
   setConfig(config: T): void;
   getCardSize?: () => number | Promise<number>;
   getGridOptions?: () => LovelaceGridOptions;
+}
+
+// ---- m3-inbox-card ----------------------------------------------------------
+
+export interface InboxActionConfig {
+  name?: string;
+  icon?: string;
+  tap_action: HaActionConfig;
+}
+export interface InboxRuleConfig {
+  title: string;
+  text?: string;
+  icon?: string;
+  color?: string;
+  /** Decides the order, the shape and the colour. @default warning */
+  level?: "critical" | "warning" | "info";
+  /** All of them have to hold; the form of a dashboard card's visibility. */
+  conditions?: InboxCondition[];
+  /** Minutes the conditions have to hold first. @default 0 */
+  for?: number;
+  /** Two at most. */
+  actions?: InboxActionConfig[];
+}
+export interface M3InboxCardConfig extends DetailModeConfig, CompactSizeConfig, Omit<CardFoldConfig, "animation"> {
+  type: string;
+  name?: string;
+  icon?: string;
+  /** Home Assistant's own notifications. @default true */
+  notifications?: boolean;
+  /** Ids or titles to leave out; `*` stands for anything. */
+  notifications_exclude?: string[];
+  rules?: InboxRuleConfig[];
+  /** Under headings, as one list with the first entry open, or one at a time. @default groups */
+  layout?: "groups" | "list" | "stack";
+  /** @default 5 */
+  max_items?: number;
+  /** Which first entry is open by itself. @default urgent (a critical one or a warning) in a list, never in groups */
+  open_first?: "urgent" | "always" | "never";
+  /** @default hide */
+  when_empty?: "hide" | "row";
+  /** @default auto: none above a single entry */
+  show_header?: "auto" | boolean;
+  /** @default true */
+  show_clear_all?: boolean;
+  /** @default true */
+  swipe?: boolean;
+
+  accent_color?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_background?: string;
+  glass_background?: boolean;
+  animation?: "auto" | "on" | "off";
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_version?: string;
 }
 
 // ---- m3-fan-card ------------------------------------------------------------

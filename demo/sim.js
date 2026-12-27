@@ -430,6 +430,11 @@ export class Sim {
   // ---- services --------------------------------------------------------------
 
   async callService(domain, service, data = {}, target = {}) {
+    if (domain === "persistent_notification" && service === "dismiss") {
+      const gone = this._notes[data.notification_id];
+      delete this._notes[data.notification_id];
+      if (gone) for (const cb of this._noteSubs) cb({ type: "removed", notifications: { [data.notification_id]: gone } });
+    }
     const ids = [].concat(target?.entity_id ?? data?.entity_id ?? []);
     for (const id of ids) this._service(domain, service, data, id);
     this.flush();
@@ -799,8 +804,23 @@ export class Sim {
       setTimeout(() => cb({ states: this._history(msg) }), 0);
       return () => {};
     }
+    if (msg.type === "persistent_notification/subscribe") {
+      cb({ type: "current", notifications: { ...this._notes } });
+      this._noteSubs.add(cb);
+      return () => this._noteSubs.delete(cb);
+    }
     return () => {};
   }
+
+  // ---- notifications ----------------------------------------------------------
+
+  _noteSubs = new Set();
+  _notes = Object.fromEntries(
+    (typeof navigator !== "undefined" && (new URLSearchParams(globalThis.location?.search).get("lang") ?? navigator.language ?? "").toLowerCase().startsWith("de")
+      ? [["devices", "Neue Geräte gefunden", "Im Netzwerk wurden **2 neue Geräte** entdeckt.\n\n- Drucker\n- Lautsprecher", 64], ["backup", "Sicherung fertig", "Die Sicherung von heute Nacht ist fertig (4,2 GB).", 600]]
+      : [["devices", "New devices found", "**2 new devices** were discovered on your network.\n\n- Printer\n- Speaker", 64], ["backup", "Backup finished", "Last night's backup is done (4.2 GB).", 600]]
+    ).map(([notification_id, title, message, min]) => [notification_id, { notification_id, title, message, created_at: new Date(Date.now() - min * 60e3).toISOString() }]),
+  );
 
   // ---- history and statistics -----------------------------------------------
 
