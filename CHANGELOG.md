@@ -28,6 +28,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   rounded square, circle, arch, pentagon, cookies, clover, flower and more. A
   theme sets it for the whole dashboard with `m3-icon-shape`. Left out, nothing
   changes.
+- **The button card's settings in Material 3:** sections as a joined list that say
+  what is set inside, a search, a filter for what differs from the default, and
+  shapes, corners, fills and colors to pick from as pictures. Home Assistant's
+  own pickers for entities, icons and actions stay. A value set back to its
+  default leaves the YAML. The other cards follow.
 - **`expand_mode: sheet` for every card that folds** (#179): the card stays folded
   and its chevron opens it in the bottom sheet, so no other card moves. In the
   editor under "Opens", once the card is collapsible.

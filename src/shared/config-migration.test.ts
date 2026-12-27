@@ -49,7 +49,7 @@ describe("editor parity", () => {
   it("every editor offers the animation option", () => {
     const missing = Object.entries(EDITORS)
       .filter(([file]) => !WITHOUT.some((w) => file.endsWith(w)))
-      .filter(([, text]) => !/name: "animation"|renderAnimationPanel|renderSimpleAppearance/.test(text))
+      .filter(([, text]) => !/name: "animation"|_select\("animation"|renderAnimationPanel|renderSimpleAppearance/.test(text))
       .map(([file]) => file);
     expect(missing).toEqual([]);
   });

@@ -60,7 +60,7 @@ export const chipButtonLabelMap: Record<string, TranslationKey> = {
 // a brand-new chip while the chip itself still shows the text/stays
 // tappable, and toggling it once just writes the "true" it already implied —
 // visually a no-op — so it takes an off-then-on to see it move at all.
-function chipButtonFormData(item: ChipButtonConfig): ChipButtonConfig {
+export function chipButtonFormData(item: ChipButtonConfig): ChipButtonConfig {
   return {
     ...item,
     show_state: item.show_state ?? true,

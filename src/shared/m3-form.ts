@@ -1,0 +1,703 @@
+import { LitElement, css, html, nothing, unsafeCSS, type TemplateResult } from "lit";
+import { customElement, property, state } from "lit/decorators.js";
+import { RADIUS_PRESETS, THEME_COLOR_TOKENS } from "../const";
+import { localize, type TranslationKey } from "../localize";
+import type { HomeAssistant } from "../types";
+import { stateKeyLabel } from "./chip-buttons-editor";
+import { isChanged, matches, splitLabel, type FormData, type FormField } from "./form-logic";
+import { dressHaField } from "./ha-field-dress";
+import { ICON_SHAPES, iconShapeCss, type IconShape } from "./icon-shape";
+import { SPRINGS, springDurationMs, springLinear, type SpringToken } from "./motion";
+
+// The settings form in the suite's own look. It takes what ha-form takes
+// (hass, data, schema, computeLabel, computeHelper) and answers with the same
+// `value-changed`, plus `patch`, the keys that were touched. Switches, choices,
+// numbers, texts, colours and shapes are drawn here; entity, icon, action and
+// the like are Home Assistant's own pickers (ha-field-dress.ts).
+
+const sp = (token: SpringToken) =>
+  unsafeCSS(`${springDurationMs(SPRINGS.expressive[token])}ms ${springLinear(SPRINGS.expressive[token])}`);
+
+interface SelectorOptions {
+  mode?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  unit_of_measurement?: string;
+  multiple?: boolean;
+  multiline?: boolean;
+  custom_value?: boolean;
+  type?: string;
+  options?: (string | { value: string; label: string })[];
+  /** Colours: the strength while nothing is set, and the colour then shown. */
+  opacity?: number;
+  css?: string;
+}
+
+const SWATCHES = ["primary", "red", "orange", "amber", "green", "teal", "blue", "indigo", "purple", "pink", "grey"] as const;
+const CORNERS = ["top_left", "top_right", "bottom_right", "bottom_left"] as const;
+
+const colorCss = (value: string | undefined): string | undefined => (value ? (THEME_COLOR_TOKENS[value] ?? value) : undefined);
+
+/** A colour's name as the editor shows it. */
+export function colorName(value: string | undefined, language: string): string {
+  if (!value) return localize("editor_form_color_default", language);
+  if (value === "primary") return localize("editor_form_color_theme", language);
+  return (SWATCHES as readonly string[]).includes(value) ? localize(`editor_form_color_${value}` as TranslationKey, language) : value;
+}
+
+/** "Open", out of the longer label `Color when state is "Open"`. */
+export function stateName(key: string, language: string): string {
+  const label = stateKeyLabel(key, language);
+  return label.match(/["\u201e\u201c\u00ab]\s*(.+?)\s*["\u201d\u201c\u00bb]/)?.[1] ?? label;
+}
+
+let uid = 0;
+
+@customElement("m3-form")
+export class M3Form extends LitElement {
+  @property({ attribute: false }) public hass?: HomeAssistant;
+  @property({ attribute: false }) public data: FormData = {};
+  @property({ attribute: false }) public schema: readonly FormField[] = [];
+  @property({ attribute: false }) public computeLabel?: (field: FormField) => string;
+  @property({ attribute: false }) public computeHelper?: (field: FormField) => string | undefined;
+  @property({ attribute: false }) public query = "";
+  @property({ attribute: false }) public changedOnly = false;
+  @state() private _open: Record<string, boolean> = {};
+  @state() private _custom: Record<string, boolean> = {};
+  @state() private _corner: (typeof CORNERS)[number] = "top_left";
+  @state() private _state?: string;
+  private readonly _uid = `f${++uid}`;
+  private _dressTimer?: number;
+
+  private get _language(): string {
+    return this.hass?.locale?.language ?? this.hass?.language ?? "en";
+  }
+
+  private _t(key: TranslationKey): string {
+    return localize(key, this._language);
+  }
+
+  private _emit(patch: FormData): void {
+    this.data = { ...this.data, ...patch };
+    this.dispatchEvent(new CustomEvent("value-changed", { detail: { value: this.data, patch }, bubbles: true, composed: true }));
+  }
+
+  private _toggle(key: string): void {
+    this._open = { ...this._open, [key]: !this._open[key] };
+  }
+
+  public disconnectedCallback(): void {
+    super.disconnectedCallback();
+    window.clearTimeout(this._dressTimer);
+  }
+
+  protected updated(): void {
+    this._dress(0);
+  }
+
+  /** HA loads a picker when it is first shown, so its field may be a moment late. */
+  private _dress(tries: number): void {
+    window.clearTimeout(this._dressTimer);
+    let waiting = false;
+    for (const box of this.renderRoot.querySelectorAll<HTMLElement>(".ha[data-row]")) {
+      const selector = box.querySelector<HTMLElement>("ha-selector");
+      const done = !!selector && dressHaField(selector);
+      box.classList.toggle("dressed", done);
+      if (!done) waiting = true;
+    }
+    if (waiting && tries < 40) this._dressTimer = window.setTimeout(() => this._dress(tries + 1), tries < 10 ? 50 : 200);
+  }
+
+  private _full(field: FormField): FormField {
+    return {
+      ...field,
+      label: field.label ?? this.computeLabel?.(field) ?? field.name,
+      helper: field.helper ?? this.computeHelper?.(field) ?? "",
+    };
+  }
+
+  protected render() {
+    const query = this.query.trim();
+    const groups: FormField[][] = [];
+    for (const raw of this.schema) {
+      const field = this._full(raw);
+      const idle = field.active === false;
+      if (query ? !matches(field, query) : idle) continue;
+      if (this.changedOnly && !isChanged(field, this.data)) continue;
+      const last = groups[groups.length - 1];
+      if (field.child && last) last.push(field);
+      else groups.push([field]);
+    }
+    return groups.map(
+      (group) => html`<div class="seg">
+        ${group.map((field) => {
+          const idle = field.active === false;
+          return html`<div class="f ${idle ? "off" : ""}" ?inert=${idle}>${this._field(field)}</div>
+            ${idle ? html`<div class="why"><ha-icon icon="mdi:link-variant-off"></ha-icon>${this._t("editor_form_inactive")}</div>` : nothing}`;
+        })}
+      </div>`,
+    );
+  }
+
+  private _mark(text: string): TemplateResult | string {
+    const word = this.query.trim().split(/\s+/)[0];
+    const at = word ? text.toLowerCase().indexOf(word.toLowerCase()) : -1;
+    if (at < 0) return text;
+    return html`${text.slice(0, at)}<mark>${text.slice(at, at + word.length)}</mark>${text.slice(at + word.length)}`;
+  }
+
+  private _dot(field: FormField): TemplateResult | typeof nothing {
+    return isChanged(field, this.data) ? html`<i class="dot" title=${this._t("editor_form_changed")}></i>` : nothing;
+  }
+
+  /** The label's second half and the helper text; a long one waits behind the info button. */
+  private _texts(field: FormField): { title: string; help: string; long: boolean } {
+    const [title, more] = splitLabel(field.label ?? "");
+    const help = [more, field.helper].filter(Boolean).join(more && field.helper ? ". " : "");
+    return { title, help, long: help.length > 90 };
+  }
+
+  private _info(field: FormField): TemplateResult {
+    const on = !!this._open[`h-${field.name}`];
+    return html`<button
+      type="button"
+      class="ib"
+      aria-expanded=${String(on)}
+      aria-label=${`${this._t("editor_form_explain")}: ${this._texts(field).title}`}
+      @click=${() => this._toggle(`h-${field.name}`)}
+    >
+      <ha-icon icon=${on ? "mdi:information" : "mdi:information-outline"}></ha-icon>
+    </button>`;
+  }
+
+  private _help(field: FormField): TemplateResult | typeof nothing {
+    const { help, long } = this._texts(field);
+    return help && (!long || this._open[`h-${field.name}`]) ? html`<div class="help">${help}</div>` : nothing;
+  }
+
+  private _head(field: FormField, reset = true): TemplateResult {
+    const { title, long } = this._texts(field);
+    return html`<div class="lab">
+        <span class="t" id=${`${this._uid}-${field.name}`}>${this._dot(field)}${this._mark(title)}</span>
+        ${long ? this._info(field) : nothing}
+        ${reset && isChanged(field, this.data)
+          ? this._restore(`${title}: ${this._t("editor_form_reset")}`, () => {
+              this._custom = { ...this._custom, [field.name]: false };
+              this._emit({ [field.name]: undefined });
+            })
+          : nothing}
+      </div>
+      ${this._help(field)}`;
+  }
+
+  private _restore(label: string, run: () => void): TemplateResult {
+    return html`<button type="button" class="ib" title=${label} aria-label=${label} @click=${run}><ha-icon icon="mdi:restore"></ha-icon></button>`;
+  }
+
+  private _field(field: FormField): TemplateResult {
+    const type = Object.keys(field.selector)[0];
+    const options = (field.selector[type] ?? {}) as SelectorOptions;
+    const value = this.data[field.name] ?? field.default;
+    switch (field.look) {
+      case "shape":
+        return this._shape(field, value as IconShape | undefined);
+      case "radius":
+        return this._radius(field, value as number);
+      case "corners":
+        return this._corners(field);
+      case "color":
+        return this._color(field, options);
+      case "states":
+        return this._states(field);
+    }
+    if (type === "boolean") {
+      return this._switch(field, value === true, (on) => this._emit({ [field.name]: on }));
+    }
+    if (type === "select" && !options.multiple && !options.custom_value && (options.options?.length ?? 9) <= 5) {
+      const choices = options.options!.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
+      return html`${this._head(field)}${this._choice(field, choices, value)}`;
+    }
+    if (type === "number" && options.mode !== "slider") {
+      return html`${this._head(field)}${this._number(field.label ?? "", this.data[field.name] as number | undefined, options, (x) => this._emit({ [field.name]: x }))}`;
+    }
+    if (type === "text" && !options.multiline && !options.multiple && (options.type ?? "text") === "text") {
+      return html`${this._head(field, false)}<input
+          class="txtf"
+          type="text"
+          aria-labelledby=${`${this._uid}-${field.name}`}
+          .value=${String(this.data[field.name] ?? "")}
+          @input=${(e: Event) => this._emit({ [field.name]: (e.target as HTMLInputElement).value })}
+        />`;
+    }
+    return this._homeAssistant(field, type, options, value);
+  }
+
+  private _homeAssistant(field: FormField, type: string, options: SelectorOptions, value: unknown): TemplateResult {
+    const row = !options.multiple && ["entity", "icon", "ui_action", "area", "device"].includes(type);
+    // In one piece: a second line here belongs to the value.
+    const title = field.label ?? "";
+    const picture = row && type !== "ui_action" && !!value;
+    const placeholder = type === "entity" ? this._t("editor_form_none_set") : this._t("editor_form_auto");
+    return html`<div class="ha ${picture ? "pic" : ""}" ?data-row=${row}>
+      ${row
+        ? html`<div class="own" aria-hidden="true"><b>${this._dot(field)}${this._mark(title)}</b>${value ? nothing : html`<small>${placeholder}</small>`}</div>`
+        : nothing}
+      <ha-selector
+        .hass=${this.hass}
+        .selector=${field.selector}
+        .value=${value}
+        .label=${title}
+        .required=${false}
+        @value-changed=${(e: CustomEvent) => {
+          e.stopPropagation();
+          this._emit({ [field.name]: e.detail.value });
+        }}
+      ></ha-selector>
+      ${field.helper ? html`<div class="help">${field.helper}</div>` : nothing}
+    </div>`;
+  }
+
+  private _switch(field: FormField, on: boolean, set: (on: boolean) => void): TemplateResult {
+    const { title, long } = this._texts(field);
+    const id = `${this._uid}-${field.name}-s`;
+    return html`<div class="swrow">
+        <label class="t" for=${id}>${this._dot(field)}${this._mark(title)}</label>
+        ${long ? this._info(field) : nothing}
+        <label class="sw"
+          ><input id=${id} type="checkbox" role="switch" .checked=${on} @change=${(e: Event) => set((e.target as HTMLInputElement).checked)} /><i class="track"
+            ><b><ha-icon icon="mdi:check"></ha-icon></b></i
+        ></label>
+      </div>
+      ${this._help(field)}`;
+  }
+
+  /** Short words are joined buttons, longer ones chips, explained ones a list. */
+  private _choice(field: FormField, choices: { value: string; label: string }[], value: unknown): TemplateResult {
+    const parts = choices.map((c) => splitLabel(c.label));
+    const longest = Math.max(...choices.map((c) => c.label.length));
+    const kind = parts.some((p) => p[1]) ? "list" : choices.length <= 4 && longest <= (choices.length > 3 ? 9 : 13) ? "joined" : "chips";
+    return html`<div class=${kind} role="radiogroup" aria-labelledby=${`${this._uid}-${field.name}`}>
+      ${choices.map(
+        (c, i) => html`<label class="opt">
+          <input type="radio" name=${`${this._uid}-${field.name}-r`} .checked=${c.value === value} @change=${() => this._emit({ [field.name]: c.value })} />
+          <span class="face"
+            >${kind !== "list"
+              ? nothing
+              : field.look === "fill"
+                ? html`<i class="fillpic ${c.value}"><ha-icon icon="mdi:lightbulb"></ha-icon></i>`
+                : html`<i class="radio"></i>`}<span class="w">${parts[i][0]}${parts[i][1] ? html`<small>${parts[i][1]}</small>` : nothing}</span></span
+          >
+        </label>`,
+      )}
+    </div>`;
+  }
+
+  private _number(label: string, value: number | undefined, o: SelectorOptions, set: (x: number | undefined) => void): TemplateResult {
+    const step = o.step ?? 1;
+    const clamp = (x: number) => Math.max(o.min ?? -Infinity, Math.min(o.max ?? Infinity, x));
+    // Without a value the first step starts at the least one that makes sense.
+    const go = (by: number) => set(value === undefined ? clamp(o.min ?? 0) : clamp(Math.round((value + by) * 1000) / 1000));
+    return html`<div class="num">
+      <button type="button" aria-label=${`${label}: ${this._t("editor_form_less")}`} @click=${() => go(-step)}><ha-icon icon="mdi:minus"></ha-icon></button>
+      <label
+        ><input
+          inputmode="decimal"
+          aria-label=${label}
+          placeholder=${this._t("editor_form_auto")}
+          .value=${value === undefined ? "" : String(value)}
+          @change=${(e: Event) => {
+            const raw = (e.target as HTMLInputElement).value.trim().replace(",", ".");
+            const parsed = Number(raw);
+            set(raw === "" || !Number.isFinite(parsed) ? undefined : clamp(parsed));
+          }}
+        />${value === undefined ? nothing : html`<span>${o.unit_of_measurement ?? ""}</span>`}</label
+      >
+      <button type="button" aria-label=${`${label}: ${this._t("editor_form_more")}`} @click=${() => go(step)}><ha-icon icon="mdi:plus"></ha-icon></button>
+    </div>`;
+  }
+
+  private _shape(field: FormField, value: IconShape | undefined): TemplateResult {
+    const name = (s: IconShape | undefined) => this._t(s ? (`editor_icon_shape_${s}` as TranslationKey) : "editor_icon_shape_default");
+    return html`${this._head(field)}
+      <div class="now">${name(value)}</div>
+      <div class="shapes" role="radiogroup" aria-labelledby=${`${this._uid}-${field.name}`}>
+        ${[undefined, ...ICON_SHAPES].map(
+          (s) => html`<label title=${name(s)}>
+            <input type="radio" name=${`${this._uid}-shape`} aria-label=${name(s)} .checked=${s === value} @change=${() => this._emit({ [field.name]: s })} />
+            <span class="cell"><i class=${s ? "" : "auto"} style=${s ? iconShapeCss(s) : ""}></i></span>
+          </label>`,
+        )}
+      </div>`;
+  }
+
+  private _presets(px: number, key: string, label: string, set: (px: number) => void): TemplateResult {
+    const hit = Object.entries(RADIUS_PRESETS).find(([, v]) => v === px)?.[0];
+    const selected = this._custom[key] || !hit ? "custom" : hit;
+    const names: Record<string, TranslationKey> = {
+      eckig: "editor_radius_square",
+      leicht_rund: "editor_radius_soft",
+      rund: "editor_radius_round",
+      custom: "editor_form_own",
+    };
+    return html`<div class="joined tall" role="radiogroup" aria-label=${label}>
+        ${[...Object.keys(RADIUS_PRESETS), "custom"].map(
+          (k) => html`<label class="opt">
+            <input
+              type="radio"
+              name=${`${this._uid}-${key}-p`}
+              .checked=${k === selected}
+              @change=${() => {
+                this._custom = { ...this._custom, [key]: k === "custom" };
+                if (k !== "custom") set(RADIUS_PRESETS[k]);
+              }}
+            />
+            <span class="face"
+              ><i class="cor" style=${k === "custom" ? "border: none" : `border-top-left-radius: ${RADIUS_PRESETS[k] * 0.72}px`}
+                >${k === "custom" ? html`<ha-icon icon="mdi:tune-variant"></ha-icon>` : nothing}</i
+              ><span class="w">${this._t(names[k])}</span></span
+            >
+          </label>`,
+        )}
+      </div>
+      ${selected === "custom" ? this._number(label, px, { min: 0, step: 1, unit_of_measurement: "px" }, (x) => set(x ?? 0)) : nothing}`;
+  }
+
+  private _radius(field: FormField, value: number): TemplateResult {
+    return html`${this._head(field)}${this._presets(value, field.name, field.label ?? "", (px) => this._emit({ [field.name]: px }))}`;
+  }
+
+  private _corners(field: FormField): TemplateResult {
+    const base = (this.data.radius as number | undefined) ?? (field.default as number);
+    const corners = this.data.corners as Record<string, number> | undefined;
+    const px = (k: string) => corners?.[k] ?? base;
+    const name = (k: string) => this._t(`editor_corner_${k}` as TranslationKey);
+    return html`${this._switch(field, !!corners, (on) => this._emit({ corners: on ? {} : undefined }))}
+      ${corners
+        ? html`<div class="cbox" role="radiogroup" aria-label=${field.label ?? ""} style=${`border-radius: ${CORNERS.map((k) => `${Math.min(px(k), 60)}px`).join(" ")}`}>
+              ${CORNERS.map(
+                (k) => html`<label class=${k}
+                  ><input type="radio" name=${`${this._uid}-corner`} aria-label=${name(k)} .checked=${this._corner === k} @change=${() => (this._corner = k)} /><span
+                    >${px(k)}</span
+                  ></label
+                >`,
+              )}<em>${name(this._corner)}</em>
+            </div>
+            ${this._presets(px(this._corner), this._corner, name(this._corner), (x) => this._emit({ corners: { ...corners, [this._corner]: x } }))}`
+        : nothing}`;
+  }
+
+  private _palette(key: string, label: string, value: string | undefined, set: (x: string | undefined) => void): TemplateResult {
+    const own = (!!value && !(SWATCHES as readonly string[]).includes(value)) || !!this._open[`own-${key}`];
+    const ownName = this._t("editor_form_color_own");
+    return html`<div class="pal" role="radiogroup" aria-label=${label}>
+        ${SWATCHES.map(
+          (c) => html`<label title=${colorName(c, this._language)}
+            ><input
+              type="radio"
+              name=${`${this._uid}-c-${key}`}
+              aria-label=${colorName(c, this._language)}
+              .checked=${value === c && !own}
+              @change=${() => {
+                this._open = { ...this._open, [`own-${key}`]: false };
+                set(c);
+              }}
+            /><span style=${`--c: ${colorCss(c)}`}
+              >${c === "primary" ? html`<ha-icon class="th" icon="mdi:palette-swatch-outline"></ha-icon>` : nothing}<ha-icon class="ok" icon="mdi:check"></ha-icon></span
+          ></label>`,
+        )}
+        <label title=${ownName}
+          ><input type="radio" name=${`${this._uid}-c-${key}`} aria-label=${ownName} .checked=${own} @change=${() => (this._open = { ...this._open, [`own-${key}`]: true })} /><span
+            class="own"
+            ><ha-icon icon="mdi:eyedropper"></ha-icon></span
+        ></label>
+      </div>
+      ${own
+        ? html`<div class="owncol">
+            <input type="color" aria-label=${ownName} .value=${this._hex(value)} @input=${(e: Event) => set((e.target as HTMLInputElement).value)} />
+            <input
+              type="text"
+              aria-label=${ownName}
+              placeholder=${this._t("editor_color_placeholder")}
+              .value=${value ?? ""}
+              @change=${(e: Event) => set((e.target as HTMLInputElement).value.trim() || undefined)}
+            />
+          </div>`
+        : nothing}`;
+  }
+
+  private _hex(value: string | undefined): string {
+    const css = colorCss(value) ?? "";
+    return /^#[0-9a-f]{6}$/i.test(css) ? css : "#888888";
+  }
+
+  private _color(field: FormField, o: SelectorOptions): TemplateResult {
+    const value = this.data[field.name] as string | undefined;
+    const strength = field.keys?.[0];
+    const percent = strength ? ((this.data[strength] as number | undefined) ?? o.opacity ?? 0) : undefined;
+    const on = !!this._open[`c-${field.name}`];
+    // The part in brackets tells two colours apart, so it stays with the name.
+    const title = field.label ?? "";
+    const help = field.helper;
+    const label = this._t("editor_opacity");
+    return html`<button type="button" class="crow" aria-expanded=${String(on)} @click=${() => this._toggle(`c-${field.name}`)}>
+        <i class="sw2 ${value || o.css ? "" : "none"}" style=${`--c: ${colorCss(value) ?? o.css ?? "transparent"}`}></i>
+        <span class="t"
+          >${this._dot(field)}${this._mark(title)}<small>${colorName(value, this._language)}${percent === undefined ? "" : ` · ${percent} %`}</small></span
+        >
+        <span class="arr2"><ha-icon class="chev ${on ? "x" : ""}" icon="mdi:chevron-down"></ha-icon></span>
+      </button>
+      ${on
+        ? html`${help ? html`<div class="help">${help}</div>` : nothing}
+            ${this._palette(field.name, title, value, (x) => this._emit({ [field.name]: x }))}
+            ${strength
+              ? html`<label class="rng"
+                  ><span>${label}</span
+                  ><input
+                    type="range"
+                    min="0"
+                    max="100"
+                    aria-label=${`${title}: ${label}`}
+                    style=${`--p: ${percent}%`}
+                    .value=${String(percent)}
+                    @input=${(e: Event) => this._emit({ [strength]: Number((e.target as HTMLInputElement).value) })}
+                  /><b>${percent} %</b></label
+                >`
+              : nothing}
+            ${isChanged(field, this.data)
+              ? html`<button type="button" class="txt" @click=${() => this._emit({ [field.name]: undefined, ...(strength ? { [strength]: undefined } : {}) })}>
+                  <ha-icon icon="mdi:restore"></ha-icon>${this._t("editor_form_reset")}
+                </button>`
+              : nothing}`
+        : nothing}`;
+  }
+
+  private _states(field: FormField): TemplateResult {
+    const map = (this.data[field.name] ?? {}) as Record<string, string>;
+    const current = this._state;
+    const set = (key: string, color: string | undefined) => {
+      const { [key]: _old, ...rest } = map;
+      const next = color ? { ...rest, [key]: color } : rest;
+      this._emit({ [field.name]: Object.keys(next).length ? next : undefined });
+    };
+    return html`${this._head(field)}
+      <div class="chips st">
+        ${(field.keys ?? []).map(
+          (k) => html`<button type="button" class="stc" aria-expanded=${String(current === k)} @click=${() => (this._state = current === k ? undefined : k)}>
+            <i class=${map[k] ? "" : "none"} style=${`--c: ${colorCss(map[k]) ?? "transparent"}`}></i>${stateName(k, this._language)}
+          </button>`,
+        )}
+      </div>
+      ${current
+        ? html`<div class="sub">
+            <div class="lab">
+              <span class="t">${stateName(current, this._language)}: ${colorName(map[current], this._language)}</span>
+              ${map[current] ? this._restore(this._t("editor_form_reset"), () => set(current, undefined)) : nothing}
+            </div>
+            ${this._palette(`s-${current}`, stateName(current, this._language), map[current], (x) => set(current, x))}
+          </div>`
+        : nothing}`;
+  }
+
+  static styles = css`
+    :host { display: flex; flex-direction: column; gap: 2px; font-size: 15px; color: var(--primary-text-color); }
+    ha-icon { --mdc-icon-size: 20px; }
+    .seg { background: var(--m3e-seg); border-radius: var(--m3e-seg-radius, 8px); padding: 8px 16px; }
+    .f + .f, .f + h4 { margin-top: 4px; }
+    .child:not(:first-child) { margin-left: 0; padding-top: 4px; }
+    h4 { margin: 4px 0 8px; font-size: 13px; font-weight: 600; color: var(--primary-color); }
+    .f + h4 { margin-top: 16px; }
+    .off { opacity: .45; }
+    .why { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--secondary-text-color); padding-bottom: 6px; }
+    .why ha-icon { --mdc-icon-size: 16px; }
+    mark { background: color-mix(in srgb, var(--primary-color) 35%, transparent); color: inherit; border-radius: 4px; }
+    .t { flex: 1; min-width: 0; font-weight: 500; line-height: 1.3; overflow-wrap: break-word; }
+    .t small, .w small { display: block; font-size: 12px; font-weight: 400; color: var(--secondary-text-color); margin-top: 2px; line-height: 1.35; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--primary-color); margin-right: 8px; vertical-align: 1px; }
+    .dot.side { position: absolute; left: -12px; top: 24px; margin: 0; }
+    .lab { display: flex; align-items: center; min-height: 40px; }
+    .help { font-size: 13px; line-height: 1.4; color: var(--secondary-text-color); padding: 0 0 10px; }
+    .ib { all: unset; flex: none; width: 48px; height: 48px; margin: -4px 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--secondary-text-color); }
+    .lab .ib:last-of-type { margin-right: -14px; }
+    .ib:hover { background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent); }
+    button:focus-visible, .num input:focus-visible, .owncol input:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+    input[type="radio"], input[type="checkbox"] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+    label { position: relative; cursor: pointer; }
+
+    .swrow { display: flex; align-items: center; }
+    .swrow > .t { min-height: 48px; padding: 6px 0; box-sizing: border-box; align-content: center; }
+    .sw { flex: none; display: flex; align-items: center; min-height: 48px; padding-left: 12px; }
+    .swrow .ib + .sw { padding-left: 0; }
+    .track { flex: none; width: 52px; height: 32px; box-sizing: border-box; border-radius: 16px; border: 2px solid var(--m3e-outline); background: var(--m3e-field); position: relative; transition: background ${sp("default-effects")}, border-color ${sp("default-effects")}; }
+    .track b { position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--m3e-outline); display: grid; place-items: center; transition: all ${sp("fast-spatial")}; }
+    .track b ha-icon { --mdc-icon-size: 16px; opacity: 0; color: var(--primary-color); }
+    input:checked + .track { background: var(--primary-color); border-color: var(--primary-color); }
+    input:checked + .track b { top: 2px; left: 22px; width: 24px; height: 24px; background: var(--m3e-on); }
+    input:checked + .track b ha-icon { opacity: 1; }
+    .sw:active .track b { transform: scale(1.12); }
+    input:focus-visible + .track { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+
+    .joined { display: flex; gap: 2px; margin-bottom: 8px; }
+    .joined .opt { flex: 1 1 0; min-width: 0; }
+    .joined .face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; padding: 0 4px; box-sizing: border-box; text-align: center; font-size: 14px; font-weight: 500; background: var(--m3e-field); border-radius: 8px; transition: border-radius ${sp("fast-spatial")}, background ${sp("default-effects")}; }
+    .joined.tall .face { min-height: 68px; font-size: 13px; }
+    .joined .opt:first-child .face { border-radius: 24px 8px 8px 24px; }
+    .joined .opt:last-child .face { border-radius: 8px 24px 24px 8px; }
+    .joined .opt input:checked + .face { background: var(--primary-color); color: var(--m3e-on); border-radius: 28px; }
+    .joined .opt:active input + .face { border-radius: 16px; }
+    input:focus-visible + .face, .shapes input:focus-visible + span, .pal input:focus-visible + span, .cbox input:focus-visible + span { outline: 2px solid var(--primary-color); outline-offset: 2px; z-index: 1; position: relative; }
+    .cor { width: 24px; height: 20px; border: 2.5px solid currentColor; border-right: none; border-bottom: none; box-sizing: border-box; display: grid; place-items: center; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; }
+    .chips .face, .stc { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin: 4px 0; padding: 0 16px; box-sizing: border-box; font-size: 14px; font-weight: 500; border-radius: 20px; background: var(--m3e-field); transition: border-radius ${sp("fast-spatial")}, background ${sp("default-effects")}; }
+    .chips input:checked + .face { background: var(--primary-color); color: var(--m3e-on); border-radius: 12px; }
+    .chips .opt { min-height: 48px; }
+    .stc { border: none; font-family: inherit; color: inherit; cursor: pointer; padding: 0 14px 0 12px; }
+    .stc[aria-expanded="true"] { border-radius: 12px; box-shadow: inset 0 0 0 2px var(--primary-color); }
+    .stc { position: relative; }
+    .stc::after { content: ""; position: absolute; inset: -4px 0; }
+    .stc i { width: 16px; height: 16px; border-radius: 50%; background: var(--c); }
+    .stc i.none { box-sizing: border-box; border: 1.5px dashed var(--m3e-outline); }
+
+    .list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+    .list .face { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; box-sizing: border-box; background: var(--m3e-field); border-radius: 8px; transition: border-radius ${sp("fast-spatial")}, background ${sp("default-effects")}; }
+    .list .opt:first-child .face { border-radius: 16px 16px 8px 8px; }
+    .list .opt:last-child .face { border-radius: 8px 8px 16px 16px; }
+    .list .opt input:checked + .face { background: color-mix(in srgb, var(--primary-color) 22%, var(--m3e-seg)); border-radius: 16px; }
+    .list .w { flex: 1; font-size: 14px; font-weight: 500; }
+    .radio { flex: none; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--m3e-outline); }
+    input:checked + .face .radio { border: 6px solid var(--primary-color); }
+    .fillpic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+    .fillpic.tint { background: color-mix(in srgb, var(--m3e-accent) 24%, var(--m3e-seg)); color: var(--m3e-accent); }
+    .fillpic.solid { background: var(--m3e-accent); color: #1c1c1c; }
+
+    .now { font-size: 13px; color: var(--secondary-text-color); margin: -6px 0 6px; }
+    .shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; margin-bottom: 8px; }
+    .shapes .cell { display: grid; place-items: center; height: 52px; border-radius: 16px; }
+    .shapes i { width: 32px; height: 32px; background: color-mix(in srgb, var(--primary-text-color) 38%, var(--m3e-seg)); }
+    .shapes i.auto { background: none; box-sizing: border-box; border: 2px dashed var(--m3e-outline); border-radius: 12px; }
+    .shapes input:checked + .cell { background: color-mix(in srgb, var(--primary-color) 24%, var(--m3e-seg)); }
+    .shapes input:checked + .cell i:not(.auto) { background: var(--primary-color); }
+    .shapes input:checked + .cell i.auto { border-color: var(--primary-color); }
+
+    .num { display: flex; gap: 2px; height: 48px; margin-bottom: 8px; }
+    .num button { all: unset; flex: none; width: 56px; display: grid; place-items: center; background: var(--m3e-field); border-radius: 24px 8px 8px 24px; cursor: pointer; }
+    .num button:last-child { border-radius: 8px 24px 24px 8px; }
+    .num button:active { border-radius: 16px; }
+    .num label { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; background: var(--m3e-field); border-radius: 8px; font-variant-numeric: tabular-nums; }
+    .num input { all: unset; width: 100%; height: 48px; text-align: center; font-weight: 600; font-size: 16px; border-radius: 8px; }
+    .num input::placeholder { color: var(--secondary-text-color); font-weight: 400; font-size: 14px; }
+    .num label span { position: absolute; right: 14px; font-size: 13px; color: var(--secondary-text-color); }
+
+    .cbox { position: relative; height: 128px; margin: 4px 0 12px; background: var(--m3e-field); display: grid; place-items: center; transition: border-radius ${sp("default-spatial")}; }
+    .cbox em { font-style: normal; font-size: 14px; color: var(--secondary-text-color); }
+    .cbox label { position: absolute; width: 48px; height: 48px; display: grid; place-items: center; }
+    .cbox span { min-width: 36px; height: 32px; display: grid; place-items: center; border-radius: 16px; font-size: 13px; font-weight: 600; background: var(--m3e-seg); }
+    .cbox input:checked + span { background: var(--primary-color); color: var(--m3e-on); }
+    .top_left { top: 8px; left: 8px; } .top_right { top: 8px; right: 8px; } .bottom_right { bottom: 8px; right: 8px; } .bottom_left { bottom: 8px; left: 8px; }
+
+    .crow { all: unset; box-sizing: border-box; width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 12px; }
+    .sw2 { flex: none; width: 36px; height: 36px; border-radius: 12px; background: var(--c); }
+    .sw2.none { box-sizing: border-box; border: 2px dashed var(--m3e-outline); }
+    .arr2 { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent); --mdc-icon-size: 18px; }
+    .arr2 .chev { --mdc-icon-size: 18px; }
+    .chev { color: var(--secondary-text-color); transition: transform ${sp("fast-spatial")}; }
+    .chev.x { transform: rotate(180deg); }
+    .pal { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0 4px; }
+    .pal label { height: 48px; display: grid; place-items: center; }
+    .pal span { width: 38px; height: 38px; border-radius: 50%; background: var(--c); display: grid; place-items: center; color: #1c1c1c; transition: border-radius ${sp("fast-spatial")}; }
+    .pal label:first-child span { color: var(--m3e-on); }
+    .pal .ok { display: none; }
+    .pal input:checked + span { border-radius: 12px; }
+    .pal input:checked + span .ok { display: inline-flex; }
+    .pal input:checked + span .th { display: none; }
+    .pal .own { background: var(--m3e-field); color: var(--primary-text-color) !important; }
+    .pal input:checked + .own { box-shadow: inset 0 0 0 2px var(--primary-color); }
+    .owncol { display: flex; gap: 8px; margin: 6px 0; }
+    .owncol input { height: 48px; box-sizing: border-box; border: none; background: var(--m3e-field); color: inherit; font: inherit; border-radius: 12px; }
+    .owncol input[type="color"] { width: 56px; padding: 8px; cursor: pointer; }
+    .owncol input[type="text"] { flex: 1; min-width: 0; padding: 0 14px; }
+    .rng { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 13px; }
+    .rng b { width: 44px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .rng input { flex: 1; min-width: 0; appearance: none; height: 48px; margin: 0; background: none; cursor: pointer; }
+    .rng input::-webkit-slider-runnable-track { height: 16px; border-radius: 8px; background: linear-gradient(90deg, var(--primary-color) calc(var(--p) - 3px), transparent 0 calc(var(--p) + 3px), var(--m3e-field) 0); }
+    .rng input::-webkit-slider-thumb { appearance: none; width: 4px; height: 36px; margin-top: -10px; border-radius: 2px; background: var(--primary-color); }
+    .rng input::-moz-range-track { height: 16px; border-radius: 8px; background: var(--m3e-field); }
+    .rng input::-moz-range-progress { height: 16px; border-radius: 8px; background: var(--primary-color); }
+    .rng input::-moz-range-thumb { width: 4px; height: 36px; border: none; border-radius: 2px; background: var(--primary-color); }
+    .rng input:focus-visible { outline: 2px solid var(--primary-color); border-radius: 12px; }
+    .txt { all: unset; display: inline-flex; align-items: center; gap: 8px; height: 48px; font-size: 14px; font-weight: 600; color: var(--primary-color); cursor: pointer; }
+    .sub { border-top: 1px solid var(--divider-color); margin-top: 4px; padding-top: 4px; }
+    .ha { position: relative; margin: 0 -16px; }
+    .seg > .f:first-child > .ha { margin-top: -8px; }
+    .seg > .f:last-child > .ha { margin-bottom: -8px; }
+    .ha > .own { display: none; }
+    .ha.dressed > .own { display: block; position: absolute; z-index: 1; top: 13px; inset-inline: 16px 100px; pointer-events: none; }
+    .ha { --m3e-row-start: 16px; }
+    .ha.dressed { --ha-color-form-background: transparent; --ha-color-border-neutral-loud: transparent; }
+    .ha.pic { --m3e-row-start: 12px; }
+    .ha.pic > .own { inset-inline-start: 68px; }
+    .own b { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .own small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--secondary-text-color); }
+    .ha:not(.dressed) { padding: 4px 16px; --ha-color-form-background: var(--m3e-field); --ha-border-radius-sm: 12px; }
+    .ha .help { padding: 0 16px 10px; }
+    .txtf { display: block; box-sizing: border-box; width: 100%; height: 48px; margin-bottom: 8px; padding: 0 16px; border: none; border-radius: 16px; background: var(--m3e-field); color: inherit; font: inherit; font-size: 15px; }
+    .txtf:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 0; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  `;
+}
+
+/** A folding section: joined to its neighbours while closed, on its own while open. */
+@customElement("m3-form-section")
+export class M3FormSection extends LitElement {
+  @property({ attribute: false }) public heading = "";
+  @property({ attribute: false }) public icon = "";
+  @property({ attribute: false }) public summary = "";
+  @property({ attribute: false }) public changedLabel = "";
+  @property({ attribute: false }) public count = 0;
+  @property({ type: Boolean, reflect: true }) public open = false;
+  @property({ type: Boolean, reflect: true }) public first = false;
+  @property({ type: Boolean, reflect: true }) public last = false;
+
+  protected render() {
+    return html`<h3>
+        <button type="button" aria-expanded=${String(this.open)} @click=${() => this.dispatchEvent(new CustomEvent("m3-toggle"))}>
+          <span class="well"><ha-icon icon=${this.icon}></ha-icon></span>
+          <span class="tx"><b>${this.heading}</b>${this.summary ? html`<small>${this.summary}</small>` : nothing}</span>
+          ${this.count ? html`<span class="n" aria-label=${`${this.changedLabel}: ${this.count}`}>${this.count}</span>` : nothing}
+          <span class="arr"><ha-icon icon="mdi:chevron-down"></ha-icon></span>
+        </button>
+      </h3>
+      ${this.open ? html`<div class="body"><slot></slot></div>` : nothing}`;
+  }
+
+  static styles = css`
+    :host { display: block; }
+    h3 { margin: 0; font: inherit; }
+    button { all: unset; box-sizing: border-box; width: 100%; min-height: 64px; padding: 10px 16px 10px 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; background: var(--m3e-seg); border-radius: 8px; color: var(--primary-text-color); transition: border-radius ${sp("default-spatial")}, background ${sp("default-effects")}; }
+    button:hover { background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--m3e-seg)); }
+    button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; position: relative; z-index: 1; }
+    :host([first]) button { border-top-left-radius: 28px; border-top-right-radius: 28px; }
+    :host([last]:not([open])) button { border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
+    .well { flex: none; width: 44px; height: 44px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--primary-color) 20%, var(--m3e-seg)); color: var(--primary-color); --mdc-icon-size: 22px; transition: border-radius ${sp("fast-spatial")}, background ${sp("default-effects")}; }
+    :host([open]) .well { background: var(--primary-color); color: var(--m3e-on); }
+    .tx { flex: 1; min-width: 0; }
+    .tx b { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .tx small { display: block; margin-top: 2px; font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .n { flex: none; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 7px; border-radius: 12px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--primary-color) 22%, var(--m3e-seg)); color: var(--primary-color); }
+    .arr { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent); color: var(--secondary-text-color); --mdc-icon-size: 18px; transition: border-radius ${sp("fast-spatial")}; }
+    .arr ha-icon { transform: rotate(-90deg); transition: transform ${sp("fast-spatial")}; }
+    :host([open]) .arr { border-radius: 8px; }
+    :host([open]) .arr ha-icon { transform: none; }
+    .body { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; border-radius: 8px 8px 28px 28px; overflow: clip; animation: in ${sp("default-spatial")}; }
+    @keyframes in { from { opacity: 0; transform: translateY(-8px); } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  `;
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "m3-form": M3Form;
+    "m3-form-section": M3FormSection;
+  }
+}

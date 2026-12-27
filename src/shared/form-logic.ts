@@ -1,0 +1,66 @@
+import type { SchemaEntry } from "./editor-helpers";
+
+// What the settings form (m3-form.ts) decides without drawing: which fields
+// count as changed, which the search finds, how a label splits in two.
+
+export interface FormField extends SchemaEntry {
+  label?: string;
+  helper?: string;
+  /** The value the card uses while nothing is set. With the key present, the form marks changes and can reset. */
+  default?: unknown;
+  /** Joins the field above it in one block. */
+  child?: boolean;
+  /** False while the option has no effect: left out, dimmed in a search. */
+  active?: boolean;
+  /** A picture instead of a list. */
+  look?: "shape" | "radius" | "corners" | "fill" | "color" | "states";
+  /** Further keys the field writes, or words the search should find. */
+  keys?: readonly string[];
+}
+
+export type FormData = Record<string, unknown>;
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/** Changed means another value than the default, not that the key is there. */
+export function isChanged(field: FormField, data: FormData): boolean {
+  const value = data[field.name];
+  if (field.look === "states") return Object.keys((value as object | undefined) ?? {}).length > 0;
+  if (field.look === "corners") return value !== undefined;
+  if (field.look === "color") {
+    const opacity = data[field.keys?.[0] ?? ""];
+    return !!value || (opacity !== undefined && opacity !== (field.selector.color as { opacity?: number }).opacity);
+  }
+  if (!("default" in field) || value === undefined || value === null || value === "") return false;
+  return !same(value, field.default);
+}
+
+export function matches(field: FormField, query: string): boolean {
+  const hay = [field.label, field.helper, field.name, ...(field.keys ?? [])].join(" ").toLowerCase();
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => hay.includes(word));
+}
+
+/** "Soft — light surface" or "Own corners (each one)": the name, and the line below it. */
+export function splitLabel(label: string): [string, string] {
+  const m = label.match(/^(.+?) ?— ?(.+)$/) ?? label.match(/^(.+?) ?[(（](.+)[)）]$/);
+  if (!m || m[2].length <= 3) return [label, ""];
+  return [m[1], m[2].charAt(0).toUpperCase() + m[2].slice(1)];
+}
+
+/**
+ * The config after a change in the form. Only what was touched is written, and
+ * a value set back to its default leaves the YAML.
+ */
+export function applyPatch<T extends object>(config: T, patch: FormData, fields: readonly FormField[]): T {
+  const next: FormData = { ...(config as FormData) };
+  for (const [key, value] of Object.entries(patch)) {
+    const field = fields.find((f) => f.name === key);
+    const isDefault = !!field && "default" in field && !field.look?.startsWith("corner") && same(value, field.default);
+    if (value === undefined || value === null || value === "" || isDefault) delete next[key];
+    else next[key] = value;
+  }
+  return next as T;
+}
