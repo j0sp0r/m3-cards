@@ -1,13 +1,15 @@
-import { isSelectDomain } from "./shared/entity-actions";
+import { defaultEntityAction, isSelectDomain } from "./shared/entity-actions";
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
+  HaActionConfig,
   HomeAssistant,
   LovelaceCardEditor,
   M3ButtonCardConfig,
   ChipButtonConfig,
 } from "./types";
 import {
+  SLIDER_DOMAINS,
   DEFAULT_BUTTON_RADIUS,
   EDITABLE_STATE_COLOR_KEYS,
 } from "./const";
@@ -31,6 +33,10 @@ import {
   renderChipButtonsListEditor,
   stateKeyLabel,
 } from "./shared/chip-buttons-editor";
+import { definedOnly, withoutUnsetDefaults } from "./shared/action-defaults";
+
+const ACTION_KEYS = ["tap_action", "icon_tap_action", "hold_action", "icon_hold_action", "double_tap_action", "icon_double_tap_action"] as const;
+type ActionKey = (typeof ACTION_KEYS)[number];
 
 @customElement("m3-button-card-editor")
 export class M3ButtonCardEditor
@@ -302,6 +308,32 @@ export class M3ButtonCardEditor
     fireEvent(this, "config-changed", { config: this._config });
   }
 
+  /** What the card does while an action is not set, as m3-button-card.ts decides it. */
+  private _actionDefaults(): Record<ActionKey, HaActionConfig> {
+    const domain = this._config?.entity?.split(".")[0] ?? "";
+    const tap = defaultEntityAction(domain);
+    const slider = this._config?.show_slider === true && SLIDER_DOMAINS.has(domain);
+    return {
+      tap_action: tap,
+      icon_tap_action: slider ? tap : { action: "more-info" },
+      hold_action: { action: "more-info" },
+      icon_hold_action: { action: "none" },
+      double_tap_action: { action: "none" },
+      icon_double_tap_action: { action: "none" },
+    };
+  }
+
+  /**
+   * The form reports every action with each change. Those only shown as the
+   * default stay out of the config, or setting a long press would also pin the tap.
+   */
+  private _actionsChanged(ev: CustomEvent): void {
+    if (!this._config) return;
+    const value = withoutUnsetDefaults(ev.detail.value, this._config, this._actionDefaults());
+    this._config = { ...this._config, ...value };
+    fireEvent(this, "config-changed", { config: this._config });
+  }
+
   private _chipButtonsChanged(chip_buttons: ChipButtonConfig[]): void {
     if (!this._config) return;
     this._config = { ...this._config, chip_buttons };
@@ -367,15 +399,7 @@ export class M3ButtonCardEditor
       ...(isSelectDomain(this._config.entity?.split(".")[0] ?? "") ? { select_menu: this._config.select_menu ?? false } : {}),
     };
 
-    const interactionsData = {
-      tap_action: this._config.tap_action ?? { action: "more-info" },
-      icon_tap_action: this._config.icon_tap_action ?? { action: "more-info" },
-      hold_action: this._config.hold_action ?? { action: "more-info" },
-      icon_hold_action: this._config.icon_hold_action ?? { action: "none" },
-      double_tap_action: this._config.double_tap_action ?? { action: "none" },
-      icon_double_tap_action:
-        this._config.icon_double_tap_action ?? { action: "none" },
-    };
+    const interactionsData = { ...this._actionDefaults(), ...definedOnly(this._config, ACTION_KEYS) };
 
     const appearanceData = {
       shape_by_state: this._config.shape_by_state ?? false,
@@ -422,7 +446,7 @@ export class M3ButtonCardEditor
               .data=${interactionsData}
               .schema=${this._interactionsSchema()}
               .computeLabel=${this._computeLabel}
-              @value-changed=${this._valueChanged}
+              @value-changed=${this._actionsChanged}
             ></ha-form>
           </div>
         </ha-expansion-panel>

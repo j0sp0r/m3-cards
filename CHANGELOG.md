@@ -81,6 +81,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   gap close along with the height instead of jumping at the end, and the old
   head is gone before the text of the row appears in its place.
 - **A subscript in a card's name** ("CO₂") is no longer cut off (#224).
+- **Button card editor:** shows what a tap really does by default, and changing one
+  action no longer writes the others; setting a long press on a light stopped its
+  tap from switching it.
 - **Aquarium card:** a heater that draws nothing is only flagged while the water is
   below its target band; its own thermostat rests otherwise.
 - **Remote card:** the volume and channel keys wrap in time on a narrow card.
