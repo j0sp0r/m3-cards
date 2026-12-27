@@ -22,8 +22,9 @@ type: custom:m3-schedule-card
 entity: schedule.living_room_heating
 ```
 
-A schedule helper is made under Settings → Devices & services → Helpers. It only
-says "on" or "off"; what happens then is up to your automations.
+A schedule helper is made under Settings → Devices & services → Helpers, or by
+the card's editor (see below). It only says "on" or "off"; an automation does the
+switching, and the editor can write that too.
 
 ### Changing times
 
@@ -70,12 +71,64 @@ times without letting you change them.
 - `layout: ring`: one day as a 24-hour clock with midnight on top, and a small
   ring for each day to choose from.
 
+### Switching something with it
+
+In the editor, "What the plan controls" takes thermostats, switches, lights,
+fans, humidifiers, valves and `input_boolean` helpers. "Create the automation"
+writes an ordinary automation, which you find in Home Assistant's list and can
+change, switch off or delete there. It runs without a dashboard being open.
+
+- **Thermostats** go to the temperature of the time that is running, or to
+  `control_value` when it has none, and to `control_rest` outside the times. A
+  thermostat that is off stays off. With `control_rest: "off"` the plan switches
+  it on and off instead.
+- **Windows** (`control_windows`): while one is open, nothing changes. Once all
+  are closed, the plan applies again.
+- **What you set by hand** stays until the next change of the plan. A restart of
+  Home Assistant applies the plan again.
+- Everything else goes on during the times and off outside them.
+
+A change of these options reaches the automation only when you press "Apply". It
+can only be written by an administrator, and needs `automations.yaml` in the
+configuration, as in every normal installation. The line at the bottom of the
+card says what the plan controls, and warns when the automation is missing or
+switched off; a tap opens it.
+
+### Several rooms in one card
+
+One plan can control several devices. Rooms with different times need a plan
+each, and buttons on top of the card switch between them. A dot marks the plans
+whose time is running.
+
+<img src="../images/schedule-card-rooms.png" alt="A heating plan for several rooms with its temperature" width="440">
+
+The editor does the work under "More plans": choose the thermostats, and it
+creates a schedule helper with the times of the first plan and an automation for
+each of them.
+
+```yaml
+type: custom:m3-schedule-card
+name: Heating
+entity: schedule.living_room_heating
+control_entities:
+  - climate.living_room
+control_rest: 18
+plans:
+  - entity: schedule.bedroom_heating
+    control_entities:
+      - climate.bedroom
+    control_rest: 16
+    control_windows:
+      - binary_sensor.bedroom_window
+```
+
 ### A value on the times
 
 Each time of a schedule can carry additional data. The card shows the
-`temperature` on it if there is one; `value_key` picks another entry and
-`value_unit` its unit. The card does not change the value, and keeps everything
-a time carries when you change the time.
+`temperature` on it if there is one, and plus and minus change it for the chosen
+time. `value_key` picks another entry, `value_unit` its unit and `value_step` the
+step. Text is only shown. Everything else a time carries stays when you change
+it.
 
 ```yaml
 type: custom:m3-schedule-card
@@ -96,6 +149,13 @@ value_unit: "%"
 | `read_only` | boolean | `false` | Show the times, change nothing |
 | `value_key` | string | `temperature` | Which entry of a time's additional data is shown |
 | `value_unit` | string | for a temperature Home Assistant's | |
+| `value_step` | number | the thermostat's, or `0.5` | What plus and minus change the value by; `1` for anything but a temperature |
+| `control_entities` | list | – | What the plan's automation switches |
+| `control_value` | number | `21` (70 °F) | Temperature for times that carry none |
+| `control_rest` | number \| `"off"` | `18` (64 °F) | Temperature outside the times, or switched off |
+| `control_windows` | list | – | While one of these is open, nothing changes |
+| `plans` | list | – | Further plans, each with `entity`, `name` and the `control_…` options |
+| `plan_name` | string | the device it controls | Name of the first plan on its button |
 | `first_weekday` | `monday` … `sunday` | from your profile | |
 | `size` | `full` \| `row` \| `tile` \| `pill` | `full` | A compact size; a tap opens the card |
 | `expand_mode` | `inline` \| `sheet` | `inline` | Open in place or as a popup |

@@ -26,6 +26,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   themselves with an undo, or with a button. Also as seven lanes or as a
   24-hour ring, and as a row, tile or pill. What a time carries, such as a
   temperature, is shown and kept.
+  Its editor can write the automation that switches thermostats, lights or
+  valves by the plan, waits for open windows, and makes a plan for each
+  further thermostat; one card then switches between the rooms.
 - **New card: Fan (`m3-fan-card`, card 73)** — for fans and air purifiers. The
   rotor is the slider's handle and turns as fast as the device runs, backwards
   in reverse. With presets, oscillation, direction, fine dust, filter and

@@ -348,6 +348,16 @@ export class ScheduleDraft {
     return b;
   }
 
+  /** Sets one entry of what the chosen block carries. */
+  setValue(key: string, v: number): boolean {
+    const b = this.sel;
+    if (!b || b.data?.[key] === v) return false;
+    this.mark(`${b.id}v`);
+    b.data = { ...b.data, [key]: v };
+    this._set(this.list);
+    return true;
+  }
+
   /** How far an end of the chosen block can go. */
   limits(end: ScheduleEnd): [number, number] {
     const b = this.sel!;

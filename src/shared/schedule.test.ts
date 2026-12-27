@@ -229,3 +229,16 @@ describe("someone else's change", () => {
     expect(show(d.week[0])).toBe("6-8.25");
   });
 });
+
+describe("a time's value", () => {
+  it("changes on every open day, keeps the rest of the data and is one step back", () => {
+    const d = open(week("06-08", "06-08"), [0, 1]);
+    d.sel!.data!.mode = "eco";
+    expect(d.setValue("temperature", 21)).toBe(false);
+    d.setValue("temperature", 21.5);
+    d.setValue("temperature", 22);
+    expect([d.week[0][0].data, d.week[1][0].data]).toEqual([{ temperature: 22, mode: "eco" }, { temperature: 22, mode: "eco" }]);
+    d.back();
+    expect(d.week[0][0].data?.temperature).toBe(21);
+  });
+});

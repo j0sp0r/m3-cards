@@ -67,6 +67,7 @@ import {
   type ScheduleItem,
   type ScheduleWeek,
 } from "./shared/schedule";
+import { defaultInside, planAutomationState, stepValue, thermostatsOf, valueRange, type SchedulePlan } from "./shared/schedule-automation";
 import { miniArc, ringPoint, ringSector, turnOf } from "./shared/schedule-ring";
 import { hassChangeMatters } from "./shared/should-update";
 import { SLIDER_TOUCH_ACTION, SliderIntent, capturePointer } from "./shared/slider-intent";
@@ -93,6 +94,11 @@ const RING_PX = (2 * Math.PI * SCHEDULE_RING_MID) / DAY_S;
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
+const plansOf = (c: M3ScheduleCardConfig): SchedulePlan[] => [
+  { entity: c.entity, name: c.plan_name, control_entities: c.control_entities, control_value: c.control_value, control_rest: c.control_rest, control_windows: c.control_windows },
+  ...(Array.isArray(c.plans) ? c.plans.filter((p) => p?.entity) : []),
+];
+
 interface Hit {
   b: ScheduleBlock;
   part: ScheduleEnd | "m";
@@ -106,10 +112,6 @@ interface Press {
 }
 type Subscribe = (cb: (events: { change_type: string; schedule_id: string; item: ScheduleItem }[]) => void, msg: object) => Promise<() => void>;
 
-/**
- * A schedule helper for the week: seen at a glance, changed by dragging, by
- * step or by typing. Alike days share a row and are changed together.
- */
 /** One row before or after a change, for the movement between the two. */
 interface RowShot {
   row: HTMLElement;
@@ -123,11 +125,17 @@ interface RowShot {
   parts: { clone: HTMLElement; x: number; y: number; w: number }[];
 }
 
+/**
+ * A schedule helper for the week: seen at a glance, changed by dragging, by
+ * step or by typing. Alike days share a row and are changed together.
+ */
 @customElement("m3-schedule-card")
 export class M3ScheduleCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3ScheduleCardConfig;
+  /** Which of the plans is shown. */
+  @state() private _at = 0;
   /** The plan as Home Assistant has it; missing until it has said so. */
   @state() private _saved?: ScheduleWeek;
   @state() private _now = { day: 0, at: 0 };
@@ -156,7 +164,9 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
   private _item?: ScheduleItem;
   private _source?: string;
   private _connection?: unknown;
-  private _stop?: () => void;
+  /** One subscription brings every schedule there is; switching plans needs no new one. */
+  private _feed?: { connection: unknown; items: Map<string, ScheduleItem>; stop?: () => void };
+  private _ids = new Map<string, string>();
   private _pending?: ScheduleItem;
   private _writing?: ScheduleWeek;
   private _saveTimer = 0;
@@ -173,13 +183,11 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
 
   public setConfig(config: M3ScheduleCardConfig): void {
     if (!config?.entity) return this.askFor("entity");
-    if (this._config && this._config.entity !== config.entity) {
-      this._flush();
-      this._release();
-      this._saved = undefined;
-      this._draft.openDays(undefined);
-      this._draft.load(parseWeek(undefined));
-    }
+    const before = this._config && this._plan.entity;
+    const plans = plansOf(config);
+    const at = Math.min(this._at, plans.length - 1);
+    if (before && before !== plans[at].entity) this._leave();
+    this._at = at;
     if (this._config && this._config.layout !== config.layout) this._draft.openDays(undefined);
     this._config = { glass_background: true, animation: "auto", ...config };
     this._draft.step = clamp(Number(config.step) || DEFAULT_SCHEDULE_STEP, 1, 240) * 60;
@@ -199,7 +207,12 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
 
   protected shouldUpdate(changed: PropertyValues): boolean {
     const c = this._config;
-    return hassChangeMatters(changed, this.hass, [c?.entity, c?.collapse_state_entity]);
+    if (!c) return true;
+    // `_plan` is new already when the plan was switched, which renders anyway.
+    const automation = this._plan.control_entities?.length ? planAutomationState(this.hass?.states, this._plan.entity)?.entity_id : undefined;
+    const old = changed.get("hass") as HomeAssistant | undefined;
+    if (old && this._plan.control_entities?.length && !automation !== !planAutomationState(old.states, this._plan.entity)) return true;
+    return hassChangeMatters(changed, this.hass, [...this._plans.map((p) => p.entity), automation, c.collapse_state_entity]);
   }
 
   // ---- Lifecycle ------------------------------------------------------------
@@ -222,6 +235,8 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
     this._hold.stop();
     this._flush();
     this._release();
+    this._feed?.stop?.();
+    this._feed = undefined;
     this._draft.openDays(undefined);
     this._typing = this._copying = this._said = false;
     this._resize?.disconnect();
@@ -262,48 +277,110 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
 
   // ---- The plan, from Home Assistant and back -------------------------------
 
+  private get _plans(): SchedulePlan[] {
+    return plansOf(this._config!);
+  }
+  private get _plan(): SchedulePlan {
+    return this._plans[this._at] ?? this._plans[0];
+  }
+
+  private _show(at: number): void {
+    if (at === this._at) return;
+    if (this._config?.save === "confirm" && this._dirty) return showSnackbar({ message: this._t("schedule_unsaved") });
+    this._leave();
+    this._at = at;
+    this._load();
+  }
+
+  /** Away from the plan on show: what was changed is saved, the rest is let go. */
+  private _leave(): void {
+    this._draft.cancel();
+    this._press = this._turn = undefined;
+    this._flush();
+    window.clearTimeout(this._saveTimer);
+    this._release();
+    this._item = undefined;
+    this._saved = undefined;
+    this._writing = undefined;
+    this._typing = this._copying = this._said = false;
+    this._draft.openDays(undefined);
+    this._draft.load(parseWeek(undefined));
+  }
+
   /** Follows the stored plan; one from YAML is asked for whenever its entity changes. */
   private _load(): void {
     const { hass, _config: cfg } = this;
     const st = this._entity;
     if (!hass || !cfg || !st || !this.isConnected) return;
+    const { entity } = this._plan;
     const connection = (hass as unknown as { connection?: { subscribeMessage?: Subscribe } }).connection;
     const stored = st.attributes?.editable !== false && !!connection?.subscribeMessage;
-    const source = stored ? `stored:${cfg.entity}` : `yaml:${cfg.entity}:${st.last_updated}`;
+    const source = stored ? `stored:${entity}` : `yaml:${entity}:${st.last_updated}`;
     if (source === this._source && connection === this._connection) return;
     this._release();
     this._source = source;
     this._connection = connection;
     const current = (): boolean => this._source === source && this._connection === connection;
     if (!stored) return void this._ask(current);
+    // Known already: a switch of plans shows the other one at once.
+    const known = this._feed?.connection === connection ? this._feed?.items.get(this._ids.get(entity) ?? "") : undefined;
+    if (known) return this._incoming(known);
     const follow = async (): Promise<void> => {
-      const entry = await hass.callWS<{ unique_id?: string }>({ type: "config/entity_registry/get", entity_id: cfg.entity });
-      const id = entry?.unique_id;
-      if (!id || !current()) return this._ask(current);
-      let found = false;
-      const stop = await connection!.subscribeMessage!(
-        (events) => {
-          for (const e of events ?? []) {
-            if (e.schedule_id !== id || !current()) continue;
-            found = true;
-            if (e.change_type === "removed") this._item = undefined;
-            else this._incoming(e.item);
-          }
-        },
-        { type: "schedule/subscribe" },
+      await Promise.all(
+        this._plans.map(async (p) => {
+          if (this._ids.has(p.entity)) return;
+          const entry = await hass.callWS<{ unique_id?: string }>({ type: "config/entity_registry/get", entity_id: p.entity }).catch(() => undefined);
+          if (entry?.unique_id) this._ids.set(p.entity, entry.unique_id);
+        }),
       );
-      if (!current()) return stop();
-      this._stop = stop;
-      window.setTimeout(() => {
-        if (!found) void this._ask(current);
-      }, 1000);
+      if (!current()) return;
+      const id = this._ids.get(entity);
+      if (!id) return this._ask(current);
+      await this._listen(connection!);
+      if (!current()) return;
+      const item = this._feed?.items.get(id);
+      if (item && !this._item) this._incoming(item);
+      else
+        window.setTimeout(() => {
+          if (current() && !this._item) void this._ask(current);
+        }, 1000);
     };
     follow().catch(() => this._ask(current));
   }
 
+  private async _listen(connection: { subscribeMessage?: Subscribe }): Promise<void> {
+    if (this._feed?.connection === connection) return;
+    this._feed?.stop?.();
+    const feed: NonNullable<typeof this._feed> = (this._feed = { connection, items: new Map() });
+    try {
+      const stop = await connection.subscribeMessage!(
+        (events) => {
+          if (this._feed !== feed) return;
+          for (const e of events ?? []) {
+            const shown = e.schedule_id === this._ids.get(this._plan.entity) && !!this._source?.startsWith("stored:");
+            if (e.change_type === "removed") {
+              feed.items.delete(e.schedule_id);
+              if (shown) this._item = undefined;
+            } else {
+              feed.items.set(e.schedule_id, e.item);
+              if (shown) this._incoming(e.item);
+            }
+          }
+        },
+        { type: "schedule/subscribe" },
+      );
+      // The card may have gone in the meantime.
+      if (this._feed === feed) feed.stop = stop;
+      else stop();
+    } catch (e) {
+      if (this._feed === feed) this._feed = undefined;
+      throw e;
+    }
+  }
+
   /** The plan through the service: read-only, but it knows YAML's too. */
   private async _ask(current: () => boolean): Promise<void> {
-    const entity = this._config?.entity;
+    const entity = this._config && this._plan.entity;
     if (!this.hass || !entity || !current()) return;
     try {
       const res = await this.hass.callWS<{ response?: Record<string, Record<string, unknown>> }>({
@@ -325,8 +402,6 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   private _release(): void {
-    this._stop?.();
-    this._stop = undefined;
     this._source = undefined;
     this._connection = undefined;
     this._pending = undefined;
@@ -398,11 +473,12 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
     const { hass, _item: item, _saved: was } = this;
     if (!hass || !item || !was) return;
     const week = copyWeek(this._draft.week);
-    const source = this._config?.entity;
     this._writing = week;
+    // Another plan is on show by now: its own state is none of this answer's business.
+    const left = (): boolean => this._writing !== week;
     try {
       const answer = await hass.callWS<ScheduleItem | null>(schedulePayload(item, was, week));
-      if (this._config?.entity !== source) return;
+      if (left()) return;
       if (answer?.id) this._item = answer;
       this._saved = week;
       this._writing = undefined;
@@ -411,16 +487,19 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
       window.clearTimeout(this._saidTimer);
       this._saidTimer = window.setTimeout(() => (this._said = false), SCHEDULE_SAVED_MS);
     } catch (why) {
-      if (this._config?.entity !== source) return;
+      const failed = {
+        title: this._t("schedule_failed"),
+        message: `${errorReason(why, this._language).replace(/[^.!?。]$/, "$&.")} ${this._t("schedule_failed_text")}`.trim(),
+        tone: "error" as const,
+      };
+      if (left()) return showSnackbar(failed);
       this._draft.cancel();
       this._press = undefined;
       const mine = copyWeek(this._draft.week);
       // As far as anyone knows the old times apply: show them.
       void this._ease(() => this._draft.load(this._saved ?? was));
       showSnackbar({
-        title: this._t("schedule_failed"),
-        message: `${errorReason(why, this._language).replace(/[^.!?。]$/, "$&.")} ${this._t("schedule_failed_text")}`.trim(),
-        tone: "error",
+        ...failed,
         action: {
           label: this._t("schedule_retry"),
           onAction: () => {
@@ -431,7 +510,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         },
       });
     } finally {
-      this._writing = undefined;
+      if (!left()) this._writing = undefined;
     }
   }
 
@@ -450,7 +529,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   private get _entity(): HassEntity | undefined {
-    return this._config ? this.hass?.states[this._config.entity] : undefined;
+    return this._config ? this.hass?.states[this._plan.entity] : undefined;
   }
 
   private get _layout(): "grouped" | "week" | "ring" {
@@ -459,7 +538,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   private get _dead(): boolean {
-    const s = this._entity?.state;
+    const s = this._entity?.state ?? "unavailable";
     return s === "unavailable" || s === "unknown";
   }
 
@@ -914,15 +993,16 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
   protected render(): TemplateResult | typeof nothing {
     const cfg = this._config;
     if (!cfg || !this.hass) return nothing;
-    if (!this._entity) return renderMissingEntity(cfg.entity);
+    if (!this._entity && this._plans.length < 2) return renderMissingEntity(cfg.entity);
 
     const status = this._status();
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const radius = resolveCornerRadius(cfg.radius ?? DEFAULT_SCHEDULE_RADIUS, cfg.corners);
     const cssVars = this._colors(status.on, textColorCss, secondaryTextColorCss);
     const animate = shouldAnimate(cfg.animation);
-    const name = cfg.name ?? this._entity.attributes?.friendly_name ?? cfg.entity;
-    const icon = cfg.icon ?? this._entity.attributes?.icon ?? DEFAULT_SCHEDULE_ICON;
+    const { entity } = this._plan;
+    const name = cfg.name ?? this._entity?.attributes?.friendly_name ?? entity;
+    const icon = cfg.icon ?? this._entity?.attributes?.icon ?? DEFAULT_SCHEDULE_ICON;
     const surface = cardBackgroundCss ? ` background: ${cardBackgroundCss};` : "";
 
     const size = this._compact.size;
@@ -954,11 +1034,13 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
             icon,
             name,
             subtitle: this._said && !folded ? this._t("schedule_saved") : folded ? status.line : foldLine(status.line, status.value),
-            onClick: this._compact.opened ? this._closeCompact : () => openEntityDetail(this, cfg.entity),
+            onClick: this._compact.opened ? this._closeCompact : () => openEntityDetail(this, entity),
             mark: folded ? foldMark(this, status.on ? "running" : "off", this._accent) : undefined,
             right: this._fold.right(folded && status.value ? foldReading(status.value) : undo, name),
           })}
+          ${folded || this._plans.length < 2 ? nothing : this._renderPlans()}
           ${folded || !this._saved ? nothing : this._renderPlan()}
+          ${folded ? nothing : this._renderLink()}
         </div>
       </ha-card>
     `;
@@ -991,8 +1073,103 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
       strong: tone(TINT.strong, accent),
       "strong-ink": tintInk(this, accent, undefined, TINT.strong),
       quiet: foregroundOn(secondary, low, 4.5, this),
+      warn: foregroundOn("var(--warning-color, #ffa600)", low, 4.5, this),
       outline: foregroundOn(SECONDARY, low, 3, this),
     });
+  }
+
+  private _planName(p: SchedulePlan): string {
+    const only = p.control_entities?.length === 1 ? this.hass?.states[p.control_entities[0]]?.attributes?.friendly_name : undefined;
+    return p.name || only || this.hass?.states[p.entity]?.attributes?.friendly_name || p.entity;
+  }
+
+  /** One button for each plan; a dot says that its time is running. */
+  private _renderPlans(): TemplateResult {
+    return html`<div class="plans swiper" role="tablist" aria-label=${this._t("schedule_plans")}>
+      ${this._plans.map((p, i) => {
+        const on = i === this._at;
+        return html`<button
+          class="plan-tab ${on ? "on" : ""} ${this.hass?.states[p.entity]?.state === "on" ? "runs" : ""}"
+          role="tab"
+          aria-selected=${on ? "true" : "false"}
+          @click=${(e: Event) => {
+            this._show(i);
+            (e.currentTarget as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest", behavior: shouldAnimate(this._config?.animation) ? "smooth" : "auto" });
+          }}
+        >
+          ${this._planName(p)}
+        </button>`;
+      })}
+    </div>`;
+  }
+
+  /** What the plan switches, and whether it really does. */
+  private _renderLink(): TemplateResult | typeof nothing {
+    const plan = this._plan;
+    const ids = plan.control_entities ?? [];
+    if (!ids.length) return nothing;
+    const automation = planAutomationState(this.hass?.states, plan.entity);
+    const names = ids.map((id) => this.hass?.states[id]?.attributes?.friendly_name ?? id);
+    const text = this._t("schedule_controls", { names: names.length > 2 ? `${names[0]} +${names.length - 1}` : names.join(", ") });
+    const trouble = !automation ? this._t("schedule_auto_missing") : automation.state === "off" ? this._t("schedule_auto_off") : "";
+    const inner = html`<ha-icon icon=${trouble ? "mdi:link-variant-off" : "mdi:link-variant"}></ha-icon><span>${foldLine(trouble, text)}</span>`;
+    return automation
+      ? html`<button class="link m3-no-state ${trouble ? "trouble" : ""}" @click=${() => openEntityDetail(this, automation.entity_id)}>${inner}</button>`
+      : html`<div class="link trouble">${inner}</div>`;
+  }
+
+  /** The value of the chosen time, if there is a number to change. */
+  private _amount(): { key: string; label: string; text: string; v: number; range: ReturnType<typeof valueRange> } | undefined {
+    const { sel, week } = this._draft;
+    if (!sel) return undefined;
+    const key = this._config?.value_key || DEFAULT_SCHEDULE_VALUE_KEY;
+    const number = (raw: unknown): number | undefined => (raw !== null && raw !== "" && typeof raw !== "boolean" && Number.isFinite(Number(raw)) ? Number(raw) : undefined);
+    const raw = sel.data?.[key];
+    const heats = key === "temperature" && thermostatsOf(this._plan).length > 0;
+    // Words stay as they are; without any number in the plan there is nothing to offer.
+    if (raw !== undefined && number(raw) === undefined) return undefined;
+    const like = week.flat().find((b) => number(b.data?.[key]) !== undefined)?.data?.[key];
+    if (raw === undefined && !heats && like === undefined) return undefined;
+    const v = number(raw) ?? (heats ? (this._plan.control_value ?? defaultInside(this.hass)) : Number(like));
+    return {
+      key,
+      v,
+      label: key === "temperature" ? this._t("schedule_temperature") : capital(key.replace(/_/g, " ")),
+      text: raw === undefined && !heats ? "–" : this._value({ [key]: v }),
+      range: valueRange(this.hass, this._plan, key, Number(this._config?.value_step) || undefined),
+    };
+  }
+
+  private _nudgeValue(dir: number): void {
+    const a = this._amount();
+    this._typing = false;
+    if (a && this._draft.setValue(a.key, stepValue(a.v, dir, a.range))) this._changed();
+    else this._hold.stop();
+  }
+
+  private _renderAmount(): TemplateResult | typeof nothing {
+    const a = this._amount();
+    if (!a) return nothing;
+    const button = (dir: 1 | -1): TemplateResult => {
+      const h = this._hold.hold(() => this._nudgeValue(dir));
+      return html`<button
+        ?disabled=${stepValue(a.v, dir, a.range) === a.v}
+        aria-label=${this._t(dir < 0 ? "schedule_value_less" : "schedule_value_more", { name: a.label })}
+        @pointerdown=${h.down}
+        @pointerup=${h.up}
+        @pointerleave=${h.up}
+        @pointercancel=${h.up}
+        @click=${h.click}
+        @contextmenu=${h.menu}
+      >
+        <ha-icon icon=${dir < 0 ? "mdi:minus" : "mdi:plus"}></ha-icon>
+      </button>`;
+    };
+    return html`<div class="stepper amount" role="group" aria-label=${a.label}>
+      ${button(-1)}
+      <div class="seg" role="status"><small>${a.label}</small><b>${a.text}</b></div>
+      ${button(1)}
+    </div>`;
   }
 
   private _renderPlan(): TemplateResult {
@@ -1205,7 +1382,9 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
     const { sel, end, list, step } = this._draft;
     const minutes = String(Math.round(step / 60));
     const free = gaps(list).length > 0;
-    const value = sel ? this._value(sel.data) : "";
+    const amount = this._renderAmount();
+    // What is no number is only shown.
+    const value = sel && amount === nothing ? this._value(sel.data) : "";
     const endName = this._t(end === "f" ? "schedule_start" : "schedule_end");
     const [lo, hi] = sel ? this._draft.limits(end) : [0, 0];
     const stepper = (dir: 1 | -1): TemplateResult => {
@@ -1256,11 +1435,12 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         <small>${name}</small><b>${time}${current ? html`<ha-icon icon="mdi:pencil-outline"></ha-icon>` : nothing}</b>
       </button>`;
     };
-    return html`<div class="controls ${sel ? "" : "bare"}">
+    return html`<div class="controls ${sel ? "" : "bare"} ${amount === nothing ? "" : "has-amount"}">
       ${this._layout !== "grouped" && this._copying ? this._renderDays() : nothing}
       ${sel
         ? html`<div class="stepper" role="group" aria-label=${this._t("schedule_change")}>${stepper(-1)}${segment("f")}${segment("t")}${stepper(1)}</div>`
         : nothing}
+      ${amount}
       <div class="acts">
         ${sel
           ? html`<button class="act icon" aria-label=${this._t("schedule_delete")} title=${this._t("schedule_delete")} @click=${() => this._remove()}>
@@ -1922,6 +2102,9 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
       .stepper > :last-child {
         border-radius: 8px ${SCHEDULE_BUTTON_HEIGHT / 2}px ${SCHEDULE_BUTTON_HEIGHT / 2}px 8px;
       }
+      .stepper.amount {
+        grid-template-columns: ${SCHEDULE_BUTTON_HEIGHT}px minmax(0, 1fr) ${SCHEDULE_BUTTON_HEIGHT}px;
+      }
       .stepper > button:active {
         border-radius: 12px;
       }
@@ -2058,7 +2241,8 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         .open .controls:not(.bare) {
           grid-template-columns: 1fr 1fr;
         }
-        .open .controls .days {
+        .open .controls .days,
+        .open .controls.has-amount .acts {
           grid-column: 1 / -1;
         }
       }
@@ -2069,6 +2253,79 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         .h12 .seg b {
           font-size: 14px;
         }
+      }
+
+      /* ---- several plans, and what they switch ---- */
+      .plans {
+        display: flex;
+        gap: 3px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        border-radius: ${SCHEDULE_DAY_HEIGHT / 2}px;
+      }
+      .plans::-webkit-scrollbar {
+        display: none;
+      }
+      .plan-tab {
+        flex: 1 0 auto;
+        height: ${SCHEDULE_DAY_HEIGHT}px;
+        padding: 0 16px;
+        border-radius: 8px;
+        background: var(--t-ctl);
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition:
+          ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))},
+          ${unsafeCSS(springTransition(["background-color", "color"], "default-effects"))};
+      }
+      .plan-tab.on {
+        border-radius: ${SCHEDULE_DAY_HEIGHT / 2}px;
+        background: var(--strong);
+        color: var(--strong-ink);
+      }
+      .plan-tab:active {
+        border-radius: 12px;
+      }
+      .plan-tab.runs::before {
+        content: "";
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin-inline-end: 7px;
+        border-radius: 3px;
+        vertical-align: 1px;
+        background: var(--accent);
+      }
+      .plan-tab.on.runs::before {
+        background: currentColor;
+      }
+      .link {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        padding: 0 4px;
+        text-align: start;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--quiet);
+        --mdc-icon-size: 16px;
+      }
+      .link::after {
+        content: "";
+        position: absolute;
+        inset: -8px 0;
+      }
+      .link span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .link.trouble {
+        color: var(--warn);
       }
 
       /* ---- seven lanes ---- */

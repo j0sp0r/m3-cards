@@ -1,3 +1,4 @@
+import type { SchedulePlan } from "./shared/schedule-automation";
 import type { NotifyConfigBase } from "./shared/notify-editor";
 import type { EntityFilterConfig } from "./shared/entity-filter";
 import type { LightGroupHandling } from "./shared/ha-registry";
@@ -4026,6 +4027,15 @@ export interface M3ScheduleCardConfig extends DetailModeConfig, CompactSizeConfi
   entity: string;
   name?: string;
   icon?: string;
+  /** Further plans, each with its own helper; buttons on top switch between them. */
+  plans?: SchedulePlan[];
+  /** What the first plan is called on its button. @default the device it controls */
+  plan_name?: string;
+  /** What the plan's automation switches; the editor writes it. */
+  control_entities?: string[];
+  control_value?: number;
+  control_rest?: number | "off";
+  control_windows?: string[];
   /** Alike days in one row, seven lanes, or one day as a 24-hour ring. @default grouped */
   layout?: "grouped" | "week" | "ring";
   /** By itself shortly after the last change, or with a button. @default auto */
@@ -4037,6 +4047,8 @@ export interface M3ScheduleCardConfig extends DetailModeConfig, CompactSizeConfi
   /** Which entry of a block's `data` is shown on it. @default temperature */
   value_key?: string;
   value_unit?: string;
+  /** What plus and minus change the value by. @default the thermostat's step, or 0.5 (1 for anything but a temperature) */
+  value_step?: number;
   /** @default the profile's */
   first_weekday?: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
 
