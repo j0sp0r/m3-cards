@@ -1,4 +1,5 @@
 import { html, css, nothing, unsafeCSS } from "lit";
+import { loadEditor } from "./load-editor";
 import { customElement, property, state } from "lit/decorators.js";
 import {
   DETAIL_BUTTON_RADIUS_PRESSED,
@@ -44,12 +45,13 @@ const SUGGESTED: [string, string][] = [
   ["mdi:help-network-outline", "unbekannt unknown"],
 ];
 
-/** Home Assistant's icon picker is loaded with its editors; this fetches them once. */
+/** Home Assistant's icon picker is loaded with its editors, and our form with ours; this fetches both once. */
 let pickerLoad: Promise<boolean> | undefined;
 function loadIconPicker(): Promise<boolean> {
-  if (customElements.get("ha-form")) return Promise.resolve(true);
   pickerLoad ??= (async () => {
     try {
+      await loadEditor(() => import("./m3-frame"));
+      if (customElements.get("ha-form")) return true;
       const helpers = await (window as unknown as { loadCardHelpers?: () => Promise<{ createCardElement: (c: unknown) => HTMLElement }> }).loadCardHelpers?.();
       const tile = helpers?.createCardElement({ type: "tile", entity: "sun.sun" }) as unknown as { constructor: { getConfigElement?: () => Promise<unknown> } } | undefined;
       await tile?.constructor.getConfigElement?.();
@@ -57,7 +59,7 @@ function loadIconPicker(): Promise<boolean> {
     } catch {
       // Without it the plain field stays.
     }
-    return !!customElements.get("ha-form");
+    return !!customElements.get("ha-form") && !!customElements.get("m3-frame");
   })();
   return pickerLoad;
 }
@@ -164,16 +166,16 @@ export class M3NetworkSheet extends M3SheetBase {
               <input id="net-name" type="text" .value=${this._name} @input=${(e: Event) => (this._name = (e.target as HTMLInputElement).value)} />
             </label>
             <div class="field">
-              <span>${l.icon}</span>
               ${this._picker && this.hass
-                ? html`<ha-form
-                    .hass=${this.hass}
-                    .data=${{ icon: this._icon }}
-                    .schema=${[{ name: "icon", selector: { icon: { placeholder: v.icon } } }]}
-                    .computeLabel=${() => ""}
-                    @value-changed=${(e: CustomEvent) => (this._icon = (e.detail.value?.icon as string) ?? "")}
-                  ></ha-form>`
-                : html`<div class="icon-input">
+                ? html`<m3-frame
+                    ><m3-form
+                      .hass=${this.hass}
+                      .data=${{ icon: this._icon }}
+                      .schema=${[{ name: "icon", selector: { icon: { placeholder: v.icon } }, label: l.icon }]}
+                      @value-changed=${(e: CustomEvent) => (this._icon = (e.detail.value?.icon as string) ?? "")}
+                    ></m3-form
+                  ></m3-frame>`
+                : html`<span>${l.icon}</span><div class="icon-input">
                     <ha-icon icon=${this._icon || v.icon}></ha-icon>
                     <input type="text" placeholder="mdi:cellphone" .value=${this._icon} @input=${(e: Event) => (this._icon = (e.target as HTMLInputElement).value)} />
                   </div>`}

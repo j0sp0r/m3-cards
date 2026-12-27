@@ -39,6 +39,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   Options that only YAML had are in the settings now: the heating card's buttons,
   the clock's other time zones, the first camera and its folding, more colors and
   tap actions, and others.
+  A closed section says what is set in it, and a time is picked from the device's
+  own clock.
 - **`expand_mode: sheet` for every card that folds** (#179): the card stays folded
   and its chevron opens it in the bottom sheet, so no other card moves. In the
   editor under "Opens", once the card is collapsible.
@@ -79,6 +81,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Light, humidifier and appliance cards:** leaving the page within half a second
+  of moving a slider no longer leaves the card stuck on that value; the light
+  card showed a lamp as on although it was off (#226).
 - **Light themes:** sheets are light instead of muddy grey, small secondary text
   and icons on tinted grounds are legible, the short message bar and the tariff
   tooltips are dark on light, and buttons in the theme's primary have readable

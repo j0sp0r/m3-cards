@@ -126,7 +126,7 @@ export const searchBarStyles = css`
     place-items: center;
     font-size: 12px;
     background: color-mix(in srgb, var(--primary-color) 22%, var(--m3e-seg));
-    color: var(--primary-color);
+    color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color));
   }
   .flt[aria-pressed="true"] {
     background: var(--primary-color);

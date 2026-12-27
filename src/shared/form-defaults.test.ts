@@ -1,7 +1,7 @@
 import { html, nothing } from "lit";
 import { describe, expect, it } from "vitest";
 import { readForms, twinOf } from "./form-defaults";
-import { flatten, isChanged, keepOthers, matches, splitLabel, strengthKey } from "./form-logic";
+import { flatten, isChanged, keepOthers, matches, phrase, splitLabel, strengthKey } from "./form-logic";
 
 const row = (data: object, names = Object.keys(data)) =>
   html`<m3-form .hass=${{}} .data=${data} .schema=${names.map((name) => ({ name, selector: {} }))}></m3-form>`;
@@ -49,6 +49,30 @@ describe("changed", () => {
   it("looks into a grid", () => {
     const icon = { name: "icon", selector: { icon: {} } };
     expect(flatten([{ name: "", selector: {}, schema: [icon] } as never, icon])).toEqual([icon, icon]);
+  });
+});
+
+describe("phrase", () => {
+  const say = (field: object, data: object) =>
+    phrase({ name: "x", label: "Size (px)", ...field } as never, data as never, (id) => ({ "light.a": "Lamp", b: "Bath" })[id], (c) => c.toUpperCase());
+  const select = { selector: { select: { options: [{ value: "tile", label: "Tile — half" }, { value: "auto", label: "Automatic" }] } } };
+  it("says what is set, and nothing about what is not", () => {
+    expect(say({ selector: { number: { unit_of_measurement: "px" } }, default: 8 }, { x: 8 })).toBe("");
+    expect(say({ selector: { number: { unit_of_measurement: "px" } }, default: 8 }, { x: 12 })).toBe("Size: 12 px");
+    expect(say({ selector: { boolean: {} } }, { x: false })).toBe("");
+    expect(say({ selector: { boolean: {} } }, { x: true })).toBe("Size");
+    expect(say(select, { x: "tile" })).toBe("Tile");
+    expect(say(select, { x: "auto" })).toBe("");
+    expect(say({ ...select, default: "tile" }, { x: "auto" })).toBe("Size: Automatic");
+  });
+  it("names entities and areas, and keeps templates out", () => {
+    expect(say({ selector: { entity: {} } }, { x: "light.a" })).toBe("Lamp");
+    expect(say({ selector: { entity: { multiple: true } } }, { x: ["light.a", "light.a", "light.a"] })).toBe("Lamp, Lamp +1");
+    expect(say({ selector: { area: {} } }, { x: "b" })).toBe("Bath");
+    expect(say({ selector: { entity: {} } }, { x: "light.gone" })).toBe("Size");
+    expect(say({ selector: { text: {} } }, { x: "{{ a }}" })).toBe("Size");
+    expect(say({ selector: { time: {} } }, { x: "07:30:00" })).toBe("Size: 07:30");
+    expect(say({ selector: { color: {} }, look: "color" }, { x: "red" })).toBe("Size: RED");
   });
 });
 

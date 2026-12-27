@@ -4,7 +4,7 @@ import { RADIUS_PRESETS, THEME_COLOR_TOKENS } from "../const";
 import { localize, type TranslationKey } from "../localize";
 import type { HomeAssistant } from "../types";
 import { stateKeyLabel } from "./state-labels";
-import { around, flatten, isChanged, matches, splitLabel, type FormData, type FormField, type FormFrame, type FormStats, strengthKey } from "./form-logic";
+import { around, flatten, isChanged, matches, phrase, splitLabel, type FormData, type FormField, type FormFrame, type FormStats, strengthKey } from "./form-logic";
 import { dressHaField, dressHaPopups } from "./ha-field-dress";
 import { ICON_SHAPES, iconShapeCss, type IconShape } from "./icon-shape";
 import { SPRINGS, springDurationMs, springLinear, type SpringToken } from "./motion";
@@ -154,8 +154,21 @@ export class M3Form extends LitElement {
     return {
       changed: changed.length,
       titles: live.map((f) => splitLabel(f.label ?? "")[0]),
+      says: [...changed, ...live.filter((f) => !changed.includes(f))]
+        .map((f) => phrase(f, this.data, (id) => this._nameOf(id), (value) => colorName(value, this._language)))
+        .filter(Boolean),
+      called: ["name", "label", "text", "match", "entity"]
+        .map((k) => this.data[k])
+        .filter((v): v is string => typeof v === "string" && v !== "")
+        .map((v) => this._nameOf(v) ?? v)[0],
       hit: query ? fields.some((f) => matches(f, query)) : changedOnly ? changed.length > 0 : true,
     };
+  }
+
+  private _nameOf(id: string): string | undefined {
+    const hass = this.hass as (HomeAssistant & Record<"areas" | "floors" | "devices", Record<string, { name?: string; name_by_user?: string }> | undefined>) | undefined;
+    const known = hass?.areas?.[id] ?? hass?.floors?.[id] ?? hass?.devices?.[id];
+    return (hass?.states[id]?.attributes.friendly_name as string | undefined) ?? known?.name_by_user ?? known?.name;
   }
 
   /** The panels around the form: closed, there is nothing to draw; found by its name, it shows everything. */
@@ -315,7 +328,40 @@ export class M3Form extends LitElement {
           @change=${options.lazy ? write : nothing}
         />`;
     }
+    if (type === "time") return html`${this._head(field, false)}${this._time(field)}`;
     return this._homeAssistant(field, type, options, value);
+  }
+
+  /** The device's own clock to pick from; written as Home Assistant writes it, with seconds. */
+  private _time(field: FormField): TemplateResult {
+    const value = (this.data[field.name] as string | undefined) ?? "";
+    const clear = `${this._texts(field).title}: ${this._t("editor_form_reset")}`;
+    return html`<div class="txtf time">
+      <ha-icon icon="mdi:clock-outline"></ha-icon>
+      <input
+        type="time"
+        aria-labelledby=${`${this._uid}-${field.name}`}
+        .value=${value.slice(0, 5)}
+        @click=${(e: Event) => {
+          try {
+            (e.target as HTMLInputElement).showPicker?.();
+          } catch {
+            // Not allowed here: the field can still be typed in.
+          }
+        }}
+        @change=${(e: Event) => {
+          const time = (e.target as HTMLInputElement).value;
+          if (time) this._emit({ [field.name]: `${time.slice(0, 5)}:00` });
+          else if (field.required) (e.target as HTMLInputElement).value = value.slice(0, 5);
+          else this._emit({ [field.name]: undefined });
+        }}
+      />
+      ${value && !field.required
+        ? html`<button type="button" class="ib" title=${clear} aria-label=${clear} @click=${() => this._emit({ [field.name]: undefined })}>
+            <ha-icon icon="mdi:close"></ha-icon>
+          </button>`
+        : nothing}
+    </div>`;
   }
 
   private _homeAssistant(field: FormField, type: string, options: SelectorOptions, value: unknown): TemplateResult {
@@ -791,6 +837,12 @@ export class M3Form extends LitElement {
     .ha:not(.dressed) { --ha-color-form-background: var(--m3e-field); --ha-border-radius-sm: 12px; }
     .ha .help { padding: 0 16px 10px; }
     .txtf { display: block; box-sizing: border-box; width: 100%; height: 48px; margin-bottom: 8px; padding: 0 16px; border: none; border-radius: 16px; background: var(--m3e-field); color: inherit; font: inherit; font-size: 15px; }
+    .time { display: flex; align-items: center; gap: 12px; padding-inline-end: 4px; }
+    .time > ha-icon { --mdc-icon-size: 20px; color: var(--secondary-text-color); }
+    .time input { flex: 1; min-width: 0; height: 100%; padding: 0; border: none; outline: none; background: none; color: inherit; color-scheme: var(--m3e-scheme, light dark); font: inherit; -webkit-appearance: none; appearance: none; }
+    .time input::-webkit-calendar-picker-indicator { display: none; }
+    .time input::-webkit-date-and-time-value { text-align: start; }
+    .time:focus-within { outline: 2px solid var(--primary-color); }
     textarea.txtf { height: auto; padding: 12px 16px; line-height: 1.4; resize: vertical; }
     .txtf:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 0; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -834,7 +886,7 @@ export class M3FormSection extends LitElement {
     .tx { flex: 1; min-width: 0; }
     .tx b { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; }
     .tx small { display: block; margin-top: 2px; font-size: 12px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .n { flex: none; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 7px; border-radius: 12px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--primary-color) 22%, var(--m3e-seg)); color: var(--primary-color); }
+    .n { flex: none; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 7px; border-radius: 12px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--primary-color) 22%, var(--m3e-seg)); color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color)); }
     .arr { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent); color: var(--secondary-text-color); --mdc-icon-size: 18px; transition: border-radius ${sp("fast-spatial")}; }
     .arr ha-icon { transform: rotate(-90deg); transition: transform ${sp("fast-spatial")}; }
     :host([open]) .arr { border-radius: 8px; }

@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { localize, type TranslationKey } from "../localize";
 import type { HomeAssistant } from "../types";
-import { resolveThemeColor, syncSurface } from "./color-config";
+import { onLightSurface, resolveThemeColor, syncSurface } from "./color-config";
 import { editorSurface, renderSearchBar, searchBarStyles } from "./editor-chrome";
 import { formSamples, namesOf, twinOf, type FormSample } from "./form-defaults";
 import { around, isRow, type FormFrame, type FormStats } from "./form-logic";
@@ -105,6 +105,18 @@ export class M3Frame extends LitElement implements FormFrame {
     return twin?.names.includes(name) ? { value: twin.data[name] } : undefined;
   }
 
+  /** Under a closed panel: what is set, then its entries by name; with nothing set, what there is to set. */
+  private _line(panel: M3Panel, stats: Map<M3Form, FormStats>): string {
+    const entries = [...panel.querySelectorAll<M3Panel>("m3-panel")];
+    const forms = [...stats].filter(([form]) => panel.contains(form) && !entries.some((e) => e.contains(form)));
+    const names = forms.map(([form]) => namesOf(form.schema).join());
+    // Several alike are the entries of a list: each goes by its name.
+    const own = forms.map(([, s], i) => (s.called && names.filter((n) => n === names[i]).length > 1 ? { ...s, says: [s.called] } : s));
+    const pick = (parts: string[], most: number) => [...new Set(parts)].filter((x) => x && x !== panel.header).slice(0, most);
+    const set = pick([...pick(own.flatMap((s) => s.says), entries.length ? 2 : 5), ...entries.map((e) => e.header)], 5);
+    return (set.length ? set : pick(own.flatMap((s) => s.titles), 6)).join(" · ");
+  }
+
   /** Counts, hits and the joined corners, from what stands in the frame right now. */
   private _survey(): void {
     this._twins = undefined;
@@ -133,7 +145,7 @@ export class M3Frame extends LitElement implements FormFrame {
         if (el instanceof M3Panel) {
           const inside = [...stats].filter(([form]) => el.contains(form)).map(([, s]) => s);
           el.count = inside.reduce((n, s) => n + s.changed, 0);
-          el.summary = el.secondary || (el.parentElement !== this ? "" : [...new Set(inside.flatMap((s) => s.titles))].filter((x) => x !== el.header).slice(0, 6).join(" · "));
+          el.summary = el.secondary || (el.parentElement !== this ? "" : this._line(el, stats));
           el.changedLabel = this._t("editor_form_changed");
           if (el.forced !== (filtering && hit) || el.whole !== full) moved = true;
           el.forced = filtering && hit;
@@ -161,6 +173,7 @@ export class M3Frame extends LitElement implements FormFrame {
 
   protected updated(changed: Map<PropertyKey, unknown>): void {
     syncSurface(this);
+    this.style.setProperty("--m3e-scheme", onLightSurface(this) ? "light" : "dark");
     if (changed.has("_query") || changed.has("_changedOnly")) {
       this._survey();
       this.redraw();
