@@ -58,7 +58,7 @@ import { findStateRule, numericState } from "./shared/state-rules";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { iconWell } from "./shared/icon-well";
-import { ConnectedCards } from "./shared/connected-cards";
+import { ConnectedCards, gridItem, inEditMode } from "./shared/connected-cards";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 
 const EASING = unsafeCSS(STANDARD_EASING);
@@ -251,24 +251,12 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
    *   masonry:  div.column    > hui-card > m3-heading-card
    */
   private _gridItem(): HTMLElement | undefined {
-    let node: HTMLElement | null = this;
-    for (let depth = 0; depth < 6 && node; depth++) {
-      const parent: HTMLElement | null = node.parentElement;
-      if (!parent) return undefined;
-      if (parent.classList.contains("container") || parent.classList.contains("column")) {
-        return node;
-      }
-      node = parent;
-    }
-    return undefined;
+    return gridItem(this);
   }
 
   /** True while the dashboard is being edited, where hiding cards would put them out of reach. */
   private get _editing(): boolean {
-    const self = this as unknown as { editMode?: boolean; preview?: boolean };
-    if (self.editMode || self.preview) return true;
-    const wrapper = this.parentElement as unknown as { editMode?: boolean; preview?: boolean } | null;
-    return !!(wrapper?.editMode || wrapper?.preview);
+    return inEditMode(this);
   }
 
   private _restoreHidden(): void {

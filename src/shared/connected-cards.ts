@@ -7,6 +7,11 @@ import { springTransition } from "./motion";
 // them, tight corners where two meet, round ones at the ends. A card that
 // folds and is open steps out of the list: its own corners, the usual gap.
 //
+// Cards side by side join the same way, a block of four buttons say: there the
+// cards grow into the gap from both sides, so the block keeps its outline and
+// the dashboard's grid is left alone. Buttons can also join without a heading,
+// each with `connect_cards` of its own (joinNeighbours below).
+//
 // The cards know nothing of it. The heading knows which cards are its own,
 // and a style sheet adopted into each of them reads the corners from a custom
 // property; taken off again, everything is as it was.
@@ -33,6 +38,61 @@ export function listPlaces(items: readonly ListItemState[]): ListPlace[] {
   const meets = (a: ListItemState | undefined, b: ListItemState | undefined) =>
     !!a && !!b && a.joins && b.joins && !a.open && !b.open;
   return items.map((item, i) => ({ top: meets(items[i - 1], item), bottom: meets(item, items[i + 1]) }));
+}
+
+export interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** Which sides of a card meet another one, and which of its corners lie inside. */
+export interface Contact {
+  top: boolean;
+  right: boolean;
+  bottom: boolean;
+  left: boolean;
+  /** Top left, top right, bottom right, bottom left: true when tight. */
+  corners: [boolean, boolean, boolean, boolean];
+}
+
+/**
+ * How cards on a grid meet, from where they stand: next to each other means
+ * the grid's own gap apart, a little less when a seam has closed it already.
+ * A corner is inside when a card lies across it on either side; cards of
+ * different heights leave some that are not.
+ */
+export function contacts(boxes: readonly (Box | undefined)[], gapX: number, gapY: number): Contact[] {
+  const REACH = 12;
+  const near = (distance: number, gap: number) => distance > -2 && distance < gap + 3;
+  return boxes.map((a, i) => {
+    const out: Contact = { top: false, right: false, bottom: false, left: false, corners: [false, false, false, false] };
+    if (!a) return out;
+    const right = a.left + a.width;
+    const bottom = a.top + a.height;
+    boxes.forEach((b, j) => {
+      if (!b || i === j) return;
+      const bRight = b.left + b.width;
+      const bBottom = b.top + b.height;
+      const overX = b.left < right - REACH && bRight > a.left + REACH;
+      const overY = b.top < bottom - REACH && bBottom > a.top + REACH;
+      const atLeft = b.left < a.left + REACH;
+      const atRight = bRight > right - REACH;
+      const atTop = b.top < a.top + REACH;
+      const atBottom = bBottom > bottom - REACH;
+      const mark = (side: "top" | "right" | "bottom" | "left", first: number, one: boolean, second: number, two: boolean) => {
+        out[side] = true;
+        if (one) out.corners[first] = true;
+        if (two) out.corners[second] = true;
+      };
+      if (overX && near(a.top - bBottom, gapY)) mark("top", 0, atLeft, 1, atRight);
+      if (overX && near(b.top - bottom, gapY)) mark("bottom", 3, atLeft, 2, atRight);
+      if (overY && near(a.left - bRight, gapX)) mark("left", 0, atTop, 3, atBottom);
+      if (overY && near(b.left - right, gapX)) mark("right", 1, atTop, 2, atBottom);
+    });
+    return out;
+  });
 }
 
 let sheet: CSSStyleSheet | undefined;
@@ -92,6 +152,9 @@ export class ConnectedCards {
   private _box?: HTMLElement;
   private _items: () => HTMLElement[] = () => [];
 
+  /** `buttons`: no list below a heading but single cards that asked to join. */
+  constructor(private readonly _buttons = false) {}
+
   start(box: HTMLElement, items: () => HTMLElement[]): void {
     this._items = items;
     if (this._box !== box) {
@@ -118,8 +181,18 @@ export class ConnectedCards {
     if (!box) return;
     const width = box.clientWidth;
     const items = this._items().filter((el) => el.offsetHeight > 0);
-    const cards = items.map((el) => (el.offsetWidth >= width - 24 ? cardIn(el) : undefined));
-    const places = listPlaces(cards.map((c) => ({ joins: !!c, open: !!c && isOpen(c) })));
+    const cards = items.map(cardIn);
+    const full = items.map((el) => !this._buttons && el.offsetWidth >= width - 24);
+    const opened = cards.map((c) => !!c && isOpen(c));
+    const places = listPlaces(cards.map((c, i) => ({ joins: !!c && full[i], open: opened[i] })));
+    // Two across the full width share the seam above; every other pair grows together.
+    const style = getComputedStyle(box);
+    const gapX = parseFloat(style.columnGap) || 0;
+    const gapY = parseFloat(style.rowGap) || 0;
+    const boxes = items.map((el, i): Box | undefined =>
+      cards[i] && !opened[i] ? { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight } : undefined,
+    );
+    const sides = gapX || gapY ? contacts(boxes, gapX, gapY) : [];
     // The gap the view puts between two cards, less what is already taken off it.
     const gaps = items.map((el, i) => {
       const prev = items[i - 1];
@@ -138,10 +211,17 @@ export class ConnectedCards {
       now.set(item, card);
       const { top, bottom } = places[i];
       const r = ownRadius(card);
-      const t = top ? `${INNER}px` : r;
-      const b = bottom ? `${INNER}px` : r;
+      const side = sides[i];
+      const tight = (corner: 0 | 1 | 2 | 3) => (corner < 2 ? top : bottom) || !!side?.corners[corner];
+      const corner = (c: 0 | 1 | 2 | 3) => (tight(c) ? `${INNER}px` : r);
       adopt(card);
-      set(card, "--m3-list-radius", `${t} ${t} ${b} ${b}`);
+      set(card, "--m3-list-radius", `${corner(0)} ${corner(1)} ${corner(2)} ${corner(3)}`);
+      this._grow(card, {
+        top: !top && !!side?.top ? (gapY - SEAM) / 2 : 0,
+        right: side?.right ? (gapX - SEAM) / 2 : 0,
+        bottom: !bottom && !!side?.bottom ? (gapY - SEAM) / 2 : 0,
+        left: side?.left ? (gapX - SEAM) / 2 : 0,
+      });
       if (!card.hasAttribute(ATTR)) card.setAttribute(ATTR, "");
       if (folding && !isReducedMotion() && !card.hasAttribute("m3-still")) {
         item.style.transition = springTransition(["margin-top"], "slow-effects");
@@ -158,10 +238,24 @@ export class ConnectedCards {
     this._done = now;
   }
 
+  /** Lets a card reach over its cell on the sides where it meets another. */
+  private _grow(card: HTMLElement, by: { top: number; right: number; bottom: number; left: number }): void {
+    const w = by.left + by.right;
+    const h = by.top + by.bottom;
+    if (!w && !h) {
+      for (const p of ["margin", "width", "height"]) if (card.style.getPropertyValue(p)) card.style.removeProperty(p);
+      return;
+    }
+    set(card, "margin", `${-by.top}px ${-by.right}px ${-by.bottom}px ${-by.left}px`);
+    set(card, "width", `calc(100% + ${w}px)`);
+    set(card, "height", `calc(100% + ${h}px)`);
+  }
+
   private _clear(item: HTMLElement, card: HTMLElement): void {
     item.style.removeProperty("margin-top");
     item.style.removeProperty("transition");
     card.style.removeProperty("--m3-list-radius");
+    this._grow(card, { top: 0, right: 0, bottom: 0, left: 0 });
     card.removeAttribute(ATTR);
   }
 
@@ -175,4 +269,65 @@ export class ConnectedCards {
 /** Writes only what changed: the observers call this again for every write. */
 function set(el: HTMLElement, prop: string, value: string): void {
   if (el.style.getPropertyValue(prop) !== value) el.style.setProperty(prop, value);
+}
+
+/** The element holding a card among its neighbours in the section or column. */
+export function gridItem(card: HTMLElement): HTMLElement | undefined {
+  let node: HTMLElement | null = card;
+  for (let depth = 0; depth < 6 && node; depth++) {
+    const parent: HTMLElement | null = node.parentElement;
+    if (!parent) return undefined;
+    if (parent.classList.contains("container") || parent.classList.contains("column")) return node;
+    node = parent;
+  }
+  return undefined;
+}
+
+/** While the dashboard is edited, cards stand as the editor laid them out. */
+export function inEditMode(card: HTMLElement): boolean {
+  const own = card as unknown as { editMode?: boolean; preview?: boolean };
+  const wrapper = card.parentElement as unknown as { editMode?: boolean; preview?: boolean } | null;
+  return !!(own.editMode || own.preview || wrapper?.editMode || wrapper?.preview);
+}
+
+interface Group {
+  members: Map<HTMLElement, HTMLElement>;
+  joined: ConnectedCards;
+}
+
+const groups = new WeakMap<HTMLElement, Group>();
+const groupOf = new WeakMap<HTMLElement, HTMLElement>();
+
+/** A heading that joins its cards already does it for the buttons among them. */
+function underJoiningHeading(item: HTMLElement): boolean {
+  for (let el = item.previousElementSibling; el; el = el.previousElementSibling) {
+    const heading = el.querySelector("m3-heading-card") as (HTMLElement & { _config?: { connect_cards?: boolean } }) | null;
+    if (heading) return heading._config?.connect_cards === true;
+  }
+  return false;
+}
+
+/** `connect_cards` on a single card: it joins those beside it that have it too. */
+export function joinNeighbours(card: HTMLElement, on: boolean): void {
+  const item = on && card.isConnected && !inEditMode(card) ? gridItem(card) : undefined;
+  const box = item?.parentElement ?? undefined;
+  const was = groupOf.get(card);
+  if (was && was !== box) {
+    const group = groups.get(was);
+    group?.members.delete(card);
+    groupOf.delete(card);
+    if (group?.members.size) group.joined.apply();
+    else {
+      group?.joined.stop();
+      groups.delete(was);
+    }
+  }
+  if (!item || !box) return;
+  let group = groups.get(box);
+  if (!group) groups.set(box, (group = { members: new Map(), joined: new ConnectedCards(true) }));
+  if (group.members.get(card) === item) return;
+  group.members.set(card, item);
+  groupOf.set(card, box);
+  const { members, joined } = group;
+  joined.start(box, () => [...members.values()].filter((el) => !underJoiningHeading(el)));
 }

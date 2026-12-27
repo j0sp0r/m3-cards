@@ -689,6 +689,7 @@ does nothing. Notifications need an entity, so the editor blocks them here.
 | `cards` | — | Other cards drawn inside, under the readings — written as in a view; the `cards` block, which folds with the rest |
 | `layout` | all five | Which blocks, in which order |
 | `collapsible` | `false` | A chevron in the header that folds the blocks away |
+| `expand_mode` | `inline` | With `collapsible`: `sheet` keeps the card folded and the chevron opens it in the bottom sheet, so no other card moves |
 | `scroll_on_expand`, `scroll_duration` | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
 | `fold_when_idle` | `false` | Fold by itself when a run ends, once; a card opened while idle stays open |
 | `collapse_blocks` | all | Which blocks the fold hides |

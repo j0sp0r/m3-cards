@@ -159,6 +159,7 @@ it outright.
 | `name` / `icon` | string | "Climate" / `mdi:thermometer` | Header |
 | `show_header` | boolean | `true` | Card header |
 | `collapsible` | boolean | `false` | A fold arrow in the header; folded, only the header with its subtitle and outlier chip shows (needs the header) |
+| `expand_mode` | string | `inline` | With `collapsible`: `sheet` keeps the card folded and the chevron opens it in the bottom sheet, so no other card moves |
 | `default_collapsed` | boolean | `false` | Start folded |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | Scroll the card into view when it unfolds, clear of a docked navbar; how long that takes, in ms |
 | `collapse_memory` | `device` \| `session` | `device` | Remember the fold on this device, or only for the session |

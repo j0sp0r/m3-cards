@@ -3170,6 +3170,8 @@ const de: Record<TranslationKey, string> = {
   editor_heading_collapse_entity: "Einklappzustand in Helfer speichern (optional)",
   editor_heading_collapse_hint: "Ohne Entität merkt sich der Browser den Zustand — je Gerät getrennt.",
   editor_heading_collapse_unavailable: "Diese Ansicht unterstützt das Einklappen nicht; die Überschrift verhält sich wie „Schlicht\u201c.",
+  editor_button_connect_cards: "Mit benachbarten Kacheln verbinden",
+  editor_button_connect_cards_helper: "Kacheln neben- und untereinander, bei denen das an ist, bilden einen Block: innen enge, außen runde Ecken. Eine Überschrift darüber kann das für alle ihre Karten übernehmen.",
   editor_heading_connect_cards: "Karten darunter zu einer Liste verbinden",
   editor_heading_connect_cards_helper: "Gilt bis zur nächsten Überschrift. Eine aufgeklappte Karte löst sich aus der Liste.",
   status_default_name: "Status",

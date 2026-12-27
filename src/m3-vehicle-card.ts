@@ -101,6 +101,7 @@ import {
   type ResolvedVehicle,
   type SlotReading,
 } from "./shared/vehicle";
+import { opensInSheet, unfoldInSheet } from "./shared/expand-sheet";
 
 /**
  * One car, whatever drives it and whoever built it.
@@ -242,11 +243,13 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
       storageKey: `m3-vehicle-folded:${homePath(this)}:${key}`,
       defaultCollapsed: c?.default_collapsed,
       memory: c?.collapse_memory,
+      always: opensInSheet(this._config),
     };
   }
 
   private _toggleFold = (e: Event): void => {
     e.stopPropagation();
+    if (unfoldInSheet(this)) return;
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
     const stood = standing(inner);

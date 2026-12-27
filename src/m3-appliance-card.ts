@@ -147,6 +147,7 @@ import { TemplatedCard } from "./shared/templated-card";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { openEntityDetail } from "./shared/entity-detail";
 import { hasClass, pickEntity } from "./shared/stub-entity";
+import { opensInSheet, unfoldInSheet } from "./shared/expand-sheet";
 
 console.info(
   `%c M3-APPLIANCE-CARD %c v${CARD_VERSION} `,
@@ -341,6 +342,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       storageKey: `m3-appliance-folded:${homePath(this)}:${this._config?.entity ?? ""}`,
       defaultCollapsed: this._config?.default_collapsed,
       memory: this._config?.collapse_memory,
+      always: opensInSheet(this._config),
     };
   }
 
@@ -348,6 +350,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
 
   private _toggleFold = (e: Event): void => {
     e.stopPropagation();
+    if (unfoldInSheet(this)) return;
     // Measured before the change, so the card can ease from it once the
     // folded or opened layout has rendered.
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;

@@ -110,6 +110,7 @@ import {
 import { LiveController, imageRetryDelay, liveMode, playerShowsPicture, snapshotUrl } from "./shared/camera-stream";
 import { panBy, toggleZoomAt, zoomAt, ZOOM_NONE, type ZoomState } from "./shared/zoom-pan";
 import { errorNotice, errorReason, isConnectionLost } from "./shared/error-text";
+import { opensInSheet, unfoldInSheet } from "./shared/expand-sheet";
 
 console.info(
   `%c M3-CAMERA-CARD %c v${CARD_VERSION} `,
@@ -1438,6 +1439,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       storageKey: `m3-camera-folded:${homePath(this)}:${this._cameras.map((c) => c.id).join(",")}`,
       defaultCollapsed: this._config?.default_collapsed,
       memory: this._config?.collapse_memory,
+      always: opensInSheet(this._config),
     };
   }
 
@@ -1522,6 +1524,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
 
   private _toggleFold = (e: Event): void => {
     e.stopPropagation();
+    if (unfoldInSheet(this)) return;
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
     this._folded = !this._folded;

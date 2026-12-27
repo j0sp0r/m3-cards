@@ -287,6 +287,8 @@ export interface M3ButtonCardConfig extends DetailModeConfig {
   name?: string;
   /** Let a long name take two lines instead of being cut off after one (#40). */
   name_wrap?: boolean;
+  /** Joins the buttons beside it that have this too into one block. */
+  connect_cards?: boolean;
   icon?: string;
   /**
    * Icon shown while the entity is off. Without one the same icon is used for
@@ -1108,6 +1110,8 @@ export interface M3VacuumCardConfig extends VacuumEntityOverrides, NotifyConfigB
    * keys as the room and heading cards, and the same storage.
    */
   collapsible?: boolean;
+  /** `sheet`: the chevron opens the card in the bottom sheet; it never unfolds in place (#179). */
+  expand_mode?: "inline" | "sheet";
   /**
    * Which blocks the fold actually hides. Left out, it hides all of them,
    * which is what `collapsible` did before this existed — so adding the key
@@ -1316,6 +1320,8 @@ export interface M3VacuumMaintenanceCardConfig extends NotifyConfigBase, DetailM
   show_reset?: boolean;
 
   collapsible?: boolean;
+  /** `sheet`: the chevron opens the card in the bottom sheet; it never unfolds in place (#179). */
+  expand_mode?: "inline" | "sheet";
   /**
    * Which blocks the fold hides. Left out, it hides all of them — so a card
    * that only sets `collapsible` behaves as it did before this existed.
@@ -1524,6 +1530,8 @@ export interface M3VehicleCardConfig extends NotifyConfigBase, DetailModeConfig,
 
   /** Folding: the lock pill (or the round chevron without one) folds the card. */
   collapsible?: boolean;
+  /** `sheet`: the chevron opens the card in the bottom sheet; it never unfolds in place (#179). */
+  expand_mode?: "inline" | "sheet";
   /** What the fold takes. Default: chips, actions and footer. Alerts always stay. */
   collapse_blocks?: VehicleBlock[];
   default_collapsed?: boolean;
@@ -1663,6 +1671,8 @@ export interface M3PrinterCardConfig extends NotifyConfigBase, DetailModeConfig,
    * the same keys — as the vacuum cards. See `collapse_blocks`.
    */
   collapsible?: boolean;
+  /** `sheet`: the chevron opens the card in the bottom sheet; it never unfolds in place (#179). */
+  expand_mode?: "inline" | "sheet";
   /**
    * Which blocks the fold takes. Absent, it takes all of them. While the printer
    * is offline `details` is never folded whatever this says: the socket in it is
@@ -2238,6 +2248,8 @@ export interface M3AquariumCardConfig extends NotifyConfigBase, DetailModeConfig
   tap_action?: HaActionConfig;
   /** A fold arrow in the header; folded, the card is its compact row. */
   collapsible?: boolean;
+  /** `sheet`: the chevron opens the card in the bottom sheet; it never unfolds in place (#179). */
+  expand_mode?: "inline" | "sheet";
   default_collapsed?: boolean;
   collapse_state_entity?: string;
   collapse_memory?: CollapseMemory;
@@ -2788,6 +2800,8 @@ export interface M3CameraCardConfig extends DetailModeConfig, NotifyConfigBase, 
   accent_color?: string;
   /** Folds the card to its header; the pill (or a chevron) opens it again. */
   collapsible?: boolean;
+  /** `sheet`: the chevron opens the card in the bottom sheet; it never unfolds in place (#179). */
+  expand_mode?: "inline" | "sheet";
   /** false: no header, the picture alone (#105). Kept while ringing, folding or with a power pill. */
   show_header?: boolean;
   /** The Watch live button's colour (#105). */
@@ -3876,6 +3890,8 @@ export interface M3RoomCardConfig extends DetailModeConfig {
   door_entities?: string[];
   /** Fold the card down to its header, like the heading card's variant. */
   collapsible?: boolean;
+  /** `sheet`: the chevron opens the card in the bottom sheet; it never unfolds in place (#179). */
+  expand_mode?: "inline" | "sheet";
   /**
    * Name what is on under the room's name — "Kaffee, Radio, Licht" — instead
    * of counting it. Names come from the nested cards when they give one.
@@ -4752,6 +4768,8 @@ export interface M3LightsOverviewCardConfig extends EntityFilterConfig, DetailMo
    * summary, the tiles folded away. Needs the header. @default false
    */
   collapsible?: boolean;
+  /** `sheet`: the chevron opens the card in the bottom sheet; it never unfolds in place (#179). */
+  expand_mode?: "inline" | "sheet";
   default_collapsed?: boolean;
   /** An `input_boolean` holding the fold, so it is the same on every device. */
   collapse_state_entity?: string;
@@ -5565,6 +5583,8 @@ export interface M3ApplianceCardConfig extends NotifyConfigBase, DetailModeConfi
    * printer cards.
    */
   collapsible?: boolean;
+  /** `sheet`: the chevron opens the card in the bottom sheet; it never unfolds in place (#179). */
+  expand_mode?: "inline" | "sheet";
   /** Which blocks the fold hides; left out, all of them. */
   collapse_blocks?: ApplianceBlock[];
   default_collapsed?: boolean;
@@ -6063,6 +6083,8 @@ export interface M3HeatingCardConfig extends DetailModeConfig {
    * header; not with `entity`. @default false
    */
   collapsible?: boolean;
+  /** `sheet`: the chevron opens the card in the bottom sheet; it never unfolds in place (#179). */
+  expand_mode?: "inline" | "sheet";
   default_collapsed?: boolean;
   /** An `input_boolean` holding the fold, so it is the same on every device. */
   collapse_state_entity?: string;

@@ -28,6 +28,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   rounded square, circle, arch, pentagon, cookies, clover, flower and more. A
   theme sets it for the whole dashboard with `m3-icon-shape`. Left out, nothing
   changes.
+- **`expand_mode: sheet` for every card that folds** (#179): the card stays folded
+  and its chevron opens it in the bottom sheet, so no other card moves. In the
+  editor under "Opens", once the card is collapsible.
+- **Button card: `connect_cards`** joins neighbouring buttons into one block,
+  side by side and of different heights too. The heading's `connect_cards` now
+  does the same for cards beside each other.
 - **Heading card: `connect_cards`** joins the cards below it, up to the next
   heading, into one list with tight inner corners. A card you unfold steps out.
 - **Heating card: `power_position`** — `right` puts each tile's on/off button
@@ -74,6 +80,7 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Folding a card up in a connected list** is one movement: its corners and the
   gap close along with the height instead of jumping at the end, and the old
   head is gone before the text of the row appears in its place.
+- **A subscript in a card's name** ("CO₂") is no longer cut off (#224).
 - **Remote card:** the volume and channel keys wrap in time on a narrow card.
 - **Heating, climate overview and lights overview card:** the editor has the
   switch for `scroll_on_expand` too; it was YAML only.

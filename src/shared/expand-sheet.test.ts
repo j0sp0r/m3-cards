@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fullCardConfig, opensInSheet } from "./expand-sheet";
+import { fullCardConfig, opensInSheet , unfoldedConfig } from "./expand-sheet";
+import { readCollapsed } from "./collapse-state";
 
 describe("opensInSheet (#179)", () => {
   it("opens in place unless the sheet is asked for", () => {
@@ -23,5 +24,17 @@ describe("fullCardConfig", () => {
 
   it("does not come folded", () => {
     expect(fullCardConfig({ type: "x", layout: "row", collapsible: true })).toMatchObject({ collapsible: false });
+  });
+});
+
+describe("a folding card in the sheet (#179)", () => {
+  it("opens as configured, only unfolded", () => {
+    expect(unfoldedConfig({ type: "x", layout: "compact", collapsible: true, expand_mode: "sheet" })).toEqual({
+      type: "x", layout: "compact", collapsible: false, expand_on_tap: false, expand_mode: "inline",
+    });
+  });
+
+  it("stays folded whatever was stored", () => {
+    expect(readCollapsed(undefined, { storageKey: "k", always: true, defaultCollapsed: false })).toBe(true);
   });
 });

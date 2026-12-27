@@ -295,6 +295,7 @@ actions:
 | `notify_automation_id` | string | written by the editor | The automation the notifications live in |
 | `devices` | list | – | Feeders, litter boxes, fountains, see above |
 | `collapsible` | boolean | `false` | A chevron in the header that folds the card |
+| `expand_mode` | string | `inline` | With `collapsible`: `sheet` keeps the card folded and the chevron opens it in the bottom sheet, so no other card moves |
 | `default_collapsed` | boolean | `false` | Start folded |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | Scroll the card into view when it unfolds, clear of a docked navbar; how long that takes, in ms |
 | `detail_mode` | string | `sheet` | `more_info` opens Home Assistant's dialog instead of the M3 detail sheet |

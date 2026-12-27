@@ -3101,6 +3101,8 @@ const zh: Record<TranslationKey, string> = {
   editor_heading_collapse_entity: "将折叠状态存入辅助元素（可选）",
   editor_heading_collapse_hint: "未指定实体时由浏览器记住状态，按设备分别保存。",
   editor_heading_collapse_unavailable: "此视图不支持折叠，标题行为与“简单”一致。",
+  editor_button_connect_cards: "与相邻按钮连接",
+  editor_button_connect_cards_helper: "开启此选项的相邻按钮会组成一个整体：内侧为小圆角，外侧为大圆角。上方的标题也可以为其所有卡片统一设置。",
   editor_heading_connect_cards: "将下方卡片连接成列表",
   editor_heading_connect_cards_helper: "作用到下一个标题为止。展开的卡片会脱离列表。",
   status_default_name: "状态",

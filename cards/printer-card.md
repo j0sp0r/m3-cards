@@ -166,7 +166,7 @@ number their slots 1–4, and merging them would quietly hide half the filament.
 | `layout` | string | `classic` | `classic`: the wave, a percentage pill in the header, the time left under the wave. `appliance`: the appliance card's look: the time left large in the header with the end time under it, and a flat bar with the percentage beside it. |
 | `size` | string | `full` | `full`, or a compact card: `row`, `tile`, `pill` — see [Smaller](#smaller) |
 | `expand_on_tap` | boolean | `false` | With a compact `size`, a tap opens the full card instead of running `tap_action` |
-| `expand_mode` | string | `inline` | Where `expand_on_tap` opens the full card: `inline` grows it in place, `sheet` opens it in the bottom sheet, so the cards around it stay put |
+| `expand_mode` | string | `inline` | Where `expand_on_tap` opens the full card: `inline` grows it in place, `sheet` opens it in the bottom sheet, so the cards around it stay put. With `collapsible` it says where the chevron opens the card |
 | `show_pause` | boolean | `true` | `false` hides Pause while printing. Resume still shows when the print is paused. |
 | `unavailable_style` | string | `dimmed` | While the printer is offline: `dimmed` (greyed out), `normal` (full colour, the status still says offline) or `hidden` (card left out), as on the button, climate and appliance cards. |
 | `notify_enabled`, `notify_service`, `notify_title`, `notify_message`, `notify_on_start`, `notify_start_message` | — | — | Set in the editor's Notifications panel — see below. |

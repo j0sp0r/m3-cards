@@ -73,6 +73,7 @@ import { discoveryChangeMatters } from "./shared/should-update";
 import { localize, localizeCount, type TranslationKey } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
+import { opensInSheet, unfoldInSheet } from "./shared/expand-sheet";
 
 console.info(
   `%c M3-LIGHTS-OVERVIEW-CARD %c v${CARD_VERSION} `,
@@ -283,11 +284,13 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       storageKey: `m3-lights-overview-folded:${homePath(this)}:${cfg?.name ?? ""}:${cfg?.view ?? "rooms"}`,
       defaultCollapsed: cfg?.default_collapsed,
       memory: cfg?.collapse_memory,
+      always: opensInSheet(this._config),
     };
   }
 
   private _toggleFold = (e: Event): void => {
     e.stopPropagation();
+    if (unfoldInSheet(this)) return;
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
     const stood = standing(inner);

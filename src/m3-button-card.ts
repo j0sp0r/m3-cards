@@ -62,6 +62,7 @@ import { handleAction } from "./shared/actions";
 import { SUPPORTS_CONTAINER_UNITS } from "./shared/css-support";
 import { SliderIntent, capturePointer, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 import { pickEntity } from "./shared/stub-entity";
+import { joinNeighbours } from "./shared/connected-cards";
 
 const HOLD_DURATION_MS = 500;
 const DOUBLE_TAP_WINDOW_MS = 250;
@@ -138,6 +139,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
   // schedule deferred actions. Without this they fire after the card is gone.
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    joinNeighbours(this, false);
     window.clearTimeout(this._holdTimer);
     window.clearTimeout(this._iconHoldTimer);
     window.clearTimeout(this._settleTimer);
@@ -605,6 +607,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
   private _capsuleRadius = BUTTON_SHAPE_OFF_RADIUS;
 
   protected updated(): void {
+    joinNeighbours(this, this._config?.connect_cards === true);
     // Runs before the shape measuring below bails out: a chip row needs its
     // edge fades and label layout whether or not the shape follows the state.
     this._chipRow.sync(this.renderRoot);

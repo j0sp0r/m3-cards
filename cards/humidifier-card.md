@@ -159,7 +159,7 @@ expand_mode: sheet
 | `sensors` | — | Read-only chips |
 | `layout` | all four | Which blocks, in which order |
 | `size` | `full` | `full`, or a compact card: `row`, `tile`, `pill` — see "Smaller" |
-| `expand_mode` | `inline` | Where a tap on a compact card opens the full one: `inline` grows it in place, `sheet` opens it in the bottom sheet, so the cards around it stay put |
+| `expand_mode` | `inline` | Where a tap on a compact card opens the full one: `inline` grows it in place, `sheet` opens it in the bottom sheet, so the cards around it stay put. With `collapsible` it says where the chevron opens the card |
 | `shape_by_state` | `false` | While it is on, the corners tighten to the button cards' active radius; off, the card keeps its own |
 | `collapsible` | `false` | Folds the card to its header, with a chevron to open it again |
 | `default_collapsed`, `collapse_state_entity`, `collapse_memory` | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |

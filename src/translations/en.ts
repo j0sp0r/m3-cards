@@ -3166,6 +3166,8 @@ const en = {
   editor_heading_collapse_entity: "Keep the fold in a helper (optional)",
   editor_heading_collapse_hint: "Without an entity the browser remembers the state, separately per device.",
   editor_heading_collapse_unavailable: "This view does not support collapsing; the heading behaves like \u201cSimple\u201d.",
+  editor_button_connect_cards: "Join with the buttons beside it",
+  editor_button_connect_cards_helper: "Buttons side by side or below each other that have this on form one block: tight corners inside, round ones outside. A heading above can do it for all its cards.",
   editor_heading_connect_cards: "Join the cards below into a list",
   editor_heading_connect_cards_helper: "Applies up to the next heading. A card you unfold steps out of the list.",
   status_default_name: "Status",

@@ -2713,6 +2713,8 @@ const uk: CustomTranslations = {
   editor_heading_collapse_entity: "Зберігайте складку в помічнику (необов’язково)",
   editor_heading_collapse_hint: "Без сутності браузер запам’ятовує стан окремо для кожного пристрою.",
   editor_heading_collapse_unavailable: "Це подання не підтримує згортання; заголовок поводиться як «Простий».",
+  editor_button_connect_cards: "З’єднати із сусідніми кнопками",
+  editor_button_connect_cards_helper: "Кнопки поруч або одна під одною з цією опцією утворюють один блок: тісні кути всередині, круглі зовні. Заголовок вище може зробити це для всіх своїх карток.",
   editor_heading_connect_cards: "З’єднати картки нижче у список",
   editor_heading_connect_cards_helper: "Діє до наступного заголовка. Розгорнута картка виходить зі списку.",
   status_default_name: "Стан",

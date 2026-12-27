@@ -290,6 +290,7 @@ something.
 | `show_battery` | string | `always` | The battery pill: `always`, `not_full` (hidden at 100 %) or `never` |
 | `layout` | `full` \| `medium` \| `row` \| `tile` \| `compact` | `full` | A smaller card from the same config. `row`: one line with the battery and one large round button — start at the dock, pause while cleaning, stop on the way home. `tile`: a half-width tile with the battery pill, the name and that button. `medium`: the header, a small map and the button with *return home* beside it. `compact`: half width and short — the header with the battery in the status line, then start/pause, stop and home as a connected button group. The full card's sliders, rooms and chips stay in `full` |
 | `collapsible` | boolean | `false` | Folds the blocks below the primary buttons. State, battery and Start/Pause stay in view. |
+| `expand_mode` | string | `inline` | With `collapsible`: `sheet` keeps the card folded and the chevron opens it in the bottom sheet, so no other card moves |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | As on the room card: an opening card scrolls itself into view, clear of a docked navbar |
 | `fold_when_idle` | boolean | `false` | Fold by itself when the robot is back at its dock, once; a card opened while idle stays open |
 | `collapse_blocks` | list | all | Which blocks the fold hides: `progress`, `map`, `rooms`, `fan_speed`, `mop`, `buttons`, `chips`. Left out, it hides all of them. |

@@ -2509,6 +2509,8 @@ const pl: CustomTranslations = {
   editor_heading_collapse_entity: "Zapisz stan zwinięcia w encji pomocniczej (opcjonalnie)",
   editor_heading_collapse_hint: "Jeśli nie podano encji, przeglądarka zapamiętuje stan – oddzielnie dla każdego urządzenia.",
   editor_heading_collapse_unavailable: "Ten widok nie obsługuje zwijania; nagłówek zachowuje się jak w wariancie „Prosty”.",
+  editor_button_connect_cards: "Połącz z sąsiednimi przyciskami",
+  editor_button_connect_cards_helper: "Przyciski obok siebie lub pod sobą z tą opcją tworzą jeden blok: ciasne rogi wewnątrz, okrągłe na zewnątrz. Nagłówek powyżej może to zrobić dla wszystkich swoich kart.",
   editor_heading_connect_cards: "Połącz karty poniżej w listę",
   editor_heading_connect_cards_helper: "Obowiązuje do następnego nagłówka. Rozwinięta karta wychodzi z listy.",
   status_default_name: "Status",

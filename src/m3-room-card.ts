@@ -105,6 +105,7 @@ import { openEntityDetail } from "./shared/entity-detail";
 import { M3SheetBase } from "./shared/sheet-base";
 import { domainOf, groupByCategory } from "./shared/room-categories";
 import { pillChevronStyles, renderPillChevron } from "./shared/fold-arrow";
+import { opensInSheet, unfoldInSheet } from "./shared/expand-sheet";
 
 const EASING = unsafeCSS(STANDARD_EASING);
 
@@ -287,11 +288,13 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       storageKey: `m3-room-folded:${homePath(this)}:${this._config?.area ?? ""}`,
       defaultCollapsed: this._config?.default_collapsed,
       memory: this._config?.collapse_memory,
+      always: opensInSheet(this._config),
     };
   }
 
   private _toggleFold = (e: Event): void => {
     e.stopPropagation();
+    if (unfoldInSheet(this)) return;
     this._folded = !this._folded;
     writeCollapsed(this.hass, this._foldTarget, this._folded);
   };

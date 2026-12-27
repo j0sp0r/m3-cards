@@ -3094,6 +3094,8 @@ const fr: Record<TranslationKey, string> = {
   editor_heading_collapse_entity: "Conserver le repli dans une entrée (facultatif)",
   editor_heading_collapse_hint: "Sans entité, le navigateur mémorise l'état séparément pour chaque appareil.",
   editor_heading_collapse_unavailable: "Cette vue ne prend pas en charge le repli ; l'en-tête se comporte comme « Simple ».",
+  editor_button_connect_cards: "Relier aux boutons voisins",
+  editor_button_connect_cards_helper: "Les boutons côte à côte ou superposés avec cette option forment un bloc : coins serrés à l'intérieur, ronds à l'extérieur. Un titre au-dessus peut le faire pour toutes ses cartes.",
   editor_heading_connect_cards: "Relier les cartes en dessous en une liste",
   editor_heading_connect_cards_helper: "S'applique jusqu'au titre suivant. Une carte dépliée sort de la liste.",
   status_default_name: "État",

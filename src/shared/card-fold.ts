@@ -6,6 +6,7 @@ import { ScrollReveal, easeAndReveal } from "./scroll-reveal";
 import { standing } from "./leaving";
 import { shouldAnimate } from "./animation";
 import { foldParts, moveFoldParts } from "./folded-row";
+import { opensInSheet, unfoldInSheet } from "./expand-sheet";
 
 // Folding for a card that did not fold before, the way the folding cards do
 // it: a chevron in the header, the body left out while folded, the height
@@ -22,6 +23,7 @@ export interface CardFoldConfig {
   scroll_on_expand?: boolean;
   scroll_duration?: number;
   fold_when_idle?: boolean;
+  expand_mode?: "inline" | "sheet";
   animation?: "auto" | "on" | "off";
 }
 
@@ -66,6 +68,7 @@ export class CardFold implements ReactiveController {
       storageKey: `${this._prefix}:${homePath(this._host)}:${this._key}`,
       defaultCollapsed: this._cfg?.default_collapsed,
       memory: this._cfg?.collapse_memory,
+      always: opensInSheet(this._cfg),
     };
   }
 
@@ -93,6 +96,7 @@ export class CardFold implements ReactiveController {
 
   toggle = (e: Event): void => {
     e.stopPropagation();
+    if (unfoldInSheet(this._host)) return;
     const inner = this._host.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
     const stood = standing(inner);

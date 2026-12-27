@@ -90,6 +90,7 @@ const OWN_LABELS: Record<string, TranslationKey> = {
   default_collapsed: "editor_room_default_collapsed",
   scroll_on_expand: "editor_room_scroll_on_expand",
   fold_when_idle: "editor_fold_when_idle",
+  expand_mode: "editor_expand_mode",
 };
 
 /**
@@ -151,29 +152,56 @@ export const STATE_FOLD_OPTIONS: Record<string, { shape?: boolean; fill?: boolea
 
 function renderStateFoldFields(params: RadiusCornerFieldsParams): TemplateResult | typeof nothing {
   const { hass, language, config, onValueChanged, computeLabel } = params;
-  const opts = STATE_FOLD_OPTIONS[(config as { type?: string }).type ?? ""];
-  if (!opts) return nothing;
+  const type = (config as { type?: string }).type ?? "";
+  const opts = STATE_FOLD_OPTIONS[type] ?? {};
   const c = config as Record<string, unknown>;
-  const folds = opts.collapsible ? c.collapsible === true : c.collapsible === true;
+  const folds = c.collapsible === true;
+  // A compact size that opens has the same choice in its own section.
+  const asks = folds && !FOLDS_IN_PLACE.has(type) && c.expand_on_tap !== true;
+  const inSheet = asks && c.expand_mode === "sheet";
   const schema: SchemaEntry[] = [
     ...(opts.shape ? [{ name: "shape_by_state", selector: { boolean: {} } }] : []),
     ...(opts.fill ? [{ name: "active_fill", selector: { boolean: {} } }] : []),
     ...(opts.collapsible ? [{ name: "collapsible", selector: { boolean: {} } }] : []),
-    ...(opts.collapsible && folds ? [{ name: "default_collapsed", selector: { boolean: {} } }] : []),
-    ...(opts.scroll && folds ? [{ name: "scroll_on_expand", selector: { boolean: {} } }] : []),
-    ...(opts.idle && folds ? [{ name: "fold_when_idle", selector: { boolean: {} } }] : []),
+    ...(asks
+      ? [
+          {
+            name: "expand_mode",
+            selector: {
+              select: {
+                mode: "dropdown",
+                options: [
+                  { value: "inline", label: localize("editor_expand_mode_inline", language) },
+                  { value: "sheet", label: localize("editor_expand_mode_sheet", language) },
+                ],
+              },
+            },
+          },
+        ]
+      : []),
+    ...(opts.collapsible && folds && !inSheet ? [{ name: "default_collapsed", selector: { boolean: {} } }] : []),
+    ...(opts.scroll && folds && !inSheet ? [{ name: "scroll_on_expand", selector: { boolean: {} } }] : []),
+    ...(opts.idle && folds && !inSheet ? [{ name: "fold_when_idle", selector: { boolean: {} } }] : []),
   ];
   if (!schema.length) return nothing;
-  const data: Record<string, boolean> = {};
-  for (const s of schema) data[s.name] = c[s.name] === true;
+  const data: Record<string, unknown> = {};
+  for (const s of schema) data[s.name] = s.name === "expand_mode" ? (c.expand_mode ?? "inline") : c[s.name] === true;
   return html`<ha-form
     .hass=${hass}
     .data=${data}
     .schema=${schema}
     .computeLabel=${withOwnLabels(computeLabel, language)}
-    @value-changed=${onValueChanged}
+    @value-changed=${(ev: CustomEvent) => {
+      const value = ev.detail.value as Record<string, unknown>;
+      if (value.expand_mode !== "inline") return onValueChanged(ev);
+      ev.stopPropagation();
+      onValueChanged(new CustomEvent("value-changed", { detail: { value: { ...value, expand_mode: undefined } } }));
+    }}
   ></ha-form>`;
 }
+
+/** Sections of a page rather than cards: there is nothing to put in a sheet. */
+const FOLDS_IN_PLACE: ReadonlySet<string> = new Set(["custom:m3-heading-card", "custom:m3-nav-card", "custom:m3-group-card"]);
 
 /**
  * Cards that never open an entity's details, and so have nothing for

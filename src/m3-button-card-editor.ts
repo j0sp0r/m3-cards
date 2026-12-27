@@ -157,6 +157,7 @@ export class M3ButtonCardEditor
       // about how the tile looks, and one of them decides which way round the
       // accent and the glyph are used.
       { name: "shape_by_state", selector: { boolean: {} } },
+      { name: "connect_cards", selector: { boolean: {} } },
       {
         name: "icon_fill",
         selector: {
@@ -213,6 +214,7 @@ export class M3ButtonCardEditor
   /** The two options whose effect is not obvious from the name alone. */
   private _computeHelper = (schema: SchemaEntry): string | undefined => {
     if (schema.name === "shape_by_state") return this._t("editor_shape_by_state_helper");
+    if (schema.name === "connect_cards") return this._t("editor_button_connect_cards_helper");
     return undefined;
   };
 
@@ -233,6 +235,7 @@ export class M3ButtonCardEditor
       show_slider: "editor_show_slider",
       vertical: "editor_vertical",
       shape_by_state: "editor_shape_by_state",
+      connect_cards: "editor_button_connect_cards",
       icon_off: "editor_icon_off",
       icon_fill: "editor_icon_fill",
       tap_action: "editor_tap_action",
@@ -376,6 +379,7 @@ export class M3ButtonCardEditor
 
     const appearanceData = {
       shape_by_state: this._config.shape_by_state ?? false,
+      connect_cards: this._config.connect_cards ?? false,
       icon_fill: this._config.icon_fill ?? "tint",
       invert_colors: this._config.invert_colors ?? false,
       static_color: this._config.static_color ?? false,

@@ -38,6 +38,7 @@ import { stopSwipe } from "./shared/swipe";
 import { setpointColor } from "./shared/temperature-color";
 import { localize, type TranslationKey } from "./localize";
 import { heats, pickEntities } from "./shared/stub-entity";
+import { opensInSheet, unfoldInSheet } from "./shared/expand-sheet";
 
 // The heating at a glance, one tile per thermostat (a design the author had
 // drawn, after Tapo's app). Each tile is a level: it fills from the bottom to
@@ -144,11 +145,13 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       storageKey: `m3-heating-folded:${homePath(this)}:${cfg?.name ?? ""}:${this._entityIds().join(",")}`,
       defaultCollapsed: cfg?.default_collapsed,
       memory: cfg?.collapse_memory,
+      always: opensInSheet(this._config),
     };
   }
 
   private _toggleFold = (e: Event): void => {
     e.stopPropagation();
+    if (unfoldInSheet(this)) return;
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const before = inner?.offsetHeight ?? 0;
     const stood = standing(inner);

@@ -111,6 +111,7 @@ import {
 import { openEntityDetail } from "./shared/entity-detail";
 import { activateOnKey, clickOnKey } from "./shared/a11y";
 import { pickEntity } from "./shared/stub-entity";
+import { opensInSheet, unfoldInSheet } from "./shared/expand-sheet";
 
 /**
  * A 3D printer as one card instead of sixteen tiles.
@@ -308,11 +309,13 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       storageKey: `m3-printer-folded:${homePath(this)}:${this._config?.entity ?? ""}`,
       defaultCollapsed: this._config?.default_collapsed,
       memory: this._config?.collapse_memory,
+      always: opensInSheet(this._config),
     };
   }
 
   private _toggleFold = (e: Event): void => {
     e.stopPropagation();
+    if (unfoldInSheet(this)) return;
     // Measured before the change, so the card can ease from it once the
     // folded or opened layout has rendered.
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;

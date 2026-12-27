@@ -399,7 +399,7 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
     // The old name goes once the new one is written, so the two cannot disagree.
     if ("max_visible" in (ev.detail.value as object)) delete next.max_rows;
     // In place is the default: only "sheet" is worth a line in the YAML.
-    if (!next.expand_on_tap || next.expand_mode !== "sheet") delete next.expand_mode;
+    if ((!next.expand_on_tap && !next.collapsible) || next.expand_mode !== "sheet") delete next.expand_mode;
     this._emit(next);
   }
 

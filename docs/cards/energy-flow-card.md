@@ -190,6 +190,7 @@ paused) when `animation: "off"` or `prefers-reduced-motion` is active.
 | `glass_background` | boolean | `true` | Frosted glass background |
 | `radius` / `corners` | number / object | `28` | Corner radius, optional per corner |
 | `collapsible` | boolean | `false` | Folds the card to its header, with a chevron to open it again; the header then shows the self-sufficiency. Needs the header; not in the compact layout |
+| `expand_mode` | string | `inline` | With `collapsible`: `sheet` keeps the card folded and the chevron opens it in the bottom sheet, so no other card moves |
 | `default_collapsed`, `collapse_state_entity`, `collapse_memory` |  | – | As on the room card: folded at first, kept in an `input_boolean`, remembered per device or session |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | An opening card scrolls itself into view, clear of a docked navbar |
 

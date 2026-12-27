@@ -156,6 +156,9 @@ export const cardHeaderStyles = css`
     font-size: 15px;
     font-weight: 700;
     line-height: 1.2;
+    /* Room for what hangs below the line, a subscript in "CO₂" (#224). */
+    padding-block: 3px;
+    margin-block: -3px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

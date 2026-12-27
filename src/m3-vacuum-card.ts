@@ -124,6 +124,7 @@ import {
 } from "./shared/vacuum";
 import { openEntityDetail } from "./shared/entity-detail";
 import { pickEntity } from "./shared/stub-entity";
+import { opensInSheet, unfoldInSheet } from "./shared/expand-sheet";
 
 /** The small actions beside Start, in the row and in the split button's menu. */
 type SecondaryButton = Exclude<VacuumSecondaryAction, "rooms">;
@@ -380,6 +381,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       storageKey: `m3-vacuum-folded:${homePath(this)}:${this._config?.entity ?? ""}`,
       defaultCollapsed: this._config?.default_collapsed,
       memory: this._config?.collapse_memory,
+      always: opensInSheet(this._config),
     };
   }
 
@@ -387,6 +389,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
 
   private _toggleFold = (e: Event): void => {
     e.stopPropagation();
+    if (unfoldInSheet(this)) return;
     // Measured before the change, so the card can ease from it once the
     // folded or opened layout has rendered.
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;

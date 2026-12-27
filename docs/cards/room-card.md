@@ -284,6 +284,7 @@ area_picture: banner
 | `presence_entity` | string | discovered | |
 | `presence_style` | `tint` \| `dot_only` \| `none` | `tint` | |
 | `collapsible` | boolean | `false` | Fold the card down to its header. On a card narrower than 260px (a half-width slot on a phone) the fold pill sits under the name instead of beside it |
+| `expand_mode` | string | `inline` | With `collapsible`: `sheet` keeps the card folded and the chevron opens it in the bottom sheet, so no other card moves |
 | `shape_by_state` | boolean | `false` | An idle category tile rounds out and its icon well becomes a circle; an active one keeps its corners and squircle, as on the button card |
 | `default_collapsed` | boolean | `false` | |
 | `scroll_on_expand`, `scroll_duration` | boolean, number | `false`, `240` | Scroll the card into view when it unfolds, clear of a docked navbar; how long that takes, in ms |

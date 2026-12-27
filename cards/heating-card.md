@@ -122,6 +122,7 @@ default_collapsed: true
 | `power_position` | `left` \| `right` | `left` | The side of the tile the on/off button sits on |
 | `chips` | list | – | Action chips: `name`, `icon`, `tap_action` |
 | `collapsible` | boolean | `false` | A fold arrow in the header; folded, only the header and its summary show |
+| `expand_mode` | string | `inline` | With `collapsible`: `sheet` keeps the card folded and the chevron opens it in the bottom sheet, so no other card moves |
 | `default_collapsed` | boolean | `false` | Start folded |
 | `collapse_memory` | `device` \| `session` | `device` | Where the fold is remembered |
 | `collapse_state_entity` | string | – | An `input_boolean` holding the fold, the same on every device |

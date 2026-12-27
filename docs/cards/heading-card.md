@@ -155,8 +155,10 @@ title: Electricity
 connect_cards: true
 ```
 
-The cards themselves need no setting. Only M3 cards across the full width join;
-two half-width cards beside each other, or a card of another kind, end the run.
+Cards side by side join too: four half-width buttons become one block with round
+corners outside, also when they differ in height.
+
+The cards themselves need no setting. A card of another kind ends the run.
 While the dashboard is being edited the cards stand apart.
 
 ### Configuration options

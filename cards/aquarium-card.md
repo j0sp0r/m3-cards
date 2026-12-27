@@ -255,6 +255,7 @@ notification — clears the notification from the phones again.
 | `camera_refresh` | number | `10` | Banner refresh in seconds (`0` = off) |
 | `tap_action` | action | `more-info` | Compact: what a tap does |
 | `collapsible` | boolean | `false` | Fold arrow; folded, the compact row |
+| `expand_mode` | string | `inline` | With `collapsible`: `sheet` keeps the card folded and the chevron opens it in the bottom sheet, so no other card moves |
 | `default_collapsed`, `collapse_state_entity`, `collapse_memory` | | – | As on the room card |
 | `cleaning_notify_*`, `feeding_notify_*` | | – | The reminders, set up from the editor |
 | `accent_color` / `accent_opacity` | string / number | aqua / `18` | The one accent, and its tint |

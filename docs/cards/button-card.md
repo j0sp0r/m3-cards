@@ -61,6 +61,7 @@ hold_action:
 | `select_menu` | boolean | `false` | For a `select` or `input_select`: a tap opens its options as a menu, in place of `tap_action`. The icon and a long press still open the details |
 | `vertical` | boolean | `false` | Icon above the text instead of next to it |
 | `shape_by_state` | `false` | Lets the outline follow the entity: a capsule while off, the configured corner radius while on, with the icon well going from circle to rounded square. Animated |
+| `connect_cards` | `false` | Joins the buttons beside, above or below it that have this on too into one block: a hairline between them, tight corners inside, round ones outside. The heading card can do it for all its cards at once |
 | `icon_off` | – | Icon while the entity is off, for symbols that have a struck-through twin (`mdi:power-plug` / `mdi:power-plug-off`). Falls back to `icon` |
 | `icon_fill` | `tint` | `tint` is a pale wash carrying a coloured glyph; `solid` fills the well with the accent and darkens the glyph, the louder pairing a phone's quick settings use |
 | `radius` | number (px) | `28` | Card corner radius. In the editor as a preset ("Square" 8px / "Slightly rounded" 16px / "Round" 28px) or freely chosen |

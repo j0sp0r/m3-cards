@@ -26,6 +26,8 @@ export interface CollapseTarget {
   /** Identifies this collapsible in browser storage. */
   storageKey: string;
   defaultCollapsed?: boolean;
+  /** `expand_mode: sheet`: folded for good, the card opens in the sheet instead. */
+  always?: boolean;
   /** Defaults to `device`, which is what every card did before the choice. */
   memory?: CollapseMemory;
 }
@@ -62,6 +64,7 @@ export function readCollapsed(
   hass: HomeAssistant | undefined,
   target: CollapseTarget,
 ): boolean {
+  if (target.always) return true;
   if (target.entity) {
     const state = hass?.states[target.entity]?.state;
     if (state === "on") return true;

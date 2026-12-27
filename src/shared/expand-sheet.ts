@@ -47,6 +47,34 @@ export function fullCardConfig<T extends ExpandableConfig>(cfg: T): T {
   return { ...cfg, ...full, ...unfolded, expand_on_tap: false, expand_mode: "inline" };
 }
 
+/** The same card unfolded, everything else as configured. */
+export function unfoldedConfig<T extends ExpandableConfig>(cfg: T): T {
+  return { ...cfg, collapsible: false, expand_on_tap: false, expand_mode: "inline" };
+}
+
+const foldSheets = new WeakMap<Host, ExpandSheet>();
+
+/**
+ * `collapsible` with `expand_mode: sheet` (#179): the card stays folded, and
+ * its chevron opens it in the sheet, so no other card moves. True when it did.
+ */
+export function unfoldInSheet(part: Host): boolean {
+  // The aquarium card draws in an element of its own; the sheet needs the card.
+  const root = part.getRootNode();
+  const host = part.localName === "m3-aquarium-view" && root instanceof ShadowRoot ? (root.host as Host) : part;
+  // `_raw`: as written, where a card keeps it beside its defaults. The
+  // appliance card has a state text of that name.
+  const config = () => {
+    const card = host as unknown as { _raw?: unknown; _config?: ExpandableConfig };
+    return card._raw && typeof card._raw === "object" ? (card._raw as ExpandableConfig) : card._config;
+  };
+  if (!opensInSheet(config())) return false;
+  let sheet = foldSheets.get(host);
+  if (!sheet) foldSheets.set(host, (sheet = new ExpandSheet(host, config, unfoldedConfig)));
+  void sheet.open();
+  return true;
+}
+
 export class ExpandSheet implements ReactiveController {
   private _sheet?: M3PopupSheet;
   private _card?: CardElement;
@@ -54,6 +82,7 @@ export class ExpandSheet implements ReactiveController {
   constructor(
     private readonly _host: Host,
     private readonly _config: () => ExpandableConfig | undefined,
+    private readonly _full: (cfg: ExpandableConfig) => ExpandableConfig = fullCardConfig,
   ) {
     _host.addController(this);
   }
@@ -65,9 +94,10 @@ export class ExpandSheet implements ReactiveController {
   open = async (): Promise<void> => {
     const cfg = this._config();
     if (!cfg || this._sheet) return;
-    const tag = this._host.localName;
+    // The doorbell card is a camera card with its config translated.
+    const tag = this._host.localName === "m3-doorbell-card" ? "m3-camera-card" : this._host.localName;
     const card = document.createElement(tag) as CardElement;
-    card.setConfig(fullCardConfig(cfg));
+    card.setConfig(this._full(cfg));
     card.hass = this._host.hass;
     // The sheet lays its cards on a 12-column grid; this one takes the row.
     card.style.gridColumn = "1 / -1";
