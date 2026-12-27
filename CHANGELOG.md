@@ -31,7 +31,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **The button card's settings in Material 3:** sections as a joined list that say
   what is set inside, a search, a filter for what differs from the default, and
   shapes, corners, fills and colors to pick from as pictures. Home Assistant's
-  own pickers for entities, icons and actions stay. A value set back to its
+  own pickers for entities, icons and actions stay and are drawn to match, with
+  their lists, menus and extra fields. A value set back to its
   default leaves the YAML. The other cards follow.
 - **`expand_mode: sheet` for every card that folds** (#179): the card stays folded
   and its chevron opens it in the bottom sheet, so no other card moves. In the

@@ -155,6 +155,9 @@ export class M3Editor extends LitElement {
       --m3e-base: var(--ha-dialog-surface-background, var(--mdc-theme-surface, var(--card-background-color, #fff)));
       --m3e-seg: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--m3e-base));
       --m3e-field: color-mix(in srgb, var(--primary-text-color) 15%, var(--m3e-base));
+      /* Lists and menus that open: a surface of their own above the rows. */
+      --m3e-pop: color-mix(in srgb, var(--primary-color) 12%, var(--m3e-base));
+      --m3e-pop-row: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--m3e-pop));
       --m3e-outline: color-mix(in srgb, var(--primary-text-color) 62%, var(--m3e-base));
       --m3e-on: var(--m3-on-primary, var(--text-primary-color, #fff));
       display: block;
