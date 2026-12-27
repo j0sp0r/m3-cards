@@ -272,3 +272,14 @@ export function formatDayMonth(date: Date, language: string, dateFormat?: string
   const trailing = last?.type === "literal" ? last.value : "";
   return dateFormat === "DMY" ? `${day}${sep}${month}${trailing}` : `${month}${sep}${day}${trailing}`;
 }
+
+/** "today 06:55", "tomorrow 06:00", "Thu 18:00", and with its date from a week on. */
+export function formatWhen(ms: number, now: number, language: string): string {
+  const midnight = (t: number): number => new Date(t).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(ms) - midnight(now)) / 86_400_000);
+  const day =
+    Math.abs(days) < 2
+      ? new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(days, "day")
+      : new Intl.DateTimeFormat(language, { weekday: "short", ...(Math.abs(days) > 6 ? { day: "numeric", month: "short" } : {}) }).format(ms).replace(/\.$/, "");
+  return `${day} ${formatClock(new Date(ms).toISOString(), language, ms) ?? ""}`;
+}

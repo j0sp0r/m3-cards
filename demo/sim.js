@@ -4,6 +4,7 @@
 // down, rooms warm up towards their thermostats. Nothing leaves the page.
 
 import { Garden } from "./garden.js";
+import { Mower } from "./mower.js";
 
 const HOUR = 3600e3;
 const DAY = 24 * HOUR;
@@ -53,12 +54,13 @@ const OPEN_PAST = {
   "binary_sensor.bedroom_window": [[1290, 40], [700, 90], [75, 90]],
   "cover.garage_door": [[1180, 6, "open"], [560, 4, "open"], [230, 14, "open"]],
   "switch.desk_plug": [[1330, 200], [520, 600]],
+  "lawn_mower.garden": [[1440, 110, "mowing"], [300, 95, "mowing"], [48, 200, "mowing"]],
   // A machine has more states than two: washing, then done until it is emptied.
   "sensor.washer_state": [[1210, 105, "run"], [1105, 50, "finished"], [480, 95, "run"], [385, 130, "finished"], [48, 200, "run"]],
 };
 const OPENS = new Set(["door", "window", "garage_door", "opening"]);
 /** What each of them is the rest of the time; "off" when it is not named. */
-const REST = { "cover.garage_door": "closed" };
+const REST = { "cover.garage_door": "closed", "lawn_mower.garden": "docked" };
 
 /** Minutes ago of the camera events in the invented day (the timeline's history). */
 const CAMERA_PAST = {
@@ -132,6 +134,11 @@ export class Sim {
         this._gardenFlush = setTimeout(() => this.flush(), 0);
       },
       ["lawn", "raised_bed", "hedge", "greenhouse"].map((k) => [`valve.${k}`, `timer.${k}`]),
+    );
+    this.mower = new Mower(
+      this.garden.get,
+      this.garden.set,
+      { mower: "lawn_mower.garden", plan: "switch.mower_plan", until: "input_datetime.mower_pause", winter: "input_boolean.mower_winter", progress: "sensor.mower_progress" },
     );
     this._templateSubs = new Set();
     // The kitchen speaker's timers (a timer_list entity, HA 2026.12): the pasta
@@ -287,6 +294,7 @@ export class Sim {
 
   _tick(first) {
     this.garden.tick();
+    if (!first) this.mower.tick();
     const now = new Date();
     this._departures(now);
     const h = now.getHours() + now.getMinutes() / 60;
@@ -451,7 +459,7 @@ export class Sim {
       if (gone) for (const cb of this._noteSubs) cb({ type: "removed", notifications: { [data.notification_id]: gone } });
     }
     const ids = [].concat(target?.entity_id ?? data?.entity_id ?? []);
-    if (this.garden.service(domain, service, data, ids)) {
+    if (this.garden.service(domain, service, data, ids) || this.mower.service(domain, service, data, ids)) {
       this.flush();
       return { context: { id: "demo" }, response: null };
     }
@@ -801,6 +809,13 @@ export class Sim {
   }
 
   async _wsService(msg) {
+    if (msg.service === "get_schedule") {
+      const id = [msg.target?.entity_id].flat()[0];
+      const hour = (h) => `${String((h + 24) % 24).padStart(2, "0")}:00:00`;
+      const h = Math.min(20, Math.max(6, new Date().getHours()));
+      const day = [{ from: hour(h - 5), to: hour(h - 3) }, { from: hour(h - 1), to: hour(h + 2) }];
+      return { context: { id: "demo" }, response: { [id]: Object.fromEntries(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].map((d) => [d, day])) } };
+    }
     const id = [].concat(msg.target?.entity_id ?? [])[0];
     if (msg.domain === "weather" && msg.service === "get_forecasts") {
       return { response: { [id]: { forecast: forecast(msg.service_data?.type ?? "daily", this) } } };
@@ -1262,6 +1277,7 @@ const SERVICES = Object.fromEntries(
     ["notify", ["mobile_app_alex", "mobile_app_mia"]],
     ["timer_list", ["get_timers", "pause_timer", "unpause_timer", "add_time", "cancel_timer", "remove_timer"]],
     ["script", ["m3_irrigation"]],
+    ["lawn_mower", ["start_mowing", "pause", "dock"]],
     ["todo", ["add_item", "update_item", "remove_item", "get_items"]],
   ].map(([d, list]) => [d, Object.fromEntries(list.map((s) => [s, {}]))]),
 );

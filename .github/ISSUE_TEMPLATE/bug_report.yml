@@ -50,6 +50,7 @@ body:
         - Lights Overview (m3-lights-overview-card)
         - Lock (m3-lock-card)
         - Media (m3-media-card)
+        - Mower (m3-mower-card)
         - Multi Graph (m3-multi-graph-card)
         - NAS (m3-nas-card)
         - Nav (m3-nav-card)

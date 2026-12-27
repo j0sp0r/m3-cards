@@ -1,4 +1,5 @@
 import type { IrrigationPlan } from "./shared/irrigation-automation";
+import type { MowerSetup } from "./shared/mower";
 import type { SchedulePlan } from "./shared/schedule-automation";
 import type { NotifyConfigBase } from "./shared/notify-editor";
 import type { EntityFilterConfig } from "./shared/entity-filter";
@@ -4082,6 +4083,36 @@ export interface M3IrrigationCardConfig extends DetailModeConfig, CompactSizeCon
   main_valve?: string;
   /** Percent of soil moisture from which it counts as dry. @default 25 */
   moisture_low?: number;
+  /** @default false */
+  read_only?: boolean;
+
+  accent_color?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_background?: string;
+  glass_background?: boolean;
+  animation?: "auto" | "on" | "off";
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_version?: string;
+}
+
+// ---- m3-mower-card ----------------------------------------------------------
+
+export interface M3MowerCardConfig extends DetailModeConfig, CompactSizeConfig, Omit<CardFoldConfig, "animation">, MowerSetup, NotifyConfigBase {
+  type: string;
+  name?: string;
+  icon?: string;
+  /** The lawn with its lanes, one large figure, or today and tomorrow. @default lawn */
+  layout?: "lawn" | "figure" | "day";
+  /** Husqvarna: how long a start mows, in hours. @default 3 */
+  start_hours?: number;
+  /** @default false */
+  show_height?: boolean;
+  /** A camera or an image: the mower's map. */
+  picture_entity?: string;
+  /** Readings under the buttons, only to read. */
+  chips?: string[];
   /** @default false */
   read_only?: boolean;
 

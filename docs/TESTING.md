@@ -54,7 +54,7 @@ Beide Fehler ließen die Seite besser aussehen, als sie war.
 - Ein Handy oder ein per DevTools emuliertes Touch-Gerät für alle Drag-Interaktionen
   (Wave-Slider, Wischen) — Maus-Events allein decken `touch-action`-Konflikte nicht ab.
 
-## Cross-Cutting-Checkliste (für jede der 76 Karten)
+## Cross-Cutting-Checkliste (für jede der 77 Karten)
 
 Diese Punkte gelten kartenübergreifend, weil sie über gemeinsame `shared/*`-Module
 implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichzeitig.
@@ -1800,6 +1800,20 @@ Nur an einem Test-Zeitplan prüfen: Jede Änderung wird von selbst gespeichert.
 - Zone ohne Zeitgrenze (Automation aus oder fehlend): lässt sich nicht starten.
 - Plan, Regenpause, Regen, Winterpause. `layout`: `tiles`, `list`, `line`.
 
+## Mähroboter (`m3-mower-card`)
+
+- Start: fragt „Ist der Rasen frei?“, ein Doppeltipp startet nichts, ohne Antwort
+  geht die Frage nach zwölf Sekunden wieder weg. Pause: ein Tipp.
+- Die Karte zeigt erst „Mäht“, wenn der Mäher es meldet. Ohne Antwort nach 20 s
+  rote Meldung, der Knopf bleibt.
+- Fehler: rot mit Grund, kein Start; „Fehler ist behoben“ fragt nach den Händen.
+  Auch zugeklappt sichtbar. Nicht erreichbar: keine Knöpfe.
+- Direkt nach dem Anhalten nimmt Start kurz nichts an.
+- „Nicht mähen“: Plan-Schalter geht aus, der Mäher fährt heim; Aufheben fragt
+  nach. Home Assistant währenddessen neu starten: bleibt aus und geht zur Zeit an.
+- Plan vorher selbst ausgeschaltet: bleibt danach aus. Winterpause ebenso.
+- Ohne Plan-Schalter: kein „Nicht mähen“. `layout`: `lawn`, `figure`, `day`.
+
 ## Ventilator (`m3-fan-card`)
 
 - Rotor ziehen: folgt dem Finger, bis zehn Stufen rastet er ein; ganz links aus,
@@ -1832,7 +1846,7 @@ Nur an einem Test-Zeitplan prüfen: Jede Änderung wird von selbst gespeichert.
 1. Alle Cross-Cutting-Punkte (C1–C15) auf mindestens 3 unterschiedlichen Karten
    durchgehen (eine einfache, eine mit Editor-Unterinhalten wie Battery/Power-List,
    eine mit Animation wie Progress/Light).
-2. Jede der 76 Karten mindestens einmal mit einer Minimal-Config und einmal mit
+2. Jede der 77 Karten mindestens einmal mit einer Minimal-Config und einmal mit
    einer voll ausgereizten Config (alle Farben/Optionen gesetzt) rendern.
 3. `CHANGELOG.md` gegen die tatsächlich getesteten Änderungen abgleichen.
 4. Die Kartenzahl abgleichen. Zwei der vier Stellen zählen sich seit der

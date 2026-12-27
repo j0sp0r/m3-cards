@@ -8,7 +8,7 @@
 
 Native Lovelace cards for Home Assistant in the style of Material 3 Expressive —
 built with TypeScript + [Lit](https://lit.dev), **without** any dependency on
-`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **76 cards**, one
+`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **77 cards**, one
 design language, installed in one go from Home Assistant's Marketplace.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
@@ -236,6 +236,7 @@ card links to its own page with the full documentation.
 | [Inbox](cards/inbox-card.md) | `m3-inbox-card` | Home Assistant's notifications and your own notices in one list — the most urgent first, swiped away with an undo, and no card when there is nothing |
 | [Schedule](cards/schedule-card.md) | `m3-schedule-card` | A schedule helper for the week — days with the same times in one row, times to drag, step or type, saved by themselves with an undo, or as seven lanes or a 24-hour ring |
 | [Irrigation](cards/irrigation-card.md) | `m3-irrigation-card` | The zones of a garden, started one after another or at once — closed on time by automations its editor writes, with a plan, a rain pause and a warning when a valve does not close, as tiles, a list or one line |
+| [Mower](cards/mower-card.md) | `m3-mower-card` | A robot mower — where it is, how far it got and when it starts next; starting asks first, pausing is one tap, errors are loud, and "do not mow" holds for days or the winter, as a lawn, one large figure or today and tomorrow |
 
 ### 🛠️ System & maintenance
 
@@ -812,6 +813,10 @@ A schedule helper for the week — days with the same times in one row, times to
 ### M3 Irrigation Card
 
 The zones of a garden, started one after another or at once — closed on time by automations its editor writes, with a plan, a rain pause and a warning when a valve does not close, as tiles, a list or one line → [Documentation](cards/irrigation-card.md)
+
+### M3 Mower Card
+
+A robot mower — where it is, how far it got and when it starts next; starting asks first, pausing is one tap, errors are loud, and "do not mow" holds for days or the winter, as a lawn, one large figure or today and tomorrow → [Documentation](cards/mower-card.md)
 
 ## Development
 

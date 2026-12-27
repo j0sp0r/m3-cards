@@ -25,6 +25,7 @@ import {
 import { localize, type TranslationKey } from "./localize";
 import { shouldAnimate } from "./shared/animation";
 import { ArmGuard } from "./shared/arm-guard";
+import { moveBlocks, snapBlocks, type BlockShots } from "./shared/block-motion";
 import { CardFold } from "./shared/card-fold";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintInk, tintOn } from "./shared/color-config";
@@ -34,7 +35,7 @@ import { openEntityDetail } from "./shared/entity-detail";
 import { errorNotice } from "./shared/error-text";
 import { foldArrowStyles } from "./shared/fold-arrow";
 import { foldLine, foldMark, foldedRowStyles, midSentence } from "./shared/folded-row";
-import { formatClock, formatNumber, formatSpan } from "./shared/formatting";
+import { formatClock, formatNumber, formatSpan, formatWhen } from "./shared/formatting";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { HoldRepeat } from "./shared/hold-repeat";
 import {
@@ -54,7 +55,7 @@ import {
 } from "./shared/irrigation";
 import { RUN_SCRIPT, ZONE_DOMAINS, domainOf, guardId, maxMinutes, planId, rainSkip, runData, toDuration, usableZones } from "./shared/irrigation-automation";
 import { loadEditor } from "./shared/load-editor";
-import { spring, springTransition } from "./shared/motion";
+import { springTransition } from "./shared/motion";
 import { parseWeek, type ScheduleWeek } from "./shared/schedule";
 import { hassChangeMatters } from "./shared/should-update";
 import { showSnackbar } from "./shared/snackbar";
@@ -81,13 +82,6 @@ const HANDOVER_MS = 90_000;
 
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const swallow = (e: Event): void => e.stopPropagation();
-
-interface Shot {
-  height: number;
-  clone: HTMLElement;
-  parent: Element;
-  after: Element[];
-}
 
 interface Look {
   views: ZoneView[];
@@ -136,7 +130,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
   private _askedHistory = false;
   private _askedWeek = "";
   private _shape = "";
-  private _shots?: Map<string, Shot>;
+  private _shots?: BlockShots;
   private _amp = 0;
   private _phase = 0;
   private _seen?: { hass?: HomeAssistant; config?: M3IrrigationCardConfig; at: number; look: Look };
@@ -246,14 +240,14 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
     this._shots = undefined;
     const shape = this._shapeOf(look);
     const [fold, was] = [this._folding, this._shape];
-    if (was && was !== shape && was.split("|")[0] === fold) this._shots = this._snap();
+    if (was && was !== shape && was.split("|")[0] === fold) this._shots = snapBlocks(this, shouldAnimate(this._config?.animation));
     this._shape = shape;
   }
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     this._measure();
-    if (this._shots) this._move(this._shots);
+    if (this._shots) moveBlocks(this, this._shots);
     this._shots = undefined;
     if (!this.hass || !this._config || !this.isConnected) return;
     void this._askHistory();
@@ -388,15 +382,8 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
     return formatClock(new Date(ms).toISOString(), this._language, ms) ?? "";
   }
 
-  /** "today 06:55", "tomorrow 06:00", "Thu 18:00". */
   private _when(ms: number, now = Date.now()): string {
-    const midnight = (t: number): number => new Date(t).setHours(0, 0, 0, 0);
-    const days = Math.round((midnight(ms) - midnight(now)) / DAY_MS);
-    const day =
-      Math.abs(days) < 2
-        ? new Intl.RelativeTimeFormat(this._language, { numeric: "auto" }).format(days, "day")
-        : new Intl.DateTimeFormat(this._language, { weekday: "short", ...(Math.abs(days) > 6 ? { day: "numeric", month: "short" } : {}) }).format(ms).replace(/\.$/, "");
-    return `${day} ${this._time(ms)}`;
+    return formatWhen(ms, now, this._language);
   }
 
   private _phaseWord(v: ZoneView): string | undefined {
@@ -666,69 +653,6 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
       this._layout === "list" ? this._sel.join() + String(this._all) : "",
       this._expanded,
     ].join("|");
-  }
-
-  private _snap(): Map<string, Shot> | undefined {
-    if (!shouldAnimate(this._config?.animation)) return undefined;
-    const shots = new Map<string, Shot>();
-    this.renderRoot.querySelectorAll(".ghost").forEach((el) => el.remove());
-    for (const el of this.renderRoot.querySelectorAll<HTMLElement>("[data-k]")) {
-      const after: Element[] = [];
-      for (let n = el.nextElementSibling; n; n = n.nextElementSibling) after.push(n);
-      shots.set(el.dataset.k!, { height: el.offsetHeight, clone: el.cloneNode(true) as HTMLElement, parent: el.parentElement!, after });
-      el.getAnimations().forEach((a) => a.id === "irrigation" && a.cancel());
-    }
-    return shots;
-  }
-
-  /**
-   * Every block that comes, goes or changes its height does so on one spring;
-   * what is below it moves along in the flow. A block that goes leaves a copy
-   * in front of its next sibling that is still there.
-   */
-  private _move(before: Map<string, Shot>): void {
-    const now = [...this.renderRoot.querySelectorAll<HTMLElement>("[data-k]")];
-    const keys = new Set(now.map((el) => el.dataset.k));
-    const inner = this.renderRoot.querySelector(".card-inner");
-    const gapOf = (el: Element): number => parseFloat(getComputedStyle(el).rowGap) || 0;
-    if (!inner) return;
-    const timing = spring("default-spatial", this);
-    const play = (el: HTMLElement, frames: Keyframe[]): Animation => {
-      const a = el.animate(frames, timing);
-      a.id = "irrigation";
-      return a;
-    };
-    for (const el of now) {
-      const was = before.get(el.dataset.k!)?.height;
-      const to = el.offsetHeight;
-      if (was === undefined) {
-        const gap = gapOf(el.parentElement!);
-        play(el, [
-          { height: "0px", minHeight: 0, marginTop: `${-gap}px`, paddingTop: 0, paddingBottom: 0, opacity: 0, overflow: "clip" },
-          { opacity: 0.35, offset: 0.12 },
-          { height: `${to}px`, minHeight: 0, marginTop: 0, opacity: 1, overflow: "clip" },
-        ]);
-      } else if (Math.abs(was - to) > 1)
-        play(el, [
-          { height: `${was}px`, minHeight: 0, overflow: "clip" },
-          { height: `${to}px`, minHeight: 0, overflow: "clip" },
-        ]);
-    }
-    for (const [key, { clone, parent, after, height }] of before) {
-      if (keys.has(key) || !parent.isConnected) continue;
-      const gap = gapOf(parent);
-      clone.classList.add("ghost");
-      clone.removeAttribute("data-k");
-      clone.inert = true;
-      clone.setAttribute("aria-hidden", "true");
-      parent.insertBefore(clone, after.find((n) => n.parentElement === parent && !n.classList.contains("ghost")) ?? null);
-      const drop = (): void => clone.remove();
-      play(clone, [
-        { height: `${height}px`, minHeight: 0, marginTop: 0, opacity: 1, overflow: "clip" },
-        { opacity: 0, offset: 0.3 },
-        { height: "0px", minHeight: 0, marginTop: `${-gap}px`, paddingTop: 0, paddingBottom: 0, opacity: 0, overflow: "clip" },
-      ]).finished.then(drop, drop);
-    }
   }
 
   // ---- The wave ---------------------------------------------------------------------

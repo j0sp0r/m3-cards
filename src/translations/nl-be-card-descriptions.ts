@@ -28,6 +28,7 @@ export const dutchBeCardDescriptions = new Map([
   ["m3-inbox-card", "Meldingen van Home Assistant en eigen meldingen zoals ‘raam open en het regent’ in één lijst: het dringendste bovenaan, wegvegen met ongedaan maken. Is er niets, dan is er geen kaart."],
   ["m3-schedule-card", "Een schema voor de week: gelijke dagen in één rij, tijden verslepen, stap voor stap wijzigen of intypen, vanzelf opgeslagen met ongedaan maken. Ook als zeven banen of als 24-uursring."],
   ["m3-irrigation-card", "Besproeiingszones starten, stoppen en na elkaar laten lopen. Automatiseringen in Home Assistant sluiten elke klep op tijd, ook na een herstart. Als tegels, lijst of één leiding."],
+  ["m3-mower-card", "Een robotmaaier: waar hij is, hoe ver hij is en wanneer hij weer start. Starten vraagt eerst om bevestiging, pauze is één tik, en hij kan dagen of de hele winter blijven staan. Als gazon, groot cijfer of dag."],
   ["m3-fan-card", "Een ventilator of luchtreiniger: de draaiende rotor is de greep van de schuifregelaar, met programma's, zwenken, draairichting, fijnstof en filter — alleen wat het toestel kan."],
   ["m3-gauge-card", "Halfronde meter voor de verhouding tussen twee waarden, zoals netafname en injectie."],
   ["m3-group-card", "Bundelt meerdere kaarten op één gedeeld oppervlak, bijvoorbeeld meerdere rijen compacte knoppen."],

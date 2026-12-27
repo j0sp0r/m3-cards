@@ -36,6 +36,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   close or water flows although everything is shut, by message too. With a plan,
   a rain pause, a winter break, soil moisture and water use. As tiles, a list or
   one line, and as a row, tile or pill.
+- **New card: Mower (`m3-mower-card`, card 77)** — a robot mower: where it is, how
+  far it got and when it starts next. Starting asks first, pausing is one tap,
+  and an error is loud. "Do not mow" for today, some days or the winter: its
+  editor writes the automation that holds the plan back, also after a restart.
+  With zones, blades, cutting height and a message on the phone. As a lawn, one
+  large figure, or today and tomorrow, and as a row, tile or pill.
 - **New card: Fan (`m3-fan-card`, card 73)** — for fans and air purifiers. The
   rotor is the slider's handle and turns as fast as the device runs, backwards
   in reverse. With presets, oscillation, direction, fine dust, filter and

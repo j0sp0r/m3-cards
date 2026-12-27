@@ -1972,6 +1972,32 @@ export const IRRIGATION_WIDER = 700;
 export const IRRIGATION_SLIM = 320;
 export const IRRIGATION_WAVE = { height: 16, stroke: 6, amplitude: 3.5, length: 24, gap: 12, speed: 0.09 };
 
+// ---- m3-mower-card ----------------------------------------------------------
+
+export const DEFAULT_MOWER_RADIUS = RADIUS.card;
+export const DEFAULT_MOWER_ICON = "mdi:robot-mower";
+/** A question that is not answered is taken back. */
+export const MOWER_FORGET_MS = 12_000;
+/** After a pause, "go on" stands where "pause" stood: a hurried second tap must not reach it. */
+export const MOWER_LOCK_MS = 2000;
+export const MOWER_LOCK_MORE_MS = 700;
+export const MOWER_BUTTON_HEIGHT = 56;
+export const MOWER_ROW_HEIGHT = 56;
+export const MOWER_TILE_HEIGHT = 64;
+export const MOWER_FIELD_HEIGHT = 88;
+export const MOWER_HOME_WIDTH = 64;
+export const MOWER_MARK = 40;
+export const MOWER_MARK_SMALL = 32;
+/** One lane of the lawn for each so many px. */
+export const MOWER_LANE = 24;
+/** How far it goes up and down in its lane, and how long one round takes. */
+export const MOWER_SWAY = 20;
+export const MOWER_ROUND_S = 7;
+/** With more zones the lawn stays whole and they become tiles. */
+export const MOWER_MAX_PATCHES = 4;
+export const MOWER_WIDE = 500;
+export const MOWER_SLIM = 320;
+
 // ---- m3-fan-card ------------------------------------------------------------
 
 export const DEFAULT_FAN_RADIUS = RADIUS.card;
