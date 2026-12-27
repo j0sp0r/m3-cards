@@ -216,6 +216,9 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           },
         },
       },
+      ...(this._config?.artwork_layout === "top"
+        ? []
+        : [{ name: "artwork_size", selector: { number: { min: 48, max: 200, step: 4, mode: "box", unit_of_measurement: "px" } }, default: 88 }]),
       {
         name: "library_sources",
         selector: {
@@ -287,6 +290,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       output_mode: "editor_media_output_mode",
       artwork_action: "editor_media_artwork_action",
       artwork_layout: "editor_media_artwork_layout",
+      artwork_size: "editor_media_artwork_size",
       library_sources: "editor_media_library_sources",
       playing_layout: "editor_media_playing_layout",
       style: "editor_media_style",
@@ -556,6 +560,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       side_label: this._config.side_label ?? "A",
       artwork_action: this._config.artwork_action ?? "details",
       artwork_layout: this._config.artwork_layout ?? "side",
+      artwork_size: this._config.artwork_size,
       library_sources: this._config.library_sources ?? "all",
       icon: this._config.icon,
       volume_down_action: this._config.volume_down_action,

@@ -152,6 +152,10 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
           },
         },
       },
+      { name: "show_timeline", selector: { boolean: {} } },
+      ...(this._config?.show_timeline === false
+        ? []
+        : [{ name: "timeline_hours", selector: { number: { min: 1, max: 24, mode: "box", unit_of_measurement: this._t("editor_unit_hours") } } }]),
       { name: "max_visible", selector: { number: { min: 1, max: 30, mode: "box" } } },
     ];
   }
@@ -293,6 +297,8 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
       sort: "editor_occupancy_sort",
       group_by_floor: "editor_group_by_floor",
       max_visible: "editor_occupancy_max_visible",
+      show_timeline: "editor_occupancy_show_timeline",
+      timeline_hours: "editor_occupancy_timeline_hours",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
       ...radiusLabelMap,
@@ -376,6 +382,8 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
       sort: this._config.sort ?? "occupied_first",
       group_by_floor: this._config.group_by_floor ?? false,
       max_visible: this._config.max_visible,
+      show_timeline: this._config.show_timeline ?? true,
+      timeline_hours: this._config.timeline_hours ?? 3,
     };
     const animationData = { animation: this._config.animation ?? "auto" };
 

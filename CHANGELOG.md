@@ -36,6 +36,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   In the button card a value set back to its default leaves the YAML.
   Entries of a list keep keys their editor does not know (tariff, vehicle,
   waste, humidifier, aquarium).
+  Options that only YAML had are in the settings now: the heating card's buttons,
+  the clock's other time zones, the first camera and its folding, more colors and
+  tap actions, and others.
 - **`expand_mode: sheet` for every card that folds** (#179): the card stays folded
   and its chevron opens it in the bottom sheet, so no other card moves. In the
   editor under "Opens", once the card is collapsible.

@@ -88,6 +88,20 @@ export class M3EnergyFlowCardEditor extends LitElement implements LovelaceCardEd
       },
       { name: "show_header", selector: { boolean: {} } },
       { name: "show_self_sufficiency", selector: { boolean: {} } },
+      {
+        name: "show_battery",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "auto", label: this._t("editor_flow_battery_auto") },
+              { value: "always", label: this._t("editor_flow_battery_always") },
+              { value: "never", label: this._t("editor_flow_battery_never") },
+            ],
+          },
+        },
+      },
+      { name: "show_other", selector: { boolean: {} } },
       { name: "tap_action", selector: { ui_action: {} } },
       { name: "subtitle", selector: { text: {} } },
       { name: "pv_name", selector: { text: {} } },
@@ -151,6 +165,8 @@ export class M3EnergyFlowCardEditor extends LitElement implements LovelaceCardEd
       grid_invert: "editor_flow_grid_invert",
       layout: "editor_flow_layout",
       show_header: "editor_flow_show_header",
+      show_battery: "editor_flow_show_battery",
+      show_other: "editor_flow_show_other",
       subtitle: "editor_flow_subtitle",
       pv_name: "editor_flow_pv_name",
       grid_name: "editor_flow_grid_name",
@@ -268,6 +284,8 @@ export class M3EnergyFlowCardEditor extends LitElement implements LovelaceCardEd
       layout: this._config.layout ?? "full",
       show_header: this._config.show_header ?? this._config.layout !== "compact",
       show_self_sufficiency: this._config.show_self_sufficiency ?? true,
+      show_battery: this._config.show_battery ?? "auto",
+      show_other: this._config.show_other ?? true,
       tap_action: this._config.tap_action,
       subtitle: this._config.subtitle,
       pv_name: this._config.pv_name,

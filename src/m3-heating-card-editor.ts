@@ -1,7 +1,7 @@
 import { DEFAULT_HEATING_RADIUS } from "./const";
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { HomeAssistant, LovelaceCardEditor, M3HeatingCardConfig, M3HeatingRoomConfig } from "./types";
+import type { HomeAssistant, LovelaceCardEditor, M3HeatingCardConfig, M3HeatingChipConfig, M3HeatingRoomConfig } from "./types";
 import { localize, type TranslationKey } from "./localize";
 import { initAppearanceState, renderSimpleAppearance, type AppearanceState } from "./shared/appearance-editor";
 import { fireEvent, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
@@ -141,6 +141,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       entities: "editor_heating_entities",
       name: "editor_name",
       icon: "editor_icon",
+      tap_action: "editor_tap_action",
       color: "editor_heating_color",
       color_by_temperature: "editor_heating_color_by_temperature",
       show_humidity: "editor_heating_show_humidity",
@@ -200,6 +201,50 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
     fireEvent(this, "config-changed", { config: next });
   }
 
+  private _setChips(chips: M3HeatingChipConfig[]): void {
+    const { chips: _removed, ...rest } = this._config!;
+    this._config = chips.length ? { ...rest, chips } : rest;
+    fireEvent(this, "config-changed", { config: this._config });
+  }
+
+  /** The buttons under the tiles: everything to eco, a window check. */
+  private _renderChips() {
+    const chips = this._config?.chips ?? [];
+    return html`<m3-panel .header=${this._t("editor_heating_chips")}>
+      <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
+      <div class="panel-content">
+        ${chips.map(
+          (chip, index) => html`<m3-panel .header=${chip.name || `#${index + 1}`}>
+            <div class="panel-content">
+              <m3-form
+                .hass=${this.hass}
+                .data=${chip}
+                .schema=${[
+                  { name: "name", selector: { text: {} } },
+                  { name: "icon", selector: { icon: {} } },
+                  { name: "tap_action", selector: { ui_action: {} } },
+                ]}
+                .computeLabel=${this._computeLabel}
+                @value-changed=${(ev: CustomEvent) => {
+                  ev.stopPropagation();
+                  const next = { ...chip, ...(ev.detail.value as M3HeatingChipConfig) };
+                  for (const key of ["name", "icon", "tap_action"] as const) if (!next[key]) delete next[key];
+                  this._setChips(chips.map((c, i) => (i === index ? next : c)));
+                }}
+              ></m3-form>
+              <button type="button" class="del-btn" @click=${() => this._setChips(chips.filter((_, i) => i !== index))}>
+                <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_sb_remove")}
+              </button>
+            </div>
+          </m3-panel>`,
+        )}
+        <button type="button" class="add-btn" @click=${() => this._setChips([...chips, {}])}>
+          <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_sb_add")}
+        </button>
+      </div>
+    </m3-panel>`;
+  }
+
   protected render() {
     if (!this.hass || !this._config) return nothing;
     const c = this._config;
@@ -234,6 +279,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
             </div>`
           : nothing}
         <p class="hint">${this._t("editor_heating_hint")}</p>
+        ${c.entity ? nothing : this._renderChips()}
         ${renderSimpleAppearance({
           hass: this.hass,
           language: this._language,

@@ -11,7 +11,7 @@ import {
   SUPPLY_DEFAULT_RATE_WINDOW_DAYS,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { fireEvent, colorRow, opacityRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { supplyPackSize, supplyLimits, supplyNotifyLimit } from "./shared/supply-thresholds";
 import {
   notifyServiceSchema,
@@ -735,6 +735,7 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
             ${colorRow(this._t("editor_supply_low_color"), this._config.low_color, (v) => this._colorChanged("low_color", v), { key: "low_color" })}
             ${colorRow(this._t("editor_supply_critical_color"), this._config.critical_color, (v) => this._colorChanged("critical_color", v), { key: "critical_color" })}
             ${colorRow(this._t("editor_supply_unavailable_color"), this._config.unavailable_color, (v) => this._colorChanged("unavailable_color", v), { key: "unavailable_color" })}
+            ${opacityRow(this._t("editor_opacity"), this._config.accent_opacity, 18, (v) => this._emit({ ...this._config!, accent_opacity: v }))}
             ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}

@@ -122,6 +122,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
       confirm_watering: "editor_plant_confirm_watering",
       layout: "editor_waste_layout",
       expand_on_tap: "editor_waste_expand_on_tap",
+      tap_action: "editor_tap_action",
       expand_mode: "editor_expand_mode",
       notify_service: "editor_notify_service",
       notify_title: "editor_notify_title",
@@ -200,6 +201,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
         },
       },
       ...(c.layout && c.layout !== "full" ? [{ name: "expand_on_tap", selector: { boolean: {} } }] : []),
+      ...(c.layout && c.layout !== "full" && !c.expand_on_tap ? [{ name: "tap_action", selector: { ui_action: {} } }] : []),
       ...(c.layout && c.layout !== "full" && c.expand_on_tap
         ? [
             {
@@ -514,6 +516,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
                 icon: c.icon ?? "",
                 layout: c.layout ?? "full",
                 expand_on_tap: c.expand_on_tap ?? false,
+                tap_action: c.tap_action,
                 expand_mode: c.expand_mode ?? "inline",
                 name_source: c.name_source ?? "full",
                 sort: c.sort ?? "thirst",

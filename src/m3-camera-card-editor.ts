@@ -111,6 +111,10 @@ const LABELS: Record<string, TranslationKey> = {
   live_button_color: "editor_camera_live_button_color",
   ring_timeout: "editor_camera_ring_timeout",
   auto_live_on_motion: "editor_camera_auto_live",
+  default_camera: "editor_camera_default",
+  default_collapsed: "editor_vacuum_default_collapsed",
+  collapse_memory: "editor_vacuum_collapse_memory",
+  collapse_state_entity: "editor_appliance_collapse_state_entity",
   live_idle_timeout: "editor_camera_idle",
   live_audio: "editor_camera_live_audio",
   snapshot_refresh: "editor_camera_refresh",
@@ -405,6 +409,8 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
       // Defaults that read as on stay out of the YAML.
       else if ((k === "show_header" || k === "show_still_time") && v === true) delete next[k];
       else if (k === "chip_layout" && v === "scroll") delete next[k];
+      else if (k === "default_collapsed" && v === false) delete next[k];
+      else if (k === "collapse_memory" && v === "device") delete next[k];
       else next[k] = v;
     }
     this._emit(next as unknown as M3CameraCardConfig);
@@ -506,6 +512,10 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
               collapsible: c.collapsible ?? false,
               scroll_on_expand: c.scroll_on_expand ?? false,
               name: c.name,
+              default_camera: c.default_camera,
+              default_collapsed: c.default_collapsed ?? false,
+              collapse_memory: c.collapse_memory ?? "device",
+              collapse_state_entity: c.collapse_state_entity,
             },
             [
               { name: "power_entity", selector: { entity: { domain: ["switch", "input_boolean", "binary_sensor", "light"] } } },
@@ -513,6 +523,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
               { name: "show_still_time", selector: { boolean: {} } },
               ...(this._cameras.length > 1
                 ? [
+                    { name: "default_camera", selector: { entity: { include_entities: this._cameras.map((x) => x.camera).filter(Boolean) } } },
                     {
                       name: "chip_layout",
                       selector: {
@@ -530,7 +541,25 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
                 : []),
               { name: "live_button_color", selector: { ui_color: {} } },
               { name: "collapsible", selector: { boolean: {} } },
-              ...(c.collapsible ? [{ name: "scroll_on_expand", selector: { boolean: {} } }] : []),
+              ...(c.collapsible
+                ? [
+                    { name: "default_collapsed", selector: { boolean: {} } },
+                    {
+                      name: "collapse_memory",
+                      selector: {
+                        select: {
+                          mode: "dropdown",
+                          options: [
+                            { value: "device", label: this._t("editor_vacuum_collapse_device") },
+                            { value: "session", label: this._t("editor_vacuum_collapse_session") },
+                          ],
+                        },
+                      },
+                    },
+                    { name: "collapse_state_entity", selector: { entity: { domain: "input_boolean" } } },
+                    { name: "scroll_on_expand", selector: { boolean: {} } },
+                  ]
+                : []),
               ...(c.collapsible ? [{ name: "name", selector: { text: {} } }] : []),
               {
                 name: "ring_overlay",

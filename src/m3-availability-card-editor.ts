@@ -14,7 +14,7 @@ import {
   DEFAULT_AVAILABILITY_NOTIFY_MINUTES,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fireEvent, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
 import { buildWatchIndex, integrationTitle, type RegArea, type RegDevice, type RegEntity } from "./shared/availability";
 import { availabilityNotifyParts } from "./shared/availability-notify";
@@ -390,6 +390,11 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
     `;
   }
 
+  private _setColor(field: "accent_color" | "warn_color" | "critical_color", value: string): void {
+    const { [field]: _removed, ...rest } = this._config!;
+    this._emit((value ? { ...rest, [field]: value } : rest) as M3AvailabilityCardConfig);
+  }
+
   protected render() {
     if (!this.hass || !this._config) return nothing;
     const c = this._config;
@@ -419,6 +424,14 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
         ${this._panel("editor_avail_scope", "mdi:filter-variant", scope, this._scopeSchema(), (e) => this._scopeChanged(e))}
         ${this._panel("editor_avail_stale", "mdi:clock-alert-outline", stale, this._staleSchema(), (e) => this._valueChanged(e), false, this._t("editor_avail_stale_hint"))}
         ${this._panel("editor_avail_display", "mdi:view-dashboard-outline", display, this._displaySchema(), (e) => this._valueChanged(e))}
+        <m3-panel .header=${this._t("editor_progress_colors")}>
+          <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
+          <div class="panel-content">
+            ${colorRow(this._t("editor_avail_ok_color"), this._config.accent_color, (v) => this._setColor("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_avail_warn_color"), this._config.warn_color, (v) => this._setColor("warn_color", v), { key: "warn_color" })}
+            ${colorRow(this._t("editor_avail_critical_color"), this._config.critical_color, (v) => this._setColor("critical_color", v), { key: "critical_color" })}
+          </div>
+        </m3-panel>
         ${this._renderNotify()}
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
         ${renderAppearanceSection({

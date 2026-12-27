@@ -137,6 +137,7 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
       show_bar: "editor_sb_show_bar",
       layout: "editor_waste_layout",
       expand_on_tap: "editor_waste_expand_on_tap",
+      tap_action: "editor_tap_action",
       expand_mode: "editor_expand_mode",
       show_flow: "editor_sb_show_flow",
       show_mppt: "editor_sb_show_mppt",
@@ -393,6 +394,7 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
                 layout: cfg.layout ?? "full",
                 expand_on_tap: cfg.expand_on_tap ?? false,
                 expand_mode: cfg.expand_mode ?? "inline",
+                tap_action: cfg.tap_action,
               },
               [
                 {
@@ -426,6 +428,7 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
           },
                     ]
                   : []),
+                { name: "tap_action", selector: { ui_action: {} } },
               ],
             )}
             ${this._form(

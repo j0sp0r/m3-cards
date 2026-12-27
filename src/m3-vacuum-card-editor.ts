@@ -183,6 +183,9 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
         selector: { number: { min: 120, max: 800, step: 20, mode: "slider", unit_of_measurement: "px" } },
       },
       { name: "map_zoom", selector: { boolean: {} } },
+      ...(this._config?.map_zoom === false
+        ? []
+        : [{ name: "map_max_zoom", selector: { number: { min: 2, max: 10, step: 1, mode: "box", unit_of_measurement: "×" } } }]),
       {
         name: "map_fit",
         selector: {
@@ -336,6 +339,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
       show_map: "editor_vacuum_show_map",
       map_height: "editor_vacuum_map_height",
       map_zoom: "editor_vacuum_map_zoom",
+      map_max_zoom: "editor_vacuum_map_max_zoom",
       map_tap_action: "editor_vacuum_map_tap_action",
       map_entity: "editor_vacuum_map_entity",
       map_fit: "editor_vacuum_map_fit",
@@ -459,6 +463,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
       map_entity: cfg.map_entity ?? "",
       map_height: cfg.map_height ?? VACUUM_MAP_HEIGHT,
       map_zoom: cfg.map_zoom ?? true,
+      map_max_zoom: cfg.map_max_zoom ?? 4,
       map_tap_action: cfg.map_tap_action,
       map_fit: cfg.map_fit ?? "plan",
       show_progress: cfg.show_progress ?? false,

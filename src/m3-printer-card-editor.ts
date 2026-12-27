@@ -301,6 +301,20 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       },
           ]),
       { name: "show_pause", selector: { boolean: {} } },
+      {
+        name: "secondary_actions",
+        selector: {
+          select: {
+            multiple: true,
+            options: [
+              { value: "stop", label: this._t("printer_stop") },
+              { value: "files", label: this._t("printer_files") },
+              { value: "filament", label: this._t("printer_filament") },
+              { value: "preheat", label: this._t("printer_preheat") },
+            ],
+          },
+        },
+      },
       { name: "strip_extension", selector: { boolean: {} } },
       { name: "confirm_stop", selector: { boolean: {} } },
       { name: "confirm_power_off", selector: { boolean: {} } },
@@ -503,6 +517,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       layout: "editor_printer_layout",
       ...COMPACT_SIZE_LABELS,
       show_pause: "editor_printer_show_pause",
+      secondary_actions: "editor_printer_secondary_actions",
       show_temps: "editor_printer_show_temps",
       show_speed: "editor_printer_show_speed",
       show_ams: "editor_printer_show_ams",
@@ -546,6 +561,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
     if (next.layout === "classic") delete next.layout;
     dropCompactSizeDefaults(next);
     if (next.show_pause === true) delete next.show_pause;
+    if (String(next.secondary_actions) === "stop") delete next.secondary_actions;
     if (next.unavailable_style === "dimmed") delete next.unavailable_style;
     // The editor's list is what stays; the config keeps what folds.
     if ("collapse_keep" in next) {
@@ -635,6 +651,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       ...compactSizeData(cfg),
       layout: cfg.layout ?? "classic",
       show_pause: cfg.show_pause ?? true,
+      secondary_actions: cfg.secondary_actions ?? ["stop"],
       show_progress: cfg.show_progress ?? true,
       show_temps: cfg.show_temps ?? true,
       show_speed: cfg.show_speed ?? true,

@@ -15,7 +15,7 @@ import {
   type AppearanceState,
 } from "./shared/appearance-editor";
 
-type ColorField = "color" | "text_color" | "secondary_text_color" | "card_background";
+type ColorField = "color" | "secondary_color" | "text_color" | "secondary_text_color" | "card_background";
 
 @customElement("m3-detail-card-editor")
 export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor {
@@ -341,6 +341,9 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
           <div class="panel-content">
             ${colorRow(this._t("editor_color"), cfg.color, (v) => this._colorChanged("color", v), { key: "color" })}
             <div class="hint">${this._t("editor_detail_color_helper")}</div>
+            ${cfg.secondary_entity
+              ? colorRow(this._t("editor_detail_secondary_color"), cfg.secondary_color, (v) => this._colorChanged("secondary_color", v), { key: "secondary_color" })
+              : nothing}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) =>
               this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },

@@ -88,6 +88,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
           { value: "both", label: this._t("editor_departures_time_left_and_clock") },
         ]),
       },
+      { name: "now_threshold", selector: { number: { min: 0, max: 10, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } } },
       { name: "walking_time", selector: { number: { min: 0, max: 60, mode: "box", unit_of_measurement: this._t("editor_unit_minute") } } },
       { name: "hide_unreachable", selector: { boolean: {} } },
       { name: "lines", selector: { text: {} } },
@@ -119,6 +120,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       icon: "editor_icon",
       layout: "editor_departures_layout",
       max: "editor_departures_max",
+      now_threshold: "editor_departures_now_threshold",
       time_format: "editor_departures_time_format",
       hero_time_format: "editor_departures_hero_time_format",
       walking_time: "editor_departures_walking_time",
@@ -160,7 +162,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       if (!value.entities.includes(next.entity)) next.entities = [next.entity, ...(value.entities as string[])];
       delete next.entity;
     }
-    for (const key of ["name", "icon", "lines", "exclude_destinations", "walking_time", "line", "line_color", "line_type"]) {
+    for (const key of ["name", "icon", "lines", "exclude_destinations", "now_threshold", "walking_time", "line", "line_color", "line_type"]) {
       if (next[key] === undefined || next[key] === "" || next[key] === 0) delete next[key];
     }
     if (Array.isArray(next.entities) && !next.entities.length) delete next.entities;
@@ -186,6 +188,7 @@ export class M3DeparturesCardEditor extends LitElement implements LovelaceCardEd
       source: c.source ?? "auto",
       layout: c.layout ?? "list",
       max: c.max ?? 6,
+      now_threshold: c.now_threshold ?? 0,
       time_format: c.time_format ?? "both",
       hero_time_format: c.hero_time_format ?? "countdown",
       lines: c.lines?.join(", ") ?? "",

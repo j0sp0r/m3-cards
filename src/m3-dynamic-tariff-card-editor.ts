@@ -109,6 +109,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
       icon: "editor_icon",
       layout: "editor_waste_layout",
       expand_on_tap: "editor_waste_expand_on_tap",
+      tap_action: "editor_tap_action",
       expand_mode: "editor_expand_mode",
       default_view: "editor_dt_default_view",
       cheapest_window: "editor_dt_cheapest_window",
@@ -176,6 +177,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
         },
       },
       ...(c.layout && c.layout !== "full" ? [{ name: "expand_on_tap", selector: { boolean: {} } }] : []),
+      ...(c.layout && c.layout !== "full" && !c.expand_on_tap ? [{ name: "tap_action", selector: { ui_action: {} } }] : []),
       ...(c.layout && c.layout !== "full" && c.expand_on_tap
         ? [
             {
@@ -453,6 +455,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
                 icon: c.icon ?? "",
                 layout: c.layout ?? "full",
                 expand_on_tap: c.expand_on_tap ?? false,
+                tap_action: c.tap_action,
                 expand_mode: c.expand_mode ?? "inline",
                 default_view: c.default_view ?? "today",
                 cheapest_window: c.cheapest_window ?? DEFAULT_DYNAMIC_TARIFF_WINDOW,

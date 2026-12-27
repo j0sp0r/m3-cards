@@ -64,6 +64,7 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
       { name: "entity", selector: { entity: { domain: ["sensor", "number", "input_number"] } } },
       { name: "min", selector: { number: { mode: "box" } } },
       { name: "max", selector: { number: { mode: "box" } } },
+      { name: "unit", selector: { text: {} } },
       { name: "show_needle", selector: { boolean: {} } },
       { name: "show_value", selector: { boolean: {} } },
       { name: "show_unit", selector: { boolean: {} } },
@@ -81,6 +82,7 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
     const next: M3GaugeCardConfig = { ...this._config, ...(rest as Partial<M3GaugeCardConfig>) };
     if (secondary_entity) next.secondary = { entity: secondary_entity as string, ...(secondary_name ? { name: secondary_name as string } : {}) };
     else delete next.secondary;
+    if (!next.unit) delete next.unit;
     this._config = next;
     fireEvent(this, "config-changed", { config: next });
   }
@@ -125,6 +127,7 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
       entity: c.entity,
       min: c.min ?? 0,
       max: c.max ?? 100,
+      unit: c.unit,
       show_needle: c.show_needle !== false,
       show_value: c.show_value !== false,
       show_unit: c.show_unit !== false,
@@ -233,6 +236,7 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
       entity: "editor_gauge_entity",
       min: "editor_gauge_min",
       max: "editor_gauge_max",
+      unit: "editor_dt_unit",
       show_needle: "editor_gauge_show_needle",
       show_value: "editor_gauge_show_value",
       show_unit: "editor_gauge_show_unit",

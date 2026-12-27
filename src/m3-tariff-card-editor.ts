@@ -4,7 +4,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3TariffCardConfig, TariffEntryConfig } from "./types";
 import { DEFAULT_TARIFF_HISTORY_DAYS, DEFAULT_TARIFF_RADIUS } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fireEvent, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
 import { tariffNotifyParts } from "./shared/tariff-notify";
 import { formatCurrencyParts } from "./shared/pricing";
@@ -321,6 +321,11 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
     `;
   }
 
+  private _setColor(field: "accent_color", value: string): void {
+    const { [field]: _removed, ...rest } = this._config!;
+    this._emit((value ? { ...rest, [field]: value } : rest) as M3TariffCardConfig);
+  }
+
   protected render() {
     if (!this.hass || !this._config) return nothing;
     const c = this._config;
@@ -388,6 +393,12 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
+        <m3-panel .header=${this._t("editor_progress_colors")}>
+          <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
+          <div class="panel-content">
+            ${colorRow(this._t("editor_clock_accent_color"), this._config.accent_color, (v) => this._setColor("accent_color", v), { key: "accent_color" })}
+          </div>
+        </m3-panel>
         ${renderAppearanceSection({
           hass: this.hass,
           language: this._language,

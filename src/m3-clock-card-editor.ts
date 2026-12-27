@@ -408,6 +408,48 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
 
   // ---- render --------------------------------------------------------------
 
+  private _setZones(zones: { label: string; time_zone: string }[]): void {
+    const { secondary_zones: _removed, ...rest } = this._config!;
+    this._emit((zones.length ? { ...rest, secondary_zones: zones } : rest) as M3ClockCardConfig);
+  }
+
+  /** Other cities under the clock. */
+  private _renderZones() {
+    const zones = this._config?.secondary_zones ?? [];
+    return html`<m3-panel .header=${this._t("editor_clock_zones")}>
+      <ha-icon slot="leading-icon" icon="mdi:earth"></ha-icon>
+      <div class="panel-content">
+        ${zones.map(
+          (zone, index) => html`<m3-panel .header=${zone.label || zone.time_zone || `#${index + 1}`}>
+            <div class="panel-content">
+              <m3-form
+                .hass=${this.hass}
+                .data=${zone}
+                .schema=${[
+                  { name: "label", selector: { text: {} }, label: this._t("editor_name") },
+                  { name: "time_zone", selector: { text: {} }, label: this._t("editor_clock_zone") },
+                ]}
+                .computeLabel=${this._computeLabel}
+                @value-changed=${(ev: CustomEvent) => {
+                  ev.stopPropagation();
+                  const v = ev.detail.value as { label?: string; time_zone?: string };
+                  const next = { ...zone, label: v.label ?? "", time_zone: v.time_zone ?? "" };
+                  this._setZones(zones.map((z, i) => (i === index ? next : z)));
+                }}
+              ></m3-form>
+              <button type="button" class="del-btn" @click=${() => this._setZones(zones.filter((_, i) => i !== index))}>
+                <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_sb_remove")}
+              </button>
+            </div>
+          </m3-panel>`,
+        )}
+        <button type="button" class="add-btn" @click=${() => this._setZones([...zones, { label: "", time_zone: "" }])}>
+          <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_sb_add")}
+        </button>
+      </div>
+    </m3-panel>`;
+  }
+
   protected render() {
     if (!this.hass || !this._config) return nothing;
     const cfg = this._config;
@@ -508,6 +550,7 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           this._extrasSchema(),
         )}
 
+        ${this._renderZones()}
         <m3-panel .header=${this._t("editor_clock_colors_section")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
@@ -521,7 +564,6 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
               cfg.secondary_color,
               (v: string) => this._colorChanged("secondary_color", v), { key: "secondary_color", css: DEFAULT_CLOCK_SECONDARY },
             )}
-            <p class="hint">${this._t("editor_clock_zones_hint")}</p>
           </div>
         </m3-panel>
 
