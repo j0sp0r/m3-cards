@@ -53,7 +53,7 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
   private _graphSchema(): SchemaEntry[] {
     return [
       { name: "range", selector: { select: { mode: "dropdown", options: this._rangeOptions() } } },
-      { name: "ranges", selector: { select: { multiple: true, mode: "list", options: this._rangeOptions() } } },
+      { name: "ranges", selector: { select: { multiple: true, ordered: true, mode: "list", options: this._rangeOptions() } } },
       {
         name: "stats",
         selector: {
@@ -339,14 +339,14 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_color"), cfg.color, (v) => this._colorChanged("color", v))}
+            ${colorRow(this._t("editor_color"), cfg.color, (v) => this._colorChanged("color", v), { key: "color" })}
             <div class="hint">${this._t("editor_detail_color_helper")}</div>
-            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v))}
+            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) =>
-              this._colorChanged("secondary_text_color", v),
+              this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },
             )}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) =>
-              this._colorChanged("card_background", v),
+              this._colorChanged("card_background", v), { key: "card_background" },
             )}
           </div>
         </m3-panel>

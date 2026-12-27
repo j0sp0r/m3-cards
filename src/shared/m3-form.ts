@@ -4,7 +4,7 @@ import { RADIUS_PRESETS, THEME_COLOR_TOKENS } from "../const";
 import { localize, type TranslationKey } from "../localize";
 import type { HomeAssistant } from "../types";
 import { stateKeyLabel } from "./state-labels";
-import { around, flatten, isChanged, matches, splitLabel, type FormData, type FormField, type FormFrame, type FormStats } from "./form-logic";
+import { around, flatten, isChanged, matches, splitLabel, type FormData, type FormField, type FormFrame, type FormStats, strengthKey } from "./form-logic";
 import { dressHaField, dressHaPopups } from "./ha-field-dress";
 import { ICON_SHAPES, iconShapeCss, type IconShape } from "./icon-shape";
 import { SPRINGS, springDurationMs, springLinear, type SpringToken } from "./motion";
@@ -26,6 +26,8 @@ interface SelectorOptions {
   unit_of_measurement?: string;
   multiple?: boolean;
   reorder?: boolean;
+  /** The order they were picked in counts, so the chips show it. */
+  ordered?: boolean;
   multiline?: boolean;
   custom_value?: boolean;
   type?: string;
@@ -124,6 +126,9 @@ export class M3Form extends LitElement {
       const selector = box.querySelector<HTMLElement>("ha-selector");
       const done = !!selector && dressHaField(selector);
       box.classList.toggle("dressed", done);
+      // A title of two lines pushes the value down.
+      const lines = done ? (box.querySelector<HTMLElement>(".own b")?.offsetHeight ?? 0) : 0;
+      box.style.setProperty("--m3e-more", lines > 24 ? "20px" : "0px");
       if (!done) waiting = true;
     }
     for (const selector of this.renderRoot.querySelectorAll<HTMLElement>(".ha:not([data-row]) > ha-selector")) dressHaPopups(selector);
@@ -132,7 +137,7 @@ export class M3Form extends LitElement {
 
   private _full(field: FormField): FormField {
     // An entity is what the card is about, not a setting that was changed.
-    const known = "default" in field || field.name === "entity" ? undefined : this._frame?.defaultOf(field.name);
+    const known = "default" in field || field.name === "entity" ? undefined : this._frame?.defaultOf(this, field.name);
     return {
       ...field,
       ...(known ? { default: known.value } : {}),
@@ -167,6 +172,8 @@ export class M3Form extends LitElement {
   }
 
   private _words = "";
+  /** The first halves of all labels in this form. */
+  private _titles: string[] = [];
 
   protected render() {
     const { closed, whole } = this._around();
@@ -174,6 +181,7 @@ export class M3Form extends LitElement {
     const query = whole ? "" : (this.query || this._frame?.query || "").trim();
     const changedOnly = !query && !whole && (this.changedOnly || !!this._frame?.changedOnly);
     this._words = query;
+    this._titles = flatten(this.schema).map((f) => splitLabel(this._full(f).label ?? "")[0]);
     const groups: FormField[][] = [];
     for (const raw of flatten(this.schema)) {
       const field = this._full(raw);
@@ -208,7 +216,9 @@ export class M3Form extends LitElement {
 
   /** The label's second half and the helper text; a long one waits behind the info button. */
   private _texts(field: FormField): { title: string; help: string; long: boolean } {
-    const [title, more] = splitLabel(field.label ?? "");
+    let [title, more] = splitLabel(field.label ?? "");
+    // Two that differ only in the second half keep it in the title.
+    if (more && this._titles.filter((t) => t === title).length > 1) [title, more] = [field.label ?? "", ""];
     const help = [more, field.helper].filter(Boolean).join(more && field.helper ? ". " : "");
     return { title, help, long: help.length > 90 };
   }
@@ -361,7 +371,7 @@ export class M3Form extends LitElement {
             type="checkbox"
             .checked=${on}
             @change=${() => this._emit({ [field.name]: on ? value.filter((v) => v !== o.value) : [...value, o.value] })}
-          /><span class="face">${on ? html`<ha-icon icon="mdi:check"></ha-icon>` : nothing}${this._mark(o.label)}</span></label
+          /><span class="face">${on ? (options.ordered ? html`<b class="nr">${value.indexOf(o.value) + 1}</b>` : html`<ha-icon icon="mdi:check"></ha-icon>`) : nothing}${this._mark(o.label)}</span></label
         >`;
       })}
     </div>`;
@@ -418,7 +428,9 @@ export class M3Form extends LitElement {
           @change=${(e: Event) => {
             const raw = (e.target as HTMLInputElement).value.trim().replace(",", ".");
             const parsed = Number(raw);
-            set(raw === "" || !Number.isFinite(parsed) ? undefined : clamp(parsed));
+            // Not a number: what was there stays.
+            if (raw !== "" && !Number.isFinite(parsed)) (e.target as HTMLInputElement).value = value === undefined ? "" : String(value);
+            else set(raw === "" ? undefined : clamp(parsed));
           }}
         />${value === undefined ? nothing : html`<span>${o.unit_of_measurement ?? ""}</span>`}</label
       >
@@ -563,7 +575,7 @@ export class M3Form extends LitElement {
 
   private _color(field: FormField, o: SelectorOptions): TemplateResult {
     const value = this.data[field.name] as string | undefined;
-    const strength = field.keys?.[0];
+    const strength = strengthKey(field);
     const percent = strength ? ((this.data[strength] as number | undefined) ?? o.opacity ?? 0) : undefined;
     const on = !!this._open[`c-${field.name}`];
     // The part in brackets tells two colours apart, so it stays with the name.
@@ -571,7 +583,7 @@ export class M3Form extends LitElement {
     const help = field.helper;
     const label = this._t("editor_opacity");
     return html`<button type="button" class="crow" aria-expanded=${String(on)} @click=${() => this._toggle(`c-${field.name}`)}>
-        <i class="sw2 ${value || o.css ? "" : "none"}" style=${`--c: ${colorCss(value) ?? o.css ?? "transparent"}`}></i>
+        <i class="sw2 ${value || o.css ? "" : "none"}" style=${`--c: ${colorCss(value) ?? colorCss(o.css) ?? "transparent"}`}></i>
         <span class="t"
           >${this._dot(field)}${this._mark(title)}<small>${colorName(value, this._language)}${percent === undefined ? "" : ` · ${percent} %`}</small></span
         >
@@ -648,7 +660,7 @@ export class M3Form extends LitElement {
     .t small, .w small { display: block; font-size: 12px; font-weight: 400; color: var(--secondary-text-color); margin-top: 2px; line-height: 1.35; }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--primary-color); margin-right: 8px; vertical-align: 1px; }
     .dot.side { position: absolute; left: -12px; top: 24px; margin: 0; }
-    .lab { display: flex; align-items: center; min-height: 40px; }
+    .lab { display: flex; align-items: center; min-height: 40px; padding: 4px 0; box-sizing: border-box; }
     .help { font-size: 13px; line-height: 1.4; color: var(--secondary-text-color); padding: 0 0 10px; }
     .ib { all: unset; flex: none; width: 48px; height: 48px; margin: -4px 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--secondary-text-color); }
     .lab .ib:last-of-type { margin-right: -14px; }
@@ -685,6 +697,7 @@ export class M3Form extends LitElement {
     .chips .face, .stc { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin: 4px 0; padding: 0 16px; box-sizing: border-box; font-size: 14px; font-weight: 500; border-radius: 20px; background: var(--m3e-field); transition: border-radius ${sp("fast-spatial")}, background ${sp("default-effects")}; }
     .chips input:checked + .face { background: var(--primary-color); color: var(--m3e-on); border-radius: 12px; }
     .chips .opt { min-height: 48px; }
+    .chips .nr { min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; background: color-mix(in srgb, var(--m3e-on) 20%, transparent); }
     .stc { border: none; font-family: inherit; color: inherit; cursor: pointer; padding: 0 14px 0 12px; }
     .stc[aria-expanded="true"] { border-radius: 12px; box-shadow: inset 0 0 0 2px var(--primary-color); }
     .stc { position: relative; }
@@ -770,7 +783,7 @@ export class M3Form extends LitElement {
     .ha.dressed { --ha-color-form-background: transparent; --ha-color-border-neutral-loud: transparent; }
     .ha.pic { --m3e-row-start: 12px; }
     .ha.pic > .own { inset-inline-start: 68px; }
-    .own b { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .own b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 15px; font-weight: 500; line-height: 20px; overflow: hidden; }
     .own small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--secondary-text-color); }
     .ha:not([data-row]) { margin: 0; padding: 4px 0 8px; }
     .seg > .f:last-child > .ha:not([data-row]) { margin-bottom: 0; }

@@ -659,7 +659,7 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
             ${listRow(
               this._t("editor_top_consumers_name_strip"),
               this._config.name_strip ?? [],
-              (v) => this._nameStripChanged(v),
+              (v) => this._nameStripChanged(v), "name_strip",
             )}
           </div>
         </m3-panel>
@@ -671,17 +671,17 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
               this._t("editor_top_consumers_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
-              {
+              { key: "accent_color",
                 label: this._t("editor_opacity"),
                 value: this._config.accent_opacity,
                 defaultValue: 18,
                 onChange: (v) => this._opacityChanged("accent_opacity", v),
               },
             )}
-            ${listRow(this._t("editor_top_consumers_palette"), this._config.palette ?? [], (v) => this._paletteChanged(v))}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${listRow(this._t("editor_top_consumers_palette"), this._config.palette ?? [], (v) => this._paletteChanged(v), "palette")}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

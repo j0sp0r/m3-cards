@@ -351,22 +351,22 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_presence_home_color"), this._config.home_color, (v) => this._colorChanged("home_color", v))}
-            ${colorRow(this._t("editor_presence_not_home_color"), this._config.not_home_color, (v) => this._colorChanged("not_home_color", v))}
-            ${colorRow(this._t("editor_presence_zone_color"), this._config.zone_color, (v) => this._colorChanged("zone_color", v))}
-            ${colorRow(this._t("editor_presence_unknown_color"), this._config.unknown_color, (v) => this._colorChanged("unknown_color", v))}
+            ${colorRow(this._t("editor_presence_home_color"), this._config.home_color, (v) => this._colorChanged("home_color", v), { key: "home_color" })}
+            ${colorRow(this._t("editor_presence_not_home_color"), this._config.not_home_color, (v) => this._colorChanged("not_home_color", v), { key: "not_home_color" })}
+            ${colorRow(this._t("editor_presence_zone_color"), this._config.zone_color, (v) => this._colorChanged("zone_color", v), { key: "zone_color" })}
+            ${colorRow(this._t("editor_presence_unknown_color"), this._config.unknown_color, (v) => this._colorChanged("unknown_color", v), { key: "unknown_color" })}
             ${opacityRow(this._t("editor_opacity"), this._config.presence_tint_opacity, 18, (v) => this._opacityChanged("presence_tint_opacity", v))}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
             ${this._zoneEntries().map(
               ([zoneName, color], i) => html`
                 <div class="override-row">
                   <div class="override-form">
-                    ${textRow(this._t("editor_presence_zone_example"), zoneName, (v) => this._zoneNameChanged(i, v))}
+                    ${textRow(this._t("editor_presence_zone_name"), zoneName, (v) => this._zoneNameChanged(i, v), { placeholder: this._t("editor_presence_zone_example") })}
                     ${colorRow(this._t("editor_mode_color"), color, (v) => this._zoneColorChanged(i, v))}
                   </div>
-                  <button class="remove-btn" @click=${() => this._removeZone(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeZone(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>

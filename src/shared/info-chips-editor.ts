@@ -180,24 +180,24 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
         <div class="entry-block ${heading ? "heading-entry" : ""}">
           <div class="entry-head">
             <div class="entry-title">${entryTitle(entry, index, p)}</div>
-            <ha-icon-button
-              .label=${p.t("editor_chips_move_up")}
-              .disabled=${index === 0}
+            <button type="button" class="icon-btn"
+              aria-label=${p.t("editor_chips_move_up")}
+              ?disabled=${index === 0}
               @click=${() => {
                 const next = moveChip(list, index, -1);
                 if (next) set(next);
               }}
               ><ha-icon icon="mdi:arrow-up"></ha-icon
-            ></ha-icon-button>
-            <ha-icon-button
-              .label=${p.t("editor_chips_move_down")}
-              .disabled=${index === list.length - 1}
+            ></button>
+            <button type="button" class="icon-btn"
+              aria-label=${p.t("editor_chips_move_down")}
+              ?disabled=${index === list.length - 1}
               @click=${() => {
                 const next = moveChip(list, index, 1);
                 if (next) set(next);
               }}
               ><ha-icon icon="mdi:arrow-down"></ha-icon
-            ></ha-icon-button>
+            ></button>
           </div>
           <m3-form
             .hass=${p.hass}
@@ -208,7 +208,7 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
           ></m3-form>
           ${heading
             ? nothing
-            : colorRow(p.t("editor_mode_color"), entry.color, (v) => patch(index, { color: v }))}
+            : colorRow(p.t("editor_mode_color"), entry.color, (v) => patch(index, { color: v }), { key: "color" })}
           ${!heading && p.renderRules
             ? html`
                 <m3-panel .header=${p.t("editor_appliance_chip_states")}>
@@ -233,17 +233,15 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
                 </m3-panel>
               `
             : nothing}
-          <ha-button class="remove" @click=${() => set(list.filter((_, i) => i !== index))}
-            >${p.t("editor_appliance_remove")}</ha-button
-          >
+          <button type="button" class="del-btn" @click=${() => set(list.filter((_, i) => i !== index))}
+            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${p.t("editor_appliance_remove")}</button>
         </div>
       `;
     })}
     <div class="chip-add">
-      <ha-button raised @click=${() => set([...list, { entity: "" }])}
-        >${p.t("editor_appliance_add_chip")}</ha-button
-      >
-      <ha-button @click=${() => set([...list, { heading: "" }])}>${p.t("editor_chips_add_heading")}</ha-button>
+      <button type="button" class="add-btn" @click=${() => set([...list, { entity: "" }])}
+        ><ha-icon icon="mdi:plus"></ha-icon>${p.t("editor_appliance_add_chip")}</button>
+      <button type="button" class="add-btn" @click=${() => set([...list, { heading: "" }])}><ha-icon icon="mdi:plus"></ha-icon>${p.t("editor_chips_add_heading")}</button>
     </div>
   `;
 }
@@ -280,19 +278,4 @@ export const chipsEditorStyles = css`
     white-space: nowrap;
   }
 
-  .entry-head ha-icon-button {
-    --mdc-icon-button-size: 32px;
-    --mdc-icon-size: 18px;
-  }
-
-  .entry-block .remove {
-    align-self: flex-end;
-    --mdc-theme-primary: var(--error-color, #e57368);
-  }
-
-  .chip-add {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
 `;

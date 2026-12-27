@@ -301,7 +301,7 @@ export class M3ClimateCardEditor
     const mode_colors = { ...(this._config.mode_colors ?? {}) };
     if (value) mode_colors[mode] = value;
     else delete mode_colors[mode];
-    this._config = { ...this._config, mode_colors };
+    this._config = { ...this._config, mode_colors: Object.keys(mode_colors).length ? mode_colors : undefined };
     fireEvent(this, "config-changed", { config: this._config });
   }
 
@@ -466,12 +466,12 @@ export class M3ClimateCardEditor
             ${colorRow(
               this._t("editor_icon_active_color"),
               this._config?.icon_active_color,
-              (v) => this._elementColorChanged("icon_active_color", v),
+              (v) => this._elementColorChanged("icon_active_color", v), { key: "icon_active_color" },
             )}
             ${colorRow(
               this._t("editor_icon_inactive_color"),
               this._config?.icon_inactive_color,
-              (v) => this._elementColorChanged("icon_inactive_color", v),
+              (v) => this._elementColorChanged("icon_inactive_color", v), { key: "icon_inactive_color" },
             )}
             ${opacityRow(
               this._t("editor_climate_icon_tint_opacity"),
@@ -482,12 +482,12 @@ export class M3ClimateCardEditor
             ${colorRow(
               this._t("editor_plus_active_color"),
               this._config?.plus_active_color,
-              (v) => this._elementColorChanged("plus_active_color", v),
+              (v) => this._elementColorChanged("plus_active_color", v), { key: "plus_active_color" },
             )}
             ${colorRow(
               this._t("editor_plus_inactive_color"),
               this._config?.plus_inactive_color,
-              (v) => this._elementColorChanged("plus_inactive_color", v),
+              (v) => this._elementColorChanged("plus_inactive_color", v), { key: "plus_inactive_color" },
             )}
             ${opacityRow(
               this._t("editor_climate_plus_tint_opacity"),
@@ -498,12 +498,12 @@ export class M3ClimateCardEditor
             ${colorRow(
               this._t("editor_minus_active_color"),
               this._config?.minus_active_color,
-              (v) => this._elementColorChanged("minus_active_color", v),
+              (v) => this._elementColorChanged("minus_active_color", v), { key: "minus_active_color" },
             )}
             ${colorRow(
               this._t("editor_minus_inactive_color"),
               this._config?.minus_inactive_color,
-              (v) => this._elementColorChanged("minus_inactive_color", v),
+              (v) => this._elementColorChanged("minus_inactive_color", v), { key: "minus_inactive_color" },
             )}
             ${opacityRow(
               this._t("editor_climate_minus_tint_opacity"),
@@ -515,8 +515,8 @@ export class M3ClimateCardEditor
             ${MODE_KEYS.map((mode) =>
               colorRow(
                 `${this._t(mode as TranslationKey)} – ${this._t("editor_mode_color")}`,
-                this._config?.mode_colors?.[mode] ?? DEFAULT_MODE_COLORS[mode],
-                (v) => this._modeColorChanged(mode, v),
+                this._config?.mode_colors?.[mode],
+                (v) => this._modeColorChanged(mode, v), { key: "mode_colors", css: DEFAULT_MODE_COLORS[mode] },
               ),
             )}
           </div>

@@ -437,6 +437,7 @@ export function renderNotifyControls(options: NotifyControlsOptions): TemplateRe
   return html`
     <div class="notify-toggle-row">
       <m3-switch
+        .label=${t("editor_notify_enabled")}
         .checked=${options.enabled}
         .disabled=${blocked || options.busy}
         @change=${(e: Event) => options.onToggle((e.target as HTMLInputElement).checked)}

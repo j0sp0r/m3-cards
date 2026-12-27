@@ -260,7 +260,7 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
         aria-label=${this._t("editor_router_add_row")}
         @click=${() => this._addRow(field, rows)}
       >
-        <ha-icon icon="mdi:plus"></ha-icon>
+        <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_sb_add")}
       </button>
     `;
   }
@@ -394,7 +394,7 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
                     : this._t("router_no_data")}
                 </div>`}
             ${this._renderRows("temperature_entities", this._temperatures, this._tempRowSchema())}
-            ${textRow(this._t("editor_router_throttle_entities"), (cfg.throttle_entities ?? []).join(", "), (v) => this._throttleChanged(v), { placeholder: discoveredThrottles.join(", "), lazy: true })}
+            ${textRow(this._t("editor_router_throttle_entities"), (cfg.throttle_entities ?? []).join(", "), (v) => this._throttleChanged(v), { key: "throttle_entities", placeholder: discoveredThrottles.join(", "), lazy: true })}
             <div class="hint">${this._t("editor_router_throttle_hint")}</div>
           </div>
         </m3-panel>
@@ -445,13 +445,13 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v))}
-            ${colorRow(this._t("editor_router_ok_color"), cfg.ok_color, (v) => this._colorChanged("ok_color", v))}
-            ${colorRow(this._t("editor_router_warn_color"), cfg.warn_color, (v) => this._colorChanged("warn_color", v))}
-            ${colorRow(this._t("editor_router_hot_color"), cfg.hot_color, (v) => this._colorChanged("hot_color", v))}
-            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_router_ok_color"), cfg.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}
+            ${colorRow(this._t("editor_router_warn_color"), cfg.warn_color, (v) => this._colorChanged("warn_color", v), { key: "warn_color" })}
+            ${colorRow(this._t("editor_router_hot_color"), cfg.hot_color, (v) => this._colorChanged("hot_color", v), { key: "hot_color" })}
+            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

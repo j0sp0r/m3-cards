@@ -1,5 +1,5 @@
 import { sliderStyleField } from "./shared/control-style-editor";
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3MediaCardConfig, MediaCustomButton, MediaPlayerEntry } from "./types";
 import {
@@ -403,16 +403,12 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
               this._setButtons(next);
             }}
           ></m3-form>
-          <ha-button @click=${() => this._setButtons(list.filter((_, j) => j !== i))}
-            >${this._t("editor_appliance_remove")}</ha-button
-          >
+          <button type="button" class="del-btn" @click=${() => this._setButtons(list.filter((_, j) => j !== i))}
+            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_appliance_remove")}</button>
         </div>`,
       )}
-      <ha-button
-        @click=${() =>
-          this._setButtons([...list, { icon: "mdi:remote-tv", tap_action: { action: "navigate", navigation_path: "#" } }])}
-        >${this._t("editor_media_custom_button_add")}</ha-button
-      >
+      <button type="button" class="add-btn" @click=${() => this._setButtons([...list, { icon: "mdi:remote-tv", tap_action: { action: "navigate", navigation_path: "#" } }])}
+        ><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_media_custom_button_add")}</button>
     `;
   }
 
@@ -636,16 +632,16 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
               this._t("editor_media_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
-              {
+              { key: "accent_color",
                 label: this._t("editor_opacity"),
                 value: this._config.accent_opacity,
                 defaultValue: 18,
                 onChange: (v) => this._opacityChanged("accent_opacity", v),
               },
             )}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 
@@ -682,11 +678,6 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
 
   static styles = [
     editorStyles,
-    css`
-      .entry > ha-button {
-        align-self: flex-end;
-      }
-    `,
   ];
 }
 

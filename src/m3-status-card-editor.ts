@@ -407,17 +407,14 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
                       this._patchItem(index, ev.detail.value as Partial<M3StatusItemConfig>)}
                   ></m3-form>
                   ${colorRow(this._t("editor_mode_color"), item.color, (v) =>
-                    this._patchItem(index, { color: v }),
+                    this._patchItem(index, { color: v }), { key: "color" },
                   )}
-                  <ha-button class="remove" @click=${() => this._removeItem(index)}
-                    >${this._t("editor_status_remove_item")}</ha-button
-                  >
+                  <button type="button" class="del-btn" @click=${() => this._removeItem(index)}
+                    ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_status_remove_item")}</button>
                 </div>
               `,
             )}
-            <ha-button raised @click=${this._addItem}
-              >${this._t("editor_status_add_item")}</ha-button
-            >
+            <button type="button" class="add-btn" @click=${this._addItem}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_status_add_item")}</button>
           </div>
         </m3-panel>
 
@@ -463,19 +460,15 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
                                     this._ruleChanged(index, ruleIndex, ev)}
                                 ></m3-form>
                                 ${colorRow(this._t("editor_mode_color"), rule.color, (v) =>
-                                  this._ruleColorChanged(index, ruleIndex, v),
+                                  this._ruleColorChanged(index, ruleIndex, v), { key: "color" },
                                 )}
-                                <ha-button
-                                  class="remove"
-                                  @click=${() => this._removeRule(index, ruleIndex)}
-                                  >${this._t("editor_status_remove_item")}</ha-button
-                                >
+                                <button type="button" class="del-btn" @click=${() => this._removeRule(index, ruleIndex)}
+                                  ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_status_remove_item")}</button>
                               </div>
                             `;
                           })}
-                          <ha-button raised @click=${() => this._addRule(index)}
-                            >${this._t("editor_status_add_rule")}</ha-button
-                          >
+                          <button type="button" class="add-btn" @click=${() => this._addRule(index)}
+                            ><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_status_add_rule")}</button>
                         </div>
                       </m3-panel>
                     `,
@@ -536,20 +529,20 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_clock_accent_color"), this._config.accent_color, (v) =>
-              this._colorChanged("accent_color", v),
+              this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) =>
-              this._colorChanged("text_color", v),
+              this._colorChanged("text_color", v), { key: "text_color" },
             )}
             ${colorRow(
               this._t("editor_progress_secondary_text_color"),
               this._config.secondary_text_color,
-              (v) => this._colorChanged("secondary_text_color", v),
+              (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },
             )}
             ${colorRow(
               this._t("editor_progress_card_background"),
               this._config.card_background,
-              (v) => this._colorChanged("card_background", v),
+              (v) => this._colorChanged("card_background", v), { key: "card_background" },
             )}
           </div>
         </m3-panel>

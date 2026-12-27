@@ -583,14 +583,14 @@ export class M3NasCardEditor extends LitElement implements LovelaceCardEditor {
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_nas_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v))}
-            ${colorRow(this._t("editor_nas_warn_color"), this._config.warn_color, (v) => this._colorChanged("warn_color", v))}
-            ${colorRow(this._t("editor_nas_critical_color"), this._config.critical_color, (v) => this._colorChanged("critical_color", v))}
-            ${colorRow(this._t("editor_nas_offline_color"), this._config.offline_color, (v) => this._colorChanged("offline_color", v))}
+            ${colorRow(this._t("editor_nas_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}
+            ${colorRow(this._t("editor_nas_warn_color"), this._config.warn_color, (v) => this._colorChanged("warn_color", v), { key: "warn_color" })}
+            ${colorRow(this._t("editor_nas_critical_color"), this._config.critical_color, (v) => this._colorChanged("critical_color", v), { key: "critical_color" })}
+            ${colorRow(this._t("editor_nas_offline_color"), this._config.offline_color, (v) => this._colorChanged("offline_color", v), { key: "offline_color" })}
             ${opacityRow(this._t("editor_nas_accent_opacity"), this._config.accent_opacity, 18, (v) => this._opacityChanged(v))}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

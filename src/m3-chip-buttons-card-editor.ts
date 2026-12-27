@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing } from "lit";
+import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3ChipButtonsCardConfig, ChipButtonConfig } from "./types";
 import { DEFAULT_CHIP_BUTTONS_RADIUS } from "./const";
@@ -241,7 +241,7 @@ export class M3ChipButtonsCardEditor
             ${colorRow(
               this._t("editor_progress_card_background"),
               this._config.card_background,
-              (v) => this._colorChanged("card_background", v),
+              (v) => this._colorChanged("card_background", v), { key: "card_background" },
             )}
           </div>
         </m3-panel>
@@ -278,13 +278,6 @@ export class M3ChipButtonsCardEditor
 
   static styles = [
     editorStyles,
-    css`
-
-      .chip-buttons-row-actions .remove {
-        margin-left: auto;
-        --mdc-theme-primary: var(--error-color, #e57368);
-      }
-    `,
   ];
 }
 

@@ -1181,6 +1181,7 @@ const uk: CustomTranslations = {
   editor_presence_home_color: "Додому",
   editor_presence_not_home_color: "Геть",
   editor_presence_zone_color: "Зона (за замовчуванням)",
+  editor_presence_zone_name: "Назва зони",
   editor_presence_zone_example: "Робота",
   editor_presence_unknown_color: "Невідомо",
   media_off: "Вимкнено",

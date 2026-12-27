@@ -152,27 +152,27 @@ export function renderChipButtonsListEditor(params: ChipButtonsListEditorParams)
                 </div>
               </m3-panel>
               <div class="chip-buttons-row-actions">
-                <ha-icon-button
-                  .disabled=${index === 0}
-                  .label=${moveUpLabel}
+                <button type="button" class="icon-btn"
+                  ?disabled=${index === 0}
+                  aria-label=${moveUpLabel}
                   @click=${() => move(index, -1)}
                 >
                   <ha-icon icon="mdi:arrow-up"></ha-icon>
-                </ha-icon-button>
-                <ha-icon-button
-                  .disabled=${index === items.length - 1}
-                  .label=${moveDownLabel}
+                </button>
+                <button type="button" class="icon-btn"
+                  ?disabled=${index === items.length - 1}
+                  aria-label=${moveDownLabel}
                   @click=${() => move(index, 1)}
                 >
                   <ha-icon icon="mdi:arrow-down"></ha-icon>
-                </ha-icon-button>
-                <ha-button class="remove" @click=${() => remove(index)}>${removeLabel}</ha-button>
+                </button>
+                <button type="button" class="del-btn" @click=${() => remove(index)}><ha-icon icon="mdi:trash-can-outline"></ha-icon>${removeLabel}</button>
               </div>
             </div>
           </m3-panel>
         `,
       )}
-      <ha-button raised @click=${add}>${addLabel}</ha-button>
+      <button type="button" class="add-btn" @click=${add}><ha-icon icon="mdi:plus"></ha-icon>${addLabel}</button>
     </div>
   `;
 }

@@ -371,7 +371,7 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
               this._t("editor_counter_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
-              {
+              { key: "accent_color",
                 label: this._t("editor_opacity"),
                 value: this._config.accent_opacity,
                 defaultValue: 18,
@@ -381,34 +381,34 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
             ${colorRow(
               this._t("editor_counter_cell_background"),
               this._config.cell_background,
-              (v) => this._colorChanged("cell_background", v),
+              (v) => this._colorChanged("cell_background", v), { key: "cell_background" },
             )}
             ${colorRow(
               this._t("editor_counter_power_chip_color"),
               this._config.power_chip_color,
               (v) => this._colorChanged("power_chip_color", v),
-              {
+              { key: "power_chip_color",
                 label: this._t("editor_opacity"),
                 value: this._config.power_chip_opacity,
                 defaultValue: 18,
                 onChange: (v) => this._opacityChanged("power_chip_opacity", v),
               },
             )}
-            ${textRow(this._t("editor_counter_power_thresholds"), thresholdsToText(this._config.power_thresholds), (v) => this._thresholdsChanged(v), { placeholder: "2000:orange, 3500:red", lazy: true })}
+            ${textRow(this._t("editor_counter_power_thresholds"), thresholdsToText(this._config.power_thresholds), (v) => this._thresholdsChanged(v), { key: "power_thresholds", placeholder: "2000:orange, 3500:red", lazy: true })}
             ${colorRow(
               this._t("editor_progress_text_color"),
               this._config.text_color,
-              (v) => this._colorChanged("text_color", v),
+              (v) => this._colorChanged("text_color", v), { key: "text_color" },
             )}
             ${colorRow(
               this._t("editor_progress_secondary_text_color"),
               this._config.secondary_text_color,
-              (v) => this._colorChanged("secondary_text_color", v),
+              (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },
             )}
             ${colorRow(
               this._t("editor_progress_card_background"),
               this._config.card_background,
-              (v) => this._colorChanged("card_background", v),
+              (v) => this._colorChanged("card_background", v), { key: "card_background" },
             )}
           </div>
         </m3-panel>

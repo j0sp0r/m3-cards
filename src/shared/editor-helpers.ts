@@ -40,6 +40,12 @@ export interface ColorOpacityOption {
   onChange: (value: number) => void;
 }
 
+/** `key` is what the search finds the row by, `css` the colour the card uses while none is set. */
+export interface ColorRowOptions extends Partial<ColorOpacityOption> {
+  key?: string;
+  css?: string;
+}
+
 // A standalone 0-100 intensity slider, used either on its own (e.g. one
 // slider governing several background-tint sites at once) or embedded in
 // colorRow via its `opacity` option (a slider tied to one specific color).
@@ -67,12 +73,19 @@ export function colorRow(
   label: string,
   value: string | undefined,
   onChange: (value: string) => void,
-  opacity?: ColorOpacityOption,
+  options: ColorRowOptions = {},
 ) {
+  const opacity = options.onChange ? (options as ColorOpacityOption) : undefined;
   return html`<m3-form
     .data=${{ [COLOR]: value, ...(opacity ? { [OPACITY]: opacity.value } : {}) }}
     .schema=${[
-      { name: COLOR, selector: { color: opacity ? { opacity: opacity.defaultValue } : {} }, look: "color", keys: opacity ? [OPACITY] : [], label },
+      {
+        name: COLOR,
+        selector: { color: { css: options.css, ...(opacity ? { opacity: opacity.defaultValue } : {}) } },
+        look: "color",
+        keys: [...(opacity ? [OPACITY] : []), ...(options.key ? [options.key] : [])],
+        label,
+      },
     ]}
     @value-changed=${(e: CustomEvent) => {
       e.stopPropagation();
@@ -92,11 +105,11 @@ export function textRow(
   label: string,
   value: string,
   onChange: (value: string) => void,
-  options: { placeholder?: string; lazy?: boolean; type?: "text" | "number" } = {},
+  options: { placeholder?: string; lazy?: boolean; type?: "text" | "number"; key?: string } = {},
 ) {
   return html`<m3-form
     .data=${{ "text-row": value }}
-    .schema=${[{ name: "text-row", selector: { text: options }, label }]}
+    .schema=${[{ name: "text-row", selector: { text: options }, label, keys: options.key ? [options.key] : [] }]}
     @value-changed=${(e: CustomEvent) => {
       e.stopPropagation();
       onChange((e.detail.patch as Record<string, string | undefined>)["text-row"] ?? "");
@@ -121,10 +134,11 @@ export function listRow(
   label: string,
   values: string[],
   onChange: (values: string[]) => void,
+  key?: string,
 ) {
   return html`<m3-form
     .data=${{ "list-row": values.join(", ") }}
-    .schema=${[{ name: "list-row", selector: { text: { lazy: true } }, label }]}
+    .schema=${[{ name: "list-row", selector: { text: { lazy: true } }, label, keys: key ? [key] : [] }]}
     @value-changed=${(e: CustomEvent) => {
       e.stopPropagation();
       const raw = (e.detail.patch as Record<string, string | undefined>)["list-row"] ?? "";
@@ -296,6 +310,27 @@ export const editorStyles = css`
     cursor: pointer;
     --mdc-icon-size: 20px;
   }
+  /* The end of an entry that stands above it: the same row as adding one. */
+  m3-frame button.del-btn {
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    padding: 8px 16px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 8px;
+    background: var(--m3e-seg);
+    color: var(--error-color);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    --mdc-icon-size: 20px;
+  }
   m3-frame .remove-btn {
     flex: none;
     width: 52px;
@@ -334,44 +369,24 @@ export const editorStyles = css`
     border-radius: 8px;
     background: var(--m3e-seg);
   }
-  m3-frame :is(button.small, button.remove) {
-    height: 40px;
-    margin: 0;
-    padding: 0 16px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border: none;
-    border-radius: 20px;
-    background: color-mix(in srgb, var(--primary-color) 20%, transparent);
-    color: var(--primary-text-color);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    --mdc-icon-size: 18px;
-  }
-  m3-frame button.remove {
-    background: color-mix(in srgb, var(--error-color, #db4437) 18%, transparent);
-  }
-  m3-frame .small {
-    align-self: flex-start;
-    margin: 6px 16px;
-  }
-  m3-frame :is(.row-actions, .chip-add) .small {
-    margin: 0;
-  }
-  m3-frame .small.filled {
-    background: var(--primary-color);
-    color: var(--m3-on-primary, var(--text-primary-color));
-  }
+  /* Arrows and the like, and the remove button, side by side at the end of an entry. */
   m3-frame :is(.row-actions, .chip-buttons-row-actions, .group-row-actions, .chip-add) {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+    align-items: stretch;
+    gap: 2px;
     margin: 0;
-    padding: 8px 16px;
+    padding: 0;
+  }
+  m3-frame :is(.row-actions, .chip-buttons-row-actions, .group-row-actions, .chip-add) > button {
+    flex: 1;
+  }
+  m3-frame :is(.row-actions, .chip-buttons-row-actions, .group-row-actions) > .icon-btn {
+    flex: none;
+    width: 52px;
+    height: auto;
+    min-height: 52px;
+    border-radius: 8px;
+    background: var(--m3e-seg);
   }
   m3-frame button:disabled {
     opacity: 0.4;
@@ -380,13 +395,6 @@ export const editorStyles = css`
   m3-frame button:focus-visible {
     outline: 2px solid var(--primary-color);
     outline-offset: -2px;
-  }
-  m3-frame ha-button {
-    align-self: flex-start;
-    margin: 6px 0 6px 16px;
-  }
-  m3-frame :is(.row-actions, .chip-buttons-row-actions, .group-row-actions, .chip-add) ha-button {
-    margin: 0;
   }
   m3-frame :is(textarea, input[type="text"], input[type="number"]) {
     box-sizing: border-box;

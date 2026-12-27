@@ -354,7 +354,7 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
             )}
             <div class="hint">${this._t(`editor_checkin_style_${style}_hint` as TranslationKey)}</div>
             ${style === "swipe"
-              ? colorRow(this._t("editor_checkin_color_checkout"), cfg.color_checkout, (v) => this._colorChanged("color_checkout", v))
+              ? colorRow(this._t("editor_checkin_color_checkout"), cfg.color_checkout, (v) => this._colorChanged("color_checkout", v), { key: "color_checkout" })
               : nothing}
           </div>
         </m3-panel>
@@ -379,14 +379,14 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(`${this._t("editor_checkin_color")} (${CHECKIN_COLOR_IN})`, cfg.color, (v) => this._colorChanged("color", v))}
-            ${colorRow(`${this._t("editor_checkin_color_off")} (${CHECKIN_COLOR_OFF})`, cfg.color_off, (v) => this._colorChanged("color_off", v))}
+            ${colorRow(`${this._t("editor_checkin_color")} (${CHECKIN_COLOR_IN})`, cfg.color, (v) => this._colorChanged("color", v), { key: "color" })}
+            ${colorRow(`${this._t("editor_checkin_color_off")} (${CHECKIN_COLOR_OFF})`, cfg.color_off, (v) => this._colorChanged("color_off", v), { key: "color_off" })}
             ${style === "swipe"
               ? nothing
               : html`<div class="hint">${this._t("editor_checkin_color_checkout_hint").replace("{color}", CHECKIN_COLOR_CHECKOUT)}</div>`}
-            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

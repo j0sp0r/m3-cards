@@ -1,4 +1,5 @@
 import { LitElement, html, nothing, type TemplateResult } from "lit";
+import { keepOthers } from "./shared/form-logic";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HaActionConfig,
@@ -357,12 +358,12 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
   private _listHead(title: string, index: number, length: number, move: (by: -1 | 1) => void): TemplateResult {
     return html`<div class="entry-head">
       <div class="entry-title">${title}</div>
-      <ha-icon-button .label=${this._t("editor_vehicle_move_up")} .disabled=${index === 0} @click=${() => move(-1)}
+      <button type="button" class="icon-btn" aria-label=${this._t("editor_vehicle_move_up")} ?disabled=${index === 0} @click=${() => move(-1)}
         ><ha-icon icon="mdi:arrow-up"></ha-icon
-      ></ha-icon-button>
-      <ha-icon-button .label=${this._t("editor_vehicle_move_down")} .disabled=${index === length - 1} @click=${() => move(1)}
+      ></button>
+      <button type="button" class="icon-btn" aria-label=${this._t("editor_vehicle_move_down")} ?disabled=${index === length - 1} @click=${() => move(1)}
         ><ha-icon icon="mdi:arrow-down"></ha-icon
-      ></ha-icon-button>
+      ></button>
     </div>`;
   }
 
@@ -422,15 +423,13 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
               this._setActions(next);
             }}
           ></m3-form>
-          <ha-button class="remove" @click=${() => this._setActions(list.filter((_, j) => j !== i))}
-            >${this._t("editor_vehicle_remove")}</ha-button
-          >
+          <button type="button" class="del-btn" @click=${() => this._setActions(list.filter((_, j) => j !== i))}
+            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_vehicle_remove")}</button>
         </div>`;
       })}
       <div class="chip-add">
-        <ha-button raised @click=${() => this._setActions([...list, { icon: "mdi:gesture-tap", tap_action: { action: "more-info" } }])}
-          >${this._t("editor_vehicle_add_action")}</ha-button
-        >
+        <button type="button" class="add-btn" @click=${() => this._setActions([...list, { icon: "mdi:gesture-tap", tap_action: { action: "more-info" } }])}
+          ><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_vehicle_add_action")}</button>
       </div>
     `);
   }
@@ -522,19 +521,17 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
                 });
               }
               const next = [...list];
-              next[i] = item;
+              next[i] = keepOthers(a, item, ["text", "icon", "severity", "when", "action"]);
               this._setAlerts(next);
             }}
           ></m3-form>
-          <ha-button class="remove" @click=${() => this._setAlerts(list.filter((_, j) => j !== i))}
-            >${this._t("editor_vehicle_remove")}</ha-button
-          >
+          <button type="button" class="del-btn" @click=${() => this._setAlerts(list.filter((_, j) => j !== i))}
+            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_vehicle_remove")}</button>
         </div>`;
       })}
       <div class="chip-add">
-        <ha-button raised @click=${() => this._setAlerts([...list, { when: { below: 20 }, text: "" }])}
-          >${this._t("editor_vehicle_add_alert")}</ha-button
-        >
+        <button type="button" class="add-btn" @click=${() => this._setAlerts([...list, { when: { below: 20 }, text: "" }])}
+          ><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_vehicle_add_alert")}</button>
       </div>
     `);
   }
@@ -726,10 +723,10 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
       <m3-panel .header=${this._t("editor_progress_colors")}>
         <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
         <div class="panel-content">
-          ${colorRow(this._t("editor_light_accent_color"), c.accent_color, (v) => color("accent_color", v))}
-          ${colorRow(this._t("editor_progress_text_color"), c.text_color, (v) => color("text_color", v))}
-          ${colorRow(this._t("editor_progress_secondary_text_color"), c.secondary_text_color, (v) => color("secondary_text_color", v))}
-          ${colorRow(this._t("editor_progress_card_background"), c.card_background, (v) => color("card_background", v))}
+          ${colorRow(this._t("editor_light_accent_color"), c.accent_color, (v) => color("accent_color", v), { key: "accent_color" })}
+          ${colorRow(this._t("editor_progress_text_color"), c.text_color, (v) => color("text_color", v), { key: "text_color" })}
+          ${colorRow(this._t("editor_progress_secondary_text_color"), c.secondary_text_color, (v) => color("secondary_text_color", v), { key: "secondary_text_color" })}
+          ${colorRow(this._t("editor_progress_card_background"), c.card_background, (v) => color("card_background", v), { key: "card_background" })}
           <m3-form
             .hass=${this.hass}
             .data=${{ animation: c.animation ?? "auto" }}

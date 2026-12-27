@@ -232,13 +232,13 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
               .computeLabel=${labelFor}
               @value-changed=${(ev: CustomEvent) => this._itemChanged(key, i, ev)}
             ></m3-form>
-            <button class="remove" aria-label=${this._t("editor_sb_remove")} @click=${() => this._remove(key, i)}>
-              <ha-icon icon="mdi:delete-outline"></ha-icon>
+            <button type="button" class="del-btn" @click=${() => this._remove(key, i)}>
+              <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_sb_remove")}
             </button>
           </div>
         `,
       )}
-      <button class="add" @click=${() => this._add(key)}>
+      <button type="button" class="add-btn" @click=${() => this._add(key)}>
         <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_sb_add")}
       </button>
     `;
@@ -448,15 +448,15 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
         <m3-panel .header=${this._t("editor_sb_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_sb_solar_color"), cfg.solar_color, (v) => this._colorChanged("solar_color", v))}
-            ${colorRow(this._t("editor_sb_battery_color"), cfg.battery_color, (v) => this._colorChanged("battery_color", v))}
-            ${colorRow(this._t("editor_sb_house_color"), cfg.house_color, (v) => this._colorChanged("house_color", v))}
+            ${colorRow(this._t("editor_sb_solar_color"), cfg.solar_color, (v) => this._colorChanged("solar_color", v), { key: "solar_color" })}
+            ${colorRow(this._t("editor_sb_battery_color"), cfg.battery_color, (v) => this._colorChanged("battery_color", v), { key: "battery_color" })}
+            ${colorRow(this._t("editor_sb_house_color"), cfg.house_color, (v) => this._colorChanged("house_color", v), { key: "house_color" })}
             ${opacityRow(this._t("editor_summary_flow_tint_opacity"), cfg.flow_tint_opacity, SOLAR_BATTERY_TILE_TINT, (v) =>
               this._patch({ flow_tint_opacity: v === SOLAR_BATTERY_TILE_TINT ? undefined : v }),
             )}
-            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

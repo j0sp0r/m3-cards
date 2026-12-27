@@ -617,7 +617,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
               .computeHelper=${this._computeHelper}
                     @value-changed=${(ev: CustomEvent) => this._overrideChanged(i, ev)}
                   ></m3-form>
-                  <button class="remove-btn" @click=${() => this._removeOverride(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeOverride(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -691,7 +691,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
             ${listRow(
               this._t("editor_battery_name_strip"),
               this._config.name_strip ?? DEFAULT_BATTERY_NAME_STRIP,
-              (v) => this._nameStripChanged(v),
+              (v) => this._nameStripChanged(v), "name_strip",
             )}
           </div>
         </m3-panel>
@@ -699,18 +699,18 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_battery_critical_color"), this._config.critical_color, (v) => this._colorChanged("critical_color", v))}
-            ${colorRow(this._t("editor_battery_low_color"), this._config.low_color, (v) => this._colorChanged("low_color", v))}
-            ${colorRow(this._t("editor_battery_medium_color"), this._config.medium_color, (v) => this._colorChanged("medium_color", v))}
-            ${colorRow(this._t("editor_battery_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v))}
-            ${colorRow(this._t("editor_battery_unavailable_color"), this._config.unavailable_color, (v) => this._colorChanged("unavailable_color", v))}
+            ${colorRow(this._t("editor_battery_critical_color"), this._config.critical_color, (v) => this._colorChanged("critical_color", v), { key: "critical_color" })}
+            ${colorRow(this._t("editor_battery_low_color"), this._config.low_color, (v) => this._colorChanged("low_color", v), { key: "low_color" })}
+            ${colorRow(this._t("editor_battery_medium_color"), this._config.medium_color, (v) => this._colorChanged("medium_color", v), { key: "medium_color" })}
+            ${colorRow(this._t("editor_battery_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}
+            ${colorRow(this._t("editor_battery_unavailable_color"), this._config.unavailable_color, (v) => this._colorChanged("unavailable_color", v), { key: "unavailable_color" })}
             ${this._config.show_charging
-              ? colorRow(this._t("editor_battery_charging_color"), this._config.charging_color, (v) => this._colorChanged("charging_color", v))
+              ? colorRow(this._t("editor_battery_charging_color"), this._config.charging_color, (v) => this._colorChanged("charging_color", v), { key: "charging_color" })
               : nothing}
             ${opacityRow(this._t("editor_battery_stage_tint_opacity"), this._config.stage_tint_opacity, 18, (v) => this._opacityChanged("stage_tint_opacity", v))}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

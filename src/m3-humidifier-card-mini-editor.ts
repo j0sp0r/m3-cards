@@ -166,7 +166,7 @@ export class M3HumidifierCardMiniEditor extends LitElement implements LovelaceCa
             ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => {
               const { accent_color: _old, ...rest } = this._config!;
               this._emit(v ? { ...rest, accent_color: v } : rest);
-            })}
+            }, { key: "accent_color" })}
             ${this._form(
               {
                 power_fill: cfg.power_fill ?? "tint",

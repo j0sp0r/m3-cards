@@ -4021,6 +4021,7 @@ const pl: CustomTranslations = {
   editor_usage_split_grid: "Każdy pobór z sieci w osobnym wierszu",
   tariff_yesterday: "Wczoraj",
   editor_tariff_collection_key: "Podążaj za wyborem daty (collection_key, np. energy)",
+  editor_presence_zone_name: "Nazwa strefy",
   editor_presence_zone_example: "Praca",
   media_muted: "Wyciszono",
   media_players_title: "Odtwarzaj na",

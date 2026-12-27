@@ -149,6 +149,7 @@ export function renderGroupCardsListEditor(params: GroupCardsListEditorParams): 
                 <div class="hint warn">${noVisualEditorLabel}</div>
                 <textarea
                   class="json-editor"
+                  aria-label="JSON"
                   .value=${JSON.stringify(card, null, 2)}
                   @change=${(ev: Event) => {
                     try {
@@ -161,20 +162,20 @@ export function renderGroupCardsListEditor(params: GroupCardsListEditorParams): 
                 ></textarea>
               `}
           <div class="group-row-actions">
-            <ha-icon-button .disabled=${index === 0} .label=${moveUpLabel} @click=${() => move(index, -1)}>
+            <button type="button" class="icon-btn" ?disabled=${index === 0} aria-label=${moveUpLabel} @click=${() => move(index, -1)}>
               <ha-icon icon="mdi:arrow-up"></ha-icon>
-            </ha-icon-button>
-            <ha-icon-button
-              .disabled=${index === cards.length - 1}
-              .label=${moveDownLabel}
+            </button>
+            <button type="button" class="icon-btn"
+              ?disabled=${index === cards.length - 1}
+              aria-label=${moveDownLabel}
               @click=${() => move(index, 1)}
             >
               <ha-icon icon="mdi:arrow-down"></ha-icon>
-            </ha-icon-button>
-            <ha-icon-button .label=${duplicateLabel} @click=${() => duplicate(index)}>
+            </button>
+            <button type="button" class="icon-btn" aria-label=${duplicateLabel} @click=${() => duplicate(index)}>
               <ha-icon icon="mdi:content-copy"></ha-icon>
-            </ha-icon-button>
-            <ha-button class="remove" @click=${() => remove(index)}>${removeLabel}</ha-button>
+            </button>
+            <button type="button" class="del-btn" @click=${() => remove(index)}><ha-icon icon="mdi:trash-can-outline"></ha-icon>${removeLabel}</button>
           </div>
         </div>
       </m3-panel>
@@ -220,7 +221,7 @@ export function renderGroupCardsListEditor(params: GroupCardsListEditorParams): 
         : repeat(cards, cardKey, renderRow)}
       ${showPicker
         ? renderPicker()
-        : html`<ha-button raised @click=${() => onShowPickerChange(true)}>${addLabel}</ha-button>`}
+        : html`<button type="button" class="add-btn" @click=${() => onShowPickerChange(true)}><ha-icon icon="mdi:plus"></ha-icon>${addLabel}</button>`}
     </div>
   `;
 }

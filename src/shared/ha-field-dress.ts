@@ -22,15 +22,15 @@ const OPTIONS = `
 `;
 
 const FIELD = `
-  .field { background: transparent !important; border-radius: var(--m3e-row-radius, 8px) !important; min-height: 64px; padding-inline-end: 16px !important; }
+  .field { background: transparent !important; border-radius: var(--m3e-row-radius, 8px) !important; min-height: calc(64px + var(--m3e-more, 0px)); padding-inline-end: 16px !important; }
   .field::after { display: none !important; }
   .field:focus-within { outline: 2px solid var(--primary-color); outline-offset: -2px; }
   .arrow { width: 26px !important; height: 26px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent); --mdc-icon-size: 18px !important; }
   .clear { margin: 0 !important; }
-  ha-combo-box-item { --ha-combo-box-item-min-height: 64px !important; --ha-combo-box-item-two-line-min-height: 64px !important; --ha-combo-box-item-padding-inline-start: var(--m3e-row-start, 12px) !important; --ha-combo-box-item-gap: 12px !important; }
+  ha-combo-box-item { --ha-combo-box-item-min-height: calc(64px + var(--m3e-more, 0px)) !important; --ha-combo-box-item-two-line-min-height: calc(64px + var(--m3e-more, 0px)) !important; --ha-combo-box-item-padding-inline-start: var(--m3e-row-start, 12px) !important; --ha-combo-box-item-gap: 12px !important; }
   ha-combo-box-item > [slot="start"]:not(slot) { flex: none; width: 44px; height: 44px; box-sizing: border-box; margin: 0 !important; border-radius: 16px; display: grid; place-items: center; background-color: color-mix(in srgb, var(--primary-color) 20%, transparent); color: var(--primary-color) !important; --mdc-icon-size: 22px; }
   ha-combo-box-item > [slot="overline"], ha-combo-box-item > [slot="supporting-text"], .placeholder { display: none !important; }
-  ha-combo-box-item > [slot="headline"] { display: block; padding-top: 20px; font-size: 12px; line-height: 1.35; color: var(--secondary-text-color); overflow: hidden; text-overflow: ellipsis; }
+  ha-combo-box-item > [slot="headline"] { display: block; padding-top: calc(20px + var(--m3e-more, 0px)); font-size: 12px; line-height: 1.35; color: var(--secondary-text-color); overflow: hidden; text-overflow: ellipsis; }
 `;
 
 /** A field below the first one, such as the path of "navigate": it brings its own title. */
@@ -39,6 +39,13 @@ const SUB_FIELD = `
   .field:has(ha-combo-box-item > [slot="start"]:not(slot))::before { inset-inline-start: 72px; }
   .field:has(.placeholder)::before { display: none; }
   ha-combo-box-item > .placeholder[slot="headline"] { display: block !important; padding-top: 0; font-size: 15px; font-weight: 500; color: var(--primary-text-color); }
+`;
+
+/** One entity of several: the entity is the title, where it stands the line below. */
+const SEVERAL_FIELD = `
+  .field:not(:has(.placeholder))::before { display: none; }
+  ha-combo-box-item > [slot="headline"]:not(.placeholder) { padding-top: 0; font-size: 15px; font-weight: 500; color: var(--primary-text-color); }
+  ha-combo-box-item > [slot="supporting-text"] { display: block !important; font-size: 12px; color: var(--secondary-text-color); }
 `;
 
 /** What each of HA's elements gets, by its name. */
@@ -150,7 +157,10 @@ function dress(root: ShadowRoot, selector: HTMLElement, several = false): void {
       continue;
     }
     if (css) adopt(el.shadowRoot, sheet(css));
-    if (name === "ha-picker-field") dressField(el, !several && el === first(selector));
+    if (name === "ha-picker-field") {
+      dressField(el, !several && el === first(selector));
+      if (several) adopt(el.shadowRoot, sheet(SEVERAL_FIELD));
+    }
     if (!isLeaf(name)) dress(el.shadowRoot, selector, several);
   }
 }

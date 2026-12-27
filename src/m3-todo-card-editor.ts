@@ -304,7 +304,7 @@ export class M3TodoCardEditor extends LitElement implements LovelaceCardEditor {
             ></m3-form>
             ${this._config.quick_add_mode === "fixed"
               ? listRow(this._t("editor_todo_quick_add"), this._config.quick_add ?? [], (v) =>
-                  this._emit({ ...this._config!, quick_add: v }),
+                  this._emit({ ...this._config!, quick_add: v }), "quick_add",
                 )
               : nothing}
             ${this._config.quick_add_mode === "supplies"
@@ -329,10 +329,10 @@ export class M3TodoCardEditor extends LitElement implements LovelaceCardEditor {
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v))}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_todo_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

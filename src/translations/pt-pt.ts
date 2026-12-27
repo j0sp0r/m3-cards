@@ -3994,6 +3994,7 @@ const ptPt: CustomTranslations = {
   editor_usage_daily_fee: "Encargo fixo por dia (linha própria na tabela)",
   tariff_yesterday: "Ontem",
   editor_tariff_collection_key: "Seguir uma seleção de datas (collection_key, por ex. energy)",
+  editor_presence_zone_name: "Nome da zona",
   editor_presence_zone_example: "Trabalho",
   media_muted: "Sem som",
   media_players_title: "Reproduzir em",

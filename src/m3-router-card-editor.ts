@@ -457,6 +457,7 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
           <div class="panel-content">
             <textarea
               class="map-input"
+              aria-label=${this._t("editor_router_value_map")}
               rows="4"
               .value=${this._valueMapText()}
               placeholder=${this._t("editor_value_map_placeholder")}
@@ -469,14 +470,14 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v))}
-            ${colorRow(this._t("editor_router_download_color"), cfg.download_color, (v) => this._colorChanged("download_color", v))}
-            ${colorRow(this._t("editor_router_upload_color"), cfg.upload_color, (v) => this._colorChanged("upload_color", v))}
-            ${colorRow(this._t("editor_router_online_color"), cfg.online_color, (v) => this._colorChanged("online_color", v))}
-            ${colorRow(this._t("editor_router_offline_color"), cfg.offline_color, (v) => this._colorChanged("offline_color", v))}
-            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_router_download_color"), cfg.download_color, (v) => this._colorChanged("download_color", v), { key: "download_color" })}
+            ${colorRow(this._t("editor_router_upload_color"), cfg.upload_color, (v) => this._colorChanged("upload_color", v), { key: "upload_color" })}
+            ${colorRow(this._t("editor_router_online_color"), cfg.online_color, (v) => this._colorChanged("online_color", v), { key: "online_color" })}
+            ${colorRow(this._t("editor_router_offline_color"), cfg.offline_color, (v) => this._colorChanged("offline_color", v), { key: "offline_color" })}
+            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

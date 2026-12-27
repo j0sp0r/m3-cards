@@ -768,9 +768,9 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                     <!-- Arrows in the header so reordering does not mean
                          opening and closing every panel on the way. -->
                     <div slot="icons" class="reorder">
-                      <ha-icon-button
-                        .label=${this._t("editor_room_move_up")}
-                        .disabled=${index === 0}
+                      <button type="button" class="icon-btn"
+                        aria-label=${this._t("editor_room_move_up")}
+                        ?disabled=${index === 0}
                         @click=${(e: Event) => {
                           e.stopPropagation();
                           e.preventDefault();
@@ -778,10 +778,10 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                         }}
                       >
                         <ha-icon icon="mdi:arrow-up"></ha-icon>
-                      </ha-icon-button>
-                      <ha-icon-button
-                        .label=${this._t("editor_room_move_down")}
-                        .disabled=${index === this._cards.length - 1}
+                      </button>
+                      <button type="button" class="icon-btn"
+                        aria-label=${this._t("editor_room_move_down")}
+                        ?disabled=${index === this._cards.length - 1}
                         @click=${(e: Event) => {
                           e.stopPropagation();
                           e.preventDefault();
@@ -789,7 +789,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                         }}
                       >
                         <ha-icon icon="mdi:arrow-down"></ha-icon>
-                      </ha-icon-button>
+                      </button>
                     </div>
                     <div class="panel-content">
                       ${this._nestedEditor(card, index) ??
@@ -921,16 +921,13 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                           </div>
                         </m3-panel>`;
                       })()}
-                      <ha-button
-                        class="remove"
-                        @click=${() => {
+                      <button type="button" class="del-btn" @click=${() => {
                           this._cardEditors.clear();
                           this._editorPending.clear();
                           this._visibleModes.clear();
                           this._setCards(this._cards.filter((_, i) => i !== index));
                         }}
-                        >${this._t("editor_room_remove_card")}</ha-button
-                      >
+                        ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_room_remove_card")}</button>
                     </div>
                   </m3-panel>
                 `,
@@ -1016,21 +1013,22 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                       >${this._override(domain)?.name ?? this._categoryName(domain)}</span
                     >
                     <span class="cat-count">${count}</span>
-                    <ha-icon-button
-                      .disabled=${index === 0}
-                      .label=${this._t("editor_room_move_up")}
+                    <button type="button" class="icon-btn"
+                      ?disabled=${index === 0}
+                      aria-label=${this._t("editor_room_move_up")}
                       @click=${() => this._move(domain, -1)}
                     >
                       <ha-icon icon="mdi:arrow-up"></ha-icon>
-                    </ha-icon-button>
-                    <ha-icon-button
-                      .disabled=${index === detected.length - 1}
-                      .label=${this._t("editor_room_move_down")}
+                    </button>
+                    <button type="button" class="icon-btn"
+                      ?disabled=${index === detected.length - 1}
+                      aria-label=${this._t("editor_room_move_down")}
                       @click=${() => this._move(domain, 1)}
                     >
                       <ha-icon icon="mdi:arrow-down"></ha-icon>
-                    </ha-icon-button>
+                    </button>
                     <m3-switch
+                      .label=${this._override(domain)?.name ?? this._categoryName(domain)}
                       .checked=${!hidden.has(domain) && !this._override(domain)?.hidden}
                       @change=${(e: Event) =>
                         this._toggleVisible(domain, (e.target as HTMLInputElement).checked)}
@@ -1101,10 +1099,10 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                     @value-changed=${(ev: CustomEvent) => this._categoryValueChanged(domain, ev)}
                   ></m3-form>
                   ${colorRow(this._t("editor_mode_color"), this._override(domain)?.color, (v) =>
-                    this._patchCategory(domain, { color: v }),
+                    this._patchCategory(domain, { color: v }), { key: "color" },
                   )}
                   ${colorRow(this._t("editor_room_active_color"), this._override(domain)?.active_color, (v) =>
-                    this._patchCategory(domain, { active_color: v }),
+                    this._patchCategory(domain, { active_color: v }), { key: "active_color" },
                   )}
                   <div class="hint">${this._t("editor_room_entities")}</div>
                   ${this._entitiesOf(domain).map(
@@ -1112,6 +1110,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                       <div class="ent">
                         <span class="ent-name" title=${id}>${this._entityName(id)}</span>
                         <m3-switch
+                          .label=${this._entityName(id)}
                           .checked=${!this._isExcluded(id)}
                           @change=${(e: Event) =>
                             this._setExcluded(id, !(e.target as HTMLInputElement).checked)}
@@ -1144,7 +1143,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               if (values.length) next.extra_domains = values;
               else delete next.extra_domains;
               this._emit(next);
-            })}
+            }, "extra_domains")}
           </div>
         </m3-panel>`}
 
@@ -1306,18 +1305,18 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_clock_accent_color"), cfg.accent_color, (v) =>
-              this._colorChanged("accent_color", v),
+              this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>
-              this._colorChanged("text_color", v),
+              this._colorChanged("text_color", v), { key: "text_color" },
             )}
             ${colorRow(
               this._t("editor_progress_secondary_text_color"),
               cfg.secondary_text_color,
-              (v) => this._colorChanged("secondary_text_color", v),
+              (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },
             )}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) =>
-              this._colorChanged("card_background", v),
+              this._colorChanged("card_background", v), { key: "card_background" },
             )}
           </div>
         </m3-panel>

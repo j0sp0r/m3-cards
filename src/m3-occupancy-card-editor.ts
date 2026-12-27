@@ -412,7 +412,7 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
                           @value-changed=${(ev: CustomEvent) => this._sensorChanged(index, ev)}
                         ></m3-form>
                         <button
-                          class="remove-btn"
+                          class="remove-btn" aria-label=${this._t("editor_sb_remove")}
                           @click=${() => this._removeSensor(index)}
                         >
                           <ha-icon icon="mdi:close"></ha-icon>
@@ -442,7 +442,7 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
             ${listRow(
               this._t("editor_occupancy_name_strip"),
               this._config.name_strip ?? DEFAULT_OCCUPANCY_NAME_STRIP,
-              (v) => this._emit({ ...this._config!, name_strip: v }),
+              (v) => this._emit({ ...this._config!, name_strip: v }), "name_strip",
             )}
           </div>
         </m3-panel>
@@ -483,10 +483,10 @@ export class M3OccupancyCardEditor extends LitElement implements LovelaceCardEdi
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v))}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_todo_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

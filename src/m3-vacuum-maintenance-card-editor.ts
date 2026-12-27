@@ -622,15 +622,15 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
                     ${this._counterError
                       ? html`<div class="hint error">${this._counterError}</div>`
                       : nothing}
-                    <button class="remove-btn" @click=${() => this._removeReminder(index)}>
-                      ${this._t("editor_appliance_remove")}
+                    <button type="button" class="del-btn" @click=${() => this._removeReminder(index)}>
+                      <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_appliance_remove")}
                     </button>
                   </div>
                 </m3-panel>
               `,
             )}
             <button class="add-btn" @click=${() => this._addReminder()}>
-              <ha-icon icon="mdi:plus"></ha-icon>
+              <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_sb_add")}
             </button>
           </div>
         </m3-panel>
@@ -665,13 +665,13 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_search_accent_color"), cfg.accent_color, (v) =>
-              this._colorChanged("accent_color", v),
+              this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>
-              this._colorChanged("text_color", v),
+              this._colorChanged("text_color", v), { key: "text_color" },
             )}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) =>
-              this._colorChanged("card_background", v),
+              this._colorChanged("card_background", v), { key: "card_background" },
             )}
           </div>
         </m3-panel>

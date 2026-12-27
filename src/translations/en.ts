@@ -1314,6 +1314,7 @@ const en = {
   editor_presence_home_color: "Home",
   editor_presence_not_home_color: "Away",
   editor_presence_zone_color: "Zone (default)",
+  editor_presence_zone_name: "Zone name",
   editor_presence_zone_example: "Work",
   editor_presence_unknown_color: "Unknown",
   media_off: "Off",

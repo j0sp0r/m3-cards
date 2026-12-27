@@ -157,7 +157,7 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
     const rangeOptions = MULTI_GRAPH_RANGES.map((r) => ({ value: r, label: this._t(`multigraph_range_${r}` as TranslationKey) }));
     const { ranges } = resolveRanges(this._config?.ranges, DEFAULT_HISTORY_RANGES);
     return [
-      { name: "ranges", selector: { select: { multiple: true, mode: "list", options: rangeOptions } } },
+      { name: "ranges", selector: { select: { multiple: true, ordered: true, mode: "list", options: rangeOptions } } },
       { name: "default_range", selector: { select: { mode: "dropdown", options: rangeOptions.filter((o) => ranges.includes(o.value)) } } },
       {
         name: "layout",
@@ -316,7 +316,7 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </div>
         ${this._needsRules(entry) ? html`<ha-alert alert-type="info">${this._t("editor_history_number_hint")}</ha-alert>` : nothing}
-        ${colorRow(this._t("editor_multigraph_color"), entry.color, (v) => this._patchEntry(index, { color: v || undefined }))}
+        ${colorRow(this._t("editor_multigraph_color"), entry.color, (v) => this._patchEntry(index, { color: v || undefined }), { key: "color" })}
         <m3-panel .header=${this._t("editor_value_colors")}>
           <div class="panel-content">${this._renderRules(entry.states ?? [], (states) => this._patchEntry(index, { states }))}</div>
         </m3-panel>
@@ -380,12 +380,12 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(`${this._t("editor_multigraph_accent")} (primary)`, cfg.accent_color, (v) => this._colorChanged("accent_color", v))}
-            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v))}
+            ${colorRow(`${this._t("editor_multigraph_accent")} (primary)`, cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) =>
-              this._colorChanged("secondary_text_color", v),
+              this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },
             )}
-            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

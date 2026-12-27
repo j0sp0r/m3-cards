@@ -602,6 +602,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
         selector: {
           select: {
             multiple: true,
+            ordered: true,
             mode: "list",
             options: [
               { value: "progress", label: this._t("editor_appliance_block_progress") },
@@ -777,11 +778,11 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                   this._t("editor_appliance_select_options"),
                   ((entry as ApplianceSelectConfig).options ?? []) as string[],
                   (values) =>
-                    this._patchEntry(field, index, { options: values.length ? values : undefined }),
+                    this._patchEntry(field, index, { options: values.length ? values : undefined }), "options",
                 )
               : nothing}
             ${colorRow(this._t("editor_mode_color"), entry.color, (v) =>
-              this._patchEntry(field, index, { color: v }),
+              this._patchEntry(field, index, { color: v }), { key: "color" },
             )}
             ${field === "chips"
               ? html`
@@ -799,13 +800,12 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                   </m3-panel>
                 `
               : nothing}
-            <ha-button class="remove" @click=${() => this._removeEntry(field, index)}
-              >${this._t("editor_appliance_remove")}</ha-button
-            >
+            <button type="button" class="del-btn" @click=${() => this._removeEntry(field, index)}
+              ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_appliance_remove")}</button>
           </div>
         `;
       })}
-      <ha-button raised @click=${() => this._addEntry(field)}>${this._t(addLabel)}</ha-button>
+      <button type="button" class="add-btn" @click=${() => this._addEntry(field)}><ha-icon icon="mdi:plus"></ha-icon>${this._t(addLabel)}</button>
     `;
   }
 
@@ -890,7 +890,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               this._emit({
                 ...cfg,
                 progress: pruned({ ...(cfg.progress ?? {}), color: v }),
-              }),
+              }), { key: "progress" },
             )}
           </div>
         </m3-panel>
@@ -1042,18 +1042,18 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                 ></m3-form>`
               : nothing}
             ${colorRow(this._t("editor_clock_accent_color"), cfg.accent_color, (v) =>
-              this._colorChanged("accent_color", v),
+              this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>
-              this._colorChanged("text_color", v),
+              this._colorChanged("text_color", v), { key: "text_color" },
             )}
             ${colorRow(
               this._t("editor_progress_secondary_text_color"),
               cfg.secondary_text_color,
-              (v) => this._colorChanged("secondary_text_color", v),
+              (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },
             )}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) =>
-              this._colorChanged("card_background", v),
+              this._colorChanged("card_background", v), { key: "card_background" },
             )}
           </div>
         </m3-panel>

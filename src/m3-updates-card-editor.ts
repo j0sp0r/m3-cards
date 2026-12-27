@@ -562,7 +562,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
                     <span class="order-index">${i + 1}</span>
                     <span class="order-name">${this._groupLabel(g)}</span>
                     <button
-                      class="order-btn"
+                      class="order-btn" aria-label=${this._t("editor_nav_move_up")}
                       ?disabled=${i === 0}
                       title=${this._t("editor_updates_priority_up")}
                       @click=${() => this._moveGroup(i, -1)}
@@ -570,7 +570,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
                       <ha-icon icon="mdi:chevron-up"></ha-icon>
                     </button>
                     <button
-                      class="order-btn"
+                      class="order-btn" aria-label=${this._t("editor_nav_move_down")}
                       ?disabled=${i === order.length - 1}
                       title=${this._t("editor_updates_priority_down")}
                       @click=${() => this._moveGroup(i, 1)}
@@ -651,16 +651,16 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_updates_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v))}
-            ${colorRow(this._t("editor_updates_update_color"), this._config.update_color, (v) => this._colorChanged("update_color", v))}
-            ${colorRow(this._t("editor_updates_addon_color"), this._config.addon_color, (v) => this._colorChanged("addon_color", v))}
-            ${colorRow(this._t("editor_updates_hacs_color"), this._config.hacs_color, (v) => this._colorChanged("hacs_color", v))}
-            ${colorRow(this._t("editor_updates_firmware_color"), this._config.firmware_color, (v) => this._colorChanged("firmware_color", v))}
-            ${colorRow(this._t("editor_updates_remote_color"), this._config.remote_color, (v) => this._colorChanged("remote_color", v))}
+            ${colorRow(this._t("editor_updates_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}
+            ${colorRow(this._t("editor_updates_update_color"), this._config.update_color, (v) => this._colorChanged("update_color", v), { key: "update_color" })}
+            ${colorRow(this._t("editor_updates_addon_color"), this._config.addon_color, (v) => this._colorChanged("addon_color", v), { key: "addon_color" })}
+            ${colorRow(this._t("editor_updates_hacs_color"), this._config.hacs_color, (v) => this._colorChanged("hacs_color", v), { key: "hacs_color" })}
+            ${colorRow(this._t("editor_updates_firmware_color"), this._config.firmware_color, (v) => this._colorChanged("firmware_color", v), { key: "firmware_color" })}
+            ${colorRow(this._t("editor_updates_remote_color"), this._config.remote_color, (v) => this._colorChanged("remote_color", v), { key: "remote_color" })}
             ${opacityRow(this._t("editor_updates_accent_opacity"), this._config.accent_opacity, 14, (v) => this._opacityChanged(v))}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

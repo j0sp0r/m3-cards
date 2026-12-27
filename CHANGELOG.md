@@ -34,6 +34,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   buttons instead of a menu. Home Assistant's own pickers for entities, icons and
   actions stay and are drawn to match, with their lists, menus and extra fields.
   In the button card a value set back to its default leaves the YAML.
+  Entries of a list keep keys their editor does not know (tariff, vehicle,
+  waste, humidifier, aquarium).
 - **`expand_mode: sheet` for every card that folds** (#179): the card stays folded
   and its chevron opens it in the bottom sheet, so no other card moves. In the
   editor under "Opens", once the card is collapsible.

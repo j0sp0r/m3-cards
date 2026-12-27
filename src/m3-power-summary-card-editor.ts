@@ -277,6 +277,7 @@ export class M3PowerSummaryCardEditor extends LitElement implements LovelaceCard
             <div class="hint">${this._t("editor_summary_metrics_helper")}</div>
             <textarea
               class="metrics-textarea"
+              aria-label=${this._t("editor_summary_metrics_helper")}
               rows="4"
               .value=${metricsText}
               @change=${(e: Event) => this._metricsChanged((e.target as HTMLTextAreaElement).value)}
@@ -300,24 +301,24 @@ export class M3PowerSummaryCardEditor extends LitElement implements LovelaceCard
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_summary_export_color"), this._config.export_color, (v) => this._colorChanged("export_color", v))}
-            ${colorRow(this._t("editor_summary_import_color"), this._config.import_color, (v) => this._colorChanged("import_color", v))}
-            ${colorRow(this._t("editor_summary_producer_color"), this._config.producer_color, (v) => this._colorChanged("producer_color", v))}
+            ${colorRow(this._t("editor_summary_export_color"), this._config.export_color, (v) => this._colorChanged("export_color", v), { key: "export_color" })}
+            ${colorRow(this._t("editor_summary_import_color"), this._config.import_color, (v) => this._colorChanged("import_color", v), { key: "import_color" })}
+            ${colorRow(this._t("editor_summary_producer_color"), this._config.producer_color, (v) => this._colorChanged("producer_color", v), { key: "producer_color" })}
             ${opacityRow(this._t("editor_summary_flow_tint_opacity"), this._config.flow_tint_opacity, 18, (v) => this._opacityChanged("flow_tint_opacity", v))}
             ${colorRow(
               this._t("editor_summary_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
-              {
+              { key: "accent_color",
                 label: this._t("editor_opacity"),
                 value: this._config.accent_opacity,
                 defaultValue: 18,
                 onChange: (v) => this._opacityChanged("accent_opacity", v),
               },
             )}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

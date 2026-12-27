@@ -245,20 +245,20 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
       move(index, index + delta);
     };
     return html`
-      <ha-icon-button
-        .label=${this._t("editor_nav_move_up")}
-        .disabled=${index === 0}
+      <button type="button" class="icon-btn"
+        aria-label=${this._t("editor_nav_move_up")}
+        ?disabled=${index === 0}
         @click=${step(-1)}
       >
         <ha-icon icon="mdi:arrow-up"></ha-icon>
-      </ha-icon-button>
-      <ha-icon-button
-        .label=${this._t("editor_nav_move_down")}
-        .disabled=${index === length - 1}
+      </button>
+      <button type="button" class="icon-btn"
+        aria-label=${this._t("editor_nav_move_down")}
+        ?disabled=${index === length - 1}
         @click=${step(1)}
       >
         <ha-icon icon="mdi:arrow-down"></ha-icon>
-      </ha-icon-button>
+      </button>
     `;
   }
 
@@ -1337,7 +1337,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           ></m3-form>
           <div class="hint">${this._t("editor_nav_item_path_hint")}</div>
           ${colorRow(this._t("editor_mode_color"), item.color, (v) =>
-            this._colorChanged(index, v),
+            this._colorChanged(index, v), { key: "color" },
           )}
 
           <div class="block">
@@ -1389,17 +1389,13 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                     @value-changed=${(ev: CustomEvent) =>
                       this._submenuEntryChanged(index, entryIndex, ev)}
                   ></m3-form>
-                  <ha-button
-                    class="remove"
-                    @click=${() => this._removeSubmenuEntry(index, entryIndex)}
-                    >${this._t("editor_nav_remove_submenu")}</ha-button
-                  >
+                  <button type="button" class="del-btn" @click=${() => this._removeSubmenuEntry(index, entryIndex)}
+                    ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_nav_remove_submenu")}</button>
                 </div>
               `,
             )}
-            <ha-button @click=${() => this._addSubmenuEntry(index)}
-              >${this._t("editor_nav_add_submenu")}</ha-button
-            >
+            <button type="button" class="add-btn" @click=${() => this._addSubmenuEntry(index)}
+              ><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_nav_add_submenu")}</button>
           </div>
 
           <m3-panel .header=${this._t("editor_nav_advanced")}>
@@ -1441,9 +1437,8 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
             </div>
           </m3-panel>
 
-          <ha-button class="remove" @click=${() => this._removeItem(index)}
-            >${this._t("editor_nav_remove_item")}</ha-button
-          >
+          <button type="button" class="del-btn" @click=${() => this._removeItem(index)}
+            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_nav_remove_item")}</button>
         </div>
       </m3-panel>
     `;
@@ -1560,12 +1555,8 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
             ${this._items.length
               ? this._items.map((item, index) => this._renderItem(item, index))
               : html`<div class="hint">${this._t("editor_nav_items_empty")}</div>`}
-            <ha-button raised @click=${this._addItem}
-              >${this._t("editor_nav_add_item")}</ha-button
-            >
-            <ha-button @click=${this._importViews}
-              >${this._t("editor_nav_import_views")}</ha-button
-            >
+            <button type="button" class="add-btn" @click=${this._addItem}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_nav_add_item")}</button>
+            <button type="button" class="add-btn" @click=${this._importViews}><ha-icon icon="mdi:import"></ha-icon>${this._t("editor_nav_import_views")}</button>
             <div class="hint">${this._t("editor_nav_import_hint")}</div>
 
             ${this._bubbleFits
@@ -1648,20 +1639,15 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                           @value-changed=${(ev: CustomEvent) =>
                             this._actionMenuChanged(index, ev)}
                         ></m3-form>
-                        <ha-button
-                          class="remove"
-                          @click=${() =>
-                            this._setActionMenu(
+                        <button type="button" class="del-btn" @click=${() => this._setActionMenu(
                               this._actionMenu.filter((_, i) => i !== index),
                             )}
-                          >${this._t("editor_nav_remove_item")}</ha-button
-                        >
+                          ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_nav_remove_item")}</button>
                       </div>
                     `,
                   )}
-                  <ha-button @click=${() => this._setActionMenu([...this._actionMenu, {}])}
-                    >${this._t("editor_nav_add_action_menu_entry")}</ha-button
-                  >
+                  <button type="button" class="add-btn" @click=${() => this._setActionMenu([...this._actionMenu, {}])}
+                    ><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_nav_add_action_menu_entry")}</button>
                 </div>`
                   : nothing}
               </div>
@@ -1745,24 +1731,16 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                             @value-changed=${(ev: CustomEvent) =>
                               this._sheetItemChanged(index, ev)}
                           ></m3-form>
-                          <ha-button
-                            class="remove"
-                            @click=${() =>
-                              this._setSheetItems(
+                          <button type="button" class="del-btn" @click=${() => this._setSheetItems(
                                 this._sheetItems.filter((_, i) => i !== index),
                               )}
-                            >${this._t("editor_nav_remove_item")}</ha-button
-                          >
+                            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_nav_remove_item")}</button>
                         </div>
                       `,
                     )}
-                    <ha-button
-                      @click=${() => this._setSheetItems([...this._sheetItems, {}])}
-                      >${this._t("editor_nav_add_sheet_item")}</ha-button
-                    >
-                    <ha-button @click=${this._importSubmenus}
-                      >${this._t("editor_nav_import_submenus")}</ha-button
-                    >
+                    <button type="button" class="add-btn" @click=${() => this._setSheetItems([...this._sheetItems, {}])}
+                      ><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_nav_add_sheet_item")}</button>
+                    <button type="button" class="add-btn" @click=${this._importSubmenus}><ha-icon icon="mdi:import"></ha-icon>${this._t("editor_nav_import_submenus")}</button>
                     <div class="hint">${this._t("editor_nav_import_submenus_hint")}</div>
                   </div>
 
@@ -1802,7 +1780,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
             ${colorRow(this._t("editor_mode_color"), cfg.accent_color, (v) =>
               this._emit(
                 this._clean({ ...cfg, accent_color: v }) as unknown as M3NavCardConfig,
-              ),
+              ), { key: "accent_color" },
             )}
 
 

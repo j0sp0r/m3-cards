@@ -1275,6 +1275,7 @@ const zh: Record<TranslationKey, string> = {
   editor_presence_home_color: "在家",
   editor_presence_not_home_color: "离家",
   editor_presence_zone_color: "区域（默认）",
+  editor_presence_zone_name: "区域名称",
   editor_presence_zone_example: "工作",
   editor_presence_unknown_color: "未知",
   media_off: "关闭",

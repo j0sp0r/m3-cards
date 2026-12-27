@@ -3899,6 +3899,7 @@ const nlBe: CustomTranslations = {
   tariff_yesterday: "Gisteren",
   editor_tariff_collection_key: "Een datumkeuze volgen (collection_key, bv. energy)",
   editor_presence_home_zone: "Zone die als thuis telt (bv. een tweede huis)",
+  editor_presence_zone_name: "Naam van de zone",
   editor_presence_zone_example: "Werk",
   media_muted: "Gedempt",
   media_players_title: "Afspelen op",

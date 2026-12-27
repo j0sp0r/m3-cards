@@ -122,16 +122,14 @@ export function renderStateRulesEditor(p: StateRulesEditorParams): TemplateResul
             const { color: _drop, ...rest } = next[index];
             next[index] = v ? { ...rest, color: v } : (rest as StatusRule);
             onChange(next);
-          })}
-          <ha-button class="remove" @click=${() => onChange(rules.filter((_, i) => i !== index))}
-            >${t("editor_appliance_remove")}</ha-button
-          >
+          }, { key: "color" })}
+          <button type="button" class="del-btn" @click=${() => onChange(rules.filter((_, i) => i !== index))}
+            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${t("editor_appliance_remove")}</button>
         </div>
       `;
     })}
-    <ha-button raised @click=${() => onChange([...rules, { value: "" }])}
-      >${t("editor_status_add_rule")}</ha-button
-    >
+    <button type="button" class="add-btn" @click=${() => onChange([...rules, { value: "" }])}
+      ><ha-icon icon="mdi:plus"></ha-icon>${t("editor_status_add_rule")}</button>
   `;
 }
 

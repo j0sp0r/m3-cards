@@ -158,13 +158,13 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
               @value-changed=${this._valueChanged}
             ></m3-form>
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) =>
-              this._colorChanged("card_background", v),
+              this._colorChanged("card_background", v), { key: "card_background" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) =>
-              this._colorChanged("text_color", v),
+              this._colorChanged("text_color", v), { key: "text_color" },
             )}
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) =>
-              this._colorChanged("secondary_text_color", v),
+              this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },
             )}
           </div>
         </m3-panel>

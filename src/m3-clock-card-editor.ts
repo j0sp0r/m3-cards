@@ -513,13 +513,13 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
           <div class="panel-content">
             ${colorRow(
               this._t("editor_clock_accent_color"),
-              cfg.accent_color ?? DEFAULT_CLOCK_ACCENT,
-              (v: string) => this._colorChanged("accent_color", v),
+              cfg.accent_color,
+              (v: string) => this._colorChanged("accent_color", v), { key: "accent_color", css: DEFAULT_CLOCK_ACCENT },
             )}
             ${colorRow(
               this._t("editor_clock_secondary_color"),
-              cfg.secondary_color ?? DEFAULT_CLOCK_SECONDARY,
-              (v: string) => this._colorChanged("secondary_color", v),
+              cfg.secondary_color,
+              (v: string) => this._colorChanged("secondary_color", v), { key: "secondary_color", css: DEFAULT_CLOCK_SECONDARY },
             )}
             <p class="hint">${this._t("editor_clock_zones_hint")}</p>
           </div>

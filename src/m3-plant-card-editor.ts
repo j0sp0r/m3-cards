@@ -559,13 +559,13 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
         <m3-panel .header=${this._t("editor_sb_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_plant_ok_color"), c.ok_color, (v) => this._colorChanged("ok_color", v))}
-            ${colorRow(this._t("editor_plant_dry_color"), c.dry_color, (v) => this._colorChanged("dry_color", v))}
-            ${colorRow(this._t("editor_plant_overdue_color"), c.overdue_color, (v) => this._colorChanged("overdue_color", v))}
-            ${colorRow(this._t("editor_plant_wet_color"), c.wet_color, (v) => this._colorChanged("wet_color", v))}
-            ${colorRow(this._t("editor_progress_text_color"), c.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), c.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), c.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_plant_ok_color"), c.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}
+            ${colorRow(this._t("editor_plant_dry_color"), c.dry_color, (v) => this._colorChanged("dry_color", v), { key: "dry_color" })}
+            ${colorRow(this._t("editor_plant_overdue_color"), c.overdue_color, (v) => this._colorChanged("overdue_color", v), { key: "overdue_color" })}
+            ${colorRow(this._t("editor_plant_wet_color"), c.wet_color, (v) => this._colorChanged("wet_color", v), { key: "wet_color" })}
+            ${colorRow(this._t("editor_progress_text_color"), c.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), c.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), c.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}

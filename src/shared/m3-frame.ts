@@ -4,8 +4,8 @@ import { localize, type TranslationKey } from "../localize";
 import type { HomeAssistant } from "../types";
 import { resolveThemeColor, syncSurface } from "./color-config";
 import { editorSurface, renderSearchBar, searchBarStyles } from "./editor-chrome";
-import { formDefaults } from "./form-defaults";
-import { around, type FormFrame, type FormStats } from "./form-logic";
+import { formSamples, namesOf, twinOf, type FormSample } from "./form-defaults";
+import { around, isRow, type FormFrame, type FormStats } from "./form-logic";
 import { M3Form, M3FormSection } from "./m3-form";
 
 // The frame of a card's settings. An editor puts its forms, panels and lists
@@ -30,8 +30,10 @@ export class M3Frame extends LitElement implements FormFrame {
   @state() private _fields = 0;
   @state() private _none = false;
   private readonly _forms = new Set<M3Form>();
-  private _defaults?: Map<string, unknown>;
-  private _defaultsFor?: string;
+  private _samples: FormSample[] = [];
+  private _samplesFor?: string;
+  /** The twin of each form, found once per round of drawing. */
+  private _twins?: Map<string, FormSample | undefined>;
   private _queued = false;
 
   private get _host(): Host | undefined {
@@ -57,11 +59,13 @@ export class M3Frame extends LitElement implements FormFrame {
 
   public add(form: HTMLElement): void {
     this._forms.add(form as M3Form);
+    this._twins = undefined;
     this.touch();
   }
 
   public drop(form: HTMLElement): void {
     this._forms.delete(form as M3Form);
+    this._twins = undefined;
     this.touch();
   }
 
@@ -79,20 +83,31 @@ export class M3Frame extends LitElement implements FormFrame {
     for (const form of this._forms) form.requestUpdate();
   }
 
-  public defaultOf(name: string): { value: unknown } | undefined {
+  public defaultOf(form: HTMLElement, name: string): { value: unknown } | undefined {
     const host = this._host;
     const config = host?._config;
-    if (!host || !config) return undefined;
+    if (!host || !config || isRow(name)) return undefined;
     const key = `${String(config.type)}|${JSON.stringify(config.entity ?? null)}`;
-    if (key !== this._defaultsFor) {
-      this._defaultsFor = key;
-      this._defaults = formDefaults(host.localName, host.hass, config);
+    if (key !== this._samplesFor) {
+      this._samplesFor = key;
+      this._samples = formSamples(host.localName, host.hass, config);
+      this._twins = undefined;
     }
-    return this._defaults?.has(name) ? { value: this._defaults.get(name) } : undefined;
+    const names = namesOf((form as M3Form).schema);
+    const signature = names.join();
+    this._twins ??= new Map();
+    if (!this._twins.has(signature)) {
+      // Several alike on the page are the entries of a list as well.
+      const alike = [...this._forms].filter((f) => namesOf(f.schema).join() === signature).length;
+      this._twins.set(signature, alike > 1 ? undefined : twinOf(names, this._samples));
+    }
+    const twin = this._twins.get(signature);
+    return twin?.names.includes(name) ? { value: twin.data[name] } : undefined;
   }
 
   /** Counts, hits and the joined corners, from what stands in the frame right now. */
   private _survey(): void {
+    this._twins = undefined;
     const { query, changedOnly } = this;
     const filtering = !!query || changedOnly;
     const stats = new Map<M3Form, FormStats>();
@@ -118,7 +133,7 @@ export class M3Frame extends LitElement implements FormFrame {
         if (el instanceof M3Panel) {
           const inside = [...stats].filter(([form]) => el.contains(form)).map(([, s]) => s);
           el.count = inside.reduce((n, s) => n + s.changed, 0);
-          el.summary = el.secondary || (el.parentElement !== this ? "" : [...new Set(inside.flatMap((s) => s.titles))].slice(0, 6).join(" · "));
+          el.summary = el.secondary || (el.parentElement !== this ? "" : [...new Set(inside.flatMap((s) => s.titles))].filter((x) => x !== el.header).slice(0, 6).join(" · "));
           el.changedLabel = this._t("editor_form_changed");
           if (el.forced !== (filtering && hit) || el.whole !== full) moved = true;
           el.forced = filtering && hit;
@@ -256,6 +271,10 @@ export class M3Panel extends LitElement {
         top: 0;
         right: 46px;
         height: 64px;
+        display: flex;
+        align-items: center;
+      }
+      .icons ::slotted(*) {
         display: flex;
         align-items: center;
       }

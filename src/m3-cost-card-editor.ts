@@ -775,16 +775,16 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
               this._t("editor_summary_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
-              {
+              { key: "accent_color",
                 label: this._t("editor_opacity"),
                 value: this._config.accent_opacity,
                 defaultValue: 18,
                 onChange: (v) => this._opacityChanged("accent_opacity", v),
               },
             )}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

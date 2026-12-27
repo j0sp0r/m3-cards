@@ -358,7 +358,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
     const { ranges } = resolveRanges(cfg.ranges, DEFAULT_MULTI_GRAPH_RANGES);
     const curves = this._curves();
     const schema: SchemaEntry[] = [
-      { name: "ranges", selector: { select: { multiple: true, mode: "list", options: rangeOptions } } },
+      { name: "ranges", selector: { select: { multiple: true, ordered: true, mode: "list", options: rangeOptions } } },
       { name: "default_range", selector: { select: { mode: "dropdown", options: rangeOptions.filter((o) => ranges.includes(o.value)) } } },
       {
         name: "summary",
@@ -583,7 +583,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
               this._contentSchema(),
             )}
             ${listRow(this._t("editor_climate_overview_name_strip"), cfg.name_strip ?? DEFAULT_MULTI_GRAPH_NAME_STRIP, (v) =>
-              this._nameStripChanged(v),
+              this._nameStripChanged(v), "name_strip",
             )}
           </div>
         </m3-panel>
@@ -647,7 +647,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
                   ${colorRow(
                     `${this._t("editor_multigraph_color")} (${MULTI_GRAPH_PALETTE_TONAL[index % MULTI_GRAPH_PALETTE_TONAL.length]})`,
                     entry.color,
-                    (v) => this._entryColor(index, v),
+                    (v) => this._entryColor(index, v), { key: "color" },
                   )}
                 </div>
               `,
@@ -694,12 +694,12 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(`${this._t("editor_multigraph_accent")} (primary)`, cfg.accent_color, (v) => this._colorChanged("accent_color", v))}
-            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v))}
+            ${colorRow(`${this._t("editor_multigraph_accent")} (primary)`, cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) =>
-              this._colorChanged("secondary_text_color", v),
+              this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },
             )}
-            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
             ${renderStateRulesEditor({
               hass: this.hass,
               rules: cfg.states ?? [],

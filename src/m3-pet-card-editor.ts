@@ -300,11 +300,9 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
             </p>`
           : nothing}
         <div class="row-actions">
-          <button
-            class="small remove"
+          <button type="button" class="del-btn"
             @click=${() => this._writeDevices((this._config?.devices ?? []).filter((_, j) => j !== i))}
-          >
-            ${this._t("editor_pet_device_remove")}
+          ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_pet_device_remove")}
           </button>
         </div>
       </div>
@@ -338,11 +336,11 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
             },
           )}
           ${slots.length > 1
-            ? html`<button class="small remove" @click=${() => write(slots.filter((_, j) => j !== i))}>${this._t("editor_pet_remove_slot")}</button>`
+            ? html`<button type="button" class="del-btn" @click=${() => write(slots.filter((_, j) => j !== i))}><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_pet_remove_slot")}</button>`
             : nothing}
         </div>`,
       )}
-      <button class="small" @click=${() => write([...slots, { name: this._t("pet_slot_evening"), from: "18:00" }])}>+ ${this._t("editor_pet_add_slot")}</button>
+      <button type="button" class="add-btn" @click=${() => write([...slots, { name: this._t("pet_slot_evening"), from: "18:00" }])}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_pet_add_slot")}</button>
     </div>`;
   }
 
@@ -405,9 +403,9 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
           <div class="row-actions">
             ${sortable
               ? nothing
-              : html`<button class="small" ?disabled=${i === 0} @click=${() => this._moveTask(i, -1)}>↑</button>
-                  <button class="small" ?disabled=${i === tasks.length - 1} @click=${() => this._moveTask(i, 1)}>↓</button>`}
-            <button class="small remove" @click=${() => this._removeTask(i)}>${this._t("editor_pet_remove_task")}</button>
+              : html`<button type="button" class="icon-btn" aria-label=${this._t("editor_nav_move_up")} ?disabled=${i === 0} @click=${() => this._moveTask(i, -1)}><ha-icon icon="mdi:arrow-up"></ha-icon></button>
+                  <button type="button" class="icon-btn" aria-label=${this._t("editor_nav_move_down")} ?disabled=${i === tasks.length - 1} @click=${() => this._moveTask(i, 1)}><ha-icon icon="mdi:arrow-down"></ha-icon></button>`}
+            <button type="button" class="del-btn" @click=${() => this._removeTask(i)}><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_pet_remove_task")}</button>
           </div>
         </div>
       </m3-panel>`,
@@ -439,8 +437,8 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
             this._patch({ pet_type: v.pet_type as M3PetCardConfig["pet_type"], name: v.name || undefined, icon: v.icon || undefined, color });
           },
         )}
-        ${colorMode === "custom" ? colorRow(this._t("editor_pet_color"), c.color, (value) => this._patch({ color: value || undefined })) : nothing}
-        ${listRow(this._t("editor_pet_pets"), c.pets ?? [], (pets) => this._patch({ pets: pets.length ? pets : undefined }))}`,
+        ${colorMode === "custom" ? colorRow(this._t("editor_pet_color"), c.color, (value) => this._patch({ color: value || undefined }), { key: "color" }) : nothing}
+        ${listRow(this._t("editor_pet_pets"), c.pets ?? [], (pets) => this._patch({ pets: pets.length ? pets : undefined }), "pets")}`,
         true,
       )}
       ${this._panel(
@@ -486,13 +484,13 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
             ? html`<ha-sortable handle-selector=".drag-handle" @item-moved=${(e: Moved) => this._taskMoved(e)}><div class="rows">${taskRows}</div></ha-sortable>`
             : html`<div class="rows">${taskRows}</div>`}
           <div class="row-actions">
-            <button class="small" @click=${() => this._addTask()}>+ ${this._t("editor_pet_add_task")}</button>
-            ${preset ? nothing : html`<button class="small" @click=${() => this._loadPreset()}>${this._t("editor_pet_load_preset")}</button>`}
+            <button type="button" class="add-btn" @click=${() => this._addTask()}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_pet_add_task")}</button>
+            ${preset ? nothing : html`<button type="button" class="add-btn" @click=${() => this._loadPreset()}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_pet_load_preset")}</button>`}
           </div>
           ${missing.length && this.hass.user?.is_admin
-            ? html`<div class="helpers">
+            ? html`<div class="stack">
                 <p class="hint">${this._t("editor_pet_helpers_hint").replace("{list}", missing.join(", "))}</p>
-                <button class="small filled" ?disabled=${this._creating} @click=${() => this._createHelpers()}>${this._t("editor_pet_helpers_create")}</button>
+                <button type="button" class="add-btn" ?disabled=${this._creating} @click=${() => this._createHelpers()}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_pet_helpers_create")}</button>
               </div>`
             : nothing}`,
         preset || missing.length > 0,
@@ -540,7 +538,7 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
           },
         )}
         ${!food.entity && this.hass.user?.is_admin
-          ? html`<button class="small" ?disabled=${this._creating} @click=${() => this._createStock()}>${this._t("editor_pet_stock_create")}</button>`
+          ? html`<button type="button" class="add-btn" ?disabled=${this._creating} @click=${() => this._createStock()}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_pet_stock_create")}</button>`
           : nothing}
         <p class="hint">${this._t("editor_pet_food_hint")}</p>`,
       )}
@@ -548,8 +546,7 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
         this._t("editor_pet_section_devices"),
         "mdi:robot-outline",
         html`${(c.devices ?? []).map((d, i) => this._deviceRow(d, i, resolved))}
-          <button class="small" @click=${() => this._writeDevices([...(c.devices ?? []), {}])}>
-            ${this._t("editor_pet_device_add")}
+          <button type="button" class="add-btn" @click=${() => this._writeDevices([...(c.devices ?? []), {}])}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_pet_device_add")}
           </button>
           <p class="hint">${this._t("editor_pet_devices_hint")}</p>`,
       )}

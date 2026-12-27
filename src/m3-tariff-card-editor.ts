@@ -1,4 +1,5 @@
 import { LitElement, html, nothing } from "lit";
+import { keepOthers } from "./shared/form-logic";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3TariffCardConfig, TariffEntryConfig } from "./types";
 import { DEFAULT_TARIFF_HISTORY_DAYS, DEFAULT_TARIFF_RADIUS } from "./const";
@@ -144,7 +145,7 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
     const prev = this._config.tariffs[index];
     if (prev?.icon) t.icon = prev.icon;
     const tariffs = [...this._config.tariffs];
-    tariffs[index] = t;
+    tariffs[index] = keepOthers(prev, t, ["name", "energy", "short", "price", "cost", "color", "icon"]);
     this._emit({ ...this._config, tariffs });
   }
 

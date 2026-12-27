@@ -1,4 +1,5 @@
 import { modeButtonsField } from "./shared/control-style-editor";
+import { keepOthers } from "./shared/form-logic";
 import { LitElement, html, css, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
@@ -118,13 +119,14 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
     if (!this._config) return;
     const list = [...this._list(field)];
     const value = ev.detail.value as HumidifierChipConfig;
-    list[index] = {
+    const next = {
       entity: value.entity,
       ...(value.name ? { name: value.name } : {}),
       ...(value.icon ? { icon: value.icon } : {}),
       ...(value.label ? { label: value.label } : {}),
       ...(list[index]?.color ? { color: list[index].color } : {}),
     };
+    list[index] = keepOthers(list[index], next, ["entity", "name", "icon", "label", "color"]);
     this._emit({ ...this._config, [field]: list });
   }
 
@@ -369,9 +371,9 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
               @value-changed=${(e: CustomEvent) => this._chipChanged(field, index, e)}
             ></m3-form>
             ${colorRow(this._t("editor_humidifier_color"), chip.color, (v) =>
-              this._chipColorChanged(field, index, v),
+              this._chipColorChanged(field, index, v), { key: "color" },
             )}
-            <button class="remove-btn" @click=${() => this._removeChip(field, index)}>
+            <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeChip(field, index)}>
               <ha-icon icon="mdi:close"></ha-icon>
             </button>
           </div>
@@ -534,16 +536,16 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) =>
-              this._colorChanged("accent_color", v),
+              this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>
-              this._colorChanged("text_color", v),
+              this._colorChanged("text_color", v), { key: "text_color" },
             )}
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) =>
-              this._colorChanged("secondary_text_color", v),
+              this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },
             )}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) =>
-              this._colorChanged("card_background", v),
+              this._colorChanged("card_background", v), { key: "card_background" },
             )}
           </div>
         </m3-panel>

@@ -31,7 +31,7 @@ export interface FormFrame extends HTMLElement {
   readonly changedOnly: boolean;
   readonly language: string;
   /** What each field shows while nothing is set, or undefined while not known. */
-  defaultOf(name: string): { value: unknown } | undefined;
+  defaultOf(form: HTMLElement, name: string): { value: unknown } | undefined;
   add(form: HTMLElement): void;
   drop(form: HTMLElement): void;
   /** A form was drawn anew: counts and hits may have changed. */
@@ -64,21 +64,35 @@ export function flatten(schema: readonly FormField[]): FormField[] {
   });
 }
 
+/** The key of a colour's strength: the first of its further keys, if the selector gives a strength at all. */
+export function strengthKey(field: FormField): string | undefined {
+  return (field.selector.color as { opacity?: number } | undefined)?.opacity === undefined ? undefined : field.keys?.[0];
+}
+
+/** An entry written anew by its editor, with the keys that editor knows nothing of. */
+export function keepOthers<T extends object>(before: T | undefined, next: T, known: readonly string[]): T {
+  const others = Object.fromEntries(Object.entries(before ?? {}).filter(([key]) => !known.includes(key)));
+  return { ...others, ...next };
+}
+
 /** Changed means another value than the default, not that the key is there. */
 export function isChanged(field: FormField, data: FormData): boolean {
   const value = data[field.name];
   if (field.look === "states") return Object.keys((value as object | undefined) ?? {}).length > 0;
   if (field.look === "corners") return value !== undefined;
   if (field.look === "color") {
-    const opacity = data[field.keys?.[0] ?? ""];
+    const opacity = data[strengthKey(field) ?? ""];
     return !!value || (opacity !== undefined && opacity !== (field.selector.color as { opacity?: number }).opacity);
   }
   if (!("default" in field) || value === undefined || value === null || value === "") return false;
   return !same(value, field.default);
 }
 
+/** A name colorRow and its like gave their field: no key of the YAML. */
+export const isRow = (name: string): boolean => name.endsWith("-row");
+
 export function matches(field: FormField, query: string): boolean {
-  const hay = [field.label, field.helper, field.name, ...(field.keys ?? [])].join(" ").toLowerCase();
+  const hay = [field.label, field.helper, ...[field.name, ...(field.keys ?? [])].filter((k) => !isRow(k))].join(" ").toLowerCase();
   return query
     .toLowerCase()
     .split(/\s+/)
@@ -89,7 +103,9 @@ export function matches(field: FormField, query: string): boolean {
 export function splitLabel(label: string): [string, string] {
   const m = label.match(/^(.+?) ?— ?(.+)$/) ?? label.match(/^(.+?) ?[(（](.+)[)）]$/);
   if (!m || m[2].length <= 3) return [label, ""];
-  return [m[1], m[2].charAt(0).toUpperCase() + m[2].slice(1)];
+  // "kWh" and "collection_key" are written that way.
+  const own = /^\S*[A-Z_]/.test(m[2]);
+  return [m[1], own ? m[2] : m[2].charAt(0).toUpperCase() + m[2].slice(1)];
 }
 
 /**

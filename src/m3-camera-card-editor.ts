@@ -470,7 +470,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
                   <div class="panel-content">
                     ${form(this._cameraData(cam), this._cameraSchema(doorList(cam).length > 0), (e) => this._cameraChanged(i, e))}
                     ${cameras.length > 1
-                      ? html`<button class="remove" @click=${() => this._removeCamera(i)}>${this._t("editor_camera_remove")}</button>`
+                      ? html`<button type="button" class="del-btn" @click=${() => this._removeCamera(i)}><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_camera_remove")}</button>`
                       : nothing}
                   </div>
                 </m3-panel>
@@ -482,7 +482,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
                   </ha-sortable>`
                 : rows;
             })()}
-            <button class="add" @click=${this._addCamera}>+ ${this._t("editor_camera_add")}</button>
+            <button type="button" class="add-btn" @click=${this._addCamera}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_camera_add")}</button>
             <p class="hint">${this._t("editor_camera_actions_hint")}</p>
           `,
           true,

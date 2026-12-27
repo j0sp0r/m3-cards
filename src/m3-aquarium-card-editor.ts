@@ -1,4 +1,5 @@
 import { LitElement, html, nothing } from "lit";
+import { keepOthers } from "./shared/form-logic";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -667,10 +668,11 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
     const end = value.end ?? "";
     // Day and night keep the old spelling, which the classic layout reads too;
     // a pause or the CO₂ time only exist in the new one.
-    phases[index] =
+    const next: AquariumScheduleEntry =
       kind === "pause" || kind === "co2"
         ? { type: kind, from: start, to: end, color: phases[index]?.color }
         : { device: kind as "day" | "night", start, end, color: phases[index]?.color };
+    phases[index] = keepOthers(phases[index], next, ["device", "type", "start", "end", "from", "to", "color"]);
     this._config = { ...this._config, schedule: phases };
     fireEvent(this, "config-changed", { config: this._config });
   }
@@ -902,7 +904,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
               this._t("editor_aquarium_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
-              {
+              { key: "accent_color",
                 label: this._t("editor_opacity"),
                 value: this._config.accent_opacity,
                 defaultValue: 18,
@@ -956,9 +958,9 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._extraDeviceChanged(i, ev)}
                     ></m3-form>
-                    ${colorRow(this._t("editor_color"), d.color, (v) => this._extraDeviceColorChanged(i, v))}
+                    ${colorRow(this._t("editor_color"), d.color, (v) => this._extraDeviceColorChanged(i, v), { key: "color" })}
                   </div>
-                  <button class="remove-btn" @click=${() => this._removeExtraDevice(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeExtraDevice(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -1006,9 +1008,9 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._phaseChanged(i, ev)}
                     ></m3-form>
-                    ${colorRow(this._t("editor_color"), p.color, (v) => this._phaseColorChanged(i, v))}
+                    ${colorRow(this._t("editor_color"), p.color, (v) => this._phaseColorChanged(i, v), { key: "color" })}
                   </div>
-                  <button class="remove-btn" @click=${() => this._removePhase(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removePhase(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -1097,9 +1099,9 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${opacityRow(this._t("editor_aquarium_tile_tint_opacity"), this._config.tile_tint_opacity, 17, (v) => this._opacityChanged("tile_tint_opacity", v))}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

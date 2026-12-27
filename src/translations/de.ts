@@ -1318,6 +1318,7 @@ const de: Record<TranslationKey, string> = {
   editor_presence_home_color: "Zuhause",
   editor_presence_not_home_color: "Abwesend",
   editor_presence_zone_color: "Zone (Standard)",
+  editor_presence_zone_name: "Name der Zone",
   editor_presence_zone_example: "Arbeit",
   editor_presence_unknown_color: "Unbekannt",
   media_off: "Aus",

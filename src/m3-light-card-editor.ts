@@ -372,7 +372,7 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
             ${listRow(
               this._t("editor_light_color_palette"),
               this._config.color_palette ?? [],
-              (v) => this._paletteChanged(v),
+              (v) => this._paletteChanged(v), "color_palette",
             )}
           </div>
         </m3-panel>
@@ -399,7 +399,7 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
                       { lazy: true },
                     )}
                   </div>
-                  <button class="remove-btn" @click=${() => this._removeScene(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeScene(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -433,18 +433,18 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
               this._t("editor_light_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
-              {
+              { key: "accent_color",
                 label: this._t("editor_opacity"),
                 value: this._config.accent_opacity,
                 defaultValue: 20,
                 onChange: (v) => this._opacityChanged("accent_opacity", v),
               },
             )}
-            ${colorRow(this._t("editor_light_track_color"), this._config.track_color, (v) => this._colorChanged("track_color", v))}
-            ${colorRow(this._t("editor_light_handle_color"), this._config.handle_color, (v) => this._colorChanged("handle_color", v))}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_light_track_color"), this._config.track_color, (v) => this._colorChanged("track_color", v), { key: "track_color" })}
+            ${colorRow(this._t("editor_light_handle_color"), this._config.handle_color, (v) => this._colorChanged("handle_color", v), { key: "handle_color" })}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

@@ -708,15 +708,15 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._accessoryChanged(index, ev)}
                     ></m3-form>
-                    <button class="remove-btn" @click=${() => this._removeAccessory(index)}>
-                      ${this._t("editor_appliance_remove")}
+                    <button type="button" class="del-btn" @click=${() => this._removeAccessory(index)}>
+                      <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_appliance_remove")}
                     </button>
                   </div>
                 </m3-panel>
               `,
             )}
             <button class="add-btn" @click=${() => this._addAccessory()}>
-              <ha-icon icon="mdi:plus"></ha-icon>
+              <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_sb_add")}
             </button>
           </div>
         </m3-panel>
@@ -778,13 +778,13 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
               @value-changed=${this._valueChanged}
             ></m3-form>
             ${colorRow(this._t("editor_search_accent_color"), cfg.accent_color, (v) =>
-              this._colorChanged("accent_color", v),
+              this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>
-              this._colorChanged("text_color", v),
+              this._colorChanged("text_color", v), { key: "text_color" },
             )}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) =>
-              this._colorChanged("card_background", v),
+              this._colorChanged("card_background", v), { key: "card_background" },
             )}
           </div>
         </m3-panel>

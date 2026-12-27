@@ -281,7 +281,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
             ></m3-form>
-            ${colorRow(this._t("editor_mode_color"), cfg.color, (v) => this._colorChanged(v))}
+            ${colorRow(this._t("editor_mode_color"), cfg.color, (v) => this._colorChanged(v), { key: "color" })}
             ${renderIconShapeField({
               hass: this.hass,
               language: this._language,

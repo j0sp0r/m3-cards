@@ -487,14 +487,14 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
         <m3-panel .header=${this._t("editor_sb_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_dt_cheap_color"), c.cheap_color, (v) => this._colorChanged("cheap_color", v))}
-            ${colorRow(this._t("editor_dt_average_color"), c.average_color, (v) => this._colorChanged("average_color", v))}
-            ${colorRow(this._t("editor_dt_expensive_color"), c.expensive_color, (v) => this._colorChanged("expensive_color", v))}
-            ${colorRow(this._t("editor_dt_negative_color"), c.negative_color, (v) => this._colorChanged("negative_color", v))}
-            ${colorRow(this._t("editor_dt_accent_color"), c.accent_color, (v) => this._colorChanged("accent_color", v))}
-            ${colorRow(this._t("editor_progress_text_color"), c.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), c.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), c.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_dt_cheap_color"), c.cheap_color, (v) => this._colorChanged("cheap_color", v), { key: "cheap_color" })}
+            ${colorRow(this._t("editor_dt_average_color"), c.average_color, (v) => this._colorChanged("average_color", v), { key: "average_color" })}
+            ${colorRow(this._t("editor_dt_expensive_color"), c.expensive_color, (v) => this._colorChanged("expensive_color", v), { key: "expensive_color" })}
+            ${colorRow(this._t("editor_dt_negative_color"), c.negative_color, (v) => this._colorChanged("negative_color", v), { key: "negative_color" })}
+            ${colorRow(this._t("editor_dt_accent_color"), c.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_progress_text_color"), c.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), c.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), c.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}

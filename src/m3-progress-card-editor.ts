@@ -450,17 +450,17 @@ export class M3ProgressCardEditor
             ${listRow(
               this._t("editor_progress_running_states"),
               this._config.running_states ?? DEFAULT_RUNNING_STATES,
-              (v) => this._statesChanged("running_states", v),
+              (v) => this._statesChanged("running_states", v), "running_states",
             )}
             ${listRow(
               this._t("editor_progress_preparing_states"),
               this._config.preparing_states ?? DEFAULT_PREPARING_STATES,
-              (v) => this._statesChanged("preparing_states", v),
+              (v) => this._statesChanged("preparing_states", v), "preparing_states",
             )}
             ${listRow(
               this._t("editor_progress_done_states"),
               this._config.done_states ?? DEFAULT_DONE_STATES,
-              (v) => this._statesChanged("done_states", v),
+              (v) => this._statesChanged("done_states", v), "done_states",
             )}
           </div>
         </m3-panel>
@@ -521,28 +521,28 @@ export class M3ProgressCardEditor
             ${colorRow(
               this._t("editor_progress_accent_color"),
               this._config.accent_color,
-              (v) => this._progressColorChanged("accent_color", v),
+              (v) => this._progressColorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(
               this._t("editor_progress_track_color"),
               this._config.track_color,
-              (v) => this._progressColorChanged("track_color", v),
+              (v) => this._progressColorChanged("track_color", v), { key: "track_color" },
             )}
             ${colorRow(
               this._t("editor_progress_dot_color"),
               this._config.dot_color,
-              (v) => this._progressColorChanged("dot_color", v),
+              (v) => this._progressColorChanged("dot_color", v), { key: "dot_color" },
             )}
             ${colorRow(
               this._t("editor_progress_icon_color"),
               this._config.icon_color,
-              (v) => this._progressColorChanged("icon_color", v),
+              (v) => this._progressColorChanged("icon_color", v), { key: "icon_color" },
             )}
             ${colorRow(
               this._t("editor_progress_icon_background"),
               this._config.icon_background,
               (v) => this._progressColorChanged("icon_background", v),
-              {
+              { key: "icon_background",
                 label: this._t("editor_opacity"),
                 value: this._config.icon_background_opacity,
                 defaultValue: 18,
@@ -552,33 +552,33 @@ export class M3ProgressCardEditor
             ${colorRow(
               this._t("editor_progress_text_color"),
               this._config.text_color,
-              (v) => this._progressColorChanged("text_color", v),
+              (v) => this._progressColorChanged("text_color", v), { key: "text_color" },
             )}
             ${colorRow(
               this._t("editor_progress_secondary_text_color"),
               this._config.secondary_text_color,
-              (v) => this._progressColorChanged("secondary_text_color", v),
+              (v) => this._progressColorChanged("secondary_text_color", v), { key: "secondary_text_color" },
             )}
             ${colorRow(
               this._t("editor_progress_card_background"),
               this._config.card_background,
-              (v) => this._progressColorChanged("card_background", v),
+              (v) => this._progressColorChanged("card_background", v), { key: "card_background" },
             )}
             <div class="hint">${this._t("editor_progress_state_colors_helper")}</div>
             ${colorRow(
               this._t("editor_progress_state_running"),
               this._config.state_colors?.running,
-              (v) => this._stateColorChanged("running", v),
+              (v) => this._stateColorChanged("running", v), { key: "state_colors" },
             )}
             ${colorRow(
               this._t("editor_progress_state_preparing"),
               this._config.state_colors?.preparing,
-              (v) => this._stateColorChanged("preparing", v),
+              (v) => this._stateColorChanged("preparing", v), { key: "state_colors" },
             )}
             ${colorRow(
               this._t("editor_progress_state_done"),
               this._config.state_colors?.done,
-              (v) => this._stateColorChanged("done", v),
+              (v) => this._stateColorChanged("done", v), { key: "state_colors" },
             )}
           </div>
         </m3-panel>

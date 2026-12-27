@@ -642,19 +642,14 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
                   ></m3-form>
                   ${this._packSizeWarning(item)}
                   ${colorRow(this._t("editor_supply_item_color"), item.color, (v) =>
-                    this._itemColorChanged(index, v),
+                    this._itemColorChanged(index, v), { key: "color" },
                   )}
-                  <ha-button
-                    class="remove"
-                    @click=${() => this._removeItem(index)}
-                    >${this._t("editor_supply_remove_item")}</ha-button
-                  >
+                  <button type="button" class="del-btn" @click=${() => this._removeItem(index)}
+                    ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_supply_remove_item")}</button>
                 </div>
               `,
             )}
-            <ha-button raised @click=${this._addItem}
-              >${this._t("editor_supply_add_item")}</ha-button
-            >
+            <button type="button" class="add-btn" @click=${this._addItem}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_supply_add_item")}</button>
           </div>
         </m3-panel>
 
@@ -736,13 +731,13 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_supply_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v))}
-            ${colorRow(this._t("editor_supply_low_color"), this._config.low_color, (v) => this._colorChanged("low_color", v))}
-            ${colorRow(this._t("editor_supply_critical_color"), this._config.critical_color, (v) => this._colorChanged("critical_color", v))}
-            ${colorRow(this._t("editor_supply_unavailable_color"), this._config.unavailable_color, (v) => this._colorChanged("unavailable_color", v))}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_supply_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}
+            ${colorRow(this._t("editor_supply_low_color"), this._config.low_color, (v) => this._colorChanged("low_color", v), { key: "low_color" })}
+            ${colorRow(this._t("editor_supply_critical_color"), this._config.critical_color, (v) => this._colorChanged("critical_color", v), { key: "critical_color" })}
+            ${colorRow(this._t("editor_supply_unavailable_color"), this._config.unavailable_color, (v) => this._colorChanged("unavailable_color", v), { key: "unavailable_color" })}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

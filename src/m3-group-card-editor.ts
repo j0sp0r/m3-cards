@@ -176,7 +176,7 @@ export class M3GroupCardEditor extends LitElement implements LovelaceCardEditor<
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) =>
-              this._colorChanged("card_background", v),
+              this._colorChanged("card_background", v), { key: "card_background" },
             )}
           </div>
         </m3-panel>

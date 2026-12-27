@@ -102,6 +102,7 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
         selector: {
           select: {
             multiple: true,
+            ordered: true,
             mode: "list",
             options: [
               { value: "apparent_temperature", label: this._chipLabel("apparent_temperature", "chip_apparent_temperature") },
@@ -356,18 +357,18 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
               this._t("editor_weather_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
-              {
+              { key: "accent_color",
                 label: this._t("editor_opacity"),
                 value: this._config.accent_opacity,
                 defaultValue: 18,
                 onChange: (v) => this._opacityChanged("accent_opacity", v),
               },
             )}
-            ${colorRow(this._t("editor_weather_precipitation_color"), this._config.precipitation_color, (v) => this._colorChanged("precipitation_color", v))}
-            ${colorRow(this._t("editor_weather_gradient_color"), this._config.gradient_color, (v) => this._colorChanged("gradient_color", v))}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_weather_precipitation_color"), this._config.precipitation_color, (v) => this._colorChanged("precipitation_color", v), { key: "precipitation_color" })}
+            ${colorRow(this._t("editor_weather_gradient_color"), this._config.gradient_color, (v) => this._colorChanged("gradient_color", v), { key: "gradient_color" })}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

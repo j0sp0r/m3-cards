@@ -779,7 +779,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
             ${listRow(
               this._t("editor_climate_overview_name_strip"),
               this._config.name_strip ?? DEFAULT_CLIMATE_OVERVIEW_NAME_STRIP,
-              (v) => this._nameStripChanged(v),
+              (v) => this._nameStripChanged(v), "name_strip",
             )}
           </div>
         </m3-panel>
@@ -814,9 +814,9 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
               .computeHelper=${this._computeHelper}
                       @value-changed=${(ev: CustomEvent) => this._roomChanged(i, ev)}
                     ></m3-form>
-                    ${colorRow(this._t("editor_climate_overview_room_color"), r.color, (v) => this._roomColorChanged(i, v))}
+                    ${colorRow(this._t("editor_climate_overview_room_color"), r.color, (v) => this._roomColorChanged(i, v), { key: "color" })}
                   </div>
-                  <button class="remove-btn" @click=${() => this._removeRoom(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeRoom(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -959,27 +959,27 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
         <m3-panel .header=${this._t("editor_progress_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_climate_overview_cold_color"), this._config.cold_color, (v) => this._colorChanged("cold_color", v))}
-            ${colorRow(this._t("editor_climate_overview_cool_color"), this._config.cool_color, (v) => this._colorChanged("cool_color", v))}
-            ${colorRow(this._t("editor_climate_overview_comfortable_color"), this._config.comfortable_color, (v) => this._colorChanged("comfortable_color", v))}
-            ${colorRow(this._t("editor_climate_overview_warm_color"), this._config.warm_color, (v) => this._colorChanged("warm_color", v))}
-            ${colorRow(this._t("editor_climate_overview_hot_color"), this._config.hot_color, (v) => this._colorChanged("hot_color", v))}
+            ${colorRow(this._t("editor_climate_overview_cold_color"), this._config.cold_color, (v) => this._colorChanged("cold_color", v), { key: "cold_color" })}
+            ${colorRow(this._t("editor_climate_overview_cool_color"), this._config.cool_color, (v) => this._colorChanged("cool_color", v), { key: "cool_color" })}
+            ${colorRow(this._t("editor_climate_overview_comfortable_color"), this._config.comfortable_color, (v) => this._colorChanged("comfortable_color", v), { key: "comfortable_color" })}
+            ${colorRow(this._t("editor_climate_overview_warm_color"), this._config.warm_color, (v) => this._colorChanged("warm_color", v), { key: "warm_color" })}
+            ${colorRow(this._t("editor_climate_overview_hot_color"), this._config.hot_color, (v) => this._colorChanged("hot_color", v), { key: "hot_color" })}
             ${opacityRow(this._t("editor_climate_overview_tile_tint_opacity"), this._config.tile_tint_opacity, 12, (v) => this._opacityChanged("tile_tint_opacity", v))}
-            ${colorRow(this._t("editor_climate_overview_humidity_warn_color"), this._config.humidity_warn_color, (v) => this._colorChanged("humidity_warn_color", v))}
+            ${colorRow(this._t("editor_climate_overview_humidity_warn_color"), this._config.humidity_warn_color, (v) => this._colorChanged("humidity_warn_color", v), { key: "humidity_warn_color" })}
             ${colorRow(
               this._t("editor_climate_overview_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
-              {
+              { key: "accent_color",
                 label: this._t("editor_climate_overview_accent_opacity"),
                 value: this._config.accent_opacity,
                 defaultValue: 12,
                 onChange: (v) => this._opacityChanged("accent_opacity", v),
               },
             )}
-            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v))}
-            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v))}
-            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v))}
+            ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
+            ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
+            ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}
           </div>
         </m3-panel>
 

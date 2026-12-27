@@ -555,7 +555,7 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
             ${colorRow(
               `${this._t("editor_multigraph_color")} (${MULTI_GRAPH_PALETTE_TONAL[list.slice(0, index).filter((e) => e.entity).length % MULTI_GRAPH_PALETTE_TONAL.length]})`,
               entry.color,
-              (v) => this._seriesColor(index, v),
+              (v) => this._seriesColor(index, v), { key: "color" },
             )}
           </div>
         `,
@@ -798,7 +798,7 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
               this._t("editor_energy_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
-              {
+              { key: "accent_color",
                 label: this._t("editor_opacity"),
                 value: this._config.accent_opacity,
                 defaultValue: 18,
@@ -810,34 +810,34 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
               : colorRow(
                   this._t("editor_energy_bar_tint_color"),
                   this._config.bar_tint_color,
-                  (v) => this._colorChanged("bar_tint_color", v),
+                  (v) => this._colorChanged("bar_tint_color", v), { key: "bar_tint_color" },
                 )}
             ${colorRow(
               this._t("editor_progress_text_color"),
               this._config.text_color,
-              (v) => this._colorChanged("text_color", v),
+              (v) => this._colorChanged("text_color", v), { key: "text_color" },
             )}
             ${colorRow(
               this._t("editor_progress_secondary_text_color"),
               this._config.secondary_text_color,
-              (v) => this._colorChanged("secondary_text_color", v),
+              (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },
             )}
             ${colorRow(
               this._t("editor_progress_card_background"),
               this._config.card_background,
-              (v) => this._colorChanged("card_background", v),
+              (v) => this._colorChanged("card_background", v), { key: "card_background" },
             )}
             ${mode !== "solar" && (this._config.period ?? "day") === "month"
               ? html`
                   ${colorRow(
                     this._t("editor_energy_comparison_better_color"),
                     this._config.comparison_better_color,
-                    (v) => this._colorChanged("comparison_better_color", v),
+                    (v) => this._colorChanged("comparison_better_color", v), { key: "comparison_better_color" },
                   )}
                   ${colorRow(
                     this._t("editor_energy_comparison_worse_color"),
                     this._config.comparison_worse_color,
-                    (v) => this._colorChanged("comparison_worse_color", v),
+                    (v) => this._colorChanged("comparison_worse_color", v), { key: "comparison_worse_color" },
                   )}
                   ${opacityRow(
                     this._t("editor_energy_comparison_tint_opacity"),
