@@ -614,7 +614,9 @@ export class M3AquariumView extends LitElement {
       .filter(Boolean)
       .join(" · ");
     const watts = this._num(cfg.heater_power_entity);
-    const noPower = heaterOn && cfg.heater_power_entity !== undefined && watts !== undefined && watts <= 0;
+    // A heater with a thermostat of its own rests while the water is warm
+    // enough; drawing nothing is only wrong when it should be heating.
+    const noPower = heaterOn && (!ts || ts.state === "below") && cfg.heater_power_entity !== undefined && watts !== undefined && watts <= 0;
     const ph = this._num(cfg.ph_entity);
     const tds = this._num(cfg.tds_entity);
     const values = [

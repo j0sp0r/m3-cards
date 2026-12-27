@@ -50,7 +50,7 @@ The water temperature is the large number: in the accent colour while it is
 inside the target band, coral outside it. Beside it a pill says "In range" or
 "2.4 K below target", and under that the target, with "heater on" when the
 heater runs because the water is too cold. A heater that is on but draws no
-power (`heater_power_entity` at 0 W) gets a line of its own in coral.
+power (`heater_power_entity` at 0 W) while the water is too cold gets a line of its own in coral.
 
 The band below runs from `scale_min` to `scale_max` (18–30 °C), with the
 target band lit and a dot for the water now. The target comes from
@@ -240,7 +240,7 @@ notification — clears the notification from the phones again.
 | `tolerance` | number | `1` | The target band, ± K |
 | `target_range` | `[number, number]` | `[24, 26]` | The band without `target` |
 | `scale_min` / `scale_max` | number | `18` / `30` | The temperature band's ends |
-| `heater_power_entity` | string | – | Power sensor; 0 W with the heater on is flagged |
+| `heater_power_entity` | string | – | Power sensor; 0 W with the heater on is flagged while the water is below its band. Within it, a heater with its own thermostat rests |
 | `ph_entity` / `tds_entity` | string | – | A line of water values under the band |
 | `devices` | list of `{entity, name, icon, mode}` | – | The equipment; replaces the slots |
 | `light_day` / `light_night` / `pump` / `heater` / `co2` / `extra_devices` | object / list | – | The old slots, still read |
