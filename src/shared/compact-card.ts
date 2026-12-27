@@ -112,6 +112,8 @@ export interface CompactCardParams {
   big: { value: string; unit?: string; figure?: boolean };
   /** The pill's text. */
   short: string;
+  /** A control in the place of a pill's icon, beside the button that opens the card. */
+  lead?: TemplateResult;
   /** Right of a row and in a tile's corner. Handles its own taps. */
   trailing?: TemplateResult | typeof nothing;
   onTap: () => void;
@@ -171,7 +173,10 @@ export function renderCompactCard(p: CompactCardParams): TemplateResult {
               </div>
               <div class="c-sub">${p.sub}</div>
             </div>`)}`
-        : main(html`${icon}<span class="c-short">${p.short}</span>`);
+        : p.lead
+          ? html`<div class="c-trailing" @click=${keepFromCard}>${p.lead}</div>
+              ${main(html`<span class="c-short">${p.short}</span>`)}`
+          : main(html`${icon}<span class="c-short">${p.short}</span>`);
   const radius = p.size === "pill" ? "999px" : p.radius;
   return html`
     <ha-card class="compact-host ${p.size} ${p.hostClass ?? ""}" style=${`${p.cssVars} border-radius: ${radius};`}>
@@ -340,6 +345,14 @@ export const compactCardStyles = css`
     height: 36px;
     border-radius: 18px;
     --mdc-icon-size: 20px;
+  }
+  .compact.pill .c-trailing {
+    margin-right: 10px;
+  }
+  .compact.pill .c-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
   }
   .compact .c-short {
     font-size: 15px;

@@ -29,6 +29,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   Its editor can write the automation that switches thermostats, lights or
   valves by the plan, waits for open windows, and makes a plan for each
   further thermostat; one card then switches between the rooms.
+- **New card: Irrigation (`m3-irrigation-card`, card 76)** — starts and stops the
+  zones of a garden, one after another or at once. Its editor writes the
+  automations that close every valve on time: without a dashboard, after a
+  restart, and when a valve was opened by hand. It says so when a valve does not
+  close or water flows although everything is shut, by message too. With a plan,
+  a rain pause, a winter break, soil moisture and water use. As tiles, a list or
+  one line, and as a row, tile or pill.
 - **New card: Fan (`m3-fan-card`, card 73)** — for fans and air purifiers. The
   rotor is the slider's handle and turns as fast as the device runs, backwards
   in reverse. With presets, oscillation, direction, fine dust, filter and

@@ -3,6 +3,8 @@
 // the house along on its own — the sun rises over the roof, the washer counts
 // down, rooms warm up towards their thermostats. Nothing leaves the page.
 
+import { Garden } from "./garden.js";
+
 const HOUR = 3600e3;
 const DAY = 24 * HOUR;
 const EPOCH = Date.UTC(2026, 0, 1);
@@ -121,6 +123,16 @@ export class Sim {
       { uid: "4", summary: "Dishwasher tabs", status: "needs_action" },
       { uid: "5", summary: "Bread", status: "completed" },
     ];
+    // The garden answers between two ticks of the house, so it sends by itself.
+    this.garden = new Garden(
+      (id) => this.get(id),
+      (id, state, attrs) => {
+        this.set(id, state, attrs);
+        clearTimeout(this._gardenFlush);
+        this._gardenFlush = setTimeout(() => this.flush(), 0);
+      },
+      ["lawn", "raised_bed", "hedge", "greenhouse"].map((k) => [`valve.${k}`, `timer.${k}`]),
+    );
     this._templateSubs = new Set();
     // The kitchen speaker's timers (a timer_list entity, HA 2026.12): the pasta
     // on its way, the oven waiting, and tea that is ready.
@@ -274,6 +286,7 @@ export class Sim {
   }
 
   _tick(first) {
+    this.garden.tick();
     const now = new Date();
     this._departures(now);
     const h = now.getHours() + now.getMinutes() / 60;
@@ -438,6 +451,10 @@ export class Sim {
       if (gone) for (const cb of this._noteSubs) cb({ type: "removed", notifications: { [data.notification_id]: gone } });
     }
     const ids = [].concat(target?.entity_id ?? data?.entity_id ?? []);
+    if (this.garden.service(domain, service, data, ids)) {
+      this.flush();
+      return { context: { id: "demo" }, response: null };
+    }
     for (const id of ids) this._service(domain, service, data, id);
     this.flush();
     return { context: { id: "demo" }, response: null };
@@ -1244,6 +1261,7 @@ const SERVICES = Object.fromEntries(
     ["vacuum", ["start", "clean_area", "pause", "stop", "return_to_base", "set_fan_speed"]],
     ["notify", ["mobile_app_alex", "mobile_app_mia"]],
     ["timer_list", ["get_timers", "pause_timer", "unpause_timer", "add_time", "cancel_timer", "remove_timer"]],
+    ["script", ["m3_irrigation"]],
     ["todo", ["add_item", "update_item", "remove_item", "get_items"]],
   ].map(([d, list]) => [d, Object.fromEntries(list.map((s) => [s, {}]))]),
 );

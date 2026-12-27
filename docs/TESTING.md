@@ -54,7 +54,7 @@ Beide Fehler ließen die Seite besser aussehen, als sie war.
 - Ein Handy oder ein per DevTools emuliertes Touch-Gerät für alle Drag-Interaktionen
   (Wave-Slider, Wischen) — Maus-Events allein decken `touch-action`-Konflikte nicht ab.
 
-## Cross-Cutting-Checkliste (für jede der 74 Karten)
+## Cross-Cutting-Checkliste (für jede der 76 Karten)
 
 Diese Punkte gelten kartenübergreifend, weil sie über gemeinsame `shared/*`-Module
 implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichzeitig.
@@ -1785,6 +1785,21 @@ Nur an einem Test-Zeitplan prüfen: Jede Änderung wird von selbst gespeichert.
 - Ohne Administratorrechte und bei einem Plan aus YAML: nur ansehen, mit Grund.
 - `layout`: `grouped`, `week`, `ring`. `save: confirm`: nichts gilt vor „Speichern“.
 
+## Bewässerung (`m3-irrigation-card`)
+
+- Zonen antippen: Nummern in der Reihenfolge des Tippens; Plus/Minus ändert die
+  zuletzt gewählte. Ein Doppeltipp auf „Alle wählen“ startet nichts.
+- Start: Karte wächst in einer Bewegung, erste Zone öffnet, die anderen warten.
+  „+5 Min.“, „Weiter“, „Danach“ und Stopp; Dashboard schließen, das Ventil
+  schließt trotzdem.
+- Ventil von Hand öffnen: bekommt die Höchstdauer. Am Ventil schließen: die
+  nächste Zone beginnt.
+- Home Assistant im Lauf neu starten: der Lauf geht weiter. War die Zeit
+  inzwischen um: Ventil zu, der Rest entfällt.
+- Ventil, das nicht schließt: rote Meldung, auch zugeklappt; neue Versuche ohne Ende.
+- Zone ohne Zeitgrenze (Automation aus oder fehlend): lässt sich nicht starten.
+- Plan, Regenpause, Regen, Winterpause. `layout`: `tiles`, `list`, `line`.
+
 ## Ventilator (`m3-fan-card`)
 
 - Rotor ziehen: folgt dem Finger, bis zehn Stufen rastet er ein; ganz links aus,
@@ -1817,7 +1832,7 @@ Nur an einem Test-Zeitplan prüfen: Jede Änderung wird von selbst gespeichert.
 1. Alle Cross-Cutting-Punkte (C1–C15) auf mindestens 3 unterschiedlichen Karten
    durchgehen (eine einfache, eine mit Editor-Unterinhalten wie Battery/Power-List,
    eine mit Animation wie Progress/Light).
-2. Jede der 74 Karten mindestens einmal mit einer Minimal-Config und einmal mit
+2. Jede der 76 Karten mindestens einmal mit einer Minimal-Config und einmal mit
    einer voll ausgereizten Config (alle Farben/Optionen gesetzt) rendern.
 3. `CHANGELOG.md` gegen die tatsächlich getesteten Änderungen abgleichen.
 4. Die Kartenzahl abgleichen. Zwei der vier Stellen zählen sich seit der

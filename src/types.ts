@@ -1,3 +1,4 @@
+import type { IrrigationPlan } from "./shared/irrigation-automation";
 import type { SchedulePlan } from "./shared/schedule-automation";
 import type { NotifyConfigBase } from "./shared/notify-editor";
 import type { EntityFilterConfig } from "./shared/entity-filter";
@@ -4051,6 +4052,38 @@ export interface M3ScheduleCardConfig extends DetailModeConfig, CompactSizeConfi
   value_step?: number;
   /** @default the profile's */
   first_weekday?: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+
+  accent_color?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_background?: string;
+  glass_background?: boolean;
+  animation?: "auto" | "on" | "off";
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_version?: string;
+}
+
+// ---- m3-irrigation-card -----------------------------------------------------
+
+export interface M3IrrigationCardConfig extends DetailModeConfig, CompactSizeConfig, Omit<CardFoldConfig, "animation">, IrrigationPlan, NotifyConfigBase {
+  type: string;
+  name?: string;
+  icon?: string;
+  /** Tiles to tap in the order they should run, a row for each zone, or the whole run as one line. @default tiles */
+  layout?: "tiles" | "list" | "line";
+  /** Flow now. With it the card notices water with every valve shut, and a valve without water. */
+  flow_entity?: string;
+  /** From here on something flows, in the unit of `flow_entity`. @default 0.3 l/min */
+  leak_flow?: number;
+  /** What was used today. */
+  water_entity?: string;
+  /** Offered when water flows with every valve shut. */
+  main_valve?: string;
+  /** Percent of soil moisture from which it counts as dry. @default 25 */
+  moisture_low?: number;
+  /** @default false */
+  read_only?: boolean;
 
   accent_color?: string;
   text_color?: string;

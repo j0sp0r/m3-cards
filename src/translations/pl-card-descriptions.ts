@@ -29,6 +29,7 @@ export const polishCardDescriptions = new Map([
   ["m3-energy-usage-card", "Zużycie z panelu energii na dzień, tydzień lub miesiąc. Wybór daty, słupki skumulowane i tabela źródeł z kosztami."],
   ["m3-inbox-card", "Powiadomienia Home Assistant i własne, np. „okno otwarte, a pada”, na jednej liście: najpilniejsze na górze, usuwane przesunięciem z możliwością cofnięcia. Gdy nic nie ma, nie ma też karty."],
   ["m3-schedule-card", "Harmonogram na tydzień: jednakowe dni w jednym wierszu, godziny przeciągane, zmieniane krokami lub wpisywane, zapisywane automatycznie z możliwością cofnięcia. Także jako siedem pasów lub pierścień 24-godzinny."],
+  ["m3-irrigation-card", "Uruchamianie, zatrzymywanie i kolejne nawadnianie stref. Automatyzacje w Home Assistant zamykają każdy zawór na czas, także po restarcie. Jako kafelki, lista lub jedna linia."],
   ["m3-fan-card", "Wentylator lub oczyszczacz powietrza: obracający się wirnik jest uchwytem suwaka, do tego programy, oscylacja, kierunek obrotów, pył i filtr — tylko to, co potrafi urządzenie."],
   ["m3-gauge-card", "Półokrągły wskaźnik proporcji dwóch wartości, np. poboru z sieci i oddawania do sieci."],
   ["m3-group-card", "Łączy kilka kart we wspólną ramkę, np. kilka rzędów kompaktowych przycisków."],

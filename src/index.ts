@@ -54,6 +54,7 @@ export * from "./m3-room-card";
 export * from "./m3-fan-card";
 export * from "./m3-inbox-card";
 export * from "./m3-schedule-card";
+export * from "./m3-irrigation-card";
 export * from "./m3-humidifier-card";
 export * from "./m3-humidifier-card-mini";
 export * from "./m3-calendar-card";

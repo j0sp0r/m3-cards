@@ -267,6 +267,12 @@ function devices() {
       ["valve.lemon_drip", "open", { friendly_name: "Lemon tree drip line", device_class: "water", supported_features: 3, end_time: new Date(now + 4 * 60e3).toISOString() }],
       ["valve.garden_zone", "closed", { friendly_name: "Garden zone", device_class: "water", supported_features: 3 }],
     ]],
+    // The irrigation card's own: a valve and a timer for each zone, and the guards.
+    irrigation: ["Sprinklers", "garden", "Irrigation controller", [["lawn", "Lawn", "0:20:00"], ["raised_bed", "Raised bed", "0:15:00"], ["hedge", "Hedge", "0:12:00"], ["greenhouse", "Greenhouse", "0:08:00"]].flatMap(([key, name, duration]) => [
+      [`valve.${key}`, "closed", { friendly_name: name, device_class: "water", supported_features: 3 }],
+      [`timer.${key}`, "idle", { friendly_name: `Irrigation ${name}`, duration, icon: "mdi:sprinkler-variant" }],
+      [`automation.irrigation_${key}`, "on", { friendly_name: `Irrigation: time limit ${name}`, id: `m3_irrigation_valve_${key}` }],
+    ])],
     robo: ["Robo", "utility", "Robot vacuum", [["vacuum.robo", "docked", {
       friendly_name: "Robo", battery_level: 100, fan_speed: "balanced", fan_speed_list: ["quiet", "balanced", "turbo", "max"], status: "Charging", supported_features: 30588,
     }], sensor("sensor.robo_cleaning_area", ["area", "m²", 0], "Robo Cleaning Area")]],
@@ -452,6 +458,11 @@ function loose() {
     ["sensor.market_square", "", { friendly_name: "Market Square", icon: "mdi:bus", departures: [] }],
     ["sensor.central_station", "", { friendly_name: "Central Station", icon: "mdi:train", next_departures: [] }],
     ["automation.bedroom_shading", "on", { friendly_name: "Bedroom shading", icon: "mdi:robot", last_triggered: ago(240) }],
+    ["automation.irrigation_plan", "on", { friendly_name: "Irrigation: plan", id: "m3_irrigation_plan_input_datetime_irrigation" }],
+    ["input_datetime.irrigation", "06:00:00", { friendly_name: "Irrigation plan", has_date: false, has_time: true, hour: 6, minute: 0, second: 0 }],
+    ["input_datetime.rain_pause", at(1440), { friendly_name: "Rain pause", has_date: true, has_time: true, timestamp: now / 1000 - 86400 }],
+    ["sensor.rain_forecast", "2", { friendly_name: "Rain expected", unit_of_measurement: "mm" }],
+    ["sensor.garden_water_today", "142", { friendly_name: "Garden water today", unit_of_measurement: "L", device_class: "water" }],
     ["input_boolean.guest_mode", "off", { friendly_name: "Guest mode", icon: "mdi:account-multiple" }],
     ["input_boolean.vacation", "off", { friendly_name: "Vacation", icon: "mdi:airplane" }],
     ["scene.movie_night", "2026-01-01T00:00:00", { friendly_name: "Movie night", icon: "mdi:movie-open" }],
@@ -505,7 +516,7 @@ export const NAMES_DE = {
     "light.hallway": "Flur", "lock.front_door": "Haustür", "lock.patio_door": "Terrassentür", "sensor.patio_door_battery": "Terrassentür", "lock.garden_gate": "Gartentor", "camera.front_door": "Haustür", "camera.garden": "Garten", "camera.driveway": "Einfahrt", "binary_sensor.front_door": "Haustür", "alarm_control_panel.home": "Haus",
     "binary_sensor.smoke_hallway": "Rauchmelder", "sensor.smoke_hallway_battery": "Rauchmelder", "sensor.washer_state": "Waschmaschine",
     "sensor.washer_power": "Waschmaschine", "sensor.dryer_state": "Trockner", "sensor.dryer_power": "Trockner",
-    "binary_sensor.utility_leak": "Neben der Waschmaschine", "valve.main_water": "Hauptwasser", "sensor.basil_moisture": "Basilikum", "sensor.chili_moisture": "Chili", "sensor.monstera_moisture": "Monstera", "sensor.calathea_moisture": "Calathea", "sensor.fern_moisture": "Schwertfarn", "sensor.orchid_moisture": "Orchidee", "sensor.tomatoes_moisture": "Tomaten", "sensor.lemon_moisture": "Zitronenbaum", "sensor.strawberries_moisture": "Erdbeeren", "valve.tomatoes_drip": "Tropfschlauch Tomaten", "valve.lemon_drip": "Tropfschlauch Zitrone", "valve.garden_zone": "Gartenzone", "sensor.electricity_price": "Strompreis", "light.garden": "Garten",
+    "binary_sensor.utility_leak": "Neben der Waschmaschine", "valve.main_water": "Hauptwasser", "valve.lawn": "Rasen", "valve.raised_bed": "Hochbeet", "valve.hedge": "Hecke", "valve.greenhouse": "Gewächshaus", "sensor.basil_moisture": "Basilikum", "sensor.chili_moisture": "Chili", "sensor.monstera_moisture": "Monstera", "sensor.calathea_moisture": "Calathea", "sensor.fern_moisture": "Schwertfarn", "sensor.orchid_moisture": "Orchidee", "sensor.tomatoes_moisture": "Tomaten", "sensor.lemon_moisture": "Zitronenbaum", "sensor.strawberries_moisture": "Erdbeeren", "valve.tomatoes_drip": "Tropfschlauch Tomaten", "valve.lemon_drip": "Tropfschlauch Zitrone", "valve.garden_zone": "Gartenzone", "sensor.electricity_price": "Strompreis", "light.garden": "Garten",
     "sensor.outdoor_temperature": "Außentemperatur", "sensor.outdoor_humidity": "Luftfeuchte außen", "cover.garage_door": "Garagentor",
     "switch.wallbox": "Wallbox lädt", "sensor.wallbox_power": "Wallbox", "sensor.solar_power": "PV-Leistung", "sensor.grid_power": "Netz",
     "sensor.house_power": "Hausverbrauch", "sensor.battery_power": "Speicherleistung", "sensor.battery_soc": "Hausspeicher",

@@ -28,6 +28,7 @@ export const germanCardDescriptions = new Map<string, string>([
   ["m3-energy-usage-card", "Der Verbrauch aus dem Energie-Dashboard nach Tag, Woche oder Monat: Datumsauswahl, gestapelte Balken und eine Quellentabelle mit Kosten."],
   ["m3-inbox-card", "Meldungen von Home Assistant und eigene Hinweise wie „Fenster offen und es regnet“ in einer Liste: das Dringendste oben und offen, wegwischen mit Rückgängig. Steht nichts an, ist auch keine Karte da."],
   ["m3-schedule-card", "Ein Zeitplan-Helfer für die Woche: gleiche Tage in einer Zeile, Zeiten ziehen, schrittweise ändern oder eintippen, von selbst gespeichert und mit Rückgängig. Wahlweise als sieben Spuren oder als 24-Stunden-Ring."],
+  ["m3-irrigation-card", "Bewässerungszonen starten, stoppen und nacheinander laufen lassen. Automationen in Home Assistant schließen jedes Ventil rechtzeitig, auch nach einem Neustart. Als Kacheln, Liste oder eine Leitung."],
   ["m3-fan-card", "Ventilator oder Luftreiniger: Der drehende Rotor ist der Griff des Reglers, dazu Programme, Schwenken, Drehrichtung, Feinstaub und Filter — nur, was das Gerät kann."],
   ["m3-gauge-card", "Ein Material-3-Halbkreis-Gauge für das Verhältnis zweier Größen (z. B. Netzbezug vs. Einspeisung)."],
   ["m3-group-card", "Fasst andere Karten (M3 oder nicht) in einem gemeinsamen Rahmen zusammen, sodass z. B. mehrere Chip-Reihen als eine Karte erscheinen."],

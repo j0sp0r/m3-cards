@@ -1948,6 +1948,30 @@ export const SCHEDULE_RING_BAND = 36;
 export const SCHEDULE_RING_MID = 114;
 export const SCHEDULE_RING_GRIP = 48;
 
+// ---- m3-irrigation-card -----------------------------------------------------
+
+export const DEFAULT_IRRIGATION_RADIUS = RADIUS.card;
+export const DEFAULT_IRRIGATION_ICON = "mdi:sprinkler-variant";
+export const DEFAULT_IRRIGATION_MOISTURE_LOW = 25;
+/** A choice that is not started is forgotten. */
+export const IRRIGATION_FORGET_MS = 30_000;
+/** With more zones than one over this, the rest is behind a button. */
+export const IRRIGATION_MAX_ZONES = 8;
+/** What one press on "longer" adds. */
+export const IRRIGATION_MORE_MINUTES = 5;
+export const IRRIGATION_BUTTON_HEIGHT = 48;
+/** A zone's icon, round once it is chosen or running. */
+export const IRRIGATION_WELL_SIZE = 36;
+export const IRRIGATION_STOP_HEIGHT = 56;
+export const IRRIGATION_TILE_HEIGHT = 72;
+export const IRRIGATION_ROW_HEIGHT = 60;
+export const IRRIGATION_PIPE_HEIGHT = 64;
+/** Inner width from which there are three columns, then four; and the narrow form. */
+export const IRRIGATION_WIDE = 500;
+export const IRRIGATION_WIDER = 700;
+export const IRRIGATION_SLIM = 320;
+export const IRRIGATION_WAVE = { height: 16, stroke: 6, amplitude: 3.5, length: 24, gap: 12, speed: 0.09 };
+
 // ---- m3-fan-card ------------------------------------------------------------
 
 export const DEFAULT_FAN_RADIUS = RADIUS.card;
