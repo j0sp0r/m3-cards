@@ -178,7 +178,9 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   public getGridOptions(): LovelaceGridOptions {
-    return this._compact.gridOptions({ columns: "full", rows: "auto", min_rows: 1 });
+    const options = this._compact.gridOptions({ columns: "full", rows: "auto", min_rows: 1 });
+    // "On until 22:00" does not fit the four columns a pill has elsewhere.
+    return this._config?.size === "pill" ? { ...options, columns: 6 } : options;
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
