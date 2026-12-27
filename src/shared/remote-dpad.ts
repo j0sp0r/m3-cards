@@ -21,24 +21,24 @@ export interface RingGeometry {
   size: number;
   innerRadius: number;
   outerRadius: number;
-  /** Degrees each sector covers, gaps already subtracted. */
-  sweep: number;
+  /** Width of the gap between two sectors, the same from the hole to the rim. */
+  gap: number;
 }
 
 /**
  * Scales the ring to a given box.
  *
- * The three radii are kept as ratios of the 168px reference rather than fixed
+ * The radii and the gap are kept as ratios of the 168px reference rather than fixed
  * numbers, so `dpad_size` scales the whole control instead of leaving a
  * 62px OK button marooned in a 220px ring.
  */
-export function ringGeometry(size: number, gapDegrees = 8): RingGeometry {
+export function ringGeometry(size: number, gap = 6): RingGeometry {
   const outerRadius = size / 2;
   return {
     size,
     outerRadius,
     innerRadius: outerRadius * (37 / 84),
-    sweep: 90 - gapDegrees,
+    gap: (gap * size) / 168,
   };
 }
 
@@ -50,6 +50,10 @@ function polar(cx: number, cy: number, r: number, degrees: number): [number, num
 /**
  * One sector of the ring, as a closed donut wedge.
  *
+ * Its two sides run parallel to the diagonals, half a gap away from them, so
+ * the gap is as wide at the rim as at the hole. Cut at a fixed angle it opened
+ * outwards like a fan (#228).
+ *
  * Drawn outer-arc clockwise, straight in, inner-arc back, straight out. The
  * two arcs must sweep in opposite directions (1 then 0) or the shape folds
  * through itself and fills as an hourglass.
@@ -57,24 +61,21 @@ function polar(cx: number, cy: number, r: number, degrees: number): [number, num
 export function sectorPath(g: RingGeometry, direction: DpadDirection): string {
   const c = g.size / 2;
   const centre = DIRECTION_ANGLE[direction];
-  const from = centre - g.sweep / 2;
-  const to = centre + g.sweep / 2;
-  // Under 180 degrees always, since a quarter minus its gap cannot reach it —
-  // but computed rather than hard-coded, so a gap of 0 on a two-way ring would
-  // still draw correctly.
-  const largeArc = g.sweep > 180 ? 1 : 0;
+  const half = (r: number) => 45 - (Math.asin(g.gap / 2 / r) * 180) / Math.PI;
+  const outer = half(g.outerRadius);
+  const inner = half(g.innerRadius);
 
-  const [ox1, oy1] = polar(c, c, g.outerRadius, from);
-  const [ox2, oy2] = polar(c, c, g.outerRadius, to);
-  const [ix2, iy2] = polar(c, c, g.innerRadius, to);
-  const [ix1, iy1] = polar(c, c, g.innerRadius, from);
+  const [ox1, oy1] = polar(c, c, g.outerRadius, centre - outer);
+  const [ox2, oy2] = polar(c, c, g.outerRadius, centre + outer);
+  const [ix2, iy2] = polar(c, c, g.innerRadius, centre + inner);
+  const [ix1, iy1] = polar(c, c, g.innerRadius, centre - inner);
 
   const f = (n: number) => n.toFixed(2);
   return [
     `M${f(ox1)} ${f(oy1)}`,
-    `A${f(g.outerRadius)} ${f(g.outerRadius)} 0 ${largeArc} 1 ${f(ox2)} ${f(oy2)}`,
+    `A${f(g.outerRadius)} ${f(g.outerRadius)} 0 0 1 ${f(ox2)} ${f(oy2)}`,
     `L${f(ix2)} ${f(iy2)}`,
-    `A${f(g.innerRadius)} ${f(g.innerRadius)} 0 ${largeArc} 0 ${f(ix1)} ${f(iy1)}`,
+    `A${f(g.innerRadius)} ${f(g.innerRadius)} 0 0 0 ${f(ix1)} ${f(iy1)}`,
     "Z",
   ].join("");
 }
@@ -107,6 +108,16 @@ export function arrowPosition(g: RingGeometry, direction: DpadDirection): { left
  */
 export function centerSize(g: RingGeometry): number {
   return Math.round(g.size * (62 / 168));
+}
+
+/**
+ * Which way a finger went on the touchpad, once it has travelled far enough.
+ * The longer axis wins, so a slightly slanted swipe still goes straight.
+ */
+export function swipeToDirection(dx: number, dy: number, threshold: number): DpadDirection | undefined {
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < threshold) return undefined;
+  if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? "right" : "left";
+  return dy > 0 ? "down" : "up";
 }
 
 /**

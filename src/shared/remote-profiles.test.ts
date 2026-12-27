@@ -20,6 +20,7 @@ import {
 import {
   ringGeometry,
   sectorPath,
+  swipeToDirection,
   arrowPosition,
   centerSize,
   keyToDirection,
@@ -346,8 +347,24 @@ describe("ring geometry", () => {
     expect(ringGeometry(220).innerRadius).toBeCloseTo(48.45, 1);
   });
 
-  it("leaves a gap between the sectors", () => {
-    expect(g.sweep).toBe(82);
+  it("keeps the gap between two sectors equally wide from the hole to the rim (#228)", () => {
+    const points = (d: "up" | "right") =>
+      [...sectorPath(g, d).matchAll(/([\d.-]+) ([\d.-]+)(?=[ALZ])/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    // Drawn as start, outer end, inner end, inner start.
+    const [, outerUp, innerUp] = points("up");
+    const [outerRight, , , innerRight] = points("right");
+    const apart = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    expect(apart(outerUp, outerRight)).toBeCloseTo(6, 1);
+    expect(apart(innerUp, innerRight)).toBeCloseTo(6, 1);
+    expect(ringGeometry(220).gap).toBeCloseTo(7.86, 1);
+  });
+
+  it("reads a swipe on the touchpad (#229)", () => {
+    expect(swipeToDirection(10, -12, 24)).toBeUndefined();
+    expect(swipeToDirection(30, 12, 24)).toBe("right");
+    expect(swipeToDirection(-30, 12, 24)).toBe("left");
+    expect(swipeToDirection(9, 40, 24)).toBe("down");
+    expect(swipeToDirection(-9, -40, 24)).toBe("up");
   });
 
   it("draws a closed wedge with both arcs, sweeping opposite ways", () => {

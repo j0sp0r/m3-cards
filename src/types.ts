@@ -5236,6 +5236,11 @@ export interface MultiGraphEntityConfig {
 export interface M3MultiGraphCardConfig extends EntityFilterConfig, CardFold {
   /** Every curve's color by its reading now, first match wins (#209). */
   states?: StatusRule[];
+  /**
+   * What `states` colors (#225): the whole curve by its reading `now` (default),
+   * each part by its own value with hard `steps`, or `smooth` between them.
+   */
+  state_coloring?: "now" | "steps" | "smooth";
   type: string;
   /**
    * What is compared: a sensor device class — temperature (the default),
@@ -5861,6 +5866,10 @@ export interface M3RemoteCardConfig extends DetailModeConfig, StateShapeConfig, 
   key_overrides?: Record<string, { command?: string; service?: string; domain?: string; data?: Record<string, unknown> }>;
 
   dpad_size?: number;
+  /** The ring, or a touchpad: swipe for a direction, tap for OK (#229). Default `ring`. */
+  navigation?: "ring" | "touchpad";
+  /** Fills its column instead of stopping at 440px (#227). Default false. */
+  full_width?: boolean;
   keyboard_control?: boolean;
   /** Milliseconds between repeats while a direction is held. */
   repeat_interval?: number;
@@ -6115,6 +6124,8 @@ export interface M3TimerCardConfig extends DetailModeConfig {
   timer_tap_action?: HaActionConfig;
   /** Pause / resume, +1 min and cancel under each timer. Default true. */
   show_controls?: boolean;
+  /** The buttons that change the time, in minutes; negative ones take time off (#230). Default `[1]`. */
+  time_buttons?: number[];
   /** A finished timer stays a few minutes, with a button to clear it. Default true. */
   show_finished?: boolean;
   /** No timers, no card. Default false. */

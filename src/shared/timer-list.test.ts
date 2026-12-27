@@ -8,6 +8,8 @@ import {
   visibleTimers,
   TIMER_FINISHED_SHOWN_MS,
   type ListTimer,
+  timeButtonLabel,
+  timeButtons,
 } from "./timer-list";
 import type { HomeAssistant } from "../types";
 
@@ -107,5 +109,18 @@ describe("fetchTimers", () => {
     const timers = await fetchTimers(hass, "timer_list.kitchen");
     expect(sent).toMatchObject({ type: "call_service", domain: "timer_list", service: "get_timers", return_response: true });
     expect(timers.map((t) => t.timer_id)).toEqual(["a"]);
+  });
+});
+
+describe("time buttons (#230)", () => {
+  it("takes numbers other than zero, each once, and falls back without a list", () => {
+    expect(timeButtons(undefined, [1])).toEqual([1]);
+    expect(timeButtons([], [1])).toEqual([]);
+    expect(timeButtons(["-5", 1, 1, 0, "x", 0.5], [1])).toEqual([-5, 1, 0.5]);
+  });
+
+  it("writes them like the language's +1 min", () => {
+    expect(timeButtonLabel("+1 min", 1, "en")).toBe("+1 min");
+    expect(timeButtonLabel("+1 Min.", -5, "de")).toBe("\u22125 Min.");
   });
 });

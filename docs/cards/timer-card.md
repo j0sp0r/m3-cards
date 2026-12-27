@@ -46,6 +46,7 @@ between, the countdown runs in the card.
 | `tap_action` | action | `more-info` | A tap on the header |
 | `timer_tap_action` | action | – | A tap on a timer, above its buttons |
 | `show_controls` | boolean | `true` | Pause / resume, +1 min and cancel under each timer |
+| `time_buttons` | list | `[1]` | The buttons that change the time, in minutes: `[-5, -1, 1, 5]`. Negative ones take time off, and are off while less than that is left. `[]` shows none |
 | `show_finished` | boolean | `true` | A finished timer stays five minutes, with a button to clear it |
 | `hide_when_empty` | boolean | `false` | No timers, no card. While the dashboard is edited the card stays, so it can be found and clicked |
 | `show_header` | boolean | `true` | The header with the number running |

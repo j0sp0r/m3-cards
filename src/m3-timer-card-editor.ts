@@ -1,4 +1,5 @@
-import { DEFAULT_TIMER_RADIUS } from "./const";
+import { timeButtonLabel, timeButtons } from "./shared/timer-list";
+import { DEFAULT_TIMER_RADIUS, DEFAULT_TIMER_TIME_BUTTONS, TIMER_TIME_BUTTON_CHOICES } from "./const";
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardEditor, M3TimerCardConfig } from "./types";
@@ -34,6 +35,22 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
       { name: "tap_action", selector: { ui_action: {} } },
       { name: "timer_tap_action", selector: { ui_action: {} } },
       { name: "show_controls", selector: { boolean: {} } },
+      ...(this._config?.show_controls === false
+        ? []
+        : [
+            {
+              name: "time_buttons",
+              selector: {
+                select: {
+                  multiple: true,
+                  mode: "list",
+                  options: [...new Set([...TIMER_TIME_BUTTON_CHOICES, ...this._timeButtons()])]
+                    .sort((a, b) => a - b)
+                    .map((m) => ({ value: String(m), label: timeButtonLabel(this._t("timer_add"), m, this._language) })),
+                },
+              },
+            },
+          ]),
       { name: "show_finished", selector: { boolean: {} } },
       { name: "hide_when_empty", selector: { boolean: {} } },
       { name: "show_header", selector: { boolean: {} } },
@@ -52,6 +69,10 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
     ];
   }
 
+  private _timeButtons(): number[] {
+    return timeButtons(this._config?.time_buttons, DEFAULT_TIMER_TIME_BUTTONS);
+  }
+
   private _computeLabel = (schema: SchemaEntry): string => {
     const labels: Record<string, TranslationKey> = {
       entity: "editor_timer_entity",
@@ -61,6 +82,7 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
       tap_action: "editor_tap_action",
       timer_tap_action: "editor_timer_timer_tap_action",
       show_controls: "editor_timer_show_controls",
+      time_buttons: "editor_timer_time_buttons",
       show_finished: "editor_timer_show_finished",
       hide_when_empty: "editor_timer_hide_when_empty",
       show_header: "editor_timer_show_header",
@@ -76,6 +98,11 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
     const next = { ...this._config, ...(ev.detail.value as Record<string, unknown>) } as M3TimerCardConfig;
     for (const key of ["entity", "name", "icon", "color", "tap_action", "timer_tap_action"] as const) if (!next[key]) delete next[key];
     for (const key of ["show_controls", "show_finished", "show_header"] as const) if (next[key] === true) delete next[key];
+    if ("time_buttons" in next) {
+      const minutes = timeButtons(next.time_buttons, DEFAULT_TIMER_TIME_BUTTONS).sort((a, b) => a - b);
+      if (String(minutes) === String(DEFAULT_TIMER_TIME_BUTTONS)) delete next.time_buttons;
+      else next.time_buttons = minutes;
+    }
     if (!next.hide_when_empty) delete next.hide_when_empty;
     if (next.wave_style === "wavy") delete next.wave_style;
     this._config = next;
@@ -88,6 +115,7 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
     const data = {
       ...c,
       show_controls: c.show_controls ?? true,
+      time_buttons: this._timeButtons().map(String),
       show_finished: c.show_finished ?? true,
       hide_when_empty: c.hide_when_empty ?? false,
       show_header: c.show_header ?? true,

@@ -8,7 +8,7 @@ import {
   DEFAULT_TIMER_RADIUS,
   TIMER_FINISHED_COLOR,
   TIMER_REFRESH_MS,
-  TIMER_ADD_SECONDS,
+  DEFAULT_TIMER_TIME_BUTTONS,
   WAVE_AMPLITUDE,
   WAVE_WAVELENGTH,
   WAVE_PHASE_SPEED,
@@ -32,7 +32,7 @@ import {
   formatCountdown,
   nextFinish,
   timerProgress,
-  timerRemaining,
+  timeButtonLabel, timeButtons, timerRemaining,
   visibleTimers,
   type ListTimer,
 } from "./shared/timer-list";
@@ -344,14 +344,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       >
         <ha-icon icon=${paused ? "mdi:play" : "mdi:pause"}></ha-icon>
       </button>
-      <button
-        class="chip"
-        ?disabled=${busy}
-        aria-label=${this._t("timer_add_label")}
-        @click=${() => this._act(t, "add_time", { duration: TIMER_ADD_SECONDS })}
-      >
-        <span>${this._t("timer_add")}</span>
-      </button>
+      ${this._renderTimeButtons(t, busy)}
       <span class="spacer"></span>
       <button
         class="round"
@@ -362,6 +355,30 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       >
         <ha-icon icon="mdi:close"></ha-icon>
       </button>
+    </div>`;
+  }
+
+  /** Time on and off. Taking off all that is left would finish the timer, so that button waits. */
+  private _renderTimeButtons(t: ListTimer, busy: boolean) {
+    const buttons = timeButtons(this._config?.time_buttons, DEFAULT_TIMER_TIME_BUTTONS);
+    if (!buttons.length) return nothing;
+    const left = timerRemaining(t, this._now);
+    return html`<div class="times ${buttons.length > 2 ? "many" : ""}">
+      ${buttons.map((m) => {
+        const seconds = Math.round(Math.abs(m) * 60);
+        const label =
+          m === 1
+            ? this._t("timer_add_label")
+            : this._t(m < 0 ? "timer_subtract_n_label" : "timer_add_n_label").replace("{n}", String(Math.abs(m)));
+        return html`<button
+          class="chip"
+          ?disabled=${busy || (m < 0 && left <= seconds)}
+          aria-label=${label}
+          @click=${() => this._act(t, m < 0 ? "subtract_time" : "add_time", { duration: seconds })}
+        >
+          <span>${timeButtonLabel(this._t("timer_add"), m, this._language)}</span>
+        </button>`;
+      })}
     </div>`;
   }
 
@@ -527,6 +544,24 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
         gap: 8px;
       }
 
+      .times {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      /* Four of them stay on one line of a phone. */
+      .times.many {
+        gap: 4px;
+      }
+
+      .times.many .chip {
+        padding: 0 6px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
       .spacer {
         flex: 1;
       }
@@ -634,6 +669,9 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
         .card-inner .controls {
           gap: 4px;
           justify-content: space-between;
+        }
+        .card-inner .times {
+          gap: 4px;
         }
         .card-inner .spacer {
           display: none;

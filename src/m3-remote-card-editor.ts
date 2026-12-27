@@ -129,6 +129,18 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
   private _dpadSchema(): SchemaEntry[] {
     return [
       {
+        name: "navigation",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "ring", label: this._t("editor_remote_navigation_ring") },
+              { value: "touchpad", label: this._t("editor_remote_navigation_touchpad") },
+            ],
+          },
+        },
+      },
+      {
         name: "dpad_size",
         selector: { number: { min: REMOTE_DPAD_MIN, max: REMOTE_DPAD_MAX, step: 2, mode: "slider" } },
       },
@@ -201,6 +213,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
       { name: "power_toggle", selector: { boolean: {} } },
       { name: "art_mode", selector: { boolean: {} } },
       { name: "haptics", selector: { boolean: {} } },
+      { name: "full_width", selector: { boolean: {} } },
     ];
   }
 
@@ -231,6 +244,8 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
       label: "editor_name",
       key: "editor_remote_key",
       app_id: "editor_remote_app_id",
+      navigation: "editor_remote_navigation",
+      full_width: "editor_remote_full_width",
       dpad_size: "editor_remote_dpad_size",
       keyboard_control: "editor_remote_keyboard_control",
       repeat_interval: "editor_remote_repeat_interval",
@@ -263,6 +278,8 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
     for (const [k, v] of Object.entries(patch)) {
       if ((v === "" || v === undefined || v === null) && k !== "entity") delete next[k];
     }
+    if (next.navigation === "ring") delete next.navigation;
+    if (!next.full_width) delete next.full_width;
     this._emit(next as unknown as M3RemoteCardConfig);
   }
 
@@ -449,6 +466,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
             <m3-form
               .hass=${this.hass}
               .data=${{
+                navigation: cfg.navigation ?? "ring",
                 dpad_size: cfg.dpad_size ?? DEFAULT_REMOTE_DPAD_SIZE,
                 keyboard_control: cfg.keyboard_control ?? true,
                 repeat_interval: cfg.repeat_interval ?? DEFAULT_REMOTE_REPEAT_INTERVAL,
@@ -552,6 +570,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
                 power_toggle: cfg.power_toggle ?? true,
                 art_mode: cfg.art_mode ?? false,
                 haptics: cfg.haptics ?? true,
+                full_width: cfg.full_width ?? false,
               }}
               .schema=${this._displaySchema()}
               .computeLabel=${this._computeLabel}

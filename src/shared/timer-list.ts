@@ -105,3 +105,15 @@ export function nextFinish(timers: ListTimer[], now: number): number | undefined
     .filter((t): t is number => t !== undefined && t > now);
   return ends.length ? Math.min(...ends) : undefined;
 }
+
+/** `time_buttons` as minutes: numbers other than zero, each once (#230). */
+export function timeButtons(raw: unknown, fallback: readonly number[]): number[] {
+  if (!Array.isArray(raw)) return [...fallback];
+  return [...new Set(raw.map(Number).filter((m) => Number.isFinite(m) && Math.round(m * 60) !== 0))];
+}
+
+/** A time button's text from the "+1 min" of the language: "+5 min", "−5 min". */
+export function timeButtonLabel(pattern: string, minutes: number, language: string): string {
+  const n = Math.abs(minutes).toLocaleString(language, { maximumFractionDigits: 2 });
+  return pattern.replace("+1", `${minutes < 0 ? "\u2212" : "+"}${n}`);
+}

@@ -3028,7 +3028,12 @@ export const REMOTE_NOW_PLAYING_BUTTON_RADIUS = 12;
 export const DEFAULT_REMOTE_DPAD_SIZE = 168;
 export const REMOTE_DPAD_MIN = 140;
 export const REMOTE_DPAD_MAX = 220;
-export const REMOTE_DPAD_GAP_DEGREES = 8;
+/** Between the sectors, at the 168px reference: as wide as the band around OK. */
+export const REMOTE_DPAD_GAP = 6;
+/** The touchpad (#229): how far a finger travels to be a swipe, and how long a hold is a long press. */
+export const REMOTE_TOUCHPAD_SWIPE = 24;
+export const REMOTE_TOUCHPAD_HOLD_MS = 500;
+export const REMOTE_TOUCHPAD_RADIUS = RADIUS.card;
 /** Idle fill of a sector, as a percentage of white. */
 export const REMOTE_SECTOR_TINT = TINT.medium;
 export const REMOTE_OK_RADIUS_PRESSED = 20;
@@ -3826,8 +3831,9 @@ export const TIMER_FINISHED_COLOR = PALETTE.solar;
 /** How often the list is asked again while the card is on screen: adding time
  *  elsewhere (by voice) changes no state, so nothing else would say so. */
 export const TIMER_REFRESH_MS = 15_000;
-/** "+1 min". */
-export const TIMER_ADD_SECONDS = 60;
+/** The time buttons, in minutes, and what the editor offers (#230). */
+export const DEFAULT_TIMER_TIME_BUTTONS = [1];
+export const TIMER_TIME_BUTTON_CHOICES = [-10, -5, -1, 1, 5, 10, 15];
 
 // ---- m3-departures-card ---------------------------------------------------
 export const DEFAULT_DEPARTURES_RADIUS = RADIUS.card;

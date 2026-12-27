@@ -48,6 +48,7 @@ const DEFAULTS: Record<string, unknown> = {
   show_y_labels: false,
   show_now_marker: false,
   smoothing: "auto",
+  state_coloring: "now",
   show_focus_range: true,
   show_ranges: true,
   sort: "area",
@@ -492,6 +493,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
       show_y_labels: "editor_multigraph_show_y_labels",
       show_now_marker: "editor_multigraph_show_now_marker",
       smoothing: "editor_detail_smoothing",
+      state_coloring: "editor_multigraph_state_coloring",
       show_focus_range: "editor_multigraph_show_focus_range",
       show_ranges: "editor_multigraph_show_ranges",
       height: "editor_multigraph_height",
@@ -709,6 +711,23 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
               withLabel: false,
               withIcon: false,
             })}
+            ${cfg.states?.length || (cfg.entities ?? []).some((e) => typeof e !== "string" && e.states?.length)
+              ? this._form({ state_coloring: cfg.state_coloring ?? "now" }, [
+                  {
+                    name: "state_coloring",
+                    selector: {
+                      select: {
+                        mode: "dropdown",
+                        options: [
+                          { value: "now", label: this._t("editor_multigraph_state_coloring_now") },
+                          { value: "steps", label: this._t("editor_multigraph_state_coloring_steps") },
+                          { value: "smooth", label: this._t("editor_multigraph_state_coloring_smooth") },
+                        ],
+                      },
+                    },
+                  },
+                ])
+              : nothing}
           </div>
         </m3-panel>
 

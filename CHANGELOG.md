@@ -52,6 +52,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Heating card: `power_position`** — `right` puts each tile's on/off button
   on the right, the name on the left. The editor also has fields for the name,
   icon and humidity sensor of each listed thermostat now.
+- **Remote card: a touchpad instead of the ring** (`navigation: touchpad`, #229) —
+  swipe for a direction, keep the finger down to repeat it, tap for OK, hold for
+  a long press.
+- **Remote card: `full_width`** fills the column instead of stopping at 440px (#227).
+- **Timer card: `time_buttons`** picks the buttons that change the time, such as
+  −5, −1, +1 and +5 minutes (#230).
+- **Multi graph card: `state_coloring`** colors each part of a curve by the value
+  it has there, with hard steps or a gradient (#225).
 
 ### Changed
 
@@ -81,6 +89,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Remote card:** the gaps in the ring are equally wide from the middle to the
+  rim (#228).
 - **Light, humidifier and appliance cards:** leaving the page within half a second
   of moving a slider no longer leaves the card stuck on that value; the light
   card showed a lamp as on although it was off (#226).

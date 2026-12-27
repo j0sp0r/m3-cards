@@ -17,6 +17,7 @@ import {
   sortEntries,
   resolveFocus,
   resolveRanges,
+  ruleStops,
   smoothCurve,
   statRowsToSteps,
   stepExtremes,
@@ -377,5 +378,45 @@ describe("yOnRuns", () => {
     expect(yOnRuns(runs, 20)).toBeUndefined();
     expect(yOnRuns(runs, 31)).toBeUndefined();
     expect(yOnRuns([], 1)).toBeUndefined();
+  });
+});
+
+describe("ruleStops (#225)", () => {
+  const co2 = [
+    { above: 1400, color: "red" },
+    { above: 1000, color: "orange" },
+    { below: 1000, color: "green" },
+  ];
+
+  it("changes hard at every threshold with steps", () => {
+    expect(ruleStops(co2, "blue", 600, 1800, false)).toEqual([
+      { v: 600, color: "green" },
+      { v: 1000, color: "green" },
+      { v: 1000, color: "orange" },
+      { v: 1400, color: "orange" },
+      { v: 1400, color: "red" },
+      { v: 1800, color: "red" },
+    ]);
+  });
+
+  it("is halfway at a threshold and pure in the middle of a band when smooth", () => {
+    expect(ruleStops(co2, "blue", 600, 1800, true)).toEqual([
+      { v: 800, color: "green" },
+      { v: 1200, color: "orange" },
+      { v: 1600, color: "red" },
+    ]);
+  });
+
+  it("uses the curve's own color where no rule applies", () => {
+    expect(ruleStops([{ above: 25, color: "red" }], "blue", 20, 28, true)).toEqual([
+      { v: 23, color: "blue" },
+      { v: 27, color: "red" },
+    ]);
+  });
+
+  it("has nothing to say without thresholds, or when all bands look alike", () => {
+    expect(ruleStops([{ color: "red" }], "blue", 0, 1, false)).toBeUndefined();
+    expect(ruleStops(undefined, "blue", 0, 1, false)).toBeUndefined();
+    expect(ruleStops([{ above: 5, color: "red" }, { color: "red" }], "blue", 0, 9, false)).toBeUndefined();
   });
 });

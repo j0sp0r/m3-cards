@@ -99,6 +99,8 @@ import {
   stepPeaks,
   highestIndex,
   type PeakCurve,
+  ruleStops,
+  type ColorStop,
 } from "./shared/multi-graph";
 
 const EASING = unsafeCSS(STANDARD_EASING);
@@ -114,6 +116,8 @@ interface Row {
   entry: MultiGraphEntityConfig;
   name: string;
   color: string;
+  /** Its color where no rule of `states` applies. */
+  base: string;
   live: number | null;
   unit: string;
   /** Reports another unit than the card's; shown, but not drawn or averaged. */
@@ -409,6 +413,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
     if (shown) this._shown = shown;
     const loaded = shown ? this._loaded.get(shown) : undefined;
     const listed = entries.map((entry, i) => {
+      const base = resolveThemeColor(entry.color ?? MULTI_GRAPH_PALETTE_TONAL[i % MULTI_GRAPH_PALETTE_TONAL.length]);
       const st = hass.states[entry.entity];
       const foreign = !!units[i] && units[i] !== unit;
       const series = loaded?.series.get(entry.entity);
@@ -417,7 +422,8 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
       return {
         entry,
         name: this._nameOf(entry),
-        color: resolveThemeColor(this._ruleColor(entry, st?.state) ?? entry.color ?? MULTI_GRAPH_PALETTE_TONAL[i % MULTI_GRAPH_PALETTE_TONAL.length]),
+        color: resolveThemeColor(this._ruleColor(entry, st?.state) ?? base),
+        base,
         live: numericOf(st?.state),
         unit: units[i] || unit,
         foreign,
@@ -795,7 +801,16 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
 
     const focusRow = rows[focus];
     const focusLine = focusRow && !focusRow.foreign ? lineOf(focusRow) : { runs: [] as XY[][] };
-    const focusStroke = focusRow ? fillColor(this, focusRow.color) : "currentColor";
+    // Each part of a curve by its own value (#225): one gradient per curve
+    // along the value axis, for its line, its area and its dots.
+    const coloring = cfg.state_coloring;
+    const stops = rows.map((row) =>
+      scale && !row.foreign && (coloring === "steps" || coloring === "smooth")
+        ? ruleStops(row.entry.states ?? cfg.states, row.base, scale.lo, scale.hi, coloring === "smooth")
+        : undefined,
+    );
+    const inkOf = (i: number): string => (stops[i] ? `url(#tg-value-${i})` : fillColor(this, rows[i].color));
+    const focusStroke = focusRow ? inkOf(focus) : "currentColor";
     // Grid (#36). Horizontal lines at round values, vertical ones at the time
     // labels' marks; how many horizontal lines and whether they carry their
     // value are the author's call.
@@ -833,8 +848,11 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         ? `${this._timeLabel(scrubT, range)} · ${scrubV === null || scrubV === undefined ? "–" : this._short(scrubV)}`
         : "";
 
+    // White where the area is a mask over the gradient.
+    const areaInk = stops[focus] ? "#fff" : focusStroke;
     const curvesSvg = scale
       ? svg`
+          <defs>${stops.map((list, i) => (list ? this._valueGradient(`tg-value-${i}`, list, scale.y) : nothing))}</defs>
           ${grid.map((v) => svg`<line class="grid" x1="0" x2=${plotW} y1=${scale.y(v)} y2=${scale.y(v)}></line>`)}
           ${verticalAt.map((gx) => svg`<line class="grid" x1=${gx} x2=${gx} y1="0" y2=${height}></line>`)}
           ${cfg.show_now_marker && !stale
@@ -846,7 +864,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
             return svg`<path
               class="line ${i === focus ? "hidden" : ""}"
               d=${runs.map((r) => monotonePath(r)).join("")}
-              style=${`stroke: ${fillColor(this, row.color)};`}
+              style=${`stroke: ${inkOf(i)};`}
             ></path>`;
           })}
           ${keyed(
@@ -854,11 +872,18 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
             svg`<g class="focus">
               <defs>
                 <linearGradient id="tg-area" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0" stop-color=${focusStroke} stop-opacity=${MULTI_GRAPH_AREA_TOP}></stop>
-                  <stop offset="1" stop-color=${focusStroke} stop-opacity="0"></stop>
+                  <stop offset="0" stop-color=${areaInk} stop-opacity=${MULTI_GRAPH_AREA_TOP}></stop>
+                  <stop offset="1" stop-color=${areaInk} stop-opacity="0"></stop>
                 </linearGradient>
+                ${stops[focus]
+                  ? svg`<mask id="tg-fade" maskUnits="userSpaceOnUse" x="0" y="0" width=${width} height=${height}>
+                      ${focusLine.runs.map((r) => svg`<path class="area" d=${monotoneArea(r, height)}></path>`)}
+                    </mask>`
+                  : nothing}
               </defs>
-              ${focusLine.runs.map((r) => svg`<path class="area" d=${monotoneArea(r, height)}></path>`)}
+              ${stops[focus]
+                ? svg`<rect x="0" y="0" width=${width} height=${height} mask="url(#tg-fade)" style=${`fill: ${focusStroke};`}></rect>`
+                : focusLine.runs.map((r) => svg`<path class="area" d=${monotoneArea(r, height)}></path>`)}
               <path class="line-focus" d=${focusLine.runs.map((r) => monotonePath(r)).join("")} style=${`stroke: ${focusStroke};`}></path>
               ${focusLine.end && scrub === undefined
                 ? svg`<circle class="end" cx=${focusLine.end.x} cy=${focusLine.end.y} r=${MULTI_GRAPH_DOT_R} style=${`fill: ${focusStroke};`}></circle>`
@@ -931,6 +956,17 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
             )}
           </div>`}
     `;
+  }
+
+  /** `stops` as a gradient in the graph's own coordinates, top (highest value) first. */
+  private _valueGradient(id: string, stops: ColorStop[], y: (v: number) => number) {
+    const top = y(stops[stops.length - 1].v);
+    const bottom = y(stops[0].v);
+    return svg`<linearGradient id=${id} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1=${top} y2=${bottom}>
+      ${[...stops].reverse().map(
+        (s) => svg`<stop offset=${(y(s.v) - top) / (bottom - top)} style=${`stop-color: ${fillColor(this, resolveThemeColor(s.color))};`}></stop>`,
+      )}
+    </linearGradient>`;
   }
 
   /**

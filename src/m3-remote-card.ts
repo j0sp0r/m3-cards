@@ -32,7 +32,7 @@ import {
   REMOTE_CHIP_RADIUS,
   REMOTE_CHIP_RADIUS_PRESSED,
   REMOTE_CHIP_TINT,
-  REMOTE_DPAD_GAP_DEGREES,
+  REMOTE_DPAD_GAP,
   REMOTE_DPAD_MAX,
   REMOTE_DPAD_MIN,
   REMOTE_FUNCTION_HEIGHT,
@@ -67,6 +67,9 @@ import {
   REMOTE_ROCKER_WIDTH,
   REMOTE_ROCKER_WIDTH_NARROW,
   REMOTE_SECTOR_TINT,
+  REMOTE_TOUCHPAD_HOLD_MS,
+  REMOTE_TOUCHPAD_RADIUS,
+  REMOTE_TOUCHPAD_SWIPE,
   REMOTE_TILE_COLUMNS,
   REMOTE_TILE_RADIUS,
   REMOTE_TILE_RADIUS_PRESSED,
@@ -79,6 +82,7 @@ import { cardHeaderStyles } from "./shared/card-header";
 import { handleAction } from "./shared/actions";
 import { mediaPicture, safeImageUrl } from "./shared/css-safe";
 import { fireHaptic } from "./shared/tap-hold";
+import { stopSwipe } from "./shared/swipe";
 import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -92,6 +96,8 @@ import {
   keyToDirection,
   ringGeometry,
   sectorPath,
+  swipeToDirection,
+  type DpadDirection,
 } from "./shared/remote-dpad";
 import {
   KEY_ICONS,
@@ -175,6 +181,9 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
 
   private _repeatTimer?: number;
   private _repeatDelay?: number;
+  /** The finger on the touchpad: where it last turned, and what it did so far. */
+  private _pad?: { id: number; x: number; y: number; dir?: DpadDirection; held?: boolean };
+  private _padHold?: number;
   private _assistantTimer?: number;
   /** Advances the now-playing position; only while the card is on screen. */
   private readonly _ticker = new VisibleTicker(this, () => {
@@ -224,6 +233,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     this._clearTimers();
+    this._padEnd();
     this._powerUp();
     this._ticker.disconnect();
   }
@@ -365,7 +375,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
 
   // ---- sending --------------------------------------------------------------
 
-  private _send(key: RemoteKey): void {
+  private _send(key: RemoteKey, long = false): void {
     const call = resolveKey(
       key,
       this._profile,
@@ -382,6 +392,8 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
     if (key === "mute" && call.service === "volume_mute") {
       call.data = { ...call.data, is_volume_muted: !this._muted };
     }
+    // Integrations without a long press ignore it and send the plain key.
+    if (long && call.service === "send_command") call.data = { ...call.data, hold_secs: 1 };
     this.hass.callService(call.domain, call.service, call.data);
     if (this._config?.haptics !== false) fireHaptic(this, "light");
   }
@@ -430,6 +442,96 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
     }, REMOTE_REPEAT_DELAY);
   }
 
+  /** A press without a pointer to end it: shown for a moment. */
+  private _flash(id: string): void {
+    this._press(id);
+    window.setTimeout(() => {
+      if (this._pressed === id) this._pressed = undefined;
+    }, 160);
+  }
+
+  // ---- touchpad (#229) ------------------------------------------------------
+
+  /** Where the finger is, for the spot under it; set directly, no render per move. */
+  private _padSpot(ev: PointerEvent): void {
+    const pad = ev.currentTarget as HTMLElement;
+    const box = pad.getBoundingClientRect();
+    pad.style.setProperty("--pad-x", `${ev.clientX - box.left}px`);
+    pad.style.setProperty("--pad-y", `${ev.clientY - box.top}px`);
+  }
+
+  private readonly _padDown = (ev: PointerEvent) => {
+    if (this._pad || ev.button !== 0) return;
+    (ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId);
+    this._pad = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+    this._padSpot(ev);
+    this._press("pad");
+    this._padHold = window.setTimeout(() => {
+      this._padHold = undefined;
+      if (!this._pad) return;
+      this._pad.held = true;
+      this._press("ok");
+      this._send("ok", true);
+    }, REMOTE_TOUCHPAD_HOLD_MS);
+  };
+
+  /**
+   * A swipe sends its direction once; the finger kept down repeats it, as a
+   * held arrow does. Turning the finger turns the direction, measured from the
+   * furthest point it reached.
+   */
+  private readonly _padMove = (ev: PointerEvent) => {
+    const pad = this._pad;
+    if (!pad || pad.id !== ev.pointerId) return;
+    this._padSpot(ev);
+    if (pad.held) return;
+    const dir = swipeToDirection(ev.clientX - pad.x, ev.clientY - pad.y, REMOTE_TOUCHPAD_SWIPE);
+    if (!dir) return;
+    pad.x = ev.clientX;
+    pad.y = ev.clientY;
+    if (dir === pad.dir) return;
+    this._clearPadHold();
+    this._release();
+    pad.dir = dir;
+    if (this._canSend(dir)) this._holdStart(dir, `dpad-${dir}`);
+  };
+
+  private readonly _padUp = (ev: PointerEvent) => {
+    const pad = this._pad;
+    if (!pad || pad.id !== ev.pointerId) return;
+    this._padEnd();
+    if (pad.dir || pad.held) return;
+    this._send("ok");
+    this._flash("ok");
+  };
+
+  private readonly _padCancel = (ev: PointerEvent) => {
+    if (this._pad?.id === ev.pointerId) this._padEnd();
+  };
+
+  private _clearPadHold(): void {
+    window.clearTimeout(this._padHold);
+    this._padHold = undefined;
+  }
+
+  private _padEnd(): void {
+    this._clearPadHold();
+    if (!this._pad) return;
+    this._pad = undefined;
+    this._release();
+  }
+
+  /** The pad's own keys, also with `keyboard_control: false`: it has no buttons to tab to. */
+  private readonly _padKey = (ev: KeyboardEvent) => {
+    const hit = keyToDirection(ev.key);
+    if (!hit) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (!this._canSend(hit)) return;
+    this._send(hit);
+    this._flash(hit === "ok" ? "ok" : `dpad-${hit}`);
+  };
+
   // ---- keyboard -------------------------------------------------------------
 
   private readonly _onKeyDown = (ev: KeyboardEvent) => {
@@ -446,10 +548,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
     ev.preventDefault();
     ev.stopPropagation();
     this._send(key);
-    this._press(`dpad-${hit}`);
-    window.setTimeout(() => {
-      if (this._pressed === `dpad-${hit}`) this._pressed = undefined;
-    }, 160);
+    this._flash(`dpad-${hit}`);
   };
 
   /**
@@ -463,10 +562,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       ev.stopPropagation();
       if (!this._canSend(key)) return;
       this._send(key);
-      this._press(id);
-      window.setTimeout(() => {
-        if (this._pressed === id) this._pressed = undefined;
-      }, 160);
+      this._flash(id);
     };
   }
 
@@ -501,7 +597,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
     return html`
       <ha-card
         style=${vars}
-        class=${classMap({ off: !on, unavailable, "no-motion": !shouldAnimate(cfg.animation) })}
+        class=${classMap({ off: !on, unavailable, wide: !!cfg.full_width, "no-motion": !shouldAnimate(cfg.animation) })}
       >
         <div
           class="card-inner ${glassCardClass(cfg.glass_background)}"
@@ -759,7 +855,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
 
   private _renderControls() {
     return html`
-      <div class="controls">
+      <div class=${classMap({ controls: true, padded: this._config?.navigation === "touchpad" })}>
         ${this._renderVolumeRocker()}
         ${this._renderDpad()}
         ${this._renderRightColumn()}
@@ -835,8 +931,9 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       // No directional keys on this device. Saying so beats a dead ring.
       return html`<div class="dpad-missing">${this._t("remote_no_dpad")}</div>`;
     }
+    if (this._config?.navigation === "touchpad") return this._renderTouchpad();
     const size = this._dpadSize;
-    const g = ringGeometry(size, REMOTE_DPAD_GAP_DEGREES);
+    const g = ringGeometry(size, REMOTE_DPAD_GAP);
     const ok = centerSize(g);
 
     return html`
@@ -886,6 +983,36 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         >
           OK
         </button>
+      </div>
+    `;
+  }
+
+  /** Swipe for a direction, keep the finger down to repeat, tap for OK, hold for a long press. */
+  private _renderTouchpad() {
+    return html`
+      <div
+        class=${classMap({ swiper: true, touchpad: true, touched: this._pressed !== undefined && !!this._pad, pressed: this._pressed === "ok" })}
+        style=${styleMap({ height: `${this._dpadSize}px` })}
+        role="application"
+        tabindex="0"
+        aria-label=${this._t("remote_touchpad")}
+        @pointerdown=${this._padDown}
+        @pointermove=${this._padMove}
+        @pointerup=${this._padUp}
+        @pointercancel=${this._padCancel}
+        @keydown=${this._padKey}
+        @contextmenu=${(ev: Event) => ev.preventDefault()}
+        @touchstart=${stopSwipe}
+        @touchmove=${stopSwipe}
+        @touchend=${stopSwipe}
+        @mousedown=${stopSwipe}
+        @mousemove=${stopSwipe}
+        @mouseup=${stopSwipe}
+      >
+        <span class="pad-spot"></span>
+        ${DPAD_DIRECTIONS.map(
+          (d) => html`<ha-icon class=${classMap({ "pad-arrow": true, [d]: true, pressed: this._pressed === `dpad-${d}` })} icon=${KEY_ICONS[d]}></ha-icon>`,
+        )}
       </div>
     `;
   }
@@ -1339,6 +1466,10 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         margin: 0 auto;
       }
 
+      ha-card.wide {
+        max-width: none;
+      }
+
       .card-inner {
         gap: var(--m3-card-gap, 12px);
       }
@@ -1737,6 +1868,103 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       .ok.pressed {
         border-radius: ${REMOTE_OK_RADIUS_PRESSED}px;
         transform: translate(-50%, -50%) scale(0.94);
+      }
+
+      /* ---- the touchpad ---- */
+
+      .touchpad {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        box-sizing: border-box;
+        overflow: hidden;
+        border-radius: ${REMOTE_TOUCHPAD_RADIUS}px;
+        background: rgba(128, 128, 128, ${REMOTE_SECTOR_TINT / 100});
+        color: var(--m3rc-text);
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        transition: background 220ms ${unsafeCSS(STANDARD_EASING)};
+      }
+
+      .touchpad.pressed {
+        background: var(--m3rc-accent-strong);
+      }
+
+      .touchpad:focus-visible {
+        outline: 2px solid var(--m3rc-accent);
+        outline-offset: 2px;
+      }
+
+      /* No second column, no hole beside the pad. */
+      .controls.padded .side.spacer {
+        display: none;
+      }
+
+      .pad-spot {
+        position: absolute;
+        left: var(--pad-x, 50%);
+        top: var(--pad-y, 50%);
+        width: 64px;
+        height: 64px;
+        margin: -32px 0 0 -32px;
+        border-radius: 50%;
+        background: var(--m3rc-accent);
+        opacity: 0;
+        transform: scale(0.6);
+        pointer-events: none;
+        transition:
+          opacity 220ms ${unsafeCSS(STANDARD_EASING)},
+          transform 220ms ${unsafeCSS(STANDARD_EASING)};
+      }
+
+      .touched .pad-spot {
+        opacity: 0.35;
+        transform: none;
+      }
+
+      .pad-arrow {
+        position: absolute;
+        display: flex;
+        opacity: 0.6;
+        pointer-events: none;
+        --mdc-icon-size: 22px;
+        transition:
+          opacity 220ms ${unsafeCSS(STANDARD_EASING)},
+          color 220ms ${unsafeCSS(STANDARD_EASING)};
+      }
+
+      .pad-arrow.pressed {
+        opacity: 1;
+        color: var(--m3rc-accent-fg);
+      }
+
+      .pad-arrow.up,
+      .pad-arrow.down {
+        left: calc(50% - 11px);
+      }
+
+      .pad-arrow.left,
+      .pad-arrow.right {
+        top: calc(50% - 11px);
+      }
+
+      .pad-arrow.up {
+        top: 10px;
+      }
+
+      .pad-arrow.down {
+        bottom: 10px;
+      }
+
+      .pad-arrow.left {
+        left: 10px;
+      }
+
+      .pad-arrow.right {
+        right: 10px;
       }
 
       .dpad-missing {

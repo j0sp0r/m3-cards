@@ -46,6 +46,14 @@ never swallowed, so focus can still leave the card.
 `dpad_size` (140–220, default 168) scales the whole control — the hole, the OK
 button and the arrows all keep their proportions.
 
+`navigation: touchpad` puts a touchpad in the ring's place. A swipe sends a
+direction, the finger kept down repeats it, a tap is OK and a hold is a long
+press where the integration knows one (Android TV and Apple TV do). `dpad_size`
+is its height; its width is what the card has left.
+
+The card stops growing at 440px and stands in the middle of a wider column.
+`full_width: true` lets it fill the column.
+
 ## Profiles
 
 `profile` sets the defaults for key names and which blocks appear. Every one of
@@ -287,7 +295,9 @@ whoever finds the default out of step with their device.
 | `profile` | string | from the entity | `generic`, `samsung`, `google_tv`, `lg_webos`, `appletv`, `kodi`. |
 | `name`, `icon` | string | from the entity | Header title and icon. |
 | `key_overrides` | map | — | Per-key replacements; see above. |
-| `dpad_size` | number | `168` | 140–220. Scales the whole ring. |
+| `dpad_size` | number | `168` | 140–220. Scales the whole ring; the height of the touchpad. |
+| `navigation` | string | `ring` | `touchpad`: swipe for a direction, tap for OK, hold for a long press. |
+| `full_width` | boolean | `false` | Fills its column instead of stopping at 440px. |
 | `keyboard_control` | boolean | `true` | Arrow keys and Enter drive the card while it has focus. |
 | `repeat_interval` | number | `250` | Milliseconds between repeats while a direction is held. |
 | `right_column` | string | by profile | `auto`, `channel`, `assistant`, `custom`, `none`. |

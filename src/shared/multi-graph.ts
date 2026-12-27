@@ -1,3 +1,5 @@
+import type { StatusRule } from "../types";
+import { findStateRule } from "./state-rules";
 import { formatDayMonth, formatNumber } from "./formatting";
 // The multi graph card's arithmetic, kept free of the DOM so it can be
 // tested: which entries, which range, the curves on one shared time grid, the
@@ -501,4 +503,59 @@ export function graphRooms<T extends { areaId?: string; name: string; temperatur
     if (entity && (r.areaId || named.has(entity))) out.push({ name: r.name, entity });
   }
   return out;
+}
+
+/** A color at a value on the graph's axis. */
+export interface ColorStop {
+  v: number;
+  color: string;
+}
+
+/**
+ * `states` rules as colors along the value axis, lowest value first (#225).
+ *
+ * A curve's color depends on its value alone, and the value is the height: so
+ * one vertical gradient colors every part of the curve by the reading it has
+ * there. `steps` changes hard at a threshold; `smooth` is halfway at it and
+ * pure in the middle of the band on either side. Undefined when the rules
+ * tell nothing apart.
+ */
+export function ruleStops(
+  rules: StatusRule[] | undefined,
+  fallback: string,
+  lo: number,
+  hi: number,
+  smooth: boolean,
+): ColorStop[] | undefined {
+  const cuts = [...new Set((Array.isArray(rules) ? rules : []).flatMap((r) => [r.above, r.below]))]
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v))
+    .sort((a, b) => a - b);
+  const colorAt = (v: number) => findStateRule(rules, String(v), v)?.color ?? fallback;
+  const colors = [...cuts.map((c, i) => colorAt(i ? (cuts[i - 1] + c) / 2 : c - 1)), colorAt((cuts[cuts.length - 1] ?? 0) + 1)];
+  // Two bands of one color are one band.
+  for (let i = cuts.length - 1; i >= 0; i--)
+    if (colors[i] === colors[i + 1]) {
+      cuts.splice(i, 1);
+      colors.splice(i + 1, 1);
+    }
+  if (!cuts.length) return undefined;
+  const last = cuts.length - 1;
+  if (!smooth)
+    return [
+      { v: Math.min(lo, cuts[0] - 1), color: colors[0] },
+      ...cuts.flatMap((v, i) => [
+        { v, color: colors[i] },
+        { v, color: colors[i + 1] },
+      ]),
+      { v: Math.max(hi, cuts[last] + 1), color: colors[last + 1] },
+    ];
+  // The outer bands have no middle; they reach as far as the band next to them.
+  const single = (hi - lo) / 4 || 1;
+  const below = last ? (cuts[1] - cuts[0]) / 2 : single;
+  const above = last ? (cuts[last] - cuts[last - 1]) / 2 : single;
+  return [
+    { v: cuts[0] - below, color: colors[0] },
+    ...cuts.slice(1).map((c, i) => ({ v: (cuts[i] + c) / 2, color: colors[i + 1] })),
+    { v: cuts[last] + above, color: colors[last + 1] },
+  ];
 }
