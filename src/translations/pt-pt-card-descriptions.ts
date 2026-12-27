@@ -26,6 +26,7 @@ export const portuguesePtCardDescriptions = new Map([
   ["m3-energy-flow-card", "Diagrama dos fluxos de energia de hoje entre os painéis solares, a rede elétrica e a casa."],
   ["m3-energy-usage-card", "Consumo registado no painel de energia por dia, semana ou mês, com seleção de data, barras empilhadas e custos por fonte."],
   ["m3-inbox-card", "As notificações do Home Assistant e os seus próprios avisos, como «janela aberta e está a chover», numa só lista: o mais urgente primeiro, deslizar para remover com anulação. Sem nada para mostrar, não há cartão."],
+  ["m3-schedule-card", "Um horário para a semana: dias iguais numa só linha, horas para arrastar, ajustar passo a passo ou escrever, guardadas automaticamente com anulação. Também em sete faixas ou num anel de 24 horas."],
   ["m3-fan-card", "Um ventilador ou purificador de ar: o rotor que gira é a pega do controlo, com programas, oscilação, sentido de rotação, partículas finas e filtro — só o que o aparelho sabe fazer."],
   ["m3-gauge-card", "Indicador semicircular para comparar dois valores, por exemplo importação e injeção na rede."],
   ["m3-group-card", "Agrupa vários cartões numa superfície comum, por exemplo várias filas de botões compactos."],

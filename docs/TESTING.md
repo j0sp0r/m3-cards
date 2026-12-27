@@ -1766,6 +1766,25 @@ kleiner konfigurierte Kachel angehoben und nicht abgeschnitten wird.
 - Tastatur: Pfeile, Enter, Entf; der Fokus geht auf den nächsten Eintrag.
 - `animation: off`: nichts bewegt sich, die Zeile folgt trotzdem dem Finger.
 
+## Wochenplan (`m3-schedule-card`)
+
+Nur an einem Test-Zeitplan prüfen: Jede Änderung wird von selbst gespeichert.
+
+- Zeile öffnen, Block verschieben, Enden ziehen: Die Blase zeigt die Uhrzeit, am
+  Nachbarn und um Mitternacht hält der Block an. Senkrecht scrollt die Seite,
+  seitlich wechselt nicht die Ansicht.
+- 1,5 s nach dem Loslassen steht „Gespeichert“ im Kopf; in HA stehen die neuen
+  Zeiten, `data` (Temperatur) und die anderen Tage sind unverändert.
+- Plus und Minus, auch gehalten; auf die Uhrzeit tippen und eine eintippen.
+  Ende vor dem Beginn: Der nächste Tag bekommt den Rest.
+- Tag dazunehmen und wieder herausnehmen: Er hat seine alten Zeiten zurück.
+- Freie Stelle: Der erste Tipp bietet an, der zweite trägt ein.
+- Plan nebenbei in HA ändern, während die Zeile offen ist: anderer Tag bleibt
+  neben der eigenen Änderung stehen, beim selben Tag kommt „Meine nehmen“.
+- Verbindung trennen und ändern: rote Meldung, die alten Zeiten sind zurück.
+- Ohne Administratorrechte und bei einem Plan aus YAML: nur ansehen, mit Grund.
+- `layout`: `grouped`, `week`, `ring`. `save: confirm`: nichts gilt vor „Speichern“.
+
 ## Ventilator (`m3-fan-card`)
 
 - Rotor ziehen: folgt dem Finger, bis zehn Stufen rastet er ein; ganz links aus,

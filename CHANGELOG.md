@@ -20,6 +20,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   most urgent first. Three layouts: in groups, as one list with the most urgent
   entry open, or one at a time. Swipe an entry away, with an undo; with nothing
   to show there is no card. As a row, tile or pill too.
+- **New card: Schedule (`m3-schedule-card`, card 75)** — shows and changes a
+  schedule helper of Home Assistant. Days with the same times share a row and
+  are changed together; times are dragged, stepped or typed, and saved by
+  themselves with an undo, or with a button. Also as seven lanes or as a
+  24-hour ring, and as a row, tile or pill. What a time carries, such as a
+  temperature, is shown and kept.
 - **New card: Fan (`m3-fan-card`, card 73)** — for fans and air purifiers. The
   rotor is the slider's handle and turns as fast as the device runs, backwards
   in reverse. With presets, oscillation, direction, fine dust, filter and

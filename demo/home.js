@@ -79,6 +79,7 @@ function devices() {
     // Living room
     living_ceiling: ["Ceiling Light", "living_room", "Hue White Ambiance", [["light.living_ceiling", "on", { friendly_name: "Ceiling Light", brightness: 180, color_temp_kelvin: 3000, ...ct }]]],
     floor_lamp: ["Floor Lamp", "living_room", "Hue Go", [["light.floor_lamp", "on", { friendly_name: "Floor Lamp", brightness: 140, hs_color: [28, 70], ...rgb }]]],
+    living_plan: ["Heating plan", "living_room", "Schedule", [["schedule.living_room_heating", "on", { friendly_name: "Heating plan", icon: "mdi:calendar-clock", editable: true }]]],
     living_fan: ["Fan", "living_room", "Tower fan", [["fan.living_room", "on", { friendly_name: "Fan", percentage: 60, percentage_step: 1, preset_mode: null, preset_modes: ["auto", "sleep", "nature", "turbo"], oscillating: true, direction: "forward", supported_features: 63 }]]],
     tv_strip: ["TV Lightstrip", "living_room", "Hue Lightstrip", [["light.tv_strip", "off", { friendly_name: "TV Lightstrip", hs_color: [265, 60], ...rgb }]]],
     living_speaker: ["Living Room Speaker", "living_room", "Sonos Era 100", [["media_player.living_room", "playing", {
@@ -495,7 +496,7 @@ export const NAMES_DE = {
     "sensor.dishwasher_state": "Spülmaschine", "sensor.dishwasher_power": "Spülmaschine", "sensor.fridge_power": "Kühlschrank",
     "light.bedroom": "Schlafzimmer", "light.bedside": "Nachttisch", "climate.bedroom": "Schlafzimmer", "climate.bedroom_ac": "Klimaanlage Schlafzimmer",
     "sensor.bedroom_temperature": "Temperatur Schlafzimmer", "sensor.bedroom_humidity": "Luftfeuchte Schlafzimmer",
-    "binary_sensor.bedroom_window": "Schlafzimmerfenster", "cover.bedroom": "Rollo Schlafzimmer", "humidifier.bedroom": "Luftbefeuchter", "fan.living_room": "Ventilator", "fan.bedroom_purifier": "Luftreiniger", "sensor.bedroom_purifier_pm25": "Luftreiniger Feinstaub", "sensor.bedroom_purifier_filter": "Luftreiniger Filter",
+    "binary_sensor.bedroom_window": "Schlafzimmerfenster", "cover.bedroom": "Rollo Schlafzimmer", "humidifier.bedroom": "Luftbefeuchter", "fan.living_room": "Ventilator", "schedule.living_room_heating": "Heizplan", "fan.bedroom_purifier": "Luftreiniger", "sensor.bedroom_purifier_pm25": "Luftreiniger Feinstaub", "sensor.bedroom_purifier_filter": "Luftreiniger Filter",
     "light.kids_room": "Leos Zimmer", "climate.kids_room": "Leos Zimmer", "sensor.kids_room_temperature": "Temperatur Leos Zimmer",
     "sensor.kids_room_humidity": "Luftfeuchte Leos Zimmer", "light.desk": "Schreibtischlampe", "climate.office": "Büro",
     "sensor.office_temperature": "Temperatur Büro", "sensor.office_humidity": "Luftfeuchte Büro", "switch.desk_plug": "Schreibtisch-Steckdose",

@@ -25,6 +25,7 @@ const ICONS: Record<string, string> = {
   "m3-energy-card": "mdi:lightning-bolt",
   "m3-fan-card": "mdi:fan",
   "m3-inbox-card": "mdi:inbox-full-outline",
+  "m3-schedule-card": "mdi:calendar-clock",
   "m3-humidifier-card": "mdi:air-humidifier",
   "m3-humidifier-card-mini": "mdi:air-humidifier",
   "m3-light-card": "mdi:lightbulb",

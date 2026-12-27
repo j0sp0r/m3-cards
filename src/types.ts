@@ -4018,6 +4018,39 @@ export interface M3InboxCardConfig extends DetailModeConfig, CompactSizeConfig, 
   card_version?: string;
 }
 
+// ---- m3-schedule-card -------------------------------------------------------
+
+export interface M3ScheduleCardConfig extends DetailModeConfig, CompactSizeConfig, Omit<CardFoldConfig, "animation"> {
+  type: string;
+  /** A `schedule` helper. */
+  entity: string;
+  name?: string;
+  icon?: string;
+  /** Alike days in one row, seven lanes, or one day as a 24-hour ring. @default grouped */
+  layout?: "grouped" | "week" | "ring";
+  /** By itself shortly after the last change, or with a button. @default auto */
+  save?: "auto" | "confirm";
+  /** Minutes one step is long. @default 15 */
+  step?: number;
+  /** Show the plan, change nothing. @default false */
+  read_only?: boolean;
+  /** Which entry of a block's `data` is shown on it. @default temperature */
+  value_key?: string;
+  value_unit?: string;
+  /** @default the profile's */
+  first_weekday?: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+
+  accent_color?: string;
+  text_color?: string;
+  secondary_text_color?: string;
+  card_background?: string;
+  glass_background?: boolean;
+  animation?: "auto" | "on" | "off";
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_version?: string;
+}
+
 // ---- m3-fan-card ------------------------------------------------------------
 
 export interface FanPresetConfig {

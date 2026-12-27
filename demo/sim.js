@@ -408,6 +408,8 @@ export class Sim {
       this.set("vacuum.robo", undefined, { battery_level: battery, status: battery >= 100 ? "Docked" : "Charging" });
     }
 
+    this._schedule();
+
     // Music moves on.
     const mp = this.get("media_player.living_room");
     if (mp.state === "playing") {
@@ -704,7 +706,15 @@ export class Sim {
       case "config/entity_registry/list_for_display":
         return Object.values(this.entities);
       case "config/entity_registry/get":
-        return this.entities[msg.entity_id] ?? {};
+        return { ...this.entities[msg.entity_id], ...(msg.entity_id === "schedule.living_room_heating" ? { unique_id: this._plan.id } : {}) };
+      case "schedule/update": {
+        const { type, schedule_id, ...item } = msg;
+        this._plan = { id: schedule_id, ...item };
+        this._schedule();
+        for (const cb of this._planSubs) cb([{ change_type: "updated", schedule_id, item: this._plan }]);
+        this.flush();
+        return this._plan;
+      }
       case "config/device_registry/list":
         return Object.values(this.devices);
       case "config/area_registry/list":
@@ -804,12 +814,35 @@ export class Sim {
       setTimeout(() => cb({ states: this._history(msg) }), 0);
       return () => {};
     }
+    if (msg.type === "schedule/subscribe") {
+      cb([{ change_type: "added", schedule_id: this._plan.id, item: this._plan }]);
+      this._planSubs.add(cb);
+      return () => this._planSubs.delete(cb);
+    }
     if (msg.type === "persistent_notification/subscribe") {
       cb({ type: "current", notifications: { ...this._notes } });
       this._noteSubs.add(cb);
       return () => this._noteSubs.delete(cb);
     }
     return () => {};
+  }
+
+  // ---- the schedule helper -----------------------------------------------------
+
+  _planSubs = new Set();
+  _plan = (() => {
+    const at = (from, to) => ({ from: `${from}:00`, to: `${to}:00`, data: { temperature: 21 } });
+    const work = () => [at("06:30", "08:00"), at("16:30", "22:00")];
+    return { id: "living_room_heating", name: "Heating plan", monday: work(), tuesday: work(), wednesday: work(), thursday: work(), friday: work(), saturday: [at("08:00", "23:00")], sunday: [at("08:00", "22:00")] };
+  })();
+
+  /** The entity's state from the plan, as Home Assistant works it out. */
+  _schedule() {
+    const now = new Date();
+    const day = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][now.getDay()];
+    const time = now.toTimeString().slice(0, 8);
+    const block = (this._plan[day] ?? []).find((b) => b.from <= time && time < b.to);
+    this.set("schedule.living_room_heating", block ? "on" : "off", { temperature: undefined, ...block?.data });
   }
 
   // ---- notifications ----------------------------------------------------------

@@ -1912,6 +1912,42 @@ export const INBOX_BUSY_MS = 10_000;
 export const INBOX_URGENT_HIDE_MS = 3_600_000;
 export const INBOX_HISTORY_DAYS = 10;
 
+// ---- m3-schedule-card -------------------------------------------------------
+
+export const DEFAULT_SCHEDULE_RADIUS = RADIUS.card;
+export const DEFAULT_SCHEDULE_ICON = "mdi:calendar-clock";
+export const DEFAULT_SCHEDULE_STEP = 15;
+export const DEFAULT_SCHEDULE_VALUE_KEY = "temperature";
+/** Between two rows of the connected list, and between the lanes of a week. */
+export const SCHEDULE_ROW_GAP = SPACING.rowGap / 2;
+export const SCHEDULE_LANE_GAP = SPACING.segmentGap;
+/** The rail of the open row, and of a lane in the week. */
+export const SCHEDULE_RAIL_HEIGHT = 56;
+export const SCHEDULE_LANE_HEIGHT = 44;
+/** The day beside a lane. */
+export const SCHEDULE_LANE_LABEL = 36;
+/** What a rail keeps free at either end, so midnight is not the very edge. */
+export const SCHEDULE_RAIL_INSET = 4;
+export const SCHEDULE_BUTTON_HEIGHT = 48;
+export const SCHEDULE_DAY_HEIGHT = 40;
+/** A chosen block is drawn at least this wide, or its two handles would meet. */
+export const SCHEDULE_MIN_CHOSEN = 28;
+/** How far outside and inside a chosen block an end still answers. */
+export const SCHEDULE_GRIP_OUT = 28;
+export const SCHEDULE_GRIP_IN = 20;
+/** Another block answers this far beside itself. */
+export const SCHEDULE_HIT_SLOP = 16;
+export const SCHEDULE_BUBBLE_HEIGHT = 44;
+/** After the last change, before it is sent: a run of steps is one write. */
+export const SCHEDULE_SAVE_MS = 1500;
+/** How long the header says "Saved". */
+export const SCHEDULE_SAVED_MS = 2000;
+/** The ring: its size, its band and the middle of the band. */
+export const SCHEDULE_RING = 272;
+export const SCHEDULE_RING_BAND = 36;
+export const SCHEDULE_RING_MID = 114;
+export const SCHEDULE_RING_GRIP = 48;
+
 // ---- m3-fan-card ------------------------------------------------------------
 
 export const DEFAULT_FAN_RADIUS = RADIUS.card;

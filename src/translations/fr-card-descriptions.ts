@@ -26,6 +26,7 @@ export const frenchCardDescriptions = new Map([
   ["m3-energy-flow-card", "Les flux d'énergie du jour entre solaire, réseau et maison sous forme de diagramme de nœuds."],
   ["m3-energy-usage-card", "Consommation du tableau de bord Énergie sur un jour, une semaine ou un mois : sélection de date, barres empilées et tableau des sources avec coûts."],
   ["m3-inbox-card", "Les notifications de Home Assistant et vos propres avis, comme « fenêtre ouverte et il pleut », dans une seule liste : le plus urgent en haut, à balayer avec annulation. Sans rien à montrer, pas de carte."],
+  ["m3-schedule-card", "Un planning pour la semaine : les jours identiques sur une ligne, des horaires à glisser, à ajuster pas à pas ou à saisir, enregistrés automatiquement avec annulation. Au choix en sept lignes ou en anneau de 24 heures."],
   ["m3-fan-card", "Un ventilateur ou un purificateur d’air : le rotor qui tourne sert de poignée au réglage, avec programmes, oscillation, sens de rotation, particules fines et filtre — seulement ce que l’appareil sait faire."],
   ["m3-gauge-card", "Une jauge en demi-cercle pour le ratio entre deux valeurs, comme l'importation et l'exportation réseau."],
   ["m3-group-card", "Regroupe d'autres cartes (M3 ou non) dans un cadre commun, afin par exemple d'empiler plusieurs rangées de boutons-puces en une seule carte."],

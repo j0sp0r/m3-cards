@@ -200,6 +200,11 @@ function views() {
         { type: "custom:m3-fan-card", entity: "fan.living_room" },
         { type: "custom:m3-fan-card", entity: "fan.bedroom_purifier", pm25_entity: "sensor.bedroom_purifier_pm25", filter_entity: "sensor.bedroom_purifier_filter", temperature_entity: "sensor.bedroom_temperature" },
       ]],
+      [t("Schedule for the week", "Wochenplan"), [
+        { type: "custom:m3-schedule-card", entity: "schedule.living_room_heating" },
+        { type: "custom:m3-schedule-card", entity: "schedule.living_room_heating", layout: "week", variant: "layout: week" },
+        { type: "custom:m3-schedule-card", entity: "schedule.living_room_heating", layout: "ring", variant: "layout: ring" },
+      ]],
       [t("Other rooms", "Weitere Räume"), [
         { type: "custom:m3-climate-card-mini", entity: "climate.bedroom" },
         { type: "custom:m3-climate-card-mini", entity: "climate.kids_room" },
@@ -394,6 +399,7 @@ function views() {
         ]],
         [t("Compact sizes", "Kompakte Größen"), ["row", "tile", "pill"].flatMap((size) => [
           { type: "custom:m3-humidifier-card", entity: "humidifier.bathroom", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
+          { type: "custom:m3-schedule-card", entity: "schedule.living_room_heating", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { type: "custom:m3-fan-card", entity: "fan.living_room", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { type: "custom:m3-printer-card", entity: "sensor.printer_status", progress_entity: "sensor.printer_progress", remaining_entity: "sensor.printer_remaining",
             job_name_entity: "sensor.printer_job", size, expand_on_tap: true, expand_mode: "sheet", variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },

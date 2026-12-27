@@ -1,3 +1,4 @@
+import { weekStart } from "./shared/week-start";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles, easeFoldHeight } from "./shared/fold-arrow";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
@@ -507,24 +508,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
   }
 
   private _weekStart(): number {
-    const first = (this.hass?.locale as { first_weekday?: string } | undefined)?.first_weekday;
-    const map: Record<string, number> = {
-      sunday: 0,
-      monday: 1,
-      tuesday: 2,
-      wednesday: 3,
-      thursday: 4,
-      friday: 5,
-      saturday: 6,
-    };
-    if (first && first !== "language" && map[first] !== undefined) return map[first];
-    // Intl knows this per locale from Firefox 122 / Chrome 130; where it does
-    // not, Monday is right for every locale this card is translated into.
-    const weekInfo = (
-      new Intl.Locale(this._language) as unknown as { weekInfo?: { firstDay?: number } }
-    ).weekInfo;
-    const day = weekInfo?.firstDay;
-    return day === undefined ? 1 : day % 7;
+    return weekStart(this.hass, this._language);
   }
 
   private _firstOfMonth(d: Date): Date {
