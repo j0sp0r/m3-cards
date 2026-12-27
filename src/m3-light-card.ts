@@ -206,8 +206,16 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
     this._brightnessThrottle.clear();
     this._tempThrottle.clear();
     this._hsThrottle.clear();
+    // The timers end the drag, so without them it ends here: a card left within
+    // half a second would come back still dragging, and "on" (#226).
     if (this._dragEndTimer !== undefined) clearTimeout(this._dragEndTimer);
     if (this._tempDragEndTimer !== undefined) clearTimeout(this._tempDragEndTimer);
+    this._dragEndTimer = undefined;
+    this._tempDragEndTimer = undefined;
+    this._dragging = false;
+    this._dragValue = undefined;
+    this._tempDragging = false;
+    this._tempDragValue = undefined;
   }
 
   protected updated(changed: PropertyValues): void {

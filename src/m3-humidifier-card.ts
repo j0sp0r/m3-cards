@@ -241,7 +241,10 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     if (this._rafId !== undefined) cancelAnimationFrame(this._rafId);
     this._rafId = undefined;
     this._targetThrottle.clear();
+    // Without its timer the drag ends here, or it would never end (#226).
     window.clearTimeout(this._dragEndTimer);
+    this._dragging = false;
+    this._dragValue = undefined;
   }
 
   protected updated(changed: PropertyValues): void {

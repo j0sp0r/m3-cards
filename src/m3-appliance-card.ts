@@ -486,7 +486,9 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     this._stopWaveLoop();
     this._ticker.disconnect();
     for (const throttle of this._throttles.values()) throttle.clear();
+    // Without its timer the drag ends here, or it would never end (#226).
     window.clearTimeout(this._dragEndTimer);
+    this._drag = undefined;
   }
 
   /**
