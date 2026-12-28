@@ -6,6 +6,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Humidifier: the mode dropdown opened the browser's own list**, which ignored
+  the theme and looked unlike every other menu in the suite. It now opens the
+  same menu as the appliance card, with the mode icons (#240).
+
 ## [3.0.0-beta.3] – 2026-12-28
 
 ### Added

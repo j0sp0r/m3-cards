@@ -69,6 +69,8 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, isReducedMotion, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { DragThrottle } from "./shared/drag-throttle";
+import { openDropdownMenu } from "./shared/dropdown-menu";
+import { pillChevronStyles, renderPillChevron } from "./shared/fold-arrow";
 import { buildWavePath, lerpStep } from "./shared/wave";
 import { localize, type TranslationKey } from "./localize";
 import { formatNumber } from "./shared/formatting";
@@ -137,6 +139,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
   @state() private _measuredWidth = DEFAULT_WIDTH;
   @state() private _dragging = false;
   @state() private _dragValue?: number;
+  @state() private _modeMenuOpen = false;
 
   @query(".wave-slider") private _sliderEl?: HTMLDivElement;
 
@@ -927,22 +930,36 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
 
     if (style === "dropdown") {
       const active = modes.find((m) => m.active);
+      const label = this._t("humidifier_mode");
       return html`
         <div class="block">
-          <span class="block-label">${this._t("humidifier_mode")}</span>
-          <select
-            class="mode-select"
+          <span class="block-label">${label}</span>
+          <button
+            class="mode-dropdown"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded=${this._modeMenuOpen ? "true" : "false"}
+            aria-label=${active ? `${label}: ${active.name}` : label}
             ?disabled=${unavailable}
-            @change=${(e: Event) => {
-              const value = (e.target as HTMLSelectElement).value;
-              const mode = modes.find((m) => m.mode === value);
-              if (mode) this._selectMode(mode);
+            @click=${(e: Event) => {
+              // The suite's own menu, as on the appliance card: the list of a
+              // native <select> is drawn by the browser and ignores the theme.
+              this._modeMenuOpen = true;
+              openDropdownMenu({
+                anchor: e.currentTarget as HTMLElement,
+                label,
+                items: modes.map((m) => ({ value: m.mode, label: m.name, icon: m.icon, selected: m === active })),
+                onSelect: (value) => {
+                  const mode = modes.find((m) => m.mode === value);
+                  if (mode && mode !== active) this._selectMode(mode);
+                },
+                onClose: () => (this._modeMenuOpen = false),
+              });
             }}
           >
-            ${modes.map(
-              (m) => html`<option value=${m.mode} ?selected=${m.mode === active?.mode}>${m.name}</option>`,
-            )}
-          </select>
+            <span class="mode-dropdown-value">${active?.name ?? "—"}</span>
+            ${renderPillChevron(!this._modeMenuOpen)}
+          </button>
         </div>
       `;
     }
@@ -1391,16 +1408,34 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
       background: color-mix(in srgb, var(--m3h-secondary) 65%, transparent);
     }
 
-    .mode-select {
+    .mode-dropdown {
       width: 100%;
       height: 40px;
       border-radius: 16px;
       border: none;
       padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       font-family: inherit;
       font-size: 13px;
+      text-align: left;
+      cursor: pointer;
       color: var(--m3h-text);
       background: color-mix(in srgb, var(--m3h-secondary) 8%, transparent);
+    }
+
+    .mode-dropdown:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    .mode-dropdown-value {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* ---- chips ---- */
@@ -1446,6 +1481,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     }
   `,
     compactCardStyles,
+    pillChevronStyles,
     css`
       ha-card.off .card-inner.compact {
         opacity: 0.4;
