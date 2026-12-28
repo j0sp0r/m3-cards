@@ -8,7 +8,7 @@
 
 Native Lovelace cards for Home Assistant in the style of Material 3 Expressive —
 built with TypeScript + [Lit](https://lit.dev), **without** any dependency on
-`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **78 cards**, one
+`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **79 cards**, one
 design language, installed in one go from Home Assistant's Marketplace.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
@@ -187,6 +187,7 @@ card links to its own page with the full documentation.
 | [Cover Mini](cards/cover-card-mini.md) | `m3-cover-card-mini` | Compact horizontal controls and a position slider beside the cover preview |
 | [Lights Overview](cards/lights-overview-card.md) | `m3-lights-overview-card` | Every light grouped by area, with separate display and toggle filters |
 | [Chip Buttons](cards/chip-buttons-card.md) | `m3-chip-buttons-card` | A row of compact entity pills, each with its own actions |
+| [Scenes](cards/scene-card.md) | `m3-scene-card` | The scenes of every room as shapes in the colors of their lamps; says which was started last and whether a lamp has changed since, names lamps that do not answer, and puts the light back with one tap, as shapes, tiles or one large scene |
 
 ### 🚪 Presence & safety
 
@@ -822,6 +823,10 @@ A robot mower — where it is, how far it got and when it starts next; starting 
 ### M3 Air Quality Card
 
 The air of every room and what to do about it — air now, only briefly or keep the window shut; says whether an open window helps, never folds a carbon monoxide warning away, and shows each value with its past, as rooms, a list or a day → [Documentation](cards/air-quality-card.md)
+
+### M3 Scene Card
+
+The scenes of every room as shapes in the colors of their lamps; says which was started last and whether a lamp has changed since, names lamps that do not answer, and puts the light back with one tap, as shapes, tiles or one large scene → [Documentation](cards/scene-card.md)
 
 ## Development
 

@@ -1995,6 +1995,31 @@ export const AIR_WIDE = 500;
 export const AIR_WIDER = 700;
 export const AIR_SLIM = 320;
 
+// ---- m3-scene-card -------------------------------------------------------------
+
+export const DEFAULT_SCENE_RADIUS = RADIUS.card;
+export const DEFAULT_SCENE_ICON = "mdi:palette-outline";
+export const SCENE_MAX = 9;
+/** Inner width from which more scenes stand side by side, and the narrow form. */
+export const SCENE_WIDE = 500;
+export const SCENE_SLIM = 320;
+export const SCENE_TAB_HEIGHT = 40;
+export const SCENE_SHAPE_MAX = 88;
+/** Two in a row have room for more. */
+export const SCENE_SHAPE_LARGE = 104;
+export const SCENE_SHAPE_STAGE = 96;
+export const SCENE_SHAPE_STRIP = 60;
+export const SCENE_SHAPE_TILE = 44;
+export const SCENE_SHAPE_TILE_SLIM = 36;
+/** A turn while Home Assistant works, and while a script runs. */
+export const SCENE_TURN_MS = 2600;
+export const SCENE_RUN_MS = 8000;
+export const SCENE_CHECK_MS = 1300;
+export const SCENE_UNDO_MS = 8000;
+export const SCENE_ANSWER_MS = 15_000;
+/** Pale light stays pale on a light card; the icon on it carries the contrast. */
+export const SCENE_FILL_CONTRAST = 1.45;
+
 // ---- m3-mower-card ----------------------------------------------------------
 
 export const DEFAULT_MOWER_RADIUS = RADIUS.card;

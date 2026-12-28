@@ -69,6 +69,7 @@ body:
         - Room (m3-room-card)
         - Router (m3-router-card)
         - Router diagnostics (m3-router-diagnostics-card)
+        - Scenes (m3-scene-card)
         - Schedule (m3-schedule-card)
         - Search (m3-search-card)
         - Solar Battery (m3-solar-battery-card)

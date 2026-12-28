@@ -3,6 +3,7 @@
 // the house along on its own — the sun rises over the roof, the washer counts
 // down, rooms warm up towards their thermostats. Nothing leaves the page.
 
+import { SCENES } from "./scenes.js";
 import { Garden } from "./garden.js";
 import { Mower } from "./mower.js";
 
@@ -458,6 +459,8 @@ export class Sim {
       delete this._notes[data.notification_id];
       if (gone) for (const cb of this._noteSubs) cb({ type: "removed", notifications: { [data.notification_id]: gone } });
     }
+    if (domain === "scene" && service === "apply")
+      for (const [id, { state, ...attrs }] of Object.entries(data.entities ?? {})) this.set(id, state, attrs);
     const ids = [].concat(target?.entity_id ?? data?.entity_id ?? []);
     if (this.garden.service(domain, service, data, ids) || this.mower.service(domain, service, data, ids)) {
       this.flush();
@@ -664,10 +667,10 @@ export class Sim {
   }
 
   _scene(id) {
+    // The time comes first, as in Home Assistant.
+    this.set(id, new Date().toISOString());
+    for (const [lamp, [state, attrs]] of Object.entries(SCENES.find((x) => x.id === id)?.lamps ?? {})) this.set(lamp, state, attrs);
     if (id === "scene.movie_night") {
-      this._service("light", "turn_off", {}, "light.living_ceiling");
-      this._service("light", "turn_on", { brightness: 60, hs_color: [265, 70] }, "light.tv_strip");
-      this._service("light", "turn_on", { brightness: 40 }, "light.floor_lamp");
       this._service("media_player", "turn_on", {}, "media_player.living_room_tv");
       this._moveCover("cover.living_room", 0);
     } else if (id === "scene.good_night") {
@@ -675,7 +678,6 @@ export class Sim {
       this._service("lock", "lock", {}, "lock.front_door");
       this._service("media_player", "media_pause", {}, "media_player.living_room");
     }
-    this.set(id, new Date().toISOString());
   }
 
   /** The timers as get_timers answers: remaining worked out now, ended ones marked finished. */

@@ -1,6 +1,7 @@
 import type { IrrigationPlan } from "./shared/irrigation-automation";
 import type { MowerSetup } from "./shared/mower";
 import type { AirSetup } from "./shared/air-quality";
+import type { SceneSetup } from "./shared/scenes";
 import type { SchedulePlan } from "./shared/schedule-automation";
 import type { NotifyConfigBase } from "./shared/notify-editor";
 import type { EntityFilterConfig } from "./shared/entity-filter";
@@ -4154,6 +4155,32 @@ export interface M3AirQualityCardConfig extends DetailModeConfig, CompactSizeCon
   notify_co_enabled?: boolean;
   notify_co_automation_id?: string;
 
+  text_color?: string;
+  secondary_text_color?: string;
+  card_background?: string;
+  glass_background?: boolean;
+  animation?: "auto" | "on" | "off";
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_version?: string;
+}
+
+// ---- m3-scene-card --------------------------------------------------------------
+
+export interface M3SceneCardConfig extends DetailModeConfig, CompactSizeConfig, Omit<CardFoldConfig, "animation">, SceneSetup {
+  type: string;
+  name?: string;
+  icon?: string;
+  /** Large shapes, tiles, or the last scene large with the others to swipe. @default shapes */
+  layout?: "shapes" | "tiles" | "stage";
+  /** Scenes before "more". @default 9 */
+  max?: number;
+  /** Offers to put the lamps back after a start. @default true */
+  undo?: boolean;
+  /** @default false */
+  read_only?: boolean;
+
+  accent_color?: string;
   text_color?: string;
   secondary_text_color?: string;
   card_background?: string;

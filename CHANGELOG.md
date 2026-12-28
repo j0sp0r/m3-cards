@@ -48,6 +48,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   Carbon monoxide is shown as danger, also on a folded card; it does not replace a
   CO alarm. Each value has its limits and its past, and messages on the phone can
   be set up. As rooms, a list or a day, and as a row, tile or pill.
+- **New card: Scenes (`m3-scene-card`, card 79)** — the scenes of every room as
+  shapes in the colors of their lamps. It says which was started last and whether
+  a lamp has changed since, but never that one is "active", because Home Assistant
+  does not know. Lamps that do not answer are named, "Undo" puts the light back,
+  and scenes with a lock or garage door can ask first. Scripts too, if you name
+  them. As shapes, tiles or one large scene, and as a row, tile or pill.
 - **New card: Fan (`m3-fan-card`, card 73)** — for fans and air purifiers. The
   rotor is the slider's handle and turns as fast as the device runs, backwards
   in reverse. With presets, oscillation, direction, fine dust, filter and

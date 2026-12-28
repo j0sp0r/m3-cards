@@ -100,6 +100,7 @@ export const STATE_FOLD_OPTIONS: Record<string, { shape?: boolean; fill?: boolea
   "custom:m3-irrigation-card": { collapsible: true, idle: true, scroll: true },
   "custom:m3-mower-card": { collapsible: true, idle: true, scroll: true },
   "custom:m3-air-quality-card": { collapsible: true, idle: true, scroll: true },
+  "custom:m3-scene-card": { collapsible: true, scroll: true },
   "custom:m3-fan-card": { shape: true, fill: true, collapsible: true, idle: true, scroll: true },
   "custom:m3-humidifier-card": { shape: true, fill: true, collapsible: true, idle: true, scroll: true },
   "custom:m3-humidifier-card-mini": { shape: true, fill: true },

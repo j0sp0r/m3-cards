@@ -2,6 +2,7 @@
 // swaps views the way Home Assistant does (a fresh view, its own nav bar), and
 // the switches for theme and language.
 
+import { SCENE_LOOKS } from "./scenes.js";
 import "./ha-shim.js";
 import { buildHome, NAMES_DE } from "./home.js";
 import { Sim } from "./sim.js";
@@ -34,6 +35,7 @@ const MOWER = {
   type: "custom:m3-mower-card", entity: "lawn_mower.garden", battery_entity: "sensor.mower_battery", progress_entity: "sensor.mower_progress", next_start_entity: "sensor.mower_next",
   schedule_switch: "switch.mower_plan", pause_entity: "input_datetime.mower_pause", winter_entity: "input_boolean.mower_winter", plan_entity: "schedule.mowing",
 };
+const SCENE = { type: "custom:m3-scene-card", scene_looks: SCENE_LOOKS };
 const AIR = { type: "custom:m3-air-quality-card", outdoor: { temperature: "sensor.outdoor_temperature" }, rooms: [{ area: "bedroom", purifier: "fan.bedroom_purifier" }] };
 const sim = new Sim(buildHome(), NAMES_DE);
 if (["en", "de", "fr", "nl-BE", "pl", "pt-PT", "uk", "zh"].includes(params.get("lang"))) sim.setLanguage(params.get("lang"));
@@ -166,6 +168,7 @@ function views() {
         { type: "custom:m3-active-card", entities: ["light.living_ceiling", "light.floor_lamp", "light.kitchen", { entity: "switch.desk_plug", in_use_above: 10 }, "switch.tv_plug"] },
       ]],
       [t("Scenes", "Szenen"), [
+        SCENE,
         { type: "custom:m3-chip-buttons-card", wrap: true, buttons: [
           { entity: "scene.movie_night", name: t("Movie night", "Filmabend"), icon: "mdi:movie-open", tap_action: { action: "toggle" } },
           { entity: "scene.good_night", name: t("Good night", "Gute Nacht"), icon: "mdi:weather-night", tap_action: { action: "toggle" } },
@@ -414,6 +417,7 @@ function views() {
         [t("Compact sizes", "Kompakte Größen"), ["row", "tile", "pill"].flatMap((size) => [
           { type: "custom:m3-humidifier-card", entity: "humidifier.bathroom", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { type: "custom:m3-schedule-card", entity: "schedule.living_room_heating", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
+          { ...SCENE, size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { ...AIR, size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { ...MOWER, size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { ...IRRIGATION, size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
@@ -426,6 +430,7 @@ function views() {
           { type: "custom:m3-presence-card", auto_discover: true, layout: "compact", variant: "layout: compact" },
           ...["hero", "grid", "row"].map((layout) => ({ ...status, layout, variant: `layout: ${layout}` })),
         ]],
+        [t("Scenes", "Szenen"), ["shapes", "tiles", "stage"].map((layout) => ({ ...SCENE, areas: ["living_room", "bedroom"], layout, variant: `layout: ${layout}` }))],
         [t("Lists", "Listen"), [
           { ...supply, layout: "hero_only", variant: "layout: hero_only" },
           { ...supply, layout: "list_only", variant: "layout: list_only" },

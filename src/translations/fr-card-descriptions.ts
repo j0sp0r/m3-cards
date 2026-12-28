@@ -30,6 +30,7 @@ export const frenchCardDescriptions = new Map([
   ["m3-irrigation-card", "Démarrer et arrêter les zones d'arrosage ou les enchaîner. Des automatisations dans Home Assistant ferment chaque vanne à temps, même après un redémarrage. En tuiles, en liste ou sur une seule ligne."],
   ["m3-mower-card", "Un robot tondeuse : où il est, où il en est et quand il repart. Le démarrage demande confirmation, la pause tient en un geste, et on peut l'arrêter des jours ou tout l'hiver. En pelouse, grand chiffre ou journée."],
   ["m3-air-quality-card", "L'air de chaque pièce et ce qu'il faut faire : aérer, brièvement, ou laisser fermé. Dit si une fenêtre ouverte aide, avertit du monoxyde de carbone et montre chaque valeur avec son historique. En pièces, liste ou journée."],
+  ["m3-scene-card", "Les scènes de chaque pièce en formes, aux couleurs de leurs lampes. Dit laquelle a été lancée en dernier et si une lampe a changé depuis, nomme les lampes sans réponse et rétablit la lumière d'un geste. En formes, tuiles ou une grande scène."],
   ["m3-fan-card", "Un ventilateur ou un purificateur d’air : le rotor qui tourne sert de poignée au réglage, avec programmes, oscillation, sens de rotation, particules fines et filtre — seulement ce que l’appareil sait faire."],
   ["m3-gauge-card", "Une jauge en demi-cercle pour le ratio entre deux valeurs, comme l'importation et l'exportation réseau."],
   ["m3-group-card", "Regroupe d'autres cartes (M3 ou non) dans un cadre commun, afin par exemple d'empiler plusieurs rangées de boutons-puces en une seule carte."],

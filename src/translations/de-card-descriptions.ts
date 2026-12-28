@@ -31,6 +31,7 @@ export const germanCardDescriptions = new Map<string, string>([
   ["m3-irrigation-card", "Bewässerungszonen starten, stoppen und nacheinander laufen lassen. Automationen in Home Assistant schließen jedes Ventil rechtzeitig, auch nach einem Neustart. Als Kacheln, Liste oder eine Leitung."],
   ["m3-mower-card", "Ein Mähroboter: wo er ist, wie weit er ist und wann er wieder startet. Starten fragt erst nach, Pause ist ein Tipp, und er lässt sich für Tage oder den Winter stilllegen. Als Rasen, große Zahl oder Tag."],
   ["m3-air-quality-card", "Die Luft in jedem Raum und was zu tun ist: lüften, nur kurz oder das Fenster zu lassen. Sagt, ob ein offenes Fenster hilft, warnt vor Kohlenmonoxid und zeigt jeden Wert mit Verlauf. Als Räume, Liste oder Tag."],
+  ["m3-scene-card", "Die Szenen jedes Raums als Formen in den Farben ihrer Lampen. Sagt, welche zuletzt gestartet wurde und ob sich seitdem eine Lampe geändert hat, nennt Lampen ohne Antwort und stellt das Licht mit einem Tipp zurück. Als Formen, Kacheln oder eine große Szene."],
   ["m3-fan-card", "Ventilator oder Luftreiniger: Der drehende Rotor ist der Griff des Reglers, dazu Programme, Schwenken, Drehrichtung, Feinstaub und Filter — nur, was das Gerät kann."],
   ["m3-gauge-card", "Ein Material-3-Halbkreis-Gauge für das Verhältnis zweier Größen (z. B. Netzbezug vs. Einspeisung)."],
   ["m3-group-card", "Fasst andere Karten (M3 oder nicht) in einem gemeinsamen Rahmen zusammen, sodass z. B. mehrere Chip-Reihen als eine Karte erscheinen."],

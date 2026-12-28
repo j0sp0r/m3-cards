@@ -100,6 +100,9 @@ export type IconShape = keyof typeof RADII | keyof typeof OUTLINES;
 
 export const ICON_SHAPES = [...Object.keys(RADII), ...Object.keys(OUTLINES)] as IconShape[];
 
+/** An outline's corners in percent of its box, for a card that turns or layers it. */
+export const iconShapePoints = (shape: keyof typeof OUTLINES): readonly (readonly [number, number])[] => OUTLINES[shape];
+
 export function isIconShape(value: unknown): value is IconShape {
   return typeof value === "string" && (ICON_SHAPES as string[]).includes(value);
 }

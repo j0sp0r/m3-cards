@@ -5,6 +5,7 @@
 // so the cards that discover their own entities find a coherent home.
 
 import { CAMERA_SCENES } from "./camera-scenes.js";
+import { SCENES } from "./scenes.js";
 
 const AREAS = [
   ["living_room", "Living Room", "mdi:sofa"],
@@ -482,8 +483,7 @@ function loose() {
     ["sensor.garden_water_today", "142", { friendly_name: "Garden water today", unit_of_measurement: "L", device_class: "water" }],
     ["input_boolean.guest_mode", "off", { friendly_name: "Guest mode", icon: "mdi:account-multiple" }],
     ["input_boolean.vacation", "off", { friendly_name: "Vacation", icon: "mdi:airplane" }],
-    ["scene.movie_night", "2026-01-01T00:00:00", { friendly_name: "Movie night", icon: "mdi:movie-open" }],
-    ["scene.good_night", "2026-01-01T00:00:00", { friendly_name: "Good night", icon: "mdi:weather-night" }],
+    ...SCENES.map((s) => [s.id, "unknown", { friendly_name: s.name, icon: s.icon, id: s.id.slice(6), ...(Object.keys(s.lamps).length ? { entity_id: Object.keys(s.lamps) } : {}) }]),
     ["update.home_assistant_core_update", "on", { friendly_name: "Home Assistant Core", title: "Home Assistant Core", installed_version: "2026.11.0", latest_version: "2026.11.1", supported_features: 23 }],
     ["update.m3_cards_update", "off", { friendly_name: "M3 Cards", title: "M3 Cards", installed_version: "2.10.0", latest_version: "2.10.0", supported_features: 23 }],
     ["update.matter_server", "on", { friendly_name: "Matter Server", title: "Matter Server", installed_version: "8.1.0", latest_version: "8.2.1", supported_features: 29 }],
@@ -542,7 +542,7 @@ export const NAMES_DE = {
     "sensor.terrace_door_battery": "Terrassentür", "sensor.kitchen_leak_battery": "Wassersensor Küche", "sensor.bathroom_leak_battery": "Wassersensor Bad",
     "sensor.utility_leak_battery": "Wassersensor HWR", "todo.shopping": "Einkaufsliste", "sensor.waste_paper": "Papier",
     "sensor.waste_organic": "Bio", "sensor.waste_residual": "Restmüll", "sensor.waste_recycling": "Gelber Sack", "sensor.market_square": "Marktplatz", "sensor.central_station": "Hauptbahnhof",
-    "input_boolean.guest_mode": "Gäste", "input_boolean.vacation": "Urlaub", "scene.movie_night": "Filmabend", "scene.good_night": "Gute Nacht",
+    "input_boolean.guest_mode": "Gäste", "input_boolean.vacation": "Urlaub", ...Object.fromEntries(SCENES.map((s) => [s.id, s.de])),
     "counter.coffee_capsules": "Kaffeekapseln", "input_datetime.alarm_clock": "Wecker", "input_datetime.cats_fed": "Katzen gefüttert", "input_datetime.cats_litter": "Katzenklo", "input_datetime.cats_water": "Katzenwasser", "input_datetime.cats_clean": "Großreinigung Klo", "input_number.cat_food": "Katzenfutter", "automation.bedroom_shading": "Beschattung Schlafzimmer", "weather.home": "Zuhause",
     "sensor.car_battery": "Akku Auto", "sensor.car_range": "Reichweite", "lock.car": "Autotüren", "device_tracker.car": "Standort Auto",
     "sensor.printer_status": "3D-Drucker", "sensor.aquarium_temperature": "Wasser Aquarium", "switch.aquarium_light": "Aquarienlicht",
@@ -579,6 +579,7 @@ export function buildHome() {
     states[id] = [state, attributes];
     entityReg[id] = { entity_id: id, device_id: null, area_id: null, platform: id.split(".")[0], entity_category: null, hidden: false, disabled_by: null, labels: [], name: null, icon: null };
   }
+  for (const s of SCENES) entityReg[s.id].area_id = s.area;
   // A home server watched by System Monitor: the system card finds its
   // sensors by translation_key and unique_id, as on a real install.
   deviceReg.server = { id: "server", name: "Home Server", name_by_user: null, area_id: "office", model: "Mini PC", manufacturer: "Demo", entry_type: null, disabled_by: null, config_entries: ["sysmon"] };
