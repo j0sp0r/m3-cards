@@ -155,7 +155,7 @@ function narrowCompactCss(n: number, width: number): string {
       ${n === 3 ? `${row} .ctile.home { grid-column: 1 / -1; }` : ""}
       ${row} .ctile { padding: 6px 2px; border-radius: 16px; }
       ${row} .cicon { width: 30px; height: 30px; border-radius: 12px; --mdc-icon-size: 17px; }
-      ${row} .cvalue { font-size: 14px; }
+      ${row} .cvalue { font-size: calc(14px * var(--m3-font-scale, 1)); }
       ${row} .carrow, ${row} .carrow-spacer { display: none; }
     }
   `;
@@ -1233,13 +1233,13 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       }
 
       .flow-node.small .node-value {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       }
       .flow-node.large .node-value {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
       }
       .column-heading {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         fill: var(--m3p-secondary-text);
         opacity: 0.7;
         font-family: inherit;
@@ -1251,7 +1251,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         gap: 8px;
       }
       .consumers-head {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
         opacity: 0.8;
       }
@@ -1289,7 +1289,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         flex-direction: column;
       }
       .consumer-name {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text);
         overflow: hidden;
@@ -1297,7 +1297,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         white-space: nowrap;
       }
       .consumer-sub {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1309,32 +1309,32 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         align-items: flex-end;
       }
       .consumer-value {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text);
         white-space: nowrap;
       }
       .consumer-share {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
       }
 
       .node-value {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         fill: var(--m3p-text);
         font-family: inherit;
       }
 
       .node-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * (1 + var(--m3-font-scale, 1)) / 2));
         fill: var(--m3p-secondary-text);
         opacity: max(0.6, var(--m3-quiet-min, 0));
         font-family: inherit;
       }
 
       .node-sub {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       }
 
       /* layout: compact (#54) */
@@ -1378,14 +1378,14 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
         opacity: 0.6;
       }
       .cvalue {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text);
         white-space: nowrap;
         line-height: 1.2;
       }
       .cunit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         margin-left: 2px;
         opacity: 0.7;
@@ -1393,7 +1393,7 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       .cname,
       .cnote {
         max-width: 100%;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
         white-space: nowrap;
         overflow: hidden;
@@ -1449,12 +1449,12 @@ export class M3EnergyFlowCard extends TemplatedCard(LitElement) implements Lovel
       }
 
       .self-sufficiency-label {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text);
       }
 
       .self-sufficiency-value {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
 

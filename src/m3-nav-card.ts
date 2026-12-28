@@ -952,6 +952,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
    * callback is a loop with no bottom to it.
    */
   private _markerSettled = false;
+  private _markerThemes?: unknown;
+  private _markerScale?: number;
   /** When this card last came on screen. */
   private _arrivedAt = 0;
 
@@ -1474,6 +1476,14 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     }
     this._keepActiveInView();
     this._placeMarker();
+    // Another theme or text size moves the labels under a marker that stays.
+    const look = this.hass?.themes;
+    const scale = (this._config as { font_scale?: number } | undefined)?.font_scale;
+    if (look !== this._markerThemes || scale !== this._markerScale) {
+      this._markerThemes = look;
+      this._markerScale = scale;
+      requestAnimationFrame(() => this._placeMarker(true));
+    }
     // The first measurement can land before the view has laid itself out, and
     // the observer only fires on a later change — which for a slot that never
     // resizes again never comes. Re-reading it per render is two rect reads.
@@ -5010,13 +5020,13 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     }
 
     .item.labels-only .label {
-      font-size: calc(${NAV_ITEM_LABEL_SIZE + 2}px * var(--nav-scale, 1));
+      font-size: calc(${NAV_ITEM_LABEL_SIZE + 2}px * var(--nav-scale, 1) * var(--m3-font-scale, 1));
     }
 
     .label {
       font-size: var(
         --nav-label,
-        calc(${NAV_ITEM_LABEL_SIZE}px * var(--nav-scale, 1))
+        calc(${NAV_ITEM_LABEL_SIZE}px * var(--nav-scale, 1) * var(--m3-font-scale, 1))
       );
       line-height: 1.2;
       max-width: 100%;
@@ -5052,7 +5062,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: ${NAV_BADGE_FONT}px;
+      font-size: max(11px, calc(${NAV_BADGE_FONT}px * var(--m3-font-scale, 1)));
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       pointer-events: none;
@@ -5248,8 +5258,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       align-items: center;
       gap: 4px;
       margin-top: 2px;
-      font-size: 12px;
-      line-height: 15px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+      line-height: calc(15px * max(1, var(--m3-font-scale, 1)));
       font-weight: 500;
       --mdc-icon-size: 13px;
     }
@@ -5270,9 +5280,9 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     }
 
     .mini-title {
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       font-weight: 600;
-      line-height: 17px;
+      line-height: calc(17px * max(1, var(--m3-font-scale, 1)));
     }
 
     .mini-sub {
@@ -5315,9 +5325,9 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       padding: 0 4px;
       box-sizing: border-box;
       border-radius: 8px;
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       font-weight: 600;
-      line-height: 16px;
+      line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
     }
 
     /* Square, and the tallest thing in the strip: the text is held to less,
@@ -5612,7 +5622,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     .menu-label {
       overflow: hidden;
       text-overflow: ellipsis;
-      font-size: 15px;
+      font-size: calc(15px * var(--m3-font-scale, 1));
       font-weight: 500;
     }
 
@@ -5857,7 +5867,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     .sheet-title {
       flex: 1;
       min-width: 0;
-      font-size: ${NAV_SHEET_TITLE_SIZE}px;
+      font-size: calc(${NAV_SHEET_TITLE_SIZE}px * var(--m3-font-scale, 1));
       font-weight: 700;
       letter-spacing: -0.2px;
       overflow: hidden;
@@ -5967,7 +5977,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     }
 
     .sheet-row-name {
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       font-weight: 600;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -5975,7 +5985,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     }
 
     .sheet-row-secondary {
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       opacity: max(0.6, var(--m3-quiet-min, 0));
       overflow: hidden;
       text-overflow: ellipsis;
@@ -5990,7 +6000,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
 
     .sheet-tile-label {
       max-width: 100%;
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       line-height: 1.2;
       text-align: center;
       overflow: hidden;
@@ -6093,7 +6103,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       padding: 0 10px;
       border-radius: ${NAV_SUBMENU_ROW_RADIUS}px;
       cursor: pointer;
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       transition: background ${unsafeCSS(NAV_PRESS_MS)}ms ${EASING};
     }
 
@@ -6119,7 +6129,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       padding: 10px 4px;
       border-radius: ${NAV_SUBMENU_ROW_RADIUS}px;
       cursor: pointer;
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       text-align: center;
       min-width: 0;
       transition: background ${unsafeCSS(NAV_PRESS_MS)}ms ${EASING};
@@ -6193,7 +6203,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       font-weight: 600;
       color: var(--nav-ink, var(--primary-text-color));
       opacity: 0.75;
@@ -6206,7 +6216,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     }
 
     .edit-warn {
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       line-height: 1.4;
       color: var(--error-color, #e57368);
       opacity: 0.9;
@@ -6215,7 +6225,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     .empty {
       pointer-events: auto;
       padding: 12px;
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       opacity: max(0.6, var(--m3-quiet-min, 0));
       color: var(--primary-text-color);
     }
@@ -6424,7 +6434,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     :host([labels="left"]) .label {
       font-size: var(
         --nav-label,
-        calc(${NAV_ITEM_LABEL_SIZE_BESIDE}px * var(--nav-scale, 1))
+        calc(${NAV_ITEM_LABEL_SIZE_BESIDE}px * var(--nav-scale, 1) * var(--m3-font-scale, 1))
       );
     }
 

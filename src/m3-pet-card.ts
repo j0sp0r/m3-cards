@@ -1302,7 +1302,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         flex: none;
       }
       .next {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
@@ -1359,7 +1359,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         gap: 8px;
       }
       .label {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         padding: 0 4px;
@@ -1382,10 +1382,10 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         --mdc-icon-size: 18px;
       }
       .slots.compact .slot-name {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
       }
       .slots.compact .slot-status {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       }
       .slot {
         display: flex;
@@ -1440,7 +1440,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
       .slot-name,
       .tile-name,
       .row-name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         overflow: hidden;
@@ -1448,7 +1448,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
       }
       .slot-status,
       .tile-status {
-        font-size: 13px;
+        font-size: calc(13px * (1 + var(--m3-font-scale, 1)) / 2);
         color: var(--t-tile-text);
         white-space: nowrap;
         overflow: hidden;
@@ -1494,12 +1494,12 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         margin-left: auto;
       }
       .food-amount {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
       .food-reach {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--t-tile-text);
       }
       .food.editing {
@@ -1513,7 +1513,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text, var(--primary-text-color));
         --mdc-icon-size: 20px;
@@ -1531,7 +1531,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         display: flex;
         flex-direction: column;
         gap: 8px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         min-width: 0;
       }
@@ -1552,7 +1552,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         background: transparent;
         color: inherit;
         font: inherit;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
       }
       .chip {
         display: inline-flex;
@@ -1564,7 +1564,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         border-radius: ${RADIUS.chip}px;
         background: color-mix(in srgb, var(--t) 18%, transparent);
         color: var(--m3p-text, var(--primary-text-color));
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 16px;
       }
@@ -1617,14 +1617,14 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         min-width: 0;
       }
       .dev-name {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .dev-meta {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--t-tile-text);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1662,7 +1662,7 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         grid-template-columns: minmax(0, auto) 1fr auto;
         align-items: center;
         gap: 10px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         --t: var(--pc-accent);
       }
       .dev-level-name {
@@ -1804,7 +1804,8 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         inset: 0;
         display: grid;
         place-items: center;
-        font-size: 11px;
+        /* The ring keeps its 44px. */
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1) * 0.85));
         font-weight: 600;
         letter-spacing: -0.2px;
         white-space: nowrap;
@@ -1860,14 +1861,14 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
       }
       .row-when {
         flex: none;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--t-text);
       }
       .row.tone-accent .row-when {
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
       .row-meta {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
       .bar {

@@ -1150,7 +1150,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
     }
 
     .name {
-      font-size: 15px;
+      font-size: calc(15px * var(--m3-font-scale, 1));
       font-weight: 700;
       line-height: 1.25;
       color: var(--primary-text-color);
@@ -1170,7 +1170,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
     }
 
     .state {
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       opacity: 0.7;
       color: var(--primary-text-color);
       overflow: hidden;

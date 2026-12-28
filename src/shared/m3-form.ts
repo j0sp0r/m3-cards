@@ -24,6 +24,10 @@ interface SelectorOptions {
   max?: number;
   step?: number;
   unit_of_measurement?: string;
+  /** A factor shown as a percentage: 1.15 reads "115 %". */
+  percent?: boolean;
+  /** Where a slider stands while nothing is set and the field has no default. */
+  unset?: number;
   multiple?: boolean;
   reorder?: boolean;
   /** The order they were picked in counts, so the chips show it. */
@@ -301,7 +305,7 @@ export class M3Form extends LitElement {
     }
     const slides = type === "number" && options.min !== undefined && options.max !== undefined && (options.mode ?? "slider") === "slider";
     if (slides) {
-      return html`${this._head(field)}${this._slider(field.label ?? "", Number(value ?? options.min), options, (x) => this._emit({ [field.name]: x }))}`;
+      return html`${this._head(field)}${this._slider(field.label ?? "", Number(value ?? options.unset ?? options.min), options, (x) => this._emit({ [field.name]: x }))}`;
     }
     if (type === "number") {
       return html`${this._head(field)}${this._number(field.label ?? "", this.data[field.name] as number | undefined, options, (x) => this._emit({ [field.name]: x }))}`;
@@ -497,7 +501,7 @@ export class M3Form extends LitElement {
         style=${`--p: ${((value - min) / (max - min || 1)) * 100}%`}
         .value=${String(value)}
         @input=${(e: Event) => set(Number((e.target as HTMLInputElement).value))}
-      /><b>${value}${unit}</b></label
+      /><b>${o.percent ? `${Math.round(value * 100)} %` : `${value}${unit}`}</b></label
     >`;
   }
 

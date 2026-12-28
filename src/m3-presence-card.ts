@@ -717,7 +717,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
         border-radius: 12px;
         display: flex;
         align-items: center;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
       }
 
@@ -750,7 +750,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
 
       .empty-state {
         padding: 12px 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
@@ -798,7 +798,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .initials {
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         font-weight: 700;
         /* Initials sit on --presence-tint, not on the card. */
         color: var(--presence-ink, var(--presence-color));
@@ -824,7 +824,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .person-name {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3p-text);
         overflow: hidden;
@@ -834,7 +834,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .person-status {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
         overflow: hidden;
@@ -844,7 +844,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .person-since {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.45, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
@@ -914,7 +914,7 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .pill-initials {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--presence-ink, var(--presence-color));
       }
@@ -960,13 +960,13 @@ export class M3PresenceCard extends TemplatedCard(LitElement) implements Lovelac
 
       /* Name and state as on the button card. */
       .pill-name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text);
       }
 
       .pill-status {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-text);
         opacity: 0.7;
       }

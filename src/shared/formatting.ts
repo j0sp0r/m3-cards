@@ -233,7 +233,8 @@ export function formatSpanParts(
   const unit = (n: number, u: "minute" | "hour" | "day") => {
     if (u === "day" && options?.formatDays) return options.formatDays(n);
     const fmt = getNumberFormat(language, { style: "unit", unit: u, unitDisplay: "short" });
-    return fmt ? fmt.format(n) : `${n} ${u[0]}`;
+    // A number never stands on another line than its unit.
+    return (fmt ? fmt.format(n) : `${n} ${u[0]}`).replace(/ /g, "\u00a0");
   };
   const minutes = Math.max(0, Math.round(ms / 60_000));
   if (minutes < 60) return [unit(minutes, "minute")];

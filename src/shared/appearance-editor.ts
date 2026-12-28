@@ -6,6 +6,7 @@ import { RADIUS_PRESETS } from "../const";
 import { localize, type TranslationKey } from "../localize";
 import { isIconShape } from "./icon-shape";
 import type { FormField } from "./form-logic";
+import { FONT_SCALE_MAX, FONT_SCALE_MIN, FONT_SCALE_STEP, OWN_FONT_SCALE_CARDS, fontScale, fontScaleOf } from "./font-scale";
 
 // The "Erscheinungsbild" (glass background + radius + per-corner radius)
 // panel is identical across every card editor. This module owns both the
@@ -20,6 +21,7 @@ export interface AppearanceConfigBase {
   detail_options?: DetailModeConfig["detail_options"];
   haptics?: boolean;
   icon_shape?: string;
+  font_scale?: number;
   radius?: number;
   corners?: CornerRadiusConfig;
 }
@@ -392,6 +394,31 @@ export function renderIconShapeField(params: DetailModeFieldParams): TemplateRes
   ></m3-form>`;
 }
 
+/** The field for `font_scale`, for this section and for editors that list their own fields. */
+export function fontScaleField(language: string): FormField {
+  return {
+    name: "font_scale",
+    selector: { number: { min: FONT_SCALE_MIN, max: FONT_SCALE_MAX, step: FONT_SCALE_STEP, mode: "slider", percent: true, unset: fontScaleOf(document.documentElement) } },
+    // Nothing set is the theme's size, so 100 % is a choice of its own.
+    default: undefined,
+    label: localize("editor_font_scale", language),
+    helper: localize("editor_font_scale_helper", language),
+  };
+}
+
+/** "Text size" (shared/font-scale.ts). The calendar card has its own, for its events. */
+export function renderFontScaleField(params: DetailModeFieldParams): TemplateResult | typeof nothing {
+  const { hass, language, config, onValueChanged } = params;
+  const tag = (config.type ?? "").replace(/^custom:/, "");
+  if (!tag.startsWith("m3-") || OWN_FONT_SCALE_CARDS.has(tag)) return nothing;
+  return html`<m3-form
+    .hass=${hass}
+    .data=${{ font_scale: fontScale(config.font_scale) }}
+    .schema=${[fontScaleField(language)]}
+    @value-changed=${onValueChanged}
+  ></m3-form>`;
+}
+
 function withOwnLabels(
   computeLabel: (schema: SchemaEntry) => string,
   language: string,
@@ -476,6 +503,7 @@ export function renderAppearanceSection(params: RadiusCornerFieldsParams): Templ
           .computeLabel=${label}
           @value-changed=${params.onValueChanged}
         ></m3-form>
+        ${renderFontScaleField(params)}
         ${renderIconShapeField(params)}
         ${renderRadiusCornerFields(params)}
         ${renderStateFoldFields(params)}

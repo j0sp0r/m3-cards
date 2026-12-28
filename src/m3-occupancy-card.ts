@@ -586,7 +586,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
       }
 
       .empty {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3o-secondary-text);
         padding: 8px 2px;
@@ -622,14 +622,14 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
       }
 
       .header-name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--m3o-text);
       }
 
       .header-sub {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3o-secondary-text);
       }
@@ -642,7 +642,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
         height: 30px;
         padding: 0 12px;
         border-radius: ${OCCUPANCY_CHIP_RADIUS}px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3o-chip-fg, var(--m3o-accent));
         background: var(--m3o-accent-tint);
@@ -671,7 +671,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-family: inherit;
         cursor: pointer;
         transition: border-radius 350ms ${EASING};
@@ -804,7 +804,7 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
       }
 
       .row-name {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3o-text);
         min-width: 0;
@@ -843,14 +843,14 @@ export class M3OccupancyCard extends TemplatedCard(LitElement) implements Lovela
       .axis {
         display: flex;
         justify-content: space-between;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.35, var(--m3-quiet-min, 0));
         color: var(--m3o-secondary-text);
         padding: 0 ${OCCUPANCY_ROW_PADDING_X}px;
       }
 
       .row-status {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3o-secondary-text);
         opacity: 0.7;
         overflow: hidden;

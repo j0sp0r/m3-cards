@@ -459,6 +459,29 @@ m3-icon-shape: cookie_7
 With `shape_by_state` the icon stays a circle while the device is off and takes
 the chosen shape while it is on.
 
+## Text size
+
+`font_scale` makes the text of a card larger or smaller, from `0.85` to `1.3`.
+In the editor it is the **Text size** slider under **Appearance**:
+
+```yaml
+type: custom:m3-battery-card
+font_scale: 1.15
+```
+
+For the whole dashboard, a wall tablet say, set it in your theme. A card's own
+`font_scale` wins:
+
+```yaml
+# in your theme
+m3-font-scale: 1.15
+```
+
+Icons and buttons keep their size, large figures grow half as much as the rest,
+and no text gets smaller than 11 px. Longer names are cut off sooner the larger
+the text is. On the calendar card `font_scale` sizes the events alone, from
+`0.75` to `2`.
+
 ## Slow wall tablets
 
 The blur behind the glass cards is the most work a weak graphics chip has with

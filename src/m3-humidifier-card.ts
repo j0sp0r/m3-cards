@@ -1194,19 +1194,19 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     }
 
     .reading-value {
-      font-size: ${HUMIDIFIER_VALUE_SIZE}px;
+      font-size: calc(${HUMIDIFIER_VALUE_SIZE}px * (1 + var(--m3-font-scale, 1)) / 2);
       font-weight: 700;
       color: var(--m3h-accent-fg, var(--m3h-accent));
       font-variant-numeric: tabular-nums;
     }
 
     .reading-unit {
-      font-size: ${Math.round(HUMIDIFIER_VALUE_SIZE * 0.5)}px;
+      font-size: calc(${Math.round(HUMIDIFIER_VALUE_SIZE * 0.5)}px * (1 + var(--m3-font-scale, 1)) / 2);
       font-weight: 700;
     }
 
     .reading-caption {
-      font-size: ${HUMIDIFIER_CAPTION_SIZE}px;
+      font-size: max(11px, calc(${HUMIDIFIER_CAPTION_SIZE}px * var(--m3-font-scale, 1)));
       opacity: max(0.5, var(--m3-quiet-min, 0));
       color: var(--m3h-secondary);
     }
@@ -1225,20 +1225,20 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     }
 
     .block-label {
-      font-size: ${HUMIDIFIER_LABEL_SIZE}px;
+      font-size: max(11px, calc(${HUMIDIFIER_LABEL_SIZE}px * var(--m3-font-scale, 1)));
       opacity: max(0.5, var(--m3-quiet-min, 0));
       color: var(--m3h-secondary);
     }
 
     .block-value {
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       font-weight: 600;
       color: var(--m3h-accent-fg, var(--m3h-accent));
       font-variant-numeric: tabular-nums;
     }
 
     .hint {
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       opacity: 0.7;
       color: var(--m3h-secondary);
       margin-top: -6px;
@@ -1349,7 +1349,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     }
 
     .pill-label {
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       font-weight: 600;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1364,7 +1364,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     }
 
     .fan-pill .pill-label {
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
     }
 
     .fan-pill.active {
@@ -1401,7 +1401,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
       border: none;
       padding: 0 12px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       color: var(--m3h-text);
       background: color-mix(in srgb, var(--m3h-secondary) 8%, transparent);
     }
@@ -1422,7 +1422,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
       border: none;
       border-radius: ${HUMIDIFIER_CHIP_RADIUS}px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       font-weight: 600;
       color: var(--m3h-chip-fg, var(--m3h-secondary));
       background: var(--m3h-chip-tint, color-mix(in srgb, var(--m3h-secondary) 8%, transparent));

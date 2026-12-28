@@ -921,7 +921,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .notice {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: 0.7;
         color: var(--m3ti-secondary-text);
         padding: 6px 2px;
@@ -957,7 +957,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .header-name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--m3ti-text);
@@ -967,14 +967,14 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .header-sub {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3ti-secondary-text);
       }
 
       .date-chip {
         flex-shrink: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         padding: 4px 9px;
         border-radius: 12px;
@@ -986,7 +986,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         display: flex;
         align-items: center;
         gap: 7px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         padding: 7px 10px;
         border-radius: 12px;
@@ -1054,7 +1054,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         justify-content: center;
         cursor: pointer;
         user-select: none;
-        font-size: ${TIME_DIGIT_FONT_SIZE}px;
+        font-size: calc(${TIME_DIGIT_FONT_SIZE}px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         /* Digits keep their column when the value changes, so the field does
            not twitch as you step through it. */
@@ -1088,7 +1088,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .separator {
-        font-size: ${TIME_SEPARATOR_FONT_SIZE}px;
+        font-size: calc(${TIME_SEPARATOR_FONT_SIZE}px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         opacity: 0.35;
         color: var(--m3ti-text);
@@ -1113,7 +1113,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         justify-content: center;
         cursor: pointer;
         user-select: none;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 700;
         color: var(--m3ti-secondary-text);
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
@@ -1189,7 +1189,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         align-items: center;
         justify-content: center;
         scroll-snap-align: center;
-        font-size: ${TIME_WHEEL_IDLE_FONT_SIZE}px;
+        font-size: calc(${TIME_WHEEL_IDLE_FONT_SIZE}px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         opacity: 0.55;
@@ -1201,7 +1201,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .wheel-item.on {
-        font-size: ${TIME_WHEEL_ACTIVE_FONT_SIZE}px;
+        font-size: calc(${TIME_WHEEL_ACTIVE_FONT_SIZE}px * var(--m3-font-scale, 1));
         font-weight: 700;
         opacity: 1;
         color: var(--m3ti-accent-fg, var(--m3ti-accent));
@@ -1213,7 +1213,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .wheel-separator {
         align-self: center;
-        font-size: ${TIME_SEPARATOR_FONT_SIZE}px;
+        font-size: calc(${TIME_SEPARATOR_FONT_SIZE}px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         opacity: 0.35;
         color: var(--m3ti-text);
@@ -1268,7 +1268,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: ${TIME_COMPACT_VALUE_FONT_SIZE}px;
+        font-size: calc(${TIME_COMPACT_VALUE_FONT_SIZE}px * var(--m3-font-scale, 1));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -1301,7 +1301,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         justify-content: center;
         cursor: pointer;
         user-select: none;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--m3ti-text);
@@ -1338,7 +1338,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         cursor: default;
         user-select: none;
@@ -1353,7 +1353,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .apply.dirty {
         cursor: pointer;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: #1c1c1c;
         background: var(--m3ti-accent);
@@ -1449,7 +1449,7 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
           flex: 1;
           min-width: 0;
           padding: 0;
-          font-size: 15px;
+          font-size: calc(15px * var(--m3-font-scale, 1));
         }
       }
       `,

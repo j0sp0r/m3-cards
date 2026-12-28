@@ -75,6 +75,7 @@ import {
 } from "./shared/popup-card";
 import { DetailCardController } from "./shared/detail-card";
 import type { CardTemplateTokens } from "./shared/card-template";
+import { fontScaleOf } from "./shared/font-scale";
 import { localize, type TranslationKey, localizeCount } from "./localize";
 import { discoveryChangeMatters } from "./shared/should-update";
 import { CardFold } from "./shared/card-fold";
@@ -893,8 +894,8 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
       formatValue: (v) => this._formatTempValue(v),
       title: this._t("climate_overview_compare"),
       showLabels: this._config?.show_scale_labels !== false,
-      charPx: CLIMATE_OVERVIEW_LABEL_CHAR_PX,
-      maxLabelPx: CLIMATE_OVERVIEW_LABEL_MAX_PX,
+      charPx: CLIMATE_OVERVIEW_LABEL_CHAR_PX * Math.max(1, fontScaleOf(this)),
+      maxLabelPx: CLIMATE_OVERVIEW_LABEL_MAX_PX * Math.max(1, fontScaleOf(this)),
       gapPx: CLIMATE_OVERVIEW_LABEL_GAP_PX,
       gradientColors: [
         CLIMATE_OVERVIEW_COLOR_COLD,
@@ -1252,7 +1253,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
       }
 
       .tile-name {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: 0.7;
         color: var(--m3p-text);
         overflow: hidden;
@@ -1283,13 +1284,13 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
       }
 
       .temp-value {
-        font-size: 21px;
+        font-size: calc(21px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--tile-ink, var(--tile-color));
       }
 
       .temp-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 500;
         color: var(--tile-ink, var(--tile-color));
       }
@@ -1304,7 +1305,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
         display: flex;
         align-items: center;
         gap: 3px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 500;
       }
 
@@ -1350,7 +1351,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
         display: flex;
         align-items: center;
         gap: 4px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
       }
@@ -1368,7 +1369,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
 
       .empty-state {
         text-align: center;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         padding: 16px 0;
         color: var(--m3p-secondary-text);
@@ -1386,7 +1387,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-family: inherit;
       }
 
@@ -1471,7 +1472,7 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
       .thermo-title {
         flex: 1;
         min-width: 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: #fff;
         overflow: hidden;

@@ -947,7 +947,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .hint,
       .empty {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.45, var(--m3-quiet-min, 0));
         color: var(--m3t-secondary-text);
         text-align: center;
@@ -984,7 +984,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .header-name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--m3t-text);
@@ -1003,7 +1003,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         border: none;
         background: none;
         font: inherit;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         text-align: start;
@@ -1039,7 +1039,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .header-sub {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3t-secondary-text);
       }
@@ -1054,7 +1054,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         align-items: center;
         justify-content: center;
         box-sizing: border-box;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3t-chip-fg, var(--m3t-accent));
         background: var(--m3t-accent-tint);
@@ -1080,7 +1080,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         padding: 0 18px;
         border: none;
         outline: none;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-family: inherit;
         color: var(--m3t-text);
         border-radius: ${TODO_INPUT_RADIUS}px;
@@ -1154,7 +1154,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         padding: 0 12px;
         box-sizing: border-box;
         border-radius: ${TODO_QUICK_CHIP_RADIUS}px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         cursor: pointer;
         user-select: none;
@@ -1263,7 +1263,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
       .row-text {
         flex: 1;
         min-width: 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         color: var(--m3t-text);
         overflow: hidden;
@@ -1277,7 +1277,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         align-items: center;
         gap: 4px;
         --mdc-icon-size: 14px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 500;
         color: var(--m3t-text);
         opacity: 0.7;
@@ -1323,7 +1323,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
         border: none;
         outline: none;
         background: transparent;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         font-family: inherit;
         color: var(--m3t-text);
@@ -1337,7 +1337,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .group-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3t-secondary-text);
@@ -1375,7 +1375,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .done-label {
         flex: 1;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3t-secondary-text);
         opacity: 0.75;
@@ -1383,7 +1383,7 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .clear-btn {
         flex-shrink: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3t-accent-fg, var(--m3t-accent));
         cursor: pointer;

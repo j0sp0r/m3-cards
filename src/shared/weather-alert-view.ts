@@ -181,18 +181,18 @@ export const alertStripStyles = css`
     text-overflow: ellipsis;
   }
   .alert-strip b {
-    font-size: 14px;
-    line-height: 18px;
+    font-size: calc(14px * var(--m3-font-scale, 1));
+    line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
     font-weight: 700;
   }
   .alert-strip small {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+    line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
     color: var(--a-soft);
     font-variant-numeric: tabular-nums;
   }
   .alert-strip .rest {
-    font-size: 13px;
+    font-size: calc(13px * var(--m3-font-scale, 1));
     font-weight: 700;
   }
   .alert-strip .cloud {

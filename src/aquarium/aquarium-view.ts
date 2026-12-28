@@ -874,7 +874,7 @@ export class M3AquariumView extends LitElement {
         color: color-mix(in srgb, var(--m3p-secondary-text, var(--secondary-text-color)) 68%, transparent);
       }
       .row-temp {
-        font-size: 22px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         color: var(--aq-accent-text);
@@ -935,15 +935,19 @@ export class M3AquariumView extends LitElement {
         justify-content: space-between;
         align-items: center;
         gap: 12px;
+        flex-wrap: wrap;
+        row-gap: 6px;
       }
       .big {
-        font-size: 57px;
+        font-size: calc(57px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         font-variant-numeric: tabular-nums;
         color: var(--aq-accent-text);
         transition: color 400ms ${EASING};
         letter-spacing: -0.02em;
+        flex: none;
+        white-space: nowrap;
       }
       .big.below,
       .big.above {
@@ -955,7 +959,7 @@ export class M3AquariumView extends LitElement {
         opacity: 0.5;
       }
       .unit {
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         font-weight: 600;
         letter-spacing: 0;
         margin-left: 3px;
@@ -968,6 +972,7 @@ export class M3AquariumView extends LitElement {
         gap: 6px;
         text-align: right;
         min-width: 0;
+        margin-left: auto;
       }
       .pill {
         display: inline-flex;
@@ -976,7 +981,7 @@ export class M3AquariumView extends LitElement {
         height: 32px;
         padding: 0 12px;
         border-radius: 16px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         background: var(--aq-neutral);
@@ -991,7 +996,7 @@ export class M3AquariumView extends LitElement {
         color: var(--aq-coral-on-tint);
       }
       .sub {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         opacity: 0.8;
       }
@@ -1038,7 +1043,7 @@ export class M3AquariumView extends LitElement {
         position: relative;
         display: flex;
         justify-content: space-between;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         opacity: 0.7;
         margin-top: -4px;
@@ -1074,12 +1079,12 @@ export class M3AquariumView extends LitElement {
         color: var(--aq-night-fg, var(--aq-night));
       }
       .light-phase {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       .light-when {
         margin-left: auto;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         opacity: 0.85;
       }
@@ -1127,7 +1132,7 @@ export class M3AquariumView extends LitElement {
       .hours {
         display: flex;
         justify-content: space-between;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         opacity: 0.7;
       }
@@ -1141,7 +1146,7 @@ export class M3AquariumView extends LitElement {
       .section-head {
         display: flex;
         justify-content: space-between;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         padding: 0 4px 5px;
@@ -1174,7 +1179,7 @@ export class M3AquariumView extends LitElement {
         background: var(--aq-neutral);
         color: var(--m3p-text, var(--primary-text-color));
         font: inherit;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * (1 + var(--m3-font-scale, 1)) / 2));
         font-weight: 600;
         cursor: pointer;
         --mdc-icon-size: 22px;
@@ -1286,11 +1291,11 @@ export class M3AquariumView extends LitElement {
         gap: 2px;
       }
       .item-name {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       .item-status {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         opacity: 0.85;
         /* Up to two lines: "Noch nicht · zuletzt gestern 18:10" beside the
@@ -1313,7 +1318,7 @@ export class M3AquariumView extends LitElement {
         background: var(--aq-warn);
         color: var(--aq-warn-ink);
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         transition: border-radius 240ms ${EASING};
@@ -1366,7 +1371,7 @@ export class M3AquariumView extends LitElement {
           gap: 8px;
         }
         .card-inner .big {
-          font-size: 45px;
+          font-size: calc(45px * (1 + var(--m3-font-scale, 1)) / 2);
         }
         .card-inner .hero-side {
           flex: 1 1 100%;

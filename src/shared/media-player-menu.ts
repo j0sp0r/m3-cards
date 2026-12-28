@@ -442,7 +442,7 @@ export class M3MediaPlayerMenu extends LitElement {
       background: color-mix(in srgb, var(--primary-text-color) 35%, transparent);
     }
     .title {
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       font-weight: 500;
       opacity: 0.7;
       padding: 8px 12px;
@@ -537,14 +537,14 @@ export class M3MediaPlayerMenu extends LitElement {
       min-width: 0;
     }
     .nm {
-      font-size: 15px;
+      font-size: calc(15px * var(--m3-font-scale, 1));
       font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .st {
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       opacity: 0.7;
       white-space: nowrap;
       overflow: hidden;
@@ -607,7 +607,7 @@ export class M3MediaPlayerMenu extends LitElement {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       font-weight: 500;
     }
     .gv-head ha-icon {

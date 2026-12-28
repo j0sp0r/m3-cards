@@ -515,7 +515,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         overflow: hidden;
@@ -523,13 +523,13 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .meta {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
       .clock {
         flex: none;
-        font-size: 28px;
+        font-size: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         letter-spacing: -0.5px;
@@ -582,7 +582,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .times.many .chip {
         padding: 0 6px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         white-space: nowrap;
       }
 
@@ -645,7 +645,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
         border: 1px solid rgba(100, 100, 100, 0.35);
         background: none;
         color: var(--m3p-text, var(--primary-text-color));
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 18px;
         --ha-icon-display: flex;
@@ -656,7 +656,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .empty {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
@@ -688,7 +688,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
         }
         .card-inner .clock {
           flex: 1 1 100%;
-          font-size: 26px;
+          font-size: calc(26px * (1 + var(--m3-font-scale, 1)) / 2);
         }
         .card-inner .controls {
           gap: 4px;
@@ -706,7 +706,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
         }
         .card-inner .controls .chip {
           padding: 0 6px;
-          font-size: 12px;
+          font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
           white-space: nowrap;
         }
       }

@@ -141,7 +141,7 @@ export class M3TvPager extends LitElement {
       background: transparent;
       color: var(--secondary-text-color);
       font: inherit;
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       font-weight: 600;
       cursor: pointer;
       --mdc-icon-size: 18px;

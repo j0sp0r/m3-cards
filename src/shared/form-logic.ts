@@ -102,7 +102,7 @@ export function phrase(field: FormField, data: FormData, name: (id: string) => s
   // "(px)" stays in a title, but not before "12 px".
   const title = splitLabel(field.label ?? "")[0].replace(/ ?\([^)]{1,3}\)$/, "");
   const type = Object.keys(field.selector)[0];
-  const o = (field.selector[type] ?? {}) as { unit_of_measurement?: string; options?: (string | { value: string; label: string })[] };
+  const o = (field.selector[type] ?? {}) as { unit_of_measurement?: string; percent?: boolean; options?: (string | { value: string; label: string })[] };
   const value = data[field.name] ?? field.default;
   if (settled(value) === null || value === false) return "";
   // A default of these is only what the picture starts from.
@@ -118,6 +118,7 @@ export function phrase(field: FormField, data: FormData, name: (id: string) => s
   switch (type) {
     case "number":
       // A number nobody touched is only the default.
+      if (changed && o.percent) return `${title}: ${Math.round(Number(value) * 100)} %`;
       return changed ? `${title}: ${String(value)}${o.unit_of_measurement ? ` ${o.unit_of_measurement}` : ""}` : "";
     case "select":
       if (Array.isArray(value)) return few(value.map(option));

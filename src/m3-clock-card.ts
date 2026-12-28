@@ -1143,7 +1143,7 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
     .ampm {
       align-self: flex-start;
       margin-top: 4px;
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       font-weight: 700;
       letter-spacing: 0.06em;
       color: var(--clock-accent-fg, var(--clock-accent));
@@ -1299,14 +1299,14 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
     }
 
     .ring-time {
-      font-size: ${CLOCK_RING_TIME_SIZE}px;
+      font-size: calc(${CLOCK_RING_TIME_SIZE}px * (1 + var(--m3-font-scale, 1)) / 2);
       font-weight: 700;
       color: var(--m3p-text);
       font-variant-numeric: tabular-nums;
     }
 
     .ring-ampm {
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       font-weight: 700;
       margin-left: 4px;
       color: var(--clock-accent-fg, var(--clock-accent));
@@ -1315,7 +1315,7 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
     .ring-seconds {
       max-width: 68%;
       text-align: center;
-      font-size: ${CLOCK_RING_SECONDS_SIZE}px;
+      font-size: calc(${CLOCK_RING_SECONDS_SIZE}px * var(--m3-font-scale, 1));
       font-weight: 600;
       color: var(--clock-accent-fg, var(--clock-accent));
       font-variant-numeric: tabular-nums;
@@ -1353,7 +1353,7 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
       border-radius: ${CLOCK_CHIP_RADIUS}px;
       background: var(--clock-chip-bg);
       color: var(--clock-chip-ink);
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       font-weight: 600;
       white-space: nowrap;
     }
@@ -1386,7 +1386,7 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
     }
 
     .progress-label {
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       font-weight: 600;
       color: var(--m3p-secondary-text);
     }
@@ -1396,7 +1396,7 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
     }
 
     .zone {
@@ -1417,7 +1417,7 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
     /* ---- shared ---- */
 
     .date {
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       font-weight: 600;
       color: var(--m3p-secondary-text);
       text-align: center;

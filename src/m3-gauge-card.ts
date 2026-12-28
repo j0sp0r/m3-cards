@@ -655,7 +655,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .net-value {
-        font-size: min(26px, 12.7cqi, 112cqi / var(--len, 6));
+        font-size: min(26px * (1 + var(--m3-font-scale, 1)) / 2, 12.7cqi * (1 + var(--m3-font-scale, 1)) / 2, 112cqi / var(--len, 6));
         white-space: nowrap;
         font-weight: 600;
         line-height: 1.1;
@@ -669,7 +669,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .net-label {
-        font-size: clamp(10px, 5.8cqi, 12px);
+        font-size: calc(clamp(10px, 5.8cqi, 12px) * (1 + var(--m3-font-scale, 1)) / 2);
         line-height: 1.15;
         max-width: 66cqi;
         opacity: max(0.6, var(--m3-quiet-min, 0));
@@ -677,7 +677,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .no-data {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
@@ -692,7 +692,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
       }
 
@@ -713,7 +713,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 16px;
         display: flex;
         align-items: center;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       .range-pill.neutral {
@@ -745,7 +745,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
         opacity: 0.28;
       }
       .dial-tick {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 500;
         fill: var(--m3p-secondary-text);
         opacity: 0.8;
@@ -769,20 +769,20 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
         text-align: center;
       }
       .dial-value {
-        font-size: clamp(18px, 11cqi, 34px);
+        font-size: calc(clamp(18px, 11cqi, 34px) * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1.05;
         color: var(--m3p-text);
         font-variant-numeric: tabular-nums;
       }
       .dial-unit {
-        font-size: clamp(11px, 5cqi, 16px);
+        font-size: calc(clamp(11px, 5cqi, 16px) * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 500;
         margin-left: 3px;
         opacity: 0.75;
       }
       .dial-secondary {
-        font-size: clamp(11px, 4.4cqi, 13px);
+        font-size: calc(clamp(11px, 4.4cqi, 13px) * (1 + var(--m3-font-scale, 1)) / 2);
         color: var(--m3p-secondary-text);
         margin-top: 2px;
       }

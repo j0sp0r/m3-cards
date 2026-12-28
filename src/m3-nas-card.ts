@@ -720,7 +720,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         border-radius: 15px;
         background: var(--m3-icon-background, var(--m3p-icon-bg));
         color: var(--nas-chip-fg, var(--m3p-icon-color));
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
 
@@ -735,7 +735,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       }
 
       .disk-name {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text);
         overflow: hidden;
@@ -744,13 +744,13 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       }
 
       .disk-detail {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
       .disk-percent {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
       }
 
@@ -782,14 +782,14 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       }
 
       .stat-value {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text);
         white-space: nowrap;
       }
 
       .stat-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         white-space: nowrap;
@@ -806,7 +806,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-family: inherit;
         cursor: pointer;
         transition: border-radius 350ms ${unsafeCSS(STANDARD_EASING)};
@@ -834,7 +834,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       }
 
       .section-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         letter-spacing: 0.03em;
         opacity: max(0.5, var(--m3-quiet-min, 0));
@@ -874,7 +874,7 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
       .sync-name {
         flex: 1;
         min-width: 0;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-text);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -883,21 +883,21 @@ export class M3NasCard extends TemplatedCard(LitElement) implements LovelaceCard
 
       .sync-state {
         flex-shrink: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.45, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
       .sync-value {
         flex-shrink: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         min-width: 46px;
         text-align: right;
       }
 
       .empty-state {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: 0.7;
         color: var(--m3p-secondary-text);
         padding: 8px 4px;

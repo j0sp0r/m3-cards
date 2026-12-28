@@ -836,7 +836,7 @@ export class M3FanCard extends TemplatedCard(LitElement) implements LovelaceCard
         max-width: calc(50% - 64px);
         overflow: hidden;
         text-overflow: ellipsis;
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -894,13 +894,14 @@ export class M3FanCard extends TemplatedCard(LitElement) implements LovelaceCard
         --mdc-icon-size: 18px;
       }
       .preset span {
-        max-width: calc(100% - 8px);
+        max-width: 100%;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * (1 + var(--m3-font-scale, 1)) / 2));
         line-height: 1.25;
         font-weight: 600;
+        letter-spacing: -0.02em;
       }
       .buttons .preset.active {
         border-radius: ${FAN_PRESET_RADIUS_ACTIVE}px;
@@ -936,14 +937,14 @@ export class M3FanCard extends TemplatedCard(LitElement) implements LovelaceCard
         line-height: 1.25;
       }
       .two small {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3v-quiet);
       }
       .toggle.active small {
         color: inherit;
       }
       .two b {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       .two small,
@@ -976,7 +977,7 @@ export class M3FanCard extends TemplatedCard(LitElement) implements LovelaceCard
         border-radius: ${FAN_CHIP_HEIGHT / 2}px;
         background: var(--m3v-chip-bg, none);
         color: var(--m3v-chip-ink, var(--m3v-quiet));
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         white-space: nowrap;
         --mdc-icon-size: 16px;

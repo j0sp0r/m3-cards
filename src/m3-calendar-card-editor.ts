@@ -12,6 +12,7 @@ import {
   CALENDAR_DAYS_AHEAD_MIN,
   CALENDAR_DAYS_AHEAD_MAX,
 } from "./const";
+import { fontScaleOf } from "./shared/font-scale";
 import { localize, type TranslationKey } from "./localize";
 import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import {
@@ -225,7 +226,8 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
       },
       {
         name: "font_scale",
-        selector: { number: { min: 0.75, max: 2, step: 0.05, mode: "slider" } },
+        selector: { number: { min: 0.75, max: 2, step: 0.05, mode: "slider", percent: true, unset: fontScaleOf(document.documentElement) } },
+        default: undefined,
       },
       {
         name: "tap_action",
@@ -364,7 +366,7 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
                 show_add_event: cfg.show_add_event ?? false,
                 show_calendar_name: cfg.show_calendar_name ?? false,
                 all_day_style: cfg.all_day_style ?? "default",
-                font_scale: cfg.font_scale ?? 1,
+                font_scale: cfg.font_scale,
                 tap_action: cfg.tap_action ?? "detail",
                 navigation_path: cfg.navigation_path ?? "",
               }}

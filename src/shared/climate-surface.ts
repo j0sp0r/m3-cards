@@ -140,7 +140,7 @@ export const heroTempStyles = css`
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 13px;
+    font-size: calc(13px * var(--m3-font-scale, 1));
     font-weight: 400;
     letter-spacing: 0.01em;
     color: var(--primary-text-color);
@@ -172,16 +172,16 @@ export const heroTempStyles = css`
        dropped wholesale there, and the one before it wins. On a phone the
        card is nearly the full width anyway, so the two agree within a few
        pixels; on a desktop both land on the maximum. */
-    font-size: clamp(
+    font-size: calc(clamp(
       ${unsafeCSS(HERO_TEMP_MIN_PX)}px,
       ${unsafeCSS(HERO_TEMP_CQW)}vw,
       ${unsafeCSS(HERO_TEMP_MAX_PX)}px
-    );
-    font-size: clamp(
+    ) * (1 + var(--m3-font-scale, 1)) / 2);
+    font-size: calc(clamp(
       ${unsafeCSS(HERO_TEMP_MIN_PX)}px,
       ${unsafeCSS(HERO_TEMP_CQW)}cqw,
       ${unsafeCSS(HERO_TEMP_MAX_PX)}px
-    );
+    ) * (1 + var(--m3-font-scale, 1)) / 2);
     font-weight: ${unsafeCSS(HERO_TEMP_WEIGHT)};
     line-height: ${unsafeCSS(HERO_TEMP_LINE_HEIGHT)};
     letter-spacing: ${unsafeCSS(HERO_TEMP_TRACKING)};
@@ -234,8 +234,8 @@ export const heroTempStyles = css`
     vertical-align: top;
     margin-top: 0.35em;
     margin-left: 0.1em;
-    font-size: clamp(15px, 6vw, 21px);
-    font-size: clamp(15px, 6cqw, 21px);
+    font-size: calc(clamp(15px, 6vw, 21px) * (1 + var(--m3-font-scale, 1)) / 2);
+    font-size: calc(clamp(15px, 6cqw, 21px) * (1 + var(--m3-font-scale, 1)) / 2);
     font-weight: ${unsafeCSS(HERO_TEMP_UNIT_WEIGHT)};
     letter-spacing: 0;
     color: var(--primary-text-color);

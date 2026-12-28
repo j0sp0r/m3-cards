@@ -321,8 +321,8 @@ export class M3SearchCard extends TemplatedCard(LitElement) implements LovelaceC
         text-overflow: ellipsis;
         white-space: nowrap;
         /* M3 body-large, the search bar's own type role. */
-        font-size: 16px;
-        line-height: 24px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
+        line-height: calc(24px * max(1, var(--m3-font-scale, 1)));
         color: var(--m3s-secondary, var(--primary-text-color));
         /* 0.7 rather than the 0.6 a small muted label in this suite uses: this
            is 16px regular text, so it owes 4.5:1, and 0.6 does not clear that

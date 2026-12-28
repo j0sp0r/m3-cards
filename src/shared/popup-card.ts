@@ -167,7 +167,7 @@ export const popupCardStyles = css`
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: 1.05rem;
+    font-size: calc(1.05rem * var(--m3-font-scale, 1));
     font-weight: 600;
     line-height: 1.3;
     color: var(--primary-text-color);

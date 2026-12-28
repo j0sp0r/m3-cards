@@ -602,12 +602,12 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
           flex-direction: column;
           gap: 2px;
           padding: 0 4px;
-          font-size: 12px;
+          font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         }
         .buttons.asking:not(.small) .btn.confirming {
           flex-direction: row;
           gap: 8px;
-          font-size: 13px;
+          font-size: calc(13px * var(--m3-font-scale, 1));
         }
       }
 
@@ -661,7 +661,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         gap: 2px;
       }
       .title {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--m3p-text, var(--primary-text-color));
@@ -670,7 +670,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         white-space: nowrap;
       }
       .subtitle {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
@@ -687,7 +687,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         border-radius: 16px;
         background: var(--lock-pill-bg);
         color: var(--lock-pill-ink);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 16px;
       }
@@ -701,7 +701,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         border-radius: 12px;
         background: var(--lock-button-bg);
         color: var(--m3p-secondary-text, var(--secondary-text-color));
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         --mdc-icon-size: 14px;
@@ -731,7 +731,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         background: var(--lock-button-bg);
         color: var(--m3p-text, var(--primary-text-color));
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         --mdc-icon-size: 20px;
@@ -864,7 +864,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         gap: 3px;
       }
       .row-name {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text, var(--primary-text-color));
         overflow: hidden;
@@ -874,8 +874,8 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
       .row-state {
         display: flex;
         align-items: center;
-        gap: 6px;
-        font-size: 12px;
+        gap: 4px;
+        font-size: max(11px, calc(12px * (1 + var(--m3-font-scale, 1)) / 2));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         min-width: 0;
       }
@@ -941,7 +941,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         flex: 1 0 ${unsafeCSS(LOCK_ROW_BUTTON_HEIGHT + 4)}px;
         padding: 0 12px;
         gap: 8px;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
       }
 
       .buttons.small .btn.active,
@@ -958,7 +958,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
         border-bottom-right-radius: ${unsafeCSS(LOCK_ROW_BUTTON_HEIGHT / 2)}px;
       }
       .error {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         padding: 12px 16px;
         border-radius: 16px;
@@ -989,7 +989,7 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
           gap: 0;
         }
         .card-inner .btn.confirming .btn-label {
-          font-size: 13px;
+          font-size: calc(13px * var(--m3-font-scale, 1));
         }
         .card-inner .row-main {
           flex-wrap: wrap;

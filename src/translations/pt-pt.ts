@@ -324,6 +324,8 @@ const ptPt: CustomTranslations = {
   editor_align_icons_helper: "Por predefinição, o espaço entre a margem esquerda e o ícone diminui ligeiramente nos blocos mais pequenos. Active isto para que todos os ícones fiquem à mesma distância da margem esquerda, independentemente da altura do bloco (por exemplo, para um alinhamento limpo entre blocos empilhados de diferentes alturas). A centralização vertical não é afetada.",
   editor_vertical: "Disposição vertical (ícone na parte superior)",
   editor_shape_by_state: "A forma segue o estado",
+  editor_font_scale: "Tamanho do texto",
+  editor_font_scale_helper: "Os ícones e os botões mantêm o tamanho, os números grandes crescem metade. Para todos os cartões de uma vez, defina m3-font-scale no tema.",
   editor_icon_shape: "Forma do ícone",
   editor_icon_shape_default: "A do cartão",
   editor_icon_shape_square: "Quadrado arredondado",

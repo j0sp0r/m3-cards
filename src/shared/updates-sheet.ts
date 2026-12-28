@@ -253,12 +253,12 @@ export class M3UpdatesSheet extends M3SheetBase {
         min-width: 0;
       }
       .title {
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.25;
       }
       .subtitle {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--secondary-text-color);
       }
       .close {
@@ -288,19 +288,19 @@ export class M3UpdatesSheet extends M3SheetBase {
         border: none;
         border-radius: 22px;
         background: color-mix(in srgb, currentColor 8%, transparent);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         --mdc-icon-size: 20px;
       }
       h3 {
         margin: 18px 0 2px;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
       }
       .hint {
         margin: 4px 0 8px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         line-height: 1.4;
         color: var(--secondary-text-color);
       }
@@ -378,11 +378,11 @@ export class M3UpdatesSheet extends M3SheetBase {
         white-space: nowrap;
       }
       .name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       .sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--secondary-text-color);
       }
       .backup .sub {
@@ -481,7 +481,7 @@ export class M3UpdatesSheet extends M3SheetBase {
         border-radius: 28px;
         background: var(--primary-color);
         color: var(--m3-on-primary, #1c1c1c);
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 700;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         cursor: pointer;

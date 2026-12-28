@@ -607,7 +607,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         gap: 4px;
         background: color-mix(in srgb, ${CRITICAL_COLOR_CSS} 18%, var(--ha-card-background, var(--card-background-color)));
         color: var(--bat-critical-fg, ${CRITICAL_COLOR_CSS});
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
 
@@ -616,7 +616,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .battery-name {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -631,7 +631,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         gap: 2px;
         min-width: 42px;
         text-align: right;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
 
@@ -643,7 +643,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         height: 28px;
         padding: 0 10px 0 6px;
         border-radius: 14px;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
       }
@@ -682,7 +682,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
 
       .empty-state {
         text-align: center;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         padding: 16px 0;
         color: var(--m3p-secondary-text);
@@ -699,7 +699,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-family: inherit;
         cursor: pointer;
         transition: border-radius 350ms ${EASING};
@@ -749,7 +749,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       .compact-name {
         flex: 1;
         min-width: 0;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -781,7 +781,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         flex-shrink: 0;
         min-width: 34px;
         text-align: right;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
       }
 

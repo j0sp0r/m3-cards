@@ -967,7 +967,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
           text-align: left;
         }
         .card-inner .hero-n {
-          font-size: 28px;
+          font-size: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
         }
         .card-inner .tiles {
           grid-template-columns: minmax(0, 1fr) !important;
@@ -1006,7 +1006,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         min-width: 0;
       }
       .title {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--nw-text, var(--primary-text-color));
@@ -1015,7 +1015,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         text-overflow: ellipsis;
       }
       .subtitle {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--nw-secondary, var(--secondary-text-color));
         white-space: nowrap;
@@ -1034,18 +1034,18 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         color: var(--nw-hero);
       }
       .hero-n {
-        font-size: 36px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
       }
       .hero-unit {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       .hero-of {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--nw-secondary, var(--secondary-text-color));
       }
 
@@ -1059,26 +1059,30 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         border-radius: 16px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
       }
+      .tlabel ha-icon {
+        flex: none;
+      }
       .tlabel {
         display: flex;
         align-items: center;
         gap: 4px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * (1 + var(--m3-font-scale, 1)) / 2));
         color: var(--nw-secondary, var(--secondary-text-color));
         --mdc-icon-size: 14px;
       }
       .tvalue {
         margin-top: 2px;
-        font-size: 18px;
+        font-size: calc(18px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 600;
         color: var(--nw-text, var(--primary-text-color));
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 4px;
         font-variant-numeric: tabular-nums;
       }
       .tunit {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * (1 + var(--m3-font-scale, 1)) / 2));
         font-weight: 500;
         color: var(--nw-secondary, var(--secondary-text-color));
       }
@@ -1102,7 +1106,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         height: 30px;
         padding: 0 12px;
         border-radius: 15px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
         color: var(--nw-secondary, var(--secondary-text-color));
@@ -1142,11 +1146,11 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         flex-direction: column;
       }
       .hint-title {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
       }
       .hint-sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: 0.85;
       }
       @keyframes nw-in {
@@ -1174,7 +1178,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         background: transparent;
         color: var(--nw-text, var(--primary-text-color));
         font: inherit;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         outline: none;
       }
       .search input::-webkit-search-cancel-button {
@@ -1213,7 +1217,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         background: transparent;
         color: var(--nw-text, var(--primary-text-color));
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         transition: border-radius 220ms ${unsafeCSS(STANDARD_EASING)}, background 220ms ease;
@@ -1301,7 +1305,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         min-width: 0;
       }
       .rname {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--nw-text, var(--primary-text-color));
         white-space: nowrap;
@@ -1312,10 +1316,11 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         display: flex;
         align-items: center;
         min-width: 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--nw-secondary, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;
+        flex-wrap: wrap;
       }
       /* What the row is about (new, the problem) never shrinks; the IP and the
          connection give way, with an ellipsis rather than a cut. */
@@ -1340,7 +1345,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
       }
       .ip {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 12.5px;
+        font-size: max(11px, calc(12.5px * var(--m3-font-scale, 1)));
       }
       .new-text {
         color: var(--nw-new-text);
@@ -1388,7 +1393,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         background: var(--nw-new-bg);
         color: var(--nw-new-fg);
         font: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 700;
         cursor: pointer;
         transition: border-radius 200ms ease;
@@ -1409,14 +1414,14 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
         background: transparent;
         color: var(--nw-ok-text);
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
         cursor: pointer;
       }
       .empty {
         padding: 12px;
         text-align: center;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--nw-secondary, var(--secondary-text-color));
       }
       .chip:focus-visible,

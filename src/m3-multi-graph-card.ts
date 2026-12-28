@@ -1063,18 +1063,18 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         color: var(--tg-hero);
       }
       .hero-n {
-        font-size: ${MULTI_GRAPH_HERO_SIZE}px;
+        font-size: calc(${MULTI_GRAPH_HERO_SIZE}px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 500;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
       }
       .hero-u {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 500;
       }
       .hero-l {
         margin-top: 4px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
@@ -1095,7 +1095,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         background: transparent;
         color: inherit;
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         cursor: pointer;
         white-space: nowrap;
         transition:
@@ -1202,7 +1202,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         position: absolute;
         left: 2px;
         transform: translateY(-110%);
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-variant-numeric: tabular-nums;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         opacity: 0.8;
@@ -1215,7 +1215,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         padding: 2px 7px;
         border-radius: 12px;
         background: color-mix(in srgb, var(--card-background-color, #1c1c1c) 80%, transparent);
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
@@ -1229,7 +1229,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         border-radius: 12px;
         background: var(--tg-seg-fill);
         color: var(--tg-seg-ink);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
@@ -1248,7 +1248,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         border-radius: 16px;
         background: color-mix(in srgb, var(--card-background-color, #1c1c1c) 92%, transparent);
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         white-space: nowrap;
         pointer-events: none;
         font-variant-numeric: tabular-nums;
@@ -1280,7 +1280,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
       .axis {
         position: relative;
         height: 16px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
       .tick {
@@ -1305,7 +1305,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         flex-wrap: wrap;
       }
       .focus-range {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         min-width: 0;
         font-variant-numeric: tabular-nums;
@@ -1336,7 +1336,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
         background: transparent;
         color: inherit;
         font: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         opacity: 0.75;
         cursor: pointer;
@@ -1418,7 +1418,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
           margin-top: 0;
         }
         .card-inner .hero-n {
-          font-size: 34px;
+          font-size: calc(34px * (1 + var(--m3-font-scale, 1)) / 2);
         }
         .card-inner .chip {
           max-width: 100%;

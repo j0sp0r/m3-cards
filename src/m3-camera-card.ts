@@ -2416,7 +2416,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         padding: 0 10px 0 8px;
         border-radius: ${APPLIANCE_PILL_RADIUS}px;
         line-height: 1;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
       }
       .power-pill ha-icon {
@@ -2460,7 +2460,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         height: 32px;
         padding: 0 12px;
         border-radius: 16px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
@@ -2486,7 +2486,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       .battery.sensor {
         border: none;
         font: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: inherit;
         cursor: pointer;
@@ -2576,7 +2576,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       /* Starting or switching off: the indicator with the word under it, one block. */
       .busy {
         color: #fff;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
       }
@@ -2609,7 +2609,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         justify-content: center;
         gap: 8px;
         color: var(--cam-secondary);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
       }
       .placeholder ha-icon {
         --mdc-icon-size: 36px;
@@ -2632,7 +2632,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         height: 30px;
         padding: 0 12px;
         border-radius: 15px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: #fff;
         background: color-mix(in srgb, #000 55%, transparent);
@@ -2649,7 +2649,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         height: 22px;
         padding: 0 8px;
         border-radius: 11px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         background: color-mix(in srgb, #000 45%, transparent);
@@ -2732,7 +2732,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         .card-inner .actions .tonal {
           flex: 1 1 100%;
           height: 48px;
-          font-size: 14px;
+          font-size: calc(14px * var(--m3-font-scale, 1));
           padding: 0 10px;
         }
         .card-inner .slide-label {
@@ -2757,6 +2757,14 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         opacity: 0.5;
         cursor: default;
       }
+      .actions .primary,
+      .actions .tonal {
+        font-size: calc(16px * (1 + var(--m3-font-scale, 1)) / 2);
+        padding: 0 12px;
+      }
+      .primary ha-icon {
+        flex: none;
+      }
       .primary,
       .tonal {
         flex: 1;
@@ -2768,7 +2776,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         justify-content: center;
         gap: 8px;
         padding: 0 18px;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
       }
       .primary span,
@@ -2875,7 +2883,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         gap: 8px;
       }
       .presets-label {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--cam-secondary);
       }
@@ -2895,7 +2903,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: 22px;
         border: none;
         font: inherit;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         cursor: pointer;
         color: var(--cam-text);
@@ -2924,7 +2932,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         transform: translateX(-50%);
         padding: 8px 14px;
         border-radius: 16px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: #fff;
         background: color-mix(in srgb, #000 62%, transparent);
@@ -3068,7 +3076,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 0 ${CAMERA_SLIDE_HANDLE + CAMERA_SLIDE_PAD + 8}px;
+        /* Less on the far side as the text grows: the handle stands on the left. */
+        padding: 0 max(16px, calc(${CAMERA_SLIDE_HANDLE + CAMERA_SLIDE_PAD + 8}px - 200px * max(0, var(--m3-font-scale, 1) - 1))) 0 ${CAMERA_SLIDE_HANDLE + CAMERA_SLIDE_PAD + 8}px;
         box-sizing: border-box;
         user-select: none;
         -webkit-user-select: none;
@@ -3093,7 +3102,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         outline-offset: 2px;
       }
       .slide-label {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--cam-text);
         opacity: calc(0.9 - var(--p) * 1.3);
@@ -3233,7 +3242,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         background: transparent;
         color: var(--cam-text);
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         transition: border-radius 220ms ${unsafeCSS(STANDARD_EASING)}, background 220ms ease;
@@ -3251,7 +3260,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--cam-secondary);
       }
       .link {
@@ -3339,11 +3348,11 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         --mdc-icon-size: 14px;
       }
       .event-kind {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       .event-time {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--cam-secondary);
       }
 
@@ -3370,7 +3379,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         align-items: center;
         justify-content: space-between;
         padding: 0 0 8px 8px;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
       }
       .clip-head > span {
@@ -3387,7 +3396,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         border: none;
         border-radius: 20px;
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         white-space: nowrap;
         color: inherit;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
@@ -3418,7 +3427,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: 16px;
         overflow: hidden;
         background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
       }
       .clip-stage video,
       .clip-stage img {

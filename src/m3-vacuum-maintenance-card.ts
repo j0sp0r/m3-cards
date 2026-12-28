@@ -780,7 +780,7 @@ export class M3VacuumMaintenanceCard
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         --mdc-icon-size: 15px;
         background: color-mix(in srgb, var(--m3vm-accent) 16%, transparent);
@@ -833,7 +833,7 @@ export class M3VacuumMaintenanceCard
       }
 
       .part-name {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         white-space: nowrap;
         overflow: hidden;
@@ -855,7 +855,7 @@ export class M3VacuumMaintenanceCard
 
       .part-value {
         flex: 0 0 auto;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         white-space: nowrap;
       }
@@ -869,7 +869,7 @@ export class M3VacuumMaintenanceCard
         background: var(--m3vm-accent);
         color: var(--m3p-card-background, #1c1c1c);
         font-family: inherit;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 700;
         cursor: pointer;
       }
@@ -907,7 +907,7 @@ export class M3VacuumMaintenanceCard
       }
 
       .block-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         opacity: max(0.55, var(--m3-quiet-min, 0));
         margin-bottom: -4px;
@@ -930,7 +930,7 @@ export class M3VacuumMaintenanceCard
         align-items: center;
         gap: 6px;
         font-family: inherit;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         cursor: pointer;
         /* Both shapes tighten together while it runs — the dock takes minutes,
@@ -984,20 +984,20 @@ export class M3VacuumMaintenanceCard
       }
 
       .stat-value {
-        font-size: ${unsafeCSS(VACUUM_STAT_VALUE_SIZE)}px;
+        font-size: calc(${unsafeCSS(VACUUM_STAT_VALUE_SIZE)}px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
       }
 
       .stat-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         opacity: max(0.55, var(--m3-quiet-min, 0));
         margin-left: 2px;
       }
 
       .stat-label {
-        font-size: ${unsafeCSS(VACUUM_STAT_LABEL_SIZE)}px;
+        font-size: max(11px, calc(${unsafeCSS(VACUUM_STAT_LABEL_SIZE)}px * var(--m3-font-scale, 1)));
         opacity: max(0.45, var(--m3-quiet-min, 0));
       }
 
@@ -1015,7 +1015,7 @@ export class M3VacuumMaintenanceCard
         background: color-mix(in srgb, var(--m3p-text, currentColor) 7%, transparent);
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         font-family: inherit;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         cursor: pointer;
         transition: border-radius 0.35s ${unsafeCSS(STANDARD_EASING)};

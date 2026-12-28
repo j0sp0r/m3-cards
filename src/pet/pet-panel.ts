@@ -405,7 +405,7 @@ export class M3PetPanel extends LitElement {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       font-weight: 600;
       --mdc-icon-size: 18px;
     }
@@ -413,7 +413,7 @@ export class M3PetPanel extends LitElement {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       color: var(--pp-muted);
       --mdc-icon-size: 16px;
     }
@@ -422,7 +422,7 @@ export class M3PetPanel extends LitElement {
     }
     .note {
       margin: 0;
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       color: var(--pp-muted);
     }
     .note.warn {
@@ -434,7 +434,7 @@ export class M3PetPanel extends LitElement {
       gap: 6px;
     }
     .field-label {
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       color: var(--pp-muted);
     }
     button {
@@ -477,13 +477,13 @@ export class M3PetPanel extends LitElement {
       justify-content: center;
       gap: 4px;
       padding: 0 12px;
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       font-weight: 500;
       --mdc-icon-size: 16px;
       transition: background-color 0.2s ease;
     }
     .segmented.small button {
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
     }
     .segmented button + button {
       border-left: 1px solid color-mix(in srgb, var(--pp-text) 25%, transparent);
@@ -508,7 +508,7 @@ export class M3PetPanel extends LitElement {
     .stepper-value {
       min-width: 72px;
       text-align: center;
-      font-size: 15px;
+      font-size: calc(15px * var(--m3-font-scale, 1));
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
@@ -525,7 +525,7 @@ export class M3PetPanel extends LitElement {
       padding: 0 12px;
       border-radius: ${RADIUS.chip}px;
       border: 1px solid color-mix(in srgb, var(--pp-text) 25%, transparent);
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       text-transform: capitalize;
       --mdc-icon-size: 16px;
     }
@@ -553,7 +553,7 @@ export class M3PetPanel extends LitElement {
       text-align: left;
     }
     .opt-label {
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
     }
     .switch {
       flex: none;
@@ -594,7 +594,7 @@ export class M3PetPanel extends LitElement {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       color: var(--pp-muted);
     }
     .inline input {
@@ -605,7 +605,7 @@ export class M3PetPanel extends LitElement {
       background: transparent;
       color: var(--pp-text);
       font: inherit;
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       color-scheme: light dark;
     }
     .inline input[type="number"] {
@@ -625,7 +625,7 @@ export class M3PetPanel extends LitElement {
       padding: 0 16px;
       border-radius: 20px;
       background: color-mix(in srgb, var(--pp-text) 8%, transparent);
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       font-weight: 500;
       --mdc-icon-size: 18px;
     }

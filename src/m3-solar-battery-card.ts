@@ -860,7 +860,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .title {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--m3p-text, var(--primary-text-color));
@@ -871,7 +871,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
 
       .subtitle {
         margin-top: 2px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
@@ -900,7 +900,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         min-width: 0;
       }
       .c-name {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         line-height: 1.2;
         font-weight: 700;
         color: var(--m3p-text);
@@ -909,7 +909,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         white-space: nowrap;
       }
       .c-sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         line-height: 1.2;
         color: var(--m3p-secondary-text);
         overflow: hidden;
@@ -945,13 +945,13 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         line-height: 1.05;
       }
       .c-num {
-        font-size: 36px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
       }
       .c-unit {
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       /* A compact tile keeps its own height too: beside a card that opens
@@ -981,7 +981,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         --mdc-icon-size: 20px;
       }
       .c-pill-label {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         color: var(--sb-soc);
@@ -997,7 +997,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         border-radius: 15px;
         background: var(--sb-pill-bg);
         color: var(--sb-pill-ink);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         --mdc-icon-size: 15px;
@@ -1018,7 +1018,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .soc {
-        font-size: 36px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         font-variant-numeric: tabular-nums;
@@ -1027,7 +1027,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .soc-unit {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 600;
         margin-left: 3px;
         letter-spacing: 0;
@@ -1035,7 +1035,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
 
       .stored {
         margin-top: 4px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
@@ -1045,14 +1045,14 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .forecast-main {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3p-text, var(--primary-text-color));
       }
 
       .forecast-rate {
         margin-top: 2px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
@@ -1110,7 +1110,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       .bar-label {
         position: absolute;
         top: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         white-space: nowrap;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
@@ -1155,7 +1155,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .tile-value {
-        font-size: 17px;
+        font-size: calc(17px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -1164,14 +1164,14 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .tile-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 500;
         margin-left: 2px;
       }
 
       .tile-label {
         margin-top: 2px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;
@@ -1265,13 +1265,13 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .section-title {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         color: var(--m3p-text, var(--primary-text-color));
       }
 
       .section-side {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;
@@ -1317,7 +1317,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .column-value {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--m3p-text, var(--primary-text-color));
@@ -1325,7 +1325,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .column-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;
@@ -1349,7 +1349,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .extra-name {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-text, var(--primary-text-color));
         white-space: nowrap;
         overflow: hidden;
@@ -1373,7 +1373,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .extra-value {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--m3p-text, var(--primary-text-color));
@@ -1396,7 +1396,7 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
         border-radius: 14px;
         background: var(--sb-chip-bg);
         color: var(--m3p-text, var(--primary-text-color));
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         white-space: nowrap;
         --mdc-icon-size: 14px;
         transition: border-radius 300ms ${EASING};
@@ -1473,14 +1473,14 @@ export class M3SolarBatteryCard extends TemplatedCard(LitElement) implements Lov
           padding: 8px 6px;
         }
         .card-inner .tile-value {
-          font-size: 13px;
+          font-size: calc(13px * var(--m3-font-scale, 1));
         }
         .card-inner .tile-unit {
           display: block;
           margin-left: 0;
         }
         .card-inner .column-value {
-          font-size: 11px;
+          font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
           line-height: 1.15;
           white-space: normal;
         }

@@ -172,14 +172,14 @@ export const confirmDialogStyles = css`
 
   .confirm-title {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: calc(1.05rem * var(--m3-font-scale, 1));
     font-weight: 700;
     line-height: 1.3;
   }
 
   .confirm-text {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: calc(0.85rem * var(--m3-font-scale, 1));
     line-height: 1.4;
     color: var(--secondary-text-color);
   }
@@ -199,7 +199,7 @@ export const confirmDialogStyles = css`
     border: none;
     border-radius: ${unsafeCSS(CONFIRM_BUTTON_RADIUS)}px;
     font-family: inherit;
-    font-size: 15px;
+    font-size: calc(15px * var(--m3-font-scale, 1));
     font-weight: 700;
     cursor: pointer;
     transition: border-radius ${unsafeCSS(CONFIRM_BUTTON_PRESS_MS)}ms ${unsafeCSS(STANDARD_EASING)};

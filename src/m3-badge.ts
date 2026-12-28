@@ -287,7 +287,7 @@ export class M3Badge extends LitElement {
     }
 
     .name {
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       font-weight: 500;
       letter-spacing: 0.2px;
       color: var(--secondary-text-color);
@@ -297,7 +297,7 @@ export class M3Badge extends LitElement {
     }
 
     .value {
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       font-weight: 600;
       color: var(--primary-text-color);
       white-space: nowrap;
@@ -307,7 +307,7 @@ export class M3Badge extends LitElement {
     }
 
     .inline .name {
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
     }
   `;
 }

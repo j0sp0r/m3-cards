@@ -720,14 +720,14 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .total-number {
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.1;
         color: var(--tc-accent-fg, var(--tc-accent));
       }
 
       .total-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
@@ -756,7 +756,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
         gap: 6px;
         overflow: hidden;
         white-space: nowrap;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
       }
@@ -799,7 +799,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
         border: none;
         background: none;
         font-family: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-text);
         cursor: pointer;
       }
@@ -910,7 +910,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
 
       .row-name {
         position: relative;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -924,15 +924,18 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .row-percent {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .row-value {
         position: relative;
         flex-shrink: 0;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
@@ -948,7 +951,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
         align-items: center;
         gap: 8px;
         padding: 0 14px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-family: inherit;
         cursor: pointer;
         transition: border-radius 350ms ${EASING};
@@ -965,6 +968,10 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
       .rest-label {
         flex: 1;
         text-align: left;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .rest-sum {
@@ -987,7 +994,7 @@ export class M3TopConsumersCard extends TemplatedCard(LitElement) implements Lov
 
       .empty-state {
         text-align: center;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         padding: 16px 0;
         color: var(--m3p-secondary-text);

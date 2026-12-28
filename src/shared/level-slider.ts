@@ -252,7 +252,7 @@ export const levelSliderStyles = css`
   }
 
   .level-name {
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
     font-weight: 600;
     opacity: max(0.55, var(--m3-quiet-min, 0));
   }
@@ -260,7 +260,7 @@ export const levelSliderStyles = css`
   /* The whole point of the slider: the current step gets real type, instead of
      nine pixels squeezed into a pill. */
   .level-value {
-    font-size: 13px;
+    font-size: calc(13px * var(--m3-font-scale, 1));
     font-weight: 600;
     /* A label: a readable twin of the accent when the host provides one. */
     color: var(--level-accent-fg, var(--level-accent, var(--primary-color)));

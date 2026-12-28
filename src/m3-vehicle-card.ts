@@ -803,7 +803,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
         gap: 6px;
         background: var(--m3v-pill);
         color: var(--m3v-pill-ink);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         --mdc-icon-size: 16px;
@@ -860,23 +860,23 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .figure-num {
-        font-size: ${unsafeCSS(VEHICLE_HERO_SIZE)}px;
+        font-size: calc(${unsafeCSS(VEHICLE_HERO_SIZE)}px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: ${unsafeCSS(VEHICLE_HERO_WEIGHT)};
         letter-spacing: -0.03em;
       }
 
       .figure-unit {
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         font-weight: 600;
         margin-left: 3px;
       }
 
       .figure.compact .figure-num {
-        font-size: ${unsafeCSS(VEHICLE_HERO_SIZE_COMPACT)}px;
+        font-size: calc(${unsafeCSS(VEHICLE_HERO_SIZE_COMPACT)}px * (1 + var(--m3-font-scale, 1)) / 2);
       }
 
       .figure.compact .figure-unit {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
       }
 
       .hero-range {
@@ -885,7 +885,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .range-value {
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text);
         font-variant-numeric: tabular-nums;
@@ -893,7 +893,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .range-label {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
@@ -935,7 +935,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .row-range {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3p-text);
         font-variant-numeric: tabular-nums;
@@ -959,7 +959,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
 
       .hybrid-value {
         min-width: 44px;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
@@ -1005,7 +1005,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-variant-numeric: tabular-nums;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
@@ -1028,7 +1028,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         --mdc-icon-size: 18px;
       }
@@ -1061,7 +1061,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
       .alert-text {
         flex: 1;
         min-width: 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         color: var(--m3p-text);
       }
@@ -1075,7 +1075,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
         background: var(--m3v-alert-btn);
         color: var(--m3v-alert-btn-ink);
         font-family: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 700;
         cursor: pointer;
       }
@@ -1124,7 +1124,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
         border-radius: ${unsafeCSS(VEHICLE_PRIMARY_RADIUS)}px;
         background: var(--m3v-primary);
         color: var(--m3v-primary-ink);
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         --mdc-icon-size: 20px;
       }
@@ -1164,7 +1164,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
 
       .footer {
         text-align: center;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         opacity: 0.8;
       }

@@ -1872,6 +1872,14 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         gap: 2px;
       }
 
+      /* With larger text the chip moves under the name rather than cut it. */
+      .header.has-peek {
+        flex-wrap: wrap;
+      }
+      .header.has-peek .text {
+        flex-basis: calc(400px * max(0, var(--m3-font-scale, 1) - 1.1));
+      }
+
       /* folded_sensors: the room at a glance beside its name while folded. */
       .peek {
         flex: 0 0 auto;
@@ -1899,7 +1907,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--m3p-text, var(--primary-text-color));
@@ -1909,7 +1917,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .subtitle {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--room-subtitle);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1929,7 +1937,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         --mdc-icon-size: 15px;
@@ -2051,7 +2059,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .tile-name {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 500;
         color: var(--m3p-text, var(--primary-text-color));
         overflow: hidden;
@@ -2060,7 +2068,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .tile-badge {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
@@ -2074,7 +2082,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .empty {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
@@ -2132,7 +2140,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         padding: 0 10px 0 12px;
         border-radius: ${unsafeCSS(APPLIANCE_PILL_RADIUS)}px;
         line-height: 1;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         background: color-mix(in srgb, var(--m3p-secondary-text, var(--secondary-text-color)) 14%, transparent);
@@ -2296,7 +2304,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       .sheet-title {
         flex: 1;
         min-width: 0;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3p-text, var(--primary-text-color));
       }
@@ -2372,7 +2380,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         flex-shrink: 0;
       }
       .category-picker .sheet-title {
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
       }
       .category-picker .sheet-close {
         width: ${DETAIL_BUTTON_SIZE}px;
@@ -2446,7 +2454,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       .sheet-name {
         flex: 1;
         min-width: 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         color: var(--m3p-text, var(--primary-text-color));
         overflow: hidden;
@@ -2456,13 +2464,14 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
       .sheet-state {
         flex-shrink: 0;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
       .sheet-foot {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 8px;
       }
@@ -2472,9 +2481,10 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       }
 
       .sheet-hint {
-        flex: 1;
+        /* Beside the buttons at the normal size, on a line of its own above it. */
+        flex: 1 1 min(100%, calc(90px + 1800px * max(0, var(--m3-font-scale, 1) - 1)));
         min-width: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
@@ -2489,7 +2499,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         border-radius: 16px;
         background: var(--room-action-bg);
         color: var(--room-action-ink);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-family: inherit;
         cursor: pointer;

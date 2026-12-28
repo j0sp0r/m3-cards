@@ -533,7 +533,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
         position: relative;
         flex: 1;
         min-width: 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -544,7 +544,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
       .row-value {
         position: relative;
         flex-shrink: 0;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
 
@@ -561,7 +561,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
       }
 
       .idle-name {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       }
 
       .idle-toggle {
@@ -575,7 +575,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-family: inherit;
         cursor: pointer;
         transition: border-radius 350ms ${EASING};
@@ -601,7 +601,7 @@ export class M3PowerListCard extends TemplatedCard(LitElement) implements Lovela
 
       .empty-state {
         text-align: center;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         padding: 16px 0;
         color: var(--m3p-secondary-text);

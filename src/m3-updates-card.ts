@@ -946,7 +946,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         border-radius: ${UPDATES_CHIP_RADIUS}px;
         background: var(--m3-icon-background, var(--m3p-icon-bg));
         color: var(--upd-chip-fg, var(--m3p-icon-color));
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
 
@@ -979,7 +979,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         height: ${UPDATES_CHIP_HEIGHT}px;
         padding: 0 10px;
         border-radius: ${UPDATES_CHIP_RADIUS}px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         cursor: pointer;
         white-space: nowrap;
@@ -1032,7 +1032,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3p-text);
         overflow: hidden;
@@ -1049,7 +1049,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         flex-shrink: 0;
         border-radius: 8px;
         padding: 1px 6px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 700;
         letter-spacing: 0.04em;
         background: var(--upd-core-icon-bg);
@@ -1060,7 +1060,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         display: flex;
         align-items: center;
         gap: 4px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
       }
 
@@ -1095,7 +1095,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         justify-content: center;
         font-family: inherit;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 700;
         cursor: pointer;
         transition: border-radius 350ms ${unsafeCSS(STANDARD_EASING)};
@@ -1180,7 +1180,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .row-name {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3p-text);
         overflow: hidden;
@@ -1189,12 +1189,14 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .row-type {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         display: flex;
         align-items: center;
         gap: 3px;
+        white-space: nowrap;
+        overflow: hidden;
       }
 
       .row-type .auto {
@@ -1203,7 +1205,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
 
       .row-version {
         flex-shrink: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 700;
       }
 
@@ -1218,7 +1220,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-family: inherit;
         cursor: pointer;
         transition: border-radius 350ms ${unsafeCSS(STANDARD_EASING)};
@@ -1267,7 +1269,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         justify-content: center;
         font-family: inherit;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 700;
         cursor: pointer;
         transition: border-radius var(--m3-spring-fast-spatial-ms, 350ms) var(--m3-spring-fast-spatial, ease);
@@ -1324,7 +1326,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       .compact-name {
         flex: 1;
         min-width: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-text);
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1333,7 +1335,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
 
       .compact-version {
         flex-shrink: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
@@ -1348,7 +1350,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
         border: none;
         border-radius: ${UPDATES_TOGGLE_RADIUS}px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-family: inherit;
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
@@ -1390,7 +1392,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .empty-state {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: 0.7;
         color: var(--m3p-secondary-text);
         padding: 8px 4px;

@@ -805,8 +805,8 @@ export class M3SceneCard extends TemplatedCard(LitElement) implements LovelaceCa
       .hint {
         margin: 0;
         padding: 0 4px 4px;
-        font-size: 13px;
-        line-height: 19px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(19px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
       }
 
@@ -828,7 +828,7 @@ export class M3SceneCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding: 0 16px;
         border-radius: 8px;
         background: var(--t-mid);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         transition:
@@ -953,8 +953,9 @@ export class M3SceneCard extends TemplatedCard(LitElement) implements LovelaceCa
       .scene-name {
         max-width: 100%;
         min-width: 0;
-        font-size: 13px;
-        line-height: 16px;
+        /* Half the step: a longer name would lose its second word. */
+        font-size: calc(13px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--quiet);
         display: -webkit-box;
@@ -978,8 +979,8 @@ export class M3SceneCard extends TemplatedCard(LitElement) implements LovelaceCa
         text-align: left;
       }
       .solo .scene-name {
-        font-size: 22px;
-        line-height: 26px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
+        line-height: calc(26px * max(1, var(--m3-font-scale, 1)));
         font-weight: 700;
         color: var(--m3p-text);
       }
@@ -988,7 +989,7 @@ export class M3SceneCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: 48px;
         border-radius: 24px;
         background: var(--t-mid);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
       }
@@ -1036,8 +1037,8 @@ export class M3SceneCard extends TemplatedCard(LitElement) implements LovelaceCa
         min-width: 0;
       }
       .two b {
-        font-size: 14px;
-        line-height: 17px;
+        font-size: calc(14px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(17px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -1048,8 +1049,8 @@ export class M3SceneCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .two small {
         display: block;
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
         white-space: nowrap;
         overflow: hidden;
@@ -1083,14 +1084,14 @@ export class M3SceneCard extends TemplatedCard(LitElement) implements LovelaceCa
         min-width: 0;
       }
       .when {
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         font-weight: 500;
       }
       .stage-name {
         margin-top: 2px;
-        font-size: 24px;
-        line-height: 28px;
+        font-size: calc(24px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.01em;
         display: -webkit-box;
@@ -1101,8 +1102,8 @@ export class M3SceneCard extends TemplatedCard(LitElement) implements LovelaceCa
         hyphens: auto;
       }
       .slim .stage-name {
-        font-size: 20px;
-        line-height: 24px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
+        line-height: calc(24px * max(1, var(--m3-font-scale, 1)));
       }
       .lamps {
         display: flex;
@@ -1137,14 +1138,14 @@ export class M3SceneCard extends TemplatedCard(LitElement) implements LovelaceCa
         scroll-padding: 0 12px;
       }
       .strip .scene {
-        flex: 0 0 80px;
+        flex: 0 0 calc(80px * max(1, var(--m3-font-scale, 1)));
         gap: 8px;
         padding: 4px 0;
         scroll-snap-align: start;
       }
       .strip .scene-name {
-        font-size: 12px;
-        line-height: 15px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(15px * max(1, var(--m3-font-scale, 1)));
       }
     `,
   ];

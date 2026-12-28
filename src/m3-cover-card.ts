@@ -909,7 +909,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
         color: var(--m3p-text, var(--primary-text-color));
         font-family: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -940,7 +940,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         background: color-mix(in srgb, var(--m3p-icon-color) 20%, var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-chip-fg, var(--m3p-icon-color-fg, var(--m3p-icon-color)));
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
 
@@ -1140,7 +1140,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         gap: 8px;
       }
       .tilt-label {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text);
         opacity: 0.8;
       }
@@ -1170,7 +1170,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
       .tilt-value {
         min-width: 46px;
         text-align: center;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--cv-accent, var(--m3p-icon-color));
       }
@@ -1189,7 +1189,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         flex: 1;
         border-radius: 12px;
@@ -1240,7 +1240,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         cursor: pointer;
       }
       .grp-name {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text);
         overflow: hidden;
@@ -1248,7 +1248,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
         white-space: nowrap;
       }
       .grp-status {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
@@ -1271,7 +1271,7 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .empty {
         padding: 16px;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }

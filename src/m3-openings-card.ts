@@ -609,14 +609,14 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .hero-n {
-        font-size: ${OPENINGS_HERO_SIZE}px;
+        font-size: calc(${OPENINGS_HERO_SIZE}px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         font-variant-numeric: tabular-nums;
       }
 
       .hero-l {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
 
@@ -629,7 +629,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
         padding: 0 10px 0 8px;
         border-radius: ${APPLIANCE_PILL_HEIGHT / 2}px;
         line-height: 1;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         white-space: nowrap;
         box-sizing: border-box;
@@ -670,7 +670,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .op-name {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         line-height: 1.25;
         overflow: hidden;
@@ -680,7 +680,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .op-sub {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         line-height: 1.3;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -707,7 +707,7 @@ export class M3OpeningsCard extends TemplatedCard(LitElement) implements Lovelac
         height: ${OPENINGS_CHIP_HEIGHT}px;
         padding: 0 12px 0 9px;
         border-radius: ${OPENINGS_CHIP_RADIUS}px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         line-height: 1;
         white-space: nowrap;

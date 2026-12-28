@@ -210,7 +210,7 @@ export const keypadStyles = css`
   .keypad-title {
     flex: 1;
     min-width: 0;
-    font-size: 14px;
+    font-size: calc(14px * var(--m3-font-scale, 1));
     font-weight: 700;
     color: var(--m3p-text, var(--primary-text-color));
     overflow: hidden;
@@ -258,7 +258,7 @@ export const keypadStyles = css`
   }
 
   .keypad-placeholder {
-    font-size: 14px;
+    font-size: calc(14px * var(--m3-font-scale, 1));
     color: var(--m3p-secondary-text, var(--secondary-text-color));
   }
 
@@ -290,7 +290,7 @@ export const keypadStyles = css`
     background: var(--alarm-key-bg);
     color: var(--m3p-text, var(--primary-text-color));
     font: inherit;
-    font-size: 22px;
+    font-size: calc(22px * var(--m3-font-scale, 1));
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -354,7 +354,7 @@ export const keypadStyles = css`
     background: var(--alarm-key-bg);
     color: var(--m3p-text, var(--primary-text-color));
     font: inherit;
-    font-size: 16px;
+    font-size: calc(16px * var(--m3-font-scale, 1));
     outline: none;
   }
 
@@ -368,7 +368,7 @@ export const keypadStyles = css`
   }
 
   .keypad-error {
-    font-size: 13px;
+    font-size: calc(13px * var(--m3-font-scale, 1));
     font-weight: 600;
     text-align: center;
     color: var(--alarm-error-fg);

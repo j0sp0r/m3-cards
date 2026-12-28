@@ -884,7 +884,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: ${ROUTER_CHIP_RADIUS}px;
         background: var(--m3r-status-tint);
         color: var(--m3r-status-ink);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
       }
 
@@ -921,20 +921,20 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .signal-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
       }
 
       .signal-grade {
-        font-size: 19px;
+        font-size: calc(19px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3r-grade);
         line-height: 1.15;
       }
 
       .signal.compact .signal-grade {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
       }
 
       .signal-value {
@@ -943,7 +943,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .signal-dbm {
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3r-grade);
         font-variant-numeric: tabular-nums;
@@ -951,11 +951,11 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .signal.compact .signal-dbm {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
       }
 
       .signal-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
         white-space: nowrap;
@@ -978,13 +978,13 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .chip-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
       }
 
       .chip-value {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--m3r-text);
@@ -993,7 +993,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       /* ---- throughput ---- */
 
       .section-label {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
         margin-top: 2px;
@@ -1019,7 +1019,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
         align-items: center;
         gap: 5px;
         color: var(--m3r-rate);
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
       }
 
@@ -1042,7 +1042,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .rate-number {
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3r-rate);
         font-variant-numeric: tabular-nums;
@@ -1054,7 +1054,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .rate-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3r-text);
         opacity: 0.75;
       }
@@ -1089,13 +1089,13 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .volume-label {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
       }
 
       .volume-total {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
       }
@@ -1127,7 +1127,7 @@ export class M3RouterCard extends TemplatedCard(LitElement) implements LovelaceC
         display: flex;
         justify-content: space-between;
         gap: 8px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3r-secondary-text);
         opacity: 0.85;
       }

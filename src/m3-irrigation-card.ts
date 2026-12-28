@@ -732,6 +732,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         <div
           class="card-inner lay-${this._layout} ${glassCardClass(cfg.glass_background)} ${animate ? "" : "no-animations"} ${this._w >= IRRIGATION_WIDE ? "wide" : ""} ${this._w && this._w < IRRIGATION_SLIM ? "slim" : ""} ${this._compact.opened ? "opened" : ""}"
           style=${`border-radius: ${radius};${surface}`}
+          lang=${this._language}
           @keydown=${this._key}
         >
           ${renderCardHeader({
@@ -1334,8 +1335,8 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
       .hint,
       .note {
         margin: 0;
-        font-size: 13px;
-        line-height: 18px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
       }
       .hint {
         padding: 0 4px 4px;
@@ -1356,7 +1357,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         border-radius: ${IRRIGATION_STOP_HEIGHT / 2}px;
         background: var(--fill);
         color: var(--fill-ink);
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 700;
         --mdc-icon-size: 24px;
         transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
@@ -1369,7 +1370,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         min-width: 0;
         padding: 0 16px 0 12px;
         border-radius: 22px;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         --mdc-icon-size: 20px;
       }
       .stop.disc {
@@ -1405,8 +1406,8 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
       }
       .who {
         display: block;
-        font-size: 14px;
-        line-height: 18px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--quiet);
         white-space: nowrap;
@@ -1419,18 +1420,18 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
       }
       .count {
         display: block;
-        font-size: 36px;
-        line-height: 40px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(40px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
       .count.word {
-        font-size: 22px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
         letter-spacing: 0;
         white-space: normal;
-        line-height: 26px;
+        line-height: calc(26px * max(1, var(--m3-font-scale, 1)));
         min-height: 40px;
         display: flex;
         align-items: center;
@@ -1462,7 +1463,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         border-radius: 8px;
         background: var(--strong);
         color: var(--strong-ink);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         display: inline-flex;
@@ -1542,14 +1543,14 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
       }
       .alarm-text b {
         display: block;
-        font-size: 16px;
-        line-height: 20px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
+        line-height: calc(20px * max(1, var(--m3-font-scale, 1)));
       }
       .alarm-text span {
         display: block;
         margin-top: 2px;
-        font-size: 13px;
-        line-height: 18px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
       }
       .alarm button {
         flex: 1 0 100%;
@@ -1557,7 +1558,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         border-radius: ${IRRIGATION_STOP_HEIGHT / 2}px;
         background: var(--heat-ink);
         color: var(--heat);
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 700;
         transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
       }
@@ -1581,7 +1582,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
           ${unsafeCSS(springTransition(["background-color", "color"], "default-effects"))};
       }
       .well b {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 700;
         animation: number-in 300ms cubic-bezier(0.2, 0, 0, 1);
       }
@@ -1609,8 +1610,8 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         text-align: left;
       }
       .zone-name {
-        font-size: 14px;
-        line-height: 17px;
+        font-size: calc(14px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(17px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -1618,10 +1619,11 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         overflow: hidden;
         overflow-wrap: anywhere;
         hyphens: auto;
+        letter-spacing: -0.01em;
       }
       .zone-sub {
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
         display: flex;
         flex-wrap: wrap;
@@ -1657,10 +1659,10 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         position: relative;
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: calc(8px - 7px * max(0, var(--m3-font-scale, 1) - 1));
         min-width: 0;
         min-height: ${IRRIGATION_TILE_HEIGHT}px;
-        padding: 8px 10px;
+        padding: 8px calc(10px - 14px * max(0, var(--m3-font-scale, 1) - 1));
         border-radius: var(--r);
         background: var(--t-low);
         transition:
@@ -1727,7 +1729,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         align-items: center;
         gap: 10px;
         padding: 0 18px 0 16px;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 20px;
         transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
@@ -1743,7 +1745,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
       }
       .all small {
         margin-left: auto;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         color: var(--quiet);
       }
@@ -1802,16 +1804,16 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         max-width: 100%;
         padding: 0 4px;
         box-sizing: border-box;
-        font-size: 11px;
-        line-height: 14px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(14px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .value b {
-        font-size: 15px;
-        line-height: 19px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
+        line-height: calc(19px * max(1, var(--m3-font-scale, 1)));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -1828,7 +1830,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         --mdc-icon-size: 22px;
         transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
@@ -1836,11 +1838,11 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
       .start span {
         display: grid;
         text-align: left;
-        line-height: 17px;
+        line-height: calc(17px * max(1, var(--m3-font-scale, 1)));
       }
       .start small {
-        font-size: 11px;
-        line-height: 13px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(13px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -1880,15 +1882,15 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
       }
       .strip-text b {
         display: block;
-        font-size: 14px;
-        line-height: 18px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
       .strip-text span {
         display: block;
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
       }
       .strip.on .strip-info {
@@ -1905,7 +1907,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         padding: 0 16px;
         border-radius: 4px 16px 16px 4px;
         background: var(--t-mid);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
       }
@@ -1934,7 +1936,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         align-items: center;
         gap: 6px;
         padding: 0 12px 0 9px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -1997,8 +1999,8 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         --mdc-icon-size: 20px;
       }
       .row-head .zone-name {
-        font-size: 15px;
-        line-height: 18px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
       }
       .chev {
         color: var(--quiet);
@@ -2013,12 +2015,12 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         color: var(--fill-ink);
       }
       .zone-row.big .count {
-        font-size: 28px;
-        line-height: 32px;
+        font-size: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(32px * (1 + var(--m3-font-scale, 1)) / 2);
       }
       .zone-row.big .count.word {
-        font-size: 16px;
-        line-height: 20px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
+        line-height: calc(20px * max(1, var(--m3-font-scale, 1)));
         min-height: 0;
         max-width: 50%;
       }
@@ -2038,12 +2040,12 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         min-height: 72px;
       }
       .hero .count {
-        font-size: 45px;
-        line-height: 50px;
+        font-size: calc(45px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(50px * (1 + var(--m3-font-scale, 1)) / 2);
       }
       .hero .count.word {
-        font-size: 28px;
-        line-height: 32px;
+        font-size: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(32px * (1 + var(--m3-font-scale, 1)) / 2);
       }
       .hero.warn .note {
         color: var(--dry);
@@ -2100,7 +2102,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         --mdc-icon-size: 22px;
       }
       .piece-text small {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
@@ -2150,11 +2152,11 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
         --mdc-icon-size: 18px;
       }
       .slim .hero .count {
-        font-size: 36px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
       }
       .slim .hero .count.word {
-        font-size: 22px;
-        line-height: 26px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
+        line-height: calc(26px * max(1, var(--m3-font-scale, 1)));
       }
     `,
     compactCardStyles,

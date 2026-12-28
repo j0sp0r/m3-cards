@@ -2004,7 +2004,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: 12px;
         background: var(--ha-card-background, var(--card-background-color, #1c1c1c));
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         line-height: 1.3;
         white-space: nowrap;
         pointer-events: none;
@@ -2014,11 +2014,11 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         transform: translate(-50%, 14px);
       }
       .tooltip b {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
       }
       .tip-unit {
         font-weight: 400;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         margin-left: 2px;
       }
       .tooltip span:not(.tip-unit) {
@@ -2026,7 +2026,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .tooltip .tip-range {
         display: block;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-variant-numeric: tabular-nums;
       }
       .band {
@@ -2097,7 +2097,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         gap: 2px;
       }
       .big-state-label {
-        font-size: 22px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
         font-weight: 700;
       }
 
@@ -2133,7 +2133,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
       }
       .tip-dot {
         width: 8px;
@@ -2167,7 +2167,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         background: var(--dc-button-bg);
         color: inherit;
         font: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         opacity: 0.8;
@@ -2186,7 +2186,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         gap: 6px;
       }
       .related-title {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         margin: 4px 0 2px;
         color: var(--dc-secondary);
@@ -2230,7 +2230,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       .related-name {
         flex: 1 1 auto;
         min-width: 40%;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         line-height: 1.25;
         padding: 6px 0;
@@ -2241,12 +2241,11 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         overflow: hidden;
       }
       .related-value {
-        flex: 0 1 auto;
-        min-width: 0;
-        max-width: 55%;
+        flex: 0 0 auto;
+        max-width: 60%;
         overflow: hidden;
         text-overflow: ellipsis;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
@@ -2281,7 +2280,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .crumb {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.45, var(--m3-quiet-min, 0));
         color: var(--dc-secondary);
         white-space: nowrap;
@@ -2296,12 +2295,12 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       /* Alone in the header, above an embedded card, the area reads as a
          label rather than a footnote. */
       .crumb.solo {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: max(0.6, var(--m3-quiet-min, 0));
       }
 
       .title {
-        font-size: 18px;
+        font-size: calc(18px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1.25;
         display: -webkit-box;
@@ -2310,6 +2309,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         line-clamp: 2;
         overflow: hidden;
         overflow-wrap: anywhere;
+        hyphens: auto;
       }
 
       .hbtn {
@@ -2341,6 +2341,9 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         align-items: flex-start;
         gap: 14px;
         min-width: 0;
+        /* What stands beside the value drops under it rather than cover its unit. */
+        flex-wrap: wrap;
+        row-gap: 4px;
       }
 
       .value {
@@ -2351,25 +2354,25 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         line-height: 1;
       }
       .value .number {
-        font-size: 57px;
+        font-size: calc(57px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
       }
       .value.long .number {
-        font-size: 45px;
+        font-size: calc(45px * (1 + var(--m3-font-scale, 1)) / 2);
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
       }
       .value.text .number {
-        font-size: 28px;
+        font-size: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
         letter-spacing: -0.6px;
         overflow-wrap: anywhere;
       }
       /* The weight contrast is the point: a light unit beside a heavy number
          reads as one value with a label, not as two numbers. */
       .value .unit {
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         font-weight: 300;
         margin-left: 3px;
         letter-spacing: 0;
@@ -2393,7 +2396,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: ${DETAIL_TREND_RADIUS}px;
         background: var(--trend-bg);
         color: var(--trend-ink);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         --mdc-icon-size: 15px;
@@ -2430,17 +2433,18 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         display: flex;
         flex-direction: column;
         gap: 2px;
-        min-width: 0;
+        flex: 0 0 auto;
+        max-width: 100%;
       }
 
       .second-value {
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         font-weight: 400;
         line-height: 1;
         font-variant-numeric: tabular-nums;
       }
       .second-value .unit {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         margin-left: 2px;
         opacity: 0.8;
       }
@@ -2455,7 +2459,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         fill-opacity: 0.6;
       }
       .since {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--dc-secondary);
       }
@@ -2496,7 +2500,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         stroke-dasharray: 2 4;
       }
       .ytick {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         fill: currentColor;
         fill-opacity: 0.35;
         font-variant-numeric: tabular-nums;
@@ -2514,7 +2518,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         position: relative;
         height: 14px;
         margin-top: -6px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.35, var(--m3-quiet-min, 0));
         font-variant-numeric: tabular-nums;
       }
@@ -2555,12 +2559,12 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         min-width: 0;
         height: ${DETAIL_PILL_HEIGHT}px;
         border: none;
-        padding: 0 6px;
+        padding: 0 2px;
         border-radius: ${DETAIL_PILL_RADIUS}px;
         background: transparent;
         color: inherit;
         font: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         opacity: 0.7;
         cursor: pointer;
@@ -2604,7 +2608,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         min-width: 0;
       }
       .tile-value {
-        font-size: 17px;
+        font-size: calc(17px * var(--m3-font-scale, 1));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -2613,7 +2617,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         transition: color 400ms ${EASING};
       }
       .tile-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 400;
         margin-left: 2px;
         opacity: 0.8;
@@ -2622,16 +2626,18 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         padding: ${DETAIL_TILE_PADDING}px 4px;
       }
       .tiles.dense .tile-value {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
       }
       .tiles.dense .tile-unit {
         display: none;
       }
       .tile-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.42, var(--m3-quiet-min, 0));
         margin-top: 2px;
         color: var(--dc-secondary);
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .timeline-placeholder {
@@ -2650,7 +2656,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         padding: 14px 16px;
         border-radius: 16px;
         background: var(--dc-button-bg);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: 0.75;
       }
 
@@ -2664,13 +2670,13 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
           row-gap: 8px;
         }
         .card-inner .value .number {
-          font-size: 40px;
+          font-size: calc(40px * (1 + var(--m3-font-scale, 1)) / 2);
         }
         .card-inner .value.long .number {
-          font-size: 32px;
+          font-size: calc(32px * (1 + var(--m3-font-scale, 1)) / 2);
         }
         .card-inner .value.text .number {
-          font-size: 24px;
+          font-size: calc(24px * (1 + var(--m3-font-scale, 1)) / 2);
         }
         .card-inner .value-side {
           flex: 1 1 100%;
@@ -2704,7 +2710,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
           padding: 6px 10px;
         }
         .card-inner .tile-value {
-          font-size: 14px;
+          font-size: calc(14px * var(--m3-font-scale, 1));
         }
         .card-inner .related-name {
           hyphens: auto;

@@ -69,8 +69,8 @@ export function renderPlaceholder(host: HTMLElement, line: string): TemplateResu
         <ha-icon icon=${ICONS[host.localName] ?? "mdi:cards-outline"}></ha-icon>
       </div>
       <div style="flex: 1; min-width: 0; color: var(--primary-text-color);">
-        <div style="font-size: 15px; font-weight: 700; line-height: 1.2;">${name}</div>
-        <div style="margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--secondary-text-color);">${text}</div>
+        <div style="font-size: calc(15px * var(--m3-font-scale, 1)); font-weight: 700; line-height: 1.2;">${name}</div>
+        <div style="margin-top: 2px; font-size: max(11px, calc(12px * var(--m3-font-scale, 1))); line-height: 1.35; color: var(--secondary-text-color);">${text}</div>
       </div>
     </div>
   </ha-card>`;

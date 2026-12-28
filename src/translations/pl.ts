@@ -330,6 +330,8 @@ const pl: CustomTranslations = {
   editor_align_icons_helper: "Domyślnie odstęp między lewą krawędzią a ikoną nieco się zmniejsza w przypadku mniejszych kafelków. Włącz tę opcję, aby wszystkie ikony znalazły się w tej samej odległości od lewej krawędzi, niezależnie od wysokości kafelka (co pozwala na równe ustawienie kafelków o różnych wysokościach). Wyśrodkowanie w pionie pozostaje bez zmian.",
   editor_vertical: "Układ pionowy (ikona na górze)",
   editor_shape_by_state: "Kształt zależny od stanu",
+  editor_font_scale: "Wielkość tekstu",
+  editor_font_scale_helper: "Ikony i przyciski zachowują rozmiar, duże liczby rosną o połowę mniej. Dla wszystkich kart naraz ustaw m3-font-scale w motywie.",
   editor_icon_shape: "Kształt ikony",
   editor_icon_shape_default: "Domyślny karty",
   editor_icon_shape_square: "Zaokrąglony kwadrat",

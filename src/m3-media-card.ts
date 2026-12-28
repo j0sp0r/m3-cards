@@ -3031,7 +3031,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         gap: 6px;
         min-width: 0;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3p-text);
       }
@@ -3051,9 +3051,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         background: var(--mc-accent);
         color: var(--mc-ink, #1c1c1c);
         font: inherit;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 700;
-        line-height: 22px;
+        line-height: calc(22px * max(1, var(--m3-font-scale, 1)));
         cursor: pointer;
       }
       .meta-chip .more-players,
@@ -3063,8 +3063,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         min-width: 24px;
         margin-left: 2px;
         padding: 0 5px;
-        font-size: 11px;
-        line-height: 18px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         background: color-mix(in srgb, currentColor 22%, transparent);
         color: inherit;
       }
@@ -3085,7 +3085,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .compact-status {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
@@ -3135,11 +3135,11 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .playback-top.art-top .meta-title {
         display: block;
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         line-height: 1.3;
       }
       .playback-top.art-top .meta-artist {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
       }
       .slide-line {
         min-width: 0;
@@ -3201,7 +3201,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .meta-title {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.25;
         color: var(--m3p-text);
@@ -3235,12 +3235,12 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .meta-artist {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: 0.75;
       }
 
       .meta-source {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.45, var(--m3-quiet-min, 0));
       }
 
@@ -3272,7 +3272,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: ${MEDIA_CHIP_RADIUS}px;
         background: var(--m3p-transport-btn-bg);
         color: var(--m3p-secondary-text);
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         min-width: 0;
       }
@@ -3347,7 +3347,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         gap: 4px;
         min-width: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         line-height: 1.2;
         color: var(--mc-accent-fg, var(--mc-accent));
@@ -3373,7 +3373,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .cp-title {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.25;
       }
@@ -3394,7 +3394,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .cp-artist {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: 0.75;
       }
 
@@ -3458,7 +3458,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       .cp-time {
         flex-shrink: 0;
         min-width: 28px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
         font-variant-numeric: tabular-nums;
@@ -3609,7 +3609,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       .progress-times {
         display: flex;
         justify-content: space-between;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
@@ -3735,7 +3735,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 16px;
         background: var(--m3p-pill-active-bg);
         color: var(--m3p-text);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         transition: background-color 0.5s ease;
       }
@@ -3997,7 +3997,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       .browse-toggle-label {
         flex: 1;
         min-width: 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -4033,7 +4033,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: ${MEDIA_BROWSE_TAB_RADIUS}px;
         background: var(--m3p-transport-btn-bg);
         color: var(--m3p-secondary-text);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         cursor: pointer;
         transition:
@@ -4053,7 +4053,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         flex-wrap: wrap;
         gap: 2px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
       }
 
@@ -4135,7 +4135,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 700;
       }
 
@@ -4147,7 +4147,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .browse-title {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -4161,7 +4161,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .browse-note {
         padding: 10px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
         text-align: center;
       }
@@ -4250,7 +4250,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 15px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-family: inherit;
         cursor: pointer;
         transition: border-radius 300ms ${EASING};

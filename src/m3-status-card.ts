@@ -627,12 +627,12 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
             `}
         <div
           class="hero-value"
-          style=${`font-size: ${size}px; color: ${ink};`}
+          style=${`font-size: calc(${size}px * (1 + var(--m3-font-scale, 1)) / 2); color: ${ink};`}
           title=${item.value}
         >
           <span class="hero-number">${item.value}</span>
           ${item.unit
-            ? html`<span class="hero-unit" style=${`font-size: ${Math.round(size * STATUS_UNIT_RATIO)}px;`}>${item.unit}</span>`
+            ? html`<span class="hero-unit" style=${`font-size: calc(${Math.round(size * STATUS_UNIT_RATIO)}px * (1 + var(--m3-font-scale, 1)) / 2);`}>${item.unit}</span>`
             : nothing}
         </div>
         ${badge ? html`<div class="hero-caption">${item.name}</div>` : nothing}
@@ -795,13 +795,13 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .card-title {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 700;
         color: var(--m3p-text, var(--primary-text-color));
       }
 
       .empty {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
@@ -834,7 +834,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .hero-label {
-        font-size: ${STATUS_HERO_LABEL_SIZE}px;
+        font-size: max(11px, calc(${STATUS_HERO_LABEL_SIZE}px * var(--m3-font-scale, 1)));
         font-weight: 600;
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-text, var(--primary-text-color));
@@ -896,7 +896,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .hero-caption {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3p-text, var(--primary-text-color));
         overflow: hidden;
@@ -905,7 +905,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .hero-secondary {
-        font-size: ${STATUS_SECONDARY_SIZE}px;
+        font-size: max(11px, calc(${STATUS_SECONDARY_SIZE}px * var(--m3-font-scale, 1)));
         opacity: max(0.4, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
@@ -930,13 +930,13 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
         display: flex;
         align-items: center;
         gap: 4px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         --mdc-icon-size: 14px;
       }
 
       .trend-caption {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
@@ -973,7 +973,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .tile-value {
         /* A word as long as "Geschlossen" is set smaller rather than cut. */
-        font-size: clamp(12px, calc(100cqi / max(1, var(--len, 1)) * 1.7), ${STATUS_TILE_VALUE_SIZE}px);
+        font-size: clamp(12px, calc(100cqi / max(1, var(--len, 1)) * 1.7), ${STATUS_TILE_VALUE_SIZE}px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.1;
         font-variant-numeric: tabular-nums;
@@ -983,12 +983,12 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .tile-unit {
-        font-size: ${Math.round(STATUS_TILE_VALUE_SIZE * 0.6)}px;
+        font-size: calc(${Math.round(STATUS_TILE_VALUE_SIZE * 0.6)}px * var(--m3-font-scale, 1));
         opacity: 0.7;
       }
 
       .tile-label {
-        font-size: ${STATUS_TILE_LABEL_SIZE}px;
+        font-size: max(11px, calc(${STATUS_TILE_LABEL_SIZE}px * var(--m3-font-scale, 1)));
         font-weight: 600;
         letter-spacing: 0.2px;
         opacity: max(0.5, var(--m3-quiet-min, 0));
@@ -1028,7 +1028,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
       .row-name {
         flex: 1;
         min-width: 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
         color: var(--m3p-text, var(--primary-text-color));
         overflow: hidden;
@@ -1038,13 +1038,13 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .row-value {
         flex-shrink: 0;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
 
       .row-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: 0.7;
       }
 

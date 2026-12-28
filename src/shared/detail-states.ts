@@ -254,7 +254,7 @@ export const detailStateStyles = css`
   /* A duration is two units long; on a phone it takes two lines rather than
      an ellipsis. */
   .tiles.pair .tile-value {
-    font-size: 15px;
+    font-size: calc(15px * var(--m3-font-scale, 1));
     white-space: normal;
     line-height: 1.2;
     /* Always room for two lines, so "3 Min." and "23 Std. 57 Min." give the
@@ -286,7 +286,7 @@ export const detailStateStyles = css`
     padding: 0 14px;
     border-radius: 16px;
     background: var(--dc-button-bg);
-    font-size: 13px;
+    font-size: calc(13px * var(--m3-font-scale, 1));
   }
   .dot {
     width: 10px;

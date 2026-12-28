@@ -604,7 +604,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .title {
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--m3p-text, var(--primary-text-color));
@@ -618,7 +618,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .subtitle {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         overflow: hidden;
         text-overflow: ellipsis;
@@ -635,7 +635,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 16px;
         background: var(--alarm-pill-bg);
         color: var(--alarm-pill-ink);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 16px;
       }
@@ -717,13 +717,13 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         justify-content: center;
         gap: 4px;
-        padding: 0 6px;
+        padding: 0 3px;
         border: none;
         border-radius: ${unsafeCSS(ALARM_MODE_RADIUS_INNER)}px;
         background: var(--alarm-mode-bg);
         color: var(--m3p-text, var(--primary-text-color));
         font: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         --mdc-icon-size: 22px;
@@ -797,9 +797,12 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
         hyphens: auto;
         overflow-wrap: anywhere;
         text-overflow: ellipsis;
+        /* Four modes on a phone: a long word is set closer before it breaks. */
+        font-size: max(11px, min(calc(13px * var(--m3-font-scale, 1)), 4.1cqw));
+        letter-spacing: -0.02em;
       }
       .mode-label.long {
-        font-size: 11px;
+        font-size: max(11px, min(calc(11px * var(--m3-font-scale, 1)), 4.1cqw));
         letter-spacing: -0.03em;
       }
 
@@ -811,7 +814,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
         background: var(--alarm-error-fill);
         color: var(--alarm-error-ink);
         font: inherit;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         display: flex;
         align-items: center;
@@ -837,7 +840,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 16px;
         border: none;
         font: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 16px;
       }
@@ -884,7 +887,7 @@ export class M3AlarmCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       @container (max-width: 260px) {
         .card-inner .mode-label {
-          font-size: 11px;
+          font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         }
         .card-inner .pill:not(.countdown) {
           display: none;

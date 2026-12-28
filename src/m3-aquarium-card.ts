@@ -1214,7 +1214,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .name {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--m3p-text);
@@ -1224,7 +1224,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .status-line {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         overflow: hidden;
@@ -1238,19 +1238,19 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .water-value {
-        font-size: 21px;
+        font-size: calc(21px * var(--m3-font-scale, 1));
         font-weight: 600;
         line-height: 1;
       }
 
       .water-unit {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 500;
         margin-left: 1px;
       }
 
       .water-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         margin-top: 2px;
@@ -1338,7 +1338,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       .schedule-hour-labels {
         display: flex;
         justify-content: space-between;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.35, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
@@ -1389,7 +1389,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .camera-placeholder span {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: 0.6;
       }
 
@@ -1426,7 +1426,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
         height: ${AQUARIUM_CAMERA_BADGE_HEIGHT}px;
         padding: 0 10px;
         border-radius: ${AQUARIUM_CAMERA_BADGE_RADIUS}px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       }
 
       .camera-expand-media .camera-badge-live {
@@ -1448,7 +1448,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
         height: ${AQUARIUM_CAMERA_CHIP_HEIGHT}px;
         padding: 0 10px;
         border-radius: ${AQUARIUM_CAMERA_CHIP_RADIUS}px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
       }
 
       .camera-caption {
@@ -1463,7 +1463,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .camera-caption-name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1471,7 +1471,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .camera-caption-status {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: 0.75;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1604,7 +1604,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .tile-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3p-text);
         text-align: center;
@@ -1615,7 +1615,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
       }
 
       .tile-secondary {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         text-align: center;
@@ -1639,7 +1639,7 @@ export class M3AquariumCard extends TemplatedCard(LitElement) implements Lovelac
         display: flex;
         align-items: center;
         gap: 5px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         background: color-mix(in srgb, var(--m3p-text) 10%, var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-text);

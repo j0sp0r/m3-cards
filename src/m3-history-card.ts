@@ -736,16 +736,16 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 500;
       }
       .row-value {
         flex-shrink: 0;
-        max-width: 65%;
+        max-width: 75%;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-variant-numeric: tabular-nums;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
@@ -810,7 +810,7 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
         height: auto;
         min-height: var(--hc-bar);
         cursor: default;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
       .cursor {
@@ -829,7 +829,7 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
         position: relative;
         height: 18px;
         margin-top: -4px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
       .tick {
@@ -889,7 +889,9 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
         max-width: none;
       }
       .inline .row-value {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        white-space: normal;
+        text-wrap: balance;
       }
       .inline .axis {
         margin-left: ${HISTORY_NAME_SHARE}%;
@@ -908,7 +910,7 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
           flex: 1 1 100%;
           max-width: none;
           padding-left: 26px;
-          font-size: 12px;
+          font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         }
       }
 
@@ -928,7 +930,7 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-family: inherit;
         cursor: pointer;
       }
@@ -960,7 +962,7 @@ export class M3HistoryCard extends TemplatedCard(LitElement) implements Lovelace
         background: transparent;
         color: inherit;
         font: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         opacity: 0.75;
         cursor: pointer;

@@ -276,7 +276,7 @@ export function compareScaleStyles(params: {
     }
 
     .compare-title {
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       font-weight: 500;
       color: var(--m3p-text);
       margin-bottom: 8px;
@@ -333,11 +333,11 @@ export function compareScaleStyles(params: {
 
     .compare-label {
       position: absolute;
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       color: var(--m3p-secondary-text);
       white-space: nowrap;
       transform: translateX(-50%);
-      max-width: 70px;
+      max-width: calc(70px * max(1, var(--m3-font-scale, 1)));
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -353,7 +353,7 @@ export function compareScaleStyles(params: {
     .compare-minmax {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       opacity: max(0.55, var(--m3-quiet-min, 0));
       color: var(--m3p-secondary-text);
       margin-top: 2px;

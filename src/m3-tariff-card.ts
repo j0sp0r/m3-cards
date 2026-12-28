@@ -670,7 +670,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         min-width: 0;
       }
       .title {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--tf-text, var(--primary-text-color));
@@ -679,7 +679,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         text-overflow: ellipsis;
       }
       .subtitle {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--tf-secondary, var(--secondary-text-color));
         white-space: nowrap;
@@ -688,7 +688,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .hero {
         flex: 0 0 auto;
-        font-size: 36px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         color: var(--tf-hero);
@@ -696,7 +696,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         letter-spacing: -0.02em;
       }
       .hero-sym {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         margin-left: 2px;
       }
       .active {
@@ -715,12 +715,12 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         min-width: 0;
       }
       .active-name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--tf-text, var(--primary-text-color));
       }
       .active-sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--tf-secondary, var(--secondary-text-color));
       }
       .save-pill {
@@ -730,7 +730,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: 15px;
         display: flex;
         align-items: center;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         background: var(--tf-pill-bg);
         color: var(--tf-text, var(--primary-text-color));
@@ -772,7 +772,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--tf-secondary, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;
@@ -786,17 +786,17 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .tile-cost {
         margin-top: 6px;
-        font-size: 22px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--tf-text, var(--primary-text-color));
         font-variant-numeric: tabular-nums;
       }
       .tile-sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--tf-secondary, var(--secondary-text-color));
       }
       .hist-title {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--tf-secondary, var(--secondary-text-color));
         margin: 4px 4px 8px;
       }
@@ -856,7 +856,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .hist-label {
         text-align: center;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--tf-secondary, var(--secondary-text-color));
       }
       .hist-col.today .hist-label {
@@ -873,7 +873,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: 16px;
         background: var(--m3-inverse-surface, var(--m3-inv, #e6e1e5));
         color: var(--m3-inverse-on-surface, var(--m3-inv-ink, #313033));
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
       }
       .tip.left {
@@ -919,7 +919,7 @@ export class M3TariffCard extends TemplatedCard(LitElement) implements LovelaceC
         }
         .card-inner .hero {
           flex: 1 1 calc(100% - 50px);
-          font-size: 32px;
+          font-size: calc(32px * (1 + var(--m3-font-scale, 1)) / 2);
         }
         .card-inner .header .m3-fold {
           margin-left: auto;

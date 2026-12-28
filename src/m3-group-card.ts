@@ -127,7 +127,7 @@ export class M3GroupCard extends TemplatedCard(LitElement) implements LovelaceCa
 
       .group-empty {
         padding: 4px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--secondary-text-color);
       }
 

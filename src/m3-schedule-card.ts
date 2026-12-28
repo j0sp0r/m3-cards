@@ -1810,13 +1810,13 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         color: var(--quiet);
       }
       .days-name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
       }
       .days-name small {
         margin-inline-start: 6px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--accent);
       }
@@ -1824,7 +1824,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         flex: 1;
         min-width: 0;
         text-align: end;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--quiet);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -1876,7 +1876,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         background: var(--fill);
         color: var(--fill-ink);
         box-shadow: 0 0 0 1.5px var(--t-row);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         transition: ${unsafeCSS(springTransition(["left", "width", "border-radius", "top", "bottom"], "fast-spatial"))};
@@ -1976,7 +1976,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         place-items: center;
         background: var(--primary-text-color);
         color: var(--card-background-color);
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -1994,8 +1994,8 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         position: relative;
         height: 14px;
         margin: 8px ${SCHEDULE_RAIL_INSET}px 0;
-        font-size: 11px;
-        line-height: 14px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(14px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
         font-variant-numeric: tabular-nums;
       }
@@ -2033,7 +2033,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         height: ${SCHEDULE_DAY_HEIGHT}px;
         border-radius: 8px;
         background: var(--t-ctl);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         transition:
           ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))},
@@ -2117,23 +2117,23 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         color: var(--strong-ink);
       }
       .seg small {
-        font-size: 11px;
-        line-height: 14px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(14px * max(1, var(--m3-font-scale, 1)));
         font-weight: 500;
       }
       .seg b {
         display: flex;
         align-items: center;
         gap: 4px;
-        font-size: 17px;
-        line-height: 20px;
+        font-size: calc(17px * var(--m3-font-scale, 1));
+        line-height: calc(20px * max(1, var(--m3-font-scale, 1)));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
         --mdc-icon-size: 13px;
       }
       .h12 .seg b {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
       }
       .seg input {
         box-sizing: border-box;
@@ -2145,7 +2145,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         background: none;
         color: inherit;
         font: inherit;
-        font-size: 17px;
+        font-size: calc(17px * var(--m3-font-scale, 1));
         font-weight: 700;
         text-align: center;
       }
@@ -2168,7 +2168,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         gap: 8px;
         border-radius: ${SCHEDULE_BUTTON_HEIGHT / 2}px;
         background: var(--t-ctl);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         --mdc-icon-size: 20px;
@@ -2208,7 +2208,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         gap: 6px;
         border: 1px solid var(--outline);
         border-radius: 18px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         --mdc-icon-size: 16px;
@@ -2223,8 +2223,8 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
       }
       .list {
         margin-top: 10px;
-        font-size: 14px;
-        line-height: 24px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(24px * max(1, var(--m3-font-scale, 1)));
         font-variant-numeric: tabular-nums;
       }
       .list span {
@@ -2233,7 +2233,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
       }
       .note {
         margin: 10px 0 0;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         line-height: 1.4;
         color: var(--quiet);
       }
@@ -2251,7 +2251,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
           display: none;
         }
         .h12 .seg b {
-          font-size: 14px;
+          font-size: calc(14px * var(--m3-font-scale, 1));
         }
       }
 
@@ -2272,7 +2272,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         padding: 0 16px;
         border-radius: 8px;
         background: var(--t-ctl);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         transition:
@@ -2308,8 +2308,8 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         min-width: 0;
         padding: 0 4px;
         text-align: start;
-        font-size: 13px;
-        line-height: 18px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
         --mdc-icon-size: 16px;
       }
@@ -2347,7 +2347,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         width: 100cqw;
       }
       .lay-week .day-row:not(.open) .days-name {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
       }
       .lay-week .day-row.today:not(.open) .days-name {
         color: var(--accent);
@@ -2383,7 +2383,7 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         align-content: center;
         gap: 4px;
         border-radius: 16px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--quiet);
         transition: ${unsafeCSS(springTransition(["background-color", "color"], "default-effects"))};
@@ -2464,14 +2464,14 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
       }
       .ring-hour,
       .ring-value {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         fill: var(--quiet);
         text-anchor: middle;
         dominant-baseline: central;
         pointer-events: none;
       }
       .ring-value {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         fill: var(--fill-ink);
       }
@@ -2502,15 +2502,16 @@ export class M3ScheduleCard extends TemplatedCard(LitElement) implements Lovelac
         pointer-events: none;
       }
       .middle b {
-        font-size: 22px;
+        font-size: calc(22px * (1 + var(--m3-font-scale, 1)) / 2);
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
       }
       .h12 .middle b {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
       }
       .middle span {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--quiet);
       }
       .card-inner > .controls {

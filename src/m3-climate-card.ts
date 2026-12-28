@@ -1717,7 +1717,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     }
 
     .name {
-      font-size: 18px;
+      font-size: calc(18px * var(--m3-font-scale, 1));
       font-weight: 700;
       line-height: 1.2;
       overflow: hidden;
@@ -1727,7 +1727,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     }
 
     .status {
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       opacity: 0.7;
       color: var(--primary-text-color);
       overflow: hidden;
@@ -1747,7 +1747,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       gap: 4px;
       padding: 6px 12px;
       border-radius: 16px;
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       font-weight: 600;
       background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       color: var(--primary-text-color);
@@ -1851,7 +1851,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     }
 
     .fan-pill-label {
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       font-weight: 600;
       padding: 0 6px;
       white-space: nowrap;
@@ -1890,7 +1890,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         gap: 1px;
         padding: 0 4px;
         height: 48px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       }
       .air-row .air-button ha-icon {
         --mdc-icon-size: 18px;
@@ -1914,7 +1914,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
       color: var(--primary-text-color);
       font: inherit;
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       font-weight: 600;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -1964,7 +1964,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     }
 
     .style-expressive .fan-button .fan-short {
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       font-weight: 700;
     }
 
@@ -1989,7 +1989,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       border-radius: 18px;
       background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       color: var(--primary-text-color);
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       font-weight: 600;
       white-space: nowrap;
     }
@@ -2011,7 +2011,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       border-radius: 24px;
       background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
       color: var(--primary-text-color);
-      font-size: 14px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
       font-weight: 600;
       cursor: pointer;
       padding: 0 16px;
@@ -2047,7 +2047,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     .stepper-btn {
       flex: 1;
       border: none;
-      font-size: 24px;
+      font-size: calc(24px * (1 + var(--m3-font-scale, 1)) / 2);
       font-weight: 500;
       color: var(--primary-text-color);
       background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
@@ -2126,12 +2126,12 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     .stepper-display .value {
       /* The plain size first: a browser without container-query units keeps
          exactly what this card has always shown. */
-      font-size: ${unsafeCSS(CLIMATE_STEPPER_VALUE_MAX_PX)}px;
-      font-size: clamp(
+      font-size: calc(${unsafeCSS(CLIMATE_STEPPER_VALUE_MAX_PX)}px * var(--m3-font-scale, 1));
+      font-size: calc(clamp(
         ${unsafeCSS(CLIMATE_STEPPER_VALUE_MIN_PX)}px,
         ${unsafeCSS(CLIMATE_STEPPER_VALUE_CQI)}cqi,
         ${unsafeCSS(CLIMATE_STEPPER_VALUE_MAX_PX)}px
-      );
+      ) * (1 + var(--m3-font-scale, 1)) / 2);
       font-weight: 700;
       color: var(--primary-text-color);
       line-height: 1.2;
@@ -2146,7 +2146,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     }
 
     .stepper-display .label {
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       opacity: max(0.6, var(--m3-quiet-min, 0));
       color: var(--primary-text-color);
     }
@@ -2202,7 +2202,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     }
 
     .style-expressive .name {
-      font-size: 16px;
+      font-size: calc(16px * var(--m3-font-scale, 1));
       font-weight: 600;
     }
 
@@ -2261,7 +2261,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         gap: 1px;
         padding: 0 4px;
         border-radius: 16px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       }
       .style-expressive .control-row .fan-button span,
       .style-expressive .control-row .swing-button span {
@@ -2288,7 +2288,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       background: transparent;
       color: var(--primary-text-color);
       opacity: 0.75;
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       font-weight: 600;
       letter-spacing: 0.01em;
       cursor: pointer;
@@ -2348,7 +2348,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
         padding: 0 8px;
       }
       .style-expressive .setpoint-row .setpoint .value {
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
       }
       .style-expressive .setpoint-row .stepper-btn {
         width: 36px;
@@ -2474,7 +2474,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
          proportional digits make the field jump width on every press. (The
          hero figure above uses proportional lining figures instead — it
          changes rarely and the narrow "1" is part of the look.) */
-      font-size: 21px;
+      font-size: calc(21px * var(--m3-font-scale, 1));
       font-weight: 500;
       letter-spacing: -0.01em;
       line-height: 1;
@@ -2484,7 +2484,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
     /* Only present on a band's two stacked rows, where a bare reading would
        leave the pair ambiguous about which bound is which. */
     .style-expressive .setpoint .caption {
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       font-weight: 600;
       letter-spacing: 0.02em;
       opacity: 0.7;
@@ -2512,7 +2512,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
       gap: 8px;
       border-width: ${unsafeCSS(MODE_PILL_BORDER_PX)}px;
       border-radius: ${unsafeCSS(EXPRESSIVE_PILL_RADIUS_RESTING_PX)}px;
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       font-weight: 600;
       letter-spacing: 0.02em;
       cursor: pointer;

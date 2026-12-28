@@ -699,7 +699,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .empty {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
       }
@@ -773,7 +773,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .hero-name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--m3s-text);
@@ -783,7 +783,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .hero-sub {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
         overflow: hidden;
@@ -808,7 +808,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .hero-count {
-        font-size: 45px;
+        font-size: calc(45px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         color: var(--m3s-accent-fg, var(--m3s-accent));
         letter-spacing: -0.02em;
@@ -816,14 +816,14 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .hero-max {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
         margin-left: 2px;
       }
 
       .hero-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
       }
@@ -855,7 +855,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .overflow {
         flex-shrink: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 700;
         color: var(--m3s-accent-fg, var(--m3s-accent));
         padding-left: 4px;
@@ -888,7 +888,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
         height: 28px;
         padding: 0 12px;
         border-radius: ${SUPPLY_CHIP_RADIUS}px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         cursor: pointer;
         user-select: none;
@@ -966,7 +966,9 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
         user-select: none;
         border-radius: ${SUPPLY_REFILL_RADIUS}px;
         color: var(--m3s-accent-fg, var(--m3s-accent));
-        font-size: 15px;
+        padding: 0 10px;
+        font-size: calc(15px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: 1.15;
         font-weight: 600;
         transition: border-radius ${SUPPLY_REFILL_MORPH_MS}ms ${EASING};
       }
@@ -980,6 +982,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .refill ha-icon {
+        flex: none;
         --mdc-icon-size: 20px;
       }
 
@@ -992,7 +995,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       /* ---- list ---- */
 
       .section-title {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
       }
@@ -1002,7 +1005,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .row-name {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3s-text);
         overflow: hidden;
@@ -1015,12 +1018,12 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .row-count {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
 
       .row-max {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3s-secondary-text);
         margin-left: 2px;

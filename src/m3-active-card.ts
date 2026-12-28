@@ -831,7 +831,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         padding: 0 14px;
         border-radius: ${HEIGHT.chipAction / 2}px;
         background: var(--m3a-quiet);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         --mdc-icon-size: 18px;
@@ -841,7 +841,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
       .room-off {
         height: 30px;
         padding: 0 12px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       }
 
       .all-off:active,
@@ -870,7 +870,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: 12px;
         background: none;
         box-shadow: inset 0 0 0 1px var(--m3a-line);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 16px;
         transition: border-radius 0.4s cubic-bezier(0.2, 0, 0, 1), background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
@@ -921,7 +921,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
 
       h3 {
         margin: 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
@@ -992,7 +992,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .name {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         line-height: 1.25;
         white-space: nowrap;
@@ -1008,7 +1008,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         overflow: hidden;
         align-items: center;
         min-width: 0;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         line-height: 1.3;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         --mdc-icon-size: 13px;
@@ -1063,7 +1063,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         height: ${HEIGHT.toggle}px;
         border-radius: ${HEIGHT.toggle / 2}px;
         background: var(--m3a-quiet);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 18px;
       }

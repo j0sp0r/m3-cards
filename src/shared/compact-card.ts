@@ -276,13 +276,13 @@ export const compactCardStyles = css`
     min-width: 0;
   }
   .compact .c-name {
-    font-size: 16px;
+    font-size: calc(16px * var(--m3-font-scale, 1));
     line-height: 1.2;
     font-weight: 700;
     color: var(--m3c-text, var(--primary-text-color));
   }
   .compact .c-sub {
-    font-size: 13px;
+    font-size: calc(13px * var(--m3-font-scale, 1));
     line-height: 1.2;
     color: var(--m3c-secondary, var(--secondary-text-color));
   }
@@ -314,7 +314,7 @@ export const compactCardStyles = css`
     justify-content: space-between;
   }
   .compact .c-big {
-    font-size: 36px;
+    font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: -0.02em;
@@ -322,11 +322,11 @@ export const compactCardStyles = css`
     color: var(--m3c-value);
   }
   .compact .c-big.word {
-    font-size: 22px;
+    font-size: calc(22px * var(--m3-font-scale, 1));
     line-height: 1.3;
   }
   .compact .c-unit {
-    font-size: 18px;
+    font-size: calc(18px * var(--m3-font-scale, 1));
     font-weight: 600;
     margin-left: 4px;
   }
@@ -355,7 +355,7 @@ export const compactCardStyles = css`
     border-radius: 18px;
   }
   .compact .c-short {
-    font-size: 15px;
+    font-size: calc(15px * var(--m3-font-scale, 1));
     font-weight: 600;
     white-space: nowrap;
     color: var(--m3c-value);

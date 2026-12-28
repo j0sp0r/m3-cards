@@ -598,7 +598,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
           <div class="name">${r.name}</div>
           <div class="sub">
             ${showArea && r.areaName
-              ? html`<span class="area"><ha-icon icon=${r.areaIcon || "mdi:texture-box"}></ha-icon>${r.areaName}</span><span class="sep">·</span>`
+              ? html`<span class="area"><ha-icon icon=${r.areaIcon || "mdi:texture-box"}></ha-icon><span class="area-name">${r.areaName}</span></span><span class="sep">·</span>`
               : nothing}
             <span class="pct-inline">${this._pct(r.moisture)} %</span><span class="sep pct-inline">·</span>
             <span class="status ${running ? "watering" : r.state}">${status}</span>
@@ -883,7 +883,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: 30px;
         padding: 0 12px;
         border-radius: 15px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         background: var(--pl-chip-bg);
         color: var(--pl-chip-fg);
@@ -930,7 +930,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 8px;
         background: none;
         font: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         text-align: start;
         color: var(--m3p-text, var(--primary-text-color));
         cursor: pointer;
@@ -957,8 +957,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         flex-wrap: wrap;
         column-gap: 3px;
-        height: 18px;
-        line-height: 18px;
+        height: calc(18px * max(1, var(--m3-font-scale, 1)));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         overflow: hidden;
       }
       .reading.low .r-val,
@@ -1017,7 +1017,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         min-width: 0;
       }
       .name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3p-text, var(--primary-text-color));
         white-space: nowrap;
@@ -1029,18 +1029,26 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         flex-wrap: wrap;
         align-items: center;
         gap: 0 4px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;
         --mdc-icon-size: 14px;
+      }
+      .area-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .area ha-icon {
+        flex: none;
       }
       .area {
         display: inline-flex;
         align-items: center;
         gap: 3px;
         flex: 0 1 auto;
-        max-width: 45%;
+        max-width: 100%;
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1061,6 +1069,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
         line-clamp: 2;
+        overflow-wrap: anywhere;
       }
       .status.dry,
       .status.overdue,
@@ -1077,7 +1086,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         text-align: right;
       }
       .pct {
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         font-weight: 600;
         line-height: 1.1;
         color: var(--ink);
@@ -1088,11 +1097,11 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         color: var(--m3p-text, var(--primary-text-color));
       }
       .pct-u {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         margin-left: 1px;
       }
       .min {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
       .min.own {
@@ -1112,7 +1121,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         background: var(--pl-valve-bg);
         color: var(--pl-valve-fg);
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
         cursor: pointer;
         --mdc-icon-size: 22px;
@@ -1128,7 +1137,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         gap: 8px;
         padding: 8px 4px 2px;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3p-text, var(--primary-text-color));
         --mdc-icon-size: 18px;
@@ -1147,7 +1156,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: 26px;
         padding: 0 9px;
         border-radius: 13px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
         color: var(--m3p-secondary-text, var(--secondary-text-color));
@@ -1162,7 +1171,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         border: none;
         border-radius: 14px;
         font: inherit;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 700;
         cursor: pointer;
         background: var(--pl-valve-bg);
@@ -1182,7 +1191,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         border: none;
         border-radius: 20px;
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
@@ -1224,7 +1233,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         min-width: 0;
       }
       .c-name {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         line-height: 1.2;
         font-weight: 700;
         color: var(--m3p-text, var(--primary-text-color));
@@ -1233,7 +1242,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         text-overflow: ellipsis;
       }
       .c-sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         line-height: 1.2;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
@@ -1248,7 +1257,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         height: 36px;
         padding: 0 14px;
         border-radius: 18px;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 18px;
       }
@@ -1274,13 +1283,13 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         line-height: 1.05;
       }
       .c-num {
-        font-size: 36px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
       }
       .c-unit {
-        font-size: 17px;
+        font-size: calc(17px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       /* A compact tile keeps its own height too: beside a card that opens
@@ -1304,7 +1313,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding: 6px 18px 6px 6px;
       }
       .c-pill-label {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         color: var(--m3p-text, var(--primary-text-color));

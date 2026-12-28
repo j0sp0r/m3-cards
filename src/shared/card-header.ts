@@ -153,7 +153,7 @@ export const cardHeaderStyles = css`
   }
 
   .m3-name {
-    font-size: 15px;
+    font-size: calc(15px * var(--m3-font-scale, 1));
     font-weight: 700;
     line-height: 1.2;
     /* Room for what hangs below the line, a subscript in "CO₂" (#224). */
@@ -177,7 +177,7 @@ export const cardHeaderStyles = css`
   }
 
   .m3-subtitle {
-    font-size: 12px;
+    font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
     opacity: max(0.65, var(--m3-quiet-min, 0));
     overflow: hidden;
     text-overflow: ellipsis;

@@ -254,7 +254,7 @@ export class M3NetworkSheet extends M3SheetBase {
       .title {
         flex: 1;
         min-width: 0;
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.25;
         overflow: hidden;
@@ -303,11 +303,11 @@ export class M3NetworkSheet extends M3SheetBase {
         border-bottom-right-radius: 18px;
       }
       .flabel {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         color: var(--secondary-text-color);
       }
       .fvalue {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         text-align: right;
         overflow-wrap: anywhere;
@@ -333,7 +333,7 @@ export class M3NetworkSheet extends M3SheetBase {
         background: transparent;
         color: inherit;
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         --mdc-icon-size: 18px;
@@ -361,7 +361,7 @@ export class M3NetworkSheet extends M3SheetBase {
         display: flex;
         flex-direction: column;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--secondary-text-color);
       }
       .field input,
@@ -372,7 +372,7 @@ export class M3NetworkSheet extends M3SheetBase {
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), transparent);
         color: var(--primary-text-color);
         font: inherit;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         padding: 0 14px;
         box-sizing: border-box;
       }

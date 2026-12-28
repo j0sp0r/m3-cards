@@ -148,7 +148,7 @@ export const foldedRowStyles = css`
     display: flex;
     align-items: baseline;
     gap: 3px;
-    font-size: 20px;
+    font-size: calc(20px * var(--m3-font-scale, 1));
     font-weight: 700;
     line-height: 1.2;
     color: var(--m3p-text, var(--primary-text-color));
@@ -157,7 +157,7 @@ export const foldedRowStyles = css`
   }
 
   .fold-unit {
-    font-size: 12px;
+    font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
     font-weight: 500;
     opacity: 0.7;
   }
@@ -170,7 +170,7 @@ export const foldedRowStyles = css`
     height: 30px;
     padding: 0 12px 0 10px;
     border-radius: 15px;
-    font-size: 13px;
+    font-size: calc(13px * var(--m3-font-scale, 1));
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
@@ -238,12 +238,12 @@ export const foldedRowStyles = css`
       justify-self: start;
     }
     .card-inner .m3-header .fold-reading {
-      font-size: 15px;
+      font-size: calc(15px * var(--m3-font-scale, 1));
     }
     .card-inner .m3-header .fold-chip {
       height: 20px;
       padding: 0 8px 0 6px;
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       --mdc-icon-size: 14px;
     }
     .card-inner .m3-header:has(.fold-reading, .fold-chip) .m3-fold.folded {

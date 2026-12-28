@@ -293,6 +293,7 @@ export class M3Cassette extends LitElement {
     text {
       font-family: var(--ha-font-family-body, Roboto, system-ui, sans-serif);
     }
+    /* A drawing with a fixed paper strip: its print does not follow font_scale. */
     .title {
       font-size: 13px;
       font-weight: 600;

@@ -9,13 +9,13 @@ describe("departure duration", () => {
     [1440, "1 доба"], [1445, "1 доба 5 хв"], [1505, "1 доба 1 год 5 хв"],
     [2880, "2 доби"], [7200, "5 діб"], [-5, "0 хв"], [NaN, "0 хв"],
   ])("formats %s minutes as %s in Ukrainian", (minutes, text) => {
-    expect(formatDepartureDuration(minutes, "uk-UA")).toBe(text);
+    expect(formatDepartureDuration(minutes, "uk-UA").replace(/\u00a0/g, " ")).toBe(text);
   });
 
   it.each(["de", "en", "fr", "nl-BE", "pl", "pt-PT"])("uses the units of %s", (language) => {
     const units = [[1, "day"], [1, "hour"], [5, "minute"]] as const;
     const expected = units.map(([value, unit]) => new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay: "short" }).format(value));
-    expect(formatDepartureDuration(1505, language)).toBe(expected.join(" "));
+    expect(formatDepartureDuration(1505, language).replace(/\u00a0/g, " ")).toBe(expected.join(" ").replace(/\u00a0/g, " "));
   });
 });
 

@@ -1,5 +1,6 @@
 import { LitElement, html, css, nothing, unsafeCSS, type TemplateResult } from "lit";
 import { STANDARD_EASING } from "./animation";
+import { fontScaleOf, syncFontScale } from "./font-scale";
 import { anchorFocus } from "./focus-anchor";
 import { tintInk, tintOn } from "./color-config";
 
@@ -371,7 +372,7 @@ export class M3DropdownMenu extends LitElement {
       background: transparent;
       color: var(--primary-text-color);
       font-family: inherit;
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       font-weight: 600;
       text-align: left;
       cursor: pointer;
@@ -413,6 +414,8 @@ export function openDropdownMenu(options: DropdownMenuOptions): void {
     instance = document.createElement(TAG) as M3DropdownMenu;
     document.body.appendChild(instance);
   }
+  // On the body, so out of the card's reach: the menu takes its text size along.
+  syncFontScale(instance, fontScaleOf(options.anchor));
   instance.replaceHost();
   void instance.openFor(options);
 }

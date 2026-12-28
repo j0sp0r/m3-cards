@@ -804,7 +804,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
 
       .name {
         min-width: 0;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         overflow: hidden;
@@ -814,7 +814,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       /* Two tiles to a phone's width: a room's name fits whole. */
       @container (max-width: 150px) {
         .name {
-          font-size: 13px;
+          font-size: calc(13px * var(--m3-font-scale, 1));
         }
       }
 
@@ -852,7 +852,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .big {
-        font-size: 45px;
+        font-size: calc(45px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         font-variant-numeric: tabular-nums;
@@ -865,16 +865,16 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
 
       /* Two targets in the room of one. */
       .big.band {
-        font-size: 24px;
+        font-size: calc(24px * (1 + var(--m3-font-scale, 1)) / 2);
         white-space: nowrap;
       }
 
       .big.band .deg {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
       }
 
       .deg {
-        font-size: 22px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
         font-weight: 600;
         vertical-align: super;
         margin-left: 1px;
@@ -884,7 +884,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
          more than a narrow tile holds on one. Alone in a room card's two-row
          cell there is room for one. */
       .status {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         line-height: 1.3;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         display: -webkit-box;
@@ -903,7 +903,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .empty {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
@@ -924,7 +924,7 @@ export class M3HeatingCard extends TemplatedCard(LitElement) implements Lovelace
         background: none;
         color: var(--m3p-text, var(--primary-text-color));
         font-family: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         --mdc-icon-size: 18px;

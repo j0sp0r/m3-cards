@@ -1246,7 +1246,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
         position: absolute;
         top: -16px;
         right: 0;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 700;
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
@@ -1356,7 +1356,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-family: inherit;
         cursor: pointer;
       }
@@ -1377,7 +1377,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
 
       .member-name {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-text);
       }
 

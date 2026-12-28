@@ -955,21 +955,21 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         min-width: 0;
       }
       .hero-label {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: 0.7;
         color: var(--m3p-secondary-text);
       }
       .hero-main {
-        font-size: 21px;
+        font-size: calc(21px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--waste-accent-fg, var(--waste-accent));
         line-height: 1.15;
       }
       .hero-main.big {
-        font-size: 23px;
+        font-size: calc(23px * var(--m3-font-scale, 1));
       }
       .hero-sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-text);
         opacity: 0.85;
         overflow: hidden;
@@ -992,7 +992,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding: 0 10px;
         display: flex;
         align-items: center;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--ha-card-background, var(--card-background-color)));
         color: var(--m3p-secondary-text);
@@ -1023,7 +1023,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         gap: 6px;
       }
       .tl-label {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
@@ -1051,7 +1051,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
       .tl-axis {
         display: flex;
         justify-content: space-between;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
@@ -1091,7 +1091,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         min-width: 0;
       }
       .row-name {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 500;
         color: var(--m3p-text);
         overflow: hidden;
@@ -1099,13 +1099,13 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         white-space: nowrap;
       }
       .row-sub {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
       .row-days {
         flex-shrink: 0;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
       }
       .collapse-toggle {
@@ -1120,7 +1120,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
       }
       .collapse-toggle .chevron {
         transition: transform 0.2s ease;
@@ -1188,7 +1188,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         min-width: 0;
       }
       .c-name {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         line-height: 1.2;
         font-weight: 700;
         color: var(--m3p-text);
@@ -1197,7 +1197,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         white-space: nowrap;
       }
       .c-sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         line-height: 1.2;
         color: var(--m3p-secondary-text);
         opacity: 0.8;
@@ -1212,7 +1212,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: ${WASTE_CHIP_HEIGHT / 2}px;
         display: flex;
         align-items: center;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         color: var(--m3p-text);
@@ -1275,17 +1275,17 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         color: var(--waste-accent-fg, var(--waste-accent));
       }
       .c-num {
-        font-size: 36px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
       }
       .c-unit {
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       .c-word {
-        font-size: 28px;
+        font-size: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
       }
 
@@ -1326,7 +1326,7 @@ export class M3WasteCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 13px;
       }
       .c-pill-label {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         color: var(--m3p-text);

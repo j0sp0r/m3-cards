@@ -50,11 +50,15 @@ describe("formatDuration", () => {
 });
 
 describe("formatSpan", () => {
+  it("keeps a number and its unit on one line", () => {
+    expect(formatSpan(75 * 60_000, "de")).toBe("1\u00a0Std. 15\u00a0Min.");
+  });
+
   it("uses at most two units, larger first, and drops an empty second one", () => {
-    expect(formatSpan(12 * 60_000, "en")).toBe("12 min");
-    expect(formatSpan(3 * 3_600_000 + 5 * 60_000, "en")).toBe("3 hr 5 min");
-    expect(formatSpan(3 * 3_600_000, "en")).toBe("3 hr");
-    expect(formatSpan(2 * 86_400_000 + 4 * 3_600_000 + 59 * 60_000, "en")).toBe("2 days 4 hr");
+    expect(formatSpan(12 * 60_000, "en").replace(/\u00a0/g, " ")).toBe("12 min");
+    expect(formatSpan(3 * 3_600_000 + 5 * 60_000, "en").replace(/\u00a0/g, " ")).toBe("3 hr 5 min");
+    expect(formatSpan(3 * 3_600_000, "en").replace(/\u00a0/g, " ")).toBe("3 hr");
+    expect(formatSpan(2 * 86_400_000 + 4 * 3_600_000 + 59 * 60_000, "en").replace(/\u00a0/g, " ")).toBe("2 days 4 hr");
   });
 });
 

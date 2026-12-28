@@ -1157,7 +1157,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       }
       .v-name {
         min-width: 0;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text);
         white-space: nowrap;
@@ -1171,7 +1171,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         min-width: 0;
       }
       .v-big {
-        font-size: 45px;
+        font-size: calc(45px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         font-variant-numeric: tabular-nums;
@@ -1182,13 +1182,13 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
         opacity: 0.55;
       }
       .v-unit {
-        font-size: 22px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
         font-weight: 600;
         vertical-align: super;
         margin-left: 2px;
       }
       .v-status {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         line-height: 1.3;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
@@ -1272,7 +1272,7 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       }
 
       .tile-name {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: 0.7;
         color: var(--m3p-text);
         overflow: hidden;
@@ -1293,21 +1293,21 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
       }
 
       .state-text {
-        font-size: 17px;
+        font-size: calc(17px * var(--m3-font-scale, 1));
         font-weight: 500;
         color: var(--m3p-text);
         line-height: 1.1;
       }
 
       .tile-count {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
       .empty-state {
         text-align: center;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         padding: 16px 0;
         color: var(--m3p-secondary-text);

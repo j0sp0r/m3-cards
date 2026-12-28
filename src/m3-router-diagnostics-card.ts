@@ -781,7 +781,7 @@ export class M3RouterDiagnosticsCard
         border-radius: ${ROUTER_CHIP_RADIUS}px;
         background: var(--m3r-verdict-tint);
         color: var(--m3r-verdict-ink);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
       }
 
@@ -790,7 +790,7 @@ export class M3RouterDiagnosticsCard
       }
 
       .section-label {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
         margin-top: 2px;
@@ -850,7 +850,7 @@ export class M3RouterDiagnosticsCard
       }
 
       .temp-name {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3r-text);
         overflow: hidden;
@@ -873,7 +873,7 @@ export class M3RouterDiagnosticsCard
 
       .temp-value {
         flex-shrink: 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3r-temp);
         font-variant-numeric: tabular-nums;
@@ -903,7 +903,7 @@ export class M3RouterDiagnosticsCard
       }
 
       .chip-value {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
       }
 
@@ -941,7 +941,7 @@ export class M3RouterDiagnosticsCard
       }
 
       .info-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3r-secondary-text);
         overflow: hidden;
@@ -950,7 +950,7 @@ export class M3RouterDiagnosticsCard
       }
 
       .info-value {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--m3r-text);
@@ -1003,7 +1003,7 @@ export class M3RouterDiagnosticsCard
       }
 
       .check-name {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3r-text);
         text-align: center;
@@ -1022,7 +1022,7 @@ export class M3RouterDiagnosticsCard
         border-radius: ${ROUTER_REBOOT_RADIUS}px;
         background: var(--m3r-hot-tint);
         color: var(--m3r-hot);
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         font-family: inherit;
         display: flex;

@@ -1167,8 +1167,8 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
       .hint {
         margin: 0;
         padding: 0 4px 4px;
-        font-size: 13px;
-        line-height: 19px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(19px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
       }
       @keyframes air-in {
@@ -1195,21 +1195,21 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
       }
       .alarm span {
         display: block;
-        font-size: 14px;
-        line-height: 18px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
       }
       .alarm b {
         display: block;
-        font-size: 28px;
-        line-height: 34px;
+        font-size: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(34px * (1 + var(--m3-font-scale, 1)) / 2);
         font-variant-numeric: tabular-nums;
       }
       .alarm p {
         grid-column: 1 / -1;
         margin: 4px 0 0;
-        font-size: 16px;
-        line-height: 22px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
+        line-height: calc(22px * max(1, var(--m3-font-scale, 1)));
         font-weight: 700;
       }
 
@@ -1269,19 +1269,19 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         justify-items: center;
       }
       .figure b {
-        font-size: 26px;
-        line-height: 28px;
+        font-size: calc(26px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
       }
       .figure.small b {
-        font-size: 21px;
-        line-height: 24px;
+        font-size: calc(21px * var(--m3-font-scale, 1));
+        line-height: calc(24px * max(1, var(--m3-font-scale, 1)));
       }
       .figure small {
-        font-size: 12px;
-        line-height: 14px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(14px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
       }
       .sign {
@@ -1338,8 +1338,8 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         gap: 2px;
       }
       .who {
-        font-size: 14px;
-        line-height: 18px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--q);
         display: -webkit-box;
@@ -1349,15 +1349,15 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         overflow-wrap: anywhere;
       }
       .verb {
-        font-size: 24px;
-        line-height: 28px;
+        font-size: calc(24px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.01em;
         text-wrap: balance;
       }
       .why {
-        font-size: 13px;
-        line-height: 18px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         color: var(--q);
       }
       .more-arrow {
@@ -1400,13 +1400,13 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         white-space: nowrap;
       }
       .info b {
-        font-size: 14px;
-        line-height: 18px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
       }
       .info small {
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * (1 + var(--m3-font-scale, 1)) / 2));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
       }
       .pair button {
         flex: none;
@@ -1415,7 +1415,7 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         border-radius: 8px 20px 20px 8px;
         background: var(--primary-text-color);
         color: var(--card-background-color);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
         transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
       }
@@ -1429,9 +1429,9 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
       .room-tile {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: calc(10px - 14px * max(0, var(--m3-font-scale, 1) - 1));
         min-height: 60px;
-        padding: 8px 10px;
+        padding: 8px calc(10px - 14px * max(0, var(--m3-font-scale, 1) - 1));
         border-radius: var(--r);
         background: var(--t-low);
         text-align: left;
@@ -1444,7 +1444,7 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
       }
       .room-tile.more {
         justify-content: center;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--quiet);
       }
@@ -1456,21 +1456,20 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         text-align: left;
       }
       .two b {
-        font-size: 14px;
-        line-height: 18px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .two small {
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
         font-variant-numeric: tabular-nums;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
       }
       .slim .room-tile {
         gap: 6px;
@@ -1490,15 +1489,15 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         gap: 10px;
       }
       .slim .verb {
-        font-size: 22px;
-        line-height: 26px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
+        line-height: calc(26px * max(1, var(--m3-font-scale, 1)));
       }
       .slim .figure b {
-        font-size: 22px;
-        line-height: 24px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
+        line-height: calc(24px * max(1, var(--m3-font-scale, 1)));
       }
       .slim .figure.small b {
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
       }
 
       /* ---- values and their past ---- */
@@ -1532,28 +1531,28 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         display: flex;
         align-items: center;
         gap: 5px;
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         font-weight: 500;
         white-space: nowrap;
         overflow: hidden;
       }
       .cell b {
-        font-size: 16px;
-        line-height: 20px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
+        line-height: calc(20px * max(1, var(--m3-font-scale, 1)));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
       .cell i {
         font-style: normal;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 500;
         margin-left: 3px;
       }
       .cell small {
-        font-size: 11px;
-        line-height: 14px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(14px * max(1, var(--m3-font-scale, 1)));
       }
       .cell.old b {
         font-weight: 500;
@@ -1567,7 +1566,7 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         display: grid;
         place-items: center;
         cursor: default;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
       }
       .graph svg {
         display: block;
@@ -1602,8 +1601,8 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
       .limit-label {
         position: absolute;
         left: 2px;
-        font-size: 11px;
-        line-height: 14px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(14px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
@@ -1618,7 +1617,7 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         place-items: center;
         background: var(--primary-text-color);
         color: var(--card-background-color);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         white-space: nowrap;
         pointer-events: none;
@@ -1628,8 +1627,8 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         position: relative;
         height: 16px;
         margin-top: 4px;
-        font-size: 11px;
-        line-height: 16px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         font-variant-numeric: tabular-nums;
       }
       .axis span {
@@ -1643,8 +1642,8 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
       }
       .graph-note {
         margin: 8px 0 0;
-        font-size: 12px;
-        line-height: 17px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(17px * max(1, var(--m3-font-scale, 1)));
       }
       .legend {
         white-space: nowrap;
@@ -1695,7 +1694,7 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         border-radius: inherit;
       }
       .row-top .two b {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
       }
       .row-top em {
         font-style: normal;
@@ -1714,15 +1713,15 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
       }
       .right b {
         display: block;
-        font-size: 20px;
-        line-height: 24px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
+        line-height: calc(24px * max(1, var(--m3-font-scale, 1)));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
       }
       .right small {
         display: block;
-        font-size: 11px;
-        line-height: 14px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(14px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
       }
 
@@ -1732,16 +1731,16 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
       }
       .headline b {
         display: block;
-        font-size: 24px;
-        line-height: 30px;
+        font-size: calc(24px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(30px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.01em;
         overflow-wrap: anywhere;
       }
       .headline span {
         display: block;
-        font-size: 13px;
-        line-height: 18px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
       }
       .row-top.day {
@@ -1758,15 +1757,15 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
       .day-head b {
         flex: 1;
         min-width: 0;
-        font-size: 14px;
-        line-height: 18px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       .day-head small {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--quiet);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -1811,7 +1810,7 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         gap: 8px;
       }
       .chips-label {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--quiet);
         padding: 0 2px 0 4px;
@@ -1824,7 +1823,7 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
         align-items: center;
         gap: 6px;
         padding: 0 12px 0 9px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;

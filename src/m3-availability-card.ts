@@ -752,7 +752,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         min-width: 0;
       }
       .title {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--av-text, var(--primary-text-color));
@@ -761,7 +761,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         text-overflow: ellipsis;
       }
       .subtitle {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--av-secondary, var(--secondary-text-color));
         white-space: nowrap;
@@ -780,18 +780,18 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         color: var(--av-head-text, var(--av-head));
       }
       .hero-n {
-        font-size: 36px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
       }
       .hero-unit {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       .hero-of {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--av-secondary, var(--secondary-text-color));
       }
       .ok-pill {
@@ -801,7 +801,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         border-radius: 15px;
         display: flex;
         align-items: center;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         background: var(--av-ok-bg);
         color: var(--av-ok-fg, var(--av-ok));
@@ -823,7 +823,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         background: transparent;
         color: var(--av-text, var(--primary-text-color));
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         transition: border-radius 220ms ${unsafeCSS(STANDARD_EASING)}, background 220ms ease;
@@ -852,7 +852,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         gap: 6px;
       }
       .group-title {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         padding: 0 4px;
         color: var(--av-secondary, var(--secondary-text-color));
@@ -938,7 +938,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         min-width: 0;
       }
       .rname {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--av-text, var(--primary-text-color));
         white-space: nowrap;
@@ -950,7 +950,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
       .rsub {
         display: flex;
         min-width: 0;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--av-secondary, var(--secondary-text-color));
         white-space: nowrap;
       }
@@ -1009,7 +1009,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         align-items: center;
         gap: 6px;
         font: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), var(--ha-card-background, var(--card-background-color)));
@@ -1049,14 +1049,14 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
       .muted-name {
         flex: 1;
         min-width: 0;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         color: var(--av-text, var(--primary-text-color));
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       .muted-when {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       }
       .unmute {
         width: 40px;
@@ -1113,7 +1113,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
           text-align: left;
         }
         .card-inner .hero-n {
-          font-size: 28px;
+          font-size: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
         }
         .card-inner .row {
           flex-wrap: wrap;

@@ -133,7 +133,7 @@ export class M3PopupSheet extends M3SheetBase {
       .title {
         flex: 1;
         min-width: 0;
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.25;
         display: -webkit-box;

@@ -133,13 +133,13 @@ export class M3MediaSheet extends M3SheetBase {
         text-overflow: ellipsis;
       }
       .title {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.25;
         color: var(--m3p-text, inherit);
       }
       .sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: 0.7;
         color: var(--m3p-text, inherit);
       }

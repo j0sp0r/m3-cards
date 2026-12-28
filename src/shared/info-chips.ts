@@ -262,7 +262,7 @@ export const infoChipStyles = css`
     align-items: center;
     gap: 6px;
     margin-top: 6px;
-    font-size: 12px;
+    font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
     font-weight: 600;
     color: var(--m3p-secondary-text);
   }
@@ -381,7 +381,7 @@ export const infoChipStyles = css`
   }
 
   .tile-name {
-    font-size: 15px;
+    font-size: calc(15px * var(--m3-font-scale, 1));
     font-weight: 500;
     color: var(--m3p-text, var(--primary-text-color));
     white-space: nowrap;
@@ -390,7 +390,7 @@ export const infoChipStyles = css`
   }
 
   .tile-value {
-    font-size: 13px;
+    font-size: calc(13px * var(--m3-font-scale, 1));
     font-weight: 400;
     opacity: 0.7;
     color: var(--m3p-text, var(--primary-text-color));
@@ -413,7 +413,7 @@ export const infoChipStyles = css`
     border: 1px solid color-mix(in srgb, var(--m3a-chip, var(--m3p-secondary-text)) 40%, transparent);
     border-radius: ${APPLIANCE_CHIP_RADIUS}px;
     font-family: inherit;
-    font-size: 12px;
+    font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
     font-weight: 600;
     color: var(--m3a-chip-text, var(--m3p-secondary-text));
     background: transparent;

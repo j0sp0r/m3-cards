@@ -1422,14 +1422,14 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .current-number {
-        font-size: 22px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.1;
         color: var(--m3p-accent-fg, var(--m3p-accent));
       }
 
       .current-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
@@ -1444,11 +1444,10 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         flex: 1;
         min-width: 0;
         text-align: center;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1) * 0.85));
         color: var(--m3p-text);
         opacity: max(0.55, var(--m3-quiet-min, 0));
-        overflow: hidden;
-        text-overflow: ellipsis;
+        letter-spacing: -0.02em;
         white-space: nowrap;
       }
 
@@ -1481,7 +1480,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         width: calc(var(--y-axis-w) - ${ENERGY_Y_AXIS_GAP_PX}px);
         transform: translateY(50%);
         text-align: right;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         line-height: 1;
         white-space: nowrap;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
@@ -1489,7 +1488,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         pointer-events: none;
       }
       .y-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: 0.8;
       }
 
@@ -1527,7 +1526,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         height: 28px;
         padding: 0 10px;
         border-radius: 14px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
       }
 
@@ -1622,7 +1621,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       .series-item {
         max-width: 100%;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
         cursor: pointer;
       }
@@ -1668,7 +1667,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         white-space: nowrap;
         padding: 3px 8px;
         border-radius: 8px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3p-text);
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), var(--card-background-color, #1c1c1c) 88%);
@@ -1684,7 +1683,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
       .day-label {
         flex: 1;
         text-align: center;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         white-space: nowrap;
@@ -1716,7 +1715,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
       }
 

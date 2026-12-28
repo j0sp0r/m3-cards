@@ -364,7 +364,7 @@ export class M3PopupCard extends TemplatedCard(LitElement) implements LovelaceCa
     }
 
     .ph-hint {
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       color: var(--secondary-text-color);
       white-space: nowrap;
       overflow: hidden;

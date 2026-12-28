@@ -1047,7 +1047,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .clock-time {
-        font-size: clamp(44px, 19cqi, 128px);
+        font-size: calc(clamp(44px, 19cqi, 128px) * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 600;
         line-height: 1;
         letter-spacing: -0.02em;
@@ -1064,7 +1064,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .clock-date {
-        font-size: clamp(14px, 4.4cqi, 24px);
+        font-size: calc(clamp(14px, 4.4cqi, 24px) * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text);
       }
 
@@ -1110,7 +1110,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .header-temp {
-        font-size: 45px;
+        font-size: calc(45px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         color: var(--m3p-text);
@@ -1119,7 +1119,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .header-condition {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text);
         opacity: 0.75;
         overflow: hidden;
@@ -1128,7 +1128,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .header-stale {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
         opacity: max(0.55, var(--m3-quiet-min, 0));
         overflow: hidden;
@@ -1152,7 +1152,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         display: flex;
         align-items: center;
         gap: 5px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         white-space: nowrap;
       }
@@ -1252,7 +1252,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .hint-text {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
@@ -1288,7 +1288,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .hour-temp {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 700;
         color: var(--m3p-text);
       }
@@ -1341,7 +1341,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         position: absolute;
         left: 2px;
         transform: translateY(-50%);
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3p-secondary-text);
         background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color)) 75%, transparent);
@@ -1369,13 +1369,13 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .precip-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
       }
 
       .hour-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
         white-space: nowrap;
@@ -1404,7 +1404,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-family: inherit;
         cursor: pointer;
         transition: border-radius 350ms ${EASING};
@@ -1442,7 +1442,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       .day-name {
         flex-shrink: 0;
         width: 34px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text);
       }
@@ -1456,7 +1456,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       .day-pop {
         flex-shrink: 0;
         width: 34px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--wc-accent-fg, var(--wc-accent));
         opacity: 0.8;
       }
@@ -1472,7 +1472,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       .day-low {
         flex-shrink: 0;
         width: 26px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
         text-align: right;
@@ -1481,7 +1481,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       .day-high {
         flex-shrink: 0;
         width: 26px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 700;
         color: var(--m3p-text);
       }

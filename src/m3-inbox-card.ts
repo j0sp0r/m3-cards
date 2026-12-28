@@ -357,8 +357,8 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _entityCache?: { rules: unknown; ids: string[] };
   private _entities(): string[] {
     const rules = this._config?.rules;
-    if (this._entityCache?.rules !== rules) this._entityCache = { rules, ids: (rules ?? []).flatMap((r) => conditionEntities(r?.conditions)) };
-    return this._entityCache!.ids;
+    if (!this._entityCache || this._entityCache.rules !== rules) this._entityCache = { rules, ids: (rules ?? []).flatMap((r) => conditionEntities(r?.conditions)) };
+    return this._entityCache.ids;
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -976,6 +976,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         <div
           class="card-inner ${glassCardClass(cfg.glass_background)} ${this._animate ? "" : "no-animations"} ${this._compact.opened ? "opened" : ""}"
           style=${`border-radius: ${radius};${surface}`}
+          lang=${this._language}
         >
           ${this._withHeader() ? this._renderHeader(name, count, live, top, urgent, headColor, folded) : nothing}
           ${folded || !rows.length ? nothing : this._renderList(rows, top)}
@@ -1412,7 +1413,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding: 0 14px 0 12px;
         border-radius: ${INBOX_PILL_HEIGHT / 2}px;
         background: var(--in-tone);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         --mdc-icon-size: 18px;
@@ -1479,7 +1480,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding: 0 18px;
         border-radius: 16px;
         background: var(--in-ground);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 22px;
         transition: ${unsafeCSS(springTransition(["background-color", "color"], "default-effects"))};
@@ -1572,7 +1573,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         top: 2px;
       }
       .title {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         line-height: 1.3;
         overflow: hidden;
@@ -1581,7 +1582,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .preview {
         grid-column: 2 / 4;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         line-height: 1.35;
         color: var(--in-row-quiet);
         overflow: hidden;
@@ -1592,16 +1593,17 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
       .open.rule .preview {
         white-space: normal;
         overflow-wrap: anywhere;
+        hyphens: auto;
       }
       .open.rule .preview {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         line-height: 1.45;
         color: var(--m3p-text);
         text-wrap: pretty;
       }
       time {
         margin-top: 3px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         line-height: 1.3;
         color: var(--in-when);
         font-variant-numeric: tabular-nums;
@@ -1640,7 +1642,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         margin: 9px 0 6px;
         padding: 0 4px;
         color: var(--in-quiet);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         line-height: 1.3;
       }
@@ -1723,10 +1725,11 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .card .title {
         align-self: end;
-        font-size: 17px;
+        font-size: calc(17px * var(--m3-font-scale, 1));
         font-weight: 700;
         white-space: normal;
         overflow-wrap: anywhere;
+        hyphens: auto;
       }
       .card .preview {
         grid-column: 2;
@@ -1755,7 +1758,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         gap: 4px;
         color: var(--in-link);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 18px;
       }
@@ -1791,7 +1794,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding: 0 12px 12px ${INBOX_SHAPE + 22}px;
       }
       .md {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         line-height: 1.45;
         overflow-wrap: anywhere;
       }
@@ -1832,7 +1835,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: ${INBOX_BUTTON_HEIGHT / 2}px;
         background: var(--in-button);
         color: var(--in-button-ink);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         --mdc-icon-size: 20px;
@@ -1879,7 +1882,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         gap: 6px;
         border-radius: ${INBOX_MORE_HEIGHT / 2}px;
         background: var(--in-tone);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 18px;
       }
@@ -1904,7 +1907,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: ${INBOX_PILL_HEIGHT / 2}px;
         background: var(--in-tone);
         color: var(--in-quiet);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 18px;
       }
@@ -1916,7 +1919,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding-left: 12px;
         border-radius: 16px;
         background: var(--in-tone);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         --mdc-icon-size: 18px;
       }
       .away-row span {
@@ -1927,7 +1930,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
         white-space: nowrap;
       }
       .away-row small {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--in-quiet);
         white-space: nowrap;
       }

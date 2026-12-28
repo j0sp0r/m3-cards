@@ -154,7 +154,7 @@ export class M3Snackbar extends LitElement {
       border-radius: 12px;
       background: var(--m3-inverse-surface, var(--m3-inv, #e6e1e5));
       color: var(--m3-inverse-on-surface, var(--m3-inv-ink, #313033));
-      font: 500 14px/1.35 var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif);
+      font: 500 calc(14px * var(--m3-font-scale, 1))/1.35 var(--paper-font-body1_-_font-family, Roboto, system-ui, sans-serif);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
       opacity: 0;
       transform: translateY(12px);
@@ -179,15 +179,15 @@ export class M3Snackbar extends LitElement {
       transform: none;
     }
     .error .msg {
-      font-size: 14px;
-      line-height: 20px;
+      font-size: calc(14px * var(--m3-font-scale, 1));
+      line-height: calc(20px * max(1, var(--m3-font-scale, 1)));
       overflow-wrap: anywhere;
     }
     .title {
       display: block;
-      font-size: 17px;
+      font-size: calc(17px * var(--m3-font-scale, 1));
       font-weight: 700;
-      line-height: 22px;
+      line-height: calc(22px * max(1, var(--m3-font-scale, 1)));
       margin-bottom: 2px;
     }
     .badge {

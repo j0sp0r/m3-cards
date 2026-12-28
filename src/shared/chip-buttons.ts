@@ -618,7 +618,7 @@ export const chipButtonsStyles = css`
     gap: 6px;
     background: var(--m3cb-bg);
     color: var(--m3cb-ink);
-    font-size: 13px;
+    font-size: calc(13px * var(--m3-font-scale, 1));
     font-weight: 600;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;

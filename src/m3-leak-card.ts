@@ -696,16 +696,16 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         min-width: 0;
       }
       .banner-title {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3p-text);
       }
       .banner.alarm .banner-title {
-        font-size: 17px;
+        font-size: calc(17px * var(--m3-font-scale, 1));
         color: var(--leak-alarm-fg, var(--leak-alarm));
       }
       .banner-sub {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: 0.7;
         color: var(--m3p-secondary-text);
       }
@@ -721,7 +721,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         padding: 0 12px;
         display: flex;
         align-items: center;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
       }
@@ -745,7 +745,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         display: flex;
         align-items: center;
         gap: 4px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         cursor: pointer;
         background: color-mix(in srgb, var(--leak-stale) 18%, var(--ha-card-background, var(--card-background-color)));
@@ -771,7 +771,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         align-items: center;
         justify-content: center;
         gap: 8px;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         transition: border-radius 0.3s ease, background 0.3s ease;
       }
@@ -807,7 +807,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         gap: var(--lr-row-gap, 6px);
       }
       .lr-name {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3p-text);
         overflow: hidden;
@@ -817,7 +817,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
       /* One line, like the name: in a narrow column "last seen 12 hours ago"
          wrapped word by word and spilled out of the fixed-height row. */
       .lr-sub {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
         overflow: hidden;
@@ -838,7 +838,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         display: inline-flex;
         align-items: center;
         gap: 2px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--m3p-secondary-text);
       }
@@ -852,7 +852,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         color: var(--leak-alarm-fg, var(--leak-alarm));
       }
       .status {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--m3p-secondary-text);
         opacity: 0.7;
@@ -879,7 +879,7 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
         align-items: center;
         justify-content: center;
         gap: 6px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
       }
       .collapse-toggle .chevron {
         transition: transform 0.2s ease;

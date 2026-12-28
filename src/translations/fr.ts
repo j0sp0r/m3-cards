@@ -441,6 +441,8 @@ const fr: Record<TranslationKey, string> = {
   editor_align_icons_helper: "Par défaut, l'espace entre le bord gauche et l'icône diminue légèrement sur les plus petites tuiles. Activez cette option pour que toutes les icônes restent à la même distance du bord gauche, quelle que soit la hauteur de la tuile (par ex. pour un alignement net entre des tuiles empilées de hauteurs différentes). Le centrage vertical n'est pas affecté.",
   editor_vertical: "Disposition verticale (icône en haut)",
   editor_shape_by_state: "Forme selon l'état",
+  editor_font_scale: "Taille du texte",
+  editor_font_scale_helper: "Les icônes et les boutons gardent leur taille, les grands chiffres grandissent deux fois moins. Pour toutes les cartes à la fois, définissez m3-font-scale dans votre thème.",
   editor_icon_shape: "Forme de l'icône",
   editor_icon_shape_default: "Celle de la carte",
   editor_icon_shape_square: "Carré arrondi",

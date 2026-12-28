@@ -739,7 +739,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
         flex-wrap: wrap;
         column-gap: 8px;
         height: 16px;
-        line-height: 16px;
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         overflow: hidden;
         white-space: nowrap;
       }
@@ -760,13 +760,13 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .main-label {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
 
       .main-value {
-        font-size: 36px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1.15;
         /* Number and unit stay on one line; at half width the unit was
@@ -778,7 +778,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .main-unit {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 500;
         opacity: 0.7;
         margin-left: 2px;
@@ -794,7 +794,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
         border-radius: ${SUMMARY_CHIP_RADIUS}px;
         background: var(--ps-accent-bg);
         color: var(--ps-accent-fg, var(--ps-accent));
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
 
@@ -816,7 +816,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
       .split-legend {
         display: flex;
         justify-content: space-between;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text);
       }
 
@@ -880,13 +880,13 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
       }
 
       .metric-value {
-        font-size: 17px;
+        font-size: calc(17px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
 
       .metric-unit {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 500;
         /* No opacity here: at 11px the unit needs 4.5:1, and dimming a colour
            that has just been corrected to exactly that takes it back under. */
@@ -894,7 +894,7 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
 
       .metric-name {
         margin-top: 2px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.55, var(--m3-quiet-min, 0));
         overflow: hidden;
         text-overflow: ellipsis;

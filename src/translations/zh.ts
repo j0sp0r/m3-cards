@@ -448,6 +448,8 @@ const zh: Record<TranslationKey, string> = {
   editor_align_icons_helper: "默认情况下，卡片较小时左边缘与图标之间的间距会略微收窄。启用后，所有图标与左边缘的距离保持一致，不随卡片高度变化（例如让不同高度的堆叠卡片整齐对齐）。垂直居中不受影响。",
   editor_vertical: "垂直布局（图标在上）",
   editor_shape_by_state: "形状随状态变化",
+  editor_font_scale: "文字大小",
+  editor_font_scale_helper: "图标和按钮保持原有大小，大号数字只按一半幅度放大。要一次应用到所有卡片，请在主题中设置 m3-font-scale。",
   editor_icon_shape: "图标形状",
   editor_icon_shape_default: "卡片默认",
   editor_icon_shape_square: "圆角方形",

@@ -89,7 +89,7 @@ export const glassCardStyles = css`
   .missing-entity {
     padding: 16px;
     color: var(--error-color, red);
-    font-size: 14px;
+    font-size: calc(14px * var(--m3-font-scale, 1));
   }
 `;
 

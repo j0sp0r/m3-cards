@@ -1418,8 +1418,8 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       .hint {
         margin: 0;
         padding: 0 4px 4px;
-        font-size: 13px;
-        line-height: 18px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
       }
       @keyframes mower-in {
@@ -1446,7 +1446,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         gap: 4px;
         background: var(--t-mid);
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -1498,8 +1498,8 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .alert-text b {
         display: block;
-        font-size: 18px;
-        line-height: 22px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
+        line-height: calc(22px * max(1, var(--m3-font-scale, 1)));
         font-weight: 700;
         overflow-wrap: anywhere;
         hyphens: auto;
@@ -1507,8 +1507,8 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       .alert-text span {
         display: block;
         margin-top: 4px;
-        font-size: 13px;
-        line-height: 18px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
       }
       .alert-acts {
         grid-column: 1 / -1;
@@ -1521,7 +1521,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: ${MOWER_BUTTON_HEIGHT / 2}px;
         background: var(--heat-ink);
         color: var(--heat);
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 700;
         transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
       }
@@ -1548,8 +1548,8 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
         border-radius: 20px;
         background: var(--warn);
         color: var(--warn-ink);
-        font-size: 13px;
-        line-height: 18px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         --mdc-icon-size: 20px;
       }
@@ -1574,27 +1574,27 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       .say b {
         flex: 1;
         min-width: 0;
-        font-size: 28px;
-        line-height: 32px;
+        font-size: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(32px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.01em;
         overflow-wrap: anywhere;
       }
       .say b.long {
-        font-size: 22px;
-        line-height: 26px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
+        line-height: calc(26px * max(1, var(--m3-font-scale, 1)));
         letter-spacing: 0;
       }
       .say span {
-        font-size: 22px;
-        line-height: 32px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
+        line-height: calc(32px * max(1, var(--m3-font-scale, 1)));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
       .say small {
         margin-left: 6px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 500;
         color: var(--quiet);
       }
@@ -1615,7 +1615,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
         justify-content: center;
         gap: 8px;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         white-space: nowrap;
         background: var(--t-ctl);
@@ -1637,7 +1637,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       .main.big {
         background: var(--fill);
         color: var(--fill-ink);
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         --mdc-icon-size: 24px;
       }
       .bar .main,
@@ -1662,13 +1662,13 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       .bar .main span {
         display: grid;
         text-align: left;
-        line-height: 18px;
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
       }
       .bar small {
         overflow: hidden;
         text-overflow: ellipsis;
-        font-size: 11px;
-        line-height: 13px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(13px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
       }
       .length {
@@ -1687,7 +1687,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding: 0 6px;
         border-radius: 8px;
         background: var(--t-mid);
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -1800,8 +1800,8 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .patch-name {
         padding: 0 2px;
-        font-size: 12px;
-        line-height: 15px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(15px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--quiet);
         display: -webkit-box;
@@ -1865,8 +1865,8 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .who {
         display: block;
-        font-size: 14px;
-        line-height: 18px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--quiet);
         white-space: nowrap;
@@ -1875,20 +1875,20 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .number {
         display: block;
-        font-size: 36px;
-        line-height: 40px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(40px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
       .number.word {
-        font-size: 28px;
+        font-size: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
         letter-spacing: 0;
       }
       .number.long {
-        font-size: 20px;
-        line-height: 24px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
+        line-height: calc(24px * max(1, var(--m3-font-scale, 1)));
         letter-spacing: 0;
         white-space: normal;
       }
@@ -1982,8 +1982,8 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
         min-width: 0;
       }
       .zone-name {
-        font-size: 14px;
-        line-height: 17px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(17px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -1994,8 +1994,8 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .zone-sub {
         display: block;
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
         font-variant-numeric: tabular-nums;
       }
@@ -2033,7 +2033,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
         align-items: center;
       }
       .days > span {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--quiet);
       }
@@ -2053,7 +2053,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
         padding-left: 8px;
         border-radius: 12px;
         background: var(--t-rest);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-style: normal;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
@@ -2093,8 +2093,8 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       .axis {
         position: relative;
         height: 14px;
-        font-size: 11px;
-        line-height: 14px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(14px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
         font-variant-numeric: tabular-nums;
       }
@@ -2136,15 +2136,15 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       .info b {
         display: block;
-        font-size: 14px;
-        line-height: 18px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         overflow-wrap: anywhere;
       }
       .info span {
         display: block;
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
       }
       .info-row button {
@@ -2155,7 +2155,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
         place-items: center;
         border-radius: 8px;
         background: var(--t-ctl);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 20px;
         transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
@@ -2230,7 +2230,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;

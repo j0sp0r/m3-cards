@@ -23,7 +23,7 @@ export const miniTileStyles = css`
      raise were already clipping their own content before it. */
   :host {
     display: grid;
-    min-height: 112px;
+    min-height: calc(112px + 24px * max(0, var(--m3-font-scale, 1) - 1));
   }
 
   ha-card {
@@ -153,7 +153,7 @@ export const miniTileStyles = css`
   }
 
   .name {
-    font-size: 16px;
+    font-size: calc(16px * var(--m3-font-scale, 1));
     font-weight: 700;
     line-height: 1.2;
     overflow: hidden;
@@ -163,7 +163,7 @@ export const miniTileStyles = css`
   }
 
   .status {
-    font-size: 13px;
+    font-size: calc(13px * var(--m3-font-scale, 1));
     opacity: 0.7;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -204,7 +204,7 @@ export const miniTileStyles = css`
   .stepper-btn {
     flex: 1;
     border: none;
-    font-size: 18px;
+    font-size: calc(18px * var(--m3-font-scale, 1));
     font-weight: 500;
     color: var(--primary-text-color);
     background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), var(--ha-card-background, var(--card-background-color)));
@@ -246,7 +246,7 @@ export const miniTileStyles = css`
     border-radius: 8px;
     background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
     text-align: center;
-    font-size: 16px;
+    font-size: calc(16px * var(--m3-font-scale, 1));
     font-weight: 600;
     color: var(--primary-text-color);
     cursor: pointer;
@@ -275,7 +275,7 @@ export const miniTileStyles = css`
     border-radius: 8px;
     background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-low, 4%), var(--ha-card-background, var(--card-background-color)));
     font-family: inherit;
-    font-size: 15px;
+    font-size: calc(15px * var(--m3-font-scale, 1));
     font-weight: 700;
     color: var(--m3-bound-ink, var(--primary-text-color));
     cursor: pointer;
@@ -307,7 +307,7 @@ export const miniTileStyles = css`
     }
 
     .bound {
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
     }
   }
 

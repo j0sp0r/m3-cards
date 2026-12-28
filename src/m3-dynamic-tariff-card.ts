@@ -34,6 +34,7 @@ import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveC
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
 import { snapshotCard, playExpandMorph, type MorphSnapshot } from "./shared/expand-morph";
+import { fontScaleOf } from "./shared/font-scale";
 import { localize, type TranslationKey, localizeCount } from "./localize";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
@@ -426,7 +427,9 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
     // Where the "now" tag stands, if it does: the labels that share the top of
     // the chart make way for it rather than run into it.
     const nowShown = view !== "tomorrow" && m.now >= 0 && m.now < n && (this._sel === undefined || this._sel >= n);
-    const nowIn = (w: PriceWindow) => nowShown && m.now >= w.index && m.now < w.index + w.count;
+    // Larger text reaches into the bars beside its own.
+    const reach = fontScaleOf(this) > 1.1 ? 2 : 0;
+    const nowIn = (w: PriceWindow) => nowShown && m.now >= w.index - reach && m.now < w.index + w.count + reach;
     const band = (w: PriceWindow | undefined, cls: string, label: string) =>
       w
         ? html`<div class="band ${cls}" style=${`left: ${(w.index / n) * 100}%; width: ${(w.count / n) * 100}%;`}>
@@ -795,7 +798,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         min-width: 0;
       }
       .title {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.2;
         color: var(--dt-text, var(--primary-text-color));
@@ -804,7 +807,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         white-space: nowrap;
       }
       .subtitle {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.65, var(--m3-quiet-min, 0));
         color: var(--dt-secondary, var(--secondary-text-color));
         overflow: hidden;
@@ -813,7 +816,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       }
       .hero {
         flex: 0 0 auto;
-        font-size: 36px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         color: var(--dt-hero);
@@ -821,7 +824,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         letter-spacing: -0.02em;
       }
       .hero-sym {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         margin-left: 2px;
       }
       .badge {
@@ -853,12 +856,12 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         min-width: 0;
       }
       .active-name {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--dt-text, var(--primary-text-color));
       }
       .active-sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--dt-secondary, var(--secondary-text-color));
       }
       .save-pill {
@@ -868,7 +871,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         border-radius: 15px;
         display: flex;
         align-items: center;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         background: var(--dt-pill-bg);
         color: var(--dt-pill-fg);
@@ -890,7 +893,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         justify-content: center;
         gap: 6px;
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
@@ -926,7 +929,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         line-height: 1.15;
       }
       .seg-hint {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 400;
       }
       .chart-wrap {
@@ -987,7 +990,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         transform: translateX(-50%);
         padding: 1px 7px;
         border-radius: 8px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 700;
         white-space: nowrap;
         background: var(--dt-text, var(--primary-text-color));
@@ -1010,13 +1013,17 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         border: 1.5px dashed var(--dt-peak-line);
         top: -18px;
       }
+      .chip b {
+        white-space: nowrap;
+      }
+
       .band-label {
         position: absolute;
         top: 2px;
         left: 0;
         right: 0;
         text-align: center;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         white-space: nowrap;
         display: flex;
@@ -1053,7 +1060,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         position: absolute;
         right: 0;
         bottom: 2px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--dt-secondary, var(--secondary-text-color));
         background: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c1c)) 70%, transparent);
         padding: 0 4px;
@@ -1067,7 +1074,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       .ax {
         position: absolute;
         transform: translateX(-50%);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--dt-secondary, var(--secondary-text-color));
         white-space: nowrap;
       }
@@ -1084,7 +1091,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         border-radius: 16px;
         background: var(--m3-inverse-surface, var(--m3-inv, #e6e1e5));
         color: var(--m3-inverse-on-surface, var(--m3-inv-ink, #313033));
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
         pointer-events: none;
         --mdc-icon-size: 15px;
@@ -1103,7 +1110,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         font-weight: 600;
       }
       .tip-price {
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
         font-weight: 700;
         margin: 2px 0;
       }
@@ -1117,7 +1124,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         display: flex;
         flex-wrap: wrap;
         gap: 6px 16px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--dt-secondary, var(--secondary-text-color));
         --mdc-icon-size: 14px;
       }
@@ -1144,11 +1151,13 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       .chip {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        flex-wrap: wrap;
+        gap: 0 6px;
         min-height: 32px;
-        padding: 0 12px;
+        padding: 4px 12px;
+        box-sizing: border-box;
         border-radius: 16px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         --mdc-icon-size: 18px;
       }
       .chip.cheap {
@@ -1162,7 +1171,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
       .empty {
         padding: 24px 0;
         text-align: center;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         color: var(--dt-secondary, var(--secondary-text-color));
       }
 
@@ -1187,7 +1196,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         min-width: 0;
       }
       .c-name {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         line-height: 1.2;
         font-weight: 700;
         color: var(--dt-text, var(--primary-text-color));
@@ -1196,7 +1205,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         text-overflow: ellipsis;
       }
       .c-sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         line-height: 1.2;
         color: var(--dt-secondary, var(--secondary-text-color));
         white-space: nowrap;
@@ -1211,14 +1220,14 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         height: 36px;
         padding: 0 14px;
         border-radius: 18px;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 18px;
       }
       .c-chip.small {
         height: 28px;
         padding: 0 12px;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
       }
       .card-inner.compact.tile {
         min-height: ${unsafeCSS(DYNAMIC_TARIFF_TILE_MIN_HEIGHT_PX)}px;
@@ -1245,13 +1254,13 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         line-height: 1.05;
       }
       .c-num {
-        font-size: 36px;
+        font-size: calc(36px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
       }
       .c-unit {
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
         font-weight: 600;
       }
       .strip {
@@ -1294,7 +1303,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         padding: 6px 18px 6px 6px;
       }
       .c-pill-label {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         color: var(--dt-hero);
@@ -1328,10 +1337,10 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
           white-space: normal;
         }
         .hero {
-          font-size: 26px;
+          font-size: calc(26px * (1 + var(--m3-font-scale, 1)) / 2);
         }
         .hero-sym {
-          font-size: 13px;
+          font-size: calc(13px * var(--m3-font-scale, 1));
         }
         .active {
           gap: 10px;
@@ -1339,7 +1348,7 @@ export class M3DynamicTariffCard extends TemplatedCard(LitElement) implements Lo
         }
         .seg {
           padding: 0 2px;
-          font-size: 12px;
+          font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         }
         .legend {
           gap: 4px 10px;

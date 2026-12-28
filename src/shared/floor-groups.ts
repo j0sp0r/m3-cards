@@ -67,7 +67,7 @@ export function renderFloorGroups<T>(
 export const floorHeadingStyles = css`
   .floor-heading {
     grid-column: 1 / -1;
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
     font-weight: 600;
     letter-spacing: 0.02em;
     color: var(--m3-floor-heading-color, var(--secondary-text-color));

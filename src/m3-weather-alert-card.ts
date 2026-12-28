@@ -713,8 +713,8 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
       }
       .hint {
         padding: 0 4px 4px;
-        font-size: 13px;
-        line-height: 19px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(19px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
       }
       .trouble,
@@ -731,14 +731,14 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
       }
       .trouble b {
         display: block;
-        font-size: 14px;
-        line-height: 20px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(20px * max(1, var(--m3-font-scale, 1)));
         font-weight: 700;
       }
       .trouble span {
         display: block;
-        font-size: 13px;
-        line-height: 18px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
       }
       .calm {
@@ -746,7 +746,7 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
         box-sizing: border-box;
         padding: 0 16px;
         background: var(--t-low);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 22px;
       }
@@ -786,8 +786,8 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
         min-width: 0;
       }
       .who h3 {
-        font-size: 18px;
-        line-height: 22px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
+        line-height: calc(22px * max(1, var(--m3-font-scale, 1)));
         font-weight: 700;
         overflow-wrap: anywhere;
         hyphens: auto;
@@ -796,9 +796,10 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 13px;
-        line-height: 16px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         color: var(--a-soft);
+        text-wrap: balance;
       }
       .who .level {
         margin-top: 4px;
@@ -813,17 +814,17 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
         font-variant-numeric: tabular-nums;
       }
       .when b {
-        font-size: 28px;
-        line-height: 34px;
+        font-size: calc(28px * (1 + var(--m3-font-scale, 1)) / 2);
+        line-height: calc(34px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         letter-spacing: -0.01em;
       }
       .slim .when b {
-        font-size: 24px;
+        font-size: calc(24px * (1 + var(--m3-font-scale, 1)) / 2);
       }
       .when span {
-        font-size: 14px;
-        line-height: 20px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(20px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
       }
       .time {
@@ -867,8 +868,8 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
       .time small {
         display: block;
         margin-top: 4px;
-        font-size: 11px;
-        line-height: 14px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(14px * max(1, var(--m3-font-scale, 1)));
         color: var(--a-soft);
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
@@ -885,8 +886,8 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
       .todo li {
         position: relative;
         padding-left: 16px;
-        font-size: 14px;
-        line-height: 20px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(20px * max(1, var(--m3-font-scale, 1)));
       }
       .todo li::before {
         content: "";
@@ -911,8 +912,8 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
         flex-wrap: wrap;
         gap: 4px 10px;
         margin-top: 8px;
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--a-soft);
       }
@@ -920,8 +921,8 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
         margin-top: 0;
       }
       .wording p {
-        font-size: 14px;
-        line-height: 20px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(20px * max(1, var(--m3-font-scale, 1)));
         white-space: pre-line;
         overflow-wrap: anywhere;
         hyphens: auto;
@@ -948,7 +949,7 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
         border-radius: 8px;
         background: var(--a-btn);
         color: var(--a-btn-ink);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         --mdc-icon-size: 20px;
         transition: ${unsafeCSS(springTransition(["border-radius"], "fast-spatial"))};
@@ -1027,17 +1028,18 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
         display: block;
       }
       .alert-head b {
-        font-size: 15px;
-        line-height: 20px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
+        line-height: calc(20px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         overflow-wrap: anywhere;
         hyphens: auto;
       }
       .alert-head .words span {
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         color: var(--a-soft);
         font-variant-numeric: tabular-nums;
+        text-wrap: balance;
       }
       .chev {
         --mdc-icon-size: 20px;
@@ -1062,8 +1064,8 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
       }
       .group-name {
         padding: 0 4px;
-        font-size: 13px;
-        line-height: 18px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
+        line-height: calc(18px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         color: var(--quiet);
       }
@@ -1072,8 +1074,8 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
       .ticks {
         position: relative;
         height: 18px;
-        font-size: 11px;
-        line-height: 14px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
+        line-height: calc(14px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
         font-variant-numeric: tabular-nums;
       }
@@ -1123,7 +1125,7 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
         border-radius: 12px;
         background: var(--c);
         color: #1c1c1c;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         --mdc-icon-size: 20px;
@@ -1143,8 +1145,8 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
       .outside {
         position: absolute;
         top: 14px;
-        font-size: 14px;
-        line-height: 20px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
+        line-height: calc(20px * max(1, var(--m3-font-scale, 1)));
         font-weight: 600;
         white-space: nowrap;
         color: var(--m3p-text);
@@ -1157,8 +1159,8 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
         justify-content: space-between;
         gap: 4px 8px;
         padding: 0 4px;
-        font-size: 12px;
-        line-height: 16px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
         color: var(--quiet);
       }
       .show-hidden {
@@ -1168,7 +1170,7 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
         border-radius: 16px;
         background: var(--t-mid);
         color: var(--m3p-text);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
       }
       .show-hidden::after {

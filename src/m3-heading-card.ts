@@ -533,7 +533,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     const cfg = this._config!;
     const text = cfg.title ?? this._t("heading_default_title");
     return html`
-      <span class="title" style=${`font-size: ${this._titleSize}px;`} title=${text}>${text}</span>
+      <span class="title" style=${`font-size: calc(${this._titleSize}px * var(--m3-font-scale, 1));`} title=${text}>${text}</span>
     `;
   }
 
@@ -803,7 +803,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
       align-items: center;
       gap: 4px;
       --mdc-icon-size: 14px;
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
@@ -822,7 +822,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
@@ -925,7 +925,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
 
     .rule-label {
       flex-shrink: 0;
-      font-size: var(--m3h-label-size, ${HEADING_TITLE_SIZE}px);
+      font-size: calc(var(--m3h-label-size, ${HEADING_TITLE_SIZE}px) * var(--m3-font-scale, 1));
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 1.2px;

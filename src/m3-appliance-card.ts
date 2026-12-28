@@ -1622,7 +1622,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     }
 
     .reading-value {
-      font-size: ${APPLIANCE_VALUE_SIZE}px;
+      font-size: calc(${APPLIANCE_VALUE_SIZE}px * var(--m3-font-scale, 1));
       font-weight: 700;
       color: var(--m3a-accent);
       font-variant-numeric: tabular-nums;
@@ -1630,13 +1630,13 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     }
 
     .reading-unit {
-      font-size: ${APPLIANCE_CAPTION_SIZE + 2}px;
+      font-size: calc(${APPLIANCE_CAPTION_SIZE + 2}px * var(--m3-font-scale, 1));
       font-weight: 600;
       opacity: 0.8;
     }
 
     .reading-caption {
-      font-size: ${APPLIANCE_CAPTION_SIZE}px;
+      font-size: max(11px, calc(${APPLIANCE_CAPTION_SIZE}px * var(--m3-font-scale, 1)));
       opacity: max(0.5, var(--m3-quiet-min, 0));
       color: var(--m3p-secondary-text);
     }
@@ -1645,12 +1645,12 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     /* Running: the time left is the figure the card is read for, so it is
        large; the end time sits under it, small. */
     .reading.hero .reading-value {
-      font-size: ${APPLIANCE_HERO_SIZE}px;
+      font-size: calc(${APPLIANCE_HERO_SIZE}px * (1 + var(--m3-font-scale, 1)) / 2);
       line-height: 1;
     }
 
     .reading.hero .reading-unit {
-      font-size: ${APPLIANCE_CAPTION_SIZE + 4}px;
+      font-size: calc(${APPLIANCE_CAPTION_SIZE + 4}px * var(--m3-font-scale, 1));
     }
 
     .reading.hero .reading-caption {
@@ -1673,7 +1673,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     }
 
     .block.progress-row .block-value {
-      font-size: 15px;
+      font-size: calc(15px * var(--m3-font-scale, 1));
     }
 
     /* Done: a tinted pill in place of the time — the size and weight of the
@@ -1689,7 +1689,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       padding: 0 10px 0 8px;
       border-radius: ${APPLIANCE_PILL_RADIUS}px;
       line-height: 1;
-      font-size: 12px;
+      font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       font-weight: 600;
       color: var(--m3a-pill-ink);
       background: var(--m3a-pill-bg);
@@ -1720,7 +1720,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       border: none;
       border-radius: ${APPLIANCE_FINISH_RADIUS}px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: calc(15px * var(--m3-font-scale, 1));
       font-weight: 600;
       cursor: pointer;
       transition: border-radius 0.4s ${EASING};
@@ -1771,7 +1771,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       align-items: center;
       gap: 6px;
       min-width: 0;
-      font-size: ${APPLIANCE_LABEL_SIZE}px;
+      font-size: max(11px, calc(${APPLIANCE_LABEL_SIZE}px * var(--m3-font-scale, 1)));
       opacity: max(0.5, var(--m3-quiet-min, 0));
       color: var(--m3p-secondary-text);
       overflow: hidden;
@@ -1791,7 +1791,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
 
     .block-value {
       flex-shrink: 0;
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       font-weight: 600;
       color: var(--m3a-accent);
       font-variant-numeric: tabular-nums;
@@ -2029,7 +2029,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     }
 
     .pill-label {
-      font-size: 11px;
+      font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
       font-weight: 600;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -2038,7 +2038,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     }
 
     .action-btn .pill-label {
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
     }
 
     .dropdown {
@@ -2052,7 +2052,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       justify-content: space-between;
       gap: 8px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: calc(13px * var(--m3-font-scale, 1));
       text-align: left;
       cursor: pointer;
       color: var(--m3p-text, var(--primary-text-color));

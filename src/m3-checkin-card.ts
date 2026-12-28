@@ -856,7 +856,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
         color: var(--m3p-text, var(--primary-text-color));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         font-family: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         transition:
@@ -933,7 +933,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
         border: 2px solid color-mix(in srgb, var(--ci-tone) var(--ci-tint), var(--ha-card-background, var(--card-background-color, #1c1c1c)));
         background: var(--m3-icon-background, var(--m3p-icon-bg));
         color: var(--m3p-icon-color);
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 700;
         letter-spacing: 0.02em;
       }
@@ -950,7 +950,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .people-names {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text, var(--primary-text-color));
         overflow: hidden;
@@ -1039,7 +1039,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .running-value {
-        font-size: ${CHECKIN_RUNNING_SIZE}px;
+        font-size: calc(${CHECKIN_RUNNING_SIZE}px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         font-variant-numeric: tabular-nums;
@@ -1047,7 +1047,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .running-unit {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         font-weight: 600;
         opacity: 0.8;
       }
@@ -1062,7 +1062,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
         border: none;
         border-radius: ${CHECKIN_BUTTON_RADIUS}px;
         font-family: inherit;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         cursor: pointer;
         transition:
@@ -1142,7 +1142,7 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .swipe-label {
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--m3p-text, var(--primary-text-color));
         opacity: calc(0.85 - var(--p) * 1.2);

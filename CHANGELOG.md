@@ -8,6 +8,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Text size.** Every card has a "Text size" slider under Appearance
+  (`font_scale`, 85 to 130 %), and `m3-font-scale` in a theme sets it for the
+  whole dashboard. Icons keep their size, large figures grow half as much, and
+  nothing gets smaller than 11 px.
 - **Heading card: several buttons with a value** (#234). `actions` lists buttons
   that show an entity's state or how many of some entities are on, each with its
   own icon, color and tap. At 0 a button is hidden, unless `show_zero` keeps it.
@@ -24,6 +28,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Inbox card** without `rules` no longer fails inside a popup.
+- **Camera card:** "Watch live" is sized like the rest of the card.
+- **A number stays with its unit:** "55 min" no longer breaks across two lines.
 - **Waves run at the same speed on every display.** They moved a step per frame,
   so a 120 Hz phone showed them twice as fast and a slow tablet at half speed.
 - **Energy cards:** answers from the statistics are dropped after half a minute.

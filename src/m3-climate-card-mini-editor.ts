@@ -23,7 +23,7 @@ import {
   radiusPresetPatch,
   cornerPresetPatch,
   renderRadiusCornerFields,
-  renderDetailModeField,
+  renderDetailModeField, renderFontScaleField,
   type AppearanceState,
   renderHapticsField, renderIconShapeField,
 } from "./shared/appearance-editor";
@@ -324,6 +324,12 @@ export class M3ClimateCardMiniEditor
               @value-changed=${this._valueChanged}
             ></m3-form>
             ${renderDetailModeField({
+              hass: this.hass,
+              language: this._language,
+              config: this._config,
+              onValueChanged: this._valueChanged.bind(this),
+            })}
+            ${renderFontScaleField({
               hass: this.hass,
               language: this._language,
               config: this._config,

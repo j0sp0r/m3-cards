@@ -311,6 +311,8 @@ const nlBe: CustomTranslations = {
   editor_align_icons_helper: "Standaard wordt de ruimte tussen de linkerrand en het icoon iets kleiner bij lagere tegels. Schakel dit in zodat alle iconen op dezelfde afstand van de linkerrand staan, ongeacht de tegelhoogte (bv. voor een nette uitlijning bij gestapelde tegels van verschillende hoogtes). De verticale centrering blijft ongewijzigd.",
   editor_vertical: "Verticale indeling (icoon bovenaan)",
   editor_shape_by_state: "Vorm volgt de status",
+  editor_font_scale: "Tekstgrootte",
+  editor_font_scale_helper: "Pictogrammen en knoppen behouden hun grootte, grote cijfers groeien half zo sterk. Voor alle kaarten tegelijk: m3-font-scale in je thema.",
   editor_icon_shape: "Vorm van het pictogram",
   editor_icon_shape_default: "Standaard van de kaart",
   editor_icon_shape_square: "Afgerond vierkant",

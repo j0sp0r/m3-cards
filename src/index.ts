@@ -1,6 +1,7 @@
 import { installFocusAnchor } from "./shared/focus-anchor";
 import { watchEditReturn } from "./shared/actions";
 import { localizeCardPickerDescriptions } from "./shared/card-picker";
+import { installFontScale } from "./shared/font-scale";
 import { installMotionVars } from "./shared/motion";
 
 // Before any card registers: closing a more-info dialog should not throw the
@@ -10,6 +11,8 @@ installFocusAnchor();
 watchEditReturn();
 // M3's spring tokens as page-wide custom properties (shared/motion.ts).
 installMotionVars();
+// `m3-font-scale` as a number, so a theme with a typo keeps the normal size.
+installFontScale();
 
 export * from "./m3-climate-card";
 export * from "./m3-badge";

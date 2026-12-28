@@ -456,6 +456,8 @@ const de: Record<TranslationKey, string> = {
   editor_align_icons_helper: "Standardmäßig rückt der Abstand vom linken Rand zum Symbol bei kleineren Kacheln etwas näher zusammen. Aktivieren, damit alle Symbole unabhängig von der Kartenhöhe am gleichen Abstand vom linken Rand sitzen (z. B. für saubere Ausrichtung übereinander liegender Karten unterschiedlicher Höhe). Die vertikale Zentrierung bleibt davon unberührt.",
   editor_vertical: "Vertikales Layout (Symbol oben)",
   editor_shape_by_state: "Form folgt dem Zustand",
+  editor_font_scale: "Schriftgröße",
+  editor_font_scale_helper: "Symbole und Knöpfe behalten ihre Größe, große Zahlen wachsen nur halb so stark. Für alle Karten auf einmal: m3-font-scale im Theme.",
   editor_icon_shape: "Form des Symbols",
   editor_icon_shape_default: "Standard der Karte",
   editor_icon_shape_square: "Abgerundetes Quadrat",

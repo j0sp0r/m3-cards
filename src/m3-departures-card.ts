@@ -503,7 +503,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       }
 
       .hero-label {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;
@@ -511,7 +511,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       }
 
       .hero-main {
-        font-size: 23px;
+        font-size: calc(23px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.15;
         color: var(--m3d-accent);
@@ -532,11 +532,15 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       }
 
       .hero-sub {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         opacity: 0.85;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+
+      .go ha-icon {
+        flex: none;
       }
 
       .go {
@@ -546,7 +550,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         margin-top: 6px;
         padding: 2px 10px 2px 6px;
         border-radius: ${RADIUS.chip}px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         background: var(--m3d-go-bg);
         color: var(--m3d-go-ink);
@@ -597,7 +601,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
 
       .arrivals {
         min-width: 0;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
       }
 
       .hero .arrivals {
@@ -645,7 +649,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
         white-space: nowrap;
         overflow: hidden;
@@ -658,7 +662,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       }
 
       .dest {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 600;
         white-space: nowrap;
         overflow: hidden;
@@ -670,7 +674,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         align-items: center;
         gap: 6px;
         margin-top: 2px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         white-space: nowrap;
         overflow: hidden;
@@ -705,13 +709,25 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         row-gap: 0;
       }
 
+      .meta > span:last-child:not(:has(ha-icon)) {
+        flex: 0 1 auto;
+        min-width: 0;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .meta:has(.then) {
+        flex-wrap: wrap;
+        row-gap: 2px;
+      }
+
       .meta .then,
       .meta .delay {
         flex: 0 1 auto;
         min-width: 0;
         display: block;
         white-space: normal;
-        overflow-wrap: anywhere;
       }
 
       .chip {
@@ -719,7 +735,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
         padding: 0 6px;
         border-radius: 8px;
         border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
-        line-height: 16px;
+        line-height: calc(16px * max(1, var(--m3-font-scale, 1)));
       }
 
       .chip.changed {
@@ -736,13 +752,13 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       }
 
       .primary {
-        font-size: 20px;
+        font-size: calc(20px * var(--m3-font-scale, 1));
         font-weight: 700;
         line-height: 1.1;
       }
 
       .secondary {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
@@ -761,7 +777,7 @@ export class M3DeparturesCard extends TemplatedCard(LitElement) implements Lovel
       }
 
       .empty {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         padding: 4px 8px;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }

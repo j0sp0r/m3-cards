@@ -2347,7 +2347,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         display: flex;
         justify-content: space-between;
         gap: 12px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-variant-numeric: tabular-nums;
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
@@ -2385,7 +2385,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         align-items: center;
         gap: 4px;
         background: color-mix(in srgb, currentColor 14%, transparent);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 700;
         --mdc-icon-size: 15px;
       }
@@ -2488,7 +2488,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         min-width: 0;
       }
       .tile-name {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 600;
         line-height: 1.2;
         overflow: hidden;
@@ -2498,7 +2498,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         overflow-wrap: anywhere;
       }
       .tile-status {
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -2663,7 +2663,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         justify-content: center;
         gap: 8px;
         font-family: inherit;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         cursor: pointer;
         --mdc-icon-size: 20px;
@@ -2783,7 +2783,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         background: color-mix(in srgb, var(--m3v-accent) ${unsafeCSS(VACUUM_SECONDARY_TINT)}%, transparent);
         color: var(--m3p-text, var(--primary-text-color));
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         text-align: start;
         cursor: pointer;
@@ -2919,7 +2919,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: ${unsafeCSS(VACUUM_MODE_ROW_RADIUS)}px;
         cursor: pointer;
         font-family: inherit;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--m3p-text, var(--primary-text-color));
         background: color-mix(in srgb, var(--m3p-text, currentColor) 6%, transparent);
         --mdc-icon-size: 20px;
@@ -2987,7 +2987,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
 
       .pick-title {
         margin: 2px 4px 8px;
-        font-size: 17px;
+        font-size: calc(17px * var(--m3-font-scale, 1));
         font-weight: 700;
       }
 
@@ -3001,7 +3001,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: ${unsafeCSS(VACUUM_PICK_OPTION_RADIUS)}px;
         cursor: pointer;
         font-family: inherit;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         text-align: left;
         color: inherit;
         background: color-mix(in srgb, currentColor 6%, transparent);
@@ -3070,7 +3070,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         right: 8px;
         border-radius: ${unsafeCSS(VACUUM_MAP_CHIP_RADIUS)}px;
         padding: 3px 8px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         line-height: 1.4;
         color: var(--m3p-text, var(--primary-text-color));
@@ -3098,7 +3098,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         background: color-mix(in srgb, var(--m3p-text, currentColor) 7%, transparent);
         color: var(--m3p-secondary-text, var(--secondary-text-color));
         font-family: inherit;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         cursor: pointer;
         transition:
@@ -3148,7 +3148,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         --mdc-icon-size: 15px;
         color: var(--m3p-secondary-text, var(--secondary-text-color));

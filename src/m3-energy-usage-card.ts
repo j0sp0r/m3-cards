@@ -658,7 +658,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         transition: opacity 200ms ease;
       }
       .title {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--eu-text, var(--primary-text-color));
       }
@@ -676,7 +676,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         flex: 1;
         overflow: hidden;
         text-align: center;
-        font-size: 17px;
+        font-size: calc(17px * var(--m3-font-scale, 1));
         font-weight: 600;
         color: var(--eu-text, var(--primary-text-color));
       }
@@ -716,7 +716,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         background: transparent;
         color: var(--eu-secondary, var(--secondary-text-color));
         font: inherit;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         cursor: pointer;
         transition: color 250ms ease;
@@ -766,9 +766,10 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         align-items: center;
         justify-content: space-between;
         gap: 8px;
+        flex-wrap: wrap;
       }
       .hero {
-        font-size: 45px;
+        font-size: calc(45px * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         line-height: 1;
         color: var(--eu-text, var(--primary-text-color));
@@ -776,7 +777,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         letter-spacing: -0.02em;
       }
       .hero-unit {
-        font-size: 18px;
+        font-size: calc(18px * var(--m3-font-scale, 1));
         font-weight: 500;
         margin-left: 4px;
         opacity: max(0.6, var(--m3-quiet-min, 0));
@@ -790,9 +791,11 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         border-radius: 17px;
         background: var(--eu-self-bg);
         color: var(--eu-self-fg);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 700;
         --mdc-icon-size: 16px;
+        flex: none;
+        white-space: nowrap;
       }
       /* The y-axis takes the first column and the bars the second; the
          lines run behind the bars, the x labels under them. */
@@ -818,7 +821,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         position: absolute;
         right: 0;
         transform: translateY(50%);
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         line-height: 1;
         white-space: nowrap;
         color: var(--eu-secondary, var(--secondary-text-color));
@@ -828,7 +831,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
          wide as the numbers. */
       .yaxis .unit {
         transform: translateY(-6px);
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: 0.8;
       }
       .grid-lines {
@@ -878,7 +881,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         grid-row: 2;
         display: grid;
         justify-items: center;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--eu-secondary, var(--secondary-text-color));
       }
       .axis span {
@@ -895,7 +898,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         border-radius: 16px;
         background: var(--m3-inverse-surface, var(--m3-inv, #e6e1e5));
         color: var(--m3-inverse-on-surface, var(--m3-inv-ink, #313033));
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
       }
       .tip.left {
@@ -951,14 +954,14 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
       .tname {
         flex: 1;
         min-width: 0;
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         color: var(--eu-text, var(--primary-text-color));
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       .tkwh {
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         color: var(--eu-text, var(--primary-text-color));
         font-variant-numeric: tabular-nums;
@@ -966,14 +969,14 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
       .tcost {
         min-width: 64px;
         text-align: right;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         color: var(--eu-secondary, var(--secondary-text-color));
         font-variant-numeric: tabular-nums;
       }
       .empty {
         padding: 16px;
         text-align: center;
-        font-size: 13px;
+        font-size: calc(13px * var(--m3-font-scale, 1));
         color: var(--eu-secondary, var(--secondary-text-color));
       }
       .no-animations .bar,
@@ -1006,10 +1009,10 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
           width: 34px;
         }
         .card-inner .date-label {
-          font-size: 14px;
+          font-size: calc(14px * var(--m3-font-scale, 1));
         }
         .card-inner .seg-btn {
-          font-size: 11px;
+          font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
           letter-spacing: -0.03em;
           min-width: 0;
           padding: 0;
@@ -1018,12 +1021,12 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
           flex-wrap: wrap;
         }
         .card-inner .hero {
-          font-size: 32px;
+          font-size: calc(32px * (1 + var(--m3-font-scale, 1)) / 2);
         }
         .card-inner .self {
           height: 28px;
           padding: 0 10px;
-          font-size: 12px;
+          font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
           white-space: nowrap;
         }
         .card-inner .trow {
@@ -1033,16 +1036,16 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
         }
         .card-inner .tname {
           flex: 1 1 calc(100% - 24px);
-          font-size: 13px;
+          font-size: calc(13px * var(--m3-font-scale, 1));
         }
         .card-inner .tkwh {
           margin-right: auto;
-          font-size: 13px;
+          font-size: calc(13px * var(--m3-font-scale, 1));
           white-space: nowrap;
         }
         .card-inner .tcost {
           min-width: 0;
-          font-size: 13px;
+          font-size: calc(13px * var(--m3-font-scale, 1));
         }
       }
     `,

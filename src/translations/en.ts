@@ -453,6 +453,8 @@ const en = {
   editor_align_icons_helper: "By default the gap between the left edge and the icon shrinks slightly on smaller tiles. Enable this so all icons sit at the same distance from the left edge regardless of tile height (e.g. for clean alignment between stacked tiles of different heights). Vertical centering is unaffected.",
   editor_vertical: "Vertical layout (icon on top)",
   editor_shape_by_state: "Shape follows the state",
+  editor_font_scale: "Text size",
+  editor_font_scale_helper: "Icons and buttons keep their size, large figures grow half as much. For all cards at once, set m3-font-scale in your theme.",
   editor_icon_shape: "Icon shape",
   editor_icon_shape_default: "Card's own",
   editor_icon_shape_square: "Rounded square",

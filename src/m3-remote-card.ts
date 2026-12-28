@@ -1610,7 +1610,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .np-title {
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1618,7 +1618,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .np-meta {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3rc-secondary-text);
         overflow: hidden;
@@ -1741,7 +1741,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .rocker-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         letter-spacing: 0.08em;
         opacity: max(0.45, var(--m3-quiet-min, 0));
         color: var(--m3rc-secondary-text);
@@ -1859,7 +1859,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: 50%;
         background: var(--m3rc-accent);
         color: var(--m3rc-accent-ink);
-        font-size: 15px;
+        font-size: calc(15px * var(--m3-font-scale, 1));
         font-weight: 700;
         font-family: inherit;
         cursor: pointer;
@@ -1977,7 +1977,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       .dpad-missing {
         flex: 1;
         text-align: center;
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: 0.5;
         color: var(--m3rc-secondary-text);
         padding: 20px 8px;
@@ -2053,7 +2053,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: ${REMOTE_NUMPAD_HEIGHT / 2}px;
         background: rgba(128, 128, 128, 0.16);
         color: var(--m3rc-text);
-        font-size: 19px;
+        font-size: calc(19px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         font-family: inherit;
@@ -2094,7 +2094,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       /* ---- apps ---- */
 
       .apps-label {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         opacity: max(0.5, var(--m3-quiet-min, 0));
         color: var(--m3rc-secondary-text);
         margin-top: 2px;
@@ -2113,7 +2113,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: ${REMOTE_CHIP_RADIUS}px;
         background: rgba(128, 128, 128, 0.16);
         color: var(--m3rc-text);
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-family: inherit;
         cursor: pointer;
@@ -2147,7 +2147,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: ${REMOTE_TILE_RADIUS}px;
         background: rgba(128, 128, 128, 0.16);
         color: var(--m3rc-text);
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         font-weight: 600;
         font-family: inherit;
         cursor: pointer;
@@ -2218,7 +2218,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
       }
 
       .kb-title {
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 700;
       }
 
@@ -2231,7 +2231,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         border: 1px solid rgba(127, 127, 127, 0.45);
         background: transparent;
         color: inherit;
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-family: inherit;
       }
 
@@ -2253,7 +2253,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
         border-radius: 20px;
         background: rgba(128, 128, 128, 0.18);
         color: var(--primary-text-color);
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 600;
         font-family: inherit;
         cursor: pointer;

@@ -11,6 +11,7 @@ import { releaseCardPicker, syncCardPicker } from "./picker-tile";
 import { askLine, renderPlaceholder, type AskFor } from "./card-placeholder";
 import { syncSurface } from "./color-config";
 import { syncIconShape, themeIconShape, type IconShape } from "./icon-shape";
+import { heldFontScale, syncFontScale } from "./font-scale";
 
 // Jinja2 in a card's own config, for every card at once.
 //
@@ -84,6 +85,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
     private _detachHaptics?: () => void;
     private _themeShape?: IconShape;
     private _asking?: AskFor;
+    private _heldScale?: number;
     private _shapeThemes?: unknown;
     // Translations from a user's own resource module may arrive after this card
     // has rendered in English (localize.ts). Nothing about the card changed, so
@@ -166,9 +168,11 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       if (themes !== this._shapeThemes && this.isConnected) {
         this._shapeThemes = themes;
         this._themeShape = themeIconShape(this);
+        this._heldScale = heldFontScale(this);
         syncSurface(this);
       }
       syncIconShape(this, (_config as { icon_shape?: unknown } | undefined)?.icon_shape, this._themeShape);
+      syncFontScale(this, (_config as { font_scale?: unknown } | undefined)?.font_scale, this._heldScale);
       if (this._asking && !_config) {
         // The card's own render has nothing to work with; this one update
         // draws the placeholder in its stead.

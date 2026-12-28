@@ -701,7 +701,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         justify-content: center;
         position: relative;
         overflow: hidden;
-        font-size: var(--counter-digit-size);
+        font-size: calc(var(--counter-digit-size) * (1 + var(--m3-font-scale, 1)) / 2);
         font-weight: 700;
         font-variant-numeric: tabular-nums;
       }
@@ -720,14 +720,14 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         width: 12px;
         background: transparent;
         color: var(--m3p-text);
-        font-size: calc(var(--counter-digit-size) * 0.8);
+        font-size: calc(calc(var(--counter-digit-size) * 0.8) * (1 + var(--m3-font-scale, 1)) / 2);
       }
 
       .cell.sep {
         width: 10px;
         flex-shrink: 0;
         text-align: center;
-        font-size: 22px;
+        font-size: calc(22px * var(--m3-font-scale, 1));
         opacity: 0.5;
         align-self: flex-end;
         padding-bottom: 8px;
@@ -775,7 +775,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
       .counter-unit {
         margin-left: 8px;
         align-self: center;
-        font-size: 14px;
+        font-size: calc(14px * var(--m3-font-scale, 1));
         font-weight: 500;
         opacity: max(0.55, var(--m3-quiet-min, 0));
         color: var(--m3p-text);
@@ -783,7 +783,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
 
       .ticker {
         text-align: center;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text);
       }
@@ -840,7 +840,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         border: none;
         outline: none;
         border-radius: ${COUNTER_ADJUST_RADIUS}px;
-        font-size: 16px;
+        font-size: calc(16px * var(--m3-font-scale, 1));
         font-weight: 700;
         font-family: inherit;
         font-variant-numeric: tabular-nums;
@@ -855,7 +855,7 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
         display: flex;
         align-items: center;
         border-radius: ${COUNTER_ADJUST_RADIUS}px;
-        font-size: 12px;
+        font-size: max(11px, calc(12px * var(--m3-font-scale, 1)));
         font-weight: 600;
         cursor: pointer;
         color: var(--primary-text-color);
@@ -868,14 +868,14 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
       }
 
       .adjust-caution {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         line-height: 1.35;
         opacity: max(0.6, var(--m3-quiet-min, 0));
         color: var(--m3p-secondary-text, var(--secondary-text-color));
       }
 
       .adjust-error {
-        font-size: 11px;
+        font-size: max(11px, calc(11px * var(--m3-font-scale, 1)));
         color: var(--error-color, #e57368);
       }
 
