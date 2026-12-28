@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HassEntity, HomeAssistant } from "../types";
-import { automationById, guardAutomation, guardId, planAutomationOf, runData, runScript, sameBody, toDuration, usableZones, type IrrigationPlan } from "./irrigation-automation";
+import { automationById, guardAutomation, guardId, planAutomationOf, planMinutes, runData, runScript, sameBody, toDuration, usableZones, type IrrigationPlan } from "./irrigation-automation";
 
 const words = { alias: "A", description: "B" };
 const plan = (more: Partial<IrrigationPlan> = {}): IrrigationPlan => ({
@@ -75,6 +75,20 @@ describe("the plan", () => {
     expect(c).toHaveLength(4);
     expect(c[1].value_template).toContain("input_datetime.p");
     expect(c[3].value_template).toContain("< 3");
+  });
+  it("multiplies by a factor, and by nothing it cannot read", () => {
+    const by = (state: string, unit?: string) =>
+      planMinutes({ "sensor.f": { entity_id: "sensor.f", state, attributes: { unit_of_measurement: unit } } as unknown as HassEntity }, { entity: "valve.a", minutes: 20, factor_entity: "sensor.f" }, 45);
+    expect([by("0.5"), by("1.52"), by("0"), by("-1"), by("9"), by("80", "%")]).toEqual([10, 30, 0, 0, 45, 16]);
+    expect([by("unavailable"), by(""), by("nan")]).toEqual([20, 20, 20]);
+  });
+  it("asks for the factor when it begins, and stays as it was without one", () => {
+    const zones = (p: IrrigationPlan) => (planAutomationOf(p, words) as { actions: { data: { zones: unknown } }[] }).actions[0].data.zones;
+    expect(Array.isArray(zones(plan()))).toBe(true);
+    const got = zones(plan({ zones: [{ ...plan().zones[0], factor_entity: "sensor.f" }, plan().zones[1]] }));
+    expect(got).toContain('"factor":"sensor.f"');
+    expect(got).toContain('"timer":"timer.b","minutes":10,"factor":""');
+    expect(Array.isArray(zones(plan({ zones: [{ ...plan().zones[0], factor_entity: "sensor.x') }}{{ 1" }] })))).toBe(true);
   });
   it("lets no template in through an entity", () => {
     expect(planAutomationOf(plan({ rain_entity: "sensor.x') }}{{ 1" }), words).conditions).toEqual([]);

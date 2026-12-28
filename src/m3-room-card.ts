@@ -16,6 +16,7 @@ import type {
   LovelaceCardEditor,
   LovelaceGridOptions,
   M3RoomCardConfig,
+  RoomChipActions,
   RoomExtraSensorConfig,
   RoomCategoryConfig,
   RoomFoldedSensor,
@@ -81,6 +82,7 @@ import { ScrollReveal } from "./shared/scroll-reveal";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { handleAction, isActionable } from "./shared/actions";
+import { TapHold, fireHaptic } from "./shared/tap-hold";
 import {
   buildCssVars,
   fillColor,
@@ -135,6 +137,8 @@ interface Category {
   /** Entities that actually answer; the rest are unavailable. */
   live: string[];
   activeCount: number;
+  /** How many of them the header counts: `cover_active` may leave out what stands still. */
+  counted: number;
   active: boolean;
   badge: string;
   override?: RoomCategoryConfig;
@@ -172,6 +176,8 @@ interface Chip {
    * A summed power chip has no single entity and a window chip over several
    * sensors has no single answer, so both leave this unset and stay inert. */
   entity?: string;
+  /** Its own tap and hold, instead of opening the entity (#237). */
+  actions?: RoomChipActions;
 }
 
 /** The inline picker takes the focus on opening, so Escape and Tab reach it. */
@@ -369,6 +375,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     window.clearTimeout(this._holdTimer);
+    for (const { press } of this._chipPresses.values()) press.destroy();
     window.clearTimeout(this._sheetCloseTimer);
     window.clearTimeout(this._foldTimer);
     this._reveal.cancel();
@@ -575,11 +582,11 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
   }
 
   /** The names of what is on, shortest first in spirit: for the line under the room's name. */
-  private _activeNames(categories: { name: string; activeCount: number }[]): string[] {
+  private _activeNames(categories: { name: string; counted: number }[]): string[] {
     if (!this.hass) return [];
-    if (!this._manual) return categories.filter((c) => c.activeCount > 0).map((c) => c.name);
+    if (!this._manual) return categories.filter((c) => c.counted > 0).map((c) => c.name);
     return this._manualEntities()
-      .filter((id) => this._isActive(id.split(".", 1)[0], this.hass!.states[id]))
+      .filter((id) => this._counts(id))
       .map((id) => {
         // The name the dashboard gave it on its own card — "Kaffeemaschine" —
         // before the registry's "Steckdose 24 - Kaffeemaschine".
@@ -608,9 +615,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
   private _manualActiveCount(): number {
     if (!this.hass) return 0;
-    return this._manualEntities().filter((id) =>
-      this._isActive(id.split(".", 1)[0], this.hass!.states[id]),
-    ).length;
+    return this._manualEntities().filter((id) => this._counts(id)).length;
   }
 
   private _defFor(domain: string): RoomCategoryDef {
@@ -680,6 +685,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         entities,
         live,
         activeCount,
+        counted: own ? activeCount : live.filter((id) => this._counts(id)).length,
         active,
         badge:
           override?.badge === "none"
@@ -766,6 +772,13 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     return entities.every(
       (id) => this.hass?.states[id]?.attributes?.device_class === deviceClass,
     );
+  }
+
+  /** Whether it is one of the "2 devices active". The tile keeps its color either way. */
+  private _counts(id: string): boolean {
+    const st = this.hass?.states[id];
+    if (this._config?.cover_active === "moving" && domainOf(id) === "cover") return st?.state === "opening" || st?.state === "closing";
+    return this._isActive(domainOf(id), st);
   }
 
   private _isActive(domain: string, stateObj?: HassEntity): boolean {
@@ -924,6 +937,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     return {
       ...chip,
       extra: true,
+      actions: sensor,
       icon: rule?.icon ?? sensor.icon ?? "",
       text: rule?.label ?? (numeric === undefined ? chipStateText(this.hass, this._language, st, st.state) : chip.text),
       color: color ? resolveThemeColor(color) : undefined,
@@ -953,9 +967,10 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
 
     const heating = this._heaters().some((id) => heatingOn(this.hass?.states[id]));
     const tempChip = this._chipFor(temperature, "mdi:thermometer", heating ? DEFAULT_HEATING_COLOR : undefined);
+    if (tempChip) tempChip.actions = cfg.sensor_actions?.temperature;
     if (tempChip) chips.push(heating ? { ...tempChip, label: `${tempChip.text}, ${this._t("room_heating")}` } : tempChip);
     const humChip = this._chipFor(humidity, "mdi:water-percent");
-    if (humChip) chips.push(humChip);
+    if (humChip) chips.push({ ...humChip, actions: cfg.sensor_actions?.humidity });
 
     const threshold = cfg.power_threshold ?? ROOM_POWER_THRESHOLD;
     if (powerList.length) {
@@ -980,6 +995,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
             maximumFractionDigits: sum >= 100 ? 0 : 1,
           })} W`,
           color: "#f0a24a",
+          actions: cfg.sensor_actions?.power,
         });
       }
     } else if (power) {
@@ -988,7 +1004,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       // costs a row on every card that has a plug in it.
       if (Number.isFinite(watts) && watts > threshold) {
         const chip = this._chipFor(power, "mdi:flash", "#f0a24a");
-        if (chip) chips.push(chip);
+        if (chip) chips.push({ ...chip, actions: cfg.sensor_actions?.power });
       }
     }
 
@@ -1446,6 +1462,34 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     </div>`;
   }
 
+  private readonly _chipPresses = new Map<string, { chip: Chip; press: TapHold }>();
+
+  /** One for each chip, kept between renders: a reading that changes must not end a hold. */
+  private _chipPress(chip: Chip): TapHold {
+    const key = `${chip.key}|${chip.extra ? "extra" : ""}`;
+    let kept = this._chipPresses.get(key);
+    if (!kept) {
+      const own = { chip } as { chip: Chip; press: TapHold };
+      own.press = new TapHold({
+        onTap: () => this._chipAction(own.chip, "tap_action"),
+        onHold: () => {
+          fireHaptic(this, "medium");
+          this._chipAction(own.chip, "hold_action");
+        },
+        hasHold: () => !!own.chip.actions?.hold_action && isActionable(own.chip.actions.hold_action),
+      });
+      this._chipPresses.set(key, (kept = own));
+    }
+    kept.chip = chip;
+    return kept.press;
+  }
+
+  private _chipAction(chip: Chip, which: "tap_action" | "hold_action"): void {
+    const action = chip.actions?.[which];
+    if (action) handleAction(this, this.hass, action, action.action === "more-info" ? (action.entity ?? chip.entity) : chip.entity);
+    else if (which === "tap_action") this._moreInfo(chip.entity);
+  }
+
   private _renderChips(chips: Chip[]): TemplateResult | typeof nothing {
     if (chips.length === 0) return nothing;
     return html`
@@ -1460,13 +1504,18 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
           // A chip states a reading; the question it provokes is "since when".
           // Where exactly one entity is behind it, tapping opens that entity's
           // own dialog, which is where Home Assistant keeps the graph.
-          if (!chip.entity) return html`<div class="chip" style=${style}>${body}</div>`;
+          const { tap_action: tap, hold_action: hold } = chip.actions ?? {};
+          const canTap = tap ? isActionable(tap) : !!chip.entity;
+          const canHold = !!hold && isActionable(hold);
+          if (!canTap && !canHold) return html`<div class="chip" style=${style}>${body}</div>`;
           const open = (event: Event) => {
             // The chips sit inside the card body; nothing above them should
             // also react to a tap meant for one chip.
             event.stopPropagation();
-            this._moreInfo(chip.entity);
+            if (event.type === "click") press.click();
+            else this._chipAction(chip, "tap_action");
           };
+          const press = this._chipPress(chip);
           return html`
             <div
               class="chip tappable"
@@ -1475,6 +1524,12 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
               tabindex="0"
               aria-label=${chip.label ?? chip.text}
               title=${chip.label ?? nothing}
+              @pointerdown=${press.down}
+              @pointermove=${press.move}
+              @pointerup=${press.up}
+              @pointercancel=${press.up}
+              @pointerleave=${press.up}
+              @contextmenu=${(e: Event) => canHold && e.preventDefault()}
               @click=${open}
               @keydown=${activateOnKey(open)}
             >
@@ -1575,7 +1630,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     const manual = this._manual;
     const activeDevices = manual
       ? this._manualActiveCount()
-      : categories.reduce((sum, c) => sum + c.activeCount, 0);
+      : categories.reduce((sum, c) => sum + c.counted, 0);
 
     const countText =
       activeDevices === 0

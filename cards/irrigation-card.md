@@ -61,7 +61,9 @@ A time changed here counts for this run; the editor sets the usual one. While
 water runs you can give the zone five more minutes, go on to the next one, or
 choose further zones to follow. "Stop" ends the whole run.
 
-With `parallel: true` the chosen zones run at the same time.
+The zones run one after the other, each for its own time. That goes for a run you
+start on the card and for the plan alike. With `parallel: true` they all run at the
+same time, in both cases.
 
 ### Three layouts
 
@@ -90,6 +92,46 @@ counts, not how long the schedule lasts. A run is left out while the rain pause
 or the winter break is on, while `rain_sensor` reports rain, or from `rain_skip`
 of rain on. The umbrella starts a rain pause for some days. These helpers are
 made under Settings → Devices & services → Helpers.
+
+**An example:** the garden should be watered on Monday, Wednesday and Friday at six.
+
+1. Create a helper of the type **Schedule**, called "Garden", and draw a block on
+   those three days that begins at 6:00. How long the block is does not matter.
+2. Choose it as `plan_entity` in the card's editor and press "Set up the time limit"
+   there, which also creates the automation for the plan.
+3. At 6:00 the first zone opens. With 20 minutes for the lawn and 15 for the hedge,
+   the lawn runs until 6:20 and the hedge from then until 6:35.
+
+For the same time every day, an `input_datetime` with only a time is enough.
+
+### Time by soil moisture or weather
+
+`factor_entity` on a zone names a sensor or number helper, and the plan multiplies the
+zone's time by it when it begins: `0.5` waters half as long, `1.5` half as long again,
+and `0` leaves the zone out. What goes into the factor is up to you, for example a
+template sensor:
+
+```yaml
+template:
+  - sensor:
+      - name: Lawn watering factor
+        state: >
+          {% set soil = states('sensor.lawn_moisture') | float(30) %}
+          {{ 0 if soil > 45 else 1.3 if soil < 20 else 1 }}
+```
+
+```yaml
+zones:
+  - entity: valve.lawn
+    timer: timer.irrigation_lawn
+    minutes: 20
+    factor_entity: sensor.lawn_watering_factor
+```
+
+A factor in `%` counts as such, so 80 % is 0.8. Times are rounded to whole minutes and
+never exceed `max_minutes`. If the factor has no number, the zone runs for its usual
+time. The card suggests the adjusted time for a run by hand too; a zone at 0 can still
+be started there. After adding a factor, apply the change in the editor.
 
 ### Warnings
 
@@ -140,6 +182,7 @@ Each zone:
 | `timer` | string | – | The timer helper; entered by "Set up the time limit" |
 | `name` / `icon` | string | from the entity | |
 | `minutes` | number | `10` | Its usual time |
+| `factor_entity` | string | – | A `sensor`, `input_number` or `number` the plan multiplies the time by; `0` leaves the zone out |
 | `moisture_entity` | string | – | Soil moisture |
 | `battery_entity` | string | – | Shown when it is low |
 | `device_limit_entity` | string | – | The valve's own time limit, a `number` |

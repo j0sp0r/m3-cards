@@ -16,6 +16,16 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   does: once when the card comes on screen, or again and again with pauses
   (`long_names: once` or `slide`, "Long names" in the editor, `m3-long-names` in
   a theme). Cut off with "…" stays the default.
+- **Irrigation card: a factor for each zone** (#238). `factor_entity` names a sensor
+  or number the plan multiplies the time by, for example by soil moisture; `0`
+  leaves the zone out. The docs now say that zones run one after the other, with an
+  example of a schedule (#239).
+- **Room card: actions for the sensor chips** (#237). `sensor_actions` sets tap and
+  hold for temperature, humidity and power, `extra_sensors` takes them per entry.
+- **Room card: `cover_active: moving`** (#236) counts a cover as active only while it
+  moves, not all day because it is open.
+- **Weather alert card: Switzerland** (#235). Finds the MeteoSwiss warnings of Swiss
+  Meteo and the Alertswiss alerts of Swiss Public Alerts by itself.
 - **Heading card: several buttons with a value** (#234). `actions` lists buttons
   that show an entity's state or how many of some entities are on, each with its
   own icon, color and tap. At 0 a button is hidden, unless `show_zero` keeps it.

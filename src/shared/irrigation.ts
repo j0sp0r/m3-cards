@@ -2,7 +2,7 @@
 // and its guard (shared/irrigation-automation.ts), and the run as a whole.
 
 import type { HassEntity } from "../types";
-import { automationById, guardId, maxMinutes, minutesOf, usableZones, type IrrigationPlan, type IrrigationZone } from "./irrigation-automation";
+import { automationById, guardId, maxMinutes, minutesOf, planMinutes, usableZones, type IrrigationPlan, type IrrigationZone } from "./irrigation-automation";
 import { DAY_S, parseClock, scheduleNow, zonedNow, type ScheduleWeek } from "./schedule";
 
 type States = Record<string, HassEntity>;
@@ -69,7 +69,8 @@ export function zoneViews(states: States, plan: IrrigationPlan, now: number, gua
       phase: gone ? "gone" : "closed",
       queue: 0,
       since: timer?.state === "paused" ? changed || 1 : 0,
-      minutes: minutesOf(zone, max),
+      // Left out of the plan, it can still be watered by hand.
+      minutes: planMinutes(states, zone, max) || minutesOf(zone, max),
       guarded,
       lost: false,
       late: false,

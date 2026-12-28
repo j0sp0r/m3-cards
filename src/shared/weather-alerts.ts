@@ -221,6 +221,71 @@ export function readMeteoAlarm(st: HassEntity | undefined, entity: string): Aler
   return feed;
 }
 
+// ---- Switzerland (#235) --------------------------------------------------------------
+
+const COLORS = ["yellow", "orange", "red"];
+const SEVERITIES = ["minor", "moderate", "severe"];
+const step = (names: string[], v: unknown): AlertLevel => (Math.max(0, names.indexOf(String(v ?? "").toLowerCase())) + 1) as AlertLevel;
+const places = (v: unknown): string | undefined => (Array.isArray(v) ? text(v.filter((x) => text(x)).join(", ")) : text(v));
+const rows = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter((x): x is Raw => !!x && typeof x === "object") : []);
+
+/** MeteoSwiss, by the "Swiss Meteo" integration: what is in force and what is announced. */
+export function readSwissMeteo(st: HassEntity | undefined, entity: string): AlertFeed {
+  const feed: AlertFeed = { source: "MeteoSwiss", entity, state: "ok", alerts: [] };
+  if (!st || DEAD.has(st.state) || !Array.isArray(st.attributes?.warnings)) return { ...feed, state: "lost" };
+  feed.alerts = rows(st.attributes.warnings).map((w) => {
+    const [event, headline] = [text(w.event), text(w.headline)];
+    return {
+      key: "",
+      source: feed.source,
+      entity,
+      of: 3,
+      level: step(COLORS, w.level),
+      kind: alertKind(text(w.type)?.replace(/_/g, " "), event, headline),
+      event,
+      headline,
+      text: text(w.description),
+      advice: text(w.instruction),
+      start: time(w.onset),
+      end: time(w.expires),
+      area: places(w.areas),
+      url: link(w.web),
+      ...(event || headline ? {} : { unreadable: true }),
+    };
+  });
+  return feed;
+}
+
+/** Alertswiss, by the "Swiss Public Alerts" integration: not only weather, and without an end. */
+export function readAlertswiss(st: HassEntity | undefined, entity: string): AlertFeed {
+  const feed: AlertFeed = { source: "Alertswiss", entity, state: "ok", alerts: [] };
+  if (!st || DEAD.has(st.state)) return { ...feed, state: "lost" };
+  // Without an alert there is no list.
+  const list = rows(st.attributes?.alerts);
+  if (st.state === "on" && !list.length) list.push({});
+  feed.alerts = list.map((w) => {
+    const [event, title] = [text(w.event), text(w.title)];
+    return {
+      key: "",
+      source: feed.source,
+      entity,
+      of: 3,
+      level: step(SEVERITIES, w.severity),
+      kind: alertKind(event, title),
+      event: event ?? title,
+      headline: title,
+      text: text(w.description),
+      advice: Array.isArray(w.instructions) ? text(w.instructions.filter((x) => text(x)).join("\n")) : text(w.instructions),
+      start: time(w.published),
+      sent: time(w.published),
+      area: places(w.areas),
+      url: link(w.link),
+      ...(event || title ? {} : { unreadable: true }),
+    };
+  });
+  return feed;
+}
+
 // ---- Anything else, through a template sensor ------------------------------------------
 
 /** An entity whose `alerts` attribute is a list in the card's own form. */
@@ -262,12 +327,15 @@ export function readList(st: HassEntity | undefined, entity: string): AlertFeed 
 const platformOf = (hass: HomeAssistant, id: string): string | undefined => (hass.entities?.[id] as { platform?: string } | undefined)?.platform;
 const deviceOf = (hass: HomeAssistant, id: string): string | undefined => (hass.entities?.[id] as { device_id?: string } | undefined)?.device_id;
 const SUPPORTED = new Set(["dwd_weather_warnings", "meteoalarm"]);
+/** These two have many entities; only the one with this translation key lists the warnings. */
+const ONE_OF_MANY: Record<string, string> = { swiss_meteo: "warning_level", swiss_public_alerts: "home_affected" };
 
 /** The sensors of supported integrations. Never by name: those are translated and renamed. */
 export function findAlertEntities(hass: HomeAssistant): string[] {
   return Object.keys(hass.entities ?? {}).filter((id) => {
-    const e = hass.entities![id] as { platform?: string; hidden?: boolean };
-    return !!e?.platform && SUPPORTED.has(e.platform) && !e.hidden;
+    const e = hass.entities![id] as { platform?: string; hidden?: boolean; translation_key?: string };
+    if (!e?.platform || e.hidden) return false;
+    return SUPPORTED.has(e.platform) || (!!e.translation_key && ONE_OF_MANY[e.platform] === e.translation_key);
   });
 }
 
@@ -300,6 +368,8 @@ function readFeed(hass: HomeAssistant, g: { platform?: string; ids: string[] }):
   // Without the registry the attributes tell.
   if (g.platform === "dwd_weather_warnings" || (st && "warning_count" in (st.attributes ?? {}))) return readDwd(states, g.ids[0]);
   if (g.platform === "meteoalarm" || (st && "awareness_level" in (st.attributes ?? {}))) return readMeteoAlarm(st, g.ids[0]);
+  if (g.platform === "swiss_meteo" || (st && !g.platform && Array.isArray(st.attributes?.warnings))) return readSwissMeteo(st, g.ids[0]);
+  if (g.platform === "swiss_public_alerts" || (st && !g.platform && "alert_count" in (st.attributes ?? {}))) return readAlertswiss(st, g.ids[0]);
   return readList(st, g.ids[0]);
 }
 
@@ -380,7 +450,10 @@ export function readAlerts(hass: HomeAssistant, setup: AlertSetup, now: number, 
     return f.state === "ok" && f.checked !== undefined && now - f.checked > stale ? { ...f, state: "stale" as const } : f;
   });
   const live = feeds.flatMap((f) => f.alerts).filter((w) => w.end === undefined || w.end > now);
-  const all = joinSources(joinRows(live));
+  // One warning for two places, home and where a person is, is still one.
+  const same = (w: WeatherAlert): string => JSON.stringify([w.source, w.area, w.kind, w.event, w.level, w.start, w.end, w.text]);
+  const once = live.filter((w, i) => w.unreadable || live.findIndex((x) => same(x) === same(w)) === i);
+  const all = joinSources(joinRows(once));
   const wanted = all.filter((w) => w.level >= (setup.min_level ?? 1) && !setup.kinds_exclude?.includes(w.kind));
   const seen = new Map<string, number>();
   for (const w of [...wanted].sort((a, b) => (a.start ?? 0) - (b.start ?? 0))) {

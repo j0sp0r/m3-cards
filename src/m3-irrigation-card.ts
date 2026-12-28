@@ -53,7 +53,7 @@ import {
   type RunView,
   type ZoneView,
 } from "./shared/irrigation";
-import { RUN_SCRIPT, ZONE_DOMAINS, domainOf, guardId, maxMinutes, planId, rainSkip, runData, toDuration, usableZones } from "./shared/irrigation-automation";
+import { RUN_SCRIPT, ZONE_DOMAINS, domainOf, guardId, maxMinutes, planId, planMinutes, rainSkip, runData, toDuration, usableZones } from "./shared/irrigation-automation";
 import { loadEditor } from "./shared/load-editor";
 import { springTransition } from "./shared/motion";
 import { parseWeek, type ScheduleWeek } from "./shared/schedule";
@@ -169,7 +169,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
     if (changed.has("hass")) this._findGuards();
     const zones = usableZones(c.zones);
     return hassChangeMatters(changed, this.hass, [
-      ...zones.flatMap((z) => [z.entity, z.timer, z.moisture_entity, z.battery_entity, this._guards.get(z.entity)]),
+      ...zones.flatMap((z) => [z.entity, z.timer, z.moisture_entity, z.battery_entity, z.factor_entity, this._guards.get(z.entity)]),
       this._guards.get("plan"),
       c.plan_entity,
       c.pause_entity,
@@ -1190,6 +1190,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
     if (!next && !pause && !c.pause_entity) return nothing;
     const skipped = next && this._skips(look);
     const ready = views.filter((v) => v.phase !== "gone" && v.guarded);
+    const due = ready.filter((v) => this._own(v) > 0);
     const state = this._planState;
     let [icon, title, text] = ["mdi:calendar-clock", next ? capital(this._when(next, now)) : this._t("irrigation_no_next"), ""];
     if (pause) {
@@ -1203,7 +1204,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
     } else if (next)
       text = foldLine(
         this._t("irrigation_next"),
-        state === "off" ? this._t("schedule_auto_off") : state === "missing" ? this._t("schedule_auto_missing") : `${ready.length === 1 ? this._t("irrigation_one_zone") : this._t("irrigation_zones", { n: String(ready.length) })}, ${this._mins(ready.reduce((s, v) => (c.parallel ? Math.max(s, this._own(v)) : s + this._own(v)), 0))}`,
+        state === "off" ? this._t("schedule_auto_off") : state === "missing" ? this._t("schedule_auto_missing") : ready.length && !due.length ? this._t("irrigation_none_due") : `${due.length === 1 ? this._t("irrigation_one_zone") : this._t("irrigation_zones", { n: String(due.length) })}, ${this._mins(due.reduce((s, v) => (c.parallel ? Math.max(s, this._own(v)) : s + this._own(v)), 0))}`,
       );
     return html`<div class="strip ${pause ? "on" : ""}" data-k="plan">
       <div class="strip-info">
@@ -1220,7 +1221,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
 
   /** What the plan gives a zone, whatever is chosen or running now. */
   private _own(v: ZoneView): number {
-    return Math.min(maxMinutes(this._config!), Math.max(1, Math.round(Number(v.zone.minutes)) || 10));
+    return planMinutes(this.hass?.states, v.zone, maxMinutes(this._config!));
   }
 
   private _renderChips(): TemplateResult | typeof nothing {

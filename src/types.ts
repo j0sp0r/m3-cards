@@ -279,6 +279,8 @@ export interface HaActionConfig {
   data?: Record<string, unknown>;
   target?: Record<string, unknown>;
   navigation_path?: string;
+  /** For `more-info`: another entity than the one tapped. */
+  entity?: string;
   url_path?: string;
   new_tab?: boolean;
   /**
@@ -3846,6 +3848,14 @@ export interface RoomExtraSensorConfig {
   color?: string;
   /** Icon, colour and text by state, first match wins. */
   states?: StatusRule[];
+  /** Unset, a tap opens the entity. */
+  tap_action?: HaActionConfig;
+  hold_action?: HaActionConfig;
+}
+
+export interface RoomChipActions {
+  tap_action?: HaActionConfig;
+  hold_action?: HaActionConfig;
 }
 
 export interface M3RoomCardConfig extends DetailModeConfig {
@@ -3929,6 +3939,10 @@ export interface M3RoomCardConfig extends DetailModeConfig {
   /** Watts below which the power chip is not worth the space. */
   power_threshold?: number;
   extra_sensors?: Array<string | RoomExtraSensorConfig>;
+  /** What tapping and holding the card's own chips does (#237). Unset, a tap opens the sensor. */
+  sensor_actions?: { temperature?: RoomChipActions; humidity?: RoomChipActions; power?: RoomChipActions };
+  /** Whether an open cover counts as an active device, or only one that moves (#236). @default open */
+  cover_active?: "open" | "moving";
   /** Chip for open windows and doors in the area. */
   show_windows?: boolean;
   /** Leave unset to discover them from the area. */

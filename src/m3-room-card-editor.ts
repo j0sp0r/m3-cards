@@ -6,6 +6,7 @@ import type {
   M3RoomCardConfig,
   RoomCategoryConfig,
   VehicleCondition,
+  RoomChipActions,
   RoomExtraSensorConfig,
 } from "./types";
 import {
@@ -468,6 +469,44 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
     `;
   }
 
+  /** What tapping and holding each chip does (#237): the room's own three, then `extra_sensors`. */
+  private _renderChipActions(cfg: M3RoomCardConfig) {
+    const list = (cfg.extra_sensors ?? []).map((s) => (typeof s === "string" ? { entity: s } : s)).filter((s) => !!s?.entity);
+    const form = (title: string, now: RoomChipActions | undefined, set: (next: RoomChipActions) => void) => html`
+      <div class="hint">${title}</div>
+      <m3-form
+        .hass=${this.hass}
+        .data=${{ tap_action: now?.tap_action, hold_action: now?.hold_action }}
+        .schema=${[
+          { name: "tap_action", selector: { ui_action: {} } },
+          { name: "hold_action", selector: { ui_action: {} } },
+        ]}
+        .computeLabel=${(x: SchemaEntry) => this._t(x.name === "tap_action" ? "editor_tap_action" : "editor_hold_action")}
+        @value-changed=${(ev: CustomEvent) => {
+          ev.stopPropagation();
+          const { tap_action, hold_action } = ev.detail.value as RoomChipActions;
+          set({ ...(tap_action ? { tap_action } : {}), ...(hold_action ? { hold_action } : {}) });
+        }}
+      ></m3-form>
+    `;
+    return html`
+      ${(["temperature", "humidity", "power"] as const).map((kind) =>
+        form(this._t(({ temperature: "editor_temperature_sensor", humidity: "editor_humidity_sensor", power: "editor_power_sensor" } as const)[kind]), cfg.sensor_actions?.[kind], (chosen) => {
+          const { [kind]: _was, ...others } = cfg.sensor_actions ?? {};
+          const { sensor_actions: _all, ...rest } = cfg;
+          const all = Object.keys(chosen).length ? { ...others, [kind]: chosen } : others;
+          this._emit((Object.keys(all).length ? { ...rest, sensor_actions: all } : rest) as M3RoomCardConfig);
+        }),
+      )}
+      ${list.map((s, index) =>
+        form((this.hass?.states[s.entity]?.attributes.friendly_name as string | undefined) ?? s.entity, s, (chosen) => {
+          const { tap_action: _t, hold_action: _h, ...rest } = s as RoomExtraSensorConfig;
+          this._setExtraSensors(list.map((o, i) => (i === index ? { ...rest, ...chosen } : o)));
+        }),
+      )}
+    `;
+  }
+
   private _sensorSchema(): SchemaEntry[] {
     return [
       { name: "show_sensors", selector: { boolean: {} } },
@@ -490,6 +529,18 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
     const schema: SchemaEntry[] = [
       { name: "collapsible", selector: { boolean: {} } },
       { name: "show_active_names", selector: { boolean: {} } },
+      {
+        name: "cover_active",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "open", label: this._t("editor_room_cover_open") },
+              { value: "moving", label: this._t("editor_room_cover_moving") },
+            ],
+          },
+        },
+      },
       { name: "shape_by_state", selector: { boolean: {} } },
     ];
     if (this._config?.collapsible) {
@@ -589,6 +640,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
     const next: Record<string, unknown> = { ...this._config, ...patch };
     if (next.area_picture === "none") delete next.area_picture;
     if (Array.isArray(next.folded_sensors) && next.folded_sensors.length === 0) delete next.folded_sensors;
+    if (next.cover_active === "open") delete next.cover_active;
     if (!next.heating_tint) delete next.heating_tint;
     for (const key of ["include_labels", "exclude_labels", "heating_entities"]) {
       if (Array.isArray(next[key]) && (next[key] as unknown[]).length === 0) delete next[key];
@@ -720,6 +772,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       presence_entity: "editor_room_presence_entity",
       presence_style: "editor_style",
       collapsible: "editor_collapsible",
+      cover_active: "editor_room_cover_active",
       show_active_names: "editor_room_show_active_names",
       default_collapsed: "editor_default_collapsed",
       folded_sensors: "editor_room_folded_sensors",
@@ -1264,6 +1317,11 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
+        <m3-panel .header=${this._t("editor_room_chip_actions")}>
+          <ha-icon slot="leading-icon" icon="mdi:gesture-tap"></ha-icon>
+          <div class="panel-content">${this._renderChipActions(cfg)}</div>
+        </m3-panel>
+
         <m3-panel .header=${this._t("editor_fold")}>
           <ha-icon slot="leading-icon" icon="mdi:arrow-collapse-vertical"></ha-icon>
           <div class="panel-content">
@@ -1272,6 +1330,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
               .data=${{
                 collapsible: cfg.collapsible ?? false,
                 show_active_names: cfg.show_active_names ?? false,
+                cover_active: cfg.cover_active ?? "open",
                 shape_by_state: cfg.shape_by_state ?? false,
                 default_collapsed: cfg.default_collapsed ?? false,
                 // `true` is shorthand for the default three; the picker shows them ticked.

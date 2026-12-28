@@ -176,7 +176,7 @@ card links to its own page with the full documentation.
 | [Weather](cards/weather-card.md) | `m3-weather-card` | Temperature curve, precipitation bars, sun markers |
 | [Fan](cards/fan-card.md) | `m3-fan-card` | A fan or an air purifier — the turning rotor is the slider's handle, with presets, oscillation, direction, fine dust and filter |
 | [Multi Graph](cards/multi-graph-card.md) | `m3-multi-graph-card` | Several sensors of one kind as one graph — temperature, humidity, CO₂, power … — one in focus, the rest faint behind it, with a timeline you can scrub |
-| [Weather warnings](cards/weather-alert-card.md) | `m3-weather-alert-card` | Official weather warnings from Deutscher Wetterdienst and MeteoAlarm — what, how severe, for how long and what to do; gone while there is none, and says so when its source does not answer, as one large warning, a list or a time line |
+| [Weather warnings](cards/weather-alert-card.md) | `m3-weather-alert-card` | Official weather warnings from Deutscher Wetterdienst, MeteoAlarm, MeteoSwiss and Alertswiss — what, how severe, for how long and what to do; gone while there is none, and says so when its source does not answer, as one large warning, a list or a time line |
 | [Heating](cards/heating-card.md) | `m3-heating-card` | Every thermostat as a tile that fills to its target; hold and drag up or down to change it |
 | [Air Quality](cards/air-quality-card.md) | `m3-air-quality-card` | The air of every room and what to do about it — air now, only briefly or keep the window shut; says whether an open window helps, never folds a carbon monoxide warning away, and shows each value with its past, as rooms, a list or a day |
 
@@ -893,7 +893,7 @@ The scenes of every room as shapes in the colors of their lamps; says which was 
 
 ### M3 Weather Alert Card
 
-Official weather warnings from Deutscher Wetterdienst and MeteoAlarm — what, how severe, for how long and what to do; gone while there is none, and says so when its source does not answer, as one large warning, a list or a time line → [Documentation](cards/weather-alert-card.md)
+Official weather warnings from Deutscher Wetterdienst, MeteoAlarm, MeteoSwiss and Alertswiss — what, how severe, for how long and what to do; gone while there is none, and says so when its source does not answer, as one large warning, a list or a time line → [Documentation](cards/weather-alert-card.md)
 
 ## Development
 

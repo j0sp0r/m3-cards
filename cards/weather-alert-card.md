@@ -16,7 +16,7 @@ lasts and what to do.
 type: custom:m3-weather-alert-card
 ```
 
-The card finds the sensors of these two integrations on its own. Set one of them up
+The card finds the sensors of these integrations on its own. Set one of them up
 under **Settings → Devices & services**:
 
 - **Deutscher Wetterdienst (DWD) Weather Warnings**, for Germany. Its two sensors for
@@ -24,8 +24,13 @@ under **Settings → Devices & services**:
   means warnings that begin in a few hours.
 - **MeteoAlarm**, for most of Europe. It names only the most severe warning, and the
   card says so.
+- **[Swiss Meteo](https://github.com/prusuino/ha_swiss_meteo)**, a custom integration for
+  the MeteoSwiss warnings.
+- **[Swiss Public Alerts](https://github.com/prusuino/ha_swiss_public_alerts)**, a custom
+  integration for Alertswiss, the Swiss civil protection. It also covers things other
+  than weather, such as drinking water, and names no end.
 
-If both report the same event for you, it is shown once, with the higher level.
+If two report the same event for you, it is shown once, with the higher level.
 
 ### Without a warning
 
@@ -41,12 +46,12 @@ end. The same goes for data older than an hour (`stale_after`).
 Each level has its color, its shape and its bars, so it does not hang on color alone.
 Only a warning of level 3 or 4 that is in force now fills its surface.
 
-| Level | Deutscher Wetterdienst | MeteoAlarm |
-| --- | --- | --- |
-| 1 | Weather warning | Yellow |
-| 2 | Significant weather | Orange |
-| 3 | Severe weather | Red |
-| 4 | Extreme weather | – |
+| Level | Deutscher Wetterdienst | MeteoAlarm, MeteoSwiss | Alertswiss |
+| --- | --- | --- | --- |
+| 1 | Weather warning | Yellow | Minor |
+| 2 | Significant weather | Orange | Moderate |
+| 3 | Severe weather | Red | Severe |
+| 4 | Extreme weather | – | – |
 
 ### Hide one
 

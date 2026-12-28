@@ -1196,7 +1196,7 @@ windowWithCards.customCards.push({
   type: "m3-weather-alert-card",
   name: "M3 Weather Alert Card",
   description:
-    "Official weather warnings from Deutscher Wetterdienst and MeteoAlarm: what, how severe, for how long and what to do. Gone while there is none, and says so when its source does not answer. As one large warning, a list or a time line.",
+    "Official weather warnings from Deutscher Wetterdienst, MeteoAlarm, MeteoSwiss and Alertswiss: what, how severe, for how long and what to do. Gone while there is none, and says so when its source does not answer. As one large warning, a list or a time line.",
   preview: true,
   documentationURL: "https://github.com/j0sp0r/m3-cards",
 });

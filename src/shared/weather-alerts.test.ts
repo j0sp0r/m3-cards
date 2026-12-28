@@ -56,6 +56,36 @@ describe("Deutscher Wetterdienst", () => {
   });
 });
 
+describe("Switzerland", () => {
+  const wind = { event: "Wind", level: "orange", type: "wind", headline: "Wind warning", onset: iso(1), expires: iso(9), areas: ["Zürich"], upcoming: true, web: "https://example.org", description: "Gusts.", instruction: "Stay in." };
+  const water = { identifier: "x1", title: "Drinking water contaminated", event: "Drinking water contamination", severity: "severe", published: iso(-1), areas: ["Zürich", "Uster"], link: "https://example.org", description: "Germs.", instructions: ["Boil tap water.", "Inform your neighbors."] };
+  const swiss = (level: string, warnings: unknown[], on: boolean): HomeAssistant => {
+    const hass = make(
+      { "sensor.w": [level, { warnings }], "sensor.p": [level, { warnings }], "sensor.temp": ["8", {}], "binary_sensor.h": [on ? "on" : "off", on ? { alert_count: 1, alerts: [water] } : { alert_count: 0 }] },
+      { "sensor.w": ["swiss_meteo"], "sensor.p": ["swiss_meteo"], "sensor.temp": ["swiss_meteo"], "binary_sensor.h": ["swiss_public_alerts"] },
+    );
+    const key = (id: string, translation_key: string) => Object.assign(hass.entities![id] as object, { translation_key });
+    key("sensor.w", "warning_level"); key("sensor.p", "warning_level"); key("sensor.temp", "temperature"); key("binary_sensor.h", "home_affected");
+    return hass;
+  };
+  it("finds the entity that lists the warnings, and none of the others", () => {
+    expect(alertSources(swiss("none", [], false), {}).flatMap((g) => g.ids)).toEqual(["sensor.w", "sensor.p", "binary_sensor.h"]);
+  });
+  it("reads both, and one warning for two places once", () => {
+    const { alerts } = readAlerts(swiss("none", [wind], true), {}, NOW);
+    expect(alerts).toHaveLength(2);
+    expect(alerts[0]).toMatchObject({ source: "Alertswiss", level: 3, of: 3, kind: "other", event: "Drinking water contamination", area: "Zürich, Uster", advice: "Boil tap water.\nInform your neighbors.", start: NOW - H });
+    expect(alerts[1]).toMatchObject({ source: "MeteoSwiss", level: 2, of: 3, kind: "wind", start: NOW + H, end: NOW + 9 * H });
+    expect(alerts[1].parts).toBeUndefined();
+  });
+  it("takes no list from Alertswiss for no alert, not for no answer", () => {
+    const r = readAlerts(swiss("none", [], false), {}, NOW);
+    expect(r.alerts).toEqual([]);
+    expect(r.feeds.map((f) => f.state)).toEqual(["ok", "ok", "ok"]);
+  });
+  it("understands the kinds of the integration", () => expect(["high temperature", "snow ice", "forest fire"].map((x) => alertKind(x))).toEqual(["heat", "ice", "fire"]));
+});
+
 describe("a source that does not answer", () => {
   const gone = make({ "sensor.a_now": ["unavailable", {}], "sensor.a_next": ["unavailable", {}] }, DWD);
   it("is never the same as no warning, and keeps what was known", () => {

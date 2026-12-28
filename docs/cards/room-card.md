@@ -157,6 +157,35 @@ The sensor chips work the same way: `temperature_entity`, `humidity_entity` and
 `power_entity` override what was discovered, and `extra_sensors` adds chips in
 the order given.
 
+A tap on a chip opens its sensor. `sensor_actions` gives the temperature, humidity and
+power chip a tap and a hold of their own (#237), and an entry in `extra_sensors` takes
+`tap_action` and `hold_action` directly:
+
+```yaml
+type: custom:m3-room-card
+area: living_room
+sensor_actions:
+  temperature:
+    tap_action:
+      action: more-info
+      entity: climate.living_room
+    hold_action:
+      action: more-info
+extra_sensors:
+  - entity: sensor.living_room_co2
+    tap_action:
+      action: navigate
+      navigation_path: /lovelace/air
+```
+
+Without an `entity`, `more-info` opens the chip's own sensor.
+
+### What counts as active
+
+An open cover counts as an active device, so a room can say "1 device active" all day.
+With `cover_active: moving` a cover counts only while it opens or closes (#236). Its tile
+keeps its color and position.
+
 ### Interaction
 
 With one device behind a tile, a tap toggles it. With several, a tap opens a
@@ -279,7 +308,9 @@ area_picture: banner
 | `heating_tint` | boolean | `false` | The temperature in orange while the room is being heated: a thermostat that reports `heating`, or, if it reports nothing, one whose target is above the reading |
 | `heating_entities` | list | the area's thermostats | What says that it heats, also a pump, a relay or a valve position |
 | `power_threshold` | number | `5` | Watts |
-| `extra_sensors` | list | – | More chips, in order: an entity id, or `{ entity, icon, color, states }`. Without an `icon` the entity's own is shown, or its device class's; `states` are rules (`value`, `regex`, `above`, `below` → `icon`, `color`, `label`), first match wins |
+| `extra_sensors` | list | – | More chips, in order: an entity id, or `{ entity, icon, color, states, tap_action, hold_action }`. Without an `icon` the entity's own is shown, or its device class's; `states` are rules (`value`, `regex`, `above`, `below` → `icon`, `color`, `label`), first match wins |
+| `sensor_actions` | object | – | `temperature`, `humidity`, `power`, each with `tap_action` and `hold_action` |
+| `cover_active` | `open` \| `moving` | `open` | Whether an open cover counts as an active device, or only one that moves |
 | `show_windows` | boolean | `true` | The window and door chip |
 | `window_entities` | list | – | Overrides the discovery |
 | `door_entities` | list | – | Contacts counted apart from the windows — a door, or something that is not a way in at all, like a blind's position contact. Home Assistant labels almost every contact sensor `door`, so which is which cannot be discovered |

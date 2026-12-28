@@ -15,6 +15,8 @@ export interface IrrigationZone {
   icon?: string;
   /** How long it waters. @default 10 */
   minutes?: number;
+  /** The plan multiplies the time by its state: 0.5 is half, 0 leaves the zone out (#238). In "%", 100 is the usual time. */
+  factor_entity?: string;
   /** The timer helper its guard watches; the editor makes it. */
   timer?: string;
   moisture_entity?: string;
@@ -36,6 +38,7 @@ export interface IrrigationPlan {
 }
 
 export const ZONE_DOMAINS = ["valve", "switch", "input_boolean"];
+export const FACTOR_DOMAINS = ["sensor", "input_number", "number"];
 export const DEFAULT_ZONE_MINUTES = 10;
 export const DEFAULT_MAX_MINUTES = 60;
 /** The one script that starts a run; it is told everything, so all cards share it. */
@@ -58,7 +61,32 @@ const isId = (id: unknown, domains?: string[]): id is string => typeof id === "s
 export const usableZones = (zones: unknown): IrrigationZone[] =>
   (Array.isArray(zones) ? (zones as IrrigationZone[]) : [])
     .filter((z, i, all) => isId(z?.entity, ZONE_DOMAINS) && all.findIndex((o) => o?.entity === z.entity) === i)
-    .map((z) => ({ ...z, timer: isId(z.timer, ["timer"]) ? z.timer : undefined, device_limit_entity: isId(z.device_limit_entity, ["number", "input_number"]) ? z.device_limit_entity : undefined }));
+    .map((z) => ({ ...z, timer: isId(z.timer, ["timer"]) ? z.timer : undefined, device_limit_entity: isId(z.device_limit_entity, ["number", "input_number"]) ? z.device_limit_entity : undefined, factor_entity: isId(z.factor_entity, FACTOR_DOMAINS) ? z.factor_entity : undefined }));
+
+/** What the plan gives a zone now, in whole minutes; 0: it is left out. `planZones` does the same in Home Assistant. */
+export function planMinutes(states: States | undefined, z: IrrigationZone, max = DEFAULT_MAX_MINUTES): number {
+  const base = minutesOf(z, max);
+  const st = states?.[z.factor_entity ?? ""];
+  const n = st && String(st.state).trim() !== "" ? Number(st.state) : NaN;
+  // No answer is no reason to leave a garden dry.
+  if (!Number.isFinite(n)) return base;
+  const factor = st!.attributes?.unit_of_measurement === "%" ? n / 100 : n;
+  return Math.min(max, Math.max(0, Math.floor(base * factor + 0.5)));
+}
+
+/** The zones with their time by the factor as it is when the plan begins. */
+const planZones = (zones: IrrigationZone[], max: number): string => {
+  const list = zones.filter((z) => z.timer).map((z) => ({ valve: z.entity, timer: z.timer, minutes: minutesOf(z, max), factor: z.factor_entity ?? "" }));
+  return [
+    "{% set ns = namespace(l=[]) %}",
+    `{% for z in ${JSON.stringify(list)} %}`,
+    "{% set n = states(z.factor) if z.factor else 1 %}",
+    "{% set f = (n | float(1)) / (100 if z.factor and state_attr(z.factor, 'unit_of_measurement') == '%' else 1) if is_number(n) else 1 %}",
+    `{% set m = [${max}, (z.minutes * f + 0.5) | int] | min %}`,
+    "{% if m >= 1 %}{% set ns.l = ns.l + [{'valve': z.valve, 'timer': z.timer, 'duration': '%02d:%02d:00' | format(m // 60, m % 60)}] %}{% endif %}",
+    "{% endfor %}{{ ns.l }}",
+  ].join("");
+};
 
 /** From the valve's own id, never from the card: the card cannot name an automation. */
 export const guardId = (valve: string): string => `m3_irrigation_${valve.replace(".", "_")}`;
@@ -241,6 +269,9 @@ export function runData(plan: IrrigationPlan, zones: { zone: IrrigationZone; min
 export function planAutomationOf(plan: IrrigationPlan, words: { alias: string; description: string }): Body {
   const entity = isId(plan.plan_entity) ? plan.plan_entity : "";
   const max = maxMinutes(plan);
+  const zones = usableZones(plan.zones);
+  const data = runData(plan, zones.map((zone) => ({ zone, minutes: minutesOf(zone, max) })));
+  if (zones.some((z) => z.factor_entity)) data.zones = planZones(zones, max);
   const conditions: Body[] = [];
   if (isId(plan.winter_entity)) conditions.push({ condition: "state", entity_id: plan.winter_entity, state: "off" });
   if (isId(plan.pause_entity, ["input_boolean"])) conditions.push({ condition: "state", entity_id: plan.pause_entity, state: "off" });
@@ -254,7 +285,7 @@ export function planAutomationOf(plan: IrrigationPlan, words: { alias: string; d
     mode: "single",
     triggers: [domainOf(entity) === "schedule" ? { trigger: "state", entity_id: entity, from: "off", to: "on" } : { trigger: "time", at: entity }],
     conditions,
-    actions: [{ action: `script.${RUN_SCRIPT}`, data: runData(plan, usableZones(plan.zones).map((zone) => ({ zone, minutes: minutesOf(zone, max) }))) }],
+    actions: [{ action: `script.${RUN_SCRIPT}`, data }],
   };
 }
 
