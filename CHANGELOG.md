@@ -42,6 +42,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Lock card:** with `state_labels`, the "Open" button names its state too: "Opened"
+  while the door is open (#223).
 - **Active card: a lamp's tile dims.** It showed the brightness as a bar but could not
   be dragged, and a dashboard with swipe navigation changed the page instead. A
   sideways drag now sets it (`brightness_slider: false` turns that off).
