@@ -204,7 +204,7 @@ export class M3ChipButtonsCardEditor
 
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_chip_buttons_chips")} expanded>
+        <m3-panel .header=${this._t("editor_chips")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">
             ${renderChipButtonsListEditor({
@@ -213,16 +213,16 @@ export class M3ChipButtonsCardEditor
               items: this._config.buttons ?? [],
               onChange: (items) => this._buttonsChanged(items),
               computeLabel: this._computeLabel,
-              addLabel: this._t("editor_chip_buttons_add"),
-              removeLabel: this._t("editor_chip_buttons_remove"),
-              moveUpLabel: this._t("editor_chip_buttons_move_up"),
-              moveDownLabel: this._t("editor_chip_buttons_move_down"),
+              addLabel: this._t("editor_add_chip"),
+              removeLabel: this._t("editor_remove"),
+              moveUpLabel: this._t("editor_move_up"),
+              moveDownLabel: this._t("editor_move_down"),
               itemLabel: (item, index) => this._itemLabel(item, index),
             })}
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_chip_buttons_layout")}>
+        <m3-panel .header=${this._t("editor_layout")}>
           <ha-icon slot="leading-icon" icon="mdi:view-sequential-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -235,7 +235,7 @@ export class M3ChipButtonsCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(

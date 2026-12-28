@@ -198,20 +198,20 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
-      auto_discover: "editor_battery_auto_discover",
-      include_area: "editor_battery_include_area",
-      exclude_area: "editor_exclude_area",
+      auto_discover: "editor_auto_discover",
+      include_area: "editor_include_areas",
+      exclude_area: "editor_exclude_areas",
       include_floor: "editor_include_floor",
       exclude_floor: "editor_exclude_floor",
-      include_label: "editor_battery_include_label",
+      include_label: "editor_include_labels",
       exclude_label: "editor_exclude_label",
-      exclude_entities: "editor_battery_exclude_entities",
+      exclude_entities: "editor_exclude_entities",
       include_covers: "editor_openings_include_covers",
       cover_open_above: "editor_openings_cover_open_above",
       entity: "editor_entity",
       name: "editor_name",
       icon: "editor_icon",
-      title: "editor_openings_title",
+      title: "editor_title",
       name_source: "editor_name_source",
       outdoor_temperature: "editor_openings_outdoor_temperature",
       warn_after_minutes: "editor_openings_warn_after_minutes",
@@ -294,7 +294,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
 
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_openings_section_sensors")} expanded>
+        <m3-panel .header=${this._t("editor_sensors")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:window-closed-variant"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -319,7 +319,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
                 </div>`
               : nothing}
             <div class="sub-heading">
-              ${this._t(auto ? "editor_openings_overrides" : "editor_openings_entities")}
+              ${this._t(auto ? "editor_openings_overrides" : "editor_sensors")}
             </div>
             ${this._entries.map(
               (entry, index) => html`
@@ -338,12 +338,12 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
               `,
             )}
             <button class="add-btn" @click=${() => this._addEntry()}>
-              <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_openings_add")}
+              <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_add_sensor")}
             </button>
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -391,7 +391,7 @@ export class M3OpeningsCardEditor extends LitElement implements LovelaceCardEdit
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(`${this._t("editor_openings_color_open")} (${OPENINGS_COLOR_OPEN})`, cfg.color_open, (v) => this._colorChanged("color_open", v), { key: "color_open" })}

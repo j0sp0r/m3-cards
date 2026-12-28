@@ -7,7 +7,7 @@ import type { SchemaEntry } from "./editor-helpers";
 type Config = { size?: string; expand_on_tap?: boolean; expand_mode?: string };
 
 export const COMPACT_SIZE_LABELS: Record<string, TranslationKey> = {
-  size: "editor_waste_layout",
+  size: "editor_size",
   expand_on_tap: "editor_waste_expand_on_tap",
   expand_mode: "editor_expand_mode",
 };

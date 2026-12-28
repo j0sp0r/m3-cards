@@ -249,8 +249,8 @@ export class M3ProgressCardEditor
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
-      entity: "editor_progress_status_entity",
-      percentage_entity: "editor_progress_percentage_entity",
+      entity: "editor_status_entity",
+      percentage_entity: "editor_progress_entity",
       remaining_entity: "editor_progress_remaining_entity",
       name: "editor_name",
       icon: "editor_icon",
@@ -259,7 +259,7 @@ export class M3ProgressCardEditor
       status_text_done: "editor_progress_status_text_done",
       status_text_ready: "editor_progress_status_text_ready",
       animation: "editor_progress_animation",
-      wave_style: "editor_progress_wave_style",
+      wave_style: "editor_wave_style",
       glass_background: "editor_glass_background",
       shape_by_state: "editor_shape_by_state",
       active_fill: "editor_active_fill",
@@ -514,7 +514,7 @@ export class M3ProgressCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_progress_colors_helper")}</div>

@@ -20,6 +20,20 @@ import { errorReason } from "./shared/error-text";
 
 type Moved = CustomEvent<{ oldIndex: number; newIndex: number }>;
 
+/** Settings every card has, under the name they have there. */
+const COMMON_LABELS: Record<string, TranslationKey> = {
+  show_header: "editor_show_header",
+  icon: "editor_icon",
+  slot_icon: "editor_icon",
+  slot_name: "editor_name",
+  unit: "editor_unit",
+  device: "editor_device",
+  glass_background: "editor_glass_background",
+  tap_action: "editor_tap_action",
+  collapsible: "editor_collapsible",
+  default_collapsed: "editor_default_collapsed",
+};
+
 @customElement("m3-pet-card-editor")
 export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3PetCardConfig> {
   @property({ attribute: false }) public hass?: HomeAssistant;
@@ -213,6 +227,8 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
   }
 
   private _computeLabel = (schema: SchemaEntry): string => {
+    const common = COMMON_LABELS[schema.name];
+    if (common) return this._t(common);
     const key = `editor_pet_${schema.name}` as TranslationKey;
     const text = localize(key, this._language);
     if (text !== key) return text;
@@ -403,8 +419,8 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
           <div class="row-actions">
             ${sortable
               ? nothing
-              : html`<button type="button" class="icon-btn" aria-label=${this._t("editor_nav_move_up")} ?disabled=${i === 0} @click=${() => this._moveTask(i, -1)}><ha-icon icon="mdi:arrow-up"></ha-icon></button>
-                  <button type="button" class="icon-btn" aria-label=${this._t("editor_nav_move_down")} ?disabled=${i === tasks.length - 1} @click=${() => this._moveTask(i, 1)}><ha-icon icon="mdi:arrow-down"></ha-icon></button>`}
+              : html`<button type="button" class="icon-btn" aria-label=${this._t("editor_move_up")} ?disabled=${i === 0} @click=${() => this._moveTask(i, -1)}><ha-icon icon="mdi:arrow-up"></ha-icon></button>
+                  <button type="button" class="icon-btn" aria-label=${this._t("editor_move_down")} ?disabled=${i === tasks.length - 1} @click=${() => this._moveTask(i, 1)}><ha-icon icon="mdi:arrow-down"></ha-icon></button>`}
             <button type="button" class="del-btn" @click=${() => this._removeTask(i)}><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_pet_remove_task")}</button>
           </div>
         </div>
@@ -551,13 +567,13 @@ export class M3PetCardEditor extends LitElement implements LovelaceCardEditor<M3
           <p class="hint">${this._t("editor_pet_devices_hint")}</p>`,
       )}
       ${this._panel(
-        this._t("pet_n_title"),
+        this._t("editor_notify"),
         "mdi:bell-outline",
         html`<m3-pet-panel .hass=${this.hass} .config=${c} .tasks=${resolved} .automationId=${petAutomationId(c, resolved)}></m3-pet-panel>
           <p class="hint">${this._t("editor_pet_notify_hint")}</p>`,
       )}
       ${this._panel(
-        this._t("editor_pet_section_look"),
+        this._t("editor_display"),
         "mdi:palette-outline",
         this._form(
           {

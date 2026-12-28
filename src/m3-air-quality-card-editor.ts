@@ -152,7 +152,7 @@ export class M3AirQualityCardEditor extends LitElement implements LovelaceCardEd
     return html`<div class="entry-block">
       <div class="entry-head">
         <span class="entry-title">${room.name || areaName || this._t("editor_air_room_new")}</span>
-        <button type="button" class="icon-btn" aria-label=${this._t("editor_sb_remove")} title=${this._t("editor_sb_remove")} @click=${() => this._setRooms(this._rooms.filter((_, k) => k !== i))}>
+        <button type="button" class="icon-btn" aria-label=${this._t("editor_remove")} title=${this._t("editor_remove")} @click=${() => this._setRooms(this._rooms.filter((_, k) => k !== i))}>
           <ha-icon icon="mdi:close"></ha-icon>
         </button>
       </div>
@@ -184,8 +184,8 @@ export class M3AirQualityCardEditor extends LitElement implements LovelaceCardEd
 
   private _roomLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
-      area: "editor_air_area",
-      name: "editor_humidifier_name",
+      area: "editor_area",
+      name: "editor_name",
       window: "editor_air_window",
       purifier: "air_purifier",
       sensors: "editor_air_sensors",
@@ -420,15 +420,15 @@ export class M3AirQualityCardEditor extends LitElement implements LovelaceCardEd
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
       animation: "editor_progress_animation",
-      name: "editor_humidifier_name",
-      icon: "editor_humidifier_icon",
-      layout: "editor_schedule_layout",
+      name: "editor_name",
+      icon: "editor_icon",
+      layout: "editor_layout",
       hours: "editor_air_hours",
       max_rooms: "editor_air_max_rooms",
       read_only: "editor_schedule_read_only",
       auto_discover: "editor_air_auto",
-      exclude_area: "editor_air_exclude_area",
-      exclude_entities: "editor_air_exclude_entities",
+      exclude_area: "editor_exclude_areas",
+      exclude_entities: "editor_exclude_sensors",
       values: "editor_air_values",
       show_outdoor: "editor_air_show_outdoor",
       co_warn: "editor_air_co_warn",
@@ -506,12 +506,12 @@ export class M3AirQualityCardEditor extends LitElement implements LovelaceCardEd
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_air_limits")}>
+        <m3-panel .header=${this._t("editor_thresholds")}>
           <ha-icon slot="leading-icon" icon="mdi:gauge"></ha-icon>
           <div class="panel-content">${this._renderLimits()}</div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_irrigation_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             ${this._form({ notify_service: cfg.notify_service ?? [], notify_title: cfg.notify_title ?? "" }, [notifyServiceSchema(this.hass), notifyTitleSchema()])}
@@ -527,7 +527,7 @@ export class M3AirQualityCardEditor extends LitElement implements LovelaceCardEd
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_humidifier_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -540,7 +540,7 @@ export class M3AirQualityCardEditor extends LitElement implements LovelaceCardEd
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>

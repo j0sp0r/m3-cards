@@ -43,7 +43,7 @@ export const chipButtonLabelMap: Record<string, TranslationKey> = {
   icon: "editor_icon",
   color: "editor_chip_buttons_color",
   inactive_color: "editor_chip_buttons_inactive_color",
-  show_name: "editor_chip_buttons_show_name",
+  show_name: "editor_show_name",
   use_entity_color: "editor_chip_buttons_use_entity_color",
   show_state: "editor_show_state",
   static_color: "editor_static_color",
@@ -140,7 +140,7 @@ export function renderChipButtonsListEditor(params: ChipButtonsListEditorParams)
                 @value-changed=${(ev: CustomEvent) =>
                   patch(index, ev.detail.value as Partial<ChipButtonConfig>)}
               ></m3-form>
-              <m3-panel .header=${localize("editor_chip_buttons_state_colors", language)}>
+              <m3-panel .header=${localize("editor_state_colors", language)}>
                 <ha-icon slot="leading-icon" icon="mdi:format-color-fill"></ha-icon>
                 <div class="panel-content">
                   <div class="hint">${localize("editor_chip_buttons_state_colors_helper", language)}</div>

@@ -22,8 +22,8 @@ const DEFAULTS: Partial<Record<keyof M3HumidifierCardMiniConfig, unknown>> = {
 
 const LABELS: Record<string, TranslationKey> = {
   entity: "editor_humidifier_entity",
-  name: "editor_humidifier_name",
-  icon: "editor_humidifier_icon",
+  name: "editor_name",
+  icon: "editor_icon",
   device_kind: "editor_humidifier_kind",
   current_entity: "editor_humidifier_current_entity",
   target_entity: "editor_humidifier_target_entity",
@@ -126,7 +126,7 @@ export class M3HumidifierCardMiniEditor extends LitElement implements LovelaceCa
                 { name: "name", selector: { text: {} } },
                 { name: "icon", selector: { icon: {} } },
                 this._select("device_kind", [
-                  ["", "editor_humidifier_kind_auto"],
+                  ["", "editor_detect_auto"],
                   ["humidifier", "editor_humidifier_kind_hum"],
                   ["dehumidifier", "editor_humidifier_kind_dehum"],
                 ]),
@@ -160,10 +160,10 @@ export class M3HumidifierCardMiniEditor extends LitElement implements LovelaceCa
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => {
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) => {
               const { accent_color: _old, ...rest } = this._config!;
               this._emit(v ? { ...rest, accent_color: v } : rest);
             }, { key: "accent_color" })}

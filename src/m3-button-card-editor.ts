@@ -67,7 +67,7 @@ export class M3ButtonCardEditor extends LitElement implements LovelaceCardEditor
     return {
       id: "text",
       icon: "mdi:text-short",
-      title: this._t("editor_form_section_text"),
+      title: this._t("editor_text"),
       summary: [
         c.name || friendly,
         c.show_state === false ? this._t("editor_form_without_state") : this._t(`editor_state_content_${content}` as TranslationKey),
@@ -100,7 +100,7 @@ export class M3ButtonCardEditor extends LitElement implements LovelaceCardEditor
     return {
       id: "icon",
       icon: "mdi:shape-outline",
-      title: this._t("editor_form_section_icon"),
+      title: this._t("editor_icon"),
       summary: [
         this._t(shape ? (`editor_icon_shape_${shape}` as TranslationKey) : "editor_icon_shape_default"),
         well ? splitLabel(this._t(c.icon_fill === "solid" ? "editor_icon_fill_solid" : "editor_icon_fill_tint"))[0] : this._t("editor_form_without_background"),
@@ -166,7 +166,7 @@ export class M3ButtonCardEditor extends LitElement implements LovelaceCardEditor
     return {
       id: "colors",
       icon: "mdi:palette-outline",
-      title: this._t("editor_form_section_colors"),
+      title: this._t("editor_colors"),
       summary: [colorName(c.color, this._language), states ? `${this._t("editor_state_colors")}: ${states}` : ""].filter(Boolean).join(" · "),
       fields: [
         {
@@ -174,7 +174,7 @@ export class M3ButtonCardEditor extends LitElement implements LovelaceCardEditor
           selector: { color: { opacity: 20, css: "var(--primary-color)" } },
           look: "color",
           keys: ["color_opacity"],
-          label: this._t("editor_color"),
+          label: this._t("editor_color_on"),
           helper: this._t("editor_color_helper"),
         },
         {
@@ -253,7 +253,7 @@ export class M3ButtonCardEditor extends LitElement implements LovelaceCardEditor
         this._select(
           "chip_buttons_layout",
           "wrap",
-          "editor_chip_buttons_layout",
+          "editor_layout",
           [
             ["wrap", "editor_chip_buttons_layout_wrap"],
             ["scroll", "editor_chip_buttons_layout_scroll"],
@@ -301,7 +301,7 @@ export class M3ButtonCardEditor extends LitElement implements LovelaceCardEditor
           "wavy",
           "editor_detail_light_wave",
           [
-            ["wavy", "editor_detail_light_wave_wavy"],
+            ["wavy", "editor_wave_wavy"],
             ["flat", "editor_detail_light_wave_flat"],
           ],
           { child: true, active: sheet && sheetMayShowLight(c) },

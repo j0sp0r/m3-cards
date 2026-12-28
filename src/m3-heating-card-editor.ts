@@ -123,8 +123,8 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
                 select: {
                   mode: "dropdown",
                   options: [
-                    { value: "device", label: this._t("editor_vacuum_collapse_device") },
-                    { value: "session", label: this._t("editor_vacuum_collapse_session") },
+                    { value: "device", label: this._t("editor_collapse_device") },
+                    { value: "session", label: this._t("editor_collapse_session") },
                   ],
                 },
               },
@@ -144,23 +144,23 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
       tap_action: "editor_tap_action",
       color: "editor_heating_color",
       color_by_temperature: "editor_heating_color_by_temperature",
-      show_humidity: "editor_heating_show_humidity",
+      show_humidity: "editor_show_humidity",
       humidity_entity: "editor_heating_humidity_entity",
-      columns: "editor_heating_columns",
+      columns: "editor_tiles_per_row",
       tile_size: "editor_tile_size",
       tile_height: "editor_tile_height",
       step: "editor_heating_step",
-      show_header: "editor_heating_show_header",
+      show_header: "editor_show_header",
       show_arrows: "editor_heating_show_arrows",
       show_now_line: "editor_heating_show_now_line",
       shape_by_state: "editor_heating_shape_by_state",
       off_style: "editor_heating_off_style",
       power_position: "editor_heating_power_position",
       glass_background: "editor_glass_background",
-      collapsible: "editor_vacuum_collapsible",
-      default_collapsed: "editor_vacuum_default_collapsed",
-      collapse_memory: "editor_vacuum_collapse_memory",
-      collapse_state_entity: "editor_appliance_collapse_state_entity",
+      collapsible: "editor_collapsible",
+      default_collapsed: "editor_default_collapsed",
+      collapse_memory: "editor_collapse_memory",
+      collapse_state_entity: "editor_collapse_state_entity",
     };
     const key = labels[schema.name];
     return key ? this._t(key) : schema.name;
@@ -233,7 +233,7 @@ export class M3HeatingCardEditor extends LitElement implements LovelaceCardEdito
                 }}
               ></m3-form>
               <button type="button" class="del-btn" @click=${() => this._setChips(chips.filter((_, i) => i !== index))}>
-                <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_sb_remove")}
+                <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}
               </button>
             </div>
           </m3-panel>`,

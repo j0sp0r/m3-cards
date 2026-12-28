@@ -78,8 +78,8 @@ const OWN_LABELS: Record<string, TranslationKey> = {
   haptics: "editor_haptics",
   shape_by_state: "editor_shape_by_state",
   active_fill: "editor_active_fill",
-  collapsible: "editor_room_collapsible",
-  default_collapsed: "editor_room_default_collapsed",
+  collapsible: "editor_collapsible",
+  default_collapsed: "editor_default_collapsed",
   scroll_on_expand: "editor_room_scroll_on_expand",
   fold_when_idle: "editor_fold_when_idle",
   expand_mode: "editor_expand_mode",
@@ -306,7 +306,7 @@ function renderSheetLightField(params: DetailModeFieldParams): TemplateResult {
             select: {
               mode: "dropdown",
               options: [
-                { value: "wavy", label: localize("editor_detail_light_wave_wavy", language) },
+                { value: "wavy", label: localize("editor_wave_wavy", language) },
                 { value: "flat", label: localize("editor_detail_light_wave_flat", language) },
               ],
             },

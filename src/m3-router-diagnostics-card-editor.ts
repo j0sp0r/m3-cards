@@ -150,14 +150,14 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
     const map: Record<string, TranslationKey> = {
       entity: "editor_router_connection_entity",
       entity_prefix: "editor_router_prefix",
-      auto_discover: "editor_router_auto_discover",
+      auto_discover: "editor_auto_discover",
       name: "editor_name",
       icon: "editor_icon",
       label: "editor_name",
       max: "editor_router_temp_max",
       warn_value: "editor_router_warn_color",
       ok_state: "editor_router_check_ok_state",
-      show_temperatures: "editor_router_show_temperatures",
+      show_temperatures: "editor_show_temperatures",
       show_throttle: "editor_router_show_throttle",
       show_info: "editor_router_show_info",
       show_checks: "editor_router_show_checks",
@@ -413,7 +413,7 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -442,10 +442,10 @@ export class M3RouterDiagnosticsCardEditor extends LitElement implements Lovelac
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
             ${colorRow(this._t("editor_router_ok_color"), cfg.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}
             ${colorRow(this._t("editor_router_warn_color"), cfg.warn_color, (v) => this._colorChanged("warn_color", v), { key: "warn_color" })}
             ${colorRow(this._t("editor_router_hot_color"), cfg.hot_color, (v) => this._colorChanged("hot_color", v), { key: "hot_color" })}

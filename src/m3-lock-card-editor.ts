@@ -97,7 +97,7 @@ export class M3LockCardEditor extends LitElement implements LovelaceCardEditor {
       locks: "editor_lock_entities",
       name: "editor_name",
       icon: "editor_icon",
-      battery: "editor_lock_battery",
+      battery: "editor_battery_sensor",
       show_open: "editor_lock_show_open",
       confirm_open: "editor_lock_confirm_open",
       confirm_unlock: "editor_lock_confirm_unlock",
@@ -199,10 +199,10 @@ export class M3LockCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_light_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}

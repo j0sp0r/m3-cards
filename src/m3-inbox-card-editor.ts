@@ -16,7 +16,7 @@ type Leaf = Extract<InboxCondition, { entity: string }>;
 
 const MAX_ACTIONS = 2;
 const COLORS: [keyof M3InboxCardConfig & string, TranslationKey][] = [
-  ["accent_color", "editor_todo_accent_color"],
+  ["accent_color", "editor_accent_color"],
   ["text_color", "editor_progress_text_color"],
   ["secondary_text_color", "editor_progress_secondary_text_color"],
   ["card_background", "editor_progress_card_background"],
@@ -68,18 +68,18 @@ export class M3InboxCardEditor extends LitElement implements LovelaceCardEditor<
       name: "editor_name",
       icon: "editor_icon",
       notifications: "editor_inbox_show_notifications",
-      notifications_exclude: "editor_inbox_exclude",
-      layout: "editor_inbox_layout",
+      notifications_exclude: "editor_leave_out",
+      layout: "editor_layout",
       max_items: "editor_active_max_items",
       open_first: "editor_inbox_open_first",
       when_empty: "editor_inbox_when_empty",
       show_header: "editor_inbox_header",
       show_clear_all: "editor_inbox_show_clear_all",
       swipe: "editor_inbox_swipe",
-      title: "editor_inbox_rule_title",
-      text: "editor_inbox_rule_text",
+      title: "editor_title",
+      text: "editor_text",
       level: "editor_inbox_level",
-      color: "editor_active_color",
+      color: "editor_color",
       for: "editor_inbox_for",
       entity: "editor_entity",
       op: "editor_inbox_op",
@@ -137,7 +137,7 @@ export class M3InboxCardEditor extends LitElement implements LovelaceCardEditor<
   }
 
   private _remove(label: string, onClick: () => void) {
-    return html`<button class="remove-btn" aria-label=${`${this._t("editor_sb_remove")}: ${label}`} @click=${onClick}><ha-icon icon="mdi:close"></ha-icon></button>`;
+    return html`<button class="remove-btn" aria-label=${`${this._t("editor_remove")}: ${label}`} @click=${onClick}><ha-icon icon="mdi:close"></ha-icon></button>`;
   }
 
   private _add(key: TranslationKey, onClick: () => void) {
@@ -239,7 +239,7 @@ export class M3InboxCardEditor extends LitElement implements LovelaceCardEditor<
           ? this._add("editor_inbox_action_add", () => this._setRule(index, { actions: [...actions, { tap_action: { action: "perform-action" } }] }))
           : nothing}
         <button class="add-btn" @click=${() => this._setRules(rules.filter((_, i) => i !== index))}>
-          <ha-icon icon="mdi:delete-outline"></ha-icon>${this._t("editor_sb_remove")}
+          <ha-icon icon="mdi:delete-outline"></ha-icon>${this._t("editor_remove")}
         </button>
       </div>
     </m3-panel>`;
@@ -285,7 +285,7 @@ export class M3InboxCardEditor extends LitElement implements LovelaceCardEditor<
           `,
         )}
         ${panel(
-          "editor_active_display",
+          "editor_display",
           "mdi:view-dashboard-outline",
           this._form(
             [
@@ -299,8 +299,8 @@ export class M3InboxCardEditor extends LitElement implements LovelaceCardEditor<
                     { name: "max_items", selector: { number: { min: 1, max: 20, step: 1, mode: "box" } } },
                     this._select("open_first", [["urgent", "editor_inbox_open_urgent"], ["always", "editor_inbox_open_always"], ["never", "editor_inbox_open_never"]]),
                   ]),
-              this._select("when_empty", [["hide", "editor_active_empty_hide"], ["row", "editor_inbox_empty_row"]]),
-              this._select("show_header", [["auto", "editor_inbox_header_auto"], ["always", "editor_inbox_header_always"], ["never", "editor_inbox_header_never"]]),
+              this._select("when_empty", [["hide", "editor_empty_hide"], ["row", "editor_inbox_empty_row"]]),
+              this._select("show_header", [["auto", "editor_inbox_header_auto"], ["always", "editor_always"], ["never", "editor_never"]]),
               { name: "show_clear_all", selector: { boolean: {} } },
               { name: "swipe", selector: { boolean: {} } },
             ],
@@ -324,7 +324,7 @@ export class M3InboxCardEditor extends LitElement implements LovelaceCardEditor<
           ),
         )}
         ${panel(
-          "editor_progress_colors",
+          "editor_colors",
           "mdi:palette-outline",
           COLORS.map(([field, key]) => colorRow(this._t(key), c[field] as string | undefined, (v) => this._patch({ [field]: v }), { key: field })),
         )}

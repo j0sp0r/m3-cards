@@ -233,7 +233,7 @@ export class M3SearchCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_search_accent_color"), cfg.accent_color, (v) =>

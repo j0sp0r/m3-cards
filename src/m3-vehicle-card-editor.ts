@@ -81,11 +81,11 @@ const LABELS: Record<string, TranslationKey> = {
   layout: "editor_vehicle_layout",
   capacity_kwh: "editor_vehicle_capacity",
   stale_after_minutes: "editor_vehicle_stale",
-  collapsible: "editor_vacuum_collapsible",
-  collapse_keep: "editor_vehicle_fold_keep",
-  default_collapsed: "editor_vacuum_default_collapsed",
-  collapse_memory: "editor_vacuum_collapse_memory",
-  collapse_state_entity: "editor_appliance_collapse_state_entity",
+  collapsible: "editor_collapsible",
+  collapse_keep: "editor_fold_keep",
+  default_collapsed: "editor_default_collapsed",
+  collapse_memory: "editor_collapse_memory",
+  collapse_state_entity: "editor_collapse_state_entity",
   animation: "editor_progress_animation",
   glass_background: "editor_glass_background",
   notify_charge_done: "editor_vehicle_notify_charge_done",
@@ -93,13 +93,13 @@ const LABELS: Record<string, TranslationKey> = {
   notify_unlocked_minutes: "editor_vehicle_notify_unlocked",
   notify_plug_time: "editor_vehicle_notify_plug_time",
   notify_plug_below: "editor_vehicle_notify_plug_below",
-  notify_title: "editor_appliance_notify_title",
+  notify_title: "editor_title",
   // action and alert entries
   primary: "editor_vehicle_action_primary",
   entity: "editor_vehicle_action_entity",
   visible_entity: "editor_vehicle_visible_entity",
   visible_value: "editor_vehicle_visible_value",
-  text: "editor_vehicle_alert_text",
+  text: "editor_text",
   severity: "editor_vehicle_alert_severity",
   when_entity: "editor_vehicle_alert_entity",
   when_value: "editor_vehicle_alert_value",
@@ -259,7 +259,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
         },
       },
     ];
-    return this._panel("editor_vehicle_general", "mdi:car-info", true, html`
+    return this._panel("editor_general", "mdi:car-info", true, html`
       <m3-form
         .hass=${this.hass}
         .data=${{
@@ -339,7 +339,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
 
   private _renderChips() {
     const c = this._config!;
-    return this._panel("editor_vehicle_chips", "mdi:label-multiple-outline", false, html`
+    return this._panel("editor_chips", "mdi:label-multiple-outline", false, html`
       ${renderChipsEditor({
         hass: this.hass,
         chips: c.chips,
@@ -358,10 +358,10 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
   private _listHead(title: string, index: number, length: number, move: (by: -1 | 1) => void): TemplateResult {
     return html`<div class="entry-head">
       <div class="entry-title">${title}</div>
-      <button type="button" class="icon-btn" aria-label=${this._t("editor_vehicle_move_up")} ?disabled=${index === 0} @click=${() => move(-1)}
+      <button type="button" class="icon-btn" aria-label=${this._t("editor_move_up")} ?disabled=${index === 0} @click=${() => move(-1)}
         ><ha-icon icon="mdi:arrow-up"></ha-icon
       ></button>
-      <button type="button" class="icon-btn" aria-label=${this._t("editor_vehicle_move_down")} ?disabled=${index === length - 1} @click=${() => move(1)}
+      <button type="button" class="icon-btn" aria-label=${this._t("editor_move_down")} ?disabled=${index === length - 1} @click=${() => move(1)}
         ><ha-icon icon="mdi:arrow-down"></ha-icon
       ></button>
     </div>`;
@@ -373,7 +373,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
 
   private _renderActions() {
     const list = this._config!.actions ?? [];
-    return this._panel("editor_vehicle_actions", "mdi:gesture-tap-button", false, html`
+    return this._panel("editor_actions", "mdi:gesture-tap-button", false, html`
       ${list.map((a, i) => {
         const cond = simpleCondition(a.visible);
         const schema: SchemaEntry[] = [
@@ -424,7 +424,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
             }}
           ></m3-form>
           <button type="button" class="del-btn" @click=${() => this._setActions(list.filter((_, j) => j !== i))}
-            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_vehicle_remove")}</button>
+            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}</button>
         </div>`;
       })}
       <div class="chip-add">
@@ -526,7 +526,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
             }}
           ></m3-form>
           <button type="button" class="del-btn" @click=${() => this._setAlerts(list.filter((_, j) => j !== i))}
-            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_vehicle_remove")}</button>
+            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}</button>
         </div>`;
       })}
       <div class="chip-add">
@@ -561,8 +561,8 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
                 select: {
                   mode: "dropdown",
                   options: [
-                    { value: "device", label: this._t("editor_vacuum_collapse_device") },
-                    { value: "session", label: this._t("editor_vacuum_collapse_session") },
+                    { value: "device", label: this._t("editor_collapse_device") },
+                    { value: "session", label: this._t("editor_collapse_session") },
                   ],
                 },
               },
@@ -572,7 +572,7 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
         : []),
     ];
     const folds = c.collapse_blocks ?? [...VEHICLE_DEFAULT_FOLD];
-    return this._panel("editor_vehicle_fold", "mdi:unfold-less-horizontal", false, html`
+    return this._panel("editor_fold", "mdi:unfold-less-horizontal", false, html`
       <m3-form
         .hass=${this.hass}
         .data=${{
@@ -720,10 +720,10 @@ export class M3VehicleCardEditor extends LitElement implements LovelaceCardEdito
     const color = (field: "accent_color" | "text_color" | "secondary_text_color" | "card_background", v: string) =>
       this._patch({ [field]: v || undefined });
     return html`
-      <m3-panel .header=${this._t("editor_progress_colors")}>
+      <m3-panel .header=${this._t("editor_colors")}>
         <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
         <div class="panel-content">
-          ${colorRow(this._t("editor_light_accent_color"), c.accent_color, (v) => color("accent_color", v), { key: "accent_color" })}
+          ${colorRow(this._t("editor_accent_color"), c.accent_color, (v) => color("accent_color", v), { key: "accent_color" })}
           ${colorRow(this._t("editor_progress_text_color"), c.text_color, (v) => color("text_color", v), { key: "text_color" })}
           ${colorRow(this._t("editor_progress_secondary_text_color"), c.secondary_text_color, (v) => color("secondary_text_color", v), { key: "secondary_text_color" })}
           ${colorRow(this._t("editor_progress_card_background"), c.card_background, (v) => color("card_background", v), { key: "card_background" })}

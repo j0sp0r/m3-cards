@@ -178,8 +178,8 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
       daily_entity: "editor_counter_daily_entity",
       name: "editor_name",
       icon: "editor_icon",
-      subtitle: "editor_energy_subtitle",
-      decimals: "editor_counter_decimals",
+      subtitle: "editor_subtitle_auto",
+      decimals: "editor_decimals",
       digits_mode: "editor_counter_digits_mode",
       digits: "editor_counter_digits",
       show_ticker: "editor_counter_show_ticker",
@@ -364,7 +364,7 @@ export class M3CounterCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(

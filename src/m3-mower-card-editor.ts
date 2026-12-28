@@ -190,7 +190,7 @@ export class M3MowerCardEditor extends LitElement implements LovelaceCardEditor 
                     <ha-icon icon=${missing ? "mdi:sleep" : "mdi:check"}></ha-icon>${this._t(missing ? "editor_mower_setup" : "editor_schedule_auto_update")}
                   </button>`
               : nothing}
-            ${off ? html`<button type="button" class="notify-btn" @click=${() => void setAutomationEnabled(this.hass!, id, true)}><ha-icon icon="mdi:play"></ha-icon>${this._t("editor_mower_enable")}</button>` : nothing}`
+            ${off ? html`<button type="button" class="notify-btn" @click=${() => void setAutomationEnabled(this.hass!, id, true)}><ha-icon icon="mdi:play"></ha-icon>${this._t("editor_auto_enable")}</button>` : nothing}`
         : nothing}
       ${this._result ? html`<div class="notify-status ${this._result.ok ? "success" : "error"}" role="status">${this._result.text}</div>` : nothing}
       ${this._form({ ...this._found, ...c }, [
@@ -234,9 +234,9 @@ export class M3MowerCardEditor extends LitElement implements LovelaceCardEditor 
     return html`<div class="entry-block">
       <div class="entry-head">
         <span class="entry-title">${zone.name || this._t("editor_irrigation_zone_new")}</span>
-        ${button("mdi:arrow-up", this._t("editor_multigraph_move_up"), i === 0, () => this._shift(i, -1))}
-        ${button("mdi:arrow-down", this._t("editor_multigraph_move_down"), i === n - 1, () => this._shift(i, 1))}
-        ${button("mdi:close", this._t("editor_sb_remove"), false, () => this._setZones(this._zones.filter((_, k) => k !== i)))}
+        ${button("mdi:arrow-up", this._t("editor_move_up"), i === 0, () => this._shift(i, -1))}
+        ${button("mdi:arrow-down", this._t("editor_move_down"), i === n - 1, () => this._shift(i, 1))}
+        ${button("mdi:close", this._t("editor_remove"), false, () => this._setZones(this._zones.filter((_, k) => k !== i)))}
       </div>
       <m3-form
         .hass=${this.hass}
@@ -260,8 +260,8 @@ export class M3MowerCardEditor extends LitElement implements LovelaceCardEditor 
 
   private _zoneLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
-      name: "editor_humidifier_name",
-      icon: "editor_humidifier_icon",
+      name: "editor_name",
+      icon: "editor_icon",
       size: "editor_mower_zone_size",
       progress_entity: "editor_mower_progress",
       area_entity: "editor_mower_zone_area",
@@ -392,12 +392,12 @@ export class M3MowerCardEditor extends LitElement implements LovelaceCardEditor 
     const map: Record<string, TranslationKey> = {
       animation: "editor_progress_animation",
       entity: "editor_mower_entity",
-      name: "editor_humidifier_name",
-      icon: "editor_humidifier_icon",
-      layout: "editor_schedule_layout",
+      name: "editor_name",
+      icon: "editor_icon",
+      layout: "editor_layout",
       read_only: "editor_schedule_read_only",
       start_hours: "editor_mower_hours",
-      battery_entity: "editor_leak_battery_entity",
+      battery_entity: "editor_battery_sensor",
       charging_entity: "editor_mower_charging",
       error_entity: "editor_mower_error",
       next_start_entity: "mower_next",
@@ -411,7 +411,7 @@ export class M3MowerCardEditor extends LitElement implements LovelaceCardEditor 
       blade_hours: "editor_mower_blade_hours",
       height_entity: "mower_height",
       show_height: "editor_mower_show_height",
-      plan_entity: "editor_mower_plan",
+      plan_entity: "editor_plan",
       schedule_switch: "editor_mower_switch",
       pause_entity: "editor_mower_pause",
       winter_entity: "editor_irrigation_winter_entity",
@@ -507,7 +507,7 @@ export class M3MowerCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_irrigation_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_mower_notify_hint")}</div>
@@ -526,7 +526,7 @@ export class M3MowerCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_humidifier_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -539,10 +539,10 @@ export class M3MowerCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) =>
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) =>
               this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>

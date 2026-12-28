@@ -387,7 +387,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
             multiple: true,
             mode: "list",
             options: [
-              { value: "parts", label: this._t("editor_vacuum_maint") },
+              { value: "parts", label: this._t("editor_maintenance") },
               { value: "reminders", label: this._t("vacuum_reminders") },
               { value: "station", label: this._t("editor_vacuum_show_station") },
               { value: "stats", label: this._t("editor_vacuum_show_stats") },
@@ -403,8 +403,8 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
           select: {
             mode: "dropdown",
             options: [
-              { value: "device", label: this._t("editor_vacuum_collapse_device") },
-              { value: "session", label: this._t("editor_vacuum_collapse_session") },
+              { value: "device", label: this._t("editor_collapse_device") },
+              { value: "session", label: this._t("editor_collapse_session") },
             ],
           },
         },
@@ -431,11 +431,11 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
       notify_time: "editor_vacuum_notify_time",
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
-      collapsible: "editor_vacuum_collapsible",
+      collapsible: "editor_collapsible",
       collapse_keep: "editor_fold_keep",
-      default_collapsed: "editor_vacuum_default_collapsed",
-      collapse_memory: "editor_vacuum_collapse_memory",
-      collapse_state_entity: "editor_appliance_collapse_state_entity",
+      default_collapsed: "editor_default_collapsed",
+      collapse_memory: "editor_collapse_memory",
+      collapse_state_entity: "editor_collapse_state_entity",
       tap_action: "editor_tap_action",
       glass_background: "editor_glass_background",
       ...radiusLabelMap,
@@ -555,7 +555,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_vacuum_maint")} expanded>
+        <m3-panel .header=${this._t("editor_maintenance")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:gauge"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -568,7 +568,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_vacuum_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-list-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -623,7 +623,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
                       ? html`<div class="hint error">${this._counterError}</div>`
                       : nothing}
                     <button type="button" class="del-btn" @click=${() => this._removeReminder(index)}>
-                      <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_appliance_remove")}
+                      <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}
                     </button>
                   </div>
                 </m3-panel>
@@ -635,7 +635,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_vacuum_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             ${renderNotifyControls({
@@ -661,7 +661,7 @@ export class M3VacuumMaintenanceCardEditor extends LitElement implements Lovelac
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_search_accent_color"), cfg.accent_color, (v) =>

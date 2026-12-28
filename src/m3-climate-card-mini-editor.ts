@@ -155,12 +155,12 @@ export class M3ClimateCardMiniEditor
       entity: "editor_entity",
       name: "editor_name",
       icon: "editor_icon",
-      show_humidity: "editor_mini_show_humidity",
+      show_humidity: "editor_show_humidity",
       target_tap_action: "editor_target_tap_action",
       humidity_sensor: "editor_humidity_sensor",
       glass_background: "editor_glass_background",
       shape_by_state: "editor_mini_shape_by_state",
-      active_fill: "editor_mini_active_fill",
+      active_fill: "editor_active_fill",
       power_fill: "editor_mini_power_fill",
       radius: "editor_radius",
       radius_preset: "editor_radius_preset",
@@ -434,7 +434,7 @@ export class M3ClimateCardMiniEditor
             <div class="hint">${this._t("editor_color_helper")}</div>
             ${MODE_KEYS.map((mode) =>
               colorRow(
-                `${this._t(mode as TranslationKey)} – ${this._t("editor_mode_color")}`,
+                `${this._t(mode as TranslationKey)} – ${this._t("editor_color")}`,
                 this._config?.mode_colors?.[mode],
                 (v) => this._modeColorChanged(mode, v), { key: "mode_colors", css: DEFAULT_MODE_COLORS[mode] },
               ),

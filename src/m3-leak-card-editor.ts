@@ -246,18 +246,18 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
       notify_service: "editor_notify_service",
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
-      auto_discover: "editor_leak_auto_discover",
-      include_area: "editor_occupancy_include_area",
-      exclude_area: "editor_exclude_area",
+      auto_discover: "editor_auto_discover",
+      include_area: "editor_include_areas",
+      exclude_area: "editor_exclude_areas",
       include_floor: "editor_include_floor",
       exclude_floor: "editor_exclude_floor",
-      include_label: "editor_battery_include_label",
+      include_label: "editor_include_labels",
       exclude_label: "editor_exclude_label",
-      exclude_entities: "editor_occupancy_exclude",
+      exclude_entities: "editor_exclude_sensors",
       entity: "editor_entity",
       name: "editor_name",
       icon: "editor_icon",
-      battery_entity: "editor_leak_battery_entity",
+      battery_entity: "editor_battery_sensor",
       valve_entity: "editor_leak_valve_entity",
       confirm_shutoff: "editor_leak_confirm_shutoff",
       siren_entity: "editor_leak_siren_entity",
@@ -376,7 +376,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
 
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_occupancy_sensors")} expanded>
+        <m3-panel .header=${this._t("editor_sensors")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:water-alert-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -390,7 +390,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
             ${(this._config.auto_discover ?? true)
               ? nothing
               : html`
-                  <div class="hint">${this._t("editor_leak_manual_hint")}</div>
+                  <div class="hint">${this._t("editor_manual_hint")}</div>
                   ${this._sensors.map(
                     (sensor, index) => html`
                       <div class="sensor-row">
@@ -407,7 +407,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
               .computeHelper=${this._computeHelper}
                           @value-changed=${(ev: CustomEvent) => this._sensorChanged(index, ev)}
                         ></m3-form>
-                        <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeSensor(index)}>
+                        <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeSensor(index)}>
                           <ha-icon icon="mdi:close"></ha-icon>
                         </button>
                       </div>
@@ -415,7 +415,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
                   )}
                   <button class="add-btn" @click=${() => this._addSensor()}>
                     <ha-icon icon="mdi:plus"></ha-icon>
-                    ${this._t("editor_leak_add_sensor")}
+                    ${this._t("editor_add_sensor")}
                   </button>
                 `}
             ${listRow(
@@ -454,7 +454,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -468,7 +468,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_leak_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-alert-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_leak_notify_hint")}</div>
@@ -494,17 +494,17 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
               status: this._notifyStatus,
               detail: this._notifyDetail,
               blockedReason: this._config.notify_service?.length ? undefined : this._t("editor_notify_missing"),
-              successText: `${this._t("editor_leak_notify_success")} (${this._notifyDetail})`,
+              successText: `${this._t("editor_notify_updated")} (${this._notifyDetail})`,
               onToggle: (on) => this._toggleNotify(on),
               onSetup: () => this._setupNotify(),
             })}
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
             ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}

@@ -236,7 +236,7 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
               { value: "detail", label: this._t("editor_calendar_tap_detail") },
               { value: "more-info", label: this._t("editor_calendar_tap_more_info") },
               { value: "navigate", label: this._t("editor_calendar_tap_navigate") },
-              { value: "none", label: this._t("editor_calendar_tap_none") },
+              { value: "none", label: this._t("editor_action_none") },
             ],
           },
         },
@@ -255,13 +255,13 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
     const map: Record<string, TranslationKey> = {
       animation: "editor_progress_animation",
       entity: "editor_calendar_entity",
-      name: "editor_calendar_name",
+      name: "editor_name",
       label: "editor_calendar_label",
       include: "editor_calendar_include",
       exclude: "editor_calendar_exclude",
       all_day_until: "editor_calendar_all_day_until",
-      icon: "editor_humidifier_icon",
-      view: "editor_calendar_view",
+      icon: "editor_icon",
+      view: "editor_view",
       show_view_switch: "editor_calendar_show_switch",
       days_ahead: "editor_calendar_days_ahead",
       max_events: "editor_calendar_max_events",
@@ -274,7 +274,7 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
       all_day_style: "editor_calendar_all_day_style",
       font_scale: "editor_calendar_font_scale",
       tap_action: "editor_calendar_tap",
-      navigation_path: "editor_calendar_path",
+      navigation_path: "editor_target_page",
     };
     const key = map[schema.name];
     return key ? this._t(key) : schema.name;
@@ -310,14 +310,14 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
                     .computeLabel=${this._computeLabel}
                     @value-changed=${(e: CustomEvent) => this._sourceChanged(index, e)}
                   ></m3-form>
-                  ${colorRow(this._t("editor_calendar_color"), source.color, (v) =>
+                  ${colorRow(this._t("editor_color"), source.color, (v) =>
                     this._sourceColorChanged(index, v), { key: "color" },
                   )}
                   ${colorRow(this._t("editor_calendar_text_color"), source.text_color, (v) =>
                     this._sourceColorChanged(index, v, "text_color"), { key: "text_color" },
                   )}
 </div>
-                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeSource(index)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeSource(index)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -330,7 +330,7 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_calendar_view")} expanded>
+        <m3-panel .header=${this._t("editor_view")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:view-agenda-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -351,7 +351,7 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_calendar_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:format-text"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -375,10 +375,10 @@ export class M3CalendarCardEditor extends LitElement implements LovelaceCardEdit
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) =>
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) =>
               this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>

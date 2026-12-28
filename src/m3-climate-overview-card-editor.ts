@@ -237,8 +237,8 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
         options: [
           { value: "on", label: this._t("editor_climate_overview_state_on") },
           { value: "off", label: this._t("editor_climate_overview_state_off") },
-          { value: "unavailable", label: this._t("editor_climate_overview_state_unavailable") },
-          { value: "unknown", label: this._t("editor_climate_overview_state_unknown") },
+          { value: "unavailable", label: this._t("editor_state_unavailable") },
+          { value: "unknown", label: this._t("editor_state_unknown") },
         ],
       },
     };
@@ -249,9 +249,9 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       select: {
         mode: "dropdown" as const,
         options: [
-          { value: "popup", label: this._t("editor_climate_overview_action_popup") },
-          { value: "more-info", label: this._t("editor_climate_overview_action_more_info") },
-          { value: "none", label: this._t("editor_climate_overview_action_none") },
+          { value: "popup", label: this._t("editor_action_popup") },
+          { value: "more-info", label: this._t("editor_action_more_info") },
+          { value: "none", label: this._t("editor_action_none") },
         ],
       },
     };
@@ -312,8 +312,8 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
                 select: {
                   mode: "dropdown",
                   options: [
-                    { value: "device", label: this._t("editor_vacuum_collapse_device") },
-                    { value: "session", label: this._t("editor_vacuum_collapse_session") },
+                    { value: "device", label: this._t("editor_collapse_device") },
+                    { value: "session", label: this._t("editor_collapse_session") },
                   ],
                 },
               },
@@ -331,7 +331,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
               { value: "area", label: this._t("editor_climate_overview_sort_area") },
               { value: "temp_desc", label: this._t("editor_climate_overview_sort_temp_desc") },
               { value: "temp_asc", label: this._t("editor_climate_overview_sort_temp_asc") },
-              { value: "name", label: this._t("editor_climate_overview_sort_name") },
+              { value: "name", label: this._t("editor_sort_name") },
             ],
           },
         },
@@ -372,9 +372,9 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
       select: {
         mode: "dropdown" as const,
         options: [
-          { value: "default-grid", label: this._t("editor_climate_overview_popup_mode_default_grid") },
-          { value: "default-detail", label: this._t("editor_climate_overview_popup_mode_default_detail") },
-          { value: "custom", label: this._t("editor_climate_overview_popup_mode_custom") },
+          { value: "default-grid", label: this._t("editor_popup_mode_grid") },
+          { value: "default-detail", label: this._t("editor_popup_mode_detail") },
+          { value: "custom", label: this._t("editor_popup_mode_custom") },
         ],
       },
     };
@@ -416,8 +416,8 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
     const schema: SchemaEntry[] = [
       notifyServiceSchema(this.hass),
       notifyModeSchema([
-        { value: "daily", label: this._t("editor_climate_overview_notify_mode_daily") },
-        { value: "weekly", label: this._t("editor_climate_overview_notify_mode_weekly") },
+        { value: "daily", label: this._t("editor_notify_mode_daily") },
+        { value: "weekly", label: this._t("editor_notify_mode_weekly") },
       ]),
       notifyTimeSchema(),
     ];
@@ -451,37 +451,37 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
-      auto_discover: "editor_climate_overview_auto_discover",
+      auto_discover: "editor_auto_discover",
       mode: "editor_climate_overview_mode",
-      include_area: "editor_climate_overview_include_area",
+      include_area: "editor_include_areas",
       include_floor: "editor_include_floor",
       exclude_floor: "editor_exclude_floor",
-      exclude_area: "editor_climate_overview_exclude_area",
-      include_labels: "editor_climate_overview_include_labels",
-      exclude_labels: "editor_climate_overview_exclude_labels",
-      include_entities: "editor_climate_overview_include_entities",
-      exclude_entities: "editor_climate_overview_exclude_entities",
-      include_state: "editor_climate_overview_include_state",
-      exclude_state: "editor_climate_overview_exclude_state",
+      exclude_area: "editor_exclude_areas",
+      include_labels: "editor_included_labels",
+      exclude_labels: "editor_exclude_labels",
+      include_entities: "editor_included_entities",
+      exclude_entities: "editor_exclude_entities",
+      include_state: "editor_include_states",
+      exclude_state: "editor_exclude_states",
       name: "editor_name",
       icon: "editor_icon",
       show_header: "editor_show_header",
-      collapsible: "editor_vacuum_collapsible",
-      default_collapsed: "editor_vacuum_default_collapsed",
-      collapse_memory: "editor_vacuum_collapse_memory",
-      collapse_state_entity: "editor_appliance_collapse_state_entity",
-      temperature_entity: "editor_climate_overview_room_temp_entity",
-      humidity_entity: "editor_climate_overview_room_humidity_entity",
+      collapsible: "editor_collapsible",
+      default_collapsed: "editor_default_collapsed",
+      collapse_memory: "editor_collapse_memory",
+      collapse_state_entity: "editor_collapse_state_entity",
+      temperature_entity: "editor_temperature_sensor",
+      humidity_entity: "editor_humidity_sensor",
       climate_entity: "editor_climate_room_climate",
       tile_tap_action: "editor_climate_tile_tap",
       max_visible: "editor_climate_max_visible",
-      tap_action: "editor_climate_overview_tap_action",
-      hold_action: "editor_climate_overview_hold_action",
-      double_tap_action: "editor_climate_overview_double_tap_action",
+      tap_action: "editor_tap_action",
+      hold_action: "editor_hold_action",
+      double_tap_action: "editor_double_tap_action",
       humidity_tap_action: "editor_climate_overview_humidity_tap_action",
-      title: "editor_climate_overview_popup_title",
-      inherit_filters: "editor_climate_overview_popup_inherit",
-      sort: "editor_climate_overview_sort",
+      title: "editor_title",
+      inherit_filters: "editor_popup_inherit",
+      sort: "editor_sort",
       group_by_floor: "editor_group_by_floor",
       show_scale: "editor_climate_overview_show_scale",
       show_scale_labels: "editor_climate_overview_show_scale_labels",
@@ -777,7 +777,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
               @value-changed=${this._valueChanged}
             ></m3-form>
             ${listRow(
-              this._t("editor_climate_overview_name_strip"),
+              this._t("editor_name_strip"),
               this._config.name_strip ?? DEFAULT_CLIMATE_OVERVIEW_NAME_STRIP,
               (v) => this._nameStripChanged(v), "name_strip",
             )}
@@ -816,7 +816,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
                     ></m3-form>
                     ${colorRow(this._t("editor_climate_overview_room_color"), r.color, (v) => this._roomColorChanged(i, v), { key: "color" })}
                   </div>
-                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeRoom(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeRoom(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -824,7 +824,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
             )}
             <button class="add-btn" @click=${() => this._addRoom()}>
               <ha-icon icon="mdi:plus"></ha-icon>
-              ${this._t("editor_climate_overview_add_room")}
+              ${this._t("editor_add_room")}
             </button>
           </div>
         </m3-panel>
@@ -844,14 +844,14 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
 
         ${[actionsData.tap_action, actionsData.hold_action, actionsData.double_tap_action].includes("popup")
           ? html`
-              <m3-panel .header=${this._t("editor_climate_overview_popup_section")}>
+              <m3-panel .header=${this._t("editor_popup_section")}>
                 <ha-icon slot="leading-icon" icon="mdi:open-in-new"></ha-icon>
                 <div class="panel-content">
                   <m3-form
                     .hass=${this.hass}
                     .data=${{ mode: popupMode }}
                     .schema=${[{ name: "mode", selector: this._popupModeSelector() }]}
-                    .computeLabel=${() => this._t("editor_climate_overview_popup_mode")}
+                    .computeLabel=${() => this._t("editor_view")}
                     @value-changed=${this._popupModeChanged}
                   ></m3-form>
 
@@ -875,7 +875,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
                     ? renderDetailCardField({
                         hass: this.hass,
                         value: popup.card,
-                        label: this._t("editor_climate_overview_popup_card"),
+                        label: this._t("editor_popup_card"),
                         hint: this._t("editor_climate_overview_popup_card_hint"),
                         onChange: (v) => this._popupCardChanged(v),
                       })
@@ -885,7 +885,7 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
             `
           : nothing}
 
-        <m3-panel .header=${this._t("editor_battery_thresholds")}>
+        <m3-panel .header=${this._t("editor_thresholds")}>
           <ha-icon slot="leading-icon" icon="mdi:thermometer-lines"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_climate_overview_thresholds_helper")}</div>
@@ -949,14 +949,14 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
               busy: this._notifyBusy,
               status: this._notifyStatus,
               detail: this._notifyDetail,
-              successText: `${this._t("editor_climate_overview_notify_success_prefix")} ${this._notifyDetail} ${this._t("editor_climate_overview_notify_success_suffix")}`,
+              successText: `${this._t("editor_notify_success_prefix")} ${this._notifyDetail} ${this._t("editor_climate_overview_notify_success_suffix")}`,
               onToggle: (on) => this._toggleNotify(on),
               onSetup: () => this._setupNotify(),
             })}
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_climate_overview_cold_color"), this._config.cold_color, (v) => this._colorChanged("cold_color", v), { key: "cold_color" })}
@@ -964,14 +964,14 @@ export class M3ClimateOverviewCardEditor extends LitElement implements LovelaceC
             ${colorRow(this._t("editor_climate_overview_comfortable_color"), this._config.comfortable_color, (v) => this._colorChanged("comfortable_color", v), { key: "comfortable_color" })}
             ${colorRow(this._t("editor_climate_overview_warm_color"), this._config.warm_color, (v) => this._colorChanged("warm_color", v), { key: "warm_color" })}
             ${colorRow(this._t("editor_climate_overview_hot_color"), this._config.hot_color, (v) => this._colorChanged("hot_color", v), { key: "hot_color" })}
-            ${opacityRow(this._t("editor_climate_overview_tile_tint_opacity"), this._config.tile_tint_opacity, 12, (v) => this._opacityChanged("tile_tint_opacity", v))}
+            ${opacityRow(this._t("editor_tile_tint_opacity"), this._config.tile_tint_opacity, 12, (v) => this._opacityChanged("tile_tint_opacity", v))}
             ${colorRow(this._t("editor_climate_overview_humidity_warn_color"), this._config.humidity_warn_color, (v) => this._colorChanged("humidity_warn_color", v), { key: "humidity_warn_color" })}
             ${colorRow(
-              this._t("editor_climate_overview_accent_color"),
+              this._t("editor_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
               { key: "accent_color",
-                label: this._t("editor_climate_overview_accent_opacity"),
+                label: this._t("editor_opacity"),
                 value: this._config.accent_opacity,
                 defaultValue: 12,
                 onChange: (v) => this._opacityChanged("accent_opacity", v),

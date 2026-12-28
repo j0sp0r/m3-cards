@@ -239,7 +239,7 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
           select: {
             mode: "dropdown",
             options: [
-              { value: "auto", label: this._t("editor_status_layout_auto") },
+              { value: "auto", label: this._t("editor_automatic") },
               { value: "hero", label: this._t("editor_status_layout_hero") },
               { value: "grid", label: this._t("editor_status_layout_grid") },
               { value: "row", label: this._t("editor_status_layout_row") },
@@ -348,11 +348,11 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
       entity: "editor_entity",
       name: "editor_name",
       icon: "editor_icon",
-      attribute: "editor_status_attribute",
-      unit: "editor_status_unit",
+      attribute: "editor_attribute",
+      unit: "editor_unit",
       prefix: "editor_status_prefix",
       suffix: "editor_status_suffix",
-      decimals: "editor_status_decimals",
+      decimals: "editor_decimals",
       secondary: "editor_status_secondary",
       tap_action: "editor_tap_action",
       preset: "editor_status_preset",
@@ -360,9 +360,9 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
       regex: "editor_status_rule_regex",
       above: "editor_status_rule_above",
       below: "editor_status_rule_below",
-      label: "editor_status_rule_label",
-      title: "editor_status_title",
-      layout: "editor_status_layout",
+      label: "editor_label",
+      title: "editor_title",
+      layout: "editor_layout",
       columns: "editor_status_columns",
       hero_style: "editor_status_hero_style",
       value_size: "editor_status_value_size",
@@ -406,11 +406,11 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
                     @value-changed=${(ev: CustomEvent) =>
                       this._patchItem(index, ev.detail.value as Partial<M3StatusItemConfig>)}
                   ></m3-form>
-                  ${colorRow(this._t("editor_mode_color"), item.color, (v) =>
+                  ${colorRow(this._t("editor_color"), item.color, (v) =>
                     this._patchItem(index, { color: v }), { key: "color" },
                   )}
                   <button type="button" class="del-btn" @click=${() => this._removeItem(index)}
-                    ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_status_remove_item")}</button>
+                    ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}</button>
                 </div>
               `,
             )}
@@ -420,7 +420,7 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
 
         ${this._items.length
           ? html`
-              <m3-panel .header=${this._t("editor_status_states")}>
+              <m3-panel .header=${this._t("editor_states")}>
                 <ha-icon slot="leading-icon" icon="mdi:swap-horizontal"></ha-icon>
                 <div class="panel-content">
                   <div class="hint">${this._t("editor_status_rules_hint")}</div>
@@ -459,11 +459,11 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
                                   @value-changed=${(ev: CustomEvent) =>
                                     this._ruleChanged(index, ruleIndex, ev)}
                                 ></m3-form>
-                                ${colorRow(this._t("editor_mode_color"), rule.color, (v) =>
+                                ${colorRow(this._t("editor_color"), rule.color, (v) =>
                                   this._ruleColorChanged(index, ruleIndex, v), { key: "color" },
                                 )}
                                 <button type="button" class="del-btn" @click=${() => this._removeRule(index, ruleIndex)}
-                                  ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_status_remove_item")}</button>
+                                  ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}</button>
                               </div>
                             `;
                           })}
@@ -478,7 +478,7 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
             `
           : nothing}
 
-        <m3-panel .header=${this._t("editor_status_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -525,10 +525,10 @@ export class M3StatusCardEditor extends LitElement implements LovelaceCardEditor
             `
           : nothing}
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_clock_accent_color"), this._config.accent_color, (v) =>
+            ${colorRow(this._t("editor_accent_color"), this._config.accent_color, (v) =>
               this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) =>

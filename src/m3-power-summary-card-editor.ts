@@ -126,13 +126,13 @@ export class M3PowerSummaryCardEditor extends LitElement implements LovelaceCard
       grid_sign: "editor_summary_grid_sign",
       consumption_entity: "editor_summary_consumption_entity",
       solar_entity: "editor_summary_solar_entity",
-      layout: "editor_summary_layout",
+      layout: "editor_layout",
       main_value: "editor_summary_main_value",
       tap_action: "editor_tap_action",
       name: "editor_name",
       label_export: "editor_summary_label_export",
       label_import: "editor_summary_label_import",
-      show_self_sufficiency: "editor_summary_show_self_sufficiency",
+      show_self_sufficiency: "editor_show_self_sufficiency",
       show_split_bar: "editor_summary_show_split_bar",
       zero_threshold: "editor_summary_zero_threshold",
       kw_threshold: "editor_summary_kw_threshold",
@@ -298,12 +298,12 @@ export class M3PowerSummaryCardEditor extends LitElement implements LovelaceCard
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_summary_export_color"), this._config.export_color, (v) => this._colorChanged("export_color", v), { key: "export_color" })}
             ${colorRow(this._t("editor_summary_import_color"), this._config.import_color, (v) => this._colorChanged("import_color", v), { key: "import_color" })}
-            ${colorRow(this._t("editor_summary_producer_color"), this._config.producer_color, (v) => this._colorChanged("producer_color", v), { key: "producer_color" })}
+            ${colorRow(this._t("editor_producer_color"), this._config.producer_color, (v) => this._colorChanged("producer_color", v), { key: "producer_color" })}
             ${opacityRow(this._t("editor_summary_flow_tint_opacity"), this._config.flow_tint_opacity, 18, (v) => this._opacityChanged("flow_tint_opacity", v))}
             ${colorRow(
               this._t("editor_summary_accent_color"),

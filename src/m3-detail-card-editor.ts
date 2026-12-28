@@ -153,7 +153,7 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
       icon: "editor_icon",
       secondary_entity: "editor_detail_secondary_entity",
       range: "editor_detail_range",
-      ranges: "editor_detail_ranges",
+      ranges: "editor_periods_offered",
       stats: "editor_detail_stats",
       trend_inverted: "editor_detail_trend_inverted",
       show_changed: "editor_detail_show_changed",
@@ -336,10 +336,10 @@ export class M3DetailCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_color"), cfg.color, (v) => this._colorChanged("color", v), { key: "color" })}
+            ${colorRow(this._t("editor_color_on"), cfg.color, (v) => this._colorChanged("color", v), { key: "color" })}
             <div class="hint">${this._t("editor_detail_color_helper")}</div>
             ${cfg.secondary_entity
               ? colorRow(this._t("editor_detail_secondary_color"), cfg.secondary_color, (v) => this._colorChanged("secondary_color", v), { key: "secondary_color" })

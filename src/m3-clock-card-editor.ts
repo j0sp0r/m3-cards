@@ -320,9 +320,9 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
       style: "editor_clock_style",
-      size: "editor_clock_size",
+      size: "editor_size",
       time_zone: "editor_clock_time_zone",
-      time_format: "editor_clock_time_format",
+      time_format: "editor_time_format",
       show_date: "editor_clock_show_date",
       date_format: "editor_clock_date_format",
       show_seconds: "editor_clock_show_seconds",
@@ -438,7 +438,7 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
                 }}
               ></m3-form>
               <button type="button" class="del-btn" @click=${() => this._setZones(zones.filter((_, i) => i !== index))}>
-                <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_sb_remove")}
+                <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}
               </button>
             </div>
           </m3-panel>`,
@@ -481,7 +481,7 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
     return html`
       <m3-frame>
         ${panel(
-          "editor_clock_style_section",
+          "editor_style",
           "mdi:palette-swatch-outline",
           { style, size: cfg.size ?? 1 },
           this._styleSchema(),
@@ -551,11 +551,11 @@ export class M3ClockCardEditor extends LitElement implements LovelaceCardEditor 
         )}
 
         ${this._renderZones()}
-        <m3-panel .header=${this._t("editor_clock_colors_section")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(
-              this._t("editor_clock_accent_color"),
+              this._t("editor_accent_color"),
               cfg.accent_color,
               (v: string) => this._colorChanged("accent_color", v), { key: "accent_color", css: DEFAULT_CLOCK_ACCENT },
             )}

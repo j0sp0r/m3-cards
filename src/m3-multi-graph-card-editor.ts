@@ -277,8 +277,8 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
         multiple: true,
         custom_value: true,
         options: [
-          { value: "unavailable", label: this._t("editor_climate_overview_state_unavailable") },
-          { value: "unknown", label: this._t("editor_climate_overview_state_unknown") },
+          { value: "unavailable", label: this._t("editor_state_unavailable") },
+          { value: "unknown", label: this._t("editor_state_unknown") },
         ],
       },
     };
@@ -319,7 +319,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
               { value: "area", label: this._t("editor_climate_overview_sort_area") },
               { value: "value_desc", label: this._t("editor_multigraph_sort_value_desc") },
               { value: "value_asc", label: this._t("editor_multigraph_sort_value_asc") },
-              { value: "name", label: this._t("editor_climate_overview_sort_name") },
+              { value: "name", label: this._t("editor_sort_name") },
             ],
           },
         },
@@ -459,20 +459,20 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
       name: "editor_name",
       icon: "editor_icon",
       show_header: "editor_show_header",
-      sort: "editor_climate_overview_sort",
-      auto_discover: "editor_climate_overview_auto_discover",
-      include_area: "editor_climate_overview_include_area",
+      sort: "editor_sort",
+      auto_discover: "editor_auto_discover",
+      include_area: "editor_include_areas",
       include_floor: "editor_include_floor",
       exclude_floor: "editor_exclude_floor",
-      exclude_area: "editor_climate_overview_exclude_area",
-      include_labels: "editor_climate_overview_include_labels",
-      exclude_labels: "editor_climate_overview_exclude_labels",
-      include_entities: "editor_climate_overview_include_entities",
-      exclude_entities: "editor_climate_overview_exclude_entities",
-      include_state: "editor_climate_overview_include_state",
-      exclude_state: "editor_climate_overview_exclude_state",
-      temperature_entity: "editor_climate_overview_room_temp_entity",
-      humidity_entity: "editor_climate_overview_room_humidity_entity",
+      exclude_area: "editor_exclude_areas",
+      include_labels: "editor_included_labels",
+      exclude_labels: "editor_exclude_labels",
+      include_entities: "editor_included_entities",
+      exclude_entities: "editor_exclude_entities",
+      include_state: "editor_include_states",
+      exclude_state: "editor_exclude_states",
+      temperature_entity: "editor_temperature_sensor",
+      humidity_entity: "editor_humidity_sensor",
       device_class: "editor_multigraph_device_class",
       entity: "editor_entity",
       ranges: "editor_multigraph_ranges",
@@ -481,7 +481,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
       summary_entity: "editor_multigraph_summary_entity_field",
       summary_name: "editor_multigraph_summary_name",
       default_focus: "editor_multigraph_default_focus",
-      decimals: "editor_multigraph_decimals",
+      decimals: "editor_decimals",
       show_extremes: "editor_multigraph_show_extremes",
       show_chips: "editor_multigraph_show_chips",
       show_subtitle: "editor_multigraph_show_subtitle",
@@ -584,7 +584,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
               },
               this._contentSchema(),
             )}
-            ${listRow(this._t("editor_climate_overview_name_strip"), cfg.name_strip ?? DEFAULT_MULTI_GRAPH_NAME_STRIP, (v) =>
+            ${listRow(this._t("editor_name_strip"), cfg.name_strip ?? DEFAULT_MULTI_GRAPH_NAME_STRIP, (v) =>
               this._nameStripChanged(v), "name_strip",
             )}
           </div>
@@ -630,24 +630,24 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
                       @value-changed=${(ev: CustomEvent) => this._entryChanged(index, ev)}
                     ></m3-form>
                     <div class="entry-actions">
-                      <button class="icon-btn" aria-label=${this._t("editor_multigraph_move_up")} ?disabled=${index === 0} @click=${() => this._moveEntry(index, -1)}>
+                      <button class="icon-btn" aria-label=${this._t("editor_move_up")} ?disabled=${index === 0} @click=${() => this._moveEntry(index, -1)}>
                         <ha-icon icon="mdi:arrow-up"></ha-icon>
                       </button>
                       <button
                         class="icon-btn"
-                        aria-label=${this._t("editor_multigraph_move_down")}
+                        aria-label=${this._t("editor_move_down")}
                         ?disabled=${index === list.length - 1}
                         @click=${() => this._moveEntry(index, 1)}
                       >
                         <ha-icon icon="mdi:arrow-down"></ha-icon>
                       </button>
-                      <button class="icon-btn" aria-label=${this._t("editor_multigraph_remove")} @click=${() => this._removeEntry(index)}>
+                      <button class="icon-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeEntry(index)}>
                         <ha-icon icon="mdi:close"></ha-icon>
                       </button>
                     </div>
                   </div>
                   ${colorRow(
-                    `${this._t("editor_multigraph_color")} (${MULTI_GRAPH_PALETTE_TONAL[index % MULTI_GRAPH_PALETTE_TONAL.length]})`,
+                    `${this._t("editor_color")} (${MULTI_GRAPH_PALETTE_TONAL[index % MULTI_GRAPH_PALETTE_TONAL.length]})`,
                     entry.color,
                     (v) => this._entryColor(index, v), { key: "color" },
                   )}
@@ -655,7 +655,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
               `,
             )}
             <button class="add-btn" @click=${() => this._addEntry()}>
-              <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_multigraph_add")}
+              <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_add_sensor")}
             </button>
           </div>
         </m3-panel>
@@ -693,10 +693,10 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(`${this._t("editor_multigraph_accent")} (primary)`, cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(`${this._t("editor_accent_color")} (primary)`, cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) =>
               this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },

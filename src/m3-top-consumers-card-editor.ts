@@ -393,16 +393,16 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
-      source: "editor_top_consumers_source",
+      source: "editor_data_source",
       entities_flat: "editor_top_consumers_entities",
-      include_label: "editor_battery_include_label",
+      include_label: "editor_include_labels",
       exclude_label: "editor_exclude_label",
-      period: "editor_top_consumers_period",
-      collection_key: "editor_top_consumers_collection_key",
+      period: "editor_period",
+      collection_key: "editor_collection_key",
       name: "editor_name",
       icon: "editor_icon",
-      subtitle: "editor_energy_subtitle",
-      layout: "editor_top_consumers_layout",
+      subtitle: "editor_subtitle_auto",
+      layout: "editor_layout",
       top_count: "editor_top_consumers_top_count",
       rest_mode: "editor_top_consumers_rest_mode",
       unit_mode: "editor_top_consumers_unit_mode",
@@ -572,7 +572,7 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
 
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_top_consumers_source_header")} expanded>
+        <m3-panel .header=${this._t("editor_data_source")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:database"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -664,7 +664,7 @@ export class M3TopConsumersCardEditor extends LitElement implements LovelaceCard
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(

@@ -346,7 +346,7 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
     const targets = cfg.notify_service ?? [];
     if (targets.length === 0) {
       this._notifyStatus = "error";
-      this._notifyDetail = this._t("editor_supply_notify_missing");
+      this._notifyDetail = this._t("editor_notify_missing");
       return;
     }
     this._notifyBusy = true;
@@ -505,7 +505,7 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
       low_threshold: "editor_supply_low_threshold",
       critical_threshold: "editor_supply_critical_threshold",
       shopping_item: "editor_supply_shopping_item",
-      layout: "editor_supply_layout",
+      layout: "editor_layout",
       hero: "editor_supply_hero",
       list_tap_action: "editor_supply_list_tap",
       refill_mode: "editor_supply_refill_mode",
@@ -516,7 +516,7 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
       notify_service: "editor_notify_service",
       notify_level: "editor_supply_notify_level",
       notify_items: "editor_supply_notify_items",
-      notify_mode: "editor_supply_notify_mode",
+      notify_mode: "editor_notify_mode",
       notify_time: "editor_notify_time",
       notify_weekday: "editor_notify_weekday",
       notify_title: "editor_notify_title",
@@ -645,7 +645,7 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
                     this._itemColorChanged(index, v), { key: "color" },
                   )}
                   <button type="button" class="del-btn" @click=${() => this._removeItem(index)}
-                    ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_supply_remove_item")}</button>
+                    ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}</button>
                 </div>
               `,
             )}
@@ -653,7 +653,7 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -680,7 +680,7 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_supply_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_supply_notify_hint")}</div>
@@ -707,8 +707,8 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
               detail: this._notifyDetail,
               blockedReason: this._config.notify_service?.length
                 ? undefined
-                : this._t("editor_supply_notify_missing"),
-              successText: `${this._t("editor_supply_notify_success_prefix")} ${this._notifyDetail} ${this._t("editor_supply_notify_success_suffix")}`,
+                : this._t("editor_notify_missing"),
+              successText: `${this._t("editor_notify_success_prefix")} ${this._notifyDetail} ${this._t("editor_supply_notify_success_suffix")}`,
               onToggle: (on) => this._toggleNotify(on),
               onSetup: () => this._setupNotify(),
             })}
@@ -728,13 +728,13 @@ export class M3SupplyCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_supply_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}
-            ${colorRow(this._t("editor_supply_low_color"), this._config.low_color, (v) => this._colorChanged("low_color", v), { key: "low_color" })}
-            ${colorRow(this._t("editor_supply_critical_color"), this._config.critical_color, (v) => this._colorChanged("critical_color", v), { key: "critical_color" })}
-            ${colorRow(this._t("editor_supply_unavailable_color"), this._config.unavailable_color, (v) => this._colorChanged("unavailable_color", v), { key: "unavailable_color" })}
+            ${colorRow(this._t("editor_low_color"), this._config.low_color, (v) => this._colorChanged("low_color", v), { key: "low_color" })}
+            ${colorRow(this._t("editor_critical_color"), this._config.critical_color, (v) => this._colorChanged("critical_color", v), { key: "critical_color" })}
+            ${colorRow(this._t("editor_unavailable_color"), this._config.unavailable_color, (v) => this._colorChanged("unavailable_color", v), { key: "unavailable_color" })}
             ${opacityRow(this._t("editor_opacity"), this._config.accent_opacity, 18, (v) => this._emit({ ...this._config!, accent_opacity: v }))}
             ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}

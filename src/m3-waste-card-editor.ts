@@ -366,7 +366,7 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
       notify_service: "editor_notify_service",
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
-      mode: "editor_waste_mode",
+      mode: "editor_mode",
       reminder_offset: "editor_waste_reminder_offset",
       reminder_time: "editor_waste_reminder_time",
       calendar_entity: "editor_waste_calendar_entity",
@@ -374,17 +374,17 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
       match: "editor_waste_event_match",
       hide: "editor_waste_event_hide",
       ack_entity: "editor_waste_ack_entity",
-      auto_discover: "editor_waste_auto_discover",
+      auto_discover: "editor_auto_discover",
       entity: "editor_entity",
       name: "editor_name",
       icon: "editor_icon",
-      layout: "editor_waste_layout",
+      layout: "editor_size",
       expand_on_tap: "editor_waste_expand_on_tap",
       expand_mode: "editor_expand_mode",
       hero_primary: "editor_waste_hero_primary",
       show_entity_picture: "editor_waste_show_entity_picture",
       hero_icon: "editor_waste_hero_icon",
-      show_timeline: "editor_waste_show_timeline",
+      show_timeline: "editor_show_timeline",
       timeline_days: "editor_waste_timeline_days",
       max_visible: "editor_waste_max_rows",
       animation: "editor_progress_animation",
@@ -494,7 +494,7 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
 
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_waste_mode")} expanded>
+        <m3-panel .header=${this._t("editor_mode")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:trash-can-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -534,7 +534,7 @@ export class M3WasteCardEditor extends LitElement implements LovelaceCardEditor 
                   ></m3-form>
 ${colorRow(this._t("editor_waste_color"), e.color, (v) => this._entityColorChanged(index, v), { key: "color" })}
 </div>
-                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeEntity(index)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeEntity(index)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -591,7 +591,7 @@ ${e.hide
                             this._writeCalendarEvents(list);
                           }, { key: "color" })}
 </div>
-                        <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._writeCalendarEvents(this._calendarEvents.filter((_, i) => i !== index))}>
+                        <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._writeCalendarEvents(this._calendarEvents.filter((_, i) => i !== index))}>
                           <ha-icon icon="mdi:close"></ha-icon>
                         </button>
                       </div>
@@ -606,7 +606,7 @@ ${e.hide
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -619,7 +619,7 @@ ${e.hide
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_waste_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_waste_notify_hint")}</div>
@@ -646,17 +646,17 @@ ${e.hide
               status: this._notifyStatus,
               detail: this._notifyDetail,
               blockedReason: this._config.notify_service?.length ? undefined : this._t("editor_notify_missing"),
-              successText: `${this._t("editor_waste_notify_success")} (${this._notifyDetail})`,
+              successText: `${this._t("editor_notify_updated")} (${this._notifyDetail})`,
               onToggle: (on) => this._toggleNotify(on),
               onSetup: () => this._setupNotify(),
             })}
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
             ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}

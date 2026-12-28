@@ -136,7 +136,7 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
-      router_name: "editor_net_name",
+      router_name: "editor_name",
       router_status: "editor_net_status",
       router_uptime: "editor_net_uptime",
       router_connection_type: "editor_net_connection_type",
@@ -161,12 +161,12 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
       reconnect_threshold: "editor_net_reconnect_threshold",
       ip_conflict: "editor_net_ip_conflict",
       problem_template: "editor_net_template",
-      title: "editor_avail_title",
+      title: "editor_title",
       icon: "editor_icon",
       show_search: "editor_net_show_search",
       show_filters: "editor_net_show_filters",
       show_offline: "editor_net_show_offline",
-      max_items: "editor_net_max_items",
+      max_items: "editor_max_rows",
       ...radiusLabelMap,
     };
     const key = map[schema.name];
@@ -309,7 +309,7 @@ export class M3NetworkCardEditor extends LitElement implements LovelaceCardEdito
           (e) => this._valueChanged(e),
         )}
         ${this._panel(
-          "editor_net_display",
+          "editor_display",
           "mdi:view-dashboard-outline",
           {
             title: c.title ?? "",

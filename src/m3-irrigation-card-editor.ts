@@ -277,9 +277,9 @@ export class M3IrrigationCardEditor extends LitElement implements LovelaceCardEd
     return html`<div class="entry-block">
       <div class="entry-head">
         <span class="entry-title">${zone.entity ? this._zoneName(zone) : this._t("editor_irrigation_zone_new")}</span>
-        ${button("mdi:arrow-up", this._t("editor_multigraph_move_up"), i === 0, () => this._shift(i, -1))}
-        ${button("mdi:arrow-down", this._t("editor_multigraph_move_down"), i === n - 1, () => this._shift(i, 1))}
-        ${button("mdi:close", this._t("editor_sb_remove"), false, () => this._setZones(this._zones.filter((_, k) => k !== i)))}
+        ${button("mdi:arrow-up", this._t("editor_move_up"), i === 0, () => this._shift(i, -1))}
+        ${button("mdi:arrow-down", this._t("editor_move_down"), i === n - 1, () => this._shift(i, 1))}
+        ${button("mdi:close", this._t("editor_remove"), false, () => this._setZones(this._zones.filter((_, k) => k !== i)))}
       </div>
       <m3-form
         .hass=${this.hass}
@@ -423,18 +423,18 @@ export class M3IrrigationCardEditor extends LitElement implements LovelaceCardEd
     const map: Record<string, TranslationKey> = {
       animation: "editor_progress_animation",
       entity: "editor_irrigation_valve",
-      name: "editor_humidifier_name",
-      icon: "editor_humidifier_icon",
+      name: "editor_name",
+      icon: "editor_icon",
       minutes: "editor_irrigation_minutes",
       moisture_entity: "editor_irrigation_moisture",
-      battery_entity: "editor_leak_battery_entity",
+      battery_entity: "editor_battery_sensor",
       device_limit_entity: "editor_irrigation_device_limit",
-      layout: "editor_schedule_layout",
+      layout: "editor_layout",
       max_minutes: "editor_irrigation_max",
       parallel: "editor_irrigation_parallel",
       read_only: "editor_schedule_read_only",
       moisture_low: "editor_irrigation_moisture_low",
-      plan_entity: "editor_irrigation_plan_entity",
+      plan_entity: "editor_plan",
       pause_entity: "editor_irrigation_pause_entity",
       winter_entity: "editor_irrigation_winter_entity",
       rain_sensor: "editor_irrigation_rain_sensor",
@@ -543,7 +543,7 @@ export class M3IrrigationCardEditor extends LitElement implements LovelaceCardEd
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_irrigation_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_irrigation_notify_hint")}</div>
@@ -562,7 +562,7 @@ export class M3IrrigationCardEditor extends LitElement implements LovelaceCardEd
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_humidifier_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -575,10 +575,10 @@ export class M3IrrigationCardEditor extends LitElement implements LovelaceCardEd
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) =>
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) =>
               this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>

@@ -77,7 +77,7 @@ export class M3AlarmCardEditor extends LitElement implements LovelaceCardEditor 
       entity: "editor_alarm_entity",
       name: "editor_name",
       sensors: "editor_alarm_sensors",
-      show_sensors: "editor_alarm_show_sensors",
+      show_sensors: "editor_show_sensors",
       compact: "editor_alarm_compact",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
@@ -185,7 +185,7 @@ export class M3AlarmCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_alarm_modes")}>
+        <m3-panel .header=${this._t("editor_mode_buttons")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_alarm_modes_hint")}</div>
@@ -197,10 +197,10 @@ export class M3AlarmCardEditor extends LitElement implements LovelaceCardEditor 
                     <span>${m.name ?? this._t(`alarm_mode_${m.mode}` as TranslationKey)}</span>
                   </div>
                   <m3-switch .checked=${on} .label=${m.name ?? this._t(`alarm_mode_${m.mode}` as TranslationKey)} @change=${() => this._toggle(m.mode)}></m3-switch>
-                  <button class="move" aria-label=${this._t("editor_alarm_move_up")} ?disabled=${!on || i === 0} @click=${() => this._move(m.mode, -1)}>
+                  <button class="move" aria-label=${this._t("editor_move_up")} ?disabled=${!on || i === 0} @click=${() => this._move(m.mode, -1)}>
                     <ha-icon icon="mdi:arrow-up"></ha-icon>
                   </button>
-                  <button class="move" aria-label=${this._t("editor_alarm_move_down")} ?disabled=${!on || i >= ticked - 1} @click=${() => this._move(m.mode, 1)}>
+                  <button class="move" aria-label=${this._t("editor_move_down")} ?disabled=${!on || i >= ticked - 1} @click=${() => this._move(m.mode, 1)}>
                     <ha-icon icon="mdi:arrow-down"></ha-icon>
                   </button>
                 </div>
@@ -225,10 +225,10 @@ export class M3AlarmCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_light_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}

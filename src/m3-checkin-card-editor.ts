@@ -173,7 +173,7 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
       entity: "editor_entity",
-      style: "editor_checkin_style",
+      style: "editor_style",
       label_in: "editor_checkin_label_in",
       label_out: "editor_checkin_label_out",
       button_label_in: "editor_checkin_button_label_in",
@@ -345,7 +345,7 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_checkin_section_style")} expanded>
+        <m3-panel .header=${this._t("editor_style")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -359,7 +359,7 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             ${this._form(pick(["name", "icon", "icon_off", "since_entity", "status_in", "status_out"]), this._displaySchema())}
@@ -376,7 +376,7 @@ export class M3CheckinCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(`${this._t("editor_checkin_color")} (${CHECKIN_COLOR_IN})`, cfg.color, (v) => this._colorChanged("color", v), { key: "color" })}

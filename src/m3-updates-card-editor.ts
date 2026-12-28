@@ -361,8 +361,8 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
     const labelMap: Record<string, TranslationKey> = {
       auto_discover: "editor_updates_auto_discover",
       entities: "editor_updates_entities_list",
-      exclude_entities: "editor_updates_exclude",
-      include_label: "editor_battery_include_label",
+      exclude_entities: "editor_exclude_entities",
+      include_label: "editor_include_labels",
       exclude_label: "editor_exclude_label",
       include_types: "editor_updates_include_types",
       no_install_types: "editor_updates_no_install",
@@ -377,11 +377,11 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
       update_all: "editor_updates_update_all",
       backup_entity: "editor_updates_backup_entity",
       backup_warn_days: "editor_updates_backup_warn_days",
-      notify_service: "editor_updates_notify_service",
-      notify_mode: "editor_updates_notify_mode",
-      notify_time: "editor_updates_notify_time",
-      notify_weekday: "editor_battery_notify_weekday",
-      notify_exclude_entities: "editor_updates_notify_exclude",
+      notify_service: "editor_notify_service",
+      notify_mode: "editor_notify_mode",
+      notify_time: "editor_notify_time",
+      notify_weekday: "editor_notify_weekday",
+      notify_exclude_entities: "editor_notify_exclude",
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
       animation: "editor_progress_animation",
@@ -562,17 +562,17 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
                     <span class="order-index">${i + 1}</span>
                     <span class="order-name">${this._groupLabel(g)}</span>
                     <button
-                      class="order-btn" aria-label=${this._t("editor_nav_move_up")}
+                      class="order-btn" aria-label=${this._t("editor_move_up")}
                       ?disabled=${i === 0}
-                      title=${this._t("editor_updates_priority_up")}
+                      title=${this._t("editor_move_up")}
                       @click=${() => this._moveGroup(i, -1)}
                     >
                       <ha-icon icon="mdi:chevron-up"></ha-icon>
                     </button>
                     <button
-                      class="order-btn" aria-label=${this._t("editor_nav_move_down")}
+                      class="order-btn" aria-label=${this._t("editor_move_down")}
                       ?disabled=${i === order.length - 1}
-                      title=${this._t("editor_updates_priority_down")}
+                      title=${this._t("editor_move_down")}
                       @click=${() => this._moveGroup(i, 1)}
                     >
                       <ha-icon icon="mdi:chevron-down"></ha-icon>
@@ -588,7 +588,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_battery_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_updates_notify_hint")}</div>
@@ -612,7 +612,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
               status: this._notifyStatus,
               detail: this._notifyDetail,
               blockedReason: this._config.notify_service?.length ? undefined : this._t("editor_notify_missing"),
-              successText: `${this._t("editor_updates_notify_success_prefix")} ${this._notifyDetail} ${this._t("editor_updates_notify_success_suffix")}`,
+              successText: `${this._t("editor_notify_saved_prefix")} ${this._notifyDetail} ${this._t("editor_updates_notify_success_suffix")}`,
               onToggle: (on) => this._toggleNotify(on),
               onSetup: () => this._setupNotify(),
             })}
@@ -648,7 +648,7 @@ export class M3UpdatesCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_updates_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}

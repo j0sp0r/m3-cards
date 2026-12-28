@@ -369,7 +369,7 @@ export class M3Form extends LitElement {
     // In one piece: a second line here belongs to the value.
     const title = field.label ?? "";
     const picture = row && !["ui_action", "select", "attribute"].includes(type) && !!value;
-    const placeholder = type === "entity" ? this._t("editor_form_none_set") : this._t("editor_form_auto");
+    const placeholder = type === "entity" ? this._t("editor_form_none_set") : this._t("editor_automatic");
     // Several values, a time, a template: under a title like every other field.
     if (!row) {
       return html`${this._head(field)}
@@ -469,7 +469,7 @@ export class M3Form extends LitElement {
         ><input
           inputmode="decimal"
           aria-label=${label}
-          placeholder=${this._t("editor_form_auto")}
+          placeholder=${this._t("editor_automatic")}
           .value=${value === undefined ? "" : String(value)}
           @change=${(e: Event) => {
             const raw = (e.target as HTMLInputElement).value.trim().replace(",", ".");

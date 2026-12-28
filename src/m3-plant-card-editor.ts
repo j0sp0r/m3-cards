@@ -98,31 +98,31 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
       auto_discover: "editor_plant_auto_discover",
-      include_area: "editor_power_list_include_area",
-      exclude_area: "editor_exclude_area",
+      include_area: "editor_include_areas",
+      exclude_area: "editor_exclude_areas",
       include_floor: "editor_include_floor",
       exclude_floor: "editor_exclude_floor",
-      include_label: "editor_power_list_include_label",
+      include_label: "editor_include_labels",
       exclude_label: "editor_exclude_label",
-      exclude_entities: "editor_power_list_exclude_entities",
+      exclude_entities: "editor_exclude_sensors",
       entity: "editor_plant_entity",
       name: "editor_name",
       icon: "editor_icon",
       threshold: "editor_plant_threshold",
       max: "editor_plant_max",
       overdue_after: "editor_plant_overdue_after",
-      area: "editor_plant_area",
+      area: "editor_area",
       valve: "editor_plant_valve",
       moisture_threshold: "editor_plant_threshold",
       moisture_max: "editor_plant_max",
       name_source: "editor_name_source",
-      sort: "editor_plant_sort",
+      sort: "editor_sort",
       group_by: "editor_plant_group_by",
       show_environment: "editor_plant_show_environment",
-      max_visible: "editor_power_list_max_visible",
+      max_visible: "editor_max_visible_rows",
       readings: "editor_plant_readings",
       confirm_watering: "editor_plant_confirm_watering",
-      layout: "editor_waste_layout",
+      layout: "editor_size",
       expand_on_tap: "editor_waste_expand_on_tap",
       tap_action: "editor_tap_action",
       expand_mode: "editor_expand_mode",
@@ -246,8 +246,8 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
             options: [
               { value: "thirst", label: this._t("editor_plant_sort_thirst") },
               { value: "moisture", label: this._t("editor_plant_sort_moisture") },
-              { value: "name", label: this._t("editor_plant_sort_name") },
-              { value: "area", label: this._t("editor_plant_sort_area") },
+              { value: "name", label: this._t("editor_sort_name") },
+              { value: "area", label: this._t("editor_sort_area") },
             ],
           },
         },
@@ -441,7 +441,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
   private _renderNotify() {
     const c = this._config!;
     return html`
-      <m3-panel .header=${this._t("editor_plant_notify")}>
+      <m3-panel .header=${this._t("editor_notify")}>
         <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
         <div class="panel-content">
           <div class="hint">${this._t("editor_plant_notify_hint")}</div>
@@ -503,7 +503,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
               (p, i) => html`<div class="item">
                 <div class="item-head">
                   <span class="item-title">${p.name || (p.entity ? (this.hass!.states[p.entity]?.attributes.friendly_name as string | undefined) ?? p.entity : `#${i + 1}`)}</span>
-                  <button class="icon-btn" aria-label=${this._t("editor_plant_remove")} @click=${() => this._removePlant(i)}>
+                  <button class="icon-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removePlant(i)}>
                     <ha-icon icon="mdi:delete-outline"></ha-icon>
                   </button>
                 </div>
@@ -519,7 +519,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
             <button class="add-btn" @click=${() => this._addPlant()}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_plant_add")}</button>
           </div>
         </m3-panel>
-        <m3-panel .header=${this._t("editor_plant_rules")}>
+        <m3-panel .header=${this._t("editor_thresholds")}>
           <ha-icon slot="leading-icon" icon="mdi:water-percent"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -536,7 +536,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
             ></m3-form>
           </div>
         </m3-panel>
-        <m3-panel .header=${this._t("editor_dt_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -571,7 +571,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
               (a, i) => html`<div class="item">
                 <div class="item-head">
                   <span class="item-title">${a.area || `#${i + 1}`}</span>
-                  <button class="icon-btn" aria-label=${this._t("editor_plant_remove")} @click=${() => this._removeArea(i)}>
+                  <button class="icon-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeArea(i)}>
                     <ha-icon icon="mdi:delete-outline"></ha-icon>
                   </button>
                 </div>
@@ -590,7 +590,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
             <button class="add-btn" @click=${() => this._addArea()}><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_plant_add_area")}</button>
           </div>
         </m3-panel>
-        <m3-panel .header=${this._t("editor_sb_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_plant_ok_color"), c.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}

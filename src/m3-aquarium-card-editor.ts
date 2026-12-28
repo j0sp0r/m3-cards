@@ -139,7 +139,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
           select: {
             mode: "dropdown",
             options: [
-              { value: "", label: this._t("editor_aq_mode_default") },
+              { value: "", label: this._t("editor_automatic") },
               { value: "toggle", label: this._t("editor_aq_mode_toggle") },
               { value: "confirm", label: this._t("editor_aq_mode_confirm") },
               { value: "readonly", label: this._t("editor_aq_mode_readonly") },
@@ -308,12 +308,12 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       cleaning_notify_title: "editor_notify_title",
-      variant: "editor_aq_variant",
+      variant: "editor_layout",
       subtitle: "editor_aq_subtitle",
       tap_action: "editor_tap_action",
-      collapsible: "editor_vacuum_collapsible",
-      default_collapsed: "editor_vacuum_default_collapsed",
-      collapse_state_entity: "editor_appliance_collapse_state_entity",
+      collapsible: "editor_collapsible",
+      default_collapsed: "editor_default_collapsed",
+      collapse_state_entity: "editor_collapse_state_entity",
       target: "editor_aq_target",
       target_entity: "editor_aq_target_entity",
       tolerance: "editor_aq_tolerance",
@@ -339,8 +339,8 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
       leak_entities: "editor_aquarium_leak_entities",
       power_entity: "editor_aquarium_power_entity",
       heater_power_entity: "editor_aquarium_heater_power_entity",
-      camera_entity: "editor_aquarium_camera_entity",
-      camera_style: "editor_aquarium_camera_style",
+      camera_entity: "editor_camera_entity",
+      camera_style: "editor_style",
       camera_refresh: "editor_aquarium_camera_refresh",
       camera_live_on_tap: "editor_aquarium_camera_live_on_tap",
       schedule_entity: "editor_aquarium_schedule_entity",
@@ -351,11 +351,11 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
       cleaning_entity: "editor_aquarium_cleaning_entity",
       cleaning_interval: "editor_aquarium_cleaning_interval",
       cleaning_interval_entity: "editor_aquarium_cleaning_interval_entity",
-      cleaning_notify_service: "editor_aquarium_notify_service",
+      cleaning_notify_service: "editor_notify_service",
       cleaning_notify_time: "editor_aquarium_notify_time",
       feeding_entity: "editor_aquarium_feeding_entity",
       feeding_due_time: "editor_aquarium_feeding_due_time",
-      feeding_notify_service: "editor_aquarium_notify_service",
+      feeding_notify_service: "editor_notify_service",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
     };
@@ -787,7 +787,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
                 @value-changed=${(ev: CustomEvent) => this._taskChanged(i, ev)}
               ></m3-form>
             </div>
-            <button class="remove-btn" aria-label=${this._t("editor_camera_remove")} @click=${() => this._removeTask(i)}>
+            <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeTask(i)}>
               <ha-icon icon="mdi:close"></ha-icon>
             </button>
           </div>
@@ -890,7 +890,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
 
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_aquarium_general")} expanded>
+        <m3-panel .header=${this._t("editor_general")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:fishbowl-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -901,7 +901,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
               @value-changed=${this._valueChanged}
             ></m3-form>
             ${colorRow(
-              this._t("editor_aquarium_accent_color"),
+              this._t("editor_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
               { key: "accent_color",
@@ -927,7 +927,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_aquarium_devices")}>
+        <m3-panel .header=${this._t("editor_devices")}>
           <ha-icon slot="leading-icon" icon="mdi:pump"></ha-icon>
           <div class="panel-content">
             ${this._classic
@@ -958,9 +958,9 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._extraDeviceChanged(i, ev)}
                     ></m3-form>
-                    ${colorRow(this._t("editor_color"), d.color, (v) => this._extraDeviceColorChanged(i, v), { key: "color" })}
+                    ${colorRow(this._t("editor_color_on"), d.color, (v) => this._extraDeviceColorChanged(i, v), { key: "color" })}
                   </div>
-                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeExtraDevice(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeExtraDevice(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -968,12 +968,12 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
             )}
             <button class="add-btn" @click=${() => this._addExtraDevice()}>
               <ha-icon icon="mdi:plus"></ha-icon>
-              ${this._t("editor_aquarium_add_device")}
+              ${this._t("editor_add_device")}
             </button>
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_aquarium_camera")}>
+        <m3-panel .header=${this._t("editor_camera")}>
           <ha-icon slot="leading-icon" icon="mdi:cctv"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -1008,9 +1008,9 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
                       .computeLabel=${this._computeLabel}
                       @value-changed=${(ev: CustomEvent) => this._phaseChanged(i, ev)}
                     ></m3-form>
-                    ${colorRow(this._t("editor_color"), p.color, (v) => this._phaseColorChanged(i, v), { key: "color" })}
+                    ${colorRow(this._t("editor_color_on"), p.color, (v) => this._phaseColorChanged(i, v), { key: "color" })}
                   </div>
-                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removePhase(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removePhase(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -1023,7 +1023,7 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_aquarium_maintenance")}>
+        <m3-panel .header=${this._t("editor_maintenance")}>
           <ha-icon slot="leading-icon" icon="mdi:broom"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -1095,10 +1095,10 @@ export class M3AquariumCardEditor extends LitElement implements LovelaceCardEdit
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${opacityRow(this._t("editor_aquarium_tile_tint_opacity"), this._config.tile_tint_opacity, 17, (v) => this._opacityChanged("tile_tint_opacity", v))}
+            ${opacityRow(this._t("editor_tile_tint_opacity"), this._config.tile_tint_opacity, 17, (v) => this._opacityChanged("tile_tint_opacity", v))}
             ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}

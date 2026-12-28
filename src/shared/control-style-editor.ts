@@ -9,8 +9,8 @@ export function sliderStyleField(name: string, language: string): SchemaEntry {
       select: {
         mode: "dropdown",
         options: [
-          { value: "wavy", label: localize("editor_light_wave_style_wavy", language) },
-          { value: "flat", label: localize("editor_light_wave_style_flat", language) },
+          { value: "wavy", label: localize("editor_wave_wavy", language) },
+          { value: "flat", label: localize("editor_wave_flat", language) },
           { value: "expressive", label: localize("editor_cover_slider_expressive", language) },
           { value: "expressive_wide", label: localize("editor_slider_expressive_wide", language) },
         ],

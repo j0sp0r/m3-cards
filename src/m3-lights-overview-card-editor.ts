@@ -70,9 +70,9 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
         mode: "dropdown" as const,
         options: [
           { value: "toggle", label: this._t("editor_lights_action_toggle") },
-          { value: "popup", label: this._t("editor_lights_action_popup") },
-          { value: "more-info", label: this._t("editor_lights_action_more_info") },
-          { value: "none", label: this._t("editor_lights_action_none") },
+          { value: "popup", label: this._t("editor_action_popup") },
+          { value: "more-info", label: this._t("editor_action_more_info") },
+          { value: "none", label: this._t("editor_action_none") },
         ],
       },
     };
@@ -87,8 +87,8 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
         options: [
           { value: "on", label: this._t("editor_lights_state_on") },
           { value: "off", label: this._t("editor_lights_state_off") },
-          { value: "unavailable", label: this._t("editor_lights_state_unavailable") },
-          { value: "unknown", label: this._t("editor_lights_state_unknown") },
+          { value: "unavailable", label: this._t("editor_state_unavailable") },
+          { value: "unknown", label: this._t("editor_state_unknown") },
         ],
       },
     };
@@ -164,8 +164,8 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
           select: {
             mode: "dropdown",
             options: [
-              { value: "name", label: this._t("editor_lights_sort_name") },
-              { value: "area", label: this._t("editor_lights_sort_area") },
+              { value: "name", label: this._t("editor_sort_name") },
+              { value: "area", label: this._t("editor_sort_area") },
               { value: "on_first", label: this._t("editor_lights_sort_on_first") },
             ],
           },
@@ -182,8 +182,8 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
                 select: {
                   mode: "dropdown",
                   options: [
-                    { value: "device", label: this._t("editor_vacuum_collapse_device") },
-                    { value: "session", label: this._t("editor_vacuum_collapse_session") },
+                    { value: "device", label: this._t("editor_collapse_device") },
+                    { value: "session", label: this._t("editor_collapse_session") },
                   ],
                 },
               },
@@ -247,9 +247,9 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       select: {
         mode: "dropdown" as const,
         options: [
-          { value: "default-grid", label: this._t("editor_lights_popup_mode_default_grid") },
-          { value: "default-detail", label: this._t("editor_lights_popup_mode_default_detail") },
-          { value: "custom", label: this._t("editor_lights_popup_mode_custom") },
+          { value: "default-grid", label: this._t("editor_popup_mode_grid") },
+          { value: "default-detail", label: this._t("editor_popup_mode_detail") },
+          { value: "custom", label: this._t("editor_popup_mode_custom") },
         ],
       },
     };
@@ -286,35 +286,35 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       shape_by_state: "editor_shape_by_state",
-      auto_discover: "editor_lights_auto_discover",
+      auto_discover: "editor_auto_discover",
       include_domains: "editor_lights_include_domains",
-      include_area: "editor_lights_include_area",
+      include_area: "editor_restrict_area",
       include_floor: "editor_include_floor",
       exclude_floor: "editor_exclude_floor",
-      exclude_area: "editor_lights_exclude_area",
-      include_labels: "editor_lights_include_labels",
-      exclude_labels: "editor_lights_exclude_labels",
-      include_entities: "editor_lights_include_entities",
-      exclude_entities: "editor_lights_exclude_entities",
-      include_state: "editor_lights_include_state",
-      exclude_state: "editor_lights_exclude_state",
-      toggle_include_state: "editor_lights_include_state",
+      exclude_area: "editor_exclude_areas",
+      include_labels: "editor_included_labels",
+      exclude_labels: "editor_exclude_labels",
+      include_entities: "editor_included_entities",
+      exclude_entities: "editor_exclude_entities",
+      include_state: "editor_include_states",
+      exclude_state: "editor_exclude_states",
+      toggle_include_state: "editor_include_states",
       group_handling: "editor_lights_group_handling",
       name: "editor_name",
       icon: "editor_icon",
       entities: "editor_lights_room_entities",
       toggle_entities: "editor_lights_room_toggle_entities",
-      view: "editor_lights_view",
-      sort: "editor_lights_sort",
+      view: "editor_view",
+      sort: "editor_sort",
       group_by_floor: "editor_group_by_floor",
       show_header: "editor_show_header",
-      columns: "editor_lights_columns",
+      columns: "editor_tiles_per_row",
       tile_size: "editor_tile_size",
       tile_height: "editor_tile_height",
-      collapsible: "editor_vacuum_collapsible",
-      default_collapsed: "editor_vacuum_default_collapsed",
-      collapse_memory: "editor_vacuum_collapse_memory",
-      collapse_state_entity: "editor_appliance_collapse_state_entity",
+      collapsible: "editor_collapsible",
+      default_collapsed: "editor_default_collapsed",
+      collapse_memory: "editor_collapse_memory",
+      collapse_state_entity: "editor_collapse_state_entity",
       show_count: "editor_lights_show_count",
       show_area: "editor_lights_show_area",
       name_source: "editor_name_source",
@@ -326,11 +326,11 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
       exclude_toggle_entities: "editor_lights_exclude_toggle",
       toggle_inherit_filters: "editor_lights_toggle_inherit",
       toggle_group_handling: "editor_lights_toggle_group_handling",
-      tap_action: "editor_lights_tap_action",
-      hold_action: "editor_lights_hold_action",
-      double_tap_action: "editor_lights_double_tap_action",
-      title: "editor_lights_popup_title",
-      inherit_filters: "editor_lights_popup_inherit",
+      tap_action: "editor_tap_action",
+      hold_action: "editor_hold_action",
+      double_tap_action: "editor_double_tap_action",
+      title: "editor_title",
+      inherit_filters: "editor_popup_inherit",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
       ...radiusLabelMap,
@@ -606,7 +606,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
                       @value-changed=${(ev: CustomEvent) => this._roomChanged(i, ev)}
                     ></m3-form>
                   </div>
-                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeRoom(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeRoom(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -614,7 +614,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
             )}
             <button class="add-btn" @click=${() => this._addRoom()}>
               <ha-icon icon="mdi:plus"></ha-icon>
-              ${this._t("editor_lights_add_room")}
+              ${this._t("editor_add_room")}
             </button>
           </div>
         </m3-panel>
@@ -647,14 +647,14 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
 
         ${[actionsData.tap_action, actionsData.hold_action, actionsData.double_tap_action].includes("popup")
           ? html`
-              <m3-panel .header=${this._t("editor_lights_popup_section")}>
+              <m3-panel .header=${this._t("editor_popup_section")}>
                 <ha-icon slot="leading-icon" icon="mdi:open-in-new"></ha-icon>
                 <div class="panel-content">
                   <m3-form
                     .hass=${this.hass}
                     .data=${{ mode: popupMode }}
                     .schema=${[{ name: "mode", selector: this._popupModeSelector() }]}
-                    .computeLabel=${() => this._t("editor_lights_popup_mode")}
+                    .computeLabel=${() => this._t("editor_view")}
                     @value-changed=${this._popupModeChanged}
                   ></m3-form>
 
@@ -678,7 +678,7 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
                     ? renderDetailCardField({
                         hass: this.hass,
                         value: popup.card,
-                        label: this._t("editor_lights_popup_card"),
+                        label: this._t("editor_popup_card"),
                         hint: this._t("editor_lights_popup_card_hint"),
                         onChange: (v) => this._popupCardChanged(v),
                       })
@@ -688,20 +688,20 @@ export class M3LightsOverviewCardEditor extends LitElement implements LovelaceCa
             `
           : nothing}
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_lights_on_color"), cfg.on_color, (v) => this._colorChanged("on_color", v), { key: "on_color" })}
             ${colorRow(this._t("editor_lights_off_color"), cfg.off_color, (v) => this._colorChanged("off_color", v), { key: "off_color" })}
-            ${opacityRow(this._t("editor_lights_tile_tint_opacity"), cfg.tile_tint_opacity, 12, (v) =>
+            ${opacityRow(this._t("editor_tile_tint_opacity"), cfg.tile_tint_opacity, 12, (v) =>
               this._opacityChanged("tile_tint_opacity", v),
             )}
             ${colorRow(
-              this._t("editor_lights_accent_color"),
+              this._t("editor_accent_color"),
               cfg.accent_color,
               (v) => this._colorChanged("accent_color", v),
               { key: "accent_color",
-                label: this._t("editor_lights_accent_opacity"),
+                label: this._t("editor_opacity"),
                 value: cfg.accent_opacity,
                 defaultValue: 12,
                 onChange: (v) => this._opacityChanged("accent_opacity", v),

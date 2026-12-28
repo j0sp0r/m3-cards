@@ -13,7 +13,7 @@ const LABELS: Record<string, TranslationKey> = {
   doorbell: "editor_camera_doorbell",
   door: "editor_doorbell_door",
   door_style: "editor_camera_door_style",
-  door_confirmation: "editor_camera_door_confirm",
+  door_confirmation: "editor_confirm_first",
   battery: "editor_camera_battery",
   events: "editor_doorbell_events",
   show_events: "editor_camera_show_events",

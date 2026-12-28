@@ -125,6 +125,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Changed
 
+- **The same setting is called the same on every card.** Sections and fields
+  such as Display, Layout, Notification or Excluded areas had a text of their
+  own per card, and often a translation of their own; they now share one. A
+  number of wrong translations went with it, most of them in Ukrainian and
+  Portuguese. A translation of your own registered in `window.m3CardsTranslations`
+  may name keys that are gone (`editor_leak_notify` is now `editor_notify`);
+  those lines are ignored, the new names are in `docs/translations/template.js`.
 - **Folded cards look alike.** Every folded card is one row of the same height:
   icon, name, a line under it, one reading, the chevron. The colour sits on the
   icon, which also tells the state: filled while something runs, grey when it

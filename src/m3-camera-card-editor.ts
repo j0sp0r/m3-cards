@@ -77,7 +77,7 @@ function doorFromForm(v: Record<string, unknown>, prefix: string, prev: CameraDo
 
 /** Labels for the fields of the forms, by schema name. */
 const LABELS: Record<string, TranslationKey> = {
-  camera: "editor_camera_camera",
+  camera: "editor_camera",
   name: "editor_name",
   icon: "editor_icon",
   battery: "editor_camera_battery",
@@ -89,7 +89,7 @@ const LABELS: Record<string, TranslationKey> = {
   live_provider: "editor_camera_live_provider",
   snapshot_url_template: "editor_camera_snapshot_template",
   door_tap_action: "editor_camera_door_action",
-  door_confirmation: "editor_camera_door_confirm",
+  door_confirmation: "editor_confirm_first",
   door_style: "editor_camera_door_style",
   door_feedback_entity: "editor_camera_feedback",
   door_name: "editor_camera_door_name",
@@ -102,20 +102,20 @@ const LABELS: Record<string, TranslationKey> = {
   ptz_right: "camera_move_right",
   ptz_up: "camera_move_up",
   ptz_down: "camera_move_down",
-  collapsible: "editor_room_collapsible",
+  collapsible: "editor_collapsible",
   scroll_on_expand: "editor_room_scroll_on_expand",
   power_entity: "editor_camera_power_entity",
   show_header: "editor_camera_show_header",
   show_still_time: "editor_camera_show_still_time",
   chip_layout: "editor_camera_chip_layout",
-  accent_color: "editor_todo_accent_color",
+  accent_color: "editor_accent_color",
   live_button_color: "editor_camera_live_button_color",
   ring_timeout: "editor_camera_ring_timeout",
   auto_live_on_motion: "editor_camera_auto_live",
   default_camera: "editor_camera_default",
-  default_collapsed: "editor_vacuum_default_collapsed",
-  collapse_memory: "editor_vacuum_collapse_memory",
-  collapse_state_entity: "editor_appliance_collapse_state_entity",
+  default_collapsed: "editor_default_collapsed",
+  collapse_memory: "editor_collapse_memory",
+  collapse_state_entity: "editor_collapse_state_entity",
   live_idle_timeout: "editor_camera_idle",
   live_audio: "editor_camera_live_audio",
   snapshot_refresh: "editor_camera_refresh",
@@ -232,7 +232,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
           select: {
             mode: "dropdown",
             options: [
-              { value: "auto", label: this._t("editor_camera_live_auto") },
+              { value: "auto", label: this._t("editor_automatic") },
               { value: "webrtc", label: "WebRTC" },
               { value: "hls", label: "HLS" },
               { value: "image", label: this._t("editor_camera_live_image") },
@@ -477,7 +477,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
                   <div class="panel-content">
                     ${form(this._cameraData(cam), this._cameraSchema(doorList(cam).length > 0), (e) => this._cameraChanged(i, e))}
                     ${cameras.length > 1
-                      ? html`<button type="button" class="del-btn" @click=${() => this._removeCamera(i)}><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_camera_remove")}</button>`
+                      ? html`<button type="button" class="del-btn" @click=${() => this._removeCamera(i)}><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}</button>`
                       : nothing}
                   </div>
                 </m3-panel>
@@ -553,8 +553,8 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
                         select: {
                           mode: "dropdown",
                           options: [
-                            { value: "device", label: this._t("editor_vacuum_collapse_device") },
-                            { value: "session", label: this._t("editor_vacuum_collapse_session") },
+                            { value: "device", label: this._t("editor_collapse_device") },
+                            { value: "session", label: this._t("editor_collapse_session") },
                           ],
                         },
                       },
@@ -617,7 +617,7 @@ export class M3CameraCardEditor extends LitElement implements LovelaceCardEditor
           ),
         )}
         ${this._panel(
-          this._t("editor_camera_notify"),
+          this._t("editor_notify"),
           "mdi:bell-outline",
           html`
             ${renderNotifyControls({

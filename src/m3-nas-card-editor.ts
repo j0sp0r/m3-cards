@@ -349,7 +349,7 @@ export class M3NasCardEditor extends LitElement implements LovelaceCardEditor {
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
-      source: "editor_nas_source",
+      source: "editor_data_source",
       auto_discover: "editor_nas_auto_discover",
       exclude_mounts: "editor_nas_exclude_mounts",
       disk_warn: "editor_nas_disk_warn",
@@ -365,7 +365,7 @@ export class M3NasCardEditor extends LitElement implements LovelaceCardEditor {
       show_network: "editor_nas_show_network",
       show_uptime: "editor_nas_show_uptime",
       show_sync: "editor_nas_show_sync",
-      notify_service: "editor_updates_notify_service",
+      notify_service: "editor_notify_service",
       notify_sync_errors: "editor_nas_notify_sync_errors",
       notify_disk_full: "editor_nas_notify_disk_full",
       notify_disk_threshold: "editor_nas_notify_disk_threshold",
@@ -520,7 +520,7 @@ export class M3NasCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_nas_thresholds")}>
+        <m3-panel .header=${this._t("editor_thresholds")}>
           <ha-icon slot="leading-icon" icon="mdi:gauge"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -550,7 +550,7 @@ export class M3NasCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_battery_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_nas_notify_hint")}</div>
@@ -573,14 +573,14 @@ export class M3NasCardEditor extends LitElement implements LovelaceCardEditor {
               status: this._notifyStatus,
               detail: this._notifyDetail,
               blockedReason: this._config.notify_service?.length ? undefined : this._t("editor_notify_missing"),
-              successText: `${this._t("editor_nas_notify_success_prefix")} ${this._notifyDetail} ${this._t("editor_nas_notify_success_suffix")}`,
+              successText: `${this._t("editor_notify_saved_prefix")} ${this._notifyDetail} ${this._t("editor_nas_notify_success_suffix")}`,
               onToggle: (on) => this._toggleNotify(on),
               onSetup: () => this._setupNotify(),
             })}
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_nas_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}

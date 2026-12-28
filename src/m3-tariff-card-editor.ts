@@ -59,9 +59,9 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
-      title: "editor_avail_title",
+      title: "editor_title",
       icon: "editor_icon",
-      name: "editor_tariff_name",
+      name: "editor_name",
       short: "editor_tariff_short",
       energy: "editor_tariff_energy",
       price_entity: "editor_tariff_price_entity",
@@ -70,9 +70,9 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
       color: "editor_tariff_color",
       active_tariff: "editor_tariff_active_entity",
       active_until: "editor_tariff_active_until",
-      period: "editor_tariff_period",
+      period: "editor_period",
       history_days: "editor_tariff_history_days",
-      collection_key: "editor_tariff_collection_key",
+      collection_key: "editor_collection_key",
       show_history: "editor_tariff_show_history",
       notify_tariffs: "editor_tariff_notify_tariffs",
       notify_advance: "editor_tariff_notify_advance",
@@ -282,7 +282,7 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
   private _renderNotify() {
     const c = this._config!;
     return html`
-      <m3-panel .header=${this._t("editor_tariff_notify")}>
+      <m3-panel .header=${this._t("editor_notify")}>
         <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
         <div class="panel-content">
           <div class="hint">${this._t("editor_tariff_notify_hint")}</div>
@@ -348,13 +348,13 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
               (t, i) => html`<div class="tariff">
                 <div class="tariff-head">
                   <span class="tariff-title">${t.name || `#${i + 1}`}${t.short ? ` (${t.short})` : ""}</span>
-                  <button class="icon-btn" ?disabled=${i === 0} aria-label=${this._t("editor_tariff_move_up")} @click=${() => this._move(i, -1)}>
+                  <button class="icon-btn" ?disabled=${i === 0} aria-label=${this._t("editor_move_up")} @click=${() => this._move(i, -1)}>
                     <ha-icon icon="mdi:arrow-up"></ha-icon>
                   </button>
-                  <button class="icon-btn" ?disabled=${i === c.tariffs.length - 1} aria-label=${this._t("editor_tariff_move_down")} @click=${() => this._move(i, 1)}>
+                  <button class="icon-btn" ?disabled=${i === c.tariffs.length - 1} aria-label=${this._t("editor_move_down")} @click=${() => this._move(i, 1)}>
                     <ha-icon icon="mdi:arrow-down"></ha-icon>
                   </button>
-                  <button class="icon-btn" aria-label=${this._t("editor_tariff_remove")} @click=${() => this._remove(i)}>
+                  <button class="icon-btn" aria-label=${this._t("editor_remove")} @click=${() => this._remove(i)}>
                     <ha-icon icon="mdi:delete-outline"></ha-icon>
                   </button>
                 </div>
@@ -393,10 +393,10 @@ export class M3TariffCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_clock_accent_color"), this._config.accent_color, (v) => this._setColor("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_accent_color"), this._config.accent_color, (v) => this._setColor("accent_color", v), { key: "accent_color" })}
           </div>
         </m3-panel>
         ${renderAppearanceSection({

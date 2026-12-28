@@ -130,7 +130,7 @@ export class M3ClimateCardEditor
                 select: {
                   mode: "dropdown",
                   options: [
-                    { value: "always", label: this._t("editor_fan_modes_when_always") },
+                    { value: "always", label: this._t("editor_always") },
                     { value: "fan_only", label: this._t("editor_fan_modes_when_fan_only") },
                   ],
                 },
@@ -266,7 +266,7 @@ export class M3ClimateCardEditor
       entity: "editor_entity",
       name: "editor_name",
       icon: "editor_icon",
-      style: "editor_climate_style",
+      style: "editor_style",
       show_header_status: "editor_show_header_status",
       show_control_labels: "editor_show_control_labels",
       show_action_glow: "editor_show_action_glow",
@@ -459,7 +459,7 @@ export class M3ClimateCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_element_colors_helper")}</div>
@@ -514,7 +514,7 @@ export class M3ClimateCardEditor
             <div class="hint">${this._t("editor_color_helper")}</div>
             ${MODE_KEYS.map((mode) =>
               colorRow(
-                `${this._t(mode as TranslationKey)} – ${this._t("editor_mode_color")}`,
+                `${this._t(mode as TranslationKey)} – ${this._t("editor_color")}`,
                 this._config?.mode_colors?.[mode],
                 (v) => this._modeColorChanged(mode, v), { key: "mode_colors", css: DEFAULT_MODE_COLORS[mode] },
               ),

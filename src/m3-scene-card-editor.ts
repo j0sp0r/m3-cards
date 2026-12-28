@@ -188,15 +188,15 @@ export class M3SceneCardEditor extends LitElement implements LovelaceCardEditor 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
       animation: "editor_progress_animation",
-      name: "editor_humidifier_name",
-      icon: "editor_humidifier_icon",
-      layout: "editor_schedule_layout",
+      name: "editor_name",
+      icon: "editor_icon",
+      layout: "editor_layout",
       max: "editor_scene_max",
       undo: "editor_scene_undo",
       transition: "editor_scene_transition",
       read_only: "editor_schedule_read_only",
       scenes: "editor_scene_list",
-      areas: "editor_scene_areas",
+      areas: "editor_include_areas",
       exclude_entities: "editor_scene_exclude",
       confirm_scenes: "editor_scene_confirm",
       ...COMPACT_SIZE_LABELS,
@@ -264,7 +264,7 @@ export class M3SceneCardEditor extends LitElement implements LovelaceCardEditor 
           <div class="panel-content">${this._renderLooks()}</div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_humidifier_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -277,10 +277,10 @@ export class M3SceneCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) =>
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) =>
               this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>

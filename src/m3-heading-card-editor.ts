@@ -149,8 +149,8 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
                 select: {
                   mode: "dropdown",
                   options: [
-                    { value: "device", label: this._t("editor_vacuum_collapse_device") },
-                    { value: "session", label: this._t("editor_vacuum_collapse_session") },
+                    { value: "device", label: this._t("editor_collapse_device") },
+                    { value: "session", label: this._t("editor_collapse_session") },
                   ],
                 },
               },
@@ -212,22 +212,22 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
-      style: "editor_heading_style",
-      title: "editor_heading_title",
+      style: "editor_style",
+      title: "editor_title",
       label: "editor_heading_label",
-      icon: "editor_heading_action_icon",
-      show_icon: "editor_heading_show_icon",
+      icon: "editor_icon",
+      show_icon: "editor_show_icon",
       title_size: "editor_heading_title_size",
       tap_action: "editor_tap_action",
       badge: "editor_heading_badge",
       subtitle: "editor_heading_subtitle",
-      count_entities: "editor_heading_count_entities",
-      decimals: "editor_status_decimals",
+      count_entities: "editor_count_entities",
+      decimals: "editor_decimals",
       badge_position: "editor_heading_badge_position",
-      name: "editor_heading_action_name",
-      default_collapsed: "editor_heading_default_collapsed",
-      collapse_state_entity: "editor_heading_collapse_entity",
-      collapse_memory: "editor_vacuum_collapse_memory",
+      name: "editor_label",
+      default_collapsed: "editor_default_collapsed",
+      collapse_state_entity: "editor_collapse_state_entity",
+      collapse_memory: "editor_collapse_memory",
       scroll_on_expand: "editor_room_scroll_on_expand",
       connect_cards: "editor_heading_connect_cards",
     };
@@ -257,7 +257,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
 
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_heading_variant")} expanded>
+        <m3-panel .header=${this._t("editor_style")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:shape-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -270,7 +270,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_heading_content")} expanded>
+        <m3-panel .header=${this._t("editor_content")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:format-text"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -281,7 +281,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
             ></m3-form>
-            ${colorRow(this._t("editor_mode_color"), cfg.color, (v) => this._colorChanged(v), { key: "color" })}
+            ${colorRow(this._t("editor_color"), cfg.color, (v) => this._colorChanged(v), { key: "color" })}
             ${renderIconShapeField({
               hass: this.hass,
               language: this._language,
@@ -336,7 +336,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
 
         ${style === "collapsible"
           ? html`
-              <m3-panel .header=${this._t("editor_heading_behavior")}>
+              <m3-panel .header=${this._t("editor_behavior")}>
                 <ha-icon slot="leading-icon" icon="mdi:chevron-down"></ha-icon>
                 <div class="panel-content">
                   <m3-form

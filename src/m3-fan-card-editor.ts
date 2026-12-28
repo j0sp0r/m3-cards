@@ -164,7 +164,7 @@ export class M3FanCardEditor extends LitElement implements LovelaceCardEditor {
           ></m3-form>
           <button
             class="remove-btn"
-            aria-label=${this._t("editor_sb_remove")}
+            aria-label=${this._t("editor_remove")}
             @click=${() => this._setPresets(list.filter((_, i) => i !== index))}
           >
             <ha-icon icon="mdi:close"></ha-icon>
@@ -247,14 +247,14 @@ export class M3FanCardEditor extends LitElement implements LovelaceCardEditor {
     const map: Record<string, TranslationKey> = {
       animation: "editor_progress_animation",
       entity: "editor_fan_entity",
-      name: "editor_humidifier_name",
-      icon: "editor_humidifier_icon",
+      name: "editor_name",
+      icon: "editor_icon",
       pm25_entity: "editor_fan_pm25_entity",
       pm25_good: "editor_fan_pm25_good",
       pm25_moderate: "editor_fan_pm25_moderate",
       filter_entity: "editor_fan_filter_entity",
       filter_warn: "editor_fan_filter_warn",
-      temperature_entity: "editor_fan_temperature_entity",
+      temperature_entity: "editor_temperature_sensor",
       preset: "fan_preset",
       preset_style: "editor_fan_preset_style",
       show_oscillate: "editor_fan_show_oscillate",
@@ -275,7 +275,7 @@ export class M3FanCardEditor extends LitElement implements LovelaceCardEditor {
 
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_humidifier_device")} expanded>
+        <m3-panel .header=${this._t("editor_device")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:fan"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -331,7 +331,7 @@ export class M3FanCardEditor extends LitElement implements LovelaceCardEditor {
             </m3-panel>`
           : nothing}
 
-        <m3-panel .header=${this._t("editor_humidifier_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -349,10 +349,10 @@ export class M3FanCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) =>
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) =>
               this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>

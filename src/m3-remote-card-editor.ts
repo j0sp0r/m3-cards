@@ -160,7 +160,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
               { value: "auto", label: this._t("editor_remote_right_auto") },
               { value: "channel", label: this._t("editor_remote_right_channel") },
               { value: "assistant", label: this._t("editor_remote_right_assistant") },
-              { value: "custom", label: this._t("editor_remote_right_custom") },
+              { value: "custom", label: this._t("editor_custom_buttons") },
               { value: "none", label: this._t("editor_remote_right_none") },
             ],
           },
@@ -239,7 +239,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
       media_entity: "editor_remote_media_entity",
       power_entity: "editor_remote_power_entity",
       profile: "editor_remote_profile",
-      name: "editor_remote_app_name",
+      name: "editor_name",
       icon: "editor_icon",
       label: "editor_name",
       key: "editor_remote_key",
@@ -254,13 +254,13 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
       assistant_timeout: "editor_remote_assistant_timeout",
       show_transport: "editor_remote_show_transport",
       show_numpad: "editor_remote_show_numpad",
-      app_style: "editor_remote_app_style",
+      app_style: "editor_style",
       max_apps: "editor_remote_max_apps",
       show_apps: "editor_remote_show_now_playing",
       show_now_playing: "editor_remote_show_now_playing",
       power_toggle: "editor_remote_power_toggle",
       art_mode: "editor_remote_art_mode",
-      haptics: "editor_remote_haptics",
+      haptics: "editor_haptics",
       glass_background: "editor_glass_background",
       animation: "editor_progress_animation",
       ...radiusLabelMap,
@@ -341,7 +341,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
             </button>
           </div>
           ${colorOf && onColor
-            ? colorRow(this._t("editor_todo_accent_color"), colorOf(row), (v) => onColor(i, v))
+            ? colorRow(this._t("editor_accent_color"), colorOf(row), (v) => onColor(i, v))
             : nothing}
         `,
       )}
@@ -438,7 +438,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
 
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_remote_device")} expanded>
+        <m3-panel .header=${this._t("editor_device")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:remote-tv"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -560,7 +560,7 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_remote_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -579,10 +579,10 @@ export class M3RemoteCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
             ${colorRow(this._t("editor_progress_card_background"), cfg.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}

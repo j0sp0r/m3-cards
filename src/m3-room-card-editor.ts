@@ -454,7 +454,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
             .schema=${[
               { name: "", type: "grid", schema: [{ name: "icon", selector: { icon: {} } }, { name: "color", selector: { ui_color: {} } }] },
             ]}
-            .computeLabel=${(x: SchemaEntry) => (x.name === "color" ? this._t("editor_room_chip_color") : this._t("editor_icon"))}
+            .computeLabel=${(x: SchemaEntry) => (x.name === "color" ? this._t("editor_color") : this._t("editor_icon"))}
             @value-changed=${(ev: CustomEvent) => {
               ev.stopPropagation();
               const { icon, color } = ev.detail.value as { icon?: string; color?: string };
@@ -678,9 +678,9 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       shape_by_state: "editor_shape_by_state",
-      include_labels: "editor_todo_include_labels",
-      exclude_labels: "editor_todo_exclude_labels",
-      area: "editor_room_area",
+      include_labels: "editor_included_labels",
+      exclude_labels: "editor_exclude_labels",
+      area: "editor_area",
       area_picture: "editor_room_picture",
       name: "editor_name",
       icon: "editor_icon",
@@ -697,13 +697,13 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       visible_entity: "editor_vehicle_visible_entity",
       visible_value: "editor_vehicle_visible_value",
       visible_template: "editor_room_card_visible_template",
-      show_sensors: "editor_room_show_sensors",
+      show_sensors: "editor_show_sensors",
       show_windows: "editor_room_show_windows",
-      temperature_entity: "editor_room_temperature",
+      temperature_entity: "editor_temperature_sensor",
       heating_tint: "editor_room_heating_tint",
       heating_entities: "editor_room_heating_entities",
-      humidity_entity: "editor_room_humidity",
-      power_entity: "editor_room_power",
+      humidity_entity: "editor_humidity_sensor",
+      power_entity: "editor_power_sensor",
       power_threshold: "editor_room_power_threshold",
       power_entities: "editor_room_power_entities",
       window_entities: "editor_room_windows",
@@ -718,15 +718,15 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
       tile_name: "editor_room_tile_name",
       strip_area_name: "editor_room_strip_area",
       presence_entity: "editor_room_presence_entity",
-      presence_style: "editor_room_presence_style",
-      collapsible: "editor_room_collapsible",
+      presence_style: "editor_style",
+      collapsible: "editor_collapsible",
       show_active_names: "editor_room_show_active_names",
-      default_collapsed: "editor_room_default_collapsed",
+      default_collapsed: "editor_default_collapsed",
       folded_sensors: "editor_room_folded_sensors",
       scroll_on_expand: "editor_room_scroll_on_expand",
       scroll_duration: "editor_room_scroll_duration",
-      collapse_memory: "editor_room_collapse_memory",
-      collapse_state_entity: "editor_room_collapse_entity",
+      collapse_memory: "editor_collapse_memory",
+      collapse_state_entity: "editor_collapse_state_entity",
       animation: "editor_progress_animation",
     };
     const key = labelMap[schema.name];
@@ -776,7 +776,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                          opening and closing every panel on the way. -->
                     <div slot="icons" class="reorder">
                       <button type="button" class="icon-btn"
-                        aria-label=${this._t("editor_room_move_up")}
+                        aria-label=${this._t("editor_move_up")}
                         ?disabled=${index === 0}
                         @click=${(e: Event) => {
                           e.stopPropagation();
@@ -787,7 +787,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                         <ha-icon icon="mdi:arrow-up"></ha-icon>
                       </button>
                       <button type="button" class="icon-btn"
-                        aria-label=${this._t("editor_room_move_down")}
+                        aria-label=${this._t("editor_move_down")}
                         ?disabled=${index === this._cards.length - 1}
                         @click=${(e: Event) => {
                           e.stopPropagation();
@@ -1022,14 +1022,14 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                     <span class="cat-count">${count}</span>
                     <button type="button" class="icon-btn"
                       ?disabled=${index === 0}
-                      aria-label=${this._t("editor_room_move_up")}
+                      aria-label=${this._t("editor_move_up")}
                       @click=${() => this._move(domain, -1)}
                     >
                       <ha-icon icon="mdi:arrow-up"></ha-icon>
                     </button>
                     <button type="button" class="icon-btn"
                       ?disabled=${index === detected.length - 1}
-                      aria-label=${this._t("editor_room_move_down")}
+                      aria-label=${this._t("editor_move_down")}
                       @click=${() => this._move(domain, 1)}
                     >
                       <ha-icon icon="mdi:arrow-down"></ha-icon>
@@ -1064,7 +1064,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                           select: {
                             mode: "dropdown",
                             options: [
-                              { value: "auto", label: this._t("editor_room_badge_auto") },
+                              { value: "auto", label: this._t("editor_automatic") },
                               { value: "count", label: this._t("editor_room_badge_count") },
                               { value: "state", label: this._t("editor_room_badge_state") },
                               { value: "none", label: this._t("editor_room_badge_none") },
@@ -1105,13 +1105,13 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
                           : undefined}
                     @value-changed=${(ev: CustomEvent) => this._categoryValueChanged(domain, ev)}
                   ></m3-form>
-                  ${colorRow(this._t("editor_mode_color"), this._override(domain)?.color, (v) =>
+                  ${colorRow(this._t("editor_color"), this._override(domain)?.color, (v) =>
                     this._patchCategory(domain, { color: v }), { key: "color" },
                   )}
                   ${colorRow(this._t("editor_room_active_color"), this._override(domain)?.active_color, (v) =>
                     this._patchCategory(domain, { active_color: v }), { key: "active_color" },
                   )}
-                  <div class="hint">${this._t("editor_room_entities")}</div>
+                  <div class="hint">${this._t("editor_devices")}</div>
                   ${this._entitiesOf(domain).map(
                     (id) => html`
                       <div class="ent">
@@ -1154,7 +1154,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>`}
 
-        <m3-panel .header=${this._t("editor_room_sensors")}>
+        <m3-panel .header=${this._t("editor_sensors")}>
           <ha-icon slot="leading-icon" icon="mdi:thermometer"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -1264,7 +1264,7 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_room_fold_section")}>
+        <m3-panel .header=${this._t("editor_fold")}>
           <ha-icon slot="leading-icon" icon="mdi:arrow-collapse-vertical"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -1310,10 +1310,10 @@ export class M3RoomCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_clock_accent_color"), cfg.accent_color, (v) =>
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) =>
               this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>

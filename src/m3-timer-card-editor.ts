@@ -60,8 +60,8 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
           select: {
             mode: "dropdown",
             options: [
-              { value: "wavy", label: this._t("editor_timer_wave_wavy") },
-              { value: "flat", label: this._t("editor_timer_wave_flat") },
+              { value: "wavy", label: this._t("editor_wave_wavy") },
+              { value: "flat", label: this._t("editor_wave_flat") },
             ],
           },
         },
@@ -78,15 +78,15 @@ export class M3TimerCardEditor extends LitElement implements LovelaceCardEditor<
       entity: "editor_timer_entity",
       name: "editor_name",
       icon: "editor_icon",
-      color: "editor_timer_color",
+      color: "editor_color",
       tap_action: "editor_tap_action",
       timer_tap_action: "editor_timer_timer_tap_action",
       show_controls: "editor_timer_show_controls",
       time_buttons: "editor_timer_time_buttons",
       show_finished: "editor_timer_show_finished",
       hide_when_empty: "editor_timer_hide_when_empty",
-      show_header: "editor_timer_show_header",
-      wave_style: "editor_timer_wave_style",
+      show_header: "editor_show_header",
+      wave_style: "editor_wave_style",
       glass_background: "editor_glass_background",
     };
     const key = labels[schema.name];

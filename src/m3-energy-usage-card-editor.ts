@@ -80,9 +80,9 @@ export class M3EnergyUsageCardEditor extends LitElement implements LovelaceCardE
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
-      title: "editor_avail_title",
+      title: "editor_title",
       period: "editor_usage_period",
-      periods: "editor_usage_periods",
+      periods: "editor_periods_offered",
       show_date: "editor_usage_show_date",
       show_graph: "editor_usage_show_graph",
       y_axis: "editor_y_axis",

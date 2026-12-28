@@ -319,7 +319,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
 
   private _notifyLabel = (schema: SchemaEntry): string =>
     schema.name === "notify_title"
-      ? this._t("editor_appliance_notify_title")
+      ? this._t("editor_title")
       : schema.name === "notify_message"
         ? this._t("editor_appliance_notify_done_text")
         : this._computeLabel(schema);
@@ -558,9 +558,9 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
               select: {
                 mode: "dropdown",
                 options: [
-                  { value: "icon_label", label: this._t("editor_appliance_select_icon_label") },
+                  { value: "icon_label", label: this._t("editor_icon_with_label") },
                   { value: "label", label: this._t("editor_appliance_select_label") },
-                  { value: "dropdown", label: this._t("editor_appliance_select_dropdown") },
+                  { value: "dropdown", label: this._t("editor_dropdown") },
                 ],
               },
             },
@@ -645,8 +645,8 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
           select: {
             mode: "dropdown",
             options: [
-              { value: "device", label: this._t("editor_vacuum_collapse_device") },
-              { value: "session", label: this._t("editor_vacuum_collapse_session") },
+              { value: "device", label: this._t("editor_collapse_device") },
+              { value: "session", label: this._t("editor_collapse_session") },
             ],
           },
         },
@@ -678,8 +678,8 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
           select: {
             mode: "dropdown",
             options: [
-              { value: "wavy", label: this._t("editor_appliance_wave_style_wavy") },
-              { value: "flat", label: this._t("editor_appliance_wave_style_flat") },
+              { value: "wavy", label: this._t("editor_wave_wavy") },
+              { value: "flat", label: this._t("editor_wave_flat") },
             ],
           },
         },
@@ -689,12 +689,12 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
-      entity: "editor_appliance_entity",
+      entity: "editor_status_entity",
       name: "editor_name",
       name_wrap: "editor_name_wrap",
       icon: "editor_icon",
       unavailable_style: "editor_unavailable_style",
-      attribute: "editor_appliance_attribute",
+      attribute: "editor_attribute",
       tap_action: "editor_tap_action",
       finish_action: "editor_appliance_finish_action",
       finish_label: "editor_appliance_finish_label",
@@ -703,27 +703,27 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
       status_line: "editor_appliance_status_line",
       show_status_chip: "editor_appliance_show_status_chip",
       status_chip: "editor_appliance_status_chip",
-      percentage_entity: "editor_appliance_percentage_entity",
+      percentage_entity: "editor_progress_entity",
       remaining_entity: "editor_appliance_remaining_entity",
       done_at_full: "editor_appliance_done_at_full",
-      label: "editor_appliance_label",
-      unit: "editor_appliance_unit",
+      label: "editor_label",
+      unit: "editor_unit",
       min: "editor_appliance_min",
       max: "editor_appliance_max",
       step: "editor_appliance_step",
-      style: "editor_appliance_select_style",
-      show_state: "editor_appliance_chip_show_state",
+      style: "editor_style",
+      show_state: "editor_show_state",
       layout: "editor_appliance_layout",
       notify_service: "editor_notify_service",
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
-      collapsible: "editor_vacuum_collapsible",
+      collapsible: "editor_collapsible",
       collapse_keep: "editor_fold_keep",
-      default_collapsed: "editor_vacuum_default_collapsed",
-      collapse_memory: "editor_vacuum_collapse_memory",
-      collapse_state_entity: "editor_appliance_collapse_state_entity",
+      default_collapsed: "editor_default_collapsed",
+      collapse_memory: "editor_collapse_memory",
+      collapse_state_entity: "editor_collapse_state_entity",
       animation: "editor_progress_animation",
-      wave_style: "editor_appliance_wave_style",
+      wave_style: "editor_wave_style",
       value: "editor_status_rule_value",
       regex: "editor_status_rule_regex",
       above: "editor_status_rule_above",
@@ -750,8 +750,8 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
       {
         sliders: "editor_appliance_add_slider",
         selects: "editor_appliance_add_select",
-        buttons: "editor_appliance_add_button",
-        chips: "editor_appliance_add_chip",
+        buttons: "editor_add_button",
+        chips: "editor_add_chip",
       } as const
     )[field];
 
@@ -781,7 +781,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                     this._patchEntry(field, index, { options: values.length ? values : undefined }), "options",
                 )
               : nothing}
-            ${colorRow(this._t("editor_mode_color"), entry.color, (v) =>
+            ${colorRow(this._t("editor_color"), entry.color, (v) =>
               this._patchEntry(field, index, { color: v }), { key: "color" },
             )}
             ${field === "chips"
@@ -801,7 +801,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                 `
               : nothing}
             <button type="button" class="del-btn" @click=${() => this._removeEntry(field, index)}
-              ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_appliance_remove")}</button>
+              ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}</button>
           </div>
         `;
       })}
@@ -886,7 +886,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                 );
               }}
             ></m3-form>
-            ${colorRow(this._t("editor_mode_color"), cfg.progress?.color, (v) =>
+            ${colorRow(this._t("editor_color"), cfg.progress?.color, (v) =>
               this._emit({
                 ...cfg,
                 progress: pruned({ ...(cfg.progress ?? {}), color: v }),
@@ -1016,7 +1016,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${cfg.entity
@@ -1041,7 +1041,7 @@ export class M3ApplianceCardEditor extends LitElement implements LovelaceCardEdi
                   @value-changed=${this._valueChanged}
                 ></m3-form>`
               : nothing}
-            ${colorRow(this._t("editor_clock_accent_color"), cfg.accent_color, (v) =>
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) =>
               this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>

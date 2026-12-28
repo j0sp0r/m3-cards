@@ -183,7 +183,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
                 select: {
                   mode: "dropdown",
                   options: [
-                    { value: "auto", label: localize("editor_media_output_auto", this._language) },
+                    { value: "auto", label: localize("editor_automatic", this._language) },
                     { value: "transfer", label: localize("editor_media_output_transfer", this._language) },
                     { value: "join", label: localize("editor_media_output_join", this._language) },
                   ],
@@ -293,7 +293,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
       artwork_size: "editor_media_artwork_size",
       library_sources: "editor_media_library_sources",
       playing_layout: "editor_media_playing_layout",
-      style: "editor_media_style",
+      style: "editor_style",
       year: "editor_media_year",
       aging: "editor_media_aging",
       side_label: "editor_media_side_label",
@@ -408,11 +408,11 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
             }}
           ></m3-form>
           <button type="button" class="del-btn" @click=${() => this._setButtons(list.filter((_, j) => j !== i))}
-            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_appliance_remove")}</button>
+            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}</button>
         </div>`,
       )}
       <button type="button" class="add-btn" @click=${() => this._setButtons([...list, { icon: "mdi:remote-tv", tap_action: { action: "navigate", navigation_path: "#" } }])}
-        ><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_media_custom_button_add")}</button>
+        ><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_add_button")}</button>
     `;
   }
 
@@ -611,7 +611,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_media_custom_buttons")}>
+        <m3-panel .header=${this._t("editor_custom_buttons")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">${this._renderButtons()}</div>
         </m3-panel>
@@ -623,7 +623,7 @@ export class M3MediaCardEditor extends LitElement implements LovelaceCardEditor 
             </m3-panel>`
           : nothing}
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             <m3-form

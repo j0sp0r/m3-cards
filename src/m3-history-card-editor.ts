@@ -204,10 +204,10 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
       show_subtitle: "editor_history_show_subtitle",
       ranges: "editor_multigraph_ranges",
       default_range: "editor_multigraph_default_range",
-      layout: "editor_history_layout",
+      layout: "editor_layout",
       value: "editor_history_value",
       height: "editor_history_height",
-      max_visible: "editor_occupancy_max_visible",
+      max_visible: "editor_max_visible_rows",
       show_axis: "editor_multigraph_show_axis",
       show_ranges: "editor_multigraph_show_ranges",
       animation: "editor_progress_animation",
@@ -295,12 +295,12 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
             }}
           ></m3-form>
           <div class="entry-actions">
-            <button class="icon-btn" aria-label=${this._t("editor_multigraph_move_up")} ?disabled=${index === 0} @click=${() => this._moveEntry(index, -1)}>
+            <button class="icon-btn" aria-label=${this._t("editor_move_up")} ?disabled=${index === 0} @click=${() => this._moveEntry(index, -1)}>
               <ha-icon icon="mdi:arrow-up"></ha-icon>
             </button>
             <button
               class="icon-btn"
-              aria-label=${this._t("editor_multigraph_move_down")}
+              aria-label=${this._t("editor_move_down")}
               ?disabled=${index === count - 1}
               @click=${() => this._moveEntry(index, 1)}
             >
@@ -308,7 +308,7 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
             </button>
             <button
               class="icon-btn"
-              aria-label=${this._t("editor_multigraph_remove")}
+              aria-label=${this._t("editor_remove")}
               @click=${() => this._setList(this._list.filter((_, i) => i !== index))}
             >
               <ha-icon icon="mdi:close"></ha-icon>
@@ -316,7 +316,7 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </div>
         ${this._needsRules(entry) ? html`<ha-alert alert-type="info">${this._t("editor_history_number_hint")}</ha-alert>` : nothing}
-        ${colorRow(this._t("editor_multigraph_color"), entry.color, (v) => this._patchEntry(index, { color: v || undefined }), { key: "color" })}
+        ${colorRow(this._t("editor_color"), entry.color, (v) => this._patchEntry(index, { color: v || undefined }), { key: "color" })}
         <m3-panel .header=${this._t("editor_value_colors")}>
           <div class="panel-content">${this._renderRules(entry.states ?? [], (states) => this._patchEntry(index, { states }))}</div>
         </m3-panel>
@@ -377,10 +377,10 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
           <div class="panel-content">${this._renderRules(cfg.states ?? [], (states) => this._patch({ states }))}</div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(`${this._t("editor_multigraph_accent")} (primary)`, cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(`${this._t("editor_accent_color")} (primary)`, cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), cfg.secondary_text_color, (v) =>
               this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" },

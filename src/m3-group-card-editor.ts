@@ -148,9 +148,9 @@ export class M3GroupCardEditor extends LitElement implements LovelaceCardEditor<
               },
               itemLabel: (card, index) => this._itemLabel(card, index),
               addLabel: this._t("editor_group_add_card"),
-              removeLabel: this._t("editor_group_remove_card"),
-              moveUpLabel: this._t("editor_group_move_up"),
-              moveDownLabel: this._t("editor_group_move_down"),
+              removeLabel: this._t("editor_remove"),
+              moveUpLabel: this._t("editor_move_up"),
+              moveDownLabel: this._t("editor_move_down"),
               duplicateLabel: this._t("editor_group_duplicate"),
               emptyLabel: this._t("editor_group_empty"),
               noVisualEditorLabel: this._t("editor_group_no_visual_editor"),
@@ -159,7 +159,7 @@ export class M3GroupCardEditor extends LitElement implements LovelaceCardEditor<
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_group_layout")}>
+        <m3-panel .header=${this._t("editor_layout")}>
           <ha-icon slot="leading-icon" icon="mdi:arrow-split-horizontal"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -172,7 +172,7 @@ export class M3GroupCardEditor extends LitElement implements LovelaceCardEditor<
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) =>

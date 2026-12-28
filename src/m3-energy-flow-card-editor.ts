@@ -95,8 +95,8 @@ export class M3EnergyFlowCardEditor extends LitElement implements LovelaceCardEd
             mode: "dropdown",
             options: [
               { value: "auto", label: this._t("editor_flow_battery_auto") },
-              { value: "always", label: this._t("editor_flow_battery_always") },
-              { value: "never", label: this._t("editor_flow_battery_never") },
+              { value: "always", label: this._t("editor_always") },
+              { value: "never", label: this._t("editor_never") },
             ],
           },
         },
@@ -148,7 +148,7 @@ export class M3EnergyFlowCardEditor extends LitElement implements LovelaceCardEd
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
-      source: "editor_flow_source",
+      source: "editor_data_source",
       name: "editor_name",
       icon: "editor_icon",
       solar_entity: "editor_flow_solar_entity",
@@ -159,12 +159,12 @@ export class M3EnergyFlowCardEditor extends LitElement implements LovelaceCardEd
       battery_charge_entity: "editor_flow_battery_charge_entity",
       battery_soc_entity: "editor_flow_battery_soc_entity",
       home_entity: "editor_flow_home_entity",
-      show_self_sufficiency: "editor_flow_show_self_sufficiency",
+      show_self_sufficiency: "editor_show_self_sufficiency",
       tap_action: "editor_tap_action",
       grid_entity: "editor_flow_grid_entity",
       grid_invert: "editor_flow_grid_invert",
-      layout: "editor_flow_layout",
-      show_header: "editor_flow_show_header",
+      layout: "editor_layout",
+      show_header: "editor_show_header",
       show_battery: "editor_flow_show_battery",
       show_other: "editor_flow_show_other",
       subtitle: "editor_flow_subtitle",
@@ -328,7 +328,7 @@ export class M3EnergyFlowCardEditor extends LitElement implements LovelaceCardEd
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_flow_pv_color"), this._config.pv_color, (v) => this._colorChanged("pv_color", v), { key: "pv_color" })}

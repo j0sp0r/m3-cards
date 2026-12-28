@@ -89,7 +89,7 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
             mode: "dropdown",
             options: [
               { value: "home_first", label: this._t("editor_presence_sort_home_first") },
-              { value: "name", label: this._t("editor_presence_sort_name") },
+              { value: "name", label: this._t("editor_sort_name") },
             ],
           },
         },
@@ -132,22 +132,22 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       auto_discover: "editor_presence_auto_discover",
-      include_area: "editor_battery_include_area",
-      exclude_area: "editor_exclude_area",
+      include_area: "editor_include_areas",
+      exclude_area: "editor_exclude_areas",
       include_floor: "editor_include_floor",
       exclude_floor: "editor_exclude_floor",
-      include_label: "editor_battery_include_label",
+      include_label: "editor_include_labels",
       exclude_label: "editor_exclude_label",
-      exclude_entities: "editor_battery_exclude_entities",
+      exclude_entities: "editor_exclude_entities",
       entities: "editor_entities",
       name: "editor_name",
       icon: "editor_icon",
       show_distance: "editor_presence_show_distance",
       show_since: "editor_presence_show_since",
       show_map: "editor_presence_show_map",
-      sort: "editor_presence_sort",
+      sort: "editor_sort",
       home_zone: "editor_presence_home_zone",
-      layout: "editor_presence_layout",
+      layout: "editor_layout",
       frameless: "editor_presence_frameless",
       shape_by_state: "editor_shape_by_state",
       tap_action: "editor_tap_action",
@@ -333,7 +333,7 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_interactions")}>
+        <m3-panel .header=${this._t("editor_behavior")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -348,7 +348,7 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_presence_home_color"), this._config.home_color, (v) => this._colorChanged("home_color", v), { key: "home_color" })}
@@ -364,9 +364,9 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
                 <div class="override-row">
                   <div class="override-form">
                     ${textRow(this._t("editor_presence_zone_name"), zoneName, (v) => this._zoneNameChanged(i, v), { placeholder: this._t("editor_presence_zone_example") })}
-                    ${colorRow(this._t("editor_mode_color"), color, (v) => this._zoneColorChanged(i, v))}
+                    ${colorRow(this._t("editor_color"), color, (v) => this._zoneColorChanged(i, v))}
                   </div>
-                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeZone(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeZone(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -374,7 +374,7 @@ export class M3PresenceCardEditor extends LitElement implements LovelaceCardEdit
             )}
             <button class="add-btn" @click=${() => this._addZone()}>
               <ha-icon icon="mdi:plus"></ha-icon>
-              ${this._t("editor_battery_add_override")}
+              ${this._t("editor_add_device")}
             </button>
           </div>
         </m3-panel>

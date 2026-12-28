@@ -139,7 +139,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     const targets = cfg.notify_service ?? [];
     if (targets.length === 0) {
       this._notifyStatus = "error";
-      this._notifyDetail = this._t("editor_battery_notify_missing");
+      this._notifyDetail = this._t("editor_notify_missing");
       return;
     }
     this._notifyBusy = true;
@@ -312,8 +312,8 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
           select: {
             mode: "dropdown",
             options: [
-              { value: "daily", label: this._t("editor_battery_notify_mode_daily") },
-              { value: "weekly", label: this._t("editor_battery_notify_mode_weekly") },
+              { value: "daily", label: this._t("editor_notify_mode_daily") },
+              { value: "weekly", label: this._t("editor_notify_mode_weekly") },
               { value: "on_change", label: this._t("editor_battery_notify_mode_on_change") },
             ],
           },
@@ -378,15 +378,15 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
-      auto_discover: "editor_battery_auto_discover",
-      include_area: "editor_battery_include_area",
-      exclude_area: "editor_exclude_area",
+      auto_discover: "editor_auto_discover",
+      include_area: "editor_include_areas",
+      exclude_area: "editor_exclude_areas",
       include_floor: "editor_include_floor",
       exclude_floor: "editor_exclude_floor",
-      include_label: "editor_battery_include_label",
+      include_label: "editor_include_labels",
       exclude_label: "editor_exclude_label",
-      exclude_entities: "editor_battery_exclude_entities",
-      entity: "editor_battery_override_entity",
+      exclude_entities: "editor_exclude_entities",
+      entity: "editor_entity",
       name: "editor_name",
       icon: "editor_icon",
       critical: "editor_battery_threshold_critical",
@@ -397,14 +397,14 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       show_healthy_toggle: "editor_battery_show_healthy_toggle",
       show_charging: "editor_battery_show_charging",
       charging_entity: "editor_battery_charging_entity",
-      notify_service: "editor_battery_notify_service",
+      notify_service: "editor_notify_service",
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
       notify_threshold: "editor_battery_notify_threshold",
-      notify_mode: "editor_battery_notify_mode",
-      notify_time: "editor_battery_notify_time",
-      notify_weekday: "editor_battery_notify_weekday",
-      notify_exclude_entities: "editor_battery_notify_exclude",
+      notify_mode: "editor_notify_mode",
+      notify_time: "editor_notify_time",
+      notify_weekday: "editor_notify_weekday",
+      notify_exclude_entities: "editor_notify_exclude",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
       ...radiusLabelMap,
@@ -617,7 +617,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
               .computeHelper=${this._computeHelper}
                     @value-changed=${(ev: CustomEvent) => this._overrideChanged(i, ev)}
                   ></m3-form>
-                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeOverride(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeOverride(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -625,12 +625,12 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
             )}
             <button class="add-btn" @click=${() => this._addOverride()}>
               <ha-icon icon="mdi:plus"></ha-icon>
-              ${this._t("editor_battery_add_override")}
+              ${this._t("editor_add_device")}
             </button>
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_battery_thresholds")}>
+        <m3-panel .header=${this._t("editor_thresholds")}>
           <ha-icon slot="leading-icon" icon="mdi:battery-alert-variant-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_battery_thresholds_helper")}</div>
@@ -645,7 +645,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_battery_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_battery_notify_hint")}</div>
@@ -670,7 +670,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
               blockedReason: this._config.notify_service?.length
                 ? undefined
                 : this._t("editor_notify_missing"),
-              successText: `${this._t("editor_battery_notify_success_prefix")} ${this._notifyDetail} ${this._t("editor_battery_notify_success_suffix")}`,
+              successText: `${this._t("editor_notify_success_prefix")} ${this._notifyDetail} ${this._t("editor_notify_success_devices")}`,
               onToggle: (on) => this._toggleNotify(on),
               onSetup: () => this._setupNotify(),
             })}
@@ -689,21 +689,21 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
               @value-changed=${this._valueChanged}
             ></m3-form>
             ${listRow(
-              this._t("editor_battery_name_strip"),
+              this._t("editor_name_strip"),
               this._config.name_strip ?? DEFAULT_BATTERY_NAME_STRIP,
               (v) => this._nameStripChanged(v), "name_strip",
             )}
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_battery_critical_color"), this._config.critical_color, (v) => this._colorChanged("critical_color", v), { key: "critical_color" })}
-            ${colorRow(this._t("editor_battery_low_color"), this._config.low_color, (v) => this._colorChanged("low_color", v), { key: "low_color" })}
+            ${colorRow(this._t("editor_critical_color"), this._config.critical_color, (v) => this._colorChanged("critical_color", v), { key: "critical_color" })}
+            ${colorRow(this._t("editor_low_color"), this._config.low_color, (v) => this._colorChanged("low_color", v), { key: "low_color" })}
             ${colorRow(this._t("editor_battery_medium_color"), this._config.medium_color, (v) => this._colorChanged("medium_color", v), { key: "medium_color" })}
             ${colorRow(this._t("editor_battery_ok_color"), this._config.ok_color, (v) => this._colorChanged("ok_color", v), { key: "ok_color" })}
-            ${colorRow(this._t("editor_battery_unavailable_color"), this._config.unavailable_color, (v) => this._colorChanged("unavailable_color", v), { key: "unavailable_color" })}
+            ${colorRow(this._t("editor_unavailable_color"), this._config.unavailable_color, (v) => this._colorChanged("unavailable_color", v), { key: "unavailable_color" })}
             ${this._config.show_charging
               ? colorRow(this._t("editor_battery_charging_color"), this._config.charging_color, (v) => this._colorChanged("charging_color", v), { key: "charging_color" })
               : nothing}

@@ -225,7 +225,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
             options: [
               { value: "power_desc", label: this._t("editor_power_list_sort_power_desc") },
               { value: "power_asc", label: this._t("editor_power_list_sort_power_asc") },
-              { value: "name", label: this._t("editor_power_list_sort_name") },
+              { value: "name", label: this._t("editor_sort_name") },
               { value: "config", label: this._t("editor_power_list_sort_config") },
             ],
           },
@@ -289,20 +289,20 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       auto_discover: "editor_power_list_auto_discover",
       source_energy: "editor_power_list_source_energy",
       energy_untracked: "editor_power_list_energy_untracked",
-      include_area: "editor_power_list_include_area",
-      exclude_area: "editor_exclude_area",
+      include_area: "editor_include_areas",
+      exclude_area: "editor_exclude_areas",
       include_floor: "editor_include_floor",
       exclude_floor: "editor_exclude_floor",
-      include_label: "editor_power_list_include_label",
+      include_label: "editor_include_labels",
       exclude_label: "editor_exclude_label",
-      exclude_entities: "editor_power_list_exclude_entities",
-      entities_flat: "editor_power_list_entities",
+      exclude_entities: "editor_exclude_sensors",
+      entities_flat: "editor_sensors",
       name: "editor_name",
       icon: "editor_icon",
-      subtitle: "editor_power_list_subtitle",
+      subtitle: "editor_subtitle_auto",
       threshold: "editor_power_list_threshold",
-      sort: "editor_power_list_sort",
-      max_visible: "editor_power_list_max_visible",
+      sort: "editor_sort",
+      max_visible: "editor_max_visible_rows",
       show_idle_toggle: "editor_power_list_show_idle_toggle",
       show_idle: "editor_power_list_show_idle",
       notify_service: "editor_notify_service",
@@ -310,7 +310,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
       notify_message: "editor_notify_message",
       notify_power_threshold: "editor_power_list_notify_threshold",
       notify_duration_hours: "editor_power_list_notify_duration",
-      notify_exclude_entities: "editor_power_list_notify_exclude",
+      notify_exclude_entities: "editor_notify_exclude",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
       ...radiusLabelMap,
@@ -503,14 +503,14 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
               busy: this._notifyBusy,
               status: this._notifyStatus,
               detail: this._notifyDetail,
-              successText: `${this._t("editor_power_list_notify_success_prefix")} ${this._notifyDetail} ${this._t("editor_power_list_notify_success_suffix")}`,
+              successText: `${this._t("editor_notify_success_prefix")} ${this._notifyDetail} ${this._t("editor_notify_success_devices")}`,
               onToggle: (on) => this._toggleNotify(on),
               onSetup: () => this._setupNotify(),
             })}
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(
@@ -525,7 +525,7 @@ export class M3PowerListCardEditor extends LitElement implements LovelaceCardEdi
               },
             )}
             ${colorRow(
-              this._t("editor_power_list_producer_color"),
+              this._t("editor_producer_color"),
               this._config.producer_color,
               (v) => this._colorChanged("producer_color", v),
               { key: "producer_color",

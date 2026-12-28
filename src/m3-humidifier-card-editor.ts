@@ -208,7 +208,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
           select: {
             mode: "dropdown",
             options: [
-              { value: "", label: this._t("editor_humidifier_kind_auto") },
+              { value: "", label: this._t("editor_detect_auto") },
               { value: "humidifier", label: this._t("editor_humidifier_kind_hum") },
               { value: "dehumidifier", label: this._t("editor_humidifier_kind_dehum") },
             ],
@@ -264,7 +264,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
             mode: "list",
             options: [
               { value: "slider", label: this._t("editor_humidifier_block_slider") },
-              { value: "modes", label: this._t("editor_humidifier_block_modes") },
+              { value: "modes", label: this._t("editor_mode") },
               { value: "fan", label: this._t("editor_humidifier_block_fan") },
               { value: "chips", label: this._t("editor_humidifier_block_chips") },
             ],
@@ -277,9 +277,9 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
           select: {
             mode: "dropdown",
             options: [
-              { value: "icon_label", label: this._t("editor_humidifier_mode_icon_label") },
+              { value: "icon_label", label: this._t("editor_icon_with_label") },
               { value: "icon_only", label: this._t("editor_humidifier_mode_icon_only") },
-              { value: "dropdown", label: this._t("editor_humidifier_mode_dropdown") },
+              { value: "dropdown", label: this._t("editor_dropdown") },
             ],
           },
         },
@@ -291,8 +291,8 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
           select: {
             mode: "dropdown",
             options: [
-              { value: "wavy", label: this._t("editor_light_wave_style_wavy") },
-              { value: "flat", label: this._t("editor_light_wave_style_flat") },
+              { value: "wavy", label: this._t("editor_wave_wavy") },
+              { value: "flat", label: this._t("editor_wave_flat") },
             ],
           },
         },
@@ -319,24 +319,24 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
     const map: Record<string, TranslationKey> = {
       animation: "editor_progress_animation",
       entity: "editor_humidifier_entity",
-      name: "editor_humidifier_name",
-      icon: "editor_humidifier_icon",
-      label: "editor_humidifier_label",
+      name: "editor_name",
+      icon: "editor_icon",
+      label: "editor_label",
       device_kind: "editor_humidifier_kind",
       current_entity: "editor_humidifier_current_entity",
       target_entity: "editor_humidifier_target_entity",
       action_entity: "editor_humidifier_action_entity",
       fan_entity: "editor_humidifier_fan_entity",
-      mode_entity: "editor_humidifier_mode_dropdown",
+      mode_entity: "editor_dropdown",
       tank_entity: "editor_humidifier_tank_entity",
       tank_warn: "editor_humidifier_tank_warn",
       tank_full: "editor_humidifier_tank_full",
-      tank_style: "editor_humidifier_tank_style",
+      tank_style: "editor_style",
       layout: "editor_humidifier_layout",
       ...COMPACT_SIZE_LABELS,
       mode_style: "editor_humidifier_mode_style",
       mode_buttons: "editor_mode_buttons",
-      wave_style: "editor_light_wave_style",
+      wave_style: "editor_wave_style",
       humidity_step: "editor_humidifier_step",
       min_humidity: "editor_humidifier_min",
       max_humidity: "editor_humidifier_max",
@@ -370,10 +370,10 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
               .computeLabel=${this._computeLabel}
               @value-changed=${(e: CustomEvent) => this._chipChanged(field, index, e)}
             ></m3-form>
-            ${colorRow(this._t("editor_humidifier_color"), chip.color, (v) =>
+            ${colorRow(this._t("editor_color"), chip.color, (v) =>
               this._chipColorChanged(field, index, v), { key: "color" },
             )}
-            <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeChip(field, index)}>
+            <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeChip(field, index)}>
               <ha-icon icon="mdi:close"></ha-icon>
             </button>
           </div>
@@ -395,7 +395,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
 
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_humidifier_device")} expanded>
+        <m3-panel .header=${this._t("editor_device")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:air-humidifier"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -509,7 +509,7 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
           <div class="panel-content">${this._renderChipList("sensors")}</div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_humidifier_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -532,10 +532,10 @@ export class M3HumidifierCardEditor extends LitElement implements LovelaceCardEd
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) =>
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) =>
               this._colorChanged("accent_color", v), { key: "accent_color" },
             )}
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>

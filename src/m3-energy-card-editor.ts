@@ -541,19 +541,19 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
                 @value-changed=${(ev: CustomEvent) => this._seriesChanged(index, ev)}
               ></m3-form>
               <div class="entry-actions">
-                <button class="icon-btn" aria-label=${this._t("editor_multigraph_move_up")} ?disabled=${index === 0} @click=${() => this._moveSeries(index, -1)}>
+                <button class="icon-btn" aria-label=${this._t("editor_move_up")} ?disabled=${index === 0} @click=${() => this._moveSeries(index, -1)}>
                   <ha-icon icon="mdi:arrow-up"></ha-icon>
                 </button>
-                <button class="icon-btn" aria-label=${this._t("editor_multigraph_move_down")} ?disabled=${index === list.length - 1} @click=${() => this._moveSeries(index, 1)}>
+                <button class="icon-btn" aria-label=${this._t("editor_move_down")} ?disabled=${index === list.length - 1} @click=${() => this._moveSeries(index, 1)}>
                   <ha-icon icon="mdi:arrow-down"></ha-icon>
                 </button>
-                <button class="icon-btn" aria-label=${this._t("editor_multigraph_remove")} @click=${() => this._removeSeries(index)}>
+                <button class="icon-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeSeries(index)}>
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
             </div>
             ${colorRow(
-              `${this._t("editor_multigraph_color")} (${MULTI_GRAPH_PALETTE_TONAL[list.slice(0, index).filter((e) => e.entity).length % MULTI_GRAPH_PALETTE_TONAL.length]})`,
+              `${this._t("editor_color")} (${MULTI_GRAPH_PALETTE_TONAL[list.slice(0, index).filter((e) => e.entity).length % MULTI_GRAPH_PALETTE_TONAL.length]})`,
               entry.color,
               (v) => this._seriesColor(index, v), { key: "color" },
             )}
@@ -571,25 +571,25 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
       mode: "editor_energy_mode",
-      source: "editor_energy_source",
-      period: "editor_energy_period",
+      source: "editor_data_source",
+      period: "editor_period",
       entity: "editor_energy_entity",
       statistic_type: "editor_energy_statistic_type",
-      days: "editor_energy_days",
-      hours: "editor_energy_hours",
+      days: "editor_days",
+      hours: "editor_hours",
       months: "editor_energy_months",
       forecast_entity: "editor_energy_forecast_entity",
       full_day: "editor_energy_full_day",
       name: "editor_name",
       icon: "editor_icon",
-      subtitle: "editor_energy_subtitle",
+      subtitle: "editor_subtitle_auto",
       unit: "editor_energy_unit",
       show_values: "editor_energy_show_values",
       show_legend: "editor_energy_show_legend",
-      show_projection: "editor_energy_show_projection",
-      show_average: "editor_energy_show_average",
+      show_projection: "editor_show_projection",
+      show_average: "editor_show_average",
       y_axis: "editor_y_axis",
-      show_comparison: "editor_energy_show_comparison",
+      show_comparison: "editor_show_comparison",
       higher_is_better: "editor_energy_higher_is_better",
       notify_mode: "editor_notify_mode",
       notify_entity: "editor_energy_notify_entity",
@@ -601,7 +601,7 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
       glass_background: "editor_glass_background",
       ...radiusLabelMap,
     };
-    const key = schema.name === "show_legend" && this._series ? "editor_energy_show_series_legend" : labelMap[schema.name];
+    const key = schema.name === "show_legend" && this._series ? "editor_show_legend" : labelMap[schema.name];
     return key ? this._t(key) : schema.name;
   };
 
@@ -790,7 +790,7 @@ export class M3EnergyCardEditor extends LitElement implements LovelaceCardEditor
         </m3-panel>
             `}
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_progress_colors_helper")}</div>

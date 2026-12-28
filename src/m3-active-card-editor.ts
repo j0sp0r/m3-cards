@@ -40,24 +40,24 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
       picked: "editor_active_entities",
       name: "editor_name",
       icon: "editor_icon",
-      color: "editor_active_color",
+      color: "editor_color",
       label: "editor_active_label",
       domains: "editor_active_domains",
-      areas: "editor_active_areas",
+      areas: "editor_include_areas",
       ex_entities: "editor_active_ex_entities",
-      ex_areas: "editor_active_ex_areas",
+      ex_areas: "editor_exclude_areas",
       ex_labels: "editor_active_ex_labels",
-      view: "editor_active_view",
+      view: "editor_view",
       columns: "editor_active_columns",
       max_items: "editor_active_max_items",
-      show_header: "editor_timer_show_header",
+      show_header: "editor_show_header",
       show_filters: "editor_active_show_filters",
       show_all_off: "editor_active_show_all_off",
       when_empty: "editor_active_when_empty",
       in_use_above: "editor_active_in_use_above",
       in_use_action: "editor_active_in_use_action",
       in_use_entity: "editor_active_in_use_entity",
-      power_entity: "editor_active_power_entity",
+      power_entity: "editor_power_sensor",
       protected: "editor_active_protected",
       confirm_all: "editor_active_confirm_all",
       media_off: "editor_active_media_off",
@@ -139,7 +139,7 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
   }
 
   private _actions(): SchemaEntry {
-    return this._select("in_use_action", [["confirm", "editor_active_action_confirm"], ["block", "editor_active_action_block"]]);
+    return this._select("in_use_action", [["confirm", "editor_confirm_first"], ["block", "editor_active_action_block"]]);
   }
 
   private _renderEntry(item: string | ActiveEntityConfig) {
@@ -182,7 +182,7 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
     return html`
       <m3-frame>
         ${panel(
-          "editor_active_devices",
+          "editor_devices",
           html`
             ${this._form([{ name: "picked", selector: { entity: { multiple: true, filter: [{ domain: DOMAINS }] } } }], { picked: entries.map((e) => entryOf(e).entity) }, (v) =>
               this._setPicked((v.picked as string[] | undefined) ?? []),
@@ -237,7 +237,7 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
           `,
         )}
         ${panel(
-          "editor_active_display",
+          "editor_display",
           this._form(
             [
               { name: "name", selector: { text: {} } },
@@ -246,7 +246,7 @@ export class M3ActiveCardEditor extends LitElement implements LovelaceCardEditor
               this._select("view", [["tiles", "editor_active_view_tiles"], ["rooms", "editor_active_view_rooms"]]),
               { name: "columns", selector: { number: { min: 1, max: 3, step: 1, mode: "slider" } } },
               { name: "max_items", selector: { number: { min: 1, max: 40, step: 1, mode: "box" } } },
-              this._select("when_empty", [["hide", "editor_active_empty_hide"], ["row", "editor_active_empty_row"]]),
+              this._select("when_empty", [["hide", "editor_empty_hide"], ["row", "editor_active_empty_row"]]),
               this._select("media_off", [["turn_off", "editor_active_media_turn_off"], ["pause", "editor_active_media_pause"]]),
               { name: "show_header", selector: { boolean: {} } },
               { name: "show_filters", selector: { boolean: {} } },

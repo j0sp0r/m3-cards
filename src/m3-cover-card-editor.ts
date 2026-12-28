@@ -195,7 +195,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
                     mode: "dropdown",
                     options: [
                       { value: "plain", label: this._t("editor_cover_slider_plain") },
-                      { value: "wavy", label: this._t("editor_cover_slider_wavy") },
+                      { value: "wavy", label: this._t("editor_wave_wavy") },
                       { value: "expressive", label: this._t("editor_cover_slider_expressive") },
                     ],
                   },
@@ -236,7 +236,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
       shape_by_state: "editor_shape_by_state",
-      mode: "editor_cover_mode",
+      mode: "editor_mode",
       entity_type: "editor_cover_entity_type",
       entity: "editor_entity",
       up_entity: "editor_cover_up_entity",
@@ -459,7 +459,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
 
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_cover_mode")} expanded>
+        <m3-panel .header=${this._t("editor_mode")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:window-shutter"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -502,7 +502,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
                           .computeLabel=${this._computeLabel}
                           @value-changed=${(ev: CustomEvent) => this._entityChanged(index, ev)}
                         ></m3-form>
-                        <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeEntity(index)}>
+                        <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeEntity(index)}>
                           <ha-icon icon="mdi:close"></ha-icon>
                         </button>
                       </div>
@@ -516,7 +516,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -529,7 +529,7 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_cover_behavior")}>
+        <m3-panel .header=${this._t("editor_behavior")}>
           <ha-icon slot="leading-icon" icon="mdi:tune"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -545,10 +545,10 @@ export class M3CoverCardEditor extends LitElement implements LovelaceCardEditor 
 
         ${this._renderIconStates()} ${this._renderChips()}
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
             ${colorRow(this._t("editor_progress_text_color"), this._config.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), this._config.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}

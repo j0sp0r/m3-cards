@@ -177,13 +177,13 @@ export class M3WeatherAlertCardEditor extends LitElement implements LovelaceCard
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
       animation: "editor_progress_animation",
-      name: "editor_humidifier_name",
-      icon: "editor_humidifier_icon",
-      layout: "editor_schedule_layout",
+      name: "editor_name",
+      icon: "editor_icon",
+      layout: "editor_layout",
       entities: "editor_alert_entities",
       when_empty: "editor_alert_when_empty",
       min_level: "editor_alert_min_level",
-      kinds_exclude: "editor_alert_kinds_exclude",
+      kinds_exclude: "editor_leave_out",
       advice: "editor_alert_advice",
       stale_after: "editor_alert_stale",
       read_only: "editor_alert_read_only",
@@ -230,7 +230,7 @@ export class M3WeatherAlertCardEditor extends LitElement implements LovelaceCard
                 ["timeline", this._t("editor_alert_layout_timeline")],
               ]),
               this._choice("when_empty", [
-                ["hide", this._t("editor_alert_empty_hide")],
+                ["hide", this._t("editor_empty_hide")],
                 ["row", this._t("editor_alert_empty_row")],
               ]),
             ])}
@@ -251,7 +251,7 @@ export class M3WeatherAlertCardEditor extends LitElement implements LovelaceCard
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_irrigation_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             ${this._form({ notify_service: cfg.notify_service ?? [], notify_title: cfg.notify_title ?? "", notify_from_level: String(cfg.notify_from_level ?? ALERT_NOTIFY_LEVEL) }, [
@@ -274,7 +274,7 @@ export class M3WeatherAlertCardEditor extends LitElement implements LovelaceCard
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_humidifier_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -287,7 +287,7 @@ export class M3WeatherAlertCardEditor extends LitElement implements LovelaceCard
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_progress_text_color"), cfg.text_color, (v) =>

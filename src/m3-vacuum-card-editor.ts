@@ -271,9 +271,9 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
           select: {
             mode: "dropdown",
             options: [
-              { value: "always", label: this._t("editor_vacuum_battery_always") },
+              { value: "always", label: this._t("editor_always") },
               { value: "not_full", label: this._t("editor_vacuum_battery_not_full") },
-              { value: "never", label: this._t("editor_vacuum_battery_never") },
+              { value: "never", label: this._t("editor_never") },
             ],
           },
         },
@@ -306,8 +306,8 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
           select: {
             mode: "dropdown",
             options: [
-              { value: "device", label: this._t("editor_vacuum_collapse_device") },
-              { value: "session", label: this._t("editor_vacuum_collapse_session") },
+              { value: "device", label: this._t("editor_collapse_device") },
+              { value: "session", label: this._t("editor_collapse_session") },
             ],
           },
         },
@@ -354,13 +354,13 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
       secondary_actions: "editor_vacuum_secondary",
       start_button: "editor_vacuum_start_button",
       optimistic_timeout: "editor_vacuum_optimistic",
-      collapsible: "editor_vacuum_collapsible",
+      collapsible: "editor_collapsible",
       show_battery: "editor_vacuum_show_battery",
-      layout: "editor_vacuum_layout",
+      layout: "editor_layout",
       collapse_keep: "editor_fold_keep",
-      default_collapsed: "editor_vacuum_default_collapsed",
-      collapse_state_entity: "editor_appliance_collapse_state_entity",
-      collapse_memory: "editor_vacuum_collapse_memory",
+      default_collapsed: "editor_default_collapsed",
+      collapse_state_entity: "editor_collapse_state_entity",
+      collapse_memory: "editor_collapse_memory",
       notify_service: "editor_notify_service",
       notify_title: "editor_notify_title",
       notify_message: "editor_notify_message",
@@ -528,7 +528,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_vacuum_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:map-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -544,7 +544,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_vacuum_behavior")}>
+        <m3-panel .header=${this._t("editor_behavior")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -560,7 +560,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_vacuum_notify")}>
+        <m3-panel .header=${this._t("editor_notify")}>
           <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
           <div class="panel-content">
             ${renderNotifyControls({
@@ -586,7 +586,7 @@ export class M3VacuumCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_search_accent_color"), cfg.accent_color, (v) =>

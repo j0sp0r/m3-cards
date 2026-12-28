@@ -97,7 +97,7 @@ const CHIP_LABELS: Record<string, TranslationKey> = {
   name: "editor_name",
   icon: "editor_icon",
   label: "editor_appliance_chip_label",
-  show_state: "editor_appliance_chip_show_state",
+  show_state: "editor_show_state",
   tap_action: "editor_tap_action",
   heading: "editor_chips_heading",
   appearance: "editor_chips_appearance",
@@ -140,7 +140,7 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
       .hass=${p.hass}
       .data=${{ chip_style: p.style ?? "pill" }}
       .schema=${styleSchema}
-      .computeLabel=${(s: SchemaEntry) => (s.name === "chip_style" ? p.t("editor_chips_style") : p.computeLabel(s))}
+      .computeLabel=${(s: SchemaEntry) => (s.name === "chip_style" ? p.t("editor_style") : p.computeLabel(s))}
       @value-changed=${(ev: CustomEvent) => {
         const v = (ev.detail.value as { chip_style?: InfoChipStyle }).chip_style;
         p.onStyleChange(v === "pill" ? undefined : v);
@@ -181,7 +181,7 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
           <div class="entry-head">
             <div class="entry-title">${entryTitle(entry, index, p)}</div>
             <button type="button" class="icon-btn"
-              aria-label=${p.t("editor_chips_move_up")}
+              aria-label=${p.t("editor_move_up")}
               ?disabled=${index === 0}
               @click=${() => {
                 const next = moveChip(list, index, -1);
@@ -190,7 +190,7 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
               ><ha-icon icon="mdi:arrow-up"></ha-icon
             ></button>
             <button type="button" class="icon-btn"
-              aria-label=${p.t("editor_chips_move_down")}
+              aria-label=${p.t("editor_move_down")}
               ?disabled=${index === list.length - 1}
               @click=${() => {
                 const next = moveChip(list, index, 1);
@@ -208,7 +208,7 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
           ></m3-form>
           ${heading
             ? nothing
-            : colorRow(p.t("editor_mode_color"), entry.color, (v) => patch(index, { color: v }), { key: "color" })}
+            : colorRow(p.t("editor_color"), entry.color, (v) => patch(index, { color: v }), { key: "color" })}
           ${!heading && p.renderRules
             ? html`
                 <m3-panel .header=${p.t("editor_appliance_chip_states")}>
@@ -234,13 +234,13 @@ export function renderChipsEditor(p: ChipsEditorParams): TemplateResult {
               `
             : nothing}
           <button type="button" class="del-btn" @click=${() => set(list.filter((_, i) => i !== index))}
-            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${p.t("editor_appliance_remove")}</button>
+            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${p.t("editor_remove")}</button>
         </div>
       `;
     })}
     <div class="chip-add">
       <button type="button" class="add-btn" @click=${() => set([...list, { entity: "" }])}
-        ><ha-icon icon="mdi:plus"></ha-icon>${p.t("editor_appliance_add_chip")}</button>
+        ><ha-icon icon="mdi:plus"></ha-icon>${p.t("editor_add_chip")}</button>
       <button type="button" class="add-btn" @click=${() => set([...list, { heading: "" }])}><ha-icon icon="mdi:plus"></ha-icon>${p.t("editor_chips_add_heading")}</button>
     </div>
   `;

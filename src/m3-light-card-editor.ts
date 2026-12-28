@@ -399,7 +399,7 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
                       { lazy: true },
                     )}
                   </div>
-                  <button class="remove-btn" aria-label=${this._t("editor_sb_remove")} @click=${() => this._removeScene(i)}>
+                  <button class="remove-btn" aria-label=${this._t("editor_remove")} @click=${() => this._removeScene(i)}>
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -426,11 +426,11 @@ export class M3LightCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(
-              this._t("editor_light_accent_color"),
+              this._t("editor_accent_color"),
               this._config.accent_color,
               (v) => this._colorChanged("accent_color", v),
               { key: "accent_color",

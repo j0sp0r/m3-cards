@@ -138,7 +138,7 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
-      title: "editor_avail_title",
+      title: "editor_title",
       icon: "editor_icon",
       recent_minutes: "editor_avail_recent_minutes",
       critical_hours: "editor_avail_critical_hours",
@@ -150,12 +150,12 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
       include_areas: "editor_avail_include_areas",
       exclude_devices: "editor_avail_exclude_devices",
       exclude_integrations: "editor_avail_exclude_integrations",
-      exclude_areas: "editor_avail_exclude_areas",
+      exclude_areas: "editor_exclude_areas",
       exclude_entities: "editor_avail_exclude_entities",
       stale_hours: "editor_avail_stale_hours",
       stale_integrations: "editor_avail_stale_integrations",
       show_filters: "editor_avail_show_filters",
-      max_items: "editor_avail_max_items",
+      max_items: "editor_max_rows",
       notify_minutes: "editor_avail_notify_minutes",
       notify_back: "editor_avail_notify_back",
       notify_service: "editor_notify_service",
@@ -306,7 +306,7 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
   private _renderNotify() {
     const c = this._config!;
     return html`
-      <m3-panel .header=${this._t("editor_avail_notify")}>
+      <m3-panel .header=${this._t("editor_notify")}>
         <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
         <div class="panel-content">
           <div class="hint">${this._t("editor_avail_notify_hint")}</div>
@@ -420,11 +420,11 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
     const display = { show_filters: c.show_filters !== false, max_items: c.max_items ?? DEFAULT_AVAILABILITY_MAX_ITEMS };
     return html`
       <m3-frame>
-        ${this._panel("editor_avail_general", "mdi:wifi-off", general, this._generalSchema(), (e) => this._valueChanged(e), true)}
+        ${this._panel("editor_general", "mdi:wifi-off", general, this._generalSchema(), (e) => this._valueChanged(e), true)}
         ${this._panel("editor_avail_scope", "mdi:filter-variant", scope, this._scopeSchema(), (e) => this._scopeChanged(e))}
         ${this._panel("editor_avail_stale", "mdi:clock-alert-outline", stale, this._staleSchema(), (e) => this._valueChanged(e), false, this._t("editor_avail_stale_hint"))}
-        ${this._panel("editor_avail_display", "mdi:view-dashboard-outline", display, this._displaySchema(), (e) => this._valueChanged(e))}
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        ${this._panel("editor_display", "mdi:view-dashboard-outline", display, this._displaySchema(), (e) => this._valueChanged(e))}
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_avail_ok_color"), this._config.accent_color, (v) => this._setColor("accent_color", v), { key: "accent_color" })}

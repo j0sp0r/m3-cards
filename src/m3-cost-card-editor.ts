@@ -563,10 +563,10 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
       currency_position: "editor_cost_currency_position",
       name: "editor_name",
       icon: "editor_icon",
-      subtitle: "editor_energy_subtitle",
-      period: "editor_cost_period",
-      show_projection: "editor_cost_show_projection",
-      show_comparison: "editor_cost_show_comparison",
+      subtitle: "editor_subtitle_auto",
+      period: "editor_period",
+      show_projection: "editor_show_projection",
+      show_comparison: "editor_show_comparison",
       budget: "editor_cost_budget",
       notify_service: "editor_notify_service",
       notify_title: "editor_notify_title",
@@ -768,7 +768,7 @@ export class M3CostCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(

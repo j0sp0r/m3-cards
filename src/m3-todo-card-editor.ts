@@ -147,13 +147,13 @@ export class M3TodoCardEditor extends LitElement implements LovelaceCardEditor {
     const labelMap: Record<string, TranslationKey> = {
       entity: "editor_entity",
       entities: "editor_todo_entities",
-      include_area: "editor_todo_include_area",
+      include_area: "editor_restrict_area",
       include_floor: "editor_include_floor",
       exclude_floor: "editor_exclude_floor",
-      exclude_area: "editor_todo_exclude_area",
-      include_labels: "editor_todo_include_labels",
-      exclude_labels: "editor_todo_exclude_labels",
-      exclude_entities: "editor_todo_exclude_entities",
+      exclude_area: "editor_exclude_areas",
+      include_labels: "editor_included_labels",
+      exclude_labels: "editor_exclude_labels",
+      exclude_entities: "editor_exclude_entities",
       name: "editor_name",
       icon: "editor_icon",
       add_position: "editor_todo_add_position",
@@ -313,7 +313,7 @@ export class M3TodoCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_supply_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -326,10 +326,10 @@ export class M3TodoCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v), {
+            ${colorRow(this._t("editor_accent_color"), this._config.accent_color, (v) => this._colorChanged("accent_color", v), {
               key: "accent_color",
               label: this._t("editor_opacity"),
               value: this._config.accent_opacity,

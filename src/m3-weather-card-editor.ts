@@ -205,18 +205,18 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
       show_current: "editor_weather_show_current",
       show_clock: "editor_weather_show_clock",
       condition_colors: "editor_weather_condition_colors",
-      time_format: "editor_weather_time_format",
+      time_format: "editor_time_format",
       show_date: "editor_weather_show_date",
-      hours: "editor_weather_hours",
+      hours: "editor_hours",
       show_chart: "editor_weather_show_chart",
       show_hour_labels: "editor_weather_show_hour_labels",
       show_hourly_icons: "editor_weather_show_hourly_icons",
-      show_hourly_temperatures: "editor_weather_show_hourly_temperatures",
+      show_hourly_temperatures: "editor_show_temperatures",
       show_temp_axis: "editor_weather_show_temp_axis",
       decimals: "editor_weather_decimals",
-      days: "editor_weather_days",
+      days: "editor_days",
       show_days_toggle: "editor_weather_show_days_toggle",
-      chips: "editor_weather_chips",
+      chips: "editor_chips",
       show_sun: "editor_weather_show_sun",
       show_alerts: "editor_weather_show_alerts",
       alert_entities: "editor_alert_entities",
@@ -375,7 +375,7 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(

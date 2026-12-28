@@ -162,7 +162,7 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
                 @value-changed=${(e: CustomEvent) => this._segmentChanged(i, e)}
               ></m3-form>
               <button type="button" class="remove-btn"
-                aria-label=${this._t("editor_sb_remove")}
+                aria-label=${this._t("editor_remove")}
                 @click=${() => this._removeSegment(i)}
               ><ha-icon icon="mdi:close"></ha-icon></button>
             </div>`,
@@ -231,27 +231,27 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
-      source: "editor_gauge_source",
-      style: "editor_gauge_style",
-      entity: "editor_gauge_entity",
+      source: "editor_data_source",
+      style: "editor_style",
+      entity: "editor_entity",
       min: "editor_gauge_min",
       max: "editor_gauge_max",
-      unit: "editor_dt_unit",
+      unit: "editor_unit",
       show_needle: "editor_gauge_show_needle",
-      show_value: "editor_gauge_show_value",
+      show_value: "editor_show_value",
       show_unit: "editor_gauge_show_unit",
       show_ticks: "editor_gauge_show_ticks",
       tick_count: "editor_gauge_tick_count",
       secondary_entity: "editor_gauge_secondary_entity",
       secondary_name: "editor_gauge_secondary_name",
       from: "editor_gauge_segment_from",
-      color: "editor_gauge_segment_color",
-      label: "editor_gauge_segment_label",
+      color: "editor_color",
+      label: "editor_label",
       value_a_entity: "editor_gauge_value_a_entity",
       value_b_entity: "editor_gauge_value_b_entity",
       name: "editor_name",
       icon: "editor_icon",
-      subtitle: "editor_energy_subtitle",
+      subtitle: "editor_subtitle_auto",
       label_positive: "editor_gauge_label_positive",
       label_negative: "editor_gauge_label_negative",
       label_a: "editor_gauge_label_a",
@@ -393,7 +393,7 @@ export class M3GaugeCardEditor extends LitElement implements LovelaceCardEditor 
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_progress_colors_helper")}</div>

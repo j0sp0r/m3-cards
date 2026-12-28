@@ -246,14 +246,14 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
     };
     return html`
       <button type="button" class="icon-btn"
-        aria-label=${this._t("editor_nav_move_up")}
+        aria-label=${this._t("editor_move_up")}
         ?disabled=${index === 0}
         @click=${step(-1)}
       >
         <ha-icon icon="mdi:arrow-up"></ha-icon>
       </button>
       <button type="button" class="icon-btn"
-        aria-label=${this._t("editor_nav_move_down")}
+        aria-label=${this._t("editor_move_down")}
         ?disabled=${index === length - 1}
         @click=${step(1)}
       >
@@ -656,7 +656,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
             options: [
               { value: "dot", label: this._t("editor_nav_badge_style_dot") },
               { value: "count", label: this._t("editor_nav_badge_style_count") },
-              { value: "text", label: this._t("editor_nav_badge_style_text") },
+              { value: "text", label: this._t("editor_text") },
             ],
           },
         },
@@ -672,10 +672,10 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           select: {
             mode: "dropdown",
             options: [
-              { value: "always", label: this._t("editor_nav_label_always") },
+              { value: "always", label: this._t("editor_always") },
               { value: "active_only", label: this._t("editor_nav_label_active") },
               { value: "inactive_only", label: this._t("editor_nav_label_inactive") },
-              { value: "never", label: this._t("editor_nav_label_never") },
+              { value: "never", label: this._t("editor_never") },
             ],
           },
         },
@@ -704,10 +704,10 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           select: {
             mode: "dropdown",
             options: [
-              { value: "always", label: this._t("editor_nav_label_always") },
+              { value: "always", label: this._t("editor_always") },
               { value: "active_only", label: this._t("editor_nav_label_active") },
               { value: "inactive_only", label: this._t("editor_nav_label_inactive") },
-              { value: "never", label: this._t("editor_nav_label_never") },
+              { value: "never", label: this._t("editor_never") },
             ],
           },
         },
@@ -1222,29 +1222,29 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const labelMap: Record<string, TranslationKey> = {
-      style: "editor_nav_style",
+      style: "editor_style",
       position: "editor_nav_position",
       breakpoint: "editor_nav_breakpoint",
       show_labels: "editor_nav_show_labels",
-      name: "editor_nav_item_name",
-      icon: "editor_nav_item_icon",
+      name: "editor_label",
+      icon: "editor_icon",
       active_icon: "editor_nav_item_active_icon",
       picture: "editor_nav_item_picture",
       users: "editor_nav_item_users",
       config_from: "editor_nav_config_from",
-      color: "editor_nav_item_color",
+      color: "editor_color",
       badge_source: "editor_nav_badge_source",
-      path: "editor_nav_item_path",
+      path: "editor_target_page",
       match: "editor_nav_item_match",
       disabled: "editor_nav_item_disabled",
       template: "editor_nav_badge_template",
-      entity: "editor_nav_badge_entity",
-      count_entities: "editor_nav_badge_count",
+      entity: "editor_entity",
+      count_entities: "editor_count_entities",
       show_if: "editor_nav_badge_show_if",
-      badge_style: "editor_nav_badge_style",
+      badge_style: "editor_style",
       tap_action: "editor_tap_action",
-      hold_action: "editor_nav_hold_action",
-      double_tap_action: "editor_nav_double_tap_action",
+      hold_action: "editor_hold_action",
+      double_tap_action: "editor_double_tap_action",
       label_visibility: "editor_nav_label_visibility",
       label_position: "editor_nav_label_position",
       icon_visibility: "editor_nav_icon_visibility",
@@ -1277,13 +1277,13 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
       submenu_style: "editor_nav_submenu_style",
       submenu_columns: "editor_nav_submenu_columns",
       preload_views: "editor_nav_preload_views",
-      sheet_title: "editor_nav_sheet_title",
+      sheet_title: "editor_title",
       sheet_max_height: "editor_nav_sheet_max_height",
       sheet_default: "editor_nav_sheet_default",
       sheet_state_entity: "editor_nav_sheet_state_entity",
       collapse_on_navigate: "editor_nav_collapse_on_navigate",
-      sheet_columns: "editor_nav_sheet_columns",
-      sheet_item_style: "editor_nav_sheet_style",
+      sheet_columns: "editor_tiles_per_row",
+      sheet_item_style: "editor_layout",
       secondary: "editor_nav_sheet_secondary",
       snap_half: "editor_nav_sheet_snap_half",
     };
@@ -1336,7 +1336,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               this._patchItem(index, ev.detail.value as Partial<NavItemConfig>)}
           ></m3-form>
           <div class="hint">${this._t("editor_nav_item_path_hint")}</div>
-          ${colorRow(this._t("editor_mode_color"), item.color, (v) =>
+          ${colorRow(this._t("editor_color"), item.color, (v) =>
             this._colorChanged(index, v), { key: "color" },
           )}
 
@@ -1390,7 +1390,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
                       this._submenuEntryChanged(index, entryIndex, ev)}
                   ></m3-form>
                   <button type="button" class="del-btn" @click=${() => this._removeSubmenuEntry(index, entryIndex)}
-                    ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_nav_remove_submenu")}</button>
+                    ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}</button>
                 </div>
               `,
             )}
@@ -1398,9 +1398,9 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               ><ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_nav_add_submenu")}</button>
           </div>
 
-          <m3-panel .header=${this._t("editor_nav_advanced")}>
+          <m3-panel .header=${this._t("editor_advanced")}>
             <div class="panel-content">
-              <div class="hint">${this._t("editor_nav_actions")}</div>
+              <div class="hint">${this._t("editor_actions")}</div>
               <m3-form
                 .hass=${this.hass}
                 .data=${item}
@@ -1459,7 +1459,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           @value-changed=${this._rootChanged}
         ></m3-form>
         <div class="hint">${this._t("editor_nav_config_from_hint")}</div>
-        <m3-panel .header=${this._t("editor_nav_layout")} expanded>
+        <m3-panel .header=${this._t("editor_layout")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:dock-bottom"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -1752,7 +1752,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
 
         ${renderAnimationPanel({ hass: this.hass, language: this._language, config: this._config!, onValueChanged: this._rootChanged.bind(this) })}
 
-        <m3-panel .header=${this._t("editor_nav_appearance")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -1777,14 +1777,14 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               config: cfg,
               onValueChanged: this._rootChanged.bind(this),
             })}
-            ${colorRow(this._t("editor_mode_color"), cfg.accent_color, (v) =>
+            ${colorRow(this._t("editor_color"), cfg.accent_color, (v) =>
               this._emit(
                 this._clean({ ...cfg, accent_color: v }) as unknown as M3NavCardConfig,
               ), { key: "accent_color" },
             )}
 
 
-            <m3-panel .header=${this._t("editor_nav_advanced")}>
+            <m3-panel .header=${this._t("editor_advanced")}>
               <div class="panel-content">
                 <m3-form
                   .hass=${this.hass}
@@ -1813,7 +1813,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_nav_behavior")}>
+        <m3-panel .header=${this._t("editor_behavior")}>
           <ha-icon slot="leading-icon" icon="mdi:gesture-tap"></ha-icon>
           <div class="panel-content">
             <m3-form

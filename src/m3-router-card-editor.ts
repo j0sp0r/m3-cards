@@ -141,7 +141,7 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
     const map: Record<string, TranslationKey> = {
       entity: "editor_router_connection_entity",
       entity_prefix: "editor_router_prefix",
-      auto_discover: "editor_router_auto_discover",
+      auto_discover: "editor_auto_discover",
       name: "editor_name",
       icon: "editor_icon",
       tap_action: "editor_tap_action",
@@ -420,7 +420,7 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_router_thresholds")}>
+        <m3-panel .header=${this._t("editor_thresholds")}>
           <ha-icon slot="leading-icon" icon="mdi:tune-variant"></ha-icon>
           <div class="panel-content">
             ${this._thresholdRow(
@@ -467,10 +467,10 @@ export class M3RouterCardEditor extends LitElement implements LovelaceCardEditor
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
-            ${colorRow(this._t("editor_todo_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_accent_color"), cfg.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
             ${colorRow(this._t("editor_router_download_color"), cfg.download_color, (v) => this._colorChanged("download_color", v), { key: "download_color" })}
             ${colorRow(this._t("editor_router_upload_color"), cfg.upload_color, (v) => this._colorChanged("upload_color", v), { key: "upload_color" })}
             ${colorRow(this._t("editor_router_online_color"), cfg.online_color, (v) => this._colorChanged("online_color", v), { key: "online_color" })}

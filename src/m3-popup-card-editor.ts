@@ -50,8 +50,8 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
   private _computeLabel = (schema: SchemaEntry): string => {
     const labels: Record<string, TranslationKey> = {
       hash: "editor_popup_hash",
-      title: "editor_popup_title",
-      icon: "editor_popup_icon",
+      title: "editor_title",
+      icon: "editor_icon",
       return_to_origin: "editor_popup_return_to_origin",
       glass_background: "editor_glass_background",
       animation: "editor_progress_animation",
@@ -125,7 +125,7 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
     };
     return html`
       <m3-frame>
-        <m3-panel .header=${this._t("editor_popup_general")} expanded>
+        <m3-panel .header=${this._t("editor_popup_section")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:dock-bottom"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -182,9 +182,9 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
               },
               itemLabel: (card, index) => this._itemLabel(card, index),
               addLabel: this._t("editor_group_add_card"),
-              removeLabel: this._t("editor_group_remove_card"),
-              moveUpLabel: this._t("editor_group_move_up"),
-              moveDownLabel: this._t("editor_group_move_down"),
+              removeLabel: this._t("editor_remove"),
+              moveUpLabel: this._t("editor_move_up"),
+              moveDownLabel: this._t("editor_move_down"),
               duplicateLabel: this._t("editor_group_duplicate"),
               emptyLabel: this._t("editor_group_empty"),
               noVisualEditorLabel: this._t("editor_group_no_visual_editor"),

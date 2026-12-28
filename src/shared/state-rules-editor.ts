@@ -23,7 +23,7 @@ const LABELS: Record<string, TranslationKey> = {
   regex: "editor_status_rule_regex",
   above: "editor_status_rule_above",
   below: "editor_status_rule_below",
-  label: "editor_appliance_label",
+  label: "editor_label",
   icon: "editor_icon",
 };
 
@@ -117,14 +117,14 @@ export function renderStateRulesEditor(p: StateRulesEditorParams): TemplateResul
               onChange(next);
             }}
           ></m3-form>
-          ${colorRow(t("editor_mode_color"), rule.color, (v) => {
+          ${colorRow(t("editor_color"), rule.color, (v) => {
             const next = [...rules];
             const { color: _drop, ...rest } = next[index];
             next[index] = v ? { ...rest, color: v } : (rest as StatusRule);
             onChange(next);
           }, { key: "color" })}
           <button type="button" class="del-btn" @click=${() => onChange(rules.filter((_, i) => i !== index))}
-            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${t("editor_appliance_remove")}</button>
+            ><ha-icon icon="mdi:trash-can-outline"></ha-icon>${t("editor_remove")}</button>
         </div>
       `;
     })}

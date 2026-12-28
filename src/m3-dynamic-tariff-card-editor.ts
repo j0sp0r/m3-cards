@@ -103,19 +103,19 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
       price_key: "editor_dt_price_key",
       start_key: "editor_dt_start_key",
       price_factor: "editor_dt_price_factor",
-      unit: "editor_dt_unit",
-      decimals: "editor_dt_decimals",
+      unit: "editor_unit",
+      decimals: "editor_decimals",
       name: "editor_name",
       icon: "editor_icon",
-      layout: "editor_waste_layout",
+      layout: "editor_size",
       expand_on_tap: "editor_waste_expand_on_tap",
       tap_action: "editor_tap_action",
       expand_mode: "editor_expand_mode",
       default_view: "editor_dt_default_view",
       cheapest_window: "editor_dt_cheapest_window",
       show_peak: "editor_dt_show_peak",
-      show_legend: "editor_dt_show_legend",
-      show_average: "editor_dt_show_average",
+      show_legend: "editor_show_legend",
+      show_average: "editor_show_average",
       levels: "editor_dt_levels",
       level_percent: "editor_dt_level_percent",
       cheap_below: "editor_dt_cheap_below",
@@ -363,7 +363,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
   private _renderNotify() {
     const c = this._config!;
     return html`
-      <m3-panel .header=${this._t("editor_dt_notify")}>
+      <m3-panel .header=${this._t("editor_notify")}>
         <ha-icon slot="leading-icon" icon="mdi:bell-outline"></ha-icon>
         <div class="panel-content">
           <div class="hint">${this._t("editor_dt_notify_hint")}</div>
@@ -423,7 +423,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
               @value-changed=${this._valueChanged}
             ></m3-form>
             <div class="hint">${this._t("editor_dt_source_hint")}</div>
-            <m3-panel .header=${this._t("editor_dt_advanced")}>
+            <m3-panel .header=${this._t("editor_advanced")}>
               <div class="panel-content">
                 <m3-form
                   .hass=${this.hass}
@@ -445,7 +445,7 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
             </m3-panel>
           </div>
         </m3-panel>
-        <m3-panel .header=${this._t("editor_dt_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             <m3-form
@@ -487,14 +487,14 @@ export class M3DynamicTariffCardEditor extends LitElement implements LovelaceCar
             ></m3-form>
           </div>
         </m3-panel>
-        <m3-panel .header=${this._t("editor_sb_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_dt_cheap_color"), c.cheap_color, (v) => this._colorChanged("cheap_color", v), { key: "cheap_color" })}
             ${colorRow(this._t("editor_dt_average_color"), c.average_color, (v) => this._colorChanged("average_color", v), { key: "average_color" })}
             ${colorRow(this._t("editor_dt_expensive_color"), c.expensive_color, (v) => this._colorChanged("expensive_color", v), { key: "expensive_color" })}
             ${colorRow(this._t("editor_dt_negative_color"), c.negative_color, (v) => this._colorChanged("negative_color", v), { key: "negative_color" })}
-            ${colorRow(this._t("editor_dt_accent_color"), c.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
+            ${colorRow(this._t("editor_accent_color"), c.accent_color, (v) => this._colorChanged("accent_color", v), { key: "accent_color" })}
             ${colorRow(this._t("editor_progress_text_color"), c.text_color, (v) => this._colorChanged("text_color", v), { key: "text_color" })}
             ${colorRow(this._t("editor_progress_secondary_text_color"), c.secondary_text_color, (v) => this._colorChanged("secondary_text_color", v), { key: "secondary_text_color" })}
             ${colorRow(this._t("editor_progress_card_background"), c.card_background, (v) => this._colorChanged("card_background", v), { key: "card_background" })}

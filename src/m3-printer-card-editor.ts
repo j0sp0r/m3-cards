@@ -182,7 +182,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
 
   private _notifyLabel = (schema: SchemaEntry): string =>
     schema.name === "notify_title"
-      ? this._t("editor_appliance_notify_title")
+      ? this._t("editor_title")
       : schema.name === "notify_message"
         ? this._t("editor_appliance_notify_done_text")
         : this._computeLabel(schema);
@@ -293,8 +293,8 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
           select: {
             mode: "dropdown",
             options: [
-              { value: "wavy", label: this._t("editor_appliance_wave_style_wavy") },
-              { value: "flat", label: this._t("editor_appliance_wave_style_flat") },
+              { value: "wavy", label: this._t("editor_wave_wavy") },
+              { value: "flat", label: this._t("editor_wave_flat") },
             ],
           },
         },
@@ -384,8 +384,8 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
           select: {
             mode: "dropdown",
             options: [
-              { value: "device", label: this._t("editor_printer_collapse_device") },
-              { value: "session", label: this._t("editor_printer_collapse_session") },
+              { value: "device", label: this._t("editor_collapse_device") },
+              { value: "session", label: this._t("editor_collapse_session") },
             ],
           },
         },
@@ -497,8 +497,8 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       end_time_entity: "editor_printer_l_end_time_entity",
       online_entity: "editor_printer_l_online_entity",
       error_entity: "editor_printer_l_error_entity",
-      power_entity: "editor_printer_l_power_entity",
-      camera_entity: "editor_printer_l_camera_entity",
+      power_entity: "editor_power_sensor",
+      camera_entity: "editor_camera_entity",
       light_entity: "editor_printer_l_light_entity",
       pause_action: "editor_printer_l_pause_action",
       resume_action: "editor_printer_l_resume_action",
@@ -514,7 +514,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       camera_refresh: "editor_printer_camera_refresh",
       camera_card: "editor_printer_camera_card",
       show_progress: "editor_printer_show_progress",
-      layout: "editor_printer_layout",
+      layout: "editor_layout",
       ...COMPACT_SIZE_LABELS,
       show_pause: "editor_printer_show_pause",
       secondary_actions: "editor_printer_secondary_actions",
@@ -522,12 +522,12 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
       show_speed: "editor_printer_show_speed",
       show_ams: "editor_printer_show_ams",
       show_details: "editor_printer_show_details",
-      wave_style: "editor_appliance_wave_style",
-      collapsible: "editor_printer_collapsible",
+      wave_style: "editor_wave_style",
+      collapsible: "editor_collapsible",
       collapse_keep: "editor_fold_keep",
-      default_collapsed: "editor_printer_default_collapsed",
-      collapse_state_entity: "editor_appliance_collapse_state_entity",
-      collapse_memory: "editor_printer_collapse_memory",
+      default_collapsed: "editor_default_collapsed",
+      collapse_state_entity: "editor_collapse_state_entity",
+      collapse_memory: "editor_collapse_memory",
       strip_extension: "editor_printer_strip_extension",
       confirm_stop: "editor_printer_confirm_stop",
       confirm_power_off: "editor_printer_confirm_power_off",
@@ -699,11 +699,11 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
     return html`
       <m3-frame>
         ${panel("editor_printer_device", DEFAULT_PRINTER_ICON, deviceData, this._deviceSchema(), "editor_printer_entity_hint", true)}
-        ${panel("editor_printer_camera", "mdi:cctv", cameraData, this._cameraSchema(), "editor_printer_camera_live_hint")}
-        ${panel("editor_printer_display", "mdi:view-dashboard-outline", displayData, this._displaySchema())}
-        ${panel("editor_printer_fold", "mdi:unfold-less-horizontal", foldData, this._foldSchema(), "editor_printer_collapse_blocks_hint")}
-        ${panel("editor_printer_sensors", "mdi:tune", sensorData, this._sensorSchema(), "editor_printer_sensors_hint")}
-        ${panel("editor_printer_actions", "mdi:gesture-tap-button", actionData, this._actionSchema(), "editor_printer_actions_hint")}
+        ${panel("editor_camera", "mdi:cctv", cameraData, this._cameraSchema(), "editor_printer_camera_live_hint")}
+        ${panel("editor_display", "mdi:view-dashboard-outline", displayData, this._displaySchema())}
+        ${panel("editor_fold", "mdi:unfold-less-horizontal", foldData, this._foldSchema(), "editor_printer_collapse_blocks_hint")}
+        ${panel("editor_sensors", "mdi:tune", sensorData, this._sensorSchema(), "editor_printer_sensors_hint")}
+        ${panel("editor_actions", "mdi:gesture-tap-button", actionData, this._actionSchema(), "editor_printer_actions_hint")}
 
         <m3-panel .header=${this._t("editor_printer_accessories")}>
           <ha-icon slot="leading-icon" icon="mdi:power-plug-outline"></ha-icon>
@@ -726,7 +726,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
                       @value-changed=${(ev: CustomEvent) => this._accessoryChanged(index, ev)}
                     ></m3-form>
                     <button type="button" class="del-btn" @click=${() => this._removeAccessory(index)}>
-                      <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_appliance_remove")}
+                      <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}
                     </button>
                   </div>
                 </m3-panel>
@@ -757,7 +757,7 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
 
         ${this._renderNotify()}
 
-        <m3-panel .header=${this._t("editor_printer_states")}>
+        <m3-panel .header=${this._t("editor_states")}>
           <ha-icon slot="leading-icon" icon="mdi:swap-horizontal"></ha-icon>
           <div class="panel-content">
             <div class="hint">${this._t("editor_printer_states_hint")}</div>
@@ -765,13 +765,13 @@ export class M3PrinterCardEditor extends LitElement implements LovelaceCardEdito
               .hass=${this.hass}
               .data=${{ state_map: cfg.state_map ?? {} }}
               .schema=${[{ name: "state_map", selector: { object: {} } }]}
-              .computeLabel=${() => this._t("editor_printer_states")}
+              .computeLabel=${() => this._t("editor_states")}
               @value-changed=${this._stateMapChanged}
             ></m3-form>
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_progress_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             <m3-form

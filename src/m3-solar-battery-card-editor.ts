@@ -115,8 +115,8 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
 
   private _computeLabel = (schema: SchemaEntry): string => {
     const map: Record<string, TranslationKey> = {
-      name: "editor_sb_name",
-      icon: "editor_sb_chip_icon",
+      name: "editor_name",
+      icon: "editor_icon",
       subtitle: "editor_sb_subtitle",
       mode: "editor_sb_mode",
       soc: "editor_sb_soc",
@@ -135,17 +135,17 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
       kw_threshold: "editor_sb_kw",
       hide_mppt_without_sun: "editor_sb_hide_mppt",
       show_bar: "editor_sb_show_bar",
-      layout: "editor_waste_layout",
+      layout: "editor_size",
       expand_on_tap: "editor_waste_expand_on_tap",
       tap_action: "editor_tap_action",
       expand_mode: "editor_expand_mode",
       show_flow: "editor_sb_show_flow",
       show_mppt: "editor_sb_show_mppt",
       show_forecast: "editor_sb_show_forecast",
-      entity: "editor_sb_entity",
+      entity: "editor_entity",
       max_watts: "editor_sb_max_watts",
       template: "editor_sb_chip_template",
-      unit: "editor_sb_chip_unit",
+      unit: "editor_unit",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
       ...radiusLabelMap,
@@ -234,7 +234,7 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
               @value-changed=${(ev: CustomEvent) => this._itemChanged(key, i, ev)}
             ></m3-form>
             <button type="button" class="del-btn" @click=${() => this._remove(key, i)}>
-              <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_sb_remove")}
+              <ha-icon icon="mdi:trash-can-outline"></ha-icon>${this._t("editor_remove")}
             </button>
           </div>
         `,
@@ -298,7 +298,7 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
     const cfg = this._config;
     return html`
       <m3-frame>
-        <m3-panel expanded .header=${this._t("editor_sb_general")}>
+        <m3-panel expanded .header=${this._t("editor_general")}>
           <ha-icon slot="leading-icon" icon="mdi:home-battery-outline"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -381,12 +381,12 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
           <div class="panel-content">${this._renderList("batteries", "editor_sb_extras_hint")}</div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_sb_chips")}>
+        <m3-panel .header=${this._t("editor_chips")}>
           <ha-icon slot="leading-icon" icon="mdi:label-multiple-outline"></ha-icon>
           <div class="panel-content">${this._renderList("chips", "editor_sb_chips_hint")}</div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_sb_display")}>
+        <m3-panel .header=${this._t("editor_display")}>
           <ha-icon slot="leading-icon" icon="mdi:view-dashboard-outline"></ha-icon>
           <div class="panel-content">
             ${this._form(
@@ -448,7 +448,7 @@ export class M3SolarBatteryCardEditor extends LitElement implements LovelaceCard
           </div>
         </m3-panel>
 
-        <m3-panel .header=${this._t("editor_sb_colors")}>
+        <m3-panel .header=${this._t("editor_colors")}>
           <ha-icon slot="leading-icon" icon="mdi:palette-outline"></ha-icon>
           <div class="panel-content">
             ${colorRow(this._t("editor_sb_solar_color"), cfg.solar_color, (v) => this._colorChanged("solar_color", v), { key: "solar_color" })}

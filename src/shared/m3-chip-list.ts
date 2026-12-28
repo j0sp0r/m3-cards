@@ -53,7 +53,7 @@ export class M3ChipList extends LitElement {
       selector: { state_colors: {} },
       look: "states",
       keys: CHIP_STATE_COLOR_KEYS,
-      label: this._t("editor_chip_buttons_state_colors"),
+      label: this._t("editor_state_colors"),
       helper: this._t("editor_chip_buttons_state_colors_helper"),
     });
     return fields;
@@ -74,10 +74,10 @@ export class M3ChipList extends LitElement {
           ${open
             ? html`<div class="acts">
                   <button type="button" ?disabled=${i === 0} @click=${() => this._move(i, -1)}>
-                    <ha-icon icon="mdi:arrow-up"></ha-icon>${this._t("editor_chip_buttons_move_up")}
+                    <ha-icon icon="mdi:arrow-up"></ha-icon>${this._t("editor_move_up")}
                   </button>
                   <button type="button" ?disabled=${i === items.length - 1} @click=${() => this._move(i, 1)}>
-                    <ha-icon icon="mdi:arrow-down"></ha-icon>${this._t("editor_chip_buttons_move_down")}
+                    <ha-icon icon="mdi:arrow-down"></ha-icon>${this._t("editor_move_down")}
                   </button>
                   <button
                     type="button"
@@ -87,7 +87,7 @@ export class M3ChipList extends LitElement {
                       this._set(items.filter((_, j) => j !== i));
                     }}
                   >
-                    <ha-icon icon="mdi:delete-outline"></ha-icon>${this._t("editor_chip_buttons_remove")}
+                    <ha-icon icon="mdi:delete-outline"></ha-icon>${this._t("editor_remove")}
                   </button>
                 </div>
                 <m3-form
@@ -111,7 +111,7 @@ export class M3ChipList extends LitElement {
           this._set([...items, {}]);
         }}
       >
-        <span class="well"><ha-icon icon="mdi:plus"></ha-icon></span><span class="name">${this._t("editor_chip_buttons_add")}</span>
+        <span class="well"><ha-icon icon="mdi:plus"></ha-icon></span><span class="name">${this._t("editor_add_chip")}</span>
       </button>`;
   }
 
