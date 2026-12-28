@@ -88,7 +88,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
     private _asking?: AskFor;
     private _heldScale?: number;
     private _themeNames?: LongNames;
-    private _names?: LongNameSlider;
+    private _nameSlider?: LongNameSlider;
     private _shapeThemes?: unknown;
     // Translations from a user's own resource module may arrive after this card
     // has rendered in English (localize.ts). Nothing about the card changed, so
@@ -112,7 +112,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       // card when you navigate back, and a reconnect changes no property — so
       // without this nothing would ask for the update that reopens the
       // subscriptions closed on the way out.
-      if (this._templates.active || this._names) this.requestUpdate();
+      if (this._templates.active || this._nameSlider) this.requestUpdate();
       window.addEventListener(TRANSLATIONS_LOADED_EVENT, this._onTranslations);
       // A theme with `--m3-motion: standard` gets the standard springs here.
       applyMotionScheme(this);
@@ -133,7 +133,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       window.removeEventListener(TRANSLATIONS_LOADED_EVENT, this._onTranslations);
       this._detachHaptics?.();
       this._detachHaptics = undefined;
-      this._names?.stop();
+      this._nameSlider?.stop();
       closeSheetOf(this);
       releaseCardPicker(this);
       super.disconnectedCallback();
@@ -205,9 +205,9 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
         else this.style.removeProperty(LONG_NAMES_VAR);
       }
       const names = animate && !OWN_LONG_NAMES_CARDS.has(this.localName) ? (own ?? this._themeNames ?? "cut") : "cut";
-      if (names === "cut" && !this._names) return;
-      this._names ??= new LongNameSlider(this);
-      this._names.sync(names);
+      if (names === "cut" && !this._nameSlider) return;
+      this._nameSlider ??= new LongNameSlider(this);
+      this._nameSlider.sync(names);
     }
 
     protected willUpdate(changed: PropertyValues): void {
