@@ -6,6 +6,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.0.0-beta.3] – 2026-12-28
+
 ### Added
 
 - **New card: Active (`m3-active-card`, card 72)** — the lamps, sockets and
@@ -118,8 +120,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - **Plant card: `readings`** — light, nutrients, temperature, humidity and
   battery under each plant, with a small bar that shows the good range. Found
   on the plant's own device, or set per plant (#233).
-- **Departures card: Swiss public transport** — sensors built on
-  transport.opendata.ch are recognized by themselves (#231).
+- **Departures card: Swiss Transport** — its sensors are recognized by
+  themselves, with delays and the kind of vehicle (#231).
 
 ### Changed
 

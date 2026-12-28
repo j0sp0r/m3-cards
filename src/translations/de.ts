@@ -173,7 +173,7 @@ const de: Record<TranslationKey, string> = {
   editor_departures_lines: "Nur diese Linien",
   editor_departures_types: "Verkehrsmittel",
   editor_departures_exclude: "Ziele ausblenden",
-  editor_departures_hint: "Liest Abfahrtssensoren von Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, transport.opendata.ch und Integrationen mit einer Entität je Abfahrt. Andere Integrationen per „fields“ im YAML.",
+  editor_departures_hint: "Liest Abfahrtssensoren von Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, Swiss Transport und Integrationen mit einer Entität je Abfahrt. Andere Integrationen per „fields“ im YAML.",
   editor_heating_entity: "Einzelnes Thermostat (nur die Kachel, ohne Karte drumherum)",
   editor_heating_entities: "Thermostate (leer = alle)",
   editor_heating_color: "Heizfarbe",

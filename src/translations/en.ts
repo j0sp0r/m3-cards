@@ -171,7 +171,7 @@ const en = {
   editor_departures_lines: "Only these lines",
   editor_departures_types: "Vehicle types",
   editor_departures_exclude: "Hide destinations",
-  editor_departures_hint: "Reads departures sensors from Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, transport.opendata.ch and integrations with one entity per departure. Any other integration via `fields` in YAML.",
+  editor_departures_hint: "Reads departures sensors from Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, Swiss Transport and integrations with one entity per departure. Any other integration via `fields` in YAML.",
   editor_heating_entity: "A single thermostat (just its tile, no card round it)",
   editor_heating_entities: "Thermostats (empty = all)",
   editor_heating_color: "Heating color",

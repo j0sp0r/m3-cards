@@ -3858,7 +3858,7 @@ const nlBe: CustomTranslations = {
   editor_departures_lines: "Enkel deze lijnen",
   editor_departures_types: "Voertuigtypes",
   editor_departures_exclude: "Bestemmingen verbergen",
-  editor_departures_hint: "Leest vertreksensoren van Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, transport.opendata.ch en integraties met één entiteit per vertrek. Elke andere integratie via `fields` in YAML.",
+  editor_departures_hint: "Leest vertreksensoren van Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, Swiss Transport en integraties met één entiteit per vertrek. Elke andere integratie via `fields` in YAML.",
   editor_heating_entity: "Eén thermostaat (enkel de tegel, zonder kaart errond)",
   editor_heating_entities: "Thermostaten (leeg = alle)",
   editor_heating_color: "Kleur bij verwarmen",

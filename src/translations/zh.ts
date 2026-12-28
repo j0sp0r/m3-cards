@@ -184,7 +184,7 @@ const zh: Record<TranslationKey, string> = {
   editor_departures_lines: "仅这些线路",
   editor_departures_types: "车辆类型",
   editor_departures_exclude: "隐藏目的地",
-  editor_departures_hint: "读取 Berlin Transport、DB Infoscreen、Wiener Linien、HVV、HAFAS、RMV, transport.opendata.ch 的发车传感器，以及每个发车对应一个实体的集成。其他集成可通过 YAML 中的 `fields` 配置。",
+  editor_departures_hint: "读取 Berlin Transport、DB Infoscreen、Wiener Linien、HVV、HAFAS、RMV, Swiss Transport 的发车传感器，以及每个发车对应一个实体的集成。其他集成可通过 YAML 中的 `fields` 配置。",
   editor_heating_entity: "单个温控器（只显示其卡片块，不套卡片外框）",
   editor_heating_entities: "温控器（留空 = 全部）",
   editor_heating_color: "制热颜色",

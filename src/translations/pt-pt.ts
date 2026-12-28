@@ -3949,7 +3949,7 @@ const ptPt: CustomTranslations = {
   editor_departures_lines: "Apenas estas linhas",
   editor_departures_types: "Tipos de veículo",
   editor_departures_exclude: "Ocultar destinos",
-  editor_departures_hint: "Lê sensores de partidas de Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, transport.opendata.ch e de integrações com uma entidade por partida. Qualquer outra integração através de `fields` em YAML.",
+  editor_departures_hint: "Lê sensores de partidas de Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, Swiss Transport e de integrações com uma entidade por partida. Qualquer outra integração através de `fields` em YAML.",
   editor_heating_entity: "Um único termóstato (apenas o bloco, sem cartão à volta)",
   editor_heating_entities: "Termóstatos (vazio = todos)",
   editor_heating_color: "Cor ao aquecer",

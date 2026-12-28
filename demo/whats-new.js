@@ -4,21 +4,44 @@
 // test (src/demo-whats-new.test.ts) fails when a release bumps the version and
 // this page still shows the release before.
 
+import { AIR, ALERT, IRRIGATION, MOWER, SCENE } from "./configs.js";
+
 export const WHATS_NEW = {
-  version: "3.0.0-beta.2",
-  date: "2026-12-26",
+  version: "3.0.0-beta.3",
+  date: "2026-12-28",
   /** The release in a sentence or two, for the head of the page. */
   summary: {
-    en: "The biggest release so far, and mostly one about quality: every card moves on Material 3's springs, headers, chips and text sizes match across the suite, and all eight languages are complete. New are a history card, a mini humidifier card, compact cards that open in a sheet, expressive sliders, and twenty more cards that fold. The second beta adds what you asked for over Christmas, first below. Tell us what you find.",
-    de: "Das bisher größte Release, und vor allem eines für die Qualität: Alle Karten bewegen sich mit den Federn von Material 3, Köpfe, Chips und Schriftgrößen passen überall zusammen, und alle acht Sprachen sind vollständig. Neu sind eine Verlaufskarte, eine kleine Luftbefeuchter-Karte, kompakte Karten, die sich in einem Sheet öffnen, ausdrucksstarke Regler und zwanzig weitere Karten zum Einklappen. Die zweite Beta bringt, was ihr euch über Weihnachten gewünscht habt, gleich hier oben. Sag uns, was dir auffällt.",
+    en: "The third beta of 3.0 brings nine new cards: active devices, an inbox, a weekly schedule, irrigation, a robot mower, fans, air quality, scenes and weather warnings. Buttons and cards join into one block, every icon can take another shape, and the settings of every card are now drawn in Material 3.",
+    de: "Die dritte Beta von 3.0 bringt neun neue Karten: aktive Geräte, Hinweise, Wochenplan, Bewässerung, Mähroboter, Ventilatoren, Luftqualität, Szenen und Wetterwarnungen. Knöpfe und Karten wachsen zu einem Block zusammen, jedes Symbol kann eine andere Form bekommen, und die Einstellungen aller Karten sind jetzt in Material 3 gezeichnet.",
   },
   /** Counts for the chips beside the summary; a zero hides its chip. */
-  counts: { cards: 2, features: 34 },
+  counts: { cards: 11, features: 50 },
   /**
    * @param t (en, de) => the text in the demo's language
    * @param nav (view key) => that view's path
    */
   sections: (t) => [
+    [t("New cards in beta 3", "Neue Karten in Beta 3"), [
+      { ...ALERT, note: t("Official weather warnings: what, how severe, how long, and what to do. Without one, there is no card.", "Amtliche Wetterwarnungen: was, wie schwer, wie lange und was zu tun ist. Ohne Warnung ist die Karte weg.") },
+      { ...AIR, note: t("The air of every room, and whether airing helps.", "Die Luft in jedem Raum, und ob Lüften hilft.") },
+      { ...SCENE, note: t("Scenes in the colors of their lamps, with an undo.", "Szenen in den Farben ihrer Lampen, mit Rückgängig.") },
+      { ...MOWER, note: t("Where the mower is, how far it got, and “do not mow” for as long as you like.", "Wo der Mäher ist, wie weit er kam, und „nicht mähen“, so lange du willst.") },
+      { ...IRRIGATION, note: t("Zones one after another; automations close every valve on time.", "Zonen nacheinander; Automationen schließen jedes Ventil rechtzeitig.") },
+      { type: "custom:m3-schedule-card", entity: "schedule.living_room_heating", note: t("Home Assistant's schedule helper: drag a time, or tap it to type.", "Der Zeitplan-Helfer von Home Assistant: Zeit ziehen oder antippen und eingeben.") },
+      { type: "custom:m3-fan-card", entity: "fan.living_room", note: t("The rotor is the slider's handle and turns as fast as the fan.", "Das Flügelrad ist der Griff des Reglers und dreht so schnell wie der Ventilator.") },
+      { type: "custom:m3-active-card", entities: ["light.living_ceiling", "light.floor_lamp", "light.kitchen", { entity: "switch.desk_plug", in_use_above: 10 }, "switch.tv_plug"],
+        note: t("Everything that is on right now. Tap to switch it off.", "Alles, was gerade an ist. Antippen schaltet es aus.") },
+      { type: "custom:m3-inbox-card", rules: [{ title: t("Bedroom window open", "Schlafzimmerfenster offen"), text: t("It is cold outside, and the heating is on.", "Draußen ist es kalt, und die Heizung läuft."), icon: "mdi:window-open-variant", conditions: [{ entity: "binary_sensor.bedroom_window", state: "on" }] }],
+        note: t("Home Assistant's notifications and your own notices. Swipe one away.", "Die Benachrichtigungen von Home Assistant und eigene Hinweise. Zum Entfernen wischen.") },
+    ]],
+    [t("New options in beta 3", "Neue Optionen in Beta 3"), [
+      { type: "custom:m3-remote-card", entity: "remote.living_room_tv", name: "Google TV", navigation: "touchpad", variant: "navigation: touchpad" },
+      { type: "custom:m3-multi-graph-card", name: t("Air in the living room", "Luft im Wohnzimmer"), icon: "mdi:molecule-co2", summary: "entity", summary_entity: "sensor.living_room_co2", entities: [{ entity: "sensor.living_room_co2", name: "CO₂" }], states: [{ below: 800, color: "green" }, { below: 1200, color: "orange" }, { color: "red" }], state_coloring: "smooth", variant: "state_coloring: smooth",
+        note: t("Each part of the curve in the color of its own value.", "Jedes Stück der Kurve in der Farbe seines Werts.") },
+      { type: "custom:m3-plant-card", readings: ["light", "conductivity"], variant: "readings",
+        plants: ["fern", "monstera"].map((key) => ({ entity: `sensor.${key}_moisture`, light_min: 1500, light_max: 9000, conductivity_min: 350, conductivity_max: 2000 })) },
+      { type: "custom:m3-weather-card", entity: "weather.home", icon_shape: "cookie_6", show_alerts: true, alert_entities: ["sensor.weather_warnings"], collapsible: true, default_collapsed: true, expand_mode: "sheet", variant: "show_alerts · icon_shape · expand_mode: sheet" },
+    ]],
     [t("New in beta 2", "Neu in Beta 2"), [
       { type: "custom:m3-energy-card", name: t("Energy", "Energie"), statistic_type: "change", period: "day", days: 7, show_values: true, variant: "entities",
         entities: [

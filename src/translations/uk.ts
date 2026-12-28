@@ -4279,7 +4279,7 @@ const uk: CustomTranslations = {
   editor_departures_lines: "Лише ці маршрути",
   editor_departures_types: "Типи транспорту",
   editor_departures_exclude: "Приховати пункти призначення",
-  editor_departures_hint: "Читає датчики відправлень Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, transport.opendata.ch та інтеграцій з однією сутністю на відправлення. Інші інтеграції можна налаштувати через `fields` у YAML.",
+  editor_departures_hint: "Читає датчики відправлень Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, Swiss Transport та інтеграцій з однією сутністю на відправлення. Інші інтеграції можна налаштувати через `fields` у YAML.",
   editor_heating_power_position: "Кнопка ввімкнення",
   editor_heating_power_left: "Ліворуч",
   editor_heating_power_right: "Праворуч",

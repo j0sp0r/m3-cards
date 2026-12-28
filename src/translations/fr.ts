@@ -177,7 +177,7 @@ const fr: Record<TranslationKey, string> = {
   editor_departures_lines: "Uniquement ces lignes",
   editor_departures_types: "Types de véhicules",
   editor_departures_exclude: "Masquer les destinations",
-  editor_departures_hint: "Lit les capteurs de départs de Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, transport.opendata.ch et des intégrations avec une entité par départ. Toute autre intégration via `fields` en YAML.",
+  editor_departures_hint: "Lit les capteurs de départs de Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, Swiss Transport et des intégrations avec une entité par départ. Toute autre intégration via `fields` en YAML.",
   editor_heating_entity: "Un seul thermostat (juste sa tuile, sans carte autour)",
   editor_heating_entities: "Thermostats (vide = tous)",
   editor_heating_color: "Couleur de chauffe",

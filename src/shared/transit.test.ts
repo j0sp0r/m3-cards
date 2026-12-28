@@ -202,7 +202,7 @@ describe("integrations", () => {
   });
 });
 
-describe("transport.opendata.ch (#231)", () => {
+describe("Swiss Transport (#231)", () => {
   const dep = { line: "11", category: "T", number: "11", to: "Zürich, Auzelg", departure: iso(13, 5), departure_ts: at(13, 5).getTime() / 1000, delay: 3, platform: null, platform_changed: false, cancelled: false, direction: "H", direction_id: 0 };
   it("adds the delay to the timetable, and reads the type and destination", () => {
     const st = entity({ departures: [dep, { ...dep, line: "768", category: "B", delay: 0, cancelled: true }] });

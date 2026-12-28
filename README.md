@@ -126,11 +126,11 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v3.0.0-beta.2"><img src="docs/images/release-3.0-beta2.jpg" alt="What's new in 3.0 beta 2: several meters stacked in one energy card, top consumers as one bar, weak batteries only, colors by value, favorite cover positions, lights in their own color, and due dates" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v3.0.0-beta.3"><img src="docs/images/release-3.0-beta3.jpg" alt="What's new in 3.0 beta 3: nine new cards for active devices, an inbox, schedules, irrigation, a robot mower, fans, air quality, scenes and weather warnings" width="880"></a>
 </p>
 
 <p align="center"><sub>
-  3.0 is a beta: the Marketplace installs 2.20 until you pick 3.0.0-beta.2 under ⋮ → <i>Install another version</i>.<br>
+  3.0 is a beta: the Marketplace installs 2.20 until you pick 3.0.0-beta.3 under ⋮ → <i>Install another version</i>.<br>
   Earlier: <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.20.0">2.20</a> ·
   <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.11.0">2.11</a> ·
   <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.10.0">2.10</a> ·

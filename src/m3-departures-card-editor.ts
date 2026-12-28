@@ -14,7 +14,7 @@ const PRESET_LABELS: Record<string, string> = {
   hvv: "HVV",
   hafas: "HAFAS",
   rmv: "RMV",
-  swiss_transport: "Swiss public transport",
+  swiss_transport: "Swiss Transport",
 };
 
 /** Comma-separated text in the form, a list in the config. */

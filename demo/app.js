@@ -2,7 +2,7 @@
 // swaps views the way Home Assistant does (a fresh view, its own nav bar), and
 // the switches for theme and language.
 
-import { SCENE_LOOKS } from "./scenes.js";
+import { AIR, ALERT, IRRIGATION, MOWER, SCENE } from "./configs.js";
 import "./ha-shim.js";
 import { buildHome, NAMES_DE } from "./home.js";
 import { Sim } from "./sim.js";
@@ -25,19 +25,6 @@ if (EMBED) document.body.classList.add("embed");
 // the phone frame (four pages and a menu), not nine entries to scroll.
 const narrowQuery = matchMedia("(max-width: 600px)");
 const phoneLayout = () => EMBED || narrowQuery.matches;
-const IRRIGATION = {
-  type: "custom:m3-irrigation-card", plan_entity: "input_datetime.irrigation", pause_entity: "input_datetime.rain_pause",
-  rain_entity: "sensor.rain_forecast", water_entity: "sensor.garden_water_today",
-  zones: [["lawn", "mdi:grass", 20], ["raised_bed", "mdi:sprout", 15, "sensor.strawberries_moisture"], ["hedge", "mdi:pine-tree", 12], ["greenhouse", "mdi:greenhouse", 8, "sensor.tomatoes_moisture"]]
-    .map(([key, icon, minutes, moisture_entity]) => ({ entity: `valve.${key}`, timer: `timer.${key}`, icon, minutes, ...(moisture_entity ? { moisture_entity } : {}) })),
-};
-const MOWER = {
-  type: "custom:m3-mower-card", entity: "lawn_mower.garden", battery_entity: "sensor.mower_battery", progress_entity: "sensor.mower_progress", next_start_entity: "sensor.mower_next",
-  schedule_switch: "switch.mower_plan", pause_entity: "input_datetime.mower_pause", winter_entity: "input_boolean.mower_winter", plan_entity: "schedule.mowing",
-};
-const ALERT = { type: "custom:m3-weather-alert-card", entities: ["sensor.weather_warnings"] };
-const SCENE = { type: "custom:m3-scene-card", scene_looks: SCENE_LOOKS };
-const AIR = { type: "custom:m3-air-quality-card", outdoor: { temperature: "sensor.outdoor_temperature" }, rooms: [{ area: "bedroom", purifier: "fan.bedroom_purifier" }] };
 const sim = new Sim(buildHome(), NAMES_DE);
 if (["en", "de", "fr", "nl-BE", "pl", "pt-PT", "uk", "zh"].includes(params.get("lang"))) sim.setLanguage(params.get("lang"));
 window.m3Demo = sim;

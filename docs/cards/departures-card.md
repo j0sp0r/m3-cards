@@ -26,7 +26,7 @@ mapping — it recognises them by their attributes:
 | [HVV Departures](https://www.home-assistant.io/integrations/hvv_departures/) (Hamburg) | `next` |
 | [HAFAS](https://github.com/akloeckner/hacs-hafas) | `connections` |
 | [RMV](https://www.home-assistant.io/integrations/rmvtransport/) (Rhein-Main) | `next_departures` |
-| [Swiss public transport](https://www.home-assistant.io/integrations/swiss_public_transport/) and others built on transport.opendata.ch | `departures` |
+| [Swiss Transport](https://github.com/prusuino/ha_swiss_transport) | `departures` |
 | One entity per departure ([Entur](https://www.home-assistant.io/integrations/entur_public_transport/), [GTFS](https://www.home-assistant.io/integrations/gtfs/), …) | the entity's state |
 
 Anything else works through `fields` — see below.

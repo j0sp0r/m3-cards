@@ -3983,7 +3983,7 @@ const pl: CustomTranslations = {
   editor_departures_lines: "Tylko te linie",
   editor_departures_types: "Rodzaje pojazdów",
   editor_departures_exclude: "Ukryj kierunki",
-  editor_departures_hint: "Odczytuje czujniki odjazdów z Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, transport.opendata.ch oraz integracji z jedną encją na odjazd. Każda inna integracja przez `fields` w YAML.",
+  editor_departures_hint: "Odczytuje czujniki odjazdów z Berlin Transport, DB Infoscreen, Wiener Linien, HVV, HAFAS, RMV, Swiss Transport oraz integracji z jedną encją na odjazd. Każda inna integracja przez `fields` w YAML.",
   editor_heating_entity: "Pojedynczy termostat (sam kafelek, bez karty wokół)",
   editor_heating_entities: "Termostaty (puste = wszystkie)",
   editor_heating_color: "Kolor podczas grzania",
