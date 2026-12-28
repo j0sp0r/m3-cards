@@ -231,7 +231,10 @@ more-info, a URL (`event_tap: { url_template: … }`) or a media browser path
 (`event_tap: { media_path: … }`). A `media-source://` path with one of the
 placeholders in it plays that event's clip in a sheet over the dashboard, for
 UniFi Protect say:
-`media_path: "media-source://unifiprotect/<nvr id>:event:{id}"`. `events_all_action` adds an "All" link over
+`media_path: "media-source://unifiprotect/<nvr id>:event:{id}"`. UniFi Protect
+keeps the event's id out of Home Assistant's history; for an older event the
+card looks it up in the integration's media source. A clip starts without
+sound, so that it starts by itself in the app too; **Sound on** is at the top. `events_all_action` adds an "All" link over
 the timeline — to your Frigate or media view, say.
 
 ### Examples

@@ -45,6 +45,7 @@ const DEFAULTS: Record<string, unknown> = {
 };
 
 type ColorField = "ok_color" | "dry_color" | "overdue_color" | "wet_color" | "text_color" | "secondary_text_color" | "card_background";
+import { deviceLimit, moistureSource, PLANT_READING_KINDS, withoutPlantDoubles } from "./shared/plant-readings";
 
 @customElement("m3-plant-card-editor")
 export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor {
@@ -119,6 +120,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
       group_by: "editor_plant_group_by",
       show_environment: "editor_plant_show_environment",
       max_visible: "editor_power_list_max_visible",
+      readings: "editor_plant_readings",
       confirm_watering: "editor_plant_confirm_watering",
       layout: "editor_waste_layout",
       expand_on_tap: "editor_waste_expand_on_tap",
@@ -129,11 +131,17 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
       notify_message: "editor_notify_message",
       ...radiusLabelMap,
     };
+    const reading = /^(light|conductivity|temperature|humidity|battery)(?:_(min|max))?$/.exec(schema.name);
+    if (reading) {
+      const name = this._t(`plant_reading_${reading[1]}` as TranslationKey);
+      return reading[2] ? this._t(reading[2] === "min" ? "editor_plant_reading_min" : "editor_plant_reading_max").replace("{name}", name) : name;
+    }
     const key = map[schema.name];
     return key ? this._t(key) : schema.name;
   };
 
   private _computeHelper = (schema: SchemaEntry): string | undefined => {
+    if (schema.name === "readings") return this._t("editor_plant_readings_helper");
     if (schema.name === "moisture_max") return this._t("editor_plant_max_helper");
     if (schema.name === "overdue_after") return this._t("editor_plant_overdue_helper");
     if (schema.name === "max_visible") return this._t("editor_max_visible_helper");
@@ -158,6 +166,16 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
     ] as SchemaEntry[];
   }
 
+  /** The sensor and range of each reading the card shows; found on the device where left empty. */
+  private _readingSchema(): SchemaEntry[] {
+    const box = { number: { mode: "box", step: "any" } };
+    return PLANT_READING_KINDS.filter((k) => this._config?.readings?.includes(k)).flatMap((k) => [
+      { name: k, selector: { entity: { domain: "sensor" } } },
+      { name: `${k}_min`, selector: box },
+      ...(k === "battery" ? [] : [{ name: `${k}_max`, selector: box }]),
+    ]) as SchemaEntry[];
+  }
+
   private _plantSchema(): SchemaEntry[] {
     const unitH = this._t("editor_unit_hours");
     return [
@@ -169,6 +187,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
       { name: "overdue_after", selector: { number: { min: 1, max: 720, mode: "box", unit_of_measurement: unitH } } },
       { name: "area", selector: { area: {} } },
       { name: "valve", selector: { entity: { domain: ["valve", "switch", "script"] } } },
+      ...this._readingSchema(),
     ];
   }
 
@@ -248,6 +267,16 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
       },
       ...(grouped ? [{ name: "show_environment", selector: { boolean: {} } }] : []),
       { name: "max_visible", selector: { number: { min: 0, max: 50, mode: "box" } } },
+      {
+        name: "readings",
+        selector: {
+          select: {
+            multiple: true,
+            mode: "list",
+            options: PLANT_READING_KINDS.map((k) => ({ value: k, label: this._t(`plant_reading_${k}` as TranslationKey) })),
+          },
+        },
+      },
       { name: "confirm_watering", selector: { boolean: {} } },
     ] as SchemaEntry[];
   }
@@ -353,14 +382,15 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
         excludeLabels: cfg.exclude_label,
         excludeEntities: cfg.exclude_entities,
       });
-      ids = [...new Set([...ids, ...found])];
+      ids = [...new Set([...ids, ...withoutPlantDoubles(hass, ids, found.filter((id) => !ids.includes(id)))])];
     }
     return ids.map((id) => {
       const e = own.find((p) => p.entity === id);
       return {
-        entity: id,
+        // Where the plant entity has no moisture itself, the sensor that does.
+        entity: moistureSource(hass, id) ?? id,
         name: e?.name || (hass.states[id]?.attributes.friendly_name as string | undefined) || id,
-        threshold: e?.threshold ?? cfg.moisture_threshold ?? DEFAULT_PLANT_THRESHOLD,
+        threshold: e?.threshold ?? deviceLimit(hass, id, "min", "moisture") ?? cfg.moisture_threshold ?? DEFAULT_PLANT_THRESHOLD,
         overdueHours: e?.overdue_after ?? cfg.overdue_after ?? DEFAULT_PLANT_OVERDUE_HOURS,
       };
     });
@@ -523,6 +553,7 @@ export class M3PlantCardEditor extends LitElement implements LovelaceCardEditor 
                 group_by: c.group_by ?? "none",
                 show_environment: c.show_environment !== false,
                 max_visible: c.max_visible ?? 0,
+                readings: c.readings ?? [],
                 confirm_watering: c.confirm_watering !== false,
               }}
               .schema=${this._displaySchema()}

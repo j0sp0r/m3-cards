@@ -3027,6 +3027,9 @@ export interface M3TariffCardConfig extends DetailModeConfig, NotifyConfigBase, 
   card_version?: string;
 }
 
+/** What a plant's device can measure besides soil moisture (#233). */
+export type PlantReadingKind = "light" | "conductivity" | "temperature" | "humidity" | "battery";
+
 export interface PlantEntryConfig {
   /** A soil moisture sensor, or a `plant.*` entity. */
   entity: string;
@@ -3042,6 +3045,24 @@ export interface PlantEntryConfig {
   area?: string;
   /** A valve, switch or script that waters this plant. */
   valve?: string;
+  /**
+   * The sensors for the card's `readings`, where they are not on the plant's
+   * own device, and the range each should be in (#233).
+   */
+  light?: string;
+  light_min?: number;
+  light_max?: number;
+  conductivity?: string;
+  conductivity_min?: number;
+  conductivity_max?: number;
+  temperature?: string;
+  temperature_min?: number;
+  temperature_max?: number;
+  humidity?: string;
+  humidity_min?: number;
+  humidity_max?: number;
+  battery?: string;
+  battery_min?: number;
 }
 
 export interface PlantAreaConfig {
@@ -3083,6 +3104,8 @@ export interface M3PlantCardConfig extends DetailModeConfig, NotifyConfigBase {
   /** Rows shown before "N more"; 0 all. @default 0 */
   max_visible?: number;
   areas?: PlantAreaConfig[];
+  /** Under each plant, what else its device measures (#233). None unless set. */
+  readings?: PlantReadingKind[];
   /** Ask before a valve starts. @default true */
   confirm_watering?: boolean;
   /** As on the waste and solar battery cards. @default full */

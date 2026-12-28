@@ -113,15 +113,22 @@ export function eventFromChange(cam: CameraConfig, entity: string, before: State
   return { entity, kind: kindOf(cam, entity), at: isNaN(at) ? Date.now() : at };
 }
 
-/** Newest first, each event once, none older than `startMs`. */
+/**
+ * Newest first, each event once, none older than `startMs`. Of the same event
+ * twice, the one with an id wins: seen as it happened it has one, from the
+ * history it may not (#200).
+ */
 export function mergeEvents(a: readonly CameraEvent[], b: readonly CameraEvent[], startMs = 0): CameraEvent[] {
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   const out: CameraEvent[] = [];
   for (const e of [...a, ...b].sort((x, y) => y.at - x.at)) {
+    if (e.at < startMs) continue;
     const key = `${e.entity}|${e.at}`;
-    if (e.at < startMs || seen.has(key)) continue;
-    seen.add(key);
-    out.push(e);
+    const there = seen.get(key);
+    if (there === undefined) {
+      seen.set(key, out.length);
+      out.push(e);
+    } else if (!out[there].id && e.id) out[there] = e;
   }
   return out;
 }

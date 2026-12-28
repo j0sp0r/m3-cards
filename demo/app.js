@@ -299,6 +299,8 @@ function views() {
             { entity: "sensor.tomatoes_moisture", valve: "valve.tomatoes_drip" },
             { entity: "sensor.lemon_moisture", valve: "valve.lemon_drip" },
           ] },
+        { type: "custom:m3-plant-card", name: t("Plants with light and nutrients", "Pflanzen mit Licht und Nährstoffen"), readings: ["light", "conductivity"],
+          plants: ["fern", "monstera", "basil"].map((key) => ({ entity: `sensor.${key}_moisture`, light_min: 1500, light_max: 9000, conductivity_min: 350, conductivity_max: 2000 })) },
         { type: "custom:m3-plant-card", auto_discover: true, group_by: "area", sort: "area", layout: "row", expand_on_tap: true,
           plants: [
             { entity: "sensor.calathea_moisture", threshold: 40 },

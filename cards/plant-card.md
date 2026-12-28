@@ -58,6 +58,35 @@ A tap on the water button asks first (`confirm_watering: false` leaves that
 out). A `valve` is opened and closed, a `script`, `scene` or `button` run,
 anything else switched on and off.
 
+### More readings per plant
+
+`readings` adds what else the plant's device measures under each row (#233):
+light, nutrients (soil conductivity), temperature, humidity and battery. With a
+range, a small bar shows where the value stands in it; outside of it, the value
+is colored and carries an arrow. A tap opens that sensor.
+
+```yaml
+type: custom:m3-plant-card
+readings: [light, conductivity, temperature, battery]
+plants:
+  - { entity: plant.fern }
+  - entity: sensor.basil_moisture
+    light: sensor.kitchen_window_light
+    light_min: 1000
+    light_max: 20000
+```
+
+<img src="../docs/images/plant-card-readings.png" alt="Plant Card with light, nutrients, temperature and battery under each plant" width="440">
+
+The sensors are found on the plant's own device. For a `plant.*` entity of the
+[plant integration](https://github.com/Olen/homeassistant-plant) the ranges come
+from it as well, the battery from the sensor behind it. Anything else is set
+per plant. A device with several soil sensors, such as a gateway, is
+left out: its readings belong to no single plant.
+
+A `plant.*` entity without a `moisture` attribute takes its moisture, and its
+minimum and maximum, from the plant's device too.
+
 ### Compact sizes
 
 `layout: row`, `tile` or `pill` show only how many plants need water, with
@@ -77,7 +106,7 @@ save it again after adding a sensor.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `plants` | list | – | Entity id, or `{ entity, name, icon, threshold, max, overdue_after, area, valve }` |
+| `plants` | list | – | Entity id, or `{ entity, name, icon, threshold, max, overdue_after, area, valve }`; for `readings` also `light`, `conductivity`, `temperature`, `humidity`, `battery` (a sensor each) with `…_min` and `…_max` (a battery only `_min`, default 20) |
 | `auto_discover` | boolean | `false` | Every soil moisture sensor (`device_class: moisture`) |
 | `include_area` / `exclude_area` / `include_floor` / `exclude_floor` / `include_label` / `exclude_label` / `exclude_entities` | list | – | Narrow the discovery |
 | `moisture_threshold` | number | `30` | Percent; below it a plant needs water |
@@ -88,6 +117,7 @@ save it again after adding a sensor.
 | `group_by` | `none` \| `area` \| `floor` | `none` | A heading per room or floor |
 | `show_environment` | boolean | `true` | Temperature and humidity in the headings |
 | `areas` | list | – | `{ area, valve }`: **Water all** for a whole area |
+| `readings` | list | – | Under each plant: `light`, `conductivity`, `temperature`, `humidity`, `battery` |
 | `max_visible` | number | `0` | Rows shown before "show more" (0 = all) |
 | `confirm_watering` | boolean | `true` | Ask before a valve opens |
 | `layout` | `full` \| `row` \| `tile` \| `pill` | `full` | Everything, or a count in a compact size |

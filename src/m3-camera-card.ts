@@ -1,3 +1,4 @@
+import { live } from "lit/directives/live.js";
 import { TINT } from "./shared/tokens";
 import { uses12Hour } from "./shared/ha-time";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
@@ -107,6 +108,8 @@ import {
   type CameraEventKind,
   type HistoryRow,
 } from "./shared/camera-events";
+import { findUnifiEventId, unifiConsole, type MediaNode } from "./shared/unifi-clips";
+import { deviceSiblings } from "./shared/last-seen";
 import { LiveController, imageRetryDelay, liveMode, playerShowsPicture, snapshotUrl } from "./shared/camera-stream";
 import { panBy, toggleZoomAt, zoomAt, ZOOM_NONE, type ZoomState } from "./shared/zoom-pan";
 import { errorNotice, errorReason, isConnectionLost } from "./shared/error-text";
@@ -161,6 +164,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _clip?: EventClip;
+  /** A clip starts without sound: with it, a browser or the app may refuse to start it at all (#200). */
+  @state() private _clipMuted = true;
   @state() private _config?: M3CameraCardConfig;
   @state() private _selected?: string;
   /** Bumped to fetch a new still. */
@@ -611,6 +616,12 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
       const found: CameraEvent[] = [];
       for (const [entity, rows] of Object.entries({ ...withAttrs, ...plain })) {
         found.push(...eventsFromHistory(cam, entity, rows ?? [], start));
+      }
+      // The latest event of each entity is still its state, with every
+      // attribute: also the id an integration keeps out of the recorder.
+      for (const entity of ids.filter((id) => id.startsWith("event."))) {
+        const latest = eventFromChange(cam, entity, undefined, this.hass.states[entity]);
+        if (latest) found.push(latest);
       }
       const merged = mergeEvents(this._events.get(cam.id) ?? [], found, start);
       this._events = new Map(this._events).set(cam.id, merged);
@@ -1177,18 +1188,57 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     // A media source with a placeholder names this one event's clip: play it
     // here (#200). Anything else is a place in the media browser.
     if (isEventClip(tap.media_path)) {
+      const title = `${this._kindLabel(event.kind)} · ${this._time(event.at)}`;
       const id = fillEventTemplate(tap.media_path, cam, event);
-      if (id) void this._playClip(id, `${this._kindLabel(event.kind)} · ${this._time(event.at)}`);
+      const unifi = id ? undefined : unifiConsole(tap.media_path);
+      if (id) void this._playClip(id, title);
+      else if (unifi) void this._playUnifiClip(unifi, tap.media_path, cam, event, title);
       else this._moreInfo(event.entity);
       return;
     }
     navigateTo(this, `/media-browser/browser/${encodeURIComponent(tap.media_path)}`);
   }
 
+  /** An event from the history has no id of its own: look it up in the media source first (#200). */
+  private async _playUnifiClip(console_: string, path: string, cam: CameraEntry, event: CameraEvent, title: string): Promise<void> {
+    const hass = this.hass!;
+    const clip: EventClip = { title };
+    this._clip = clip;
+    this._clipMuted = true;
+    const seed = cam.camera ?? event.entity;
+    const entities = [seed, ...deviceSiblings(hass, seed)].filter((id) => id.startsWith("camera."));
+    const deviceId = (hass.entities as Record<string, { device_id?: string | null }> | undefined)?.[seed]?.device_id;
+    const device = deviceId ? (hass.devices as Record<string, { name?: string | null; name_by_user?: string | null }> | undefined)?.[deviceId] : undefined;
+    let id: string | undefined;
+    try {
+      id = await findUnifiEventId({
+        browse: (media_content_id) => hass.callWS<MediaNode>({ type: "media_source/browse_media", media_content_id }),
+        console: console_,
+        event,
+        entities,
+        names: [device?.name, device?.name_by_user].filter((n): n is string => !!n),
+        now: Date.now(),
+        zone: hass.config.time_zone,
+      });
+    } catch (e) {
+      console.warn("m3-camera-card: could not look up the event's clip", e);
+    }
+    // Closed, or another event tapped, in the meantime.
+    if (this._clip !== clip) return;
+    if (!id) {
+      this._clip = { title, failed: true };
+      return;
+    }
+    const known = { ...event, id };
+    this._events = new Map(this._events).set(cam.id, mergeEvents([known], this._events.get(cam.id) ?? []));
+    void this._playClip(fillEventTemplate(path, cam, known)!, title);
+  }
+
   /** Home Assistant turns the media id into a signed address; without it the video asks for a login. */
   private async _playClip(mediaId: string, title: string): Promise<void> {
     const clip: EventClip = { title };
     this._clip = clip;
+    this._clipMuted = true;
     let next: EventClip;
     try {
       const media = await this.hass!.callWS<{ url: string; mime_type?: string }>({
@@ -1219,6 +1269,15 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         ? html`<div class="clip-sheet">
             <div class="clip-head">
               <span>${clip.title}</span>
+              ${clip.url && !clip.image && !clip.failed
+                ? html`<button
+                    class="clip-sound"
+                    aria-pressed=${this._clipMuted ? "false" : "true"}
+                    @click=${() => (this._clipMuted = !this._clipMuted)}
+                  >
+                    <ha-icon icon=${this._clipMuted ? "mdi:volume-off" : "mdi:volume-high"}></ha-icon>${this._t(this._clipMuted ? "camera_sound_on" : "camera_sound_off")}
+                  </button>`
+                : nothing}
               <button class="clip-close" @click=${close} aria-label=${this._t("dialog_close")}><ha-icon icon="mdi:close"></ha-icon></button>
             </div>
             <div class="clip-stage">
@@ -1233,6 +1292,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
                         @error=${() => (this._clip = { title: clip.title, failed: true })}
                       />`
                     : html`<video
+                        .muted=${live(this._clipMuted)}
+                        @volumechange=${(e: Event) => (this._clipMuted = (e.target as HTMLVideoElement).muted)}
                         src=${clip.url}
                         controls
                         autoplay
@@ -3311,6 +3372,32 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
         padding: 0 0 8px 8px;
         font-size: 15px;
         font-weight: 700;
+      }
+      .clip-head > span {
+        flex: 1;
+        min-width: 0;
+      }
+      .clip-sound {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 40px;
+        padding: 0 16px 0 12px;
+        margin-right: 4px;
+        border: none;
+        border-radius: 20px;
+        font: inherit;
+        font-size: 14px;
+        white-space: nowrap;
+        color: inherit;
+        background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-high, 8%), transparent);
+        cursor: pointer;
+        --mdc-icon-size: 20px;
+      }
+      .clip-sound:focus-visible,
+      .clip-close:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
       }
       .clip-close {
         width: 40px;

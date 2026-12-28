@@ -115,6 +115,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   −5, −1, +1 and +5 minutes (#230).
 - **Multi graph card: `state_coloring`** colors each part of a curve by the value
   it has there, with hard steps or a gradient (#225).
+- **Plant card: `readings`** — light, nutrients, temperature, humidity and
+  battery under each plant, with a small bar that shows the good range. Found
+  on the plant's own device, or set per plant (#233).
+- **Departures card: Swiss public transport** — sensors built on
+  transport.opendata.ch are recognized by themselves (#231).
 
 ### Changed
 
@@ -144,6 +149,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Plant card: a `plant.*` entity of the current plant integration has a
+  reading again.** It no longer carries `moisture`; the card reads it from the
+  sensor on the plant's device, with the minimum and maximum set there (#233).
+- **Camera card: an older UniFi Protect event plays its clip** instead of
+  opening the details. Its id is not in Home Assistant's history; the card now
+  looks it up in the integration's media source (#200).
+- **Camera card: a clip starts without sound**, so that it starts by itself in
+  the Android app too, with a button for the sound (#200).
 - **Appliance card:** a folded card keeps the colour its rule gives to "off"
   instead of turning grey.
 - **Camera card:** `accent_color` colours the icon too, on or off, and is in the

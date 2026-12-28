@@ -112,3 +112,12 @@ describe("isEventClip", () => {
     expect(isEventClip("/x/{id}")).toBe(false);
   });
 });
+
+describe("mergeEvents with ids (#200)", () => {
+  it("keeps the id of an event seen live when the history brings it without one", () => {
+    const live = { entity: "event.ring", kind: "ring" as const, at: 5000, id: "abc" };
+    const past = { entity: "event.ring", kind: "ring" as const, at: 5000 };
+    expect(mergeEvents([past], [live])).toEqual([live]);
+    expect(mergeEvents([live], [past])).toEqual([live]);
+  });
+});

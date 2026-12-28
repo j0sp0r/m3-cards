@@ -49,7 +49,8 @@ export type TransitPreset =
   | "wiener_linien"
   | "hvv"
   | "hafas"
-  | "rmv";
+  | "rmv"
+  | "swiss_transport";
 
 export type TransitSource = "auto" | "entity" | TransitPreset;
 
@@ -197,6 +198,18 @@ export const PRESETS: Record<TransitPreset, PresetSpec> = {
     delayUnit: "min",
     signature: ["product", "departure_time", "minutes"],
   },
+  // Its times are the timetable's; `delay` is on top of them (#231).
+  swiss_transport: {
+    list: "departures",
+    keys: {
+      destination: ["to"],
+      time: [],
+      planned_time: ["departure_ts", "departure"],
+      type: ["category"],
+    },
+    delayUnit: "min",
+    signature: ["to", "departure_ts", "category"],
+  },
 };
 
 /** Aliases tried after the preset's own keys, for integrations without a preset. */
@@ -343,12 +356,12 @@ function asNotes(value: unknown): string[] {
 }
 
 const TYPE_WORDS: [RegExp, TransitType][] = [
-  [/^(u|ubahn|u-bahn|subway|metro|underground|tube|ptmetro)$/, "subway"],
+  [/^(u|m|ubahn|u-bahn|subway|metro|underground|tube|ptmetro)$/, "subway"],
   [/^(s|sbahn|s-bahn|suburban|ptrains|commuter|rer|light_rail)$/, "suburban"],
-  [/^(tram|str|strab|streetcar|tramway|pttram|ptwlb|light rail)$/, "tram"],
+  [/^(tram|t|str|strab|streetcar|tramway|pttram|ptwlb|light rail)$/, "tram"],
   [/^(re|rb|regional|regionalexp|regionalexpress|region)$/, "regional"],
-  [/^(ice|ic|ec|ece|train|rail|national|nationalexpress|express|long_distance|ptrain|pttrainr)$/, "train"],
-  [/^(ferry|ship|boat|f|faehre|fähre)$/, "ferry"],
+  [/^(ice|ic|ir|ec|ece|train|rail|national|nationalexpress|express|long_distance|ptrain|pttrainr)$/, "train"],
+  [/^(ferry|bat|ship|boat|f|faehre|fähre)$/, "ferry"],
   [/^(taxi|ast|ruftaxi|on_demand)$/, "taxi"],
   [/^(bus|b|busse|ptbus|ptbuscity|ptbusnight|ptbusregion|coach|trolleybus|express_bus|metrobus|nachtbus)$/, "bus"],
 ];

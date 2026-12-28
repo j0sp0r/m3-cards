@@ -268,6 +268,10 @@ function devices() {
       ["strawberries", "Strawberries", "garden", 55, "mdi:fruit-grapes-outline"],
     ].map(([key, name, area, moisture, icon]) => [`plant_${key}`, [`${name} sensor`, area, "Soil moisture sensor", [
       [`sensor.${key}_moisture`, String(moisture), { friendly_name: name, device_class: "moisture", unit_of_measurement: "%", state_class: "measurement", icon }],
+      // A few measure more, for the card's `readings`.
+      ...(({ basil: [6200, 940], monstera: [4200, 2350], fern: [820, 610] })[key] ?? []).map((v, i) => (i
+        ? [`sensor.${key}_nutrients`, String(v), { friendly_name: `${name} nutrients`, device_class: "conductivity", unit_of_measurement: "μS/cm", state_class: "measurement" }]
+        : [`sensor.${key}_light`, String(v), { friendly_name: `${name} light`, device_class: "illuminance", unit_of_measurement: "lx", state_class: "measurement" }])),
     ]]])),
     garden_valves: ["Garden Irrigation", "garden", "Irrigation controller", [
       ["valve.tomatoes_drip", "closed", { friendly_name: "Tomato drip line", device_class: "water", supported_features: 3 }],

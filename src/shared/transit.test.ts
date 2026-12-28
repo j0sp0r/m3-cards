@@ -202,6 +202,17 @@ describe("integrations", () => {
   });
 });
 
+describe("transport.opendata.ch (#231)", () => {
+  const dep = { line: "11", category: "T", number: "11", to: "Zürich, Auzelg", departure: iso(13, 5), departure_ts: at(13, 5).getTime() / 1000, delay: 3, platform: null, platform_changed: false, cancelled: false, direction: "H", direction_id: 0 };
+  it("adds the delay to the timetable, and reads the type and destination", () => {
+    const st = entity({ departures: [dep, { ...dep, line: "768", category: "B", delay: 0, cancelled: true }] });
+    expect(detectPreset(dep)).toBe("swiss_transport");
+    const [a, b] = readEntityDepartures(st, {}, NOW);
+    expect(a).toMatchObject({ line: "11", type: "tram", destination: "Zürich, Auzelg", planned: at(13, 5).getTime(), expected: at(13, 8).getTime(), delay: 3 });
+    expect(b).toMatchObject({ line: "768", type: "bus", cancelled: true, expected: at(13, 5).getTime() });
+  });
+});
+
 describe("upcoming", () => {
   const list = readEntityDepartures(
     entity({

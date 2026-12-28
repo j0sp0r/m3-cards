@@ -53,13 +53,23 @@ import { syncDialogOpenState } from "./shared/popup-card";
 import {
   drySince,
   isWatering,
-  moistureOf,
   plantState,
   sortPlants,
   waterService,
   wateringMinutesLeft,
   type PlantState,
 } from "./shared/plants";
+import {
+  deviceLimit,
+  moistureSource,
+  PLANT_READING_ICONS,
+  plantMoisture,
+  plantReadings,
+  plantWatched,
+  readingBar,
+  withoutPlantDoubles,
+  type PlantReading,
+} from "./shared/plant-readings";
 
 console.info(
   `%c M3-PLANT-CARD %c v${CARD_VERSION} `,
@@ -87,6 +97,7 @@ interface PlantRow {
   state: PlantState;
   drySince?: number;
   valve?: string;
+  readings: PlantReading[];
 }
 
 interface Group {
@@ -192,7 +203,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     const own = (cfg.plants ?? []).map((p) => p.entity).filter(Boolean);
     if (!cfg.auto_discover) return own;
     const excluded = new Set(cfg.exclude_entities ?? []);
-    return [...new Set([...own, ...this._discovered.filter((id) => !excluded.has(id))])];
+    const found = this._discovered.filter((id) => !excluded.has(id) && !own.includes(id));
+    return [...new Set([...own, ...(this.hass ? withoutPlantDoubles(this.hass, own, found) : found)])];
   }
 
   private _entry(id: string): PlantEntryConfig | undefined {
@@ -217,7 +229,11 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
-    return discoveryChangeMatters(changed, this.hass, [...this._plantIds(), ...this._valveIds(), ...this._envIds()]);
+    const hass = this.hass;
+    const kinds = this._config?.readings ?? [];
+    const ids = this._plantIds();
+    const near = hass ? ids.flatMap((id) => plantWatched(hass, id, kinds, this._entry(id))) : [];
+    return discoveryChangeMatters(changed, hass, [...ids, ...near, ...this._valveIds(), ...this._envIds()]);
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -271,7 +287,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   private _threshold(id: string): number {
-    return this._entry(id)?.threshold ?? this._config?.moisture_threshold ?? DEFAULT_PLANT_THRESHOLD;
+    const device = this.hass ? deviceLimit(this.hass, id, "min", "moisture") : undefined;
+    return this._entry(id)?.threshold ?? device ?? this._config?.moisture_threshold ?? DEFAULT_PLANT_THRESHOLD;
   }
 
   /**
@@ -282,7 +299,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     const hass = this.hass;
     if (!hass || !this._config) return;
     const dry = this._plantIds().filter((id) => {
-      const m = moistureOf(hass.states[id]);
+      const m = plantMoisture(hass, id);
       return m !== undefined && m < this._threshold(id);
     });
     const key = JSON.stringify(dry.map((id) => [id, this._threshold(id)]));
@@ -294,13 +311,15 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       return;
     }
     const windowStart = Date.now() - PLANT_HISTORY_DAYS * 86_400_000;
-    // A plant entity keeps moisture in an attribute: its history needs them.
-    const attrs = dry.some((id) => id.startsWith("plant."));
+    // A plant entity keeps moisture in an attribute, its history needs them;
+    // or it leaves the reading to a sensor, whose history is asked instead.
+    const source = new Map(dry.map((id) => [id, moistureSource(hass, id) ?? id]));
+    const attrs = [...source.values()].some((id) => id.startsWith("plant."));
     void hass
       .callWS<Record<string, (HistoryRow & { a?: Record<string, unknown> })[]>>({
         type: "history/history_during_period",
         start_time: new Date(windowStart).toISOString(),
-        entity_ids: dry,
+        entity_ids: [...new Set(source.values())],
         minimal_response: !attrs,
         no_attributes: !attrs,
         significant_changes_only: false,
@@ -308,7 +327,8 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       .then((res) => {
         const out = new Map<string, number>();
         for (const id of dry) {
-          const rows = (res?.[id] ?? []).map((r) => (id.startsWith("plant.") ? { s: String(r.a?.moisture ?? ""), lc: r.lc, lu: r.lu } : r));
+          const from = source.get(id)!;
+          const rows = (res?.[from] ?? []).map((r) => (from.startsWith("plant.") ? { s: String(r.a?.moisture ?? ""), lc: r.lc, lu: r.lu } : r));
           out.set(id, drySince(rows, this._threshold(id), windowStart));
         }
         this._drySince = out;
@@ -327,13 +347,13 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       const e = this._entry(id);
       const areaId = e?.area ?? entityAreaId(hass, id);
       const area = areaId ? areaInfo(hass, areaId) : undefined;
-      const moisture = moistureOf(st);
+      const moisture = plantMoisture(hass, id);
       const threshold = this._threshold(id);
       const since = this._drySince.get(id);
       const state = plantState({
         moisture,
         threshold,
-        max: e?.max ?? cfg.moisture_max,
+        max: e?.max ?? deviceLimit(hass, id, "max", "moisture") ?? cfg.moisture_max,
         drySince: moisture !== undefined && moisture < threshold ? since : undefined,
         overdueAfterMs: (e?.overdue_after ?? overdueDefault) * HOUR_MS,
         now: this._now,
@@ -348,10 +368,11 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         floorId: areaId ? areaFloorId(hass, areaId) : undefined,
         moisture,
         threshold,
-        ownThreshold: e?.threshold !== undefined,
+        ownThreshold: e?.threshold !== undefined || deviceLimit(hass, id, "min", "moisture") !== undefined,
         state,
         drySince: state === "dry" || state === "overdue" ? since : undefined,
         valve: e?.valve,
+        readings: cfg.readings?.length ? plantReadings(hass, id, cfg.readings, e) : [],
       };
     });
     return sortPlants(rows, cfg.sort ?? "thirst", areaOrder(hass));
@@ -491,6 +512,67 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     </span>`;
   }
 
+  private _readingNumber(x: PlantReading): string {
+    if (x.value === undefined) return DASH;
+    const digits = x.kind === "temperature" ? 1 : 0;
+    return formatNumber(this._language, x.value, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  private _readingText(x: PlantReading): string {
+    const n = this._readingNumber(x);
+    return x.value !== undefined && x.unit ? `${n} ${x.unit}` : n;
+  }
+
+  private _readingLabel(x: PlantReading): string {
+    const level = x.level === "low" ? this._t("plant_reading_low") : x.level === "high" ? this._t("plant_reading_high") : "";
+    return `${this._t(`plant_reading_${x.kind}` as TranslationKey)}: ${this._readingText(x)}${level ? `, ${level}` : ""}`;
+  }
+
+  /**
+   * What else the plant's device measures: value over a small bar, the good
+   * range filled, a mark where the value stands. Out of range it says so by
+   * an arrow as well as by colour.
+   */
+  private _renderReadings(r: PlantRow, colors: Record<PlantState, string>, rowBg: string): TemplateResult | typeof nothing {
+    if (!r.readings.length) return nothing;
+    // Four as two by two: three and one left over looks like a gap.
+    const cols = r.readings.length === 4 ? 2 : Math.min(3, r.readings.length);
+    return html`<div class="readings" style=${`--r-cols: ${cols};`}>
+      ${r.readings.map((x) => {
+        const off = x.level === "low" || x.level === "high";
+        const ink = off ? foregroundOn(colors.dry, rowBg, 4.5, this) : "";
+        const bar = readingBar(x);
+        const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+        const label = this._readingLabel(x);
+        return html`<button
+          class="reading ${x.level}"
+          style=${ink ? `--r-ink: ${ink};` : ""}
+          title=${label}
+          aria-label=${label}
+          @click=${(e: Event) => {
+            e.stopPropagation();
+            openEntityDetail(this, x.entity);
+          }}
+          @keydown=${(e: KeyboardEvent) => e.stopPropagation()}
+        >
+          <span class="r-val"
+            ><ha-icon icon=${PLANT_READING_ICONS[x.kind]}></ha-icon>${off
+              ? html`<ha-icon class="r-arrow" icon=${x.level === "low" ? "mdi:arrow-down" : "mdi:arrow-up"}></ha-icon>`
+              : nothing}<span class="r-num"
+              ><span>${this._readingNumber(x)}</span>${x.value !== undefined && x.unit ? html`<span>${x.unit}</span>` : nothing}</span
+            ></span
+          >
+          ${bar
+            ? html`<span class="r-bar"
+                ><span class="r-range" style=${`left: ${pct(bar.from)}; right: ${pct(1 - bar.to)};`}></span
+                ><span class="r-mark" style=${`left: ${pct(bar.at)};`}></span
+              ></span>`
+            : nothing}
+        </button>`;
+      })}
+    </div>`;
+  }
+
   private _renderRow(r: PlantRow, colors: Record<PlantState, string>, showArea: boolean): TemplateResult {
     const color = colors[r.state];
     const valveSt = r.valve ? this.hass!.states[r.valve] : undefined;
@@ -502,7 +584,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     const open = () => openEntityDetail(this, r.entity);
     return html`
       <div
-        class="prow ${r.state}"
+        class="prow ${r.state} ${r.readings.length ? "with-readings" : ""}"
         data-row-key=${r.entity}
         style=${`background: ${rowBg}; --ink: ${ink};`}
         role="button"
@@ -541,6 +623,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
               ${running && left !== undefined ? html`<span class="valve-left">${left} min</span>` : nothing}
             </button>`
           : nothing}
+        ${this._renderReadings(r, colors, rowBg)}
       </div>
     `;
   }
@@ -589,6 +672,7 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       "m3p-text": textColorCss,
       "m3p-secondary-text": secondaryTextColorCss,
       "pl-sub": thirsty.length ? foregroundColor(this, accent) : secondaryTextColorCss ?? "var(--secondary-text-color)",
+      "pl-range": fillColor(this, colors.ok),
       "pl-chip-bg": overdueChip,
       "pl-chip-fg": foregroundOn(colors.overdue, overdueChip, 4.5, this),
       "pl-valve-bg": tintOn(this, colors.wet, undefined, TINT.container),
@@ -823,6 +907,95 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
       .prow:focus-visible {
         outline: 2px solid var(--primary-color);
         outline-offset: 2px;
+      }
+      .prow.with-readings {
+        flex-wrap: wrap;
+        row-gap: 6px;
+      }
+      .readings {
+        flex: 1 1 100%;
+        display: grid;
+        grid-template-columns: repeat(var(--r-cols, 3), minmax(0, 1fr));
+        gap: 4px 12px;
+      }
+      .reading {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        min-width: 0;
+        min-height: 36px;
+        padding: 0 4px;
+        border: none;
+        border-radius: 8px;
+        background: none;
+        font: inherit;
+        font-size: 13px;
+        text-align: start;
+        color: var(--m3p-text, var(--primary-text-color));
+        cursor: pointer;
+        --mdc-icon-size: 16px;
+      }
+      .reading:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 1px;
+      }
+      .r-val {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .r-val ha-icon {
+        flex: 0 0 auto;
+        color: var(--m3p-secondary-text, var(--secondary-text-color));
+      }
+      /* Where the unit does not fit it goes as a whole, never the figure. */
+      .r-num {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 3px;
+        height: 18px;
+        line-height: 18px;
+        overflow: hidden;
+      }
+      .reading.low .r-val,
+      .reading.high .r-val {
+        font-weight: 700;
+      }
+      .reading.low .r-val,
+      .reading.high .r-val,
+      .reading.low ha-icon,
+      .reading.high ha-icon {
+        color: var(--r-ink);
+      }
+      .r-val .r-arrow {
+        margin: 0 -2px;
+        --mdc-icon-size: 14px;
+      }
+      .r-bar {
+        position: relative;
+        height: 4px;
+        border-radius: 2px;
+        background: color-mix(in srgb, var(--m3p-text, var(--primary-text-color)) 12%, transparent);
+      }
+      .r-range {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-radius: 2px;
+        background: color-mix(in srgb, var(--pl-range) 60%, transparent);
+      }
+      .r-mark {
+        position: absolute;
+        top: -3px;
+        width: 4px;
+        height: 10px;
+        margin-left: -2px;
+        border-radius: 2px;
+        background: var(--r-ink, var(--m3p-text, var(--primary-text-color)));
       }
       .well {
         position: relative;
@@ -1150,6 +1323,9 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
         display: none;
       }
       @container (max-width: 320px) {
+        .readings {
+          grid-template-columns: repeat(min(2, var(--r-cols, 2)), minmax(0, 1fr));
+        }
         .area,
         .area + .sep,
         .min {
