@@ -5325,7 +5325,7 @@ const en = {
   editor_irrigation_leak_flow: "Counts as flowing from",
   editor_irrigation_water: "Used today",
   editor_irrigation_main_valve: "Main valve, to close when water flows anyway",
-  editor_irrigation_notify: "Message on the phone",
+  editor_irrigation_notify: "Notification",
   editor_irrigation_notify_hint: "Tells you when a valve does not close, and with a flow sensor when water flows although everything is closed.",
   editor_irrigation_notify_alias: "warning",
   editor_irrigation_notify_stuck: "{name} does not close. Turn off the tap.",

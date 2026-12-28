@@ -5211,7 +5211,7 @@ const fr: Record<TranslationKey, string> = {
   editor_irrigation_leak_flow: "Compte comme écoulement à partir de",
   editor_irrigation_water: "Consommation du jour",
   editor_irrigation_main_valve: "Vanne principale, à fermer si l'eau coule quand même",
-  editor_irrigation_notify: "Message sur le téléphone",
+  editor_irrigation_notify: "Notification",
   editor_irrigation_notify_hint: "Vous prévient quand une vanne ne se ferme pas et, avec un débitmètre, quand l'eau coule alors que tout est fermé.",
   editor_irrigation_notify_alias: "alerte",
   editor_irrigation_notify_stuck: "{name} ne se ferme pas. Fermez le robinet.",

@@ -99,7 +99,7 @@ made under Settings → Devices & services → Helpers.
   `main_valve` the card offers to close that one.
 - **No water flows** while a zone is open: also needs `flow_entity`.
 
-In the editor, "Message on the phone" sends the first two as a notification.
+In the editor, "Notification" sends the first two to your phone.
 
 ### Options
 
@@ -120,7 +120,7 @@ In the editor, "Message on the phone" sends the first two as a notification.
 | `water_entity` | string | – | Water used today |
 | `flow_entity` / `leak_flow` | string / number | – / 0.3 L/min | Flow now, and from how much it counts as flowing |
 | `main_valve` | string | – | Closed by the button when water flows although everything is shut |
-| `notify_service`, `notify_title` | – | – | For the message on the phone |
+| `notify_service`, `notify_title` | – | – | For the notification |
 | `size` | `full` \| `row` \| `tile` \| `pill` | `full` | A compact size; a tap opens the card |
 | `expand_mode` | `inline` \| `sheet` | `inline` | Open in place or as a popup |
 | `collapsible` | boolean | `false` | Folds the card to its header, with a chevron to open it again |

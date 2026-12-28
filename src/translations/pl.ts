@@ -5207,7 +5207,7 @@ const pl: CustomTranslations = {
   editor_irrigation_leak_flow: "Uznawane za przepływ od",
   editor_irrigation_water: "Zużycie dziś",
   editor_irrigation_main_valve: "Zawór główny, do zamknięcia, gdy woda i tak płynie",
-  editor_irrigation_notify: "Wiadomość na telefon",
+  editor_irrigation_notify: "Powiadomienie",
   editor_irrigation_notify_hint: "Informuje, gdy zawór się nie zamyka, a z przepływomierzem także, gdy woda płynie mimo zamknięcia.",
   editor_irrigation_notify_alias: "ostrzeżenie",
   editor_irrigation_notify_stuck: "{name} nie zamyka się. Zakręć kran.",

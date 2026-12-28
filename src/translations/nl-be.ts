@@ -5205,7 +5205,7 @@ const nlBe: CustomTranslations = {
   editor_irrigation_leak_flow: "Geldt als stroming vanaf",
   editor_irrigation_water: "Verbruik vandaag",
   editor_irrigation_main_valve: "Hoofdkraan, om te sluiten als er toch water stroomt",
-  editor_irrigation_notify: "Bericht op de telefoon",
+  editor_irrigation_notify: "Melding",
   editor_irrigation_notify_hint: "Meldt wanneer een klep niet sluit en, met een debietmeter, wanneer er water stroomt terwijl alles dicht is.",
   editor_irrigation_notify_alias: "waarschuwing",
   editor_irrigation_notify_stuck: "{name} sluit niet. Draai de kraan dicht.",

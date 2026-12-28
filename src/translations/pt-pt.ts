@@ -5205,7 +5205,7 @@ const ptPt: CustomTranslations = {
   editor_irrigation_leak_flow: "Conta como caudal a partir de",
   editor_irrigation_water: "Consumo de hoje",
   editor_irrigation_main_valve: "Válvula principal, para fechar se a água correr mesmo assim",
-  editor_irrigation_notify: "Mensagem no telemóvel",
+  editor_irrigation_notify: "Notificação",
   editor_irrigation_notify_hint: "Avisa quando uma válvula não fecha e, com um caudalímetro, quando corre água com tudo fechado.",
   editor_irrigation_notify_alias: "aviso",
   editor_irrigation_notify_stuck: "{name} não fecha. Feche a torneira.",

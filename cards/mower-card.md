@@ -88,9 +88,9 @@ Home Assistant, and it never sets the mower off directly. This needs
 
 If you had switched the plan off yourself before, it stays off.
 
-### Message on the phone
+### Notification
 
-"Message on the phone" in the editor tells you when the mower reports an error,
+"Notification" in the editor tells you when the mower reports an error,
 with the reason if it gives one. It is off by default.
 
 ### Options
@@ -117,7 +117,7 @@ with the reason if it gives one. It is off by default.
 | `show_height` / `height_entity` | boolean / string | `false` / found | Cutting height with plus and minus |
 | `picture_entity` | string | – | The mower's map or a camera |
 | `chips` | list | – | Further entities to show |
-| `notify_service`, `notify_title` | – | – | For the message on the phone |
+| `notify_service`, `notify_title` | – | – | For the notification |
 | `size` | `full` \| `row` \| `tile` \| `pill` | `full` | A compact size; a tap opens the card |
 | `expand_mode` | `inline` \| `sheet` | `inline` | Open in place or as a popup |
 | `collapsible` | boolean | `false` | Folds the card to its header, with a chevron to open it again |

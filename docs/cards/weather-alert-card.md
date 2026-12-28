@@ -58,7 +58,7 @@ The eye hides a warning for you, on every device you are signed in to, until its
 or its time changes. Warnings of level 3 and 4 cannot be hidden, only folded away.
 `read_only: true` removes the eye.
 
-### A message on the phone
+### Notification
 
 In the card's settings, choose a phone and turn it on. The card then creates an
 automation that tells you once about each new warning from level 3 on
@@ -122,7 +122,7 @@ entities:
 | `advice` | number | `2` | Points of advice shown before the full text |
 | `stale_after` | number | `60` | Minutes after which the data counts as old (where the source says when it was read) |
 | `read_only` | boolean | `false` | Nothing can be hidden |
-| `notify_enabled`, `notify_service`, `notify_title`, `notify_automation_id` | – | – | The message on the phone, set by the editor |
+| `notify_enabled`, `notify_service`, `notify_title`, `notify_automation_id` | – | – | The notification, set by the editor |
 | `notify_from_level` | number | `3` | From which level on |
 | `size` | `full` \| `row` \| `tile` \| `pill` | `full` | A compact size; a tap opens the card |
 | `expand_mode` | `inline` \| `sheet` | `inline` | Open in place or as a popup |

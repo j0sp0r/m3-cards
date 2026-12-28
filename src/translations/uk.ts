@@ -5205,7 +5205,7 @@ const uk: CustomTranslations = {
   editor_irrigation_leak_flow: "Вважається потоком від",
   editor_irrigation_water: "Спожито сьогодні",
   editor_irrigation_main_valve: "Головний клапан, щоб закрити, якщо вода все одно тече",
-  editor_irrigation_notify: "Сповіщення на телефон",
+  editor_irrigation_notify: "Сповіщення",
   editor_irrigation_notify_hint: "Повідомляє, коли клапан не закривається, а з витратоміром — і коли вода тече, хоча все закрито.",
   editor_irrigation_notify_alias: "попередження",
   editor_irrigation_notify_stuck: "{name} не закривається. Закрийте кран.",

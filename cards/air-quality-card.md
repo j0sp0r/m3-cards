@@ -99,7 +99,7 @@ If a room has a CO sensor or a detector (`binary_sensor` with the class
 warns, from 30 ppm or when a detector goes off it tells everyone to get out. The
 warning also stands on a folded card. `co_warn` and `co_alarm` can only be lowered.
 
-### Messages on the phone
+### Notification
 
 The editor sets up two separate automations. Both are off by default.
 
@@ -129,7 +129,7 @@ After changing rooms or limits, press the button in the editor again.
 | `stale_hours` | number | `3` | After this long without a sign of life a value is not rated; needs a "last seen" sensor on the device |
 | `co_warn` / `co_alarm` | number | `9` / `30` | ppm, only lower |
 | `read_only` | boolean | `false` | No button for the air purifier |
-| `notify_service`, `notify_title`, `notify_minutes`, `notify_quiet_from`, `notify_quiet_to` | – | – | For the messages on the phone |
+| `notify_service`, `notify_title`, `notify_minutes`, `notify_quiet_from`, `notify_quiet_to` | – | – | For the notification |
 | `size` | `full` \| `row` \| `tile` \| `pill` | `full` | A compact size; a tap opens the card |
 | `expand_mode` | `inline` \| `sheet` | `inline` | Open in place or as a popup |
 | `collapsible` | boolean | `false` | Folds the card to its header, with a chevron to open it again |

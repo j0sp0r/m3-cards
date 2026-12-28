@@ -5212,7 +5212,7 @@ const zh: Record<TranslationKey, string> = {
   editor_irrigation_leak_flow: "达到此值视为有水流",
   editor_irrigation_water: "今日用水",
   editor_irrigation_main_valve: "总阀，用于仍有水流时关闭",
-  editor_irrigation_notify: "手机通知",
+  editor_irrigation_notify: "通知",
   editor_irrigation_notify_hint: "阀门无法关闭时通知；如有流量传感器，全部关闭却仍有水流时也会通知。",
   editor_irrigation_notify_alias: "警告",
   editor_irrigation_notify_stuck: "{name} 无法关闭。请关上水龙头。",
