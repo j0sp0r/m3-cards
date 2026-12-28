@@ -3720,7 +3720,18 @@ export interface M3HeadingActionConfig {
   tap_action?: HaActionConfig;
 }
 
-export interface M3HeadingCardConfig {
+/** One of the heading's `actions` (#234): a button that carries a value. */
+export interface M3HeadingChipConfig extends M3HeadingActionConfig {
+  /** Its state is the value, and a tap opens it unless `tap_action` says otherwise. */
+  entity?: string;
+  /** The value is how many of these are on. */
+  count_entities?: string[];
+  color?: string;
+  /** Keep it at 0, where it is hidden otherwise. */
+  show_zero?: boolean;
+}
+
+export interface M3HeadingCardConfig extends DetailModeConfig {
   type: string;
   /**
    * `card` (#99) draws the heading as the other cards' own header: the 44px
@@ -3749,6 +3760,8 @@ export interface M3HeadingCardConfig {
   /** Status only: `right` moves the badge to the end of the row. @default "title" */
   badge_position?: "title" | "right";
   action?: M3HeadingActionConfig;
+  /** Status and card: buttons before `action`, each with a value of its own (#234). */
+  actions?: M3HeadingChipConfig[];
   tap_action?: HaActionConfig;
   /** The cards below, up to the next heading, join into one list; an open one steps out. */
   connect_cards?: boolean;

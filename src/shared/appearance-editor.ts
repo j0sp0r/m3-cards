@@ -216,9 +216,8 @@ export const NO_DETAIL_CARDS: ReadonlySet<string> = new Set([
   "m3-energy-flow-card",
   "m3-gauge-card",
   "m3-group-card",
-  // Both run their configured action without an entity, so a more-info
-  // there has nothing to open.
-  "m3-heading-card",
+  // Runs its configured action without an entity, so a more-info there has
+  // nothing to open.
   "m3-search-card",
   // Its chips pick the curve in focus; nothing on it opens an entity.
   "m3-multi-graph-card",

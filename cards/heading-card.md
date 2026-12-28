@@ -79,6 +79,39 @@ action:
       entity_id: [switch.desk, switch.tv, switch.lamp]
 ```
 
+#### Several buttons with a value
+
+`actions` puts more buttons before `action`, each with its own icon, value and
+tap: how many windows are open, which lights are on. The value is the state of
+`entity`, or how many of `count_entities` are on. A button whose value is 0 is
+hidden; `show_zero: true` keeps it. Without a `tap_action` a tap opens the
+entity. When they do not fit beside the title, they take a line of their own.
+
+```yaml
+type: custom:m3-heading-card
+style: status
+title: Rooms
+icon: mdi:sofa
+actions:
+  - icon: mdi:window-open-variant
+    color: orange
+    count_entities: [binary_sensor.window_kitchen, binary_sensor.window_bedroom]
+    tap_action:
+      action: navigate
+      navigation_path: /lovelace/windows
+  - icon: mdi:lightbulb
+    entity: sensor.lights_on
+  - icon: mdi:power-socket-eu
+    entity: sensor.sockets_on
+    name: Sockets
+action:
+  name: All
+  icon: mdi:view-grid
+  tap_action:
+    action: navigate
+    navigation_path: /lovelace/rooms
+```
+
 #### Color by value
 
 `states` colors the chip by its value; the heading's own icon keeps its color.
@@ -175,7 +208,9 @@ While the dashboard is being edited the cards stand apart.
 | `decimals` | number | – | Decimal places of a numeric `badge` entity. Without it the number looks as Home Assistant shows it |
 | `states` | list | – | `status` only: the chip's color, icon or text by its value, first match wins (see [Color by value](#color-by-value)) |
 | `badge_position` | string | `title` | `status` only: `title` puts the chip behind the title, `right` at the end of the row |
-| `action` | object | – | `status` only: `{ name, icon, tap_action }` |
+| `action` | object | – | `status` and `card`: `{ name, icon, tap_action }` |
+| `actions` | list | – | `status` and `card`: buttons before `action`, each `{ icon, name, entity, count_entities, color, show_zero, tap_action }` (see [Several buttons with a value](#several-buttons-with-a-value)) |
+| `detail_mode` | string | `sheet` | What a button of `actions` opens for its entity: the M3 detail sheet, or with `more_info` Home Assistant's dialog |
 | `default_collapsed` | boolean | `false` | `collapsible` only |
 | `scroll_on_expand` | boolean | `false` | `collapsible` only: scrolls the cards below into view after they unfold. A collapsed section near the bottom of a view opens downwards, off the screen — so the thing you just asked to see is the thing you cannot see |
 | `scroll_duration` | number | `240` | How long that scroll takes, in milliseconds. `0` jumps straight there. The browser's own smooth scroll picks a duration from the distance and is slower than a tap wants to be, so the card drives it itself |

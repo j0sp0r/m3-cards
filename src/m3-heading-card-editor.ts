@@ -1,10 +1,11 @@
 import { LitElement, html, nothing } from "lit";
-import { renderAnimationPanel, renderHapticsField, renderIconShapeField } from "./shared/appearance-editor";
+import { renderAnimationPanel, renderDetailModeField, renderHapticsField, renderIconShapeField } from "./shared/appearance-editor";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
   LovelaceCardEditor,
   M3HeadingCardConfig,
+  M3HeadingChipConfig,
   StatusRule,
 } from "./types";
 import { renderStateRulesEditor, stateRulesEditorStyles } from "./shared/state-rules-editor";
@@ -132,6 +133,78 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
     ];
   }
 
+  private _chipSchema(chip: M3HeadingChipConfig): SchemaEntry[] {
+    return [
+      ...this._actionSchema().slice(0, 2),
+      { name: "entity", selector: { entity: {} } },
+      { name: "count_entities", selector: { entity: { multiple: true } } },
+      ...(chip.entity || chip.count_entities?.length ? [{ name: "show_zero", selector: { boolean: {} } }] : []),
+      ...this._actionSchema().slice(2),
+    ];
+  }
+
+  private _setChips(chips: M3HeadingChipConfig[]): void {
+    if (!this._config) return;
+    const { actions: _drop, ...rest } = this._config;
+    this._emit(chips.length ? { ...rest, actions: chips } : rest);
+  }
+
+  private _patchChip(index: number, patch: Record<string, unknown>): void {
+    const chip: Record<string, unknown> = { ...this._config?.actions?.[index], ...patch };
+    for (const [k, v] of Object.entries(chip)) {
+      if (v === "" || v === undefined || v === null || v === false || (Array.isArray(v) && !v.length)) delete chip[k];
+    }
+    this._setChips((this._config?.actions ?? []).map((c, i) => (i === index ? (chip as M3HeadingChipConfig) : c)));
+  }
+
+  private _moveChip(index: number, by: number): void {
+    const chips = [...(this._config?.actions ?? [])];
+    const [chip] = chips.splice(index, 1);
+    chips.splice(index + by, 0, chip);
+    this._setChips(chips);
+  }
+
+  private _renderChips() {
+    const chips = this._config?.actions ?? [];
+    return html`
+      <div class="hint">${this._t("editor_heading_actions_hint")}</div>
+      ${chips.map((raw, i) => {
+        const chip = raw ?? {};
+        const name = chip.name || (chip.entity && this.hass?.states[chip.entity]?.attributes?.friendly_name) || chip.entity;
+        return html`
+          <div class="entry-block">
+            <div class="entry-head">
+              <div class="entry-title">${name || `${i + 1}`}</div>
+              <button type="button" class="icon-btn" aria-label=${this._t("editor_move_up")} ?disabled=${i === 0} @click=${() => this._moveChip(i, -1)}>
+                <ha-icon icon="mdi:arrow-up"></ha-icon>
+              </button>
+              <button type="button" class="icon-btn" aria-label=${this._t("editor_move_down")} ?disabled=${i === chips.length - 1} @click=${() => this._moveChip(i, 1)}>
+                <ha-icon icon="mdi:arrow-down"></ha-icon>
+              </button>
+              <button type="button" class="icon-btn" aria-label=${this._t("editor_remove")} @click=${() => this._setChips(chips.filter((_, j) => j !== i))}>
+                <ha-icon icon="mdi:close"></ha-icon>
+              </button>
+            </div>
+            <m3-form
+              .hass=${this.hass}
+              .data=${chip}
+              .schema=${this._chipSchema(chip)}
+              .computeLabel=${this._computeLabel}
+              @value-changed=${(ev: CustomEvent) => {
+                ev.stopPropagation();
+                this._patchChip(i, ev.detail.value as Record<string, unknown>);
+              }}
+            ></m3-form>
+            ${colorRow(this._t("editor_color"), chip.color, (v) => this._patchChip(i, { color: v }), { key: "color" })}
+          </div>
+        `;
+      })}
+      <button type="button" class="add-btn" @click=${() => this._setChips([...chips, { icon: "mdi:lightbulb" }])}>
+        <ha-icon icon="mdi:plus"></ha-icon>${this._t("editor_add_button")}
+      </button>
+    `;
+  }
+
   private _behaviorSchema(): SchemaEntry[] {
     return [
       { name: "default_collapsed", selector: { boolean: {} } },
@@ -172,6 +245,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
     if (next.badge_position === "title") delete next.badge_position;
     if (next.decimals === undefined || next.decimals === null || next.decimals === "") delete next.decimals;
     if (next.scroll_on_expand === false) delete next.scroll_on_expand;
+    if (next.detail_mode === "sheet") delete next.detail_mode;
     if (next.connect_cards === false) delete next.connect_cards;
     if (Array.isArray(next.count_entities) && next.count_entities.length === 0) {
       delete next.count_entities;
@@ -225,6 +299,8 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
       decimals: "editor_decimals",
       badge_position: "editor_heading_badge_position",
       name: "editor_label",
+      entity: "editor_entity",
+      show_zero: "editor_heading_show_zero",
       default_collapsed: "editor_default_collapsed",
       collapse_state_entity: "editor_collapse_state_entity",
       collapse_memory: "editor_collapse_memory",
@@ -329,6 +405,20 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
                       @value-changed=${this._actionChanged}
                     ></m3-form>
                   </div>
+                </div>
+              </m3-panel>
+              <m3-panel .header=${this._t("editor_heading_actions")}>
+                <ha-icon slot="leading-icon" icon="mdi:gesture-tap-button"></ha-icon>
+                <div class="panel-content">
+                  ${this._renderChips()}
+                  ${cfg.actions?.some((a) => a?.entity)
+                    ? renderDetailModeField({
+                        hass: this.hass,
+                        language: this._language,
+                        config: this._config,
+                        onValueChanged: this._valueChanged.bind(this),
+                      })
+                    : nothing}
                 </div>
               </m3-panel>
             `

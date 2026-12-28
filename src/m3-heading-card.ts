@@ -5,11 +5,13 @@ import type { PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
 import type {
+  HaActionConfig,
   HomeAssistant,
   LovelaceCard,
   LovelaceCardEditor,
   LovelaceGridOptions,
   M3HeadingCardConfig,
+  M3HeadingChipConfig,
   StatusRule,
 } from "./types";
 import {
@@ -55,6 +57,7 @@ import { homePath, readCollapsed, writeCollapsed, type CollapseTarget } from "./
 import { ScrollReveal } from "./shared/scroll-reveal";
 import { formatNumber } from "./shared/formatting";
 import { findStateRule, numericState } from "./shared/state-rules";
+import { isMissingState } from "./shared/entity-actions";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { iconWell } from "./shared/icon-well";
@@ -78,7 +81,8 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
   @state() private _config?: M3HeadingCardConfig;
   @state() private _collapsed = false;
   @state() private _narrow = false;
-  @state() private _pressed = false;
+  /** The button just tapped: its place in `actions`, or "action". */
+  @state() private _pressed?: number | "action";
   /**
    * Set when the collapsible variant cannot find the cards it would hide.
    * The card then renders as `simple` rather than showing an arrow that does
@@ -129,6 +133,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
       this._config?.badge,
       this._config?.collapse_state_entity,
       ...(this._config?.count_entities ?? []),
+      ...(this._config?.actions ?? []).flatMap((a) => [a?.entity, ...(a?.count_entities ?? [])]),
     ]);
   }
 
@@ -425,13 +430,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     };
 
     if (cfg.count_entities?.length) {
-      let on = 0;
-      for (const id of cfg.count_entities) {
-        const state = this.hass?.states[id]?.state;
-        // An unreachable entity is not counted either way: reporting it as off
-        // would be a claim the card cannot support.
-        if (state === "on") on++;
-      }
+      const on = this._countOn(cfg.count_entities);
       return ruled(this._t("heading_badge_active").replace("{n}", String(on)), String(on));
     }
 
@@ -453,20 +452,40 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     return ruled(this.hass?.formatEntityState?.(stateObj) ?? (unit ? `${raw} ${unit}` : raw), raw);
   }
 
-  private _runAction = (e: Event): void => {
+  /**
+   * How many are on. An unreachable entity is not counted either way: reporting
+   * it as off would be a claim the card cannot support.
+   */
+  private _countOn(ids: string[]): number {
+    return ids.filter((id) => this.hass?.states[id]?.state === "on").length;
+  }
+
+  /** What a button of `actions` says; undefined while it is hidden at 0. */
+  private _chipValue(chip: M3HeadingChipConfig): string | undefined {
+    if (chip.count_entities?.length) {
+      const on = this._countOn(chip.count_entities);
+      return on || chip.show_zero ? String(on) : undefined;
+    }
+    if (!chip.entity) return "";
+    const stateObj = this.hass?.states[chip.entity];
+    if (!stateObj || isMissingState(stateObj.state)) return "–";
+    if (numericState(stateObj.state) === 0 && !chip.show_zero) return undefined;
+    return this.hass?.formatEntityState?.(stateObj) ?? stateObj.state;
+  }
+
+  private _runAction(e: Event, button: number | "action", action: HaActionConfig | undefined, entity?: string): void {
     e.stopPropagation();
-    const action = this._config?.action?.tap_action;
     if (!isActionable(action)) return;
-    handleAction(this, this.hass, action);
+    handleAction(this, this.hass, action, entity);
     // The button carries no state of its own, so the only confirmation that a
     // tap landed is this: a brief squash and colour lift.
     if (!shouldAnimate(this._config?.animation)) return;
-    this._pressed = true;
+    this._pressed = button;
     window.clearTimeout(this._pressTimer);
     this._pressTimer = window.setTimeout(() => {
-      this._pressed = false;
+      this._pressed = undefined;
     }, HEADING_ACTION_FEEDBACK_MS);
-  };
+  }
 
   private _onHeadingTap = (e: Event): void => {
     if (this._style === "collapsible") {
@@ -543,15 +562,53 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     const showLabel = !!label && !this._narrow;
     return html`
       <button
-        class="action ${this._pressed ? "pressed" : ""}"
-        style=${`background: ${this._pressed ? pressedBackground : background}; color: ${foregroundOn(color, background, 4.5, this)};`}
+        class="action ${this._pressed === "action" ? "pressed" : ""}"
+        style=${`background: ${this._pressed === "action" ? pressedBackground : background}; color: ${foregroundOn(color, background, 4.5, this)};`}
         aria-label=${label ?? ""}
-        @click=${this._runAction}
+        @click=${(e: Event) => this._runAction(e, "action", action.tap_action)}
       >
         ${action.icon ? html`<ha-icon icon=${action.icon}></ha-icon>` : nothing}
         ${showLabel ? html`<span>${label}</span>` : nothing}
       </button>
     `;
+  }
+
+  private _renderChip(chip: M3HeadingChipConfig, index: number): TemplateResult | typeof nothing {
+    const value = this._chipValue(chip);
+    if (value === undefined || (!value && !chip.icon && !chip.name)) return nothing;
+    const color = chip.color ? resolveThemeColor(chip.color) : this._color;
+    const background = tintOn(this, color, undefined, HEADING_ACTION_TINT);
+    const pressed = this._pressed === index;
+    const style = `background: ${
+      pressed ? tintOn(this, color, undefined, HEADING_ACTION_TINT * 2.5) : background
+    }; color: ${foregroundOn(color, background, 4.5, this)};`;
+    const name = chip.name ?? (chip.entity && (this.hass?.states[chip.entity]?.attributes?.friendly_name as string | undefined));
+    const label = [name, value].filter(Boolean).join(" ");
+    const content = html`
+      ${chip.icon ? html`<ha-icon icon=${chip.icon}></ha-icon>` : nothing}
+      ${value ? html`<span class="value">${value}</span>` : nothing}
+      ${chip.name && !this._narrow ? html`<span>${chip.name}</span>` : nothing}
+    `;
+    // Nothing to open and nothing to run: a reading, not a button.
+    if (chip.tap_action ? !isActionable(chip.tap_action) : !chip.entity) {
+      return html`<span class="action still" style=${style} role="img" aria-label=${label}>${content}</span>`;
+    }
+    return html`<button
+      class="action ${pressed ? "pressed" : ""}"
+      style=${style}
+      aria-label=${label}
+      @click=${(e: Event) => this._runAction(e, index, chip.tap_action, chip.entity)}
+    >${content}</button>`;
+  }
+
+  /** Every button at the right: `actions`, then `action`. */
+  private _renderActions(): TemplateResult | typeof nothing {
+    const action = this._renderAction();
+    const chips = (this._config?.actions ?? [])
+      .map((chip, i) => (chip ? this._renderChip(chip, i) : nothing))
+      .filter((chip) => chip !== nothing);
+    if (!chips.length) return action;
+    return html`<div class="actions">${chips}${action}</div>`;
   }
 
   private _renderArrow(): TemplateResult {
@@ -604,7 +661,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
       "m3p-secondary-text": "var(--primary-text-color)",
     });
     const tappable = isActionable(cfg.tap_action) && !!cfg.tap_action;
-    const action = this._renderAction();
+    const action = this._renderActions();
     const header = renderCardHeader({
       icon: cfg.icon ?? DEFAULT_HEADING_ICON,
       name: cfg.title ?? this._t("heading_default_title"),
@@ -612,7 +669,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
       onClick: tappable ? this._onHeadingTap : undefined,
       right: action === nothing ? undefined : action,
     });
-    return html`<div class="root card-style ${shouldAnimate(cfg.animation) ? "" : "no-animations"}" style=${vars}>
+    return html`<div class="root card-style ${cfg.actions?.length ? "wraps" : ""} ${shouldAnimate(cfg.animation) ? "" : "no-animations"}" style=${vars}>
       ${header}
     </div>`;
   }
@@ -646,6 +703,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     const badgeRight = cfg.badge_position === "right";
     const tappable = collapsible || isActionable(cfg.tap_action);
     const interactive = tappable && (collapsible || !!cfg.tap_action);
+    const wraps = style === "status" && !!cfg.actions?.length;
 
     return html`
       <div
@@ -653,7 +711,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
         style=${cssVars}
       >
         <div
-          class="row m3-no-state ${interactive ? "tappable" : ""}"
+          class="row m3-no-state ${interactive ? "tappable" : ""} ${wraps ? "wraps" : ""}"
           role=${interactive ? "button" : nothing}
           tabindex=${interactive ? "0" : nothing}
           @click=${interactive ? this._onHeadingTap : nothing}
@@ -663,7 +721,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
           ${style === "status" && !badgeRight ? this._renderBadge() : nothing}
           <span class="spacer"></span>
           ${style === "status" && badgeRight ? this._renderBadge() : nothing}
-          ${style === "status" ? this._renderAction() : nothing}
+          ${style === "status" ? this._renderActions() : nothing}
           ${collapsible ? this._renderArrow() : nothing}
         </div>
       </div>
@@ -772,6 +830,44 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
       transition:
         border-radius ${unsafeCSS(HEADING_ACTION_FEEDBACK_MS)}ms ${EASING},
         background ${unsafeCSS(HEADING_ACTION_FEEDBACK_MS)}ms ${EASING};
+    }
+
+    .action.still {
+      cursor: default;
+    }
+
+    .action .value {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    /* Several buttons take a line of their own before they squeeze the title away. */
+    .row.wraps {
+      flex-wrap: wrap;
+      row-gap: 8px;
+    }
+    .row.wraps .title {
+      flex: 1 1 96px;
+      max-width: max-content;
+    }
+    .row.wraps .spacer {
+      flex: 0 1 0;
+      margin-left: -10px;
+    }
+
+    .root.wraps .m3-header {
+      flex-wrap: wrap;
+      row-gap: 8px;
+    }
+    .root.wraps .m3-text-block {
+      flex: 1 1 80px;
     }
 
     .action.pressed {

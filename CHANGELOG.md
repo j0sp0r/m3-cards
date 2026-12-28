@@ -6,6 +6,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Added
+
+- **Heading card: several buttons with a value** (#234). `actions` lists buttons
+  that show an entity's state or how many of some entities are on, each with its
+  own icon, color and tap. At 0 a button is hidden, unless `show_zero` keeps it.
+
 ### Changed
 
 - **Less work for phones and wall tablets.** The appliance, progress and timer

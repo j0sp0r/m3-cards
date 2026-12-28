@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { M3HeadingCardConfig, StatusRule } from "./types";
+import type { M3HeadingCardConfig, M3HeadingChipConfig, StatusRule } from "./types";
 
 interface HeadingInternals {
   _badge(): { text: string; rule?: StatusRule } | undefined;
+  _chipValue(chip: M3HeadingChipConfig): string | undefined;
 }
 
 let prototype: object;
@@ -19,7 +20,7 @@ beforeAll(async () => {
 });
 afterAll(() => vi.unstubAllGlobals());
 
-function badge(config: Partial<M3HeadingCardConfig>, states: Record<string, string> = {}) {
+function cardWith(config: Partial<M3HeadingCardConfig>, states: Record<string, string>): HeadingInternals {
   const card = Object.create(prototype) as HeadingInternals;
   Object.defineProperty(card, "_config", { value: { type: "custom:m3-heading-card", style: "status", ...config } });
   Object.defineProperty(card, "hass", {
@@ -31,8 +32,9 @@ function badge(config: Partial<M3HeadingCardConfig>, states: Record<string, stri
       formatEntityState: (s: { state: string }) => `${s.state.replace(".", ",")} %`,
     },
   });
-  return card._badge();
+  return card;
 }
+const badge = (config: Partial<M3HeadingCardConfig>, states: Record<string, string> = {}) => cardWith(config, states)._badge();
 
 const RULES: StatusRule[] = [{ above: 90, color: "red" }, { above: 70, color: "orange", label: "High" }, { color: "green" }];
 
@@ -58,5 +60,28 @@ describe("heading badge", () => {
   });
   it("fixed text stays as it is", () => {
     expect(badge({ badge: "Beta" })).toEqual({ text: "Beta", rule: undefined });
+  });
+});
+
+describe("heading buttons with a value", () => {
+  const value = (chip: M3HeadingChipConfig, states: Record<string, string> = {}) => cardWith({}, states)._chipValue(chip);
+
+  it("say the entity's state, and hide at 0 unless told to stay", () => {
+    expect(value({ entity: "sensor.open" }, { "sensor.open": "3" })).toBe("3 %");
+    expect(value({ entity: "sensor.open" }, { "sensor.open": "0" })).toBeUndefined();
+    expect(value({ entity: "sensor.open", show_zero: true }, { "sensor.open": "0.0" })).toBe("0,0 %");
+  });
+  it("count what is on", () => {
+    const chip = { count_entities: ["light.a", "light.b", "light.c"] };
+    expect(value(chip, { "light.a": "on", "light.b": "off", "light.c": "unavailable" })).toBe("1");
+    expect(value(chip, { "light.a": "off" })).toBeUndefined();
+    expect(value({ ...chip, show_zero: true }, { "light.a": "off" })).toBe("0");
+  });
+  it("stay, without a claim, while the entity cannot be reached", () => {
+    expect(value({ entity: "sensor.open" }, { "sensor.open": "unavailable" })).toBe("–");
+    expect(value({ entity: "sensor.gone" })).toBe("–");
+  });
+  it("need no value", () => {
+    expect(value({ icon: "mdi:refresh" })).toBe("");
   });
 });
