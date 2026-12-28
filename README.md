@@ -2,14 +2,17 @@
 
 ![M3 Cards: Material 3 Expressive cards for Home Assistant](docs/images/hero.png)
 
-> **⚠️ Beta:** This project is new and under active development.
-> Configuration options may still change between versions — please file an
-> issue if you run into something.
+> **Stable: 2.20** is what the Marketplace installs. **3.0 is in beta:** pick
+> 3.0.0-beta.3 under ⋮ → *Install another version* to try it. Found a bug or
+> missing something? [Open an issue](https://github.com/j0sp0r/m3-cards/issues).
 
 Native Lovelace cards for Home Assistant in the style of Material 3 Expressive —
 built with TypeScript + [Lit](https://lit.dev), **without** any dependency on
 `button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **80 cards**, one
 design language, installed in one go from Home Assistant's Marketplace.
+
+**Languages:** English · Deutsch · Français · Nederlands · Polski · Português ·
+Українська · 简体中文 · [add your own](#your-own-translations)
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
 simulated values, scenarios and a phone view, in the browser. Nothing to install,
