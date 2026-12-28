@@ -5564,10 +5564,15 @@ export class M3NavCard extends LitElement implements LovelaceCard {
       flex-direction: column-reverse;
     }
 
+    /* Only its entries take taps: the box is as wide as the longest of them,
+       and beside the short ones it lay unseen over the music bar's buttons. */
     .action-menu.open {
       visibility: visible;
-      pointer-events: auto;
       transition-delay: 0s;
+    }
+
+    .action-menu.open .menu-row {
+      pointer-events: auto;
     }
 
     .menu-row {

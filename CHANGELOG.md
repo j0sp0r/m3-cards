@@ -32,6 +32,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Nav card:** with the menu open, the play button of the music bar works again;
+  the menu lay over it unseen.
 - **Inbox card** without `rules` no longer fails inside a popup.
 - **Camera card:** "Watch live" is sized like the rest of the card.
 - **A number stays with its unit:** "55 min" no longer breaks across two lines.
