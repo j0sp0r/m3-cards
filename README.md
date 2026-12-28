@@ -8,7 +8,7 @@
 
 Native Lovelace cards for Home Assistant in the style of Material 3 Expressive —
 built with TypeScript + [Lit](https://lit.dev), **without** any dependency on
-`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **77 cards**, one
+`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **78 cards**, one
 design language, installed in one go from Home Assistant's Marketplace.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
@@ -174,6 +174,7 @@ card links to its own page with the full documentation.
 | [Fan](cards/fan-card.md) | `m3-fan-card` | A fan or an air purifier — the turning rotor is the slider's handle, with presets, oscillation, direction, fine dust and filter |
 | [Multi Graph](cards/multi-graph-card.md) | `m3-multi-graph-card` | Several sensors of one kind as one graph — temperature, humidity, CO₂, power … — one in focus, the rest faint behind it, with a timeline you can scrub |
 | [Heating](cards/heating-card.md) | `m3-heating-card` | Every thermostat as a tile that fills to its target; hold and drag up or down to change it |
+| [Air Quality](cards/air-quality-card.md) | `m3-air-quality-card` | The air of every room and what to do about it — air now, only briefly or keep the window shut; says whether an open window helps, never folds a carbon monoxide warning away, and shows each value with its past, as rooms, a list or a day |
 
 ### 💡 Light, media & control
 
@@ -817,6 +818,10 @@ The zones of a garden, started one after another or at once — closed on time b
 ### M3 Mower Card
 
 A robot mower — where it is, how far it got and when it starts next; starting asks first, pausing is one tap, errors are loud, and "do not mow" holds for days or the winter, as a lawn, one large figure or today and tomorrow → [Documentation](cards/mower-card.md)
+
+### M3 Air Quality Card
+
+The air of every room and what to do about it — air now, only briefly or keep the window shut; says whether an open window helps, never folds a carbon monoxide warning away, and shows each value with its past, as rooms, a list or a day → [Documentation](cards/air-quality-card.md)
 
 ## Development
 

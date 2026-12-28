@@ -1972,6 +1972,29 @@ export const IRRIGATION_WIDER = 700;
 export const IRRIGATION_SLIM = 320;
 export const IRRIGATION_WAVE = { height: 16, stroke: 6, amplitude: 3.5, length: 24, gap: 12, speed: 0.09 };
 
+// ---- m3-air-quality-card -----------------------------------------------------
+
+export const DEFAULT_AIR_RADIUS = RADIUS.card;
+export const DEFAULT_AIR_ICON = "mdi:weather-windy";
+export const AIR_HOURS = 12;
+export const AIR_MAX_ROOMS = 6;
+export const AIR_NOTIFY_MINUTES = 15;
+/** Below this a CO₂ sensor reads less than there is outside. */
+export const AIR_CO2_TOO_LOW = 380;
+/** The mark's edge: a circle when good, waves the worse it is. */
+export const AIR_LOBES = 8;
+export const AIR_AMPLITUDE = [0, 0.055, 0.13] as const;
+export const AIR_TILT = Math.PI / 8;
+/** Radians a second while an open window helps. */
+export const AIR_TURN = 0.7;
+export const AIR_SHAPE = 108;
+export const AIR_SHAPE_SLIM = 92;
+export const AIR_GRAPH_HEIGHT = 112;
+export const AIR_GRAPH_STEP = 5;
+export const AIR_WIDE = 500;
+export const AIR_WIDER = 700;
+export const AIR_SLIM = 320;
+
 // ---- m3-mower-card ----------------------------------------------------------
 
 export const DEFAULT_MOWER_RADIUS = RADIUS.card;
@@ -2026,8 +2049,8 @@ export const FAN_SETTLE_MS = 4000;
 /** How much of full speed the rotor shows when the device names none. */
 export const FAN_UNKNOWN_SPEED = 0.45;
 /** PM2.5 in µg/m³ up to which the air is good, and moderate; above it is bad. */
-export const FAN_PM25_GOOD = 12;
-export const FAN_PM25_MODERATE = 35;
+export const FAN_PM25_GOOD = 15;
+export const FAN_PM25_MODERATE = 30;
 export const FAN_FILTER_WARN = 10;
 
 // ---- m3-humidifier-card ---------------------------------------------------

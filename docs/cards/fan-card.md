@@ -52,7 +52,7 @@ The three sensors appear as chips, and the air also as a word beside the state.
 A tap on a chip opens its history. The editor offers matching sensors of the
 same device to pick from; nothing is taken over on its own.
 
-Fine dust is good up to 12 µg/m³ and moderate up to 35, bad above; `pm25_good`
+Fine dust is good up to 15 µg/m³ and moderate up to 30, bad above; `pm25_good`
 and `pm25_moderate` move both limits. The filter chip turns amber at
 `filter_warn` or below.
 
@@ -86,7 +86,7 @@ to its header instead.
 | `name` | the entity's name | |
 | `icon` | the entity's, else `mdi:fan` | The icon in the header |
 | `pm25_entity` | — | Fine dust sensor |
-| `pm25_good` / `pm25_moderate` | `12` / `35` | Limits in µg/m³ |
+| `pm25_good` / `pm25_moderate` | `15` / `30` | Limits in µg/m³ |
 | `filter_entity` | — | What is left of the filter |
 | `filter_warn` | `10` | At or below this the filter chip warns |
 | `temperature_entity` | — | Temperature chip |

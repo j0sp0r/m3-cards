@@ -9,6 +9,7 @@ body:
       options:
         - 3D printer (m3-printer-card)
         - Active (m3-active-card)
+        - Air Quality (m3-air-quality-card)
         - Alarm (m3-alarm-card)
         - Appliance (m3-appliance-card)
         - Aquarium (m3-aquarium-card)

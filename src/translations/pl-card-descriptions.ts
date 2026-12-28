@@ -31,6 +31,7 @@ export const polishCardDescriptions = new Map([
   ["m3-schedule-card", "Harmonogram na tydzień: jednakowe dni w jednym wierszu, godziny przeciągane, zmieniane krokami lub wpisywane, zapisywane automatycznie z możliwością cofnięcia. Także jako siedem pasów lub pierścień 24-godzinny."],
   ["m3-irrigation-card", "Uruchamianie, zatrzymywanie i kolejne nawadnianie stref. Automatyzacje w Home Assistant zamykają każdy zawór na czas, także po restarcie. Jako kafelki, lista lub jedna linia."],
   ["m3-mower-card", "Robot koszący: gdzie jest, ile zrobił i kiedy znów ruszy. Start wymaga potwierdzenia, pauza to jedno dotknięcie, a koszenie można wstrzymać na dni lub na zimę. Jako trawnik, duża liczba lub dzień."],
+  ["m3-air-quality-card", "Powietrze w każdym pomieszczeniu i co zrobić: wietrzyć, tylko krótko albo nie otwierać okna. Mówi, czy otwarte okno pomaga, ostrzega przed tlenkiem węgla i pokazuje każdą wartość z historią. Jako pomieszczenia, lista lub dzień."],
   ["m3-fan-card", "Wentylator lub oczyszczacz powietrza: obracający się wirnik jest uchwytem suwaka, do tego programy, oscylacja, kierunek obrotów, pył i filtr — tylko to, co potrafi urządzenie."],
   ["m3-gauge-card", "Półokrągły wskaźnik proporcji dwóch wartości, np. poboru z sieci i oddawania do sieci."],
   ["m3-group-card", "Łączy kilka kart we wspólną ramkę, np. kilka rzędów kompaktowych przycisków."],

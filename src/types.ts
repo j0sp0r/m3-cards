@@ -1,5 +1,6 @@
 import type { IrrigationPlan } from "./shared/irrigation-automation";
 import type { MowerSetup } from "./shared/mower";
+import type { AirSetup } from "./shared/air-quality";
 import type { SchedulePlan } from "./shared/schedule-automation";
 import type { NotifyConfigBase } from "./shared/notify-editor";
 import type { EntityFilterConfig } from "./shared/entity-filter";
@@ -4127,6 +4128,42 @@ export interface M3MowerCardConfig extends DetailModeConfig, CompactSizeConfig, 
   card_version?: string;
 }
 
+// ---- m3-air-quality-card ------------------------------------------------------
+
+export interface M3AirQualityCardConfig extends DetailModeConfig, CompactSizeConfig, Omit<CardFoldConfig, "animation">, AirSetup, NotifyConfigBase {
+  type: string;
+  name?: string;
+  icon?: string;
+  /** The worst room large with the others as tiles, a row for each, or their last 24 hours. @default rooms */
+  layout?: "rooms" | "list" | "day";
+  /** What the graph of an opened room reaches back, in hours. @default 12 */
+  hours?: 6 | 12 | 24;
+  /** @default 6 */
+  max_rooms?: number;
+  /** @default true, if something outside is chosen */
+  show_outdoor?: boolean;
+  /** @default false */
+  read_only?: boolean;
+
+  /** How long a value has to be bad before the message goes out, in minutes. @default 15 */
+  notify_minutes?: number;
+  /** No message between these two. */
+  notify_quiet_from?: string;
+  notify_quiet_to?: string;
+  /** Carbon monoxide has an automation of its own. */
+  notify_co_enabled?: boolean;
+  notify_co_automation_id?: string;
+
+  text_color?: string;
+  secondary_text_color?: string;
+  card_background?: string;
+  glass_background?: boolean;
+  animation?: "auto" | "on" | "off";
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_version?: string;
+}
+
 // ---- m3-fan-card ------------------------------------------------------------
 
 export interface FanPresetConfig {
@@ -4144,9 +4181,9 @@ export interface M3FanCardConfig extends DetailModeConfig, StateShapeConfig, Com
 
   /** Fine dust, shown as a chip and as a word beside the state. */
   pm25_entity?: string;
-  /** Up to this many µg/m³ the air is good. @default 12 */
+  /** Up to this many µg/m³ the air is good. @default 15 */
   pm25_good?: number;
-  /** Up to this many it is moderate, above it bad. @default 35 */
+  /** Up to this many it is moderate, above it bad. @default 30 */
   pm25_moderate?: number;
   /** What is left of the filter. */
   filter_entity?: string;

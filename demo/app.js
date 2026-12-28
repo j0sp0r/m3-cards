@@ -34,6 +34,7 @@ const MOWER = {
   type: "custom:m3-mower-card", entity: "lawn_mower.garden", battery_entity: "sensor.mower_battery", progress_entity: "sensor.mower_progress", next_start_entity: "sensor.mower_next",
   schedule_switch: "switch.mower_plan", pause_entity: "input_datetime.mower_pause", winter_entity: "input_boolean.mower_winter", plan_entity: "schedule.mowing",
 };
+const AIR = { type: "custom:m3-air-quality-card", outdoor: { temperature: "sensor.outdoor_temperature" }, rooms: [{ area: "bedroom", purifier: "fan.bedroom_purifier" }] };
 const sim = new Sim(buildHome(), NAMES_DE);
 if (["en", "de", "fr", "nl-BE", "pl", "pt-PT", "uk", "zh"].includes(params.get("lang"))) sim.setLanguage(params.get("lang"));
 window.m3Demo = sim;
@@ -210,6 +211,7 @@ function views() {
         { type: "custom:m3-fan-card", entity: "fan.living_room" },
         { type: "custom:m3-fan-card", entity: "fan.bedroom_purifier", pm25_entity: "sensor.bedroom_purifier_pm25", filter_entity: "sensor.bedroom_purifier_filter", temperature_entity: "sensor.bedroom_temperature" },
       ]],
+      [t("Air quality", "Luftqualität"), [undefined, "list", "day"].map((layout) => ({ ...AIR, ...(layout ? { layout, variant: `layout: ${layout}` } : {}) }))],
       [t("Schedule for the week", "Wochenplan"), [
         { type: "custom:m3-schedule-card", entity: "schedule.living_room_heating" },
         { type: "custom:m3-schedule-card", entity: "schedule.living_room_heating", layout: "week", variant: "layout: week" },
@@ -412,6 +414,7 @@ function views() {
         [t("Compact sizes", "Kompakte Größen"), ["row", "tile", "pill"].flatMap((size) => [
           { type: "custom:m3-humidifier-card", entity: "humidifier.bathroom", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { type: "custom:m3-schedule-card", entity: "schedule.living_room_heating", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
+          { ...AIR, size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { ...MOWER, size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { ...IRRIGATION, size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { type: "custom:m3-fan-card", entity: "fan.living_room", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },

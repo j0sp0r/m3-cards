@@ -29,6 +29,7 @@ export const portuguesePtCardDescriptions = new Map([
   ["m3-schedule-card", "Um horário para a semana: dias iguais numa só linha, horas para arrastar, ajustar passo a passo ou escrever, guardadas automaticamente com anulação. Também em sete faixas ou num anel de 24 horas."],
   ["m3-irrigation-card", "Iniciar e parar zonas de rega ou regá-las em sequência. Automações no Home Assistant fecham cada válvula a tempo, mesmo após um reinício. Em mosaicos, lista ou numa só linha."],
   ["m3-mower-card", "Um robô corta-relva: onde está, quanto já fez e quando volta a sair. Iniciar pede confirmação, a pausa é um toque, e pode ficar parado dias ou todo o inverno. Como relvado, número grande ou dia."],
+  ["m3-air-quality-card", "O ar de cada divisão e o que fazer: arejar, só um pouco ou manter a janela fechada. Diz se uma janela aberta ajuda, avisa de monóxido de carbono e mostra cada valor com histórico. Como divisões, lista ou dia."],
   ["m3-fan-card", "Um ventilador ou purificador de ar: o rotor que gira é a pega do controlo, com programas, oscilação, sentido de rotação, partículas finas e filtro — só o que o aparelho sabe fazer."],
   ["m3-gauge-card", "Indicador semicircular para comparar dois valores, por exemplo importação e injeção na rede."],
   ["m3-group-card", "Agrupa vários cartões numa superfície comum, por exemplo várias filas de botões compactos."],

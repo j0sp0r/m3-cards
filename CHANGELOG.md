@@ -42,6 +42,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   editor writes the automation that holds the plan back, also after a restart.
   With zones, blades, cutting height and a message on the phone. As a lawn, one
   large figure, or today and tomorrow, and as a row, tile or pill.
+- **New card: Air Quality (`m3-air-quality-card`, card 78)** — the air of every
+  room and what to do about it. It finds the sensors and windows itself, says
+  "air the room" only when that helps, and with the window open whether it works.
+  Carbon monoxide is shown as danger, also on a folded card; it does not replace a
+  CO alarm. Each value has its limits and its past, and messages on the phone can
+  be set up. As rooms, a list or a day, and as a row, tile or pill.
 - **New card: Fan (`m3-fan-card`, card 73)** — for fans and air purifiers. The
   rotor is the slider's handle and turns as fast as the device runs, backwards
   in reverse. With presets, oscillation, direction, fine dust, filter and

@@ -28,6 +28,7 @@ const ICONS: Record<string, string> = {
   "m3-schedule-card": "mdi:calendar-clock",
   "m3-irrigation-card": "mdi:sprinkler-variant",
   "m3-mower-card": "mdi:robot-mower",
+  "m3-air-quality-card": "mdi:weather-windy",
   "m3-humidifier-card": "mdi:air-humidifier",
   "m3-humidifier-card-mini": "mdi:air-humidifier",
   "m3-light-card": "mdi:lightbulb",

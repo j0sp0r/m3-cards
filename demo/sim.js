@@ -904,6 +904,8 @@ export class Sim {
     // Soil dries out a little every hour since it was last watered.
     if (dc === "moisture") return round(Math.min(72, now + ((Date.now() - t) / 3600e3) * 0.6));
     if (dc === "humidity") return round(now + 4 * Math.sin(((h - 5) / 24) * 2 * Math.PI) + noise(3) * 1.5);
+    // People breathe at night and in the evening; in between a window was open.
+    if (dc === "carbon_dioxide") return round(Math.max(440, now * (h < 7 ? 0.95 + h * 0.05 : h < 9 ? 0.5 : h < 17 ? 0.55 + (h - 9) * 0.03 : 0.8 + (h - 17) * 0.03) + noise(7) * 20));
     if (dc === "battery") return round(Math.min(100, now + (Date.now() - t) / DAY * 0.4), 1);
     if (dc === "power") {
       if (id === "sensor.solar_power") return round(7400 * solarShape(h) * (0.75 + noise(4) * 0.3));

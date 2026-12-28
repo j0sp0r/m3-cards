@@ -22,6 +22,7 @@ const AREAS = [
 const T = (v) => ["temperature", "°C", v];
 const H = (v) => ["humidity", "%", v];
 const W = (v) => ["power", "W", v];
+const C = (v) => ["carbon_dioxide", "ppm", v];
 const B = (v) => ["battery", "%", v];
 
 /**
@@ -98,6 +99,8 @@ function devices() {
     living_climate: ["Living Room Sensor", "living_room", "Temperature & humidity sensor", [
       sensor("sensor.living_room_temperature", T(21.4), "Living Room Temperature"),
       sensor("sensor.living_room_humidity", H(46), "Living Room Humidity"),
+      sensor("sensor.living_room_co2", C(880), "Living Room CO₂"),
+      sensor("sensor.living_room_pm25", ["pm25", "µg/m³", 6], "Living Room PM2.5"),
       sensor("sensor.living_sensor_battery", B(82), "Living Room Sensor Battery"),
     ]],
     living_window: ["Terrace Door", "living_room", "Contact sensor", [
@@ -160,6 +163,7 @@ function devices() {
     bedroom_climate: ["Bedroom Sensor", "bedroom", "Temperature & humidity sensor", [
       sensor("sensor.bedroom_temperature", T(18.6), "Bedroom Temperature"),
       sensor("sensor.bedroom_humidity", H(54), "Bedroom Humidity"),
+      sensor("sensor.bedroom_co2", C(760), "Bedroom CO₂"),
     ]],
     bedroom_window: ["Bedroom Window", "bedroom", "Contact sensor", [
       ["binary_sensor.bedroom_window", "on", { friendly_name: "Bedroom Window", device_class: "window" }],
@@ -179,6 +183,7 @@ function devices() {
     kids_climate: ["Leo's Sensor", "kids_room", "Temperature & humidity sensor", [
       sensor("sensor.kids_room_temperature", T(20.2), "Leo's Room Temperature"),
       sensor("sensor.kids_room_humidity", H(49), "Leo's Room Humidity"),
+      sensor("sensor.kids_room_co2", C(1390), "Leo's Room CO₂"),
     ]],
 
     // Office
@@ -187,6 +192,7 @@ function devices() {
     office_climate: ["Office Sensor", "office", "Temperature & humidity sensor", [
       sensor("sensor.office_temperature", T(20.8), "Office Temperature"),
       sensor("sensor.office_humidity", H(44), "Office Humidity"),
+      sensor("sensor.office_co2", C(620), "Office CO₂"),
     ]],
     office_plug: ["Desk Plug", "office", "Smart plug", [
       ["switch.desk_plug", "on", { friendly_name: "Desk Plug", device_class: "outlet" }],
@@ -511,7 +517,7 @@ export const NAMES_DE = {
   entities: {
     "light.living_ceiling": "Deckenlicht", "light.floor_lamp": "Stehlampe", "light.tv_strip": "TV-Lichtleiste",
     "media_player.living_room": "Wohnzimmer", "media_player.living_room_tv": "Fernseher", "cover.living_room": "Rollo Wohnzimmer",
-    "climate.living_room": "Wohnzimmer", "sensor.living_room_temperature": "Temperatur Wohnzimmer", "sensor.living_room_humidity": "Luftfeuchte Wohnzimmer",
+    "climate.living_room": "Wohnzimmer", "sensor.living_room_temperature": "Temperatur Wohnzimmer", "sensor.living_room_humidity": "Luftfeuchte Wohnzimmer", "sensor.living_room_co2": "CO₂ Wohnzimmer", "sensor.living_room_pm25": "PM2,5 Wohnzimmer", "sensor.bedroom_co2": "CO₂ Schlafzimmer", "sensor.kids_room_co2": "CO₂ Leos Zimmer", "sensor.office_co2": "CO₂ Büro",
     "binary_sensor.terrace_door": "Terrassentür", "binary_sensor.living_room_presence": "Anwesenheit Wohnzimmer", "switch.tv_plug": "TV-Steckdose",
     "sensor.tv_plug_power": "Fernseher", "light.kitchen": "Küche", "light.kitchen_counter": "Arbeitsplatte",
     "sensor.kitchen_temperature": "Temperatur Küche", "sensor.kitchen_humidity": "Luftfeuchte Küche", "binary_sensor.kitchen_leak": "Unter der Spüle",
