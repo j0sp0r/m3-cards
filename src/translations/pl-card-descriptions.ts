@@ -33,6 +33,7 @@ export const polishCardDescriptions = new Map([
   ["m3-mower-card", "Robot koszący: gdzie jest, ile zrobił i kiedy znów ruszy. Start wymaga potwierdzenia, pauza to jedno dotknięcie, a koszenie można wstrzymać na dni lub na zimę. Jako trawnik, duża liczba lub dzień."],
   ["m3-air-quality-card", "Powietrze w każdym pomieszczeniu i co zrobić: wietrzyć, tylko krótko albo nie otwierać okna. Mówi, czy otwarte okno pomaga, ostrzega przed tlenkiem węgla i pokazuje każdą wartość z historią. Jako pomieszczenia, lista lub dzień."],
   ["m3-scene-card", "Sceny każdego pomieszczenia jako kształty w kolorach lamp. Mówi, którą uruchomiono ostatnio i czy lampa się od tego czasu zmieniła, wymienia lampy bez odpowiedzi i jednym dotknięciem przywraca światło. Jako kształty, kafelki lub jedna duża scena."],
+  ["m3-weather-alert-card", "Oficjalne ostrzeżenia pogodowe z Deutscher Wetterdienst i MeteoAlarm: co, jak poważne, jak długo i co robić. Znika, gdy ostrzeżeń nie ma, i mówi, gdy źródło nie odpowiada. Jako jedno duże ostrzeżenie, lista lub oś czasu."],
   ["m3-fan-card", "Wentylator lub oczyszczacz powietrza: obracający się wirnik jest uchwytem suwaka, do tego programy, oscylacja, kierunek obrotów, pył i filtr — tylko to, co potrafi urządzenie."],
   ["m3-gauge-card", "Półokrągły wskaźnik proporcji dwóch wartości, np. poboru z sieci i oddawania do sieci."],
   ["m3-group-card", "Łączy kilka kart we wspólną ramkę, np. kilka rzędów kompaktowych przycisków."],

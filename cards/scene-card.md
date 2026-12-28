@@ -109,14 +109,4 @@ scenes:
 | `animation` | `auto` \| `on` \| `off` | `auto` | |
 | `radius` / `corners` | number / object | `28` | |
 
-Each room:
-
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| `area` | string | – | A room of Home Assistant; what you leave out is found |
-| `name` | string | the area's | |
-| `sensors` | list | found | Entities, or `entity` with `kind` (one of the names in `values`) for a sensor without a device class |
-| `window` | string or list | found | Window contacts, and doors that lead outside |
-| `purifier` | string | – | A `fan` or `switch` |
-
 </details>

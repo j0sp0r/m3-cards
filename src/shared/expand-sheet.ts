@@ -83,6 +83,8 @@ export class ExpandSheet implements ReactiveController {
     private readonly _host: Host,
     private readonly _config: () => ExpandableConfig | undefined,
     private readonly _full: (cfg: ExpandableConfig) => ExpandableConfig = fullCardConfig,
+    /** Another card than the host's own: the weather card opens its warnings. */
+    private readonly _tag?: string,
   ) {
     _host.addController(this);
   }
@@ -95,7 +97,7 @@ export class ExpandSheet implements ReactiveController {
     const cfg = this._config();
     if (!cfg || this._sheet) return;
     // The doorbell card is a camera card with its config translated.
-    const tag = this._host.localName === "m3-doorbell-card" ? "m3-camera-card" : this._host.localName;
+    const tag = this._tag ? this._tag : this._host.localName === "m3-doorbell-card" ? "m3-camera-card" : this._host.localName;
     const card = document.createElement(tag) as CardElement;
     card.setConfig(this._full(cfg));
     card.hass = this._host.hass;

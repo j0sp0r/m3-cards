@@ -31,6 +31,7 @@ export const dutchBeCardDescriptions = new Map([
   ["m3-mower-card", "Een robotmaaier: waar hij is, hoe ver hij is en wanneer hij weer start. Starten vraagt eerst om bevestiging, pauze is één tik, en hij kan dagen of de hele winter blijven staan. Als gazon, groot cijfer of dag."],
   ["m3-air-quality-card", "De lucht in elke ruimte en wat je moet doen: luchten, kort luchten of het raam dicht houden. Zegt of een open raam helpt, waarschuwt voor koolmonoxide en toont elke waarde met geschiedenis. Als ruimtes, lijst of dag."],
   ["m3-scene-card", "De scènes van elke ruimte als vormen in de kleuren van hun lampen. Zegt welke het laatst gestart is en of er sindsdien een lamp veranderd is, noemt lampen zonder antwoord en zet het licht met één tik terug. Als vormen, tegels of één grote scène."],
+  ["m3-weather-alert-card", "Officiële weerwaarschuwingen van Deutscher Wetterdienst en MeteoAlarm: wat, hoe ernstig, hoelang en wat te doen. Weg zonder waarschuwing, en ze zegt het als haar bron niet antwoordt. Als één grote waarschuwing, een lijst of een tijdlijn."],
   ["m3-fan-card", "Een ventilator of luchtreiniger: de draaiende rotor is de greep van de schuifregelaar, met programma's, zwenken, draairichting, fijnstof en filter — alleen wat het toestel kan."],
   ["m3-gauge-card", "Halfronde meter voor de verhouding tussen twee waarden, zoals netafname en injectie."],
   ["m3-group-card", "Bundelt meerdere kaarten op één gedeeld oppervlak, bijvoorbeeld meerdere rijen compacte knoppen."],

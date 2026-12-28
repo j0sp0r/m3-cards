@@ -108,6 +108,8 @@ tap_action:
 | `tap_action` | action | `more-info` | Tap on the current conditions |
 | `chips` | list (`apparent_temperature`\|`wind_speed`\|`humidity`\|`pressure`\|`uv_index`\|`visibility`) | apparent temp, wind, humidity | Header chips shown |
 | `show_sun` | boolean | `true` | Sunrise/sunset markers on the curve (from `sun.sun`) |
+| `show_alerts` | boolean | `false` | The most severe official weather warning as a strip under the current conditions, only while there is one or its source does not answer. A tap opens the [warnings](weather-alert-card.md) |
+| `alert_entities` | list | found | Which sensors with warnings to read |
 | `show_current` | boolean | `true` | The header row: icon, temperature, condition and chips |
 | `show_chart` | boolean | `true` | The temperature curve with its precipitation bars |
 | `show_hourly_icons` | boolean | `true` | Condition icon per shown hour |

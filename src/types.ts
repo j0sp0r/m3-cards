@@ -2,6 +2,7 @@ import type { IrrigationPlan } from "./shared/irrigation-automation";
 import type { MowerSetup } from "./shared/mower";
 import type { AirSetup } from "./shared/air-quality";
 import type { SceneSetup } from "./shared/scenes";
+import type { AlertSetup } from "./shared/weather-alerts";
 import type { SchedulePlan } from "./shared/schedule-automation";
 import type { NotifyConfigBase } from "./shared/notify-editor";
 import type { EntityFilterConfig } from "./shared/entity-filter";
@@ -1757,6 +1758,10 @@ export interface M3WeatherCardConfig extends DetailModeConfig, CardFold {
   time_format?: "auto" | "12" | "24";
   /** The date under the clock. Default true. */
   show_date?: boolean;
+  /** Official weather warnings as a strip under the current conditions; a tap opens them. Default false. */
+  show_alerts?: boolean;
+  /** Whose; found when left out. */
+  alert_entities?: string[];
   accent_color?: string;
   accent_opacity?: number;
   precipitation_color?: string;
@@ -4154,6 +4159,38 @@ export interface M3AirQualityCardConfig extends DetailModeConfig, CompactSizeCon
   /** Carbon monoxide has an automation of its own. */
   notify_co_enabled?: boolean;
   notify_co_automation_id?: string;
+
+  text_color?: string;
+  secondary_text_color?: string;
+  card_background?: string;
+  glass_background?: boolean;
+  animation?: "auto" | "on" | "off";
+  radius?: number;
+  corners?: CornerRadiusConfig;
+  card_version?: string;
+}
+
+// ---- m3-weather-alert-card -----------------------------------------------------
+
+export interface M3WeatherAlertCardConfig extends CompactSizeConfig, Omit<CardFoldConfig, "animation">, AlertSetup {
+  type: string;
+  name?: string;
+  icon?: string;
+  /** The most severe large, all as rows, or on one time line. @default lead */
+  layout?: "lead" | "list" | "timeline";
+  /** Without a warning the card is gone, or says so. A source that does not answer always shows. @default hide */
+  when_empty?: "hide" | "row";
+  /** Points of advice before the full text. @default 2 */
+  advice?: number;
+  /** Nothing can be hidden. @default false */
+  read_only?: boolean;
+
+  notify_enabled?: boolean;
+  notify_service?: string[];
+  notify_title?: string;
+  /** @default 3 */
+  notify_from_level?: number;
+  notify_automation_id?: string;
 
   text_color?: string;
   secondary_text_color?: string;

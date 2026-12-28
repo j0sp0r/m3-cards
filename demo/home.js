@@ -462,6 +462,12 @@ function loose() {
       friendly_name: "Home", temperature: 11.8, humidity: 72, wind_speed: 14, wind_bearing: 240, pressure: 1014, uv_index: 2,
       temperature_unit: "°C", wind_speed_unit: "km/h", pressure_unit: "hPa", precipitation_unit: "mm", supported_features: 3,
     }],
+    // Invented, in the warning card's own form (another source than DWD or MeteoAlarm).
+    ["sensor.weather_warnings", "3", { friendly_name: "Weather warnings", icon: "mdi:cloud-alert-outline", source: "Weather service", area: "Riverside", last_update: ago(4), alerts: [
+      { event: "Severe thunderstorm", kind: "thunder", level: 3, of: 4, lang: "en", start: ago(40), end: ago(-102), text: "Severe thunderstorms approach from the southwest, with heavy rain and gusts of up to 85 km/h.", advice: "Handlungsempfehlungen: Stay indoors; Close windows and doors; Secure loose objects; Keep away from trees" },
+      { event: "Gale-force gusts", kind: "wind", level: 2, of: 4, lang: "en", start: ago(-282), end: ago(-942), text: "Gusts of around 65 km/h from the west.", advice: "Handlungsempfehlungen: Secure loose objects; Watch out for falling branches" },
+      { event: "Fog", kind: "fog", level: 1, of: 4, lang: "en", start: ago(90), end: ago(-50), text: "Visibility below 150 m in places." },
+    ] }],
     ["sun.sun", "above_horizon", { friendly_name: "Sun", next_rising: new Date(now + 16 * 3600e3).toISOString(), next_setting: new Date(now + 4 * 3600e3).toISOString() }],
     ["todo.shopping", "4", { friendly_name: "Shopping list", supported_features: 15 }],
     ["sensor.waste_paper", "2", { friendly_name: "Paper", icon: "mdi:newspaper-variant-outline", unit_of_measurement: "d" }],
@@ -543,7 +549,7 @@ export const NAMES_DE = {
     "sensor.utility_leak_battery": "Wassersensor HWR", "todo.shopping": "Einkaufsliste", "sensor.waste_paper": "Papier",
     "sensor.waste_organic": "Bio", "sensor.waste_residual": "Restmüll", "sensor.waste_recycling": "Gelber Sack", "sensor.market_square": "Marktplatz", "sensor.central_station": "Hauptbahnhof",
     "input_boolean.guest_mode": "Gäste", "input_boolean.vacation": "Urlaub", ...Object.fromEntries(SCENES.map((s) => [s.id, s.de])),
-    "counter.coffee_capsules": "Kaffeekapseln", "input_datetime.alarm_clock": "Wecker", "input_datetime.cats_fed": "Katzen gefüttert", "input_datetime.cats_litter": "Katzenklo", "input_datetime.cats_water": "Katzenwasser", "input_datetime.cats_clean": "Großreinigung Klo", "input_number.cat_food": "Katzenfutter", "automation.bedroom_shading": "Beschattung Schlafzimmer", "weather.home": "Zuhause",
+    "counter.coffee_capsules": "Kaffeekapseln", "input_datetime.alarm_clock": "Wecker", "input_datetime.cats_fed": "Katzen gefüttert", "input_datetime.cats_litter": "Katzenklo", "input_datetime.cats_water": "Katzenwasser", "input_datetime.cats_clean": "Großreinigung Klo", "input_number.cat_food": "Katzenfutter", "automation.bedroom_shading": "Beschattung Schlafzimmer", "weather.home": "Zuhause", "sensor.weather_warnings": "Wetterwarnungen",
     "sensor.car_battery": "Akku Auto", "sensor.car_range": "Reichweite", "lock.car": "Autotüren", "device_tracker.car": "Standort Auto",
     "sensor.printer_status": "3D-Drucker", "sensor.aquarium_temperature": "Wasser Aquarium", "switch.aquarium_light": "Aquarienlicht",
     "switch.aquarium_moonlight": "Mondlicht", "switch.aquarium_pump": "Pumpe", "switch.aquarium_heater": "Heizstab", "remote.living_room_tv": "Google TV",

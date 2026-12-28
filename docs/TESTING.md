@@ -54,7 +54,7 @@ Beide Fehler ließen die Seite besser aussehen, als sie war.
 - Ein Handy oder ein per DevTools emuliertes Touch-Gerät für alle Drag-Interaktionen
   (Wave-Slider, Wischen) — Maus-Events allein decken `touch-action`-Konflikte nicht ab.
 
-## Cross-Cutting-Checkliste (für jede der 79 Karten)
+## Cross-Cutting-Checkliste (für jede der 80 Karten)
 
 Diese Punkte gelten kartenübergreifend, weil sie über gemeinsame `shared/*`-Module
 implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichzeitig.
@@ -1800,6 +1800,18 @@ Nur an einem Test-Zeitplan prüfen: Jede Änderung wird von selbst gespeichert.
 - Zone ohne Zeitgrenze (Automation aus oder fehlend): lässt sich nicht starten.
 - Plan, Regenpause, Regen, Winterpause. `layout`: `tiles`, `list`, `line`.
 
+## Wetterwarnungen (`m3-weather-alert-card`)
+
+- Ohne Warnung ist die Karte samt Lücke weg; im Bearbeitungsmodus bleibt sie sichtbar.
+- Quelle nicht erreichbar: nach zwei Minuten erscheint die Karte und sagt es, nie
+  „Keine Warnung“. Bekannte Warnungen bleiben bis zu ihrem Ende.
+- Stufe 3 und 4 füllen die Fläche nur, solange sie jetzt gelten.
+- Auge: blendet Stufe 1 und 2 aus, „Rückgängig“ holt sie zurück; ändert sich Stufe
+  oder Zeit, ist sie wieder da. Stufe 3 und 4 haben kein Auge.
+- Meldung: jede neue Warnung ab Stufe 3 einmal, höhere Stufe noch einmal.
+- Wetterkarte mit `show_alerts`: Streifen nur mit Warnung, Tipp öffnet alle.
+- `layout`: `lead`, `list`, `timeline`; `size`: `row`, `tile`, `pill`.
+
 ## Szenen (`m3-scene-card`)
 
 - Ohne Einstellung: jede Szene erscheint in ihrem Raum, ohne Raum unter „Zuhause“.
@@ -1872,7 +1884,7 @@ Nur an einem Test-Zeitplan prüfen: Jede Änderung wird von selbst gespeichert.
 1. Alle Cross-Cutting-Punkte (C1–C15) auf mindestens 3 unterschiedlichen Karten
    durchgehen (eine einfache, eine mit Editor-Unterinhalten wie Battery/Power-List,
    eine mit Animation wie Progress/Light).
-2. Jede der 79 Karten mindestens einmal mit einer Minimal-Config und einmal mit
+2. Jede der 80 Karten mindestens einmal mit einer Minimal-Config und einmal mit
    einer voll ausgereizten Config (alle Farben/Optionen gesetzt) rendern.
 3. `CHANGELOG.md` gegen die tatsächlich getesteten Änderungen abgleichen.
 4. Die Kartenzahl abgleichen. Zwei der vier Stellen zählen sich seit der

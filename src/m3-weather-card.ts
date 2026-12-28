@@ -63,6 +63,9 @@ import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail } from "./shared/entity-detail";
 import { runHaAction, navigateTo, isActionable } from "./shared/actions";
 import { isMissingState } from "./shared/entity-actions";
+import { ExpandSheet } from "./shared/expand-sheet";
+import { AlertHiding, alertPartStyles, alertStripStyles, renderAlertStrip } from "./shared/weather-alert-view";
+import { alertEntities, alertLoud, feedGone, isHidden, newAlertMemory, nextAlertChange, readAlerts, type AlertSetup } from "./shared/weather-alerts";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { uses12Hour } from "./shared/ha-time";
 import { pickEntity } from "./shared/stub-entity";
@@ -254,8 +257,43 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
     };
   }
 
+  // The warnings' strip (show_alerts).
+  private readonly _alertHiding = new AlertHiding(this);
+  private readonly _alertMemory = newAlertMemory();
+  private readonly _alertSheet = new ExpandSheet(
+    this,
+    () => ({ type: "custom:m3-weather-alert-card", ...(this._alertSetup.entities ? { entities: this._alertSetup.entities } : {}), animation: this._config?.animation, glass_background: this._config?.glass_background }),
+    (cfg) => cfg,
+    "m3-weather-alert-card",
+  );
+  private _alertWake = 0;
+
+  private get _alertSetup(): AlertSetup {
+    const entities = this._config?.alert_entities;
+    return entities?.length ? { entities } : {};
+  }
+
+  /** Under the current conditions while there is a warning, or while it is not known whether there is one. */
+  private _renderAlerts() {
+    window.clearTimeout(this._alertWake);
+    if (!this._config?.show_alerts || !this.hass) return nothing;
+    const now = Date.now();
+    const reading = readAlerts(this.hass, this._alertSetup, now, this._alertMemory);
+    const next = nextAlertChange(reading, this._alertSetup, now);
+    // The words count minutes while a warning stands there.
+    const wait = Math.min(next ? next - now + 200 : Infinity, reading.alerts.length ? 60_000 : Infinity);
+    if (this.isConnected && Number.isFinite(wait)) this._alertWake = window.setTimeout(() => this.requestUpdate(), Math.min(wait, 2 ** 31 - 1));
+    if (reading.alerts.length) this._alertHiding.load();
+    const shown = reading.alerts.filter((w) => !isHidden(this._alertHiding.hidden, w));
+    if (!shown.length && (reading.alerts.length || !reading.feeds.some((f) => f.state === "stale" || feedGone(f, now)))) return nothing;
+    // Folded, only what is severe and in force is worth the height.
+    if (this._fold.folded && !(shown[0] && alertLoud(shown[0], now))) return nothing;
+    return renderAlertStrip(this, shown, now, this._language, () => void this._alertSheet.open());
+  }
+
   protected shouldUpdate(changed: PropertyValues): boolean {
     return hassChangeMatters(changed, this.hass, [
+      ...(this._config?.show_alerts && this.hass ? alertEntities(this.hass, this._alertSetup) : []),
       this._config?.entity,
       "sun.sun",
       ...Object.values(this._config?.sensors ?? {}),
@@ -309,6 +347,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.clearTimeout(this._alertWake);
     if (this._refreshTimer !== undefined) {
       window.clearInterval(this._refreshTimer);
       this._refreshTimer = undefined;
@@ -623,6 +662,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
                 </div>
               `
             : nothing}
+          ${this._renderAlerts()}
 
           ${this._fold.folded
             ? nothing
@@ -981,6 +1021,8 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
     cardHeaderStyles,
     cardFoldStyles,
     glassCardStyles,
+    alertPartStyles,
+    alertStripStyles,
     css`
       /* Stretched by a taller card in the same row (#46), the content sits in
          the middle rather than at the top over an empty foot. */

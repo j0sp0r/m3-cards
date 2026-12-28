@@ -4,6 +4,7 @@ import type { HomeAssistant, LovelaceCardEditor, M3WeatherCardConfig, WeatherChi
 import { DEFAULT_WEATHER_RADIUS } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
+import { findAlertEntities } from "./shared/weather-alerts";
 import { radiusLabelMap } from "./shared/radius-editor";
 import {
   initAppearanceState,
@@ -116,6 +117,26 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
         },
       },
       { name: "show_sun", selector: { boolean: {} } },
+      { name: "show_alerts", selector: { boolean: {} } },
+      ...(this._config?.show_alerts && this.hass
+        ? [
+            {
+              name: "alert_entities",
+              selector: {
+                entity: {
+                  multiple: true,
+                  include_entities: [
+                    ...new Set([
+                      ...findAlertEntities(this.hass),
+                      ...Object.keys(this.hass.states).filter((id) => Array.isArray(this.hass!.states[id].attributes?.alerts)),
+                      ...(this._config.alert_entities ?? []),
+                    ]),
+                  ],
+                },
+              },
+            },
+          ]
+        : []),
       { name: "tap_action", selector: { ui_action: {} } },
     ];
   }
@@ -197,6 +218,8 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
       show_days_toggle: "editor_weather_show_days_toggle",
       chips: "editor_weather_chips",
       show_sun: "editor_weather_show_sun",
+      show_alerts: "editor_weather_show_alerts",
+      alert_entities: "editor_alert_entities",
       tap_action: "editor_tap_action",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
@@ -301,6 +324,8 @@ export class M3WeatherCardEditor extends LitElement implements LovelaceCardEdito
       show_days_toggle: this._config.show_days_toggle ?? true,
       chips: this._config.chips ?? [],
       show_sun: this._config.show_sun ?? true,
+      show_alerts: this._config.show_alerts ?? false,
+      alert_entities: this._config.alert_entities ?? [],
       tap_action: this._config.tap_action,
     };
     const animationData = { animation: this._config.animation ?? "auto" };

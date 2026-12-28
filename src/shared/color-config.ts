@@ -133,7 +133,7 @@ export function resolveVarCss(host: HTMLElement | undefined, css: string): strin
   return m[2] ? resolveVarCss(host, m[2].trim()) : css;
 }
 
-function surfaceOf(host: HTMLElement | undefined): string {
+export function surfaceOf(host: HTMLElement | undefined): string {
   if (!host?.isConnected) return "";
   const cs = getComputedStyle(host);
   return (

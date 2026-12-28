@@ -1995,6 +1995,24 @@ export const AIR_WIDE = 500;
 export const AIR_WIDER = 700;
 export const AIR_SLIM = 320;
 
+// ---- m3-weather-alert-card -----------------------------------------------------
+
+export const DEFAULT_ALERT_RADIUS = RADIUS.card;
+export const DEFAULT_ALERT_ICON = "mdi:cloud-alert-outline";
+/** The official colours. Fixed: the meaning hangs on them. */
+export const WEATHER_ALERT_COLORS: Record<1 | 2 | 3 | 4, string> = { 1: "#f2d54b", 2: "#f0934a", 3: PALETTE.heat, 4: "#b98cf0" };
+/** How much of it a surface takes, on dark and on light ground, and a button on it. */
+export const ALERT_WASH_DARK = 16;
+export const ALERT_WASH_LIGHT = 28;
+export const ALERT_BUTTON_WASH = 28;
+/** Inner width from which the others stand beside the first. */
+export const ALERT_WIDE = 500;
+export const ALERT_SLIM = 320;
+export const ALERT_ADVICE = 2;
+export const ALERT_NOTIFY_LEVEL = 3;
+export const ALERT_BUTTON_HEIGHT = 48;
+export const ALERT_STRIP_HEIGHT = 52;
+
 // ---- m3-scene-card -------------------------------------------------------------
 
 export const DEFAULT_SCENE_RADIUS = RADIUS.card;

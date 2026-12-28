@@ -35,6 +35,7 @@ const MOWER = {
   type: "custom:m3-mower-card", entity: "lawn_mower.garden", battery_entity: "sensor.mower_battery", progress_entity: "sensor.mower_progress", next_start_entity: "sensor.mower_next",
   schedule_switch: "switch.mower_plan", pause_entity: "input_datetime.mower_pause", winter_entity: "input_boolean.mower_winter", plan_entity: "schedule.mowing",
 };
+const ALERT = { type: "custom:m3-weather-alert-card", entities: ["sensor.weather_warnings"] };
 const SCENE = { type: "custom:m3-scene-card", scene_looks: SCENE_LOOKS };
 const AIR = { type: "custom:m3-air-quality-card", outdoor: { temperature: "sensor.outdoor_temperature" }, rooms: [{ area: "bedroom", purifier: "fan.bedroom_purifier" }] };
 const sim = new Sim(buildHome(), NAMES_DE);
@@ -156,6 +157,7 @@ function views() {
       [t("Today", "Heute"), [
         { type: "custom:m3-clock-card", style: "tiles", show_date: true },
         { type: "custom:m3-weather-card", entity: "weather.home", sensors: ["sensor.outdoor_temperature", "sensor.outdoor_humidity"] },
+        ALERT,
         { type: "custom:m3-presence-card", auto_discover: true },
       ]],
       [t("At a glance", "Auf einen Blick"), [
@@ -201,6 +203,7 @@ function views() {
       [t("Outside", "Draußen"), [
         { type: "custom:m3-weather-card", entity: "weather.home", show_clock: true, variant: "show_clock" },
         { type: "custom:m3-weather-card", entity: "weather.home", condition_colors: true, variant: "condition_colors" },
+        { type: "custom:m3-weather-card", entity: "weather.home", show_alerts: true, alert_entities: ["sensor.weather_warnings"], days: 0, variant: "show_alerts" },
       ]],
       [t("Living room", "Wohnzimmer"), [
         { type: "custom:m3-climate-card", entity: "climate.living_room", temperature_sensor: "sensor.living_room_temperature", humidity_sensor: "sensor.living_room_humidity", show_presets: true },
@@ -417,6 +420,7 @@ function views() {
         [t("Compact sizes", "Kompakte Größen"), ["row", "tile", "pill"].flatMap((size) => [
           { type: "custom:m3-humidifier-card", entity: "humidifier.bathroom", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { type: "custom:m3-schedule-card", entity: "schedule.living_room_heating", size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
+          { ...ALERT, size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { ...SCENE, size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { ...AIR, size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
           { ...MOWER, size, variant: `size: ${size}`, ...(size === "tile" ? { grid_options: { columns: 6 } } : {}) },
@@ -430,6 +434,7 @@ function views() {
           { type: "custom:m3-presence-card", auto_discover: true, layout: "compact", variant: "layout: compact" },
           ...["hero", "grid", "row"].map((layout) => ({ ...status, layout, variant: `layout: ${layout}` })),
         ]],
+        [t("Weather warnings", "Wetterwarnungen"), ["lead", "list", "timeline"].map((layout) => ({ ...ALERT, layout, variant: `layout: ${layout}` }))],
         [t("Scenes", "Szenen"), ["shapes", "tiles", "stage"].map((layout) => ({ ...SCENE, areas: ["living_room", "bedroom"], layout, variant: `layout: ${layout}` }))],
         [t("Lists", "Listen"), [
           { ...supply, layout: "hero_only", variant: "layout: hero_only" },

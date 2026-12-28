@@ -8,7 +8,7 @@
 
 Native Lovelace cards for Home Assistant in the style of Material 3 Expressive —
 built with TypeScript + [Lit](https://lit.dev), **without** any dependency on
-`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **79 cards**, one
+`button-card`, `card-mod`, `mod-card`, or `stack-in-card`. **80 cards**, one
 design language, installed in one go from Home Assistant's Marketplace.
 
 **Try it live:** [every card on a made-up home](https://j0sp0r.github.io/m3-cards/), with
@@ -173,6 +173,7 @@ card links to its own page with the full documentation.
 | [Weather](cards/weather-card.md) | `m3-weather-card` | Temperature curve, precipitation bars, sun markers |
 | [Fan](cards/fan-card.md) | `m3-fan-card` | A fan or an air purifier — the turning rotor is the slider's handle, with presets, oscillation, direction, fine dust and filter |
 | [Multi Graph](cards/multi-graph-card.md) | `m3-multi-graph-card` | Several sensors of one kind as one graph — temperature, humidity, CO₂, power … — one in focus, the rest faint behind it, with a timeline you can scrub |
+| [Weather warnings](cards/weather-alert-card.md) | `m3-weather-alert-card` | Official weather warnings from Deutscher Wetterdienst and MeteoAlarm — what, how severe, for how long and what to do; gone while there is none, and says so when its source does not answer, as one large warning, a list or a time line |
 | [Heating](cards/heating-card.md) | `m3-heating-card` | Every thermostat as a tile that fills to its target; hold and drag up or down to change it |
 | [Air Quality](cards/air-quality-card.md) | `m3-air-quality-card` | The air of every room and what to do about it — air now, only briefly or keep the window shut; says whether an open window helps, never folds a carbon monoxide warning away, and shows each value with its past, as rooms, a list or a day |
 
@@ -827,6 +828,10 @@ The air of every room and what to do about it — air now, only briefly or keep 
 ### M3 Scene Card
 
 The scenes of every room as shapes in the colors of their lamps; says which was started last and whether a lamp has changed since, names lamps that do not answer, and puts the light back with one tap, as shapes, tiles or one large scene → [Documentation](cards/scene-card.md)
+
+### M3 Weather Alert Card
+
+Official weather warnings from Deutscher Wetterdienst and MeteoAlarm — what, how severe, for how long and what to do; gone while there is none, and says so when its source does not answer, as one large warning, a list or a time line → [Documentation](cards/weather-alert-card.md)
 
 ## Development
 

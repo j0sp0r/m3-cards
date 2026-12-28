@@ -100,6 +100,7 @@ export const STATE_FOLD_OPTIONS: Record<string, { shape?: boolean; fill?: boolea
   "custom:m3-irrigation-card": { collapsible: true, idle: true, scroll: true },
   "custom:m3-mower-card": { collapsible: true, idle: true, scroll: true },
   "custom:m3-air-quality-card": { collapsible: true, idle: true, scroll: true },
+  "custom:m3-weather-alert-card": { collapsible: true, scroll: true },
   "custom:m3-scene-card": { collapsible: true, scroll: true },
   "custom:m3-fan-card": { shape: true, fill: true, collapsible: true, idle: true, scroll: true },
   "custom:m3-humidifier-card": { shape: true, fill: true, collapsible: true, idle: true, scroll: true },
@@ -209,6 +210,7 @@ const FOLDS_IN_PLACE: ReadonlySet<string> = new Set(["custom:m3-heading-card", "
  * list against the sources both ways, so it cannot go stale silently.
  */
 export const NO_DETAIL_CARDS: ReadonlySet<string> = new Set([
+  "m3-weather-alert-card",
   "m3-clock-card",
   "m3-detail-card",
   "m3-energy-flow-card",

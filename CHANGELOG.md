@@ -54,6 +54,14 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   does not know. Lamps that do not answer are named, "Undo" puts the light back,
   and scenes with a lock or garage door can ask first. Scripts too, if you name
   them. As shapes, tiles or one large scene, and as a row, tile or pill.
+- **New card: Weather warnings (`m3-weather-alert-card`, card 80)** — official
+  warnings from Deutscher Wetterdienst and MeteoAlarm: what, how severe, for how
+  long and what to do. The card is gone while there is none, but shows when its
+  source does not answer, because then nobody knows. Mild warnings can be hidden
+  until they change, severe ones only folded. A message on the phone can be set up.
+  As one large warning, a list or a time line, and as a row, tile or pill.
+- **Weather card: `show_alerts`** — the most severe warning as a strip under the
+  current conditions; a tap opens all of them.
 - **New card: Fan (`m3-fan-card`, card 73)** — for fans and air purifiers. The
   rotor is the slider's handle and turns as fast as the device runs, backwards
   in reverse. With presets, oscillation, direction, fine dust, filter and
