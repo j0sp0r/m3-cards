@@ -6,6 +6,24 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Less work for phones and wall tablets.** The appliance, progress and timer
+  cards draw only their wave while something runs, instead of the whole card
+  sixty times a second, and the appliance card rests while it is scrolled away.
+  So do the media card's volume wave, and the mower card while the mower stands.
+  The clock no longer builds two time formatters per frame.
+- **Remote and updates cards** take the integration of an entity from what Home
+  Assistant already sent, instead of loading the whole entity registry.
+
+### Fixed
+
+- **Energy cards:** answers from the statistics are dropped after half a minute.
+  They were kept for as long as the page was open, which added up on a wall
+  tablet.
+- **Appliance card:** the wave goes on after the card was taken off the page and
+  put back, and a slider's wave rests once the machine is done.
+
 ## [3.0.0-beta.3] – 2026-12-28
 
 ### Added

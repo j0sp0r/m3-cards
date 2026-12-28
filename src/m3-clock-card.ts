@@ -408,16 +408,32 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
     return localize(key, this._language);
   }
 
-  private get _zone(): string | undefined {
+  /** The zone last asked for and its formatter: building one per frame was most of the clock's work. */
+  private _zoned?: { wanted: string; format?: Intl.DateTimeFormat };
+
+  private get _zoneFormat(): Intl.DateTimeFormat | undefined {
     const wanted = this._config?.time_zone || this.hass?.config?.time_zone;
     if (!wanted) return undefined;
-    try {
-      new Intl.DateTimeFormat("en", { timeZone: wanted });
-      return wanted;
-    } catch {
-      // Invalid zone: system time rather than a broken card.
-      return undefined;
+    if (this._zoned?.wanted !== wanted) {
+      let format: Intl.DateTimeFormat | undefined;
+      try {
+        format = new Intl.DateTimeFormat("en-GB", {
+          timeZone: wanted,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        });
+      } catch {
+        // Invalid zone: system time rather than a broken card.
+      }
+      this._zoned = { wanted, format };
     }
+    return this._zoned.format;
+  }
+
+  private get _zone(): string | undefined {
+    return this._zoneFormat && this._zoned?.wanted;
   }
 
   private get _twelveHour(): boolean {
@@ -431,18 +447,11 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   private _parts(now: number): ClockParts {
     const date = new Date(now);
-    const zone = this._zone;
+    const f = this._zoneFormat;
     let h: number;
     let m: number;
     let sec: number;
-    if (zone) {
-      const f = new Intl.DateTimeFormat("en-GB", {
-        timeZone: zone,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      });
+    if (f) {
       const got: Record<string, string> = {};
       for (const p of f.formatToParts(date)) got[p.type] = p.value;
       h = Number(got.hour ?? 0) % 24;

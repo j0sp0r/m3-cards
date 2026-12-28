@@ -253,7 +253,11 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   public connectedCallback(): void {
     super.connectedCallback();
-    this._resize = new ResizeObserver(() => this._measure());
+    this._resize = new ResizeObserver(() => {
+      this._measure();
+      // The loop rests while the mower stands, so a new width has to wake it.
+      if (this.hass && this._config && this.hasUpdated) this._drive();
+    });
     this._resize.observe(this);
     this._clock.connect();
   }
@@ -688,9 +692,20 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (v?.phase === "mowing") this._time += this._last ? Math.min(0.05, (now - this._last) / 1000) : 0;
     this._last = now;
     const flows = v?.phase === "mowing";
-    this._place(v, false, true);
+    const there = this._place(v, false, true);
     this._amp = lerpStep(this._amp, flows ? WAVE.amplitude : 0, 0.12);
-    if (!flows && this._amp < 0.05) return;
+    if (!flows && this._amp < 0.05) {
+      if (this._amp) {
+        this._amp = 0;
+        this._draw(v);
+      }
+      // In its dock or stopped, and drawn there: nothing moves until the next update.
+      if (there) {
+        this._moving = false;
+        this._motion.disconnect();
+      }
+      return;
+    }
     this._phase += WAVE.speed;
     this._draw(v);
   }
@@ -698,19 +713,19 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
   /**
    * Puts the mower where it is known to be: in its dock, in the lane its
    * progress has reached, on the way home. It moves only while the mower says
-   * that it does.
+   * that it does. Says whether it has arrived.
    */
-  private _place(v: MowerView | undefined, still: boolean, step = false): void {
+  private _place(v: MowerView | undefined, still: boolean, step = false): boolean {
     const field = this.renderRoot.querySelector<HTMLElement>(".field:not(.ghost .field)");
     const mark = field?.querySelector<HTMLElement>(".mark");
-    if (!v || !field || !mark) return;
+    if (!v || !field || !mark) return true;
     const middle = MOWER_FIELD_HEIGHT / 2;
     const driving = v.phase === "mowing" || v.phase === "returning" || v.phase === "docked";
     let [x, y] = [MOWER_HOME_WIDTH / 2, middle];
     if (v.phase !== "docked") {
       const now = field.querySelectorAll<HTMLElement>(".patch.now .lane-strip");
       const lanes = now.length ? now : field.querySelectorAll<HTMLElement>(".lane-strip");
-      if (!lanes.length) return;
+      if (!lanes.length) return true;
       const p = Math.min(0.999, Math.max(0, (v.progress ?? 50) / 100));
       const lane = v.phase === "returning" ? field.querySelector<HTMLElement>(".lane-strip")! : lanes[Math.floor(p * lanes.length + 0.001)];
       const [f, r] = [field.getBoundingClientRect(), lane.getBoundingClientRect()];
@@ -724,7 +739,9 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       this._pos.x = lerpStep(this._pos.x, x, 0.07);
       if (driving) this._pos.y = lerpStep(this._pos.y, y, 0.12);
     }
+    const there = Math.abs(this._pos.x - x) < 0.1 && (!driving || Math.abs(this._pos.y - y) < 0.1);
     mark.style.transform = `translate(${this._pos.x.toFixed(1)}px, ${this._pos.y.toFixed(1)}px)`;
+    return there;
   }
 
   private _draw(v: MowerView | undefined): void {

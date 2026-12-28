@@ -510,6 +510,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _progressAmplitude = 0;
   private _progressRafId?: number;
   private _visible = true;
+  /** Whether the volume wave should flow once the card is on screen. */
+  private _waveWanted = false;
   private _visibilityObserver?: IntersectionObserver;
   private _seekThrottleTimer?: number;
   private _lastSeekTs = 0;
@@ -551,10 +553,11 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   // Drives the flowing volume wave by repainting ONLY the one SVG path each
   // frame — never this.requestUpdate(), so the rest of the card (and the wider
   // dashboard) isn't re-rendered 60×/s, which would jank other interactions.
-  // requestAnimationFrame pauses itself while the tab is hidden, so no extra
-  // visibility handling is needed.
+  // requestAnimationFrame pauses itself while the tab is hidden; a card
+  // scrolled away is stopped by _observeVisibility.
   private _syncWaveAnimation(animate: boolean): void {
-    if (animate && this._volumeStyle === "wavy") {
+    this._waveWanted = animate;
+    if (animate && this._visible && this._volumeStyle === "wavy") {
       if (this._waveRafId !== undefined) return;
       const step = () => {
         this._waveRafId = requestAnimationFrame(step);
@@ -947,6 +950,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     this._visibilityObserver = new IntersectionObserver((entries) => {
       this._visible = entries.some((e) => e.isIntersecting);
       this._syncPositionTimer();
+      this._syncWaveAnimation(this._waveWanted);
     });
     this._visibilityObserver.observe(this);
   }

@@ -325,6 +325,13 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
     this._registryLoaded = true;
     const want = this._config?.entity;
     if (!want) return;
+    // Home Assistant hands every entity's integration along with `hass`; the
+    // whole registry, a megabyte in a large home, is only the fallback.
+    const known = (this.hass.entities?.[want] as { platform?: string } | undefined)?.platform;
+    if (known) {
+      this._registryPlatform = known;
+      return;
+    }
     try {
       const reg = await this.hass.callWS<Array<{ entity_id: string; platform: string }>>({
         type: "config/entity_registry/list",

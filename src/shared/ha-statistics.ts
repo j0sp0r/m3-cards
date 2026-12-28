@@ -20,6 +20,9 @@ export function cachedStatsCall<T>(hass: HomeAssistant, params: Record<string, u
   if (cached && now - cached.timestamp < STATS_CACHE_TTL_MS) {
     return cached.promise as Promise<T>;
   }
+  // Most requests end "now", so their key never comes back: without this a
+  // wall tablet kept every answer it ever got.
+  for (const [k, entry] of statsCache) if (now - entry.timestamp >= STATS_CACHE_TTL_MS) statsCache.delete(k);
   const promise = hass.callWS<T>(params).catch((e) => {
     statsCache.delete(key);
     throw e;

@@ -29,7 +29,7 @@ import {
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
-import { buildWavePath } from "./shared/wave";
+import { WaveLoop, paintWaves, waveAt } from "./shared/wave-loop";
 import { resolveCommonColors, tintOn, foregroundOn, tintBackground, resolveThemeColor, tintInk } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { TemplatedCard } from "./shared/templated-card";
@@ -58,16 +58,20 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
   @state() private _now = Date.now();
   private readonly _ticker = new VisibleTicker(this, (now) => this._onTick(now));
 
-  @state() private _phase = 0;
-  @state() private _displayAmplitude = WAVE_AMPLITUDE;
+  private readonly _wave: WaveLoop = new WaveLoop(
+    this,
+    () => paintWaves(this.renderRoot, this._wave, WAVE_WAVELENGTH, {
+      fraction: INDETERMINATE_SEGMENT_FRACTION,
+      cycleMs: INDETERMINATE_CYCLE_MS,
+      dotRadius: WAVE_DOT_RADIUS,
+    }),
+    { speed: WAVE_PHASE_SPEED, lerp: AMPLITUDE_LERP, amplitude: WAVE_AMPLITUDE },
+  );
   @state() private _measuredWidth = DEFAULT_BAR_WIDTH;
 
   @query(".bar-track") private _trackEl?: HTMLDivElement;
 
-  private _rafId?: number;
   private _resizeObserver?: ResizeObserver;
-  private _intersectionObserver?: IntersectionObserver;
-  private _isIntersecting = true;
   private _targetAmplitude = WAVE_AMPLITUDE;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
@@ -125,25 +129,20 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
 
   public connectedCallback(): void {
     super.connectedCallback();
-    document.addEventListener("visibilitychange", this._handleVisibilityChange);
-    this._intersectionObserver = new IntersectionObserver((entries) => {
-      this._isIntersecting = entries.some((e) => e.isIntersecting);
-      this.requestUpdate();
-    });
-    this._intersectionObserver.observe(this);
+    if (this.hasUpdated) this._wave.resume();
     this._ticker.connect();
   }
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
-    document.removeEventListener(
-      "visibilitychange",
-      this._handleVisibilityChange,
-    );
-    this._intersectionObserver?.disconnect();
     this._ticker.disconnect();
     this._resizeObserver?.disconnect();
-    this._stopAnimationLoop();
+    this._wave.stop();
+  }
+
+  protected updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this._wave.sync(this._phaseAnimating, this._targetAmplitude);
   }
 
   protected firstUpdated(): void {
@@ -158,14 +157,6 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
       this._measuredWidth = this._trackEl.getBoundingClientRect().width || DEFAULT_BAR_WIDTH;
     }
   }
-
-  private _handleVisibilityChange = (): void => {
-    if (document.hidden) {
-      this._stopAnimationLoop();
-    } else {
-      this.requestUpdate();
-    }
-  };
 
   private get _language(): string {
     return this.hass?.locale?.language ?? this.hass?.language ?? "en";
@@ -269,59 +260,10 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
     return DEFAULT_PROGRESS_ACCENT;
   }
 
-  private _startAnimationLoop(): void {
-    if (this._rafId !== undefined) return;
-    const step = () => {
-      this._rafId = requestAnimationFrame(step);
-      this._tick();
-    };
-    this._rafId = requestAnimationFrame(step);
-  }
-
-  private _stopAnimationLoop(): void {
-    if (this._rafId !== undefined) {
-      cancelAnimationFrame(this._rafId);
-      this._rafId = undefined;
-    }
-  }
-
-  private _tick(): void {
-    if (document.hidden || !this._isIntersecting) {
-      this._stopAnimationLoop();
-      return;
-    }
-
-    let changed = false;
-
-    const ampDelta = this._targetAmplitude - this._displayAmplitude;
-    if (Math.abs(ampDelta) > 0.01) {
-      this._displayAmplitude += ampDelta * AMPLITUDE_LERP;
-      changed = true;
-    } else if (this._displayAmplitude !== this._targetAmplitude) {
-      this._displayAmplitude = this._targetAmplitude;
-      changed = true;
-    }
-
-    if (this._phaseAnimating) {
-      this._phase -= WAVE_PHASE_SPEED;
-      changed = true;
-    }
-
-    if (this._indeterminateActive) {
-      changed = true;
-    }
-
-    if (!changed) {
-      this._stopAnimationLoop();
-      return;
-    }
-    this.requestUpdate();
-  }
-
   private _phaseAnimating = false;
-  private _indeterminateActive = false;
 
   protected render() {
+    this._phaseAnimating = false;
     if (!this._config || !this.hass) return nothing;
 
     const entity = this.hass.states[this._config.entity];
@@ -411,17 +353,14 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
       !reducedMotion &&
       mode !== "off" &&
       (category === "running" || category === "preparing");
-    this._indeterminateActive = this._phaseAnimating && isIndeterminate;
     this._targetAmplitude =
       forceFlat || category === "done" || category === "ready" || category === "unavailable"
         ? 0
         : WAVE_AMPLITUDE;
 
-    if (showBar && (this._phaseAnimating || this._targetAmplitude !== this._displayAmplitude)) {
-      this._startAnimationLoop();
-    } else if (!showBar) {
-      this._stopAnimationLoop();
-    }
+    // Nothing to move without a bar, and a flat line is flat at once.
+    if (!showBar) this._phaseAnimating = false;
+    if (!showBar || forceFlat) this._wave.amplitude = this._targetAmplitude;
 
     return html`
       <ha-card
@@ -449,7 +388,6 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
                       this._measuredWidth,
                       displayPercent,
                       isIndeterminate,
-                      forceFlat,
                     )}
                   </div>
                   ${isIndeterminate
@@ -467,44 +405,23 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
     widthPx: number,
     percentage: number,
     isIndeterminate: boolean,
-    forceFlat: boolean,
   ): SVGTemplateResult {
     const midY = BAR_SVG_HEIGHT / 2;
-    const amplitude = forceFlat ? 0 : this._displayAmplitude;
     const dotSpace = WAVE_DOT_RADIUS * 2;
     const trackEndX = widthPx - WAVE_DOT_RADIUS;
 
     if (isIndeterminate) {
-      const segWidth = widthPx * INDETERMINATE_SEGMENT_FRACTION;
-      const travel = Math.max(0, widthPx - segWidth - dotSpace);
-      const t = (performance.now() % INDETERMINATE_CYCLE_MS) / INDETERMINATE_CYCLE_MS;
-      const tri = t < 0.5 ? t * 2 : (1 - t) * 2;
-      const segStartX = tri * travel;
-      const segEndX = segStartX + segWidth;
-      const wavePath = buildWavePath(
-        segStartX,
-        segWidth,
-        amplitude,
-        WAVE_WAVELENGTH,
-        this._phase,
-        midY,
-      );
       return svg`<svg
         class="wave-svg"
+        data-sweep=${widthPx}
         viewBox="0 0 ${widthPx} ${BAR_SVG_HEIGHT}"
         width="100%"
         height="${BAR_SVG_HEIGHT}"
         preserveAspectRatio="none"
       >
-        ${segStartX > 0
-          ? svg`<line class="wave-track" x1="0" y1=${midY} x2=${segStartX} y2=${midY}></line>`
-          : nothing}
-        ${wavePath
-          ? svg`<path class="wave-active" d=${wavePath} fill="none"></path>`
-          : nothing}
-        ${segEndX < trackEndX
-          ? svg`<line class="wave-track" x1=${segEndX} y1=${midY} x2=${trackEndX} y2=${midY}></line>`
-          : nothing}
+        <line class="wave-track before" y1=${midY} y2=${midY}></line>
+        <path class="wave-active" data-wave=${waveAt(0, 0, midY)} fill="none"></path>
+        <line class="wave-track after" y1=${midY} y2=${midY}></line>
         <circle class="wave-dot" cx=${trackEndX} cy=${midY} r=${WAVE_DOT_RADIUS}></circle>
       </svg>`;
     }
@@ -513,9 +430,6 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
     const activeWidth = available * (percentage / 100);
     const hasActive = activeWidth > 1;
     const trackStartX = hasActive ? activeWidth + WAVE_GAP : 0;
-    const activePath = hasActive
-      ? buildWavePath(0, activeWidth, amplitude, WAVE_WAVELENGTH, this._phase, midY)
-      : "";
 
     return svg`<svg
       class="wave-svg"
@@ -524,8 +438,8 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
       height="${BAR_SVG_HEIGHT}"
       preserveAspectRatio="none"
     >
-      ${activePath
-        ? svg`<path class="wave-active" d=${activePath} fill="none"></path>`
+      ${hasActive
+        ? svg`<path class="wave-active" data-wave=${waveAt(0, activeWidth, midY)} fill="none"></path>`
         : nothing}
       ${trackEndX > trackStartX
         ? svg`<line class="wave-track" x1=${trackStartX} y1=${midY} x2=${trackEndX} y2=${midY}></line>`

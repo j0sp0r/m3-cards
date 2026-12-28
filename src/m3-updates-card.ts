@@ -239,6 +239,9 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
   private async _loadPlatforms(): Promise<void> {
     if (!this.hass || this._platformsRequested) return;
     this._platformsRequested = true;
+    // `hass` names every entity's integration itself; the whole registry, a
+    // megabyte in a large home, is only the fallback.
+    if (Object.keys(this.hass.states).some((id) => id.startsWith("update.") && this._knownPlatform(id))) return;
     try {
       const reg = await this.hass.callWS<Array<{ entity_id: string; platform: string }>>({
         type: "config/entity_registry/list",
@@ -264,8 +267,12 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
     return localize(key, this._language);
   }
 
+  private _knownPlatform(entityId: string): string | undefined {
+    return (this.hass?.entities?.[entityId] as { platform?: string } | undefined)?.platform;
+  }
+
   private _groupFor(entityId: string, st: HassEntity): UpdateGroup {
-    return updateGroup(this.hass, entityId, st, this._config?.type_patterns, this._platforms[entityId]);
+    return updateGroup(this.hass, entityId, st, this._config?.type_patterns, this._knownPlatform(entityId) ?? this._platforms[entityId]);
   }
 
   private _groupOrder(): UpdateGroup[] {

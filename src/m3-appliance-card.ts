@@ -113,7 +113,7 @@ import {
   waveBarGeometry,
   waveSliderGeometry,
 } from "./shared/appliance";
-import { buildWavePath, lerpStep } from "./shared/wave";
+import { WaveLoop, paintWaves, waveAt } from "./shared/wave-loop";
 import {
   buildCssVars,
   foregroundOn,
@@ -246,17 +246,22 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
   /** The machine's phase as last drawn, so a change of height can be eased. */
   private _machinePhase: AppliancePhase = "ready";
   private _heightBefore = 0;
-  /** Travelling phase of the wave, in radians. */
-  @state() private _phase = 0;
-  /** Animated toward `_targetAmplitude`, so a wave settles flat instead of
-   *  snapping when the appliance stops. */
-  @state() private _displayAmplitude = 0;
+  /** Every wave on the card, the bar's and the sliders', travels in step. */
+  private readonly _wave: WaveLoop = new WaveLoop(
+    this,
+    () => paintWaves(this.renderRoot, this._wave, APPLIANCE_WAVE_WAVELENGTH, {
+      fraction: APPLIANCE_INDETERMINATE_FRACTION,
+      cycleMs: APPLIANCE_INDETERMINATE_MS,
+      dotRadius: APPLIANCE_WAVE_DOT_RADIUS,
+    }),
+    { speed: APPLIANCE_WAVE_PHASE_SPEED, lerp: APPLIANCE_WAVE_AMPLITUDE_LERP },
+  );
 
   private _targetAmplitude = 0;
   private _phaseAnimating = false;
-  private _rafId?: number;
   private _resizeObserver?: ResizeObserver;
   private _blockObserver?: ResizeObserver;
+  private _blockObserved?: HTMLElement;
   private _dragEndTimer?: number;
   private readonly _throttles = new Map<string, DragThrottle<number>>();
   private readonly _ticker = new VisibleTicker(this, (now) => this._onTick(now));
@@ -282,28 +287,6 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
    */
   private get _wavy(): boolean {
     return this._waveStyle === "wavy";
-  }
-
-  private _startWaveLoop(): void {
-    if (this._rafId !== undefined) return;
-    const tick = (): void => {
-      this._rafId = undefined;
-      if (this._phaseAnimating) this._phase -= APPLIANCE_WAVE_PHASE_SPEED;
-      this._displayAmplitude = lerpStep(
-        this._displayAmplitude,
-        this._targetAmplitude,
-        APPLIANCE_WAVE_AMPLITUDE_LERP,
-      );
-      const settled = Math.abs(this._displayAmplitude - this._targetAmplitude) < 0.01;
-      if (settled) this._displayAmplitude = this._targetAmplitude;
-      if (this._phaseAnimating || !settled) this._rafId = requestAnimationFrame(tick);
-    };
-    this._rafId = requestAnimationFrame(tick);
-  }
-
-  private _stopWaveLoop(): void {
-    if (this._rafId !== undefined) cancelAnimationFrame(this._rafId);
-    this._rafId = undefined;
   }
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
@@ -426,6 +409,9 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       const width = entries[0]?.contentRect.width ?? 0;
       if (width > 0 && Math.abs(width - this._blockWidth) > 1) this._blockWidth = width;
     });
+    const block = this.renderRoot?.querySelector<HTMLElement>(".wave-host");
+    if (block) this._blockObserver.observe((this._blockObserved = block));
+    if (this.hasUpdated) this._wave.resume();
     this._ticker.connect();
   }
 
@@ -467,10 +453,12 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       this._wasBusy = busy;
     }
     const el = this.renderRoot.querySelector(".wave-host") as HTMLElement | null;
-    if (el && this._blockObserver) {
+    if (el && this._blockObserver && el !== this._blockObserved) {
       this._blockObserver.disconnect();
       this._blockObserver.observe(el);
+      this._blockObserved = el;
     }
+    this._wave.sync(this._phaseAnimating, this._targetAmplitude);
     this._maybeSyncPopupCard();
     if (this._popupCardEl && this.hass) this._popupCardEl.hass = this.hass;
     if (changed.has("_popupOpen")) {
@@ -483,7 +471,8 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     super.disconnectedCallback();
     this._resizeObserver?.disconnect();
     this._blockObserver?.disconnect();
-    this._stopWaveLoop();
+    this._blockObserved = undefined;
+    this._wave.stop();
     this._ticker.disconnect();
     for (const throttle of this._throttles.values()) throttle.clear();
     // Without its timer the drag ends here, or it would never end (#226).
@@ -873,7 +862,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     // shape survives, the movement does not.
     const wavy = this._wavy;
     const progressMoving =
-      !!progress && (progress.indeterminate || (progress.percent ?? 0) < 100);
+      phase === "running" && !!progress && (progress.indeterminate || (progress.percent ?? 0) < 100);
     this._phaseAnimating =
       wavy &&
       !this._reducedMotion &&
@@ -881,12 +870,6 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       progressMoving &&
       this._layout.includes("progress");
     this._targetAmplitude = wavy && !unavailable ? APPLIANCE_WAVE_AMPLITUDE : 0;
-    if (this._phaseAnimating || this._displayAmplitude !== this._targetAmplitude) {
-      this._startWaveLoop();
-    } else {
-      this._stopWaveLoop();
-    }
-
     // A card with a popup configured opens it on tap, so the common case needs
     // no `tap_action` at all; an explicit one still wins.
     const headerAction =
@@ -1216,44 +1199,19 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
   private _renderWaveBar(progress: ProgressReading): SVGTemplateResult {
     const width = this._blockWidth;
     const midY = APPLIANCE_BAR_SVG_HEIGHT / 2;
-    const amplitude = this._displayAmplitude;
-
     if (progress.indeterminate) {
-      const segWidth = width * APPLIANCE_INDETERMINATE_FRACTION;
-      const travel = Math.max(0, width - segWidth - APPLIANCE_WAVE_DOT_RADIUS * 2);
-      // Parked in the middle when still, matching the flat bar's `.still` rule.
-      const t = this._phaseAnimating
-        ? (performance.now() % APPLIANCE_INDETERMINATE_MS) / APPLIANCE_INDETERMINATE_MS
-        : 0.5;
-      const tri = t < 0.5 ? t * 2 : (1 - t) * 2;
-      const segStartX = tri * travel;
-      const segEndX = segStartX + segWidth;
       const trackEndX = Math.max(0, width - APPLIANCE_WAVE_DOT_RADIUS);
       return svg`<svg
         class="wave-svg"
+        data-sweep=${width}
         viewBox="0 0 ${width} ${APPLIANCE_BAR_SVG_HEIGHT}"
         width="100%"
         height=${APPLIANCE_BAR_SVG_HEIGHT}
         preserveAspectRatio="none"
       >
-        ${segStartX > 0
-          ? svg`<line class="wave-track" x1="0" y1=${midY} x2=${segStartX} y2=${midY}></line>`
-          : nothing}
-        <path
-          class="wave-active"
-          d=${buildWavePath(
-            segStartX,
-            segWidth,
-            amplitude,
-            APPLIANCE_WAVE_WAVELENGTH,
-            this._phase,
-            midY,
-          )}
-          fill="none"
-        ></path>
-        ${segEndX < trackEndX
-          ? svg`<line class="wave-track" x1=${segEndX} y1=${midY} x2=${trackEndX} y2=${midY}></line>`
-          : nothing}
+        <line class="wave-track before" y1=${midY} y2=${midY}></line>
+        <path class="wave-active" data-wave=${waveAt(0, 0, midY)} fill="none"></path>
+        <line class="wave-track after" y1=${midY} y2=${midY}></line>
         <circle class="wave-dot" cx=${trackEndX} cy=${midY} r=${APPLIANCE_WAVE_DOT_RADIUS}></circle>
       </svg>`;
     }
@@ -1264,16 +1222,6 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       APPLIANCE_WAVE_GAP,
       APPLIANCE_WAVE_DOT_RADIUS,
     );
-    const activePath = geom.activeWidth
-      ? buildWavePath(
-          0,
-          geom.activeWidth,
-          amplitude,
-          APPLIANCE_WAVE_WAVELENGTH,
-          this._phase,
-          midY,
-        )
-      : "";
 
     return svg`<svg
       class="wave-svg"
@@ -1282,7 +1230,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       height=${APPLIANCE_BAR_SVG_HEIGHT}
       preserveAspectRatio="none"
     >
-      ${activePath ? svg`<path class="wave-active" d=${activePath} fill="none"></path>` : nothing}
+      ${geom.activeWidth ? svg`<path class="wave-active" data-wave=${waveAt(0, geom.activeWidth, midY)} fill="none"></path>` : nothing}
       ${geom.trackEndX > geom.trackStartX
         ? svg`<line
             class="wave-track"
@@ -1444,14 +1392,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
       ${hasActive
         ? svg`<path
             class="wave-active"
-            d=${buildWavePath(
-              0,
-              geom.activeEnd,
-              this._displayAmplitude,
-              APPLIANCE_WAVE_WAVELENGTH,
-              this._phase,
-              midY,
-            )}
+            data-wave=${waveAt(0, geom.activeEnd, midY)}
             fill="none"
           ></path>`
         : nothing}

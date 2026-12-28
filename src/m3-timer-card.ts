@@ -151,6 +151,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       void this._refresh();
     }
     this._observeBar();
+    this._paint(this._animating ? Date.now() : this._now);
   }
 
   private _observeBar(): void {
@@ -200,14 +201,43 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   private _onTick(now: number): void {
     this._syncCadence();
-    if (this._animating) this._phase -= WAVE_PHASE_SPEED;
+    if (this._animating) {
+      this._phase -= WAVE_PHASE_SPEED;
+      this._paint(now);
+    }
     // A timer reaching zero changes the list without a word from the entity
     // until Home Assistant gets there too; a moment after, ask.
     const due = nextFinish(this._timers, this._now);
     const stale = now - this._lastFetch > TIMER_REFRESH_MS;
     if (this._loaded && (stale || (due !== undefined && now > due + 800))) void this._refresh();
-    // Only a change of the shown second renders, unless the wave travels.
-    if (this._animating || Math.floor(now / 1000) !== Math.floor(this._now / 1000)) this._now = now;
+    // Only a change of the shown time renders; the wave is drawn by _paint.
+    if (this._shownAt(now) !== this._shownAt(this._now)) this._now = now;
+  }
+
+  /** What changes with the clock: the running countdowns, and once a second the rest. */
+  private _shownAt(now: number): string {
+    const running = this._timers.filter((t) => t.status === "active");
+    return running.length ? running.map((t) => Math.ceil(timerRemaining(t, now))).join() : String(Math.floor(now / 1000));
+  }
+
+  /** Draws each bar at this moment, without rendering the card. */
+  private _paint(now: number): void {
+    const flat = this._config?.wave_style === "flat";
+    const width = this._barWidth;
+    const mid = BAR_HEIGHT / 2;
+    const available = Math.max(0, width - WAVE_GAP - WAVE_DOT_RADIUS * 2);
+    for (const svg of this.renderRoot.querySelectorAll<SVGElement>("svg[data-timer]")) {
+      const t = this._timers.find((x) => x.timer_id === svg.dataset.timer);
+      const [path, track] = [svg.querySelector<SVGElement>(".wave-active"), svg.querySelector<SVGElement>(".wave-track")];
+      if (!t || !path || !track) continue;
+      const active = available * timerProgress(t, now);
+      const shown = active > 1;
+      const from = shown ? active + WAVE_GAP : 0;
+      const amplitude = t.status === "active" && !flat ? WAVE_AMPLITUDE : 0;
+      path.setAttribute("d", shown ? buildWavePath(0, active, amplitude, WAVE_WAVELENGTH, this._phase, mid) : "");
+      track.style.display = width - WAVE_DOT_RADIUS > from ? "" : "none";
+      track.setAttribute("x1", String(from));
+    }
   }
 
   private async _act(timer: ListTimer, service: string, data: Record<string, unknown> = {}): Promise<void> {
@@ -295,7 +325,6 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _renderTimer(t: ListTimer) {
     const cfg = this._config!;
     const remaining = timerRemaining(t, this._now);
-    const progress = timerProgress(t, this._now);
     const status = t.status === "finished" ? "timer_finished" : t.status === "paused" ? "timer_paused" : "timer_running";
     const busy = this._busy === t.timer_id;
     const icon = t.status === "finished" ? "mdi:bell-ring-outline" : t.status === "paused" ? "mdi:timer-pause-outline" : "mdi:timer-sand";
@@ -319,7 +348,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
             ${formatCountdown(remaining)}
           </div>
         </div>
-        <div class="bar">${this._renderWave(progress, t.status === "active")}</div>
+        <div class="bar">${this._renderWave(t)}</div>
         ${cfg.show_controls === false ? nothing : this._renderControls(t, busy)}
       </div>
     `;
@@ -382,20 +411,14 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
     </div>`;
   }
 
-  /** The progress card's line: a travelling wave up to the progress, then the track. */
-  private _renderWave(progress: number, running: boolean) {
+  /** The progress card's line: a travelling wave up to the progress, then the track. Drawn by _paint. */
+  private _renderWave(t: ListTimer) {
     const width = this._barWidth;
     const mid = BAR_HEIGHT / 2;
-    const amplitude = running && this._config?.wave_style !== "flat" ? WAVE_AMPLITUDE : 0;
     const endX = width - WAVE_DOT_RADIUS;
-    const available = Math.max(0, width - WAVE_GAP - WAVE_DOT_RADIUS * 2);
-    const activeWidth = available * progress;
-    const hasActive = activeWidth > 1;
-    const trackStart = hasActive ? activeWidth + WAVE_GAP : 0;
-    const path = hasActive ? buildWavePath(0, activeWidth, amplitude, WAVE_WAVELENGTH, this._phase, mid) : "";
-    return svg`<svg viewBox="0 0 ${width} ${BAR_HEIGHT}" width="100%" height=${BAR_HEIGHT} preserveAspectRatio="none" aria-hidden="true">
-      ${path ? svg`<path class="wave-active" d=${path} fill="none"></path>` : nothing}
-      ${endX > trackStart ? svg`<line class="wave-track" x1=${trackStart} y1=${mid} x2=${endX} y2=${mid}></line>` : nothing}
+    return svg`<svg data-timer=${t.timer_id} viewBox="0 0 ${width} ${BAR_HEIGHT}" width="100%" height=${BAR_HEIGHT} preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave-active" fill="none"></path>
+      <line class="wave-track" y1=${mid} x2=${endX} y2=${mid}></line>
       <circle class="wave-dot" cx=${endX} cy=${mid} r=${WAVE_DOT_RADIUS}></circle>
     </svg>`;
   }
