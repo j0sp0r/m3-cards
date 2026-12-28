@@ -1,4 +1,4 @@
-import { LitElement, html, css, nothing, type PropertyValues, type TemplateResult } from "lit";
+import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import { loadEditor } from "./shared/load-editor";
@@ -16,6 +16,8 @@ import {
   DEFAULT_ACTIVE_ICON,
   DEFAULT_ACTIVE_MAX_ITEMS,
   DEFAULT_ACTIVE_RADIUS,
+  LIGHT_DRAG_SETTLE_MS,
+  LIGHT_THROTTLE_MS,
   resolveCornerRadius,
 } from "./const";
 import { HEIGHT, PALETTE, TINT } from "./shared/tokens";
@@ -25,7 +27,10 @@ import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { discoveryChangeMatters, hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { handleAction, isActionable } from "./shared/actions";
-import { TapHoldGesture } from "./shared/gestures";
+import { TapHoldGesture, type TapHoldListeners } from "./shared/gestures";
+import { DragThrottle } from "./shared/drag-throttle";
+import { capturePointer, INTENT_SLOP_PX, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
+import { stopSwipe, SWIPE_PLUGIN_SKIP } from "./shared/swipe";
 import { ShowMoreMotion } from "./shared/show-more";
 import { shouldAnimate } from "./shared/animation";
 import { spring } from "./shared/motion";
@@ -101,6 +106,16 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
   /** The card is on its way out and still shows what it held. */
   @state() private _closing = false;
 
+  /** A lamp's level under the finger, and until the lamp reports it. */
+  @state() private _drag?: { id: string; pct: number };
+  private _press?: { id: string; pointer: number; x: number; y: number; left: number; width: number; dragging: boolean };
+  private _dragSettle?: number;
+  private readonly _dim = new DragThrottle<{ id: string; pct: number }>(({ id, pct }) => {
+    // Went off under the finger: a level sent now would switch it back on.
+    if (this.hass?.states[id]?.state !== "on" || this._pending.has(id)) return;
+    void this.hass.callService("light", "turn_on", { entity_id: id, brightness_pct: pct });
+  }, LIGHT_THROTTLE_MS);
+
   /** What is drawn: the devices that are on, and those that just went off. */
   private _shown: ActiveItem[] = [];
   /** Just gone off, by this card or by anything else: drawn as off for ACTIVE_LINGER_MS. */
@@ -153,6 +168,8 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     super.disconnectedCallback();
     this._ticker.disconnect();
     this._gestures.forEach((g) => g.cancel());
+    this._dim.clear();
+    this._endDrag();
     this._gone.forEach((timer) => window.clearTimeout(timer));
     this._gone.clear();
     this._exits.forEach((exit) => exit.cancel());
@@ -223,6 +240,10 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     const answered = [...this._pending].filter((id) => !isActive(this.hass!.states[id], this._config!.media_active_states));
     if (answered.length) this._release(answered);
     // On its way out the card holds what it last drew; that must not start over.
+    if (this._drag && (this.hass.states[this._drag.id]?.state !== "on" || this._pending.has(this._drag.id))) {
+      this._dim.clear();
+      this._endDrag();
+    }
     const items = this._closing ? this._items() : this._withGone(this._items());
     const empty = !items.length;
     const hides = this._config.when_empty !== "row" && !this._editing();
@@ -714,18 +735,99 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     return g;
   }
 
+  private _endDrag(): void {
+    if (this._dragSettle !== undefined) window.clearTimeout(this._dragSettle);
+    this._dragSettle = undefined;
+    this._press = undefined;
+    this._drag = undefined;
+  }
+
+  /**
+   * A dimmable lamp's tile is its own slider, as on the lights overview card: a
+   * sideways drag dims, an up or down one stays the page's scroll, and tap and
+   * hold are untouched. It stops at 1 %: at 0 the tile would leave the card
+   * under the finger.
+   */
+  private _dimListeners(id: string, level: number, base: TapHoldListeners): TapHoldListeners {
+    const pctAt = (e: PointerEvent, p: { left: number; width: number }): number =>
+      Math.min(100, Math.max(1, Math.round(((e.clientX - p.left) / (p.width || 1)) * 100)));
+    const settle = (): void => {
+      this._press = undefined;
+      if (this._dragSettle !== undefined) window.clearTimeout(this._dragSettle);
+      this._dragSettle = window.setTimeout(() => this._endDrag(), LIGHT_DRAG_SETTLE_MS * 4);
+    };
+    return {
+      ...base,
+      "@pointerdown": (e) => {
+        const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        this._press = { id, pointer: e.pointerId, x: e.clientX, y: e.clientY, left: box.left, width: box.width, dragging: false };
+        base["@pointerdown"](e);
+      },
+      "@pointermove": (e) => {
+        const p = this._press;
+        if (!p || p.id !== id || p.pointer !== e.pointerId) return base["@pointermove"](e);
+        if (!p.dragging) {
+          const dx = Math.abs(e.clientX - p.x);
+          const dy = Math.abs(e.clientY - p.y);
+          if (Math.max(dx, dy) < INTENT_SLOP_PX) return base["@pointermove"](e);
+          if (dy >= dx) {
+            this._press = undefined;
+            return base["@pointermove"](e);
+          }
+          p.dragging = true;
+          if (this._dragSettle !== undefined) window.clearTimeout(this._dragSettle);
+          this._dragSettle = undefined;
+          this._gesture(id).cancel();
+          capturePointer(e.currentTarget as Element, e);
+        }
+        const pct = pctAt(e, p);
+        this._drag = { id, pct };
+        this._dim.call({ id, pct });
+      },
+      "@pointerup": (e) => {
+        const p = this._press;
+        if (!p?.dragging || p.pointer !== e.pointerId) {
+          this._press = undefined;
+          return base["@pointerup"](e);
+        }
+        const pct = pctAt(e, p);
+        this._drag = { id, pct };
+        this._dim.flush({ id, pct });
+        settle();
+      },
+      "@pointercancel": (e) => {
+        const dragging = this._press?.dragging;
+        this._press = undefined;
+        if (!dragging) return base["@pointercancel"](e);
+        if (this._drag) this._dim.flush(this._drag);
+        settle();
+      },
+      "@keydown": (e) => {
+        const dir = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0;
+        if (!dir) return base["@keydown"](e);
+        e.preventDefault();
+        const from = this._drag?.id === id ? this._drag.pct : level;
+        const pct = Math.min(100, Math.max(1, from + dir * (e.shiftKey ? 1 : 10)));
+        this._drag = { id, pct };
+        this._dim.call({ id, pct });
+        settle();
+      },
+    };
+  }
+
   private _renderTile(i: ActiveItem, inRoom: boolean) {
     const cfg = this._config!;
     const gone = this._isGone(i.id);
     const name = this._name(i);
-    const value = gone ? this._t("active_now_off") : this._value(i);
+    const drag = !gone && this._drag?.id === i.id ? this._drag : undefined;
+    const value = gone ? this._t("active_now_off") : drag ? `${drag.pct} %` : this._value(i);
     const room = this._room(i);
     const color = resolveThemeColor(i.config.color ?? cfg.color ?? ACTIVE_COLORS[i.kind]);
     const brightness = i.kind === "light" && !gone ? (i.state.attributes.brightness as number | undefined) : undefined;
     const tap = i.config.tap_action ?? cfg.tap_action;
     const hold = i.config.hold_action ?? cfg.hold_action;
     const call = offCall(i.state, cfg.media_off);
-    const on = this._gesture(i.id).listeners({
+    const tapHold = this._gesture(i.id).listeners({
       onTap: () => {
         if (this._isGone(i.id)) {
           if (call) void this._restore([{ item: i, call }]);
@@ -734,6 +836,10 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
       },
       onHold: isActionable(hold) ? () => handleAction(this, this.hass, hold, i.id) : undefined,
     });
+    const dims = cfg.brightness_slider !== false && typeof brightness === "number";
+    const level = drag?.pct ?? (typeof brightness === "number" ? Math.max(1, Math.round(brightness / 2.55)) : undefined);
+    const on = dims ? this._dimListeners(i.id, level!, tapHold) : tapHold;
+    const shield = dims ? stopSwipe : nothing;
     const locked = i.protected || (i.usage === "used" && this._blocks(i));
     const details = [value, room].filter(Boolean).join(", ");
     const words = { name, details };
@@ -741,7 +847,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     const surface = tintOn(this, color, undefined, brightness === undefined ? TINT.subtle : FILL_TINT);
     return html`
       <div
-        class="tile m3-no-state ${gone ? "gone" : "on"} ${i.long && !gone ? "long" : ""}"
+        class="tile m3-no-state ${gone ? "gone" : "on"} ${i.long && !gone ? "long" : ""} ${dims ? `dims ${SWIPE_PLUGIN_SKIP}` : ""}"
         style=${`--m3a: ${color}; --m3a-ink: ${inkOn(color, this)};${i.long ? ` --m3a-long: ${foregroundOn(ACTIVE_LONG_COLOR, surface, 4.5, this)};` : ""}`}
         data-id=${i.id}
         role="button"
@@ -753,8 +859,14 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         @pointercancel=${on["@pointercancel"]}
         @contextmenu=${on["@contextmenu"]}
         @keydown=${on["@keydown"]}
+        @touchstart=${shield}
+        @touchmove=${shield}
+        @touchend=${shield}
+        @mousedown=${shield}
+        @mousemove=${shield}
+        @mouseup=${shield}
       >
-        ${i.kind === "light" ? html`<div class="fill" style=${`width: ${brightness === undefined ? 0 : Math.max(4, brightness / 2.55)}%;`}></div>` : nothing}
+        ${i.kind === "light" ? html`<div class="fill ${drag && this._press?.dragging ? "dragging" : ""}" style=${`width: ${level === undefined ? 0 : Math.max(4, level)}%;`}></div>` : nothing}
         <div class="well" m3-icon>
           <ha-state-icon .hass=${this.hass} .stateObj=${this.hass!.states[i.id] ?? i.state} .icon=${i.config.icon}></ha-state-icon>
         </div>
@@ -949,6 +1061,10 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         transition: border-radius 0.35s cubic-bezier(0.2, 0, 0, 1), background-color 0.25s ease, transform 0.2s ease;
       }
 
+      .tile.dims {
+        touch-action: ${unsafeCSS(SLIDER_TOUCH_ACTION)};
+      }
+
       .tile.on {
         border-radius: ${BUTTON_SHAPE_ON_RADIUS}px;
         background: color-mix(in srgb, var(--m3a) ${TINT.subtle}%, ${glassBackground});
@@ -963,6 +1079,10 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
         inset: 0 auto 0 0;
         background: color-mix(in srgb, var(--m3a) ${FILL_TINT}%, transparent);
         transition: width 0.3s ease;
+      }
+
+      .fill.dragging {
+        transition: none;
       }
 
       .well {

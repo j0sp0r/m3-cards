@@ -6771,6 +6771,8 @@ export interface M3ActiveCardConfig extends DetailModeConfig {
   show_filters?: boolean;
   /** The "All off" button. @default true */
   show_all_off?: boolean;
+  /** A sideways drag on a dimmable lamp's tile sets its brightness. @default true */
+  brightness_slider?: boolean;
   /** Minutes after which a device counts as on for long, per kind; 0 is never. */
   long_on_minutes?: Partial<Record<ActiveKind, number>>;
   confirm_all?: boolean;

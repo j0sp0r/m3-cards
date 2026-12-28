@@ -42,6 +42,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Active card: a lamp's tile dims.** It showed the brightness as a bar but could not
+  be dragged, and a dashboard with swipe navigation changed the page instead. A
+  sideways drag now sets it (`brightness_slider: false` turns that off).
 - **Nav card:** with the menu open, the play button of the music bar works again;
   the menu lay over it unseen.
 - **Inbox card** without `rules` no longer fails inside a popup.

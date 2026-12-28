@@ -8,7 +8,8 @@
 
 For the start page: what is still on, and one tap to switch it off. Each
 device that is on is a tile with its reading and its room, drawn as a button
-card that is on. A tap switches it off, a hold opens its details. The tile then
+card that is on. A tap switches it off, a hold opens its details, and a
+sideways drag on a dimmable lamp sets its brightness. Switched off, the tile
 stands there as off for a moment — another tap brings the device back — and
 goes, and with the last one the whole card goes too, without leaving a gap.
 
@@ -118,6 +119,7 @@ starts again is up to the computer.
 | `show_header` | boolean | `true` | The header with the number and the measured power |
 | `show_filters` | boolean | `true` | Chips that filter by kind, from two kinds on; "All off" then switches that kind |
 | `show_all_off` | boolean | `true` | The "All off" button |
+| `brightness_slider` | boolean | `true` | A sideways drag on a dimmable lamp's tile sets its brightness; `false` leaves the swipe to the dashboard |
 | `tap_action` | action | switches off | A tap on a tile; set, it does this instead |
 | `hold_action` | action | `more-info` | A hold on a tile |
 | `animation` | string | `auto` | `off` for no movement; reduced motion always wins |
