@@ -3,7 +3,9 @@ import { WaveLoop, waveAt } from "./wave-loop";
 
 /** One animation frame at a time, by hand. */
 let frames: (() => void)[] = [];
-const frame = (): void => {
+let now = 0;
+const frame = (ms = 1000 / 60): void => {
+  now += ms;
   const due = frames;
   frames = [];
   for (const f of due) f();
@@ -11,6 +13,8 @@ const frame = (): void => {
 
 beforeEach(() => {
   frames = [];
+  now = 0;
+  vi.stubGlobal("performance", { now: () => now });
   vi.stubGlobal("requestAnimationFrame", (f: () => void) => frames.push(f));
   vi.stubGlobal("cancelAnimationFrame", () => (frames = []));
   vi.stubGlobal("document", { hidden: false, addEventListener: () => {}, removeEventListener: () => {} });
@@ -34,6 +38,33 @@ describe("WaveLoop", () => {
     expect(paint).toHaveBeenCalledTimes(2);
     expect(loop.phase).toBeCloseTo(before - 0.2);
     expect(frames).toHaveLength(1);
+  });
+
+  it("travels and eases at the same speed at 30, 60 and 120 Hz", () => {
+    const after = (hz: number) => {
+      const { loop } = setUp();
+      loop.sync(true, 4);
+      frame();
+      const from = loop.phase;
+      for (let i = 0; i < hz / 10; i++) frame(1000 / hz);
+      const seen = [loop.phase - from, loop.amplitude];
+      loop.stop();
+      return seen;
+    };
+    const [phase, amplitude] = after(60);
+    for (const hz of [30, 120]) {
+      expect(after(hz)[0]).toBeCloseTo(phase);
+      expect(after(hz)[1]).toBeCloseTo(amplitude);
+    }
+  });
+
+  it("does not catch up on a pause", () => {
+    const { loop } = setUp();
+    loop.sync(true, 4);
+    frame();
+    const from = loop.phase;
+    frame(60_000);
+    expect(loop.phase).toBeCloseTo(from - 0.1);
   });
 
   it("eases flat and then rests", () => {

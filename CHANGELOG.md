@@ -24,6 +24,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Waves run at the same speed on every display.** They moved a step per frame,
+  so a 120 Hz phone showed them twice as fast and a slow tablet at half speed.
 - **Energy cards:** answers from the statistics are dropped after half a minute.
   They were kept for as long as the page was open, which added up on a wall
   tablet.

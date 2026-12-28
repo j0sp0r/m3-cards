@@ -81,7 +81,7 @@ import { pickEntity } from "./shared/stub-entity";
 import { TemplatedCard } from "./shared/templated-card";
 import { PALETTE, TINT } from "./shared/tokens";
 import { VisibleTicker } from "./shared/visible-ticker";
-import { buildWavePath, lerpStep } from "./shared/wave";
+import { FrameClock, buildWavePath, lerpStep } from "./shared/wave";
 
 console.info(
   `%c M3-MOWER-CARD %c v${CARD_VERSION} `,
@@ -127,6 +127,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3MowerCardConfig;
+  private readonly _frameClock = new FrameClock();
   @state() private _ask?: Question;
   /** Chosen zones, by key. */
   @state() private _sel: string[] = [];
@@ -692,8 +693,9 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (v?.phase === "mowing") this._time += this._last ? Math.min(0.05, (now - this._last) / 1000) : 0;
     this._last = now;
     const flows = v?.phase === "mowing";
-    const there = this._place(v, false, true);
-    this._amp = lerpStep(this._amp, flows ? WAVE.amplitude : 0, 0.12);
+    const frames = this._frameClock.frames(now);
+    const there = this._place(v, false, frames);
+    this._amp = lerpStep(this._amp, flows ? WAVE.amplitude : 0, 0.12, frames);
     if (!flows && this._amp < 0.05) {
       if (this._amp) {
         this._amp = 0;
@@ -706,7 +708,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       }
       return;
     }
-    this._phase += WAVE.speed;
+    this._phase += WAVE.speed * frames;
     this._draw(v);
   }
 
@@ -715,7 +717,7 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
    * progress has reached, on the way home. It moves only while the mower says
    * that it does. Says whether it has arrived.
    */
-  private _place(v: MowerView | undefined, still: boolean, step = false): boolean {
+  private _place(v: MowerView | undefined, still: boolean, frames = 0): boolean {
     const field = this.renderRoot.querySelector<HTMLElement>(".field:not(.ghost .field)");
     const mark = field?.querySelector<HTMLElement>(".mark");
     if (!v || !field || !mark) return true;
@@ -735,9 +737,9 @@ export class M3MowerCard extends TemplatedCard(LitElement) implements LovelaceCa
       if (v.phase === "mowing" && !still) y = middle - Math.cos((this._time * 2 * Math.PI) / MOWER_ROUND_S) * MOWER_SWAY;
     }
     if (!this._pos || still) this._pos = { x, y: driving ? y : (this._pos?.y ?? y) };
-    else if (step) {
-      this._pos.x = lerpStep(this._pos.x, x, 0.07);
-      if (driving) this._pos.y = lerpStep(this._pos.y, y, 0.12);
+    else if (frames) {
+      this._pos.x = lerpStep(this._pos.x, x, 0.07, frames);
+      if (driving) this._pos.y = lerpStep(this._pos.y, y, 0.12, frames);
     }
     const there = Math.abs(this._pos.x - x) < 0.1 && (!driving || Math.abs(this._pos.y - y) < 0.1);
     mark.style.transform = `translate(${this._pos.x.toFixed(1)}px, ${this._pos.y.toFixed(1)}px)`;

@@ -53,6 +53,27 @@ export function buildWavePath(
 
 // Exponential lerp step, used to smoothly animate wave amplitude toward a
 // target (e.g. collapsing to 0 when a card goes idle/off).
-export function lerpStep(current: number, target: number, factor: number): number {
-  return current + (target - current) * factor;
+// `factor` is the share covered in one frame at 60 Hz; `frames` (FrameClock)
+// makes it the same per second on any display.
+export function lerpStep(current: number, target: number, factor: number, frames = 1): number {
+  return current + (target - current) * (1 - (1 - factor) ** frames);
+}
+
+const FRAME_MS = 1000 / 60;
+/** Longer than any slow frame: the loop was resting, and must not catch up. */
+const PAUSE_MS = 250;
+
+/**
+ * How many 60 Hz frames have passed since the last one drawn. The waves' speeds
+ * are per frame at 60 Hz; counted per frame drawn, a 120 Hz phone ran them at
+ * twice the speed and a slow tablet at half.
+ */
+export class FrameClock {
+  private _last?: number;
+
+  public frames(now = performance.now()): number {
+    const gap = this._last === undefined ? Infinity : now - this._last;
+    this._last = now;
+    return gap > PAUSE_MS ? 1 : Math.max(0, gap) / FRAME_MS;
+  }
 }

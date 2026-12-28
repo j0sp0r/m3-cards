@@ -65,7 +65,7 @@ import {
   VACUUM_WAVE_SVG_HEIGHT,
   VACUUM_WAVE_WAVELENGTH,
 } from "./const";
-import { buildWavePath } from "./shared/wave";
+import { FrameClock, buildWavePath, lerpStep } from "./shared/wave";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { localize, type TranslationKey, localizeConfigError } from "./localize";
 import { formatNumber } from "./shared/formatting";
@@ -160,6 +160,7 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3VacuumCardConfig;
+  private readonly _frameClock = new FrameClock();
   /** Bumped when the optimistic state expires, to force one more render. */
   @state() private _tick = 0;
   @state() private _fanPressed = false;
@@ -1429,16 +1430,17 @@ export class M3VacuumCard extends TemplatedCard(LitElement) implements LovelaceC
       return;
     }
     let changed = false;
+    const frames = this._frameClock.frames();
     const delta = this._waveTarget - this._waveAmplitude;
     if (Math.abs(delta) > 0.01) {
-      this._waveAmplitude += delta * VACUUM_WAVE_AMPLITUDE_LERP;
+      this._waveAmplitude = lerpStep(this._waveAmplitude, this._waveTarget, VACUUM_WAVE_AMPLITUDE_LERP, frames);
       changed = true;
     } else if (this._waveAmplitude !== this._waveTarget) {
       this._waveAmplitude = this._waveTarget;
       changed = true;
     }
     if (this._waveTarget > 0) {
-      this._wavePhase -= VACUUM_WAVE_PHASE_SPEED;
+      this._wavePhase -= VACUUM_WAVE_PHASE_SPEED * frames;
       changed = true;
     }
     if (!changed) {

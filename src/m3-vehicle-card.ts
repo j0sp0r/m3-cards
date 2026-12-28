@@ -73,7 +73,7 @@ import {
 } from "./shared/color-config";
 import { cssUrl } from "./shared/css-safe";
 import { formatClock, formatNumber } from "./shared/formatting";
-import { buildWavePath } from "./shared/wave";
+import { FrameClock, buildWavePath, lerpStep } from "./shared/wave";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { homePath, foldHides, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
@@ -145,6 +145,7 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3VehicleCardConfig;
+  private readonly _frameClock = new FrameClock();
   /** Bumped every minute, for "for 2 h" and "updated 3 min ago". */
   @state() private _tick = 0;
   @state() private _folded = false;
@@ -660,10 +661,11 @@ export class M3VehicleCard extends TemplatedCard(LitElement) implements Lovelace
       this._setWaveTicking(false);
       return;
     }
+    const frames = this._frameClock.frames();
     const delta = this._waveTarget - this._waveAmplitude;
-    if (Math.abs(delta) > 0.01) this._waveAmplitude += delta * VEHICLE_WAVE_AMPLITUDE_LERP;
+    if (Math.abs(delta) > 0.01) this._waveAmplitude = lerpStep(this._waveAmplitude, this._waveTarget, VEHICLE_WAVE_AMPLITUDE_LERP, frames);
     else this._waveAmplitude = this._waveTarget;
-    if (this._waveTarget > 0) this._wavePhase -= VEHICLE_WAVE_PHASE_SPEED;
+    if (this._waveTarget > 0) this._wavePhase -= VEHICLE_WAVE_PHASE_SPEED * frames;
     else if (Math.abs(delta) <= 0.01) {
       this._setWaveTicking(false);
       return;

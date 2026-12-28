@@ -459,6 +459,19 @@ m3-icon-shape: cookie_7
 With `shape_by_state` the icon stays a circle while the device is off and takes
 the chosen shape while it is on.
 
+## Slow wall tablets
+
+The blur behind the glass cards is the most work a weak graphics chip has with
+them. A theme turns it off for every card at once:
+
+```yaml
+# in your theme
+m3-group-backdrop-filter: none
+```
+
+The cards stay slightly see-through. For a solid background, set
+`glass_background: false` on the card.
+
 ## Your own translations
 
 The cards ship in German, English, French, Dutch (Belgian Dutch, used for every Dutch

@@ -64,7 +64,7 @@ import { TemplatedCard } from "./shared/templated-card";
 import { formatCountdown } from "./shared/timer-list";
 import { PALETTE, TINT } from "./shared/tokens";
 import { VisibleTicker } from "./shared/visible-ticker";
-import { buildWavePath, lerpStep } from "./shared/wave";
+import { FrameClock, buildWavePath, lerpStep } from "./shared/wave";
 
 console.info(
   `%c M3-IRRIGATION-CARD %c v${CARD_VERSION} `,
@@ -101,6 +101,7 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3IrrigationCardConfig;
+  private readonly _frameClock = new FrameClock();
   /** The chosen zones, in the order they were tapped. */
   @state() private _sel: string[] = [];
   /** Chosen through "all" (list). */
@@ -679,9 +680,10 @@ export class M3IrrigationCard extends TemplatedCard(LitElement) implements Lovel
 
   private _frame(): void {
     const flows = this._flows();
-    this._amp = lerpStep(this._amp, flows ? IRRIGATION_WAVE.amplitude : 0, 0.12);
+    const frames = this._frameClock.frames();
+    this._amp = lerpStep(this._amp, flows ? IRRIGATION_WAVE.amplitude : 0, 0.12, frames);
     if (!flows && this._amp < 0.05) return;
-    this._phase += IRRIGATION_WAVE.speed;
+    this._phase += IRRIGATION_WAVE.speed * frames;
     this._draw();
   }
 

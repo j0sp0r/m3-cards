@@ -1,4 +1,4 @@
-import { buildWavePath, lerpStep } from "./wave";
+import { FrameClock, buildWavePath, lerpStep } from "./wave";
 import { VisibleTicker } from "./visible-ticker";
 
 /**
@@ -21,6 +21,7 @@ export class WaveLoop {
   private _drawn = 0;
   private _ticking = false;
   private readonly _ticker: VisibleTicker;
+  private readonly _frameClock = new FrameClock();
 
   constructor(
     host: HTMLElement,
@@ -59,8 +60,9 @@ export class WaveLoop {
   }
 
   private _tick(): void {
-    if (this.travels) this.phase -= this._opts.speed;
-    this.amplitude = lerpStep(this.amplitude, this._target, this._opts.lerp);
+    const frames = this._frameClock.frames();
+    if (this.travels) this.phase -= this._opts.speed * frames;
+    this.amplitude = lerpStep(this.amplitude, this._target, this._opts.lerp, frames);
     if (Math.abs(this.amplitude - this._target) < 0.01) this.amplitude = this._target;
     this._paint();
     if (!this.travels && this.amplitude === this._target) this._run(false);

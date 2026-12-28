@@ -84,7 +84,7 @@ import { CompactCard, compactCardStyles, renderCompactCard } from "./shared/comp
 import { foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintInk, tintOn } from "./shared/color-config";
 import { endTimeOf, remainingMinutes, splitDuration } from "./shared/appliance";
 import { formatClock, formatDuration, formatNumber } from "./shared/formatting";
-import { buildWavePath } from "./shared/wave";
+import { FrameClock, buildWavePath, lerpStep } from "./shared/wave";
 import { VisibleTicker } from "./shared/visible-ticker";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
 import { OptimisticState } from "./shared/optimistic-state";
@@ -161,6 +161,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
   private _cameraCardFor?: string;
 
   @state() private _config?: M3PrinterCardConfig;
+  private readonly _frameClock = new FrameClock();
   @state() private _tick = 0;
   /** The question currently on screen, if any. */
   @state() private _confirm?: ConfirmRequest;
@@ -963,9 +964,10 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
       return;
     }
     let changed = false;
+    const frames = this._frameClock.frames();
     const delta = this._waveTarget - this._waveAmplitude;
     if (Math.abs(delta) > 0.01) {
-      this._waveAmplitude += delta * PRINTER_WAVE_AMPLITUDE_LERP;
+      this._waveAmplitude = lerpStep(this._waveAmplitude, this._waveTarget, PRINTER_WAVE_AMPLITUDE_LERP, frames);
       changed = true;
     } else if (this._waveAmplitude !== this._waveTarget) {
       this._waveAmplitude = this._waveTarget;
@@ -974,7 +976,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
     // Only a wave with height flows. A flat line with a moving phase is still a
     // flat line, and a paused printer should look still.
     if (this._waveTarget > 0) {
-      this._wavePhase -= PRINTER_WAVE_PHASE_SPEED;
+      this._wavePhase -= PRINTER_WAVE_PHASE_SPEED * frames;
       changed = true;
     }
     if (!changed) {

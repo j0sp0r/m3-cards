@@ -25,7 +25,7 @@ import { TemplatedCard } from "./shared/templated-card";
 import { handleAction, isActionable } from "./shared/actions";
 import { activateOnKey } from "./shared/a11y";
 import { VisibleTicker } from "./shared/visible-ticker";
-import { buildWavePath } from "./shared/wave";
+import { FrameClock, buildWavePath } from "./shared/wave";
 import { formatSpan } from "./shared/formatting";
 import {
   fetchTimers,
@@ -69,6 +69,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
     return !!(wrapper?.editMode || wrapper?.preview);
   }
   @state() private _config?: M3TimerCardConfig;
+  private readonly _frameClock = new FrameClock();
   @state() private _timers: ListTimer[] = [];
   @state() private _loaded = false;
   @state() private _failed = false;
@@ -202,7 +203,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _onTick(now: number): void {
     this._syncCadence();
     if (this._animating) {
-      this._phase -= WAVE_PHASE_SPEED;
+      this._phase -= WAVE_PHASE_SPEED * this._frameClock.frames();
       this._paint(now);
     }
     // A timer reaching zero changes the list without a word from the entity

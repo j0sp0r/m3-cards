@@ -53,7 +53,7 @@ import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/g
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { renderListRow, listRowStyles } from "./shared/list-row";
 import { shouldAnimate, isReducedMotion, STANDARD_EASING } from "./shared/animation";
-import { buildWavePath } from "./shared/wave";
+import { FrameClock, buildWavePath, lerpStep } from "./shared/wave";
 import { stopSwipe } from "./shared/swipe";
 import {
   expressiveSliderClass,
@@ -89,6 +89,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3LightCardConfig;
+  private readonly _frameClock = new FrameClock();
 
   // Deliberately NOT @state: both advance every animation frame and feed a
   // single SVG path. As reactive fields they re-rendered the whole card —
@@ -292,16 +293,17 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
       return;
     }
     let changed = false;
+    const frames = this._frameClock.frames();
     const ampDelta = this._targetAmplitude - this._displayAmplitude;
     if (Math.abs(ampDelta) > 0.01) {
-      this._displayAmplitude += ampDelta * LIGHT_WAVE_AMPLITUDE_LERP;
+      this._displayAmplitude = lerpStep(this._displayAmplitude, this._targetAmplitude, LIGHT_WAVE_AMPLITUDE_LERP, frames);
       changed = true;
     } else if (this._displayAmplitude !== this._targetAmplitude) {
       this._displayAmplitude = this._targetAmplitude;
       changed = true;
     }
     if (this._phaseAnimating) {
-      this._phase -= LIGHT_WAVE_PHASE_SPEED;
+      this._phase -= LIGHT_WAVE_PHASE_SPEED * frames;
       changed = true;
     }
     if (!changed) {

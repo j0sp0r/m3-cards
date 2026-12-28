@@ -1,5 +1,6 @@
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, svg, type SVGTemplateResult, type PropertyValues } from "lit";
+import { FrameClock, lerpStep } from "./shared/wave";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
 import type {
@@ -87,6 +88,7 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3GaugeCardConfig;
+  private readonly _frameClock = new FrameClock();
   @state() private _energyValueA = 0;
   @state() private _energyValueB = 0;
   @state() private _noEnergyDashboard = false;
@@ -248,9 +250,10 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
       this._stopAnimationLoop();
       return;
     }
+    const frames = this._frameClock.frames();
     const delta = this._targetPA - this._displayPA;
     if (Math.abs(delta) > 0.002) {
-      this._displayPA += delta * PA_LERP;
+      this._displayPA = lerpStep(this._displayPA, this._targetPA, PA_LERP, frames);
       this.requestUpdate();
     } else if (this._displayPA !== this._targetPA) {
       this._displayPA = this._targetPA;

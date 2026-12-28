@@ -69,7 +69,7 @@ import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { shouldAnimate, isReducedMotion, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
 import { DragThrottle } from "./shared/drag-throttle";
-import { buildWavePath, lerpStep } from "./shared/wave";
+import { FrameClock, buildWavePath, lerpStep } from "./shared/wave";
 import { localize, type TranslationKey } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { HUMIDIFIER_ACTION_KEYS, readHumidifier, setHumidityTarget, type HumidifierReading } from "./shared/humidifier";
@@ -127,6 +127,7 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3HumidifierCardConfig;
+  private readonly _frameClock = new FrameClock();
 
   // Not @state, for the reason the light card documents: both advance every
   // animation frame and feed one SVG path. As reactive fields they would
@@ -265,11 +266,13 @@ export class M3HumidifierCard extends TemplatedCard(LitElement) implements Lovel
     const tick = (): void => {
       this._rafId = undefined;
       if (!this._isIntersecting) return;
-      if (this._phaseAnimating) this._phase -= 0.08;
+      const frames = this._frameClock.frames();
+      if (this._phaseAnimating) this._phase -= 0.08 * frames;
       this._displayAmplitude = lerpStep(
         this._displayAmplitude,
         this._targetAmplitude,
         HUMIDIFIER_WAVE_AMPLITUDE_LERP,
+        frames,
       );
       this._repaintWave();
       const settled = Math.abs(this._displayAmplitude - this._targetAmplitude) < 0.01;

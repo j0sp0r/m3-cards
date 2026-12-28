@@ -103,7 +103,7 @@ import { resolveThemeColor, buildCssVars, resolveCommonColors, tintOn, foregroun
 import { glassCardStyles, glassCardClass, renderMissingEntity } from "./shared/glass-card";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
-import { buildWavePath } from "./shared/wave";
+import { FrameClock, buildWavePath, lerpStep } from "./shared/wave";
 import { SWIPE_PLUGIN_SKIP, stopSwipe } from "./shared/swipe";
 import {
   expressiveSliderClass,
@@ -467,6 +467,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   @state() private _config?: M3MediaCardConfig;
+  private readonly _frameClock = new FrameClock();
   @state() private _displayPosition = 0;
   @state() private _artworkColor?: string;
   @state() private _dragging = false;
@@ -510,6 +511,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   private _progressAmplitude = 0;
   private _progressRafId?: number;
   private _visible = true;
+  private readonly _volumeClock = new FrameClock();
   /** Whether the volume wave should flow once the card is on screen. */
   private _waveWanted = false;
   private _visibilityObserver?: IntersectionObserver;
@@ -561,7 +563,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       if (this._waveRafId !== undefined) return;
       const step = () => {
         this._waveRafId = requestAnimationFrame(step);
-        this._wavePhase -= 0.08;
+        this._wavePhase -= 0.08 * this._volumeClock.frames();
         const path = this.renderRoot?.querySelector(".volume-active");
         const width = this._volumeActiveWidth();
         if (path && width > 1) {
@@ -1141,8 +1143,9 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       // Amplitude eases toward its target, so pausing settles the wave flat
       // instead of snapping it.
       const target = playing && !this._reducedMotion ? MEDIA_PROGRESS_AMPLITUDE : 0;
-      this._progressAmplitude += (target - this._progressAmplitude) * MEDIA_PROGRESS_AMPLITUDE_LERP;
-      if (playing) this._progressPhase -= MEDIA_PROGRESS_PHASE_SPEED;
+      const frames = this._frameClock.frames();
+      this._progressAmplitude = lerpStep(this._progressAmplitude, target, MEDIA_PROGRESS_AMPLITUDE_LERP, frames);
+      if (playing) this._progressPhase -= MEDIA_PROGRESS_PHASE_SPEED * frames;
       void ts;
       this._computeDisplayPosition();
       this._repaintProgress();
