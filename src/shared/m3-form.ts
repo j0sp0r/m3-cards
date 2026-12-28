@@ -26,8 +26,8 @@ interface SelectorOptions {
   unit_of_measurement?: string;
   /** A factor shown as a percentage: 1.15 reads "115 %". */
   percent?: boolean;
-  /** Where a slider stands while nothing is set and the field has no default. */
-  unset?: number;
+  /** Where a slider or a choice stands while nothing is set and the field has no default. */
+  unset?: number | string;
   multiple?: boolean;
   reorder?: boolean;
   /** The order they were picked in counts, so the chips show it. */
@@ -298,7 +298,7 @@ export class M3Form extends LitElement {
     }
     if (type === "select" && !options.multiple && !options.custom_value && (options.options?.length ?? 9) <= 5) {
       const choices = options.options!.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
-      return html`${this._head(field)}${this._choice(field, choices, value)}`;
+      return html`${this._head(field)}${this._choice(field, choices, value ?? options.unset)}`;
     }
     if (type === "select" && options.multiple && !options.custom_value && !options.reorder && (options.options?.length ?? 99) <= 12) {
       return html`${this._head(field)}${this._several(field, options, Array.isArray(value) ? value : [])}`;

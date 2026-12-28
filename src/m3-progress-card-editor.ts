@@ -26,7 +26,7 @@ import {
   cornerPresetPatch,
   renderRadiusCornerFields,
   type AppearanceState,
-  renderFontScaleField, renderHapticsField, renderIconShapeField,
+  renderTextFields, renderHapticsField, renderIconShapeField,
 } from "./shared/appearance-editor";
 import {
   notifyServiceSchema,
@@ -594,7 +594,7 @@ export class M3ProgressCardEditor
               @value-changed=${this._valueChanged}
             ></m3-form>
             <div class="hint">${this._t("editor_progress_hide_when_ready_helper")}</div>
-            ${renderFontScaleField({
+            ${renderTextFields({
               hass: this.hass,
               language: this._language,
               config: this._config,

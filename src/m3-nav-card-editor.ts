@@ -18,7 +18,7 @@ import {
   NAV_SIZE_MIN,
 } from "./const";
 import { dashboardViews, viewPath, type LovelaceViewLike } from "./shared/dashboard-views";
-import { renderAnimationPanel, renderDetailModeField, renderFontScaleField } from "./shared/appearance-editor";
+import { renderAnimationPanel, renderDetailModeField, renderTextFields } from "./shared/appearance-editor";
 import { localize, type TranslationKey } from "./localize";
 import { SLIDE_IN_MS } from "./shared/nav-swipe";
 import {
@@ -1771,7 +1771,7 @@ export class M3NavCardEditor extends LitElement implements LovelaceCardEditor {
               .computeLabel=${this._computeLabel}
               @value-changed=${this._rootChanged}
             ></m3-form>
-            ${renderFontScaleField({
+            ${renderTextFields({
               hass: this.hass,
               language: this._language,
               config: cfg,

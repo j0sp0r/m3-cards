@@ -23,7 +23,7 @@ import {
   radiusPresetPatch,
   cornerPresetPatch,
   renderRadiusCornerFields,
-  renderDetailModeField, renderFontScaleField,
+  renderDetailModeField, renderTextFields,
   type AppearanceState,
   renderHapticsField, renderIconShapeField,
 } from "./shared/appearance-editor";
@@ -329,7 +329,7 @@ export class M3ClimateCardMiniEditor
               config: this._config,
               onValueChanged: this._valueChanged.bind(this),
             })}
-            ${renderFontScaleField({
+            ${renderTextFields({
               hass: this.hass,
               language: this._language,
               config: this._config,

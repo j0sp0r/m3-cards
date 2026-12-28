@@ -6,6 +6,7 @@ import { RADIUS_PRESETS } from "../const";
 import { localize, type TranslationKey } from "../localize";
 import { isIconShape } from "./icon-shape";
 import type { FormField } from "./form-logic";
+import { LONG_NAMES, OWN_LONG_NAMES_CARDS, inheritedLongNames, isLongNames } from "./long-names";
 import { FONT_SCALE_MAX, FONT_SCALE_MIN, FONT_SCALE_STEP, OWN_FONT_SCALE_CARDS, fontScale, fontScaleOf } from "./font-scale";
 
 // The "Erscheinungsbild" (glass background + radius + per-corner radius)
@@ -22,6 +23,7 @@ export interface AppearanceConfigBase {
   haptics?: boolean;
   icon_shape?: string;
   font_scale?: number;
+  long_names?: string;
   radius?: number;
   corners?: CornerRadiusConfig;
 }
@@ -406,17 +408,38 @@ export function fontScaleField(language: string): FormField {
   };
 }
 
-/** "Text size" (shared/font-scale.ts). The calendar card has its own, for its events. */
-export function renderFontScaleField(params: DetailModeFieldParams): TemplateResult | typeof nothing {
+/** Text size and long names; the calendar card sizes its events itself, the nav card slides its title itself. */
+export function renderTextFields(params: DetailModeFieldParams): TemplateResult | typeof nothing {
   const { hass, language, config, onValueChanged } = params;
   const tag = (config.type ?? "").replace(/^custom:/, "");
-  if (!tag.startsWith("m3-") || OWN_FONT_SCALE_CARDS.has(tag)) return nothing;
+  if (!tag.startsWith("m3-")) return nothing;
+  const schema = [
+    ...(OWN_FONT_SCALE_CARDS.has(tag) ? [] : [fontScaleField(language)]),
+    ...(OWN_LONG_NAMES_CARDS.has(tag) ? [] : [longNamesField(language)]),
+  ];
   return html`<m3-form
     .hass=${hass}
-    .data=${{ font_scale: fontScale(config.font_scale) }}
-    .schema=${[fontScaleField(language)]}
+    .data=${{ font_scale: fontScale(config.font_scale), long_names: isLongNames(config.long_names) ? config.long_names : undefined }}
+    .schema=${schema}
     @value-changed=${onValueChanged}
   ></m3-form>`;
+}
+
+/** The field for `long_names` (shared/long-names.ts). */
+export function longNamesField(language: string): FormField {
+  return {
+    name: "long_names",
+    selector: {
+      select: {
+        mode: "dropdown",
+        unset: inheritedLongNames(document.documentElement) ?? "cut",
+        options: LONG_NAMES.map((value) => ({ value, label: localize(`editor_long_names_${value}`, language) })),
+      },
+    },
+    default: undefined,
+    label: localize("editor_long_names", language),
+    helper: localize("editor_long_names_helper", language),
+  };
 }
 
 function withOwnLabels(
@@ -503,7 +526,7 @@ export function renderAppearanceSection(params: RadiusCornerFieldsParams): Templ
           .computeLabel=${label}
           @value-changed=${params.onValueChanged}
         ></m3-form>
-        ${renderFontScaleField(params)}
+        ${renderTextFields(params)}
         ${renderIconShapeField(params)}
         ${renderRadiusCornerFields(params)}
         ${renderStateFoldFields(params)}

@@ -368,6 +368,29 @@ and no text gets smaller than 11 px. Longer names are cut off sooner the larger
 the text is. On the calendar card `font_scale` sizes the events alone, from
 `0.75` to `2`.
 
+## Long names
+
+A name too long for its place ends in "…". With `long_names` it slides through
+instead, as the title in the nav card's music bar does:
+
+```yaml
+type: custom:m3-room-card
+area: living_room
+long_names: once
+```
+
+| Value | |
+| --- | --- |
+| `cut` | Ends in "…" (default) |
+| `once` | Slides through once when the card comes on screen |
+| `slide` | Keeps sliding, with pauses |
+
+In the editor it is **Long names** under **Appearance**. For the whole
+dashboard, set `m3-long-names: once` in your theme; a card's own setting wins,
+and cards inside a group or room follow the outer one. Names and the lines under
+them slide, readings never do. With `animation: off`, or when the device asks
+for reduced motion, names are cut off as before.
+
 ## Slow wall tablets
 
 The blur behind the glass cards is the most work a weak graphics chip has with

@@ -11,6 +11,7 @@ import { releaseCardPicker, syncCardPicker } from "./picker-tile";
 import { askLine, renderPlaceholder, type AskFor } from "./card-placeholder";
 import { syncSurface } from "./color-config";
 import { syncIconShape, themeIconShape, type IconShape } from "./icon-shape";
+import { LONG_NAMES_VAR, LongNameSlider, OWN_LONG_NAMES_CARDS, inheritedLongNames, isLongNames, type LongNames } from "./long-names";
 import { heldFontScale, syncFontScale } from "./font-scale";
 
 // Jinja2 in a card's own config, for every card at once.
@@ -86,6 +87,8 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
     private _themeShape?: IconShape;
     private _asking?: AskFor;
     private _heldScale?: number;
+    private _themeNames?: LongNames;
+    private _names?: LongNameSlider;
     private _shapeThemes?: unknown;
     // Translations from a user's own resource module may arrive after this card
     // has rendered in English (localize.ts). Nothing about the card changed, so
@@ -109,7 +112,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       // card when you navigate back, and a reconnect changes no property — so
       // without this nothing would ask for the update that reopens the
       // subscriptions closed on the way out.
-      if (this._templates.active) this.requestUpdate();
+      if (this._templates.active || this._names) this.requestUpdate();
       window.addEventListener(TRANSLATIONS_LOADED_EVENT, this._onTranslations);
       // A theme with `--m3-motion: standard` gets the standard springs here.
       applyMotionScheme(this);
@@ -130,6 +133,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       window.removeEventListener(TRANSLATIONS_LOADED_EVENT, this._onTranslations);
       this._detachHaptics?.();
       this._detachHaptics = undefined;
+      this._names?.stop();
       closeSheetOf(this);
       releaseCardPicker(this);
       super.disconnectedCallback();
@@ -169,6 +173,8 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
         this._shapeThemes = themes;
         this._themeShape = themeIconShape(this);
         this._heldScale = heldFontScale(this);
+        this.style.removeProperty(LONG_NAMES_VAR);
+        this._themeNames = inheritedLongNames(this);
         syncSurface(this);
       }
       syncIconShape(this, (_config as { icon_shape?: unknown } | undefined)?.icon_shape, this._themeShape);
@@ -188,6 +194,20 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       }
       this._asking = undefined;
       super.update(changed);
+      this._syncLongNames((_config as { long_names?: unknown } | undefined)?.long_names, shouldAnimate(mode));
+    }
+
+    /** `long_names`, or the theme's (shared/long-names.ts); the cards inside this one inherit it. */
+    private _syncLongNames(configured: unknown, animate: boolean): void {
+      const own = isLongNames(configured) ? configured : undefined;
+      if (this.style.getPropertyValue(LONG_NAMES_VAR) !== (own ?? "")) {
+        if (own) this.style.setProperty(LONG_NAMES_VAR, own);
+        else this.style.removeProperty(LONG_NAMES_VAR);
+      }
+      const names = animate && !OWN_LONG_NAMES_CARDS.has(this.localName) ? (own ?? this._themeNames ?? "cut") : "cut";
+      if (names === "cut" && !this._names) return;
+      this._names ??= new LongNameSlider(this);
+      this._names.sync(names);
     }
 
     protected willUpdate(changed: PropertyValues): void {

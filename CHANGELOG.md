@@ -12,6 +12,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   (`font_scale`, 85 to 130 %), and `m3-font-scale` in a theme sets it for the
   whole dashboard. Icons keep their size, large figures grow half as much, and
   nothing gets smaller than 11 px.
+- **Long names can slide through**, as the title in the nav card's music bar
+  does: once when the card comes on screen, or again and again with pauses
+  (`long_names: once` or `slide`, "Long names" in the editor, `m3-long-names` in
+  a theme). Cut off with "…" stays the default.
 - **Heading card: several buttons with a value** (#234). `actions` lists buttons
   that show an entity's state or how many of some entities are on, each with its
   own icon, color and tap. At 0 a button is hidden, unless `show_zero` keeps it.

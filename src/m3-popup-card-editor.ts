@@ -3,7 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant, LovelaceCardConfig, LovelaceCardEditor, M3PopupCardConfig } from "./types";
 import { localize, type TranslationKey } from "./localize";
 import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
-import { renderFontScaleField } from "./shared/appearance-editor";
+import { renderTextFields } from "./shared/appearance-editor";
 import { renderGroupCardsListEditor, groupCardsListStyles } from "./shared/group-cards-editor";
 
 @customElement("m3-popup-card-editor")
@@ -158,7 +158,7 @@ export class M3PopupCardEditor extends LitElement implements LovelaceCardEditor<
               .computeHelper=${this._computeHelper}
               @value-changed=${this._valueChanged}
             ></m3-form>
-            ${renderFontScaleField({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
+            ${renderTextFields({ hass: this.hass, language: this._language, config: this._config, onValueChanged: this._valueChanged.bind(this) })}
             ${colorRow(this._t("editor_progress_card_background"), this._config.card_background, (v) =>
               this._colorChanged("card_background", v), { key: "card_background" },
             )}

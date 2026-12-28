@@ -1,5 +1,5 @@
 import { LitElement, html, nothing } from "lit";
-import { renderAnimationPanel, renderDetailModeField, renderFontScaleField, renderHapticsField, renderIconShapeField } from "./shared/appearance-editor";
+import { renderAnimationPanel, renderDetailModeField, renderTextFields, renderHapticsField, renderIconShapeField } from "./shared/appearance-editor";
 import { customElement, property, state } from "lit/decorators.js";
 import type {
   HomeAssistant,
@@ -358,7 +358,7 @@ export class M3HeadingCardEditor extends LitElement implements LovelaceCardEdito
               @value-changed=${this._valueChanged}
             ></m3-form>
             ${colorRow(this._t("editor_color"), cfg.color, (v) => this._colorChanged(v), { key: "color" })}
-            ${renderFontScaleField({
+            ${renderTextFields({
               hass: this.hass,
               language: this._language,
               config: this._config,

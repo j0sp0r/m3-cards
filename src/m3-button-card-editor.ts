@@ -2,7 +2,7 @@ import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { DEFAULT_BUTTON_RADIUS, EDITABLE_STATE_COLOR_KEYS, RADIUS_PRESETS, SLIDER_DOMAINS } from "./const";
 import { localize, type TranslationKey } from "./localize";
-import { fontScaleField, sheetMayShowLight } from "./shared/appearance-editor";
+import { fontScaleField, longNamesField, sheetMayShowLight } from "./shared/appearance-editor";
 import { resolveThemeColor } from "./shared/color-config";
 import { fireEvent } from "./shared/editor-helpers";
 import { defaultEntityAction, isSelectDomain } from "./shared/entity-actions";
@@ -152,6 +152,7 @@ export class M3ButtonCardEditor extends LitElement implements LovelaceCardEditor
         .join(" · "),
       fields: [
         fontScaleField(this._language),
+        longNamesField(this._language),
         { name: "radius", selector: { radius: {} }, default: DEFAULT_BUTTON_RADIUS, look: "radius", label: this._t("editor_radius_preset") },
         { name: "corners", selector: { corners: {} }, default: DEFAULT_BUTTON_RADIUS, look: "corners", label: this._t("editor_use_corners"), child: true },
         this._bool("shape_by_state", false, "editor_shape_by_state", { helper: this._t("editor_shape_by_state_helper") }),
