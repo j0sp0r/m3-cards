@@ -796,6 +796,9 @@ Genau das ist der Fall, für den die Karte offen gebaut ist.
 - [ ] Modus-Pillen: Tap schaltet `input_select.m3_modus` wirklich um, die
       aktive Pille morpht auf Radius 15 und volle Modusfarbe
 - [ ] „Aus"-Pille schaltet das Gerät aus, ohne einen Modus zu setzen
+- [ ] `mode_style: dropdown` (oder mehr als fünf Modi): Tap öffnet das Menü der
+      Suite statt der Browser-Liste, der aktive Modus ist markiert, ein Tap auf
+      einen anderen schaltet um
 - [ ] Lüfterstufen: Balken-Icon füllt sich mit der Stufe, Tap schaltet
       `input_select.m3_luefter`
 - [ ] Chips: Ionisator schaltet und morpht, Tank wird ab 70 % orange und ab

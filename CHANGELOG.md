@@ -42,6 +42,13 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Humidifier card:** the mode dropdown opened the browser's own list, which ignored
+  the theme. It now opens the same menu as the appliance card, with the mode icons
+  (#240, thanks @vishalhabib99 for #241). So does the choice of calendar for a new
+  event on the calendar card.
+- **Timer card:** `hide_when_empty` leaves no gap in the dashboard anymore (#242).
+  Nor does `hide_when_ready` on the progress card, which now also stays while the
+  dashboard is edited.
 - **Active card: a lamp's tile dims.** It showed the brightness as a bar but could not
   be dragged, and a dashboard with swipe navigation changed the page instead. A
   sideways drag now sets it (`brightness_slider: false` turns that off).
