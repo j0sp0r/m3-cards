@@ -210,7 +210,7 @@ export class M3Frame extends LitElement implements FormFrame {
       ${this._missing
         ? html`<div class="missing">
             <ha-icon icon="mdi:link-variant-off"></ha-icon>
-            <span><b>${this._t("editor_missing_entries")}</b>${this._missing}</span>
+            <span><b>${this._t("editor_missing_entries")}</b>${this._missing}<small>${this._t("editor_missing_hint")}</small></span>
             <button type="button" @click=${this._dropMissing}>${this._t("editor_missing_remove")}</button>
           </div>`
         : nothing}
@@ -250,6 +250,12 @@ export class M3Frame extends LitElement implements FormFrame {
       .missing b {
         display: block;
         font-weight: 600;
+      }
+      .missing small {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--secondary-text-color);
       }
       .missing button {
         margin-left: auto;

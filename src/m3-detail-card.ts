@@ -1918,7 +1918,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
       {
         title: this._fill("detail_gone_ask", { name }),
         message: this._fill("detail_gone_consequence", { n: String(gone.ids.length) }),
-        confirmLabel: this._t("detail_gone_delete"),
+        confirmLabel: this._t("alarm_delete"),
         cancelLabel: this._t("action_confirm_cancel"),
         icon: "mdi:delete-outline",
       },
