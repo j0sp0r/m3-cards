@@ -51,11 +51,15 @@ export function moveBlocks(host: Host, before: BlockShots): void {
         { opacity: 0.35, offset: 0.12 },
         { height: `${to}px`, minHeight: 0, marginTop: 0, opacity: 1, overflow: "clip" },
       ]);
-    } else if (Math.abs(was - to) > 1 && !el.querySelector("[data-k]"))
+    } else if (Math.abs(was - to) > 1 && !el.querySelector("[data-k]")) {
+      // The spring may overshoot upwards; below the smaller height it would cut
+      // into what stays, such as the head of a row that closes.
+      const minHeight = `${Math.min(was, to)}px`;
       play(el, [
-        { height: `${was}px`, minHeight: 0, overflow: "clip" },
-        { height: `${to}px`, minHeight: 0, overflow: "clip" },
+        { height: `${was}px`, minHeight, overflow: "clip" },
+        { height: `${to}px`, minHeight, overflow: "clip" },
       ]);
+    }
   }
   for (const [key, { clone, parent, after, height }] of before) {
     if (keys.has(key) || !parent.isConnected) continue;

@@ -106,6 +106,7 @@ from the card — useful for sensors permanently reporting 1 %.
 | `exclude_area` | list\<string\> | – | Areas left out of discovery |
 | `include_floor` / `exclude_floor` | list\<string\> | – | Floor filter for discovery: only these floors, or none of them |
 | `exclude_label` | list\<string\> | – | Leaves out what carries one of these labels, on the entity or its device; wins over `include_label`. Discovery only |
+| `exclude_integration` | list\<string\> | – | Leaves out the devices of these integrations, such as `remote_homeassistant` for those of a second Home Assistant. Discovery only |
 | `exclude_entities` | list\<string\> | – | Entities excluded from auto-discovery |
 | `name_strip` | list\<string\> | see above | Name suffixes to remove |
 | `thresholds` | object (`critical`/`low`/`medium`) | `10`/`20`/`50` | Percentage thresholds for coloring |

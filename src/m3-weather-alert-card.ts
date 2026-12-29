@@ -23,7 +23,7 @@ import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { inCardDialog } from "./shared/picker-tile";
 import { buildCssVars, foregroundColor, foregroundOn, resolveCommonColors, tintOn } from "./shared/color-config";
 import { CompactCard, compactCardStyles, renderCompactCard, type CardSize } from "./shared/compact-card";
-import { foldArrowStyles } from "./shared/fold-arrow";
+import { foldArrowStyles, holdBlocks } from "./shared/fold-arrow";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { loadEditor } from "./shared/load-editor";
 import { spring, springTransition } from "./shared/motion";
@@ -219,6 +219,7 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
     requestAnimationFrame(() => {
       const height = this.offsetHeight;
       if (!height || typeof this.animate !== "function") return;
+      holdBlocks(this.renderRoot.querySelector(".card-inner"), spring("default-spatial", this));
       this.animate([{ height: "0px", overflow: "clip" }, { height: `${height}px`, overflow: "clip" }], spring("default-spatial", this));
       this.animate([{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "none" }], spring("default-effects", this));
     });
@@ -235,6 +236,7 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
     };
     const height = this.offsetHeight;
     if (!height || typeof this.animate !== "function") return done();
+    holdBlocks(this.renderRoot.querySelector(".card-inner"), FLOW);
     const animation = (this._leaving = this.animate(
       [
         { height: `${height}px`, opacity: 1, transform: "none", overflow: "clip" },

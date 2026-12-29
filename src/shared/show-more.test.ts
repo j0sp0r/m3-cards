@@ -43,6 +43,22 @@ describe("ShowMoreMotion", () => {
     expect(frames[1].height).toBe("180px");
   });
 
+  it("holds the blocks at their own height meanwhile, so no button is squeezed", () => {
+    const { motion, inner, host, toggle } = setup();
+    motion.hostUpdate();
+    motion.hostUpdated();
+    host.hasUpdated = true;
+    toggle();
+    motion.hostUpdate();
+    inner.offsetHeight = 180;
+    motion.hostUpdated();
+    const block = inner.children[0] as ReturnType<typeof fakeEl>;
+    const [frames, timing] = block.animate.mock.calls[0] as [Array<{ flexShrink: number }>, KeyframeAnimationOptions];
+    expect(frames.every((f) => f.flexShrink === 0)).toBe(true);
+    expect(timing.duration).toBe((inner.animate.mock.calls[0][1] as KeyframeAnimationOptions).duration);
+    expect(timing.fill).toBeUndefined();
+  });
+
   it("leaves an unchanged value alone", () => {
     const { motion, inner, host } = setup();
     motion.hostUpdate();

@@ -193,6 +193,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       areaFloor: [this._config.exclude_area, this._config.include_floor, this._config.exclude_floor],
       labels: this._config.include_label ?? [],
       xlabels: this._config.exclude_label ?? [],
+      xint: this._config.exclude_integration ?? [],
       excl: this._config.exclude_entities ?? [],
     });
     if (key === this._lastDiscoverKey) return;
@@ -209,6 +210,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         includeLabels: this._config?.include_label,
         excludeLabels: this._config?.exclude_label,
         excludeEntities: this._config?.exclude_entities,
+        excludeIntegrations: this._config?.exclude_integration,
       });
       // eslint-disable-next-line no-console
       console.info(

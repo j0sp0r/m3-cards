@@ -146,6 +146,22 @@ export function foldEaseMs(host?: Element | null): number {
 }
 
 /**
+ * Keeps a card's blocks at their own height while the card's height moves.
+ *
+ * `.card-inner` is a flex column. Held shorter than its content, it squeezes
+ * whatever has a height it may give up — a "show more" button went from 44px
+ * to the height of its text and back on every unfold. For as long as the
+ * movement runs nothing shrinks; the box clips instead.
+ */
+export function holdBlocks(box: Element | null | undefined, timing: KeyframeAnimationOptions): void {
+  for (const block of Array.from(box?.children ?? [])) {
+    if (typeof block.animate !== "function") continue;
+    // `fill` is left out: a block must be free again once the card stands still.
+    block.animate([{ flexShrink: 0 }, { flexShrink: 0 }], { duration: timing.duration });
+  }
+}
+
+/**
  * Eases a card from the height it had before a fold to the one it has after.
  *
  * The cards fold by leaving blocks out of the render, so the change itself is
@@ -168,13 +184,15 @@ export function easeFoldHeight(inner: HTMLElement | null, before: number, allowe
   // Growing may overshoot a little — that is the spring. Shrinking may not:
   // below its end height a clipped box cuts into what stays (a heading, a
   // card's own header), so it closes on the effects spring, which never does.
+  const timing = spring(after > before ? "default-spatial" : "slow-effects", inner);
+  holdBlocks(inner, timing);
   inner.animate(
     [
       // alignContent: a grid held taller than its rows would stretch them.
       { height: `${before}px`, overflow: "hidden", alignContent: "start" },
       { height: `${after}px`, overflow: "hidden", alignContent: "start" },
     ],
-    { ...spring(after > before ? "default-spatial" : "slow-effects", inner), id: FOLD_ANIMATION_ID },
+    { ...timing, id: FOLD_ANIMATION_ID },
   );
   return after - before;
 }

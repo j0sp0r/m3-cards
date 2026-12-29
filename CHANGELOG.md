@@ -16,6 +16,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   does: once when the card comes on screen, or again and again with pauses
   (`long_names: once` or `slide`, "Long names" in the editor, `m3-long-names` in
   a theme). Cut off with "…" stays the default.
+- **Battery card: leave out integrations.** `exclude_integration` keeps the devices of
+  whole integrations off the card, such as those of a second Home Assistant.
 - **Irrigation card: a factor for each zone** (#238). `factor_entity` names a sensor
   or number the plan multiplies the time by, for example by soil moisture; `0`
   leaves the zone out. The docs now say that zones run one after the other, with an
@@ -42,6 +44,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **"Show more" buttons no longer shrink for a moment** while a list opens, on every
+  card that opens or folds; the share bar of the top consumers card no longer
+  vanishes for that moment either.
 - **Humidifier card:** the mode dropdown opened the browser's own list, which ignored
   the theme. It now opens the same menu as the appliance card, with the mode icons
   (#240, thanks @vishalhabib99 for #241). So does the choice of calendar for a new

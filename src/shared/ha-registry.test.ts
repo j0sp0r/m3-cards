@@ -517,3 +517,15 @@ describe("areaOrder (#141, #143)", () => {
     expect([...ids].sort(areaOrder(hass))).toEqual(["kueche", "wohnzimmer", "bad", "schuppen", "flur", undefined]);
   });
 });
+
+describe("excludeIntegrations", () => {
+  it("leaves out what an integration brought, and keeps what has no registry entry", async () => {
+    const battery = (id: string) => ({ entity_id: id, state: "50", attributes: { device_class: "battery" } });
+    const hass = {
+      states: { "sensor.a": battery("sensor.a"), "sensor.b": battery("sensor.b"), "sensor.c": battery("sensor.c") },
+      entities: { "sensor.a": { platform: "mqtt" }, "sensor.b": { platform: "remote_homeassistant" } },
+    } as never;
+    expect(await discoverBatteryEntities(hass, { excludeIntegrations: ["remote_homeassistant"] })).toEqual(["sensor.a", "sensor.c"]);
+    expect(await discoverBatteryEntities(hass, {})).toEqual(["sensor.a", "sensor.b", "sensor.c"]);
+  });
+});

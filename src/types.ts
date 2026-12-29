@@ -1034,6 +1034,8 @@ export interface M3BatteryCardConfig extends NotifyConfigBase, DetailModeConfig,
   include_label?: string[];
   /** Leaves out what carries one of these labels, on the entity or its device (#118). */
   exclude_label?: string[];
+  /** Nothing from these integrations, by domain, such as `remote_homeassistant`. */
+  exclude_integration?: string[];
   exclude_entities?: string[];
   name_strip?: string[];
   thresholds?: BatteryThresholds;

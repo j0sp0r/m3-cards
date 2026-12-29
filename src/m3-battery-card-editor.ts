@@ -11,6 +11,7 @@ import {
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
 import { discoverBatteryEntities, areaFloorOpts } from "./shared/ha-registry";
+import { integrationTitle } from "./shared/availability";
 import {
   fireEvent,
   colorRow,
@@ -68,6 +69,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     if (!this.hass || !this._config || !(this._config.auto_discover ?? true)) return;
     const ids = await discoverBatteryEntities(this.hass, {
       excludeEntities: this._config.exclude_entities,
+      excludeIntegrations: this._config.exclude_integration,
       ...areaFloorOpts(this._config),
       includeLabels: this._config.include_label,
       excludeLabels: this._config.exclude_label,
@@ -79,6 +81,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     if (!this._config || !this.hass) return;
     const ids = await discoverBatteryEntities(this.hass, {
       excludeEntities: this._config.exclude_entities,
+      excludeIntegrations: this._config.exclude_integration,
       ...areaFloorOpts(this._config),
       includeLabels: this._config.include_label,
       excludeLabels: this._config.exclude_label,
@@ -100,6 +103,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     const ids = (cfg.auto_discover ?? true)
       ? await discoverBatteryEntities(this.hass, {
           excludeEntities: cfg.exclude_entities,
+          excludeIntegrations: cfg.exclude_integration,
           ...areaFloorOpts(cfg),
           includeLabels: cfg.include_label,
           excludeLabels: cfg.exclude_label,
@@ -254,6 +258,18 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     return localize(key, this._language);
   }
 
+  /** The integrations that have batteries here, and any the config names. */
+  private _integrations(): { value: string; label: string }[] {
+    const set = new Set(this._config?.exclude_integration ?? []);
+    const registry = (this.hass?.entities ?? {}) as Record<string, { platform?: string }>;
+    for (const s of Object.values(this.hass?.states ?? {})) {
+      const platform = registry[s.entity_id]?.platform;
+      if (s.attributes?.device_class === "battery" && platform) set.add(platform);
+    }
+    const label = (p: string): string => integrationTitle(p, (this.hass as { localize?: (key: string) => string } | undefined)?.localize);
+    return [...set].map((value) => ({ value, label: label(value) })).sort((a, b) => a.label.localeCompare(b.label));
+  }
+
   private _entitiesSchema(): SchemaEntry[] {
     const schema: SchemaEntry[] = [
       { name: "auto_discover", selector: { boolean: {} } },
@@ -266,6 +282,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
         { name: "exclude_floor", selector: { floor: { multiple: true } } },
         { name: "include_label", selector: { label: { multiple: true } } },
         { name: "exclude_label", selector: { label: { multiple: true } } },
+        { name: "exclude_integration", selector: { select: { mode: "dropdown", multiple: true, options: this._integrations() } } },
         {
           name: "exclude_entities",
           selector: { entity: { domain: ["sensor", "binary_sensor"], device_class: "battery", multiple: true } },
@@ -385,6 +402,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       exclude_floor: "editor_exclude_floor",
       include_label: "editor_include_labels",
       exclude_label: "editor_exclude_label",
+      exclude_integration: "editor_avail_exclude_integrations",
       exclude_entities: "editor_exclude_entities",
       entity: "editor_entity",
       name: "editor_name",
@@ -548,6 +566,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       exclude_floor: this._config.exclude_floor ?? [],
       include_label: this._config.include_label ?? [],
       exclude_label: this._config.exclude_label ?? [],
+      exclude_integration: this._config.exclude_integration ?? [],
       exclude_entities: this._config.exclude_entities ?? [],
     };
     const thresholdsData = {

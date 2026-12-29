@@ -109,6 +109,8 @@ export interface DiscoverPowerOptions extends AreaFloorFilter {
   /** Nothing that carries one of these labels, on the entity or its device (#118). */
   excludeLabels?: string[];
   excludeEntities?: string[];
+  /** Nothing from these integrations, by domain, such as `remote_homeassistant`. */
+  excludeIntegrations?: string[];
 }
 
 // Looks up the integration (domain) that owns an entity, e.g. "utility_meter"
@@ -162,7 +164,9 @@ async function discoverByDeviceClass(
  */
 async function narrowDiscovered(hass: HomeAssistant, candidates: string[], opts: DiscoverPowerOptions): Promise<string[]> {
   const labelled = labelFilter(hass, opts.includeLabels, opts.excludeLabels);
-  const byLabel = candidates.filter(labelled);
+  const platforms = new Set(opts.excludeIntegrations ?? []);
+  const entities = hass.entities as Record<string, { platform?: string }> | undefined;
+  const byLabel = candidates.filter((id) => labelled(id) && !platforms.has(entities?.[id]?.platform ?? ""));
   if (!hasAreaFloorFilter(opts)) return byLabel;
 
   const { entryByEntityId, deviceById } = await getRegistries(hass);

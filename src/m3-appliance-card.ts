@@ -135,7 +135,7 @@ import { formatNumber, formatClock } from "./shared/formatting";
 import { glassCardClass, glassCardStyles, renderMissingEntity } from "./shared/glass-card";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { homePath, foldHides, foldOnIdle, readCollapsed, writeCollapsed, type CollapseTarget } from "./shared/collapse-state";
-import { foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
+import { foldArrowStyles, holdBlocks, pillChevronStyles, renderFoldArrow, renderPillChevron } from "./shared/fold-arrow";
 import { foldLine, foldMark, foldReading, midSentence } from "./shared/folded-row";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { hassChangeMatters } from "./shared/should-update";
@@ -438,6 +438,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     const inner = this.renderRoot.querySelector(".card-inner") as HTMLElement | null;
     const after = inner?.offsetHeight ?? 0;
     if (!inner || !after || Math.abs(after - this._heightBefore) < 2) return;
+    holdBlocks(inner, { duration: APPLIANCE_RESIZE_MS });
     inner.animate([{ height: `${this._heightBefore}px` }, { height: `${after}px` }], {
       duration: APPLIANCE_RESIZE_MS,
       easing: STANDARD_EASING,

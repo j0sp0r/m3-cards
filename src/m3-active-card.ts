@@ -32,6 +32,7 @@ import { DragThrottle } from "./shared/drag-throttle";
 import { capturePointer, INTENT_SLOP_PX, SLIDER_TOUCH_ACTION } from "./shared/slider-intent";
 import { stopSwipe, SWIPE_PLUGIN_SKIP } from "./shared/swipe";
 import { ShowMoreMotion } from "./shared/show-more";
+import { holdBlocks } from "./shared/fold-arrow";
 import { shouldAnimate } from "./shared/animation";
 import { spring } from "./shared/motion";
 import { FLOW, leaveTile, TileFlow } from "./shared/tile-flow";
@@ -368,6 +369,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     };
     const height = this.offsetHeight;
     if (!height || typeof this.animate !== "function") return done();
+    holdBlocks(this.renderRoot.querySelector(".card-inner"), FLOW);
     this._leaving = this.animate(
       [
         { height: `${height}px`, opacity: 1, transform: "none", overflow: "clip" },
@@ -388,6 +390,7 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
     requestAnimationFrame(() => {
       const height = this.offsetHeight;
       if (!height || typeof this.animate !== "function") return;
+      holdBlocks(this.renderRoot.querySelector(".card-inner"), spring("default-spatial", this));
       this.animate([{ height: "0px", overflow: "clip" }, { height: `${height}px`, overflow: "clip" }], spring("default-spatial", this));
       this.animate([{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "none" }], spring("default-effects", this));
     });
