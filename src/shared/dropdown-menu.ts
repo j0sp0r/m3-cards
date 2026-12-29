@@ -167,6 +167,14 @@ export class M3DropdownMenu extends LitElement {
     if (dialog?.open) dialog.close();
   }
 
+  /** Closes the menu when what it hangs on is inside `host`. */
+  public closeFor(host: HTMLElement): void {
+    if (!this.isOpen) return;
+    let node: Node | null | undefined = this._anchor;
+    while (node && node !== host) node = node.parentNode ?? (node as ShadowRoot).host;
+    if (node) this.closeMenu();
+  }
+
   public get isOpen(): boolean {
     return !!this._dialog?.open;
   }
@@ -424,4 +432,9 @@ export function openDropdownMenu(options: DropdownMenuOptions): void {
 
 export function closeDropdownMenu(): void {
   instance?.closeMenu();
+}
+
+/** For a card that leaves the page: on the body, its menu would stay over the next one. */
+export function closeDropdownOf(host: HTMLElement): void {
+  instance?.closeFor(host);
 }

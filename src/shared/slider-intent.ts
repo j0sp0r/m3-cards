@@ -59,6 +59,9 @@ export class SliderIntent {
    */
   move(e: PointerEvent): "start" | "drag" | "none" {
     if (e.pointerId !== this._id) return "none";
+    // The release was missed (the card left the page mid-drag): a mouse passing
+    // over the slider later is not a drag.
+    if (this._phase === "drag" && e.pointerType === "mouse" && e.buttons === 0) this._phase = "idle";
     if (this._phase === "drag") return "drag";
     if (this._phase !== "pending") return "none";
     const dx = Math.abs(e.clientX - this._x);

@@ -52,6 +52,15 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- Back with a menu or sheet open inside another sheet no longer leaves the page blocked
+  by something invisible, and pulling an inner sheet down moves that one, not the one
+  behind it.
+- Back closes every sheet: also the ones of `expand_mode: sheet`, the room card's
+  picker, network and updates.
+- A dropdown menu closes when its card leaves the page.
+- A popup opened by holding a tile stays open when the finger lifts outside it.
+- Cover and media sliders no longer follow the mouse after a view change during a drag.
+- A slider's last value is sent once, also in the active and lights overview cards.
 - A sheet or dialog left open, or still sliding out, while the view changes no longer
   stands in the middle of its card when the view comes back.
 - Network card: naming a device no longer draws its icon over the "Icon" label.

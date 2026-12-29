@@ -436,7 +436,7 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
 
   /** The sheet lies over every page, so it goes first. */
   private async _openLog(): Promise<void> {
-    await this.renderRoot.querySelector<M3UpdatesSheet>("m3-updates-sheet")?.dismiss(true);
+    await this.renderRoot.querySelector<M3UpdatesSheet>("m3-updates-sheet")?.dismiss(true, true);
     // On the window: the card may have gone with its view by now.
     navigateTo(window, "/config/logs");
   }

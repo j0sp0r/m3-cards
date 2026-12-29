@@ -175,10 +175,19 @@ export class SheetGesture {
     };
   }
 
+  /** Whether the finger is in a dialog opened from inside `el`: that one's gesture, not ours. */
+  private inNestedDialog(e: Event, el: HTMLElement): boolean {
+    for (const node of e.composedPath()) {
+      if (node === el) return false;
+      if ((node as Element).localName === "dialog") return true;
+    }
+    return false;
+  }
+
   private onTouchStart(e: TouchEvent, el: HTMLElement): void {
     const t = e.touches[0];
     this.touchClaim = undefined;
-    if (!t || e.touches.length > 1 || (this.opts.enabled && !this.opts.enabled())) {
+    if (!t || e.touches.length > 1 || this.inNestedDialog(e, el) || (this.opts.enabled && !this.opts.enabled())) {
       this.touchStart = undefined;
       return;
     }
@@ -203,6 +212,7 @@ export class SheetGesture {
   private onDown(e: PointerEvent, el: HTMLElement, kind: "handle" | "bar" | "content"): void {
     if (e.button !== undefined && e.button !== 0) return;
     if (this.opts.enabled && !this.opts.enabled()) return;
+    if (this.inNestedDialog(e, el)) return;
     this.startY = e.clientY;
     this.startFraction = this.opts.current();
     this.samples = [{ t: performance.now(), y: e.clientY }];

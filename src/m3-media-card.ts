@@ -853,6 +853,10 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     window.clearTimeout(this._playPendingTimer);
     this._volumeThrottle.clear();
     if (this._volumeSettleTimer !== undefined) clearTimeout(this._volumeSettleTimer);
+    this._dragging = false;
+    this._dragVolume = undefined;
+    this._seeking = false;
+    this._seekPosition = undefined;
     this._volumeResizeObserver?.disconnect();
     this._volumeResizeObserver = undefined;
     this._volumeObserved = undefined;
@@ -864,6 +868,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     this._visibilityObserver?.disconnect();
     this._visibilityObserver = undefined;
     if (this._seekThrottleTimer !== undefined) clearTimeout(this._seekThrottleTimer);
+    this._seekThrottleTimer = undefined;
     for (const t of this._pressTimers.values()) window.clearTimeout(t);
     this._pressTimers.clear();
     this._cancelHold();
@@ -1023,6 +1028,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     e.preventDefault();
     capturePointer(this._progressSliderEl, e);
     this._seeking = true;
+    this._seekSent = undefined;
     this._seekPosition = this._positionFromClientX(e.clientX);
   };
 
@@ -1035,13 +1041,23 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
   // Scrubbing sends intermediate seeks so the player follows the drag, but at
   // most one every MEDIA_SEEK_THROTTLE_MS — a raw pointermove stream would
   // flood it with a call per frame.
+  private _seekSent?: number;
+
+  private _seekTo(seconds: number): void {
+    const at = Math.round(seconds);
+    // A finger that rests before it lifts has sent its last position already.
+    if (at === this._seekSent) return;
+    this._seekSent = at;
+    this._callService("media_seek", { seek_position: at });
+  }
+
   private _throttledSeek(): void {
     const now = Date.now();
     const wait = MEDIA_SEEK_THROTTLE_MS - (now - this._lastSeekTs);
     if (wait <= 0) {
       this._lastSeekTs = now;
       if (this._seekPosition !== undefined) {
-        this._callService("media_seek", { seek_position: Math.round(this._seekPosition) });
+        this._seekTo(this._seekPosition);
       }
       return;
     }
@@ -1050,7 +1066,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
       this._seekThrottleTimer = undefined;
       if (!this._seeking || this._seekPosition === undefined) return;
       this._lastSeekTs = Date.now();
-      this._callService("media_seek", { seek_position: Math.round(this._seekPosition) });
+      this._seekTo(this._seekPosition);
     }, wait);
   }
 
@@ -1066,7 +1082,7 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (!this._seeking) return;
     this._seeking = false;
     if (this._seekPosition !== undefined) {
-      this._callService("media_seek", { seek_position: Math.round(this._seekPosition) });
+      this._seekTo(this._seekPosition);
       // Optimistically hold the scrubbed position until the player reports back.
       this._precisePosition = this._seekPosition;
       this._displayPosition = Math.floor(this._seekPosition);

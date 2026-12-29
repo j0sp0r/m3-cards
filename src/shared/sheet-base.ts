@@ -20,6 +20,8 @@ import { STANDARD_EASING, isReducedMotion } from "./animation";
 import { anchorFocus, anchorTarget } from "./focus-anchor";
 import { POPUP_CLICK_GUARD_MS } from "./popup-card";
 import { SheetGesture } from "./sheet-gesture";
+import { SheetHistory } from "./sheet-history";
+import { closeDialogsIn } from "./nested-dialogs";
 import { glassBackground } from "./glass-card";
 import { onLightSurface, syncSurface } from "./color-config";
 
@@ -28,10 +30,10 @@ import { onLightSurface, syncSurface } from "./color-config";
 // centred on a desktop, with a grip to drag it down by, a backdrop and
 // Escape to close it, and the same motion everywhere.
 //
-// What goes in it and what closing it means for the browser history are the
-// subclass's: the detail sheet pushes an entry of its own, the popup card's
-// entry is its URL hash. This class owns the dialog, the motion and the
-// gestures, so a fix to any of them reaches both.
+// What goes in it is the subclass's. Every sheet has a step in the browser
+// history (sheet-history.ts) except where the entry is something else: the
+// popup card's is its URL hash. This class owns the dialog, the motion and the
+// gestures, so a fix to any of them reaches all of them.
 
 const EASING = unsafeCSS(STANDARD_EASING);
 
@@ -70,6 +72,7 @@ export abstract class M3SheetBase extends LitElement {
   private _gesture?: SheetGesture;
   private _detach: (() => void)[] = [];
   private _closeTimer?: number;
+  private readonly _history = new SheetHistory(() => void this.dismiss());
 
   /** What the sheet holds, below the grip. */
   protected abstract renderContent(): unknown;
@@ -82,8 +85,13 @@ export abstract class M3SheetBase extends LitElement {
    * when the page is already being navigated away from. Resolves once it is
    * safe to open another dialog.
    */
-  protected leaveHistory(_goBack: boolean): Promise<void> {
-    return Promise.resolve();
+  protected leaveHistory(goBack: boolean): Promise<void> {
+    return this._history.leave(goBack);
+  }
+
+  /** False where the sheet's entry in the history is kept by someone else. */
+  protected ownHistory(): boolean {
+    return true;
   }
 
   /** Called once the dialog has closed, after the slide out. */
@@ -121,6 +129,7 @@ export abstract class M3SheetBase extends LitElement {
       if (!reopening) dialog.showModal();
       this._holdPage(true);
       // Also when reopened while sliding out: closing took the entry away.
+      if (this.ownHistory()) this._history.enter();
       this.opened();
       this._openedAt = Date.now();
       // Off the bottom edge first, without a transition, so the slide up has
@@ -165,13 +174,14 @@ export abstract class M3SheetBase extends LitElement {
    * The promise resolves once the history is put back, which is when it is
    * safe to open another dialog.
    */
-  public dismiss(immediate = false): Promise<void> {
+  public dismiss(immediate = false, goBack = !immediate): Promise<void> {
     const dialog = this._dialog;
     // Removed with the card, the page is already being navigated away from:
     // stepping back now would undo that navigation.
-    const history = this.leaveHistory(!immediate);
+    const history = this.leaveHistory(goBack);
     if (!dialog?.open || this._closing) return history;
     this._closing = true;
+    this._closeNested();
     this.removeAttribute("open");
     const done = () => {
       this._closing = false;
@@ -186,6 +196,12 @@ export abstract class M3SheetBase extends LitElement {
     this._place(0, true);
     this._closeTimer = window.setTimeout(done, DETAIL_SHEET_SLIDE_MS);
     return history;
+  }
+
+  /** A menu or sheet opened from in here would stay modal over the page, unseen. */
+  private _closeNested(): void {
+    closeDialogsIn(this.renderRoot, this._dialog);
+    closeDialogsIn(this);
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -230,7 +246,10 @@ export abstract class M3SheetBase extends LitElement {
     super.disconnectedCallback();
     window.clearTimeout(this._closeTimer);
     this._holdPage(false);
-    void this.leaveHistory(false);
+    // Taken out of a card that is still there, the entry goes too. After a
+    // navigation the entry on top is not ours, and nothing is stepped back.
+    void this.leaveHistory(this.ownHistory());
+    this._closeNested();
     // Home Assistant keeps a view and puts it back later. A dialog that left
     // the page open comes back open but no longer modal: it then stands in the
     // middle of its card. Left halfway through sliding out, too.

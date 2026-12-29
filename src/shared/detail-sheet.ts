@@ -74,9 +74,6 @@ registerDetailSheet({ open: openDetailSheet, forward: forwardHass, close: closeS
 export class M3DetailSheet extends M3SheetBase {
   @property({ attribute: false }) public hass?: HomeAssistant;
 
-  /** Whether the sheet's entry is on top of the browser history. */
-  private _inHistory = false;
-
   /** The detail_options the card was last configured with. */
   private _optionsKey = "{}";
 
@@ -101,59 +98,6 @@ export class M3DetailSheet extends M3SheetBase {
       // last open.
       else card?.refresh();
       if (this._body) this._body.scrollTop = 0;
-    });
-  }
-
-  protected opened(): void {
-    this._pushHistory();
-  }
-
-  /**
-   * A step in the browser history for the open sheet.
-   *
-   * Home Assistant's own dialogs push one, which is why Android's back
-   * gesture closes them. The sheet pushed none, so back left the page — and
-   * with no page before it, the companion app closed. Now back pops this entry
-   * and the sheet closes; any other way of closing pops it too, so the history
-   * is left as it was found. Same URL, so the dashboard's router sees no
-   * navigation.
-   */
-  private _pushHistory(): void {
-    if (this._inHistory) return;
-    window.history.pushState({ ...(window.history.state ?? {}), m3DetailSheet: true }, "");
-    this._inHistory = true;
-    window.addEventListener("popstate", this._onPopState);
-  }
-
-  /** Back was pressed (or swiped) while the sheet was open. */
-  private _onPopState = (e: PopStateEvent): void => {
-    if (!this._inHistory || (e.state as { m3DetailSheet?: boolean } | null)?.m3DetailSheet) return;
-    void this.leaveHistory(false);
-    this.dismiss();
-  };
-
-  /**
-   * Takes the sheet's entry back out of the history. Resolves once the
-   * browser has done so: whoever opens Home Assistant's dialog next pushes an
-   * entry of its own, and a `back()` still in flight would pop that one and
-   * close the dialog it just opened.
-   */
-  protected leaveHistory(goBack: boolean): Promise<void> {
-    if (!this._inHistory) return Promise.resolve();
-    this._inHistory = false;
-    window.removeEventListener("popstate", this._onPopState);
-    const ours = (window.history.state as { m3DetailSheet?: boolean } | null)?.m3DetailSheet;
-    if (!goBack || !ours) return Promise.resolve();
-    return new Promise((resolve) => {
-      const settled = () => {
-        window.removeEventListener("popstate", settled);
-        window.clearTimeout(timer);
-        resolve();
-      };
-      // A browser that never answers must not leave the next dialog waiting.
-      const timer = window.setTimeout(settled, 300);
-      window.addEventListener("popstate", settled);
-      window.history.back();
     });
   }
 

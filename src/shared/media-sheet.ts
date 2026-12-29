@@ -29,51 +29,9 @@ export class M3MediaSheet extends M3SheetBase {
   @property({ attribute: false }) public closeLabel = "Close";
   @property({ attribute: false }) public onClosed?: () => void;
 
-  private _inHistory = false;
-
   public open(opener?: HTMLElement): void {
     this.present(opener, () => {
       if (this._body) this._body.scrollTop = 0;
-    });
-  }
-
-  public disconnectedCallback(): void {
-    super.disconnectedCallback();
-    // Playback stopped and the card switched to its idle row, taking the
-    // sheet with it: the history entry it pushed goes too.
-    void this.leaveHistory(true);
-  }
-
-  // The phone's back gesture closes the sheet rather than leaving the view,
-  // as with the detail sheet.
-  protected opened(): void {
-    if (this._inHistory) return;
-    window.history.pushState({ ...(window.history.state ?? {}), m3MediaSheet: true }, "");
-    this._inHistory = true;
-    window.addEventListener("popstate", this._onPopState);
-  }
-
-  private _onPopState = (e: PopStateEvent): void => {
-    if (!this._inHistory || (e.state as { m3MediaSheet?: boolean } | null)?.m3MediaSheet) return;
-    void this.leaveHistory(false);
-    void this.dismiss();
-  };
-
-  protected leaveHistory(goBack: boolean): Promise<void> {
-    if (!this._inHistory) return Promise.resolve();
-    this._inHistory = false;
-    window.removeEventListener("popstate", this._onPopState);
-    const ours = (window.history.state as { m3MediaSheet?: boolean } | null)?.m3MediaSheet;
-    if (!goBack || !ours) return Promise.resolve();
-    return new Promise((resolve) => {
-      const settled = () => {
-        window.removeEventListener("popstate", settled);
-        window.clearTimeout(timer);
-        resolve();
-      };
-      const timer = window.setTimeout(settled, 300);
-      window.addEventListener("popstate", settled);
-      window.history.back();
     });
   }
 

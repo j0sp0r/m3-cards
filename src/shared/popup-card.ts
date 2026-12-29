@@ -11,10 +11,20 @@ import { anchorFocus, anchorTarget } from "./focus-anchor";
 
 export const POPUP_CLICK_GUARD_MS = 250;
 
+// Where the last press began, innermost element first in line. A popup opened by
+// holding a tile is under the finger before it lifts, and the click of that lift
+// lands on the backdrop; so does a press that began on the popup's content and
+// ended outside it. Neither was meant for the backdrop.
+let pressedOn: EventTarget | undefined;
+if (typeof window !== "undefined") {
+  window.addEventListener?.("pointerdown", (e) => (pressedOn = e.composedPath()[0]), { capture: true, passive: true });
+}
+
 // A tap that opens the popup can bubble to the backdrop under the same
 // click/pointerup — without this guard that closes the dialog the instant it
 // opens.
 export function shouldCloseOnBackdropClick(event: Event, openedAt: number, now: number = Date.now()): boolean {
+  if (pressedOn && pressedOn !== event.currentTarget) return false;
   return event.target === event.currentTarget && now - openedAt >= POPUP_CLICK_GUARD_MS;
 }
 

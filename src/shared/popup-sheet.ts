@@ -80,7 +80,11 @@ export class M3PopupSheet extends M3SheetBase {
   }
 
   protected leaveHistory(goBack: boolean): Promise<void> {
-    return this.historyLeaver?.(goBack) ?? Promise.resolve();
+    return this.historyLeaver ? this.historyLeaver(goBack) : super.leaveHistory(goBack);
+  }
+
+  protected ownHistory(): boolean {
+    return !this.historyLeaver;
   }
 
   protected closed(): void {

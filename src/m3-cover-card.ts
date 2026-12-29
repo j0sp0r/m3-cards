@@ -93,6 +93,8 @@ export class M3CoverCard extends TemplatedCard(LitElement) implements LovelaceCa
     super.disconnectedCallback();
     if (this._settleTimer) clearTimeout(this._settleTimer);
     this._settleTimer = undefined;
+    this._dragEntity = undefined;
+    this._dragPosition = undefined;
     for (const id of Object.values(this._feedbackTimers)) clearTimeout(id);
     this._feedbackTimers = {};
   }

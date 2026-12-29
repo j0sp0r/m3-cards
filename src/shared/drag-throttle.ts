@@ -6,6 +6,9 @@
 // released on. Written for the light card's three sliders; moved here when the
 // humidifier card became the second user, rather than copied.
 
+/** By content: some cards send an object with the entity and its value. */
+const same = (a: unknown, b: unknown): boolean => Object.is(a, b) || (typeof a === "object" && JSON.stringify(a) === JSON.stringify(b));
+
 export class DragThrottle<T> {
   private timer?: number;
   private pending?: T;
@@ -38,7 +41,7 @@ export class DragThrottle<T> {
   /** The release. A value the drag has already sent is not sent a second time:
    *  a tap, or a finger that rests before it lifts, made two identical calls. */
   flush(value: T): void {
-    const done = this.sent !== undefined && this.timer === undefined && Object.is(this.sent.value, value);
+    const done = this.sent !== undefined && this.timer === undefined && same(this.sent.value, value);
     this.sent = undefined;
     if (done) return;
     this.send(value);
