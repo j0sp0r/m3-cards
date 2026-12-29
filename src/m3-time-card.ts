@@ -182,16 +182,27 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
       if (width > 0) this._narrow = width < TIME_NARROW_BREAKPOINT;
     });
     this._resizeObserver.observe(this);
+    // A wheel taken off the page comes back scrolled to the top.
+    if (this.hasUpdated) this._syncWheels();
   }
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     this._resizeObserver?.disconnect();
     this._press.stop();
-    for (const t of [this._morphTimer, this._debounceTimer, this._digitTimer]) {
+    for (const t of [this._morphTimer, this._digitTimer]) {
       if (t) clearTimeout(t);
     }
+    this._applyMorph = false;
+    this._digitBuffer = "";
     for (const t of this._wheelTimers.values()) clearTimeout(t);
+    this._wheelTimers.clear();
+    // Set, but still waiting for the hand to settle: it goes out now.
+    if (this._debounceTimer) {
+      clearTimeout(this._debounceTimer);
+      this._debounceTimer = undefined;
+      void this._apply();
+    }
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -291,7 +302,10 @@ export class M3TimeCard extends TemplatedCard(LitElement) implements LovelaceCar
     // Instant still waits for the interaction to settle: a held stepper would
     // otherwise fire a service call per tick.
     if (this._debounceTimer) clearTimeout(this._debounceTimer);
-    this._debounceTimer = window.setTimeout(() => this._apply(), TIME_INSTANT_DEBOUNCE_MS);
+    this._debounceTimer = window.setTimeout(() => {
+      this._debounceTimer = undefined;
+      void this._apply();
+    }, TIME_INSTANT_DEBOUNCE_MS);
   }
 
   // The compact variant is the "set it roughly" layout, so it jumps further

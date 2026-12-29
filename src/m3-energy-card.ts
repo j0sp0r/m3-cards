@@ -75,7 +75,7 @@ import {
 import { energySeries, stackUnit, liveSeriesValue } from "./shared/energy-stack";
 import { getSolarEntities, fetchSolarForecast } from "./shared/ha-energy";
 import { shouldAnimate } from "./shared/animation";
-import { localize, type TranslationKey } from "./localize";
+import { localize, localizeCount, type TranslationKey } from "./localize";
 import { formatNumber } from "./shared/formatting";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
@@ -272,6 +272,7 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
     if (this._bubbleTimer !== undefined) {
       window.clearTimeout(this._bubbleTimer);
       this._bubbleTimer = undefined;
+      this._activeBarIndex = undefined;
     }
   }
 
@@ -911,10 +912,9 @@ export class M3EnergyCard extends TemplatedCard(LitElement) implements LovelaceC
                 "{months}",
                 String(this._config.months ?? DEFAULT_ENERGY_MONTHS),
               )
-            : this._t("energy_subtitle_days").replace(
-                "{days}",
-                String(this._config.days ?? DEFAULT_ENERGY_DAYS),
-              ));
+            : localizeCount("energy_subtitle_days", this._config.days ?? DEFAULT_ENERGY_DAYS, this._language, {
+                days: this._config.days ?? DEFAULT_ENERGY_DAYS,
+              }));
 
     const accentColor = this._config.accent_color
       ? resolveThemeColor(this._config.accent_color)

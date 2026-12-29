@@ -186,6 +186,11 @@ export class M3TodoCard extends TemplatedCard(LitElement) implements LovelaceCar
     if (this._clearTimer) clearTimeout(this._clearTimer);
     if (this._chipTimer) clearTimeout(this._chipTimer);
     if (this._pressTimer) clearTimeout(this._pressTimer);
+    // Without its timer the button would come back armed, and one tap clear the list.
+    this._clearArmed = false;
+    this._addMorph = false;
+    this._duplicate = undefined;
+    this._chipMorph = undefined;
   }
 
   protected willUpdate(changed: PropertyValues): void {

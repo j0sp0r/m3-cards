@@ -222,6 +222,7 @@ export class M3MultiGraphCard extends TemplatedCard(LitElement) implements Lovel
     this._resize = undefined;
     this._observed = undefined;
     window.clearTimeout(this._lingerTimer);
+    this._scrub = undefined;
   }
 
   private get _language(): string {

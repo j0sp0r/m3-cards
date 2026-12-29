@@ -117,6 +117,9 @@ export interface PetNotifyTexts {
   interval_today: string; // {task}
   interval_over: string; // {task} {days}
   interval_soon: string; // {task} {days}
+  /** The same two for exactly one day. */
+  interval_over_one: string;
+  interval_soon_one: string;
   food_low: string; // {days} {amount}
   done_feed: string; // {time}
   done_task: string; // {task} {time}
@@ -324,11 +327,13 @@ export function petNotifyAutomation(input: PetNotifyInput): PetAutomation {
           const name = safeText(task.name);
           const today = fill(lit(texts.interval_today), { task: name });
           const over = fill(lit(texts.interval_over), { task: name, days: "' ~ (-d) ~ '" });
-          const soon = fill(lit(texts.interval_soon), { task: name, days: "' ~ d ~ '" });
+          const overOne = fill(lit(texts.interval_over_one), { task: name, days: "1" });
+          const soon = fill(lit(s.interval_before === 1 ? texts.interval_soon_one : texts.interval_soon), { task: name, days: "' ~ d ~ '" });
           return (
             `{% set l = as_timestamp(states(${q(task.entity!)}), none) %}{% if l is not none %}` +
             `{% set d = ((l + ${task.intervalDays} * 86400 - m) / 86400)|round(0, 'floor')|int %}` +
             `{% if d == 0 %}{% set ns.items = ns.items + ['${today}'] %}` +
+            `{% elif d == -1 %}{% set ns.items = ns.items + ['${overOne}'] %}` +
             `{% elif d < 0 %}{% set ns.items = ns.items + ['${over}'] %}` +
             (s.interval_before > 0 ? `{% elif d == ${s.interval_before} %}{% set ns.items = ns.items + ['${soon}'] %}` : "") +
             `{% endif %}{% endif %}`

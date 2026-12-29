@@ -14,6 +14,8 @@ const texts: PetNotifyTexts = {
   interval_today: "{task}: due today",
   interval_over: "{task}: overdue for {days} days",
   interval_soon: "{task}: due in {days} days",
+  interval_over_one: "{task}: overdue for {days} day",
+  interval_soon_one: "{task}: due in {days} day",
   food_low: "Food lasts {days} days ({amount})",
   done_feed: "Fed at {time}",
   done_task: "{task} done at {time}",

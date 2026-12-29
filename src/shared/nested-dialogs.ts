@@ -1,3 +1,9 @@
+/** Whether `node` is `host` or somewhere below it, shadow roots included. */
+export function isWithin(node: Node | null | undefined, host: Node): boolean {
+  while (node && node !== host) node = node.parentNode ?? (node as ShadowRoot).host;
+  return !!node;
+}
+
 /**
  * Closes the dialogs still open below `root`, through shadow roots, innermost
  * first. A modal dialog inside a closed one keeps the page blocked without

@@ -203,6 +203,9 @@ export class M3ClockCard extends TemplatedCard(LitElement) implements LovelaceCa
     if (this._rollTimer !== undefined) clearTimeout(this._rollTimer);
     if (this._popTimer !== undefined) clearTimeout(this._popTimer);
     if (this._drainTimer !== undefined) clearTimeout(this._drainTimer);
+    this._rolling = "";
+    this._popped = "";
+    this._draining = false;
   }
 
   /**

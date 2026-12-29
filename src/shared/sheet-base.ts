@@ -122,7 +122,8 @@ export abstract class M3SheetBase extends LitElement {
     if (opener) anchorFocus(anchorTarget(opener));
     void this.updateComplete.then(() => {
       const dialog = this._dialog;
-      if (!dialog) return;
+      // Gone again in the same breath: showModal() throws off the page.
+      if (!dialog?.isConnected) return;
       prepare?.();
       syncSurface(this);
       const reopening = dialog.open;
@@ -179,11 +180,14 @@ export abstract class M3SheetBase extends LitElement {
     // Removed with the card, the page is already being navigated away from:
     // stepping back now would undo that navigation.
     const history = this.leaveHistory(goBack);
-    if (!dialog?.open || this._closing) return history;
+    // Still sliding out as its card leaves: finished here and now, or whoever
+    // waits for `closed` (a card that keeps one sheet at a time) waits for good.
+    if (!dialog?.open || (this._closing && !immediate)) return history;
     this._closing = true;
     this._closeNested();
     this.removeAttribute("open");
     const done = () => {
+      window.clearTimeout(this._closeTimer);
       this._closing = false;
       if (dialog.open) dialog.close();
       this._holdPage(false);

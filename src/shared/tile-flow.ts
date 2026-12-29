@@ -1,4 +1,5 @@
 import type { ReactiveController, ReactiveControllerHost } from "lit";
+import { FLOW_HEIGHT_ID, freeHeight } from "./fold-arrow";
 
 // Tiles that come and go one by one, moving instead of jumping.
 //
@@ -99,9 +100,10 @@ export class TileFlow implements ReactiveController {
     // One that is still gliding starts over from where it was seen last.
     this._moves.forEach((move) => move.cancel());
     this._moves.clear();
+    freeHeight(inner);
     const height = inner.offsetHeight;
     if (height && Math.abs(height - before.height) > 1) {
-      this._play(inner, [
+      this._play(inner, FLOW_HEIGHT_ID, [
         { height: `${before.height}px`, overflow: "clip", boxSizing: "border-box" },
         { height: `${height}px`, overflow: "clip", boxSizing: "border-box" },
       ]);
@@ -114,13 +116,13 @@ export class TileFlow implements ReactiveController {
       }
       const dx = was.x - now.x;
       const dy = was.y - now.y;
-      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) this._play(el, [{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }]);
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) this._play(el, "", [{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }]);
     }
     for (const [el, was] of before.blocks) if (!el.isConnected) this._fade(inner, el, was);
   }
 
-  private _play(el: HTMLElement, frames: Keyframe[]): void {
-    const move = el.animate(frames, FLOW);
+  private _play(el: HTMLElement, id: string, frames: Keyframe[]): void {
+    const move = el.animate(frames, { ...FLOW, id });
     this._moves.set(el, move);
     move.onfinish = () => {
       if (this._moves.get(el) === move) this._moves.delete(el);

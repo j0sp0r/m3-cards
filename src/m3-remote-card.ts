@@ -1438,7 +1438,7 @@ export class M3RemoteCard extends TemplatedCard(LitElement) implements LovelaceC
     // a second tap.
     if (changed.has("_keyboardOpen") && this._keyboardOpen) {
       const dialog = this.renderRoot.querySelector<HTMLDialogElement>(".kb-overlay");
-      if (dialog && !dialog.open) dialog.showModal();
+      if (dialog && !dialog.open && dialog.isConnected) dialog.showModal();
       const input = this.renderRoot.querySelector<HTMLInputElement>(".kb-input");
       input?.focus();
     }

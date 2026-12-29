@@ -127,6 +127,8 @@ export class M3PopupCard extends TemplatedCard(LitElement) implements LovelaceCa
     window.addEventListener("location-changed", this._onLocation);
     window.addEventListener("popstate", this._onLocation);
     window.addEventListener("hashchange", this._onLocation);
+    // Back with its view: the cell was given back its display on leaving.
+    if (this.hasUpdated) this._applyVisibility();
     // A page loaded with the hash already in the address: a deep link —
     // unless this view was just navigated to from another one, and the popup
     // is meant to take the user back there when it closes.

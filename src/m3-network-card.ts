@@ -119,7 +119,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
-    () => this._showAll,
+    () => `${this._filter}|${this._showAll}`,
     () => shouldAnimate(this._config?.animation),
   );
 
@@ -413,6 +413,9 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
       void this._maybeFetchReconnects();
       this._maybeSubscribeTemplate();
     }
+    // Its last device has gone: back to all, for good, or the filter would come
+    // back by itself with the next one.
+    if (this._filter !== "all" && countFilters(this._rows())[this._filter] === 0) this._filter = "all";
     if (this._animate) this._rects = captureRowRects(this.renderRoot);
   }
 
@@ -748,7 +751,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
 
     const rows = this._rows();
     const counts = countFilters(rows);
-    const filter = this._filter !== "all" && counts[this._filter] === 0 ? "all" : this._filter;
+    const filter = this._filter;
     const searching = this._query.trim() !== "";
     const showOffline = cfg.show_offline === true;
     const listed = rows.filter((r) => matchesSearch(r, this._query) && (filter === "all" ? !r.ignored && (r.device.online || showOffline || searching) : matchesFilter(r, filter)));
@@ -871,7 +874,12 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
 
           <div class="hint-slot" aria-live="polite">
             ${hint
-              ? html`<button class="hint ${hint.kind}" @click=${() => { this._filter = hint.filter; this._showAll = false; }}>
+              ? html`<button class="hint ${hint.kind}" @click=${() => {
+                  // Without the chips there is no other way back.
+                  this._filter = this._filter === hint.filter ? "all" : hint.filter;
+                  this._query = "";
+                  this._showAll = false;
+                }}>
                   <ha-icon class="hint-icon" icon=${hint.icon}></ha-icon>
                   <span class="hint-text"><span class="hint-title">${hint.title}</span><span class="hint-sub">${hint.sub}</span></span>
                   <ha-icon class="hint-chev" icon="mdi:chevron-right"></ha-icon>
@@ -929,7 +937,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
                   : html`<div class="empty">${this._t("net_none")}</div>`}
                 ${hidden > 0 || (this._showAll && filter === "all" && !searching && listed.length > maxItems && maxItems > 0)
                   ? html`<button class="more" @click=${() => (this._showAll = !this._showAll)}>
-                      ${this._showAll ? this._t("net_less") : this._t("net_more").replace("{n}", String(hidden))}
+                      ${this._showAll ? this._t("net_less") : localizeCount("net_more", hidden, this._language)}
                     </button>`
                   : nothing}
               `}

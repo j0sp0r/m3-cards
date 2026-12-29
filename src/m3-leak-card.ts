@@ -140,6 +140,9 @@ export class M3LeakCard extends TemplatedCard(LitElement) implements LovelaceCar
     super.disconnectedCallback();
     if (this._tick) clearInterval(this._tick);
     if (this._armTimer) clearTimeout(this._armTimer);
+    this._armTimer = undefined;
+    // Without its timer the button would come back armed, and one tap close the valve.
+    this._armShutoff = false;
   }
 
   protected updated(changed: PropertyValues): void {

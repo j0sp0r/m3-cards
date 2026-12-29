@@ -187,7 +187,12 @@ export class M3GaugeCard extends TemplatedCard(LitElement) implements LovelaceCa
       this._refreshTimer = undefined;
     }
     this._stopAnimationLoop();
-    if (this._needleRaf !== undefined) cancelAnimationFrame(this._needleRaf);
+    // Mid-swing: it would come back pointing where it stopped.
+    if (this._needleRaf !== undefined) {
+      cancelAnimationFrame(this._needleRaf);
+      this._needlePos = this._needleTarget;
+      this._needleVel = 0;
+    }
     this._needleRaf = undefined;
   }
 

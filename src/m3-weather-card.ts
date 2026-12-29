@@ -343,6 +343,7 @@ export class M3WeatherCard extends TemplatedCard(LitElement) implements Lovelace
       this._maybeFetch();
     }, WEATHER_REFRESH_MS);
     this._syncClock();
+    if (this._hourlyWrapEl) this._resizeObserver?.observe(this._hourlyWrapEl);
   }
 
   public disconnectedCallback(): void {

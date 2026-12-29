@@ -61,6 +61,22 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 - A popup opened by holding a tile stays open when the finger lifts outside it.
 - Cover and media sliders no longer follow the mouse after a view change during a drag.
 - A slider's last value is sent once, also in the active and lights overview cards.
+- A button waiting for its second tap ("Sure?") is no longer still armed after a view
+  change: updates, to-do, leak and check-in acted on a single tap on coming back.
+- After a view change: the time card's wheels keep their time, the power summary, energy
+  usage and gauge show the final figure, the room card is not cut off, hidden popup and
+  chip cards take no space again, connected buttons stay connected, a calendar event opens
+  again, and cards follow a new width.
+- A time set with `apply_mode: instant` is sent when the view is left right after.
+- Active card: a room no longer turns invisible while other devices in it are still on.
+- Inbox: unfolding no longer sticks and jumps.
+- Network and availability cards: a filter whose last entry has gone does not come back by
+  itself, a second tap on the hint shows everything again, and filtering moves smoothly.
+- Untitled network, weather alert and inbox cards on one page no longer fold together.
+- Long names in dropdown menus, dialogs, the network sheet, the calendar event and the
+  detail sheet wrap instead of running over each other or out of the frame.
+- Editors: the move and remove buttons of an entry go below its fields on a phone.
+- Texts for exactly one plant, day, room or device.
 - A sheet or dialog left open, or still sliding out, while the view changes no longer
   stands in the middle of its card when the view comes back.
 - Network card: naming a device no longer draws its icon over the "Icon" label.

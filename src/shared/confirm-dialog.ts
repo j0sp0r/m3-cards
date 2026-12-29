@@ -15,6 +15,7 @@ import {
 import { STANDARD_EASING } from "./animation";
 import { inkOn, tintOn } from "./color-config";
 import { iconWell } from "./icon-well";
+import { isWithin } from "./nested-dialogs";
 
 // The "are you sure?" sheet.
 //
@@ -170,6 +171,12 @@ export const confirmDialogStyles = css`
     --mdc-icon-size: 24px;
   }
 
+  .confirm-title,
+  .confirm-text {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
   .confirm-title {
     margin: 0;
     font-size: calc(1.05rem * var(--m3-font-scale, 1));
@@ -195,7 +202,10 @@ export const confirmDialogStyles = css`
   .confirm-ok {
     flex: 1;
     min-width: 0;
-    height: ${unsafeCSS(CONFIRM_BUTTON_HEIGHT)}px;
+    min-height: ${unsafeCSS(CONFIRM_BUTTON_HEIGHT)}px;
+    padding: 6px 12px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
     border: none;
     border-radius: ${unsafeCSS(CONFIRM_BUTTON_RADIUS)}px;
     font-family: inherit;
@@ -234,6 +244,13 @@ export const confirmDialogStyles = css`
   }
 `;
 
+const openConfirms = new Map<() => void, HTMLElement>();
+
+/** For a card that leaves the page: its question on the body would stay over the next one. */
+export function closeConfirmOf(card: HTMLElement): void {
+  for (const [close, host] of [...openConfirms]) if (isWithin(host, card)) close();
+}
+
 /**
  * The same dialog for a caller with no template of its own: mounted on the
  * page in a shadow root that carries the dialog's styles, opened modal, and
@@ -253,8 +270,10 @@ export function openConfirmDialog(
   const close = (): void => {
     if (closed) return;
     closed = true;
+    openConfirms.delete(close);
     holder.remove();
   };
+  openConfirms.set(close, host);
   render(renderConfirmDialog({ host, request: { ...request, onConfirm }, onCancel: close }), root);
   (root.querySelector("dialog.m3-confirm") as HTMLDialogElement | null)?.showModal();
 }

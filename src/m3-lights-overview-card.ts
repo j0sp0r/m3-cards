@@ -323,6 +323,8 @@ export class M3LightsOverviewCard extends TemplatedCard(LitElement) implements L
     this._gestures.cancel();
     this._briThrottle.clear();
     if (this._dragSettle !== undefined) window.clearTimeout(this._dragSettle);
+    this._dragSettle = undefined;
+    this._drag = undefined;
     this._closePopup();
   }
 

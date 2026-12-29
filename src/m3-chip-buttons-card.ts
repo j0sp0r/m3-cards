@@ -59,12 +59,17 @@ export class M3ChipButtonsCard extends TemplatedCard(LitElement) implements Love
     };
   }
 
+  public connectedCallback(): void {
+    super.connectedCallback();
+    // Back with its view, and still with nothing to show.
+    this._applyEmpty();
+  }
+
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     // Moved or removed: give the wrappers back their display, so a card put
     // elsewhere (or an editor preview) does not inherit a hidden cell.
-    this._empty = false;
-    this._applyEmpty();
+    this._showWrappers();
     this._gestures.cancel();
     this._chipRow.disconnect();
   }
@@ -87,10 +92,14 @@ export class M3ChipButtonsCard extends TemplatedCard(LitElement) implements Love
    * the wrappers go with it, the way the popup card takes itself off the
    * dashboard — and come back as soon as a chip has something to say.
    */
+  private _showWrappers(): void {
+    this._collapsed.forEach(({ el, display }) => (el.style.display = display));
+    this._collapsed = [];
+  }
+
   private _applyEmpty(): void {
     if (!this._empty) {
-      this._collapsed.forEach(({ el, display }) => (el.style.display = display));
-      this._collapsed = [];
+      this._showWrappers();
       return;
     }
     if (this._collapsed.length) return;

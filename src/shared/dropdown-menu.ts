@@ -3,6 +3,7 @@ import { STANDARD_EASING } from "./animation";
 import { fontScaleOf, syncFontScale } from "./font-scale";
 import { anchorFocus } from "./focus-anchor";
 import { tintInk, tintOn } from "./color-config";
+import { isWithin } from "./nested-dialogs";
 
 // Shared dropdown/select menu for every card that needs a "pick one of these"
 // control (climate mode + preset today, more to come).
@@ -169,10 +170,7 @@ export class M3DropdownMenu extends LitElement {
 
   /** Closes the menu when what it hangs on is inside `host`. */
   public closeFor(host: HTMLElement): void {
-    if (!this.isOpen) return;
-    let node: Node | null | undefined = this._anchor;
-    while (node && node !== host) node = node.parentNode ?? (node as ShadowRoot).host;
-    if (node) this.closeMenu();
+    if (this.isOpen && isWithin(this._anchor, host)) this.closeMenu();
   }
 
   public get isOpen(): boolean {
@@ -375,7 +373,7 @@ export class M3DropdownMenu extends LitElement {
       display: flex;
       align-items: center;
       gap: 8px;
-      height: 40px;
+      min-height: 40px;
       flex-shrink: 0;
       border: none;
       border-radius: 12px;
@@ -386,7 +384,9 @@ export class M3DropdownMenu extends LitElement {
       font-weight: 600;
       text-align: left;
       cursor: pointer;
-      padding: 0 12px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      padding: 8px 12px;
     }
 
     .item:hover {

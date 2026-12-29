@@ -110,7 +110,7 @@ export class M3MediaPlayerMenu extends LitElement {
 
   protected updated(changed: PropertyValues): void {
     const dialog = this.renderRoot.querySelector("dialog");
-    if (dialog && !dialog.open) {
+    if (dialog && !dialog.open && dialog.isConnected) {
       dialog.showModal();
       dialog.addEventListener("wheel", this._noScroll, { passive: false });
       dialog.addEventListener("touchmove", this._noScroll, { passive: false });

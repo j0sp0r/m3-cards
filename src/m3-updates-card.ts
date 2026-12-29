@@ -197,6 +197,8 @@ export class M3UpdatesCard extends TemplatedCard(LitElement) implements Lovelace
     super.disconnectedCallback();
     this._unsubscribeRun?.();
     if (this._confirmTimer) window.clearTimeout(this._confirmTimer);
+    // Without its timer the button would come back armed, and one tap install.
+    this._confirming = undefined;
   }
 
   public setConfig(config: M3UpdatesCardConfig): void {

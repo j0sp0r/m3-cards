@@ -2105,7 +2105,11 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         grid-template-columns: 10px minmax(0, 1fr) auto;
       }
       .share.event.timed {
-        grid-template-columns: 10px minmax(0, 1fr) auto auto;
+        grid-template-columns: 10px minmax(5em, 1fr) auto auto;
+      }
+      .share.event.timed .share-time {
+        white-space: normal;
+        text-align: end;
       }
       .share-span {
         color: var(--dc-secondary, var(--secondary-text-color));
@@ -2241,7 +2245,8 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         overflow: hidden;
       }
       .related-value {
-        flex: 0 0 auto;
+        flex: 0 1 auto;
+        min-width: 0;
         max-width: 60%;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -2251,6 +2256,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         font-variant-numeric: tabular-nums;
       }
       .related-chevron {
+        flex: none;
         --mdc-icon-size: 18px;
         opacity: 0.4;
       }
@@ -2723,7 +2729,7 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
           max-width: 70%;
         }
         .card-inner .share.event.timed {
-          grid-template-columns: 10px minmax(0, 1fr) auto;
+          grid-template-columns: 10px minmax(5em, 1fr) auto;
         }
         .card-inner .share-span, .card-inner .related-chevron {
           display: none;

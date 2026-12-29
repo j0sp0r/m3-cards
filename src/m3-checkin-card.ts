@@ -194,9 +194,11 @@ export class M3CheckinCard extends TemplatedCard(LitElement) implements Lovelace
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     this._ticker.disconnect();
-    window.clearTimeout(this._pendingTimer);
+    // The timers end these states, so without them they end here.
+    this._settle();
+    this._disarm();
     window.clearTimeout(this._nudgeTimer);
-    window.clearTimeout(this._armTimer);
+    this._nudge = false;
     window.clearTimeout(this._holdTimer);
   }
 

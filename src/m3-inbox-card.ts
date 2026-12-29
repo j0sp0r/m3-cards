@@ -26,7 +26,7 @@ import {
 import { localize, localizeCount, type TranslationKey } from "./localize";
 import { handleAction } from "./shared/actions";
 import { shouldAnimate } from "./shared/animation";
-import { CardFold } from "./shared/card-fold";
+import { CardFold, foldKey } from "./shared/card-fold";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { buildCssVars, fillColor, foregroundColor, foregroundOn, inkOn, resolveCommonColors, resolveThemeColor, tintInk, tintOn } from "./shared/color-config";
 import { CompactCard, compactCardStyles, renderCompactCard, type CardSize } from "./shared/compact-card";
@@ -241,7 +241,7 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
   public setConfig(config: M3InboxCardConfig): void {
     if (!config) throw new Error("m3-inbox-card: config missing");
     this._config = { glass_background: true, ...config };
-    this._fold.configure(config, config.name ?? "");
+    this._fold.configure(config, foldKey(config));
     this._subscribe();
   }
 
@@ -609,12 +609,16 @@ export class M3InboxCard extends TemplatedCard(LitElement) implements LovelaceCa
   }
 
   private _lastFrame = "";
+  private _lastFolded = false;
   /** New rows open their gap, those gone at the source close it. */
   private _moveRows(): void {
     const slots = Array.from(this.renderRoot.querySelectorAll<HTMLElement>(".slot"));
     const drawn = new Set(slots.map((s) => s.dataset.key!));
     const frame = this._frame();
-    const eased = frame !== this._lastFrame;
+    // A fold too: it measures the card's new height, which rows still opening
+    // from nothing would make too small.
+    const eased = frame !== this._lastFrame || this._fold.folded !== this._lastFolded;
+    this._lastFolded = this._fold.folded;
     this._lastFrame = frame;
     const known = this._drawn;
     this._drawn = drawn;

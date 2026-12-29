@@ -62,7 +62,8 @@ export function syncPopupCardElement<Config>(params: {
 // if called while already in that state, hence the guards.
 export function syncDialogOpenState(dialog: HTMLDialogElement | null | undefined, open: boolean): void {
   if (!dialog) return;
-  if (open && !dialog.open) {
+  // A card that updates while off the page: showModal() throws there.
+  if (open && !dialog.open && dialog.isConnected !== false) {
     // A <dialog> returns focus on close to whatever had it when it opened, and
     // scrolls it into view. Parked on the card first, that is where the user is.
     const host = (dialog.getRootNode?.() as ShadowRoot | undefined)?.host as HTMLElement | undefined;

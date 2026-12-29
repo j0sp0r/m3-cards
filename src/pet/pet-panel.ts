@@ -65,6 +65,8 @@ const TEXT_KEYS: Record<keyof PetNotifyTexts, TranslationKey> = {
   interval_today: "pet_na_interval_today",
   interval_over: "pet_na_interval_over",
   interval_soon: "pet_na_interval_soon",
+  interval_over_one: "pet_na_interval_over_one",
+  interval_soon_one: "pet_na_interval_soon_one",
   food_low: "pet_na_food_low",
   done_feed: "pet_na_done_feed",
   done_task: "pet_na_done_task",

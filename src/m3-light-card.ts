@@ -192,6 +192,7 @@ export class M3LightCard extends TemplatedCard(LitElement) implements LovelaceCa
       this.requestUpdate();
     });
     this._intersectionObserver.observe(this);
+    if (this._sliderEl) this._resizeObserver?.observe(this._sliderEl);
   }
 
   public disconnectedCallback(): void {

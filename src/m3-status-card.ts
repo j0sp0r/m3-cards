@@ -244,6 +244,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
 
   public connectedCallback(): void {
     super.connectedCallback();
+    this._resizeObserver?.observe(this);
     this._scheduleTrendRefresh();
   }
 
@@ -252,6 +253,7 @@ export class M3StatusCard extends TemplatedCard(LitElement) implements LovelaceC
     this._resizeObserver?.disconnect();
     for (const timer of this._optimisticTimers.values()) window.clearTimeout(timer);
     this._optimisticTimers.clear();
+    this._optimistic = {};
     if (this._trendTimer !== undefined) window.clearInterval(this._trendTimer);
     this._trendTimer = undefined;
   }

@@ -139,6 +139,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
 
   public connectedCallback(): void {
     super.connectedCallback();
+    this._resizeObserver?.observe(this);
     // The DOM around the card is only settled once the view has laid itself
     // out, so the first collapse is applied a frame later rather than here.
     requestAnimationFrame(() => {

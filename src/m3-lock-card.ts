@@ -163,6 +163,8 @@ export class M3LockCard extends TemplatedCard(LitElement) implements LovelaceCar
     this._confirm = undefined;
     window.clearTimeout(this._confirmTimer);
     Object.values(this._errorTimers).forEach((t) => window.clearTimeout(t));
+    this._errorTimers = {};
+    this._errors = {};
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {

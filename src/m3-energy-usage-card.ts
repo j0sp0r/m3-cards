@@ -109,6 +109,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
   /** The total as last painted, in kWh, for the count to the next one. */
   private _heroFrom?: number;
   private _heroFrame?: number;
+  private _heroFinish?: () => void;
 
   private _sources?: Sources;
   private _follow?: { stop: () => void };
@@ -161,7 +162,12 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     if (this._timer) window.clearInterval(this._timer);
-    if (this._heroFrame) cancelAnimationFrame(this._heroFrame);
+    // Mid-count: it would come back showing the figure it stopped at.
+    if (this._heroFrame) {
+      cancelAnimationFrame(this._heroFrame);
+      this._heroFrame = undefined;
+      this._heroFinish?.();
+    }
     this._detach();
   }
 
@@ -579,6 +585,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
       this._heroFrame = t < 1 ? requestAnimationFrame(step) : undefined;
     };
     paint(from);
+    this._heroFinish = () => paint(to);
     this._heroFrame = requestAnimationFrame(step);
   }
 

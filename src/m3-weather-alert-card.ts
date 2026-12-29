@@ -18,7 +18,7 @@ import {
 import { localize, type TranslationKey } from "./localize";
 import { shouldAnimate } from "./shared/animation";
 import { moveBlocks, snapBlocks, type BlockShots } from "./shared/block-motion";
-import { CardFold } from "./shared/card-fold";
+import { CardFold, foldKey } from "./shared/card-fold";
 import { cardHeaderStyles, renderCardHeader } from "./shared/card-header";
 import { inCardDialog } from "./shared/picker-tile";
 import { buildCssVars, foregroundColor, foregroundOn, resolveCommonColors, tintOn } from "./shared/color-config";
@@ -109,7 +109,7 @@ export class M3WeatherAlertCard extends LitElement implements LovelaceCard {
   public setConfig(config: M3WeatherAlertCardConfig): void {
     if (config.entities !== undefined && !Array.isArray(config.entities)) throw new Error(localize("config_alert_entities", this._language));
     this._config = { glass_background: true, animation: "auto", ...config };
-    this._fold.configure(config, config.name ?? "");
+    this._fold.configure(config, foldKey(config));
   }
 
   public getCardSize(): number {

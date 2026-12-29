@@ -13,7 +13,7 @@ import {
   DEFAULT_AVAILABILITY_RECENT_MINUTES,
   DEFAULT_AVAILABILITY_NOTIFY_MINUTES,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, localizeCount, type TranslationKey } from "./localize";
 import { fireEvent, colorRow, editorStyles, type SchemaEntry } from "./shared/editor-helpers";
 import { radiusLabelMap } from "./shared/radius-editor";
 import { buildWatchIndex, integrationTitle, type RegArea, type RegDevice, type RegEntity } from "./shared/availability";
@@ -333,7 +333,7 @@ export class M3AvailabilityCardEditor extends LitElement implements LovelaceCard
             status: this._notifyStatus,
             detail: this._notifyDetail,
             blockedReason: c.notify_service?.length ? undefined : this._t("editor_notify_missing"),
-            successText: this._t("editor_avail_notify_success").replace("{n}", this._notifyDetail),
+            successText: localizeCount("editor_avail_notify_success", Number(this._notifyDetail) || 0, this._language),
             onToggle: (on) => void this._toggleNotify(on),
             onSetup: () => void this._setupNotify(),
           })}

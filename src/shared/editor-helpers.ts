@@ -362,6 +362,16 @@ export const editorStyles = css`
     cursor: pointer;
     --mdc-icon-size: 20px;
   }
+  /* Three buttons beside a form leave no room for its fields on a phone: below it then. */
+  m3-frame .entry-row:has(> .entry-actions) {
+    flex-wrap: wrap;
+  }
+  m3-frame .entry-row:has(> .entry-actions) > m3-form {
+    flex: 1000 1 260px;
+  }
+  m3-frame .entry-row > .entry-actions {
+    flex: 1 0 auto;
+  }
   m3-frame .entry-actions:has(.icon-btn) {
     display: flex;
     justify-content: flex-end;

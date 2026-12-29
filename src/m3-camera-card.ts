@@ -368,6 +368,8 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     this._revealTimer = undefined;
     this._stopMove();
     if (this._noticeTimer !== undefined) window.clearTimeout(this._noticeTimer);
+    this._notice = undefined;
+    this._doorClosing = undefined;
     if (this._stillWatch !== undefined) window.clearTimeout(this._stillWatch);
     this._stillWatch = undefined;
     this._reveal.cancel();
@@ -576,7 +578,7 @@ export class M3CameraCard extends TemplatedCard(LitElement) implements LovelaceC
     syncDialogOpenState(this.renderRoot.querySelector<HTMLDialogElement>("dialog.clip"), !!this._clip);
     const overlay = this.renderRoot.querySelector<HTMLDialogElement>("dialog.ring-overlay");
     if (overlay) {
-      if (this._overlay && this._ringing && !overlay.open) overlay.showModal();
+      if (this._overlay && this._ringing && !overlay.open && overlay.isConnected) overlay.showModal();
       else if ((!this._overlay || !this._ringing) && overlay.open) overlay.close();
     }
   }

@@ -165,6 +165,7 @@ export class M3SupplyCard extends TemplatedCard(LitElement) implements LovelaceC
     super.disconnectedCallback();
     this._hold.stop();
     if (this._morphTimer) clearTimeout(this._morphTimer);
+    this._morphing = false;
     if (this._refreshTimer !== undefined) {
       clearInterval(this._refreshTimer);
       this._refreshTimer = undefined;

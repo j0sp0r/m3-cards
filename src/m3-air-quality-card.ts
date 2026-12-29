@@ -23,7 +23,7 @@ import {
   DEFAULT_AIR_RADIUS,
   resolveCornerRadius,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, localizeCount, type TranslationKey } from "./localize";
 import {
   airAdvice,
   airPlaces,
@@ -544,7 +544,7 @@ export class M3AirQualityCard extends TemplatedCard(LitElement) implements Lovel
 
   private _goodLine(rooms: number, mute: number): string {
     if (rooms === 1) return this._t("air_good");
-    return mute ? `${this._t("air_n_good", { n: String(rooms - mute) })} · ${this._t("air_silent", { n: String(mute) })}` : this._t("air_all_good");
+    return mute ? `${localizeCount("air_n_good", rooms - mute, this._language)} · ${this._t("air_silent", { n: String(mute) })}` : this._t("air_all_good");
   }
 
   // ---- Acting -----------------------------------------------------------------

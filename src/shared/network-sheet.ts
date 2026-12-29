@@ -292,7 +292,8 @@ export class M3NetworkSheet extends M3SheetBase {
         justify-content: space-between;
         gap: 12px;
         min-height: 46px;
-        padding: 0 14px;
+        padding: 8px 14px;
+        box-sizing: border-box;
         border-radius: 8px;
         background: color-mix(in srgb, var(--primary-text-color) var(--m3-tone, 6%), transparent);
       }

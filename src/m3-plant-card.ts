@@ -694,10 +694,10 @@ export class M3PlantCard extends TemplatedCard(LitElement) implements LovelaceCa
     const subtitle = !rows.length
       ? this._t("plant_none")
       : thirsty.length
-        ? this._t("plant_need_water").replace("{n}", String(thirsty.length)).replace("{total}", String(rows.length))
+        ? localizeCount("plant_need_water", thirsty.length, this._language, { total: rows.length })
         : unread === rows.length
           ? this._t("plant_unknown")
-          : this._t("plant_all_fine").replace("{total}", String(rows.length - unread)) +
+          : localizeCount("plant_all_fine", rows.length - unread, this._language, { total: rows.length - unread }) +
             (unread ? ` · ${localizeCount("plant_no_reading_count", unread, this._language)}` : "");
     const grouped = cfg.group_by === "area" || cfg.group_by === "floor";
     const groups = this._groups(rows);

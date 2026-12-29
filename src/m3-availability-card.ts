@@ -108,7 +108,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
   // The rows a "show more" adds or removes ease in and out (shared/show-more.ts).
   protected readonly _moreMotion = new ShowMoreMotion(
     this,
-    () => `${this._mutedOpen}|${this._showAll}`,
+    () => `${this._mutedOpen}|${this._showAll}|${this._filter}|${this._flagged.filter((f) => isMuted(this._mutes, f.unit.key, this._now)).length}`,
     () => shouldAnimate(this._config?.animation),
   );
 
@@ -309,6 +309,9 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
       this._signature = sig;
       this._evaluate();
     }
+    // Its last entry has gone: back to all, for good, or the filter would come
+    // back by itself with the next one.
+    if (this._filter !== "all" && !this._flagged.some((f) => (f.unit.integration ?? "") === this._filter && !isMuted(this._mutes, f.unit.key, this._now))) this._filter = "all";
     if (this._animate) this._rects = captureRowRects(this.renderRoot);
   }
 
@@ -541,7 +544,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
       const k = f.unit.integration ?? "";
       counts.set(k, (counts.get(k) ?? 0) + 1);
     }
-    const filter = this._filter !== "all" && counts.has(this._filter) ? this._filter : "all";
+    const filter = this._filter;
     const showChips = cfg.show_filters !== false && counts.size > 1;
     const shown = filter === "all" ? visible : visible.filter((f) => (f.unit.integration ?? "") === filter);
 
@@ -604,7 +607,7 @@ export class M3AvailabilityCard extends TemplatedCard(LitElement) implements Lov
         criticalHours === 24
           ? localizeCount("avail_sub_critical", criticalCount, this._language)
           : this._t("avail_sub_critical_hours").replace("{n}", String(criticalCount)).replace("{h}", String(criticalHours));
-    else if (!offlineVisible.length) subtitle = this._t("avail_sub_stale_only").replace("{n}", String(visible.length));
+    else if (!offlineVisible.length) subtitle = localizeCount("avail_sub_stale_only", visible.length, this._language);
     else {
       const longOffline = groupFlagged(offlineVisible, this._now, recentMs).longer.length;
       subtitle = longOffline

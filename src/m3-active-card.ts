@@ -326,10 +326,18 @@ export class M3ActiveCard extends TemplatedCard(LitElement) implements LovelaceC
       }
       // The last one of a room takes the room's heading along.
       const room = tile.closest("section");
-      const alone = room && Array.from(room.querySelectorAll<HTMLElement>(".tile")).every((t) => t === tile || this._exits.has(t.dataset.id!));
+      // Every device of the room counts, not only the tiles on show: a filter or
+      // max_items may hold back others, and the section stays for those.
+      const areaId = this._shown.find((i) => i.id === one)?.areaId;
+      const alone = room && this._shown.every((i) => i.areaId !== areaId || i.id === one || this._exits.has(i.id));
       const exit = leaveTile(alone ? room : tile);
       this._exits.set(one, exit);
-      exit.onfinish = () => drop([one]);
+      exit.onfinish = () => {
+        drop([one]);
+        // It ends invisible and stays that way; an element drawn again for
+        // something else must not keep that.
+        void this.updateComplete.then(() => exit.cancel());
+      };
     }
   }
 

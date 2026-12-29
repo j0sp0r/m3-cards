@@ -38,6 +38,9 @@ describe("foldKey", () => {
     expect(foldKey({ title: "T" })).toBe("T");
     expect(foldKey({ entities: [{ entity: "sensor.b" }] })).toBe("sensor.b");
     expect(foldKey({ entities: ["sensor.c"] })).toBe("sensor.c");
+    expect(foldKey({ clients_entity: "sensor.d" })).toBe("sensor.d");
+    expect(foldKey({ clients_entity: [{ entity: "sensor.e" }] })).toBe("sensor.e");
+    expect(foldKey({ rules: [{ entity: "sensor.f" }] })).toBe("sensor.f");
     expect(foldKey({})).toBe("");
   });
 });

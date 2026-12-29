@@ -165,6 +165,11 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
     return formatNumber(this._language, value, { maximumFractionDigits: maxFractionDigits });
   }
 
+  public connectedCallback(): void {
+    super.connectedCallback();
+    this._resizeObserver?.observe(this);
+  }
+
   public disconnectedCallback(): void {
     super.disconnectedCallback();
     this._resizeObserver?.disconnect();
@@ -172,6 +177,8 @@ export class M3CounterCard extends TemplatedCard(LitElement) implements Lovelace
       window.clearTimeout(timer);
     }
     this._animationTimers.clear();
+    this._animatingKeys.clear();
+    this.requestUpdate();
   }
 
   protected firstUpdated(changed: PropertyValues): void {

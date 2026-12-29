@@ -246,6 +246,9 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     this._ticker?.disconnect();
     this._ticker = undefined;
     window.clearTimeout(this._dialogTimer);
+    // Its timer would have ended this; left set, the same event never opens again.
+    this._dialogEvent = undefined;
+    this._dialogClosing = false;
   }
 
   /** What had the focus before a dialog opened, to hand it back to. */
@@ -259,7 +262,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
    */
   private _syncDialog(): void {
     const dialog = this.renderRoot.querySelector<HTMLDialogElement>("dialog.scrim");
-    if (dialog && !dialog.open) {
+    if (dialog && !dialog.open && dialog.isConnected) {
       this._focusBefore = (this.shadowRoot?.activeElement as HTMLElement | null) ?? undefined;
       dialog.showModal();
     } else if (!dialog && this._focusBefore) {
@@ -1736,6 +1739,13 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       display: flex;
       align-items: flex-start;
       gap: 8px;
+    }
+
+    .sheet-title,
+    .sheet-row,
+    .sheet-desc {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .sheet-title {

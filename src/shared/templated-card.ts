@@ -4,6 +4,7 @@ import type { HomeAssistant } from "../types";
 import { closeSheetOf, forwardHassToSheet } from "./entity-detail";
 import { closeDialogsIn } from "./nested-dialogs";
 import { closeDropdownOf } from "./dropdown-menu";
+import { closeConfirmOf } from "./confirm-dialog";
 import { setProfileNumberFormat, setProfileTimeFormat } from "./formatting";
 import { attachCardHaptics } from "./card-haptics";
 import { TRANSLATIONS_LOADED_EVENT } from "../localize";
@@ -139,6 +140,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       closeSheetOf(this);
       closeDialogsIn(this.shadowRoot);
       closeDropdownOf(this);
+      closeConfirmOf(this);
       releaseCardPicker(this);
       super.disconnectedCallback();
     }

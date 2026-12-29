@@ -104,6 +104,7 @@ export class M3Form extends LitElement {
 
   public connectedCallback(): void {
     super.connectedCallback();
+    this._resize.observe(this);
     this._frame = around<FormFrame>(this, "m3-frame");
     this._frame?.add(this);
     if (this.hasUpdated) this.requestUpdate();
@@ -111,10 +112,20 @@ export class M3Form extends LitElement {
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._resize.disconnect();
     this._frame?.drop(this);
     this._frame = undefined;
     window.clearTimeout(this._dressTimer);
   }
+
+  private _width = 0;
+  /** Narrower, a title may take a second line and would cover its value. */
+  private readonly _resize = new ResizeObserver((entries) => {
+    const width = Math.round(entries[0]?.contentRect.width ?? 0);
+    if (!width || width === this._width) return;
+    this._width = width;
+    if (this.hasUpdated) this._dress(0);
+  });
 
   protected updated(): void {
     this.toggleAttribute("empty", !this.renderRoot.querySelector(".seg"));

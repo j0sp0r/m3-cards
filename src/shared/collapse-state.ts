@@ -25,6 +25,8 @@ export interface CollapseTarget {
   entity?: string;
   /** Identifies this collapsible in browser storage. */
   storageKey: string;
+  /** Where the state was kept before the key told more cards apart. */
+  oldKey?: string;
   defaultCollapsed?: boolean;
   /** `expand_mode: sheet`: folded for good, the card opens in the sheet instead. */
   always?: boolean;
@@ -74,7 +76,8 @@ export function readCollapsed(
     return target.defaultCollapsed ?? false;
   }
   try {
-    const stored = storeFor(target.memory)?.getItem(target.storageKey);
+    const store = storeFor(target.memory);
+    const stored = store?.getItem(target.storageKey) ?? (target.oldKey ? store?.getItem(target.oldKey) : undefined);
     if (stored != null) return stored === "1";
   } catch {
     // Private mode, or storage disabled. The default is still correct.

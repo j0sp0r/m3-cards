@@ -142,6 +142,12 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
     };
   }
 
+  public connectedCallback(): void {
+    super.connectedCallback();
+    // Back with its view: the corners it shared were given back on leaving.
+    if (this.hasUpdated) joinNeighbours(this, this._config?.connect_cards === true);
+  }
+
   // Hold detection arms timers up to the hold delay, and the double-tap paths
   // schedule deferred actions. Without this they fire after the card is gone.
   public disconnectedCallback(): void {

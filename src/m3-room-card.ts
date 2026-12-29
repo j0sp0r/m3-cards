@@ -77,7 +77,7 @@ import {
   SHAPE_OFF_TILE_RADIUS,
   DEFAULT_HEATING_COLOR,
 } from "./const";
-import { localize, type TranslationKey } from "./localize";
+import { localize, localizeCount, type TranslationKey } from "./localize";
 import { ScrollReveal } from "./shared/scroll-reveal";
 import { STANDARD_EASING, shouldAnimate } from "./shared/animation";
 import { activateOnKey } from "./shared/a11y";
@@ -378,6 +378,9 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
     for (const { press } of this._chipPresses.values()) press.destroy();
     window.clearTimeout(this._sheetCloseTimer);
     window.clearTimeout(this._foldTimer);
+    // Mid-fold: the height of that moment would clip whatever comes later.
+    const body = this._config?.collapsible ? this.renderRoot?.querySelector<HTMLElement>(".body") : undefined;
+    if (body) body.style.height = this._folded ? "0px" : "";
     this._reveal.cancel();
     void this._pickerDialog?.dismiss(true);
     this._onPickerClosed();
@@ -1071,7 +1074,7 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
       text:
         live.length === 1
           ? this._t("room_door_open")
-          : this._t("room_doors_open").replace("{n}", String(open.length)),
+          : localizeCount("room_doors_open", open.length, this._language),
       color: PALETTE_WARN,
     };
   }

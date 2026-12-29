@@ -66,6 +66,7 @@ export class CardFold implements ReactiveController {
     return {
       entity: this._cfg?.collapse_state_entity,
       storageKey: `${this._prefix}:${homePath(this._host)}:${this._key}`,
+      oldKey: this._key ? `${this._prefix}:${homePath(this._host)}:` : undefined,
       defaultCollapsed: this._cfg?.default_collapsed,
       memory: this._cfg?.collapse_memory,
       always: opensInSheet(this._cfg),
@@ -146,8 +147,10 @@ export class CardFold implements ReactiveController {
  * folded and opened together.
  */
 export function foldKey(cfg: object): string {
-  const c = cfg as { entity?: unknown; title?: unknown; name?: unknown; entities?: unknown };
-  const first = Array.isArray(c.entities) ? c.entities[0] : undefined;
+  const c = cfg as { entity?: unknown; title?: unknown; name?: unknown; entities?: unknown; clients_entity?: unknown; rules?: unknown };
+  // Without entities of its own: the network card's client list, the inbox's rules.
+  const source = c.entities ?? c.clients_entity ?? c.rules;
+  const first = Array.isArray(source) ? source[0] : source;
   const id = typeof first === "string" ? first : (first as { entity?: unknown } | undefined)?.entity;
   const label = c.title ?? c.name;
   if (c.entity && label) return `${String(c.entity)}:${String(label)}`;

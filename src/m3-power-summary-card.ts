@@ -163,6 +163,11 @@ export class M3PowerSummaryCard extends TemplatedCard(LitElement) implements Lov
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    // Mid-count: it would come back showing the figure it stopped at.
+    if (this._rafId !== undefined) {
+      this._preciseGridValue = this._lerpTo;
+      this._displayGridValue = this._lerpTo;
+    }
     this._stopLerp();
   }
 
