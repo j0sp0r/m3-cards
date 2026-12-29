@@ -194,9 +194,13 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       labels: this._config.include_label ?? [],
       xlabels: this._config.exclude_label ?? [],
       xint: this._config.exclude_integration ?? [],
+      // Which integration an entity is from, and whether it is hidden, is only
+      // known once Home Assistant has sent its entities: look again then.
+      known: !!this.hass.entities,
       excl: this._config.exclude_entities ?? [],
     });
-    if (key === this._lastDiscoverKey) return;
+    // Asked for while a search runs: `_discover` looks again when it is done.
+    if (key === this._lastDiscoverKey || this._discoverInFlight) return;
     this._lastDiscoverKey = key;
     this._discover();
   }
@@ -221,6 +225,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       console.error("m3-battery-card: auto-discovery failed", e);
     } finally {
       this._discoverInFlight = false;
+      this._maybeDiscover();
     }
   }
 
@@ -461,6 +466,8 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   protected shouldUpdate(changed: PropertyValues): boolean {
+    const previous = changed.get("hass") as HomeAssistant | undefined;
+    if (previous && !previous.entities !== !this.hass?.entities) return true;
     return discoveryChangeMatters(changed, this.hass, this._watchedEntities());
   }
 
