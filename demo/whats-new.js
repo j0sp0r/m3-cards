@@ -7,20 +7,36 @@
 import { AIR, ALERT, IRRIGATION, MOWER, SCENE } from "./configs.js";
 
 export const WHATS_NEW = {
-  version: "3.0.0-beta.3",
-  date: "2026-12-28",
+  version: "3.0.0-beta.4",
+  date: "2026-12-29",
   /** The release in a sentence or two, for the head of the page. */
   summary: {
-    en: "The third beta of 3.0 brings nine new cards: active devices, an inbox, a weekly schedule, irrigation, a robot mower, fans, air quality, scenes and weather warnings. Buttons and cards join into one block, every icon can take another shape, and the settings of every card are now drawn in Material 3.",
-    de: "Die dritte Beta von 3.0 bringt neun neue Karten: aktive Geräte, Hinweise, Wochenplan, Bewässerung, Mähroboter, Ventilatoren, Luftqualität, Szenen und Wetterwarnungen. Knöpfe und Karten wachsen zu einem Block zusammen, jedes Symbol kann eine andere Form bekommen, und die Einstellungen aller Karten sind jetzt in Material 3 gezeichnet.",
+    en: "The fourth beta of 3.0 adds no card, but makes them fit better: a text size for every card, long names that slide through, two more layouts for the leak card, and headings with several buttons. Sheets close with the back gesture, waves run at the same speed on every display, and wall tablets have less to do. The nine new cards of beta 3 are below.",
+    de: "Die vierte Beta von 3.0 bringt keine neue Karte, macht sie aber passender: eine Schriftgröße für jede Karte, lange Namen, die durchlaufen, zwei weitere Layouts für die Lecksensor-Karte und Überschriften mit mehreren Knöpfen. Fenster schließen mit der Zurück-Geste, Wellen laufen auf jedem Display gleich schnell, und Wandtablets haben weniger zu tun. Die neun neuen Karten aus Beta 3 stehen darunter.",
   },
   /** Counts for the chips beside the summary; a zero hides its chip. */
-  counts: { cards: 11, features: 50 },
+  counts: { cards: 11, features: 63 },
   /**
    * @param t (en, de) => the text in the demo's language
    * @param nav (view key) => that view's path
    */
   sections: (t) => [
+    [t("New in beta 4", "Neu in Beta 4"), [
+      { type: "custom:m3-leak-card", auto_discover: true, layout: "list", collapsible: true, valve_entity: "valve.main_water", variant: "layout: list",
+        note: t("The leak card with the header of the other cards. Its chevron folds it.", "Die Lecksensor-Karte mit der Kopfzeile der anderen Karten. Der Pfeil klappt sie ein.") },
+      { type: "custom:m3-leak-card", auto_discover: true, layout: "grouped", collapsible: true, variant: "layout: grouped",
+        note: t("Dry sensors as chips: short, however many you have.", "Trockene Sensoren als Chips: kurz, egal wie viele es sind.") },
+      { type: "custom:m3-climate-card", entity: "climate.living_room", font_scale: 1.3, variant: "font_scale: 1.3",
+        note: t("Every card has a text size, and a theme can set it for all of them.", "Jede Karte hat eine Schriftgröße, und ein Theme kann sie für alle setzen.") },
+      { type: "custom:m3-heading-card", style: "status", title: t("Rooms", "Räume"), icon: "mdi:sofa", variant: "actions",
+        actions: [
+          { icon: "mdi:window-open-variant", color: "orange", count_entities: ["binary_sensor.bedroom_window", "binary_sensor.terrace_door"], name: t("Windows", "Fenster") },
+          { icon: "mdi:lightbulb", color: "amber", count_entities: ["light.living_ceiling", "light.floor_lamp", "light.kitchen"], name: t("Lights", "Lichter") },
+        ],
+        note: t("Several buttons in a heading, each counting what is on.", "Mehrere Knöpfe in einer Überschrift, und jeder zählt, was an ist.") },
+      { type: "custom:m3-battery-card", auto_discover: true, max_visible: 4, long_names: "slide", font_scale: 1.2, variant: "long_names: slide",
+        note: t("Names too long for their line slide through.", "Namen, die nicht in die Zeile passen, laufen durch.") },
+    ]],
     [t("New cards in beta 3", "Neue Karten in Beta 3"), [
       { ...ALERT, note: t("Official weather warnings: what, how severe, how long, and what to do. Without one, there is no card.", "Amtliche Wetterwarnungen: was, wie schwer, wie lange und was zu tun ist. Ohne Warnung ist die Karte weg.") },
       { ...AIR, note: t("The air of every room, and whether airing helps.", "Die Luft in jedem Raum, und ob Lüften hilft.") },

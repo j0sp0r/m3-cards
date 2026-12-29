@@ -6,6 +6,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.0.0-beta.4] – 2026-12-29
+
 ### Added
 
 - **Leak card: two more layouts** (#179). `layout: list` has the header of the other

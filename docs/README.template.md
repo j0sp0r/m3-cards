@@ -3,7 +3,7 @@
 ![M3 Cards: Material 3 Expressive cards for Home Assistant](docs/images/hero.png)
 
 > **Stable: 2.20** is what the Marketplace installs. **3.0 is in beta:** pick
-> 3.0.0-beta.3 under ⋮ → *Install another version* to try it. Found a bug or
+> 3.0.0-beta.4 under ⋮ → *Install another version* to try it. Found a bug or
 > missing something? [Open an issue](https://github.com/j0sp0r/m3-cards/issues).
 
 Native Lovelace cards for Home Assistant in the style of Material 3 Expressive —
@@ -129,11 +129,11 @@ battery: {{ states.sensor | selectattr('attributes.device_class', 'eq', 'battery
 </details>
 
 <p align="center">
-  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v3.0.0-beta.3"><img src="docs/images/release-3.0-beta3.jpg" alt="What's new in 3.0 beta 3: nine new cards for active devices, an inbox, schedules, irrigation, a robot mower, fans, air quality, scenes and weather warnings" width="880"></a>
+  <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v3.0.0-beta.4"><img src="docs/images/release-3.0-beta4.jpg" alt="What's new in 3.0 beta 4: a text size for every card, two new layouts for the leak card, headings with several buttons, sliding names and many fixes" width="880"></a>
 </p>
 
 <p align="center"><sub>
-  3.0 is a beta: the Marketplace installs 2.20 until you pick 3.0.0-beta.3 under ⋮ → <i>Install another version</i>.<br>
+  3.0 is a beta: the Marketplace installs 2.20 until you pick 3.0.0-beta.4 under ⋮ → <i>Install another version</i>.<br>
   Earlier: <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.20.0">2.20</a> ·
   <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.11.0">2.11</a> ·
   <a href="https://github.com/j0sp0r/m3-cards/releases/tag/v2.10.0">2.10</a> ·
