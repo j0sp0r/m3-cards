@@ -1848,6 +1848,7 @@ const fr: Record<TranslationKey, string> = {
   net_new_title_one: "1 nouvel appareil sur le réseau",
   net_new_title_many: "{n} nouveaux appareils sur le réseau",
   net_new_sub: "Vérifiez si vous les connaissez",
+  net_new_sub_one: "Vérifiez si vous le connaissez",
   net_problem_title_one: "1 appareil avec des problèmes",
   net_problem_title_many: "{n} appareils avec des problèmes",
   net_problem_sub: "Vérifiez le signal, la connexion ou l'adresse",

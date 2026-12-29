@@ -14,6 +14,19 @@ import { syncIconShape, themeIconShape, type IconShape } from "./icon-shape";
 import { LONG_NAMES_VAR, LongNameSlider, OWN_LONG_NAMES_CARDS, inheritedLongNames, isLongNames, type LongNames } from "./long-names";
 import { heldFontScale, syncFontScale } from "./font-scale";
 
+/**
+ * A dialog in a card's template must not outlive the card's visit: put back
+ * with its view it would be open without being modal, in the middle of the
+ * card. `cancel` first, which is where cards without a `close` handler forget
+ * what the dialog was for.
+ */
+function closeOwnDialogs(root: ShadowRoot | null): void {
+  for (const dialog of root?.querySelectorAll<HTMLDialogElement>("dialog[open]") ?? []) {
+    dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
+    if (dialog.open) dialog.close();
+  }
+}
+
 // Jinja2 in a card's own config, for every card at once.
 //
 // A card binds its name, icon or colour to an entity's state, and that is all it
@@ -135,6 +148,7 @@ export const TemplatedCard = <T extends Constructor<LitElement>>(
       this._detachHaptics = undefined;
       this._nameSlider?.stop();
       closeSheetOf(this);
+      closeOwnDialogs(this.shadowRoot);
       releaseCardPicker(this);
       super.disconnectedCallback();
     }

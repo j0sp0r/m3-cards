@@ -1499,6 +1499,7 @@ const ptPt: CustomTranslations = {
   net_new_title_one: "1 novo dispositivo na rede",
   net_new_title_many: "{n} novos dispositivos na rede",
   net_new_sub: "Verifique se os conhece",
+  net_new_sub_one: "Verifique se o conhece",
   net_problem_title_one: "1 dispositivo com problemas",
   net_problem_title_many: "{n} dispositivos com problemas",
   net_problem_sub: "Verifique o sinal, a ligação ou o endereço",

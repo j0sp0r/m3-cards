@@ -18,6 +18,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   a theme). Cut off with "…" stays the default.
 - **Battery card: leave out integrations.** `exclude_integration` keeps the devices of
   whole integrations off the card, such as those of a second Home Assistant.
+- **Energy usage card folds.** `collapsible` gives it a header with the period and its
+  total, and folds the card to it, as the other data cards do.
 - **Clear out what is gone.** A card's settings name the entries of its list that Home
   Assistant no longer knows, with a button to take them off the card.
 - **Battery card: report silent batteries.** `notify_unavailable` adds devices without
@@ -50,6 +52,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- A sheet or dialog left open, or still sliding out, while the view changes no longer
+  stands in the middle of its card when the view comes back.
+- Network card: naming a device no longer draws its icon over the "Icon" label.
 - **"Show more" buttons no longer shrink for a moment** while a list opens, on every
   card that opens or folds; the share bar of the top consumers card no longer
   vanishes for that moment either.

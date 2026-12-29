@@ -74,6 +74,8 @@ export interface NetSheetFact {
   label: string;
   value: string;
   mono?: boolean;
+  /** A word on the value, on a line of its own. */
+  note?: string;
 }
 
 export interface NetSheetView {
@@ -205,7 +207,7 @@ export class M3NetworkSheet extends M3SheetBase {
               ${v.facts.map(
                 (f) => html`<div class="fact">
                   <span class="flabel">${f.label}</span>
-                  <span class="fvalue ${f.mono ? "mono" : ""}">${f.value}</span>
+                  <span class="fvalue ${f.mono ? "mono" : ""}">${f.value}${f.note ? html`<small>${f.note}</small>` : nothing}</span>
                 </div>`,
               )}
             </div>
@@ -311,6 +313,16 @@ export class M3NetworkSheet extends M3SheetBase {
         font-weight: 600;
         text-align: right;
         overflow-wrap: anywhere;
+      }
+      .flabel {
+        flex: 0 0 auto;
+        max-width: 50%;
+      }
+      .fvalue small {
+        display: block;
+        font-family: var(--ha-font-family-body, inherit);
+        font-size: calc(12px * var(--m3-font-scale, 1));
+        color: var(--secondary-text-color);
       }
       .mono {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

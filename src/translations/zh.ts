@@ -1855,6 +1855,7 @@ const zh: Record<TranslationKey, string> = {
   net_new_title_one: "网络中有 1 台新设备",
   net_new_title_many: "网络中有 {n} 台新设备",
   net_new_sub: "确认是否认识这些设备",
+  net_new_sub_one: "确认是否认识此设备",
   net_problem_title_one: "1 台设备有问题",
   net_problem_title_many: "{n} 台设备有问题",
   net_problem_sub: "检查信号、连接或地址",

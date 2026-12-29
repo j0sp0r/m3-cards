@@ -1911,6 +1911,7 @@ const en = {
   net_new_title_one: "1 new device on the network",
   net_new_title_many: "{n} new devices on the network",
   net_new_sub: "Check whether you know them",
+  net_new_sub_one: "Check whether you know it",
   net_problem_title_one: "1 device with problems",
   net_problem_title_many: "{n} devices with problems",
   net_problem_sub: "Check signal, connection or address",

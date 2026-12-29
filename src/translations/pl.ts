@@ -1527,6 +1527,7 @@ const pl: CustomTranslations = {
   net_new_title_one: "1 nowe urządzenie w sieci",
   net_new_title_many: "{n} nowych urządzeń w sieci",
   net_new_sub: "Sprawdź, czy je znasz",
+  net_new_sub_one: "Sprawdź, czy je znasz",
   net_problem_title_one: "1 urządzenie z problemami",
   net_problem_title_many: "{n} urządzeń z problemami",
   net_problem_sub: "Sprawdź sygnał, połączenie lub adres",

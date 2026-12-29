@@ -231,6 +231,15 @@ export abstract class M3SheetBase extends LitElement {
     window.clearTimeout(this._closeTimer);
     this._holdPage(false);
     void this.leaveHistory(false);
+    // Home Assistant keeps a view and puts it back later. A dialog that left
+    // the page open comes back open but no longer modal: it then stands in the
+    // middle of its card. Left halfway through sliding out, too.
+    this._closing = false;
+    this.removeAttribute("open");
+    if (this._dialog?.open) {
+      this._dialog.close();
+      this.closed();
+    }
     this._detach.forEach((off) => off());
     this._detach = [];
     this._gesture?.destroy();

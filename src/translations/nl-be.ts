@@ -1398,6 +1398,7 @@ const nlBe: CustomTranslations = {
   net_new_title_one: "1 nieuw apparaat op het netwerk",
   net_new_title_many: "{n} nieuwe apparaten op het netwerk",
   net_new_sub: "Controleer of je ze kent",
+  net_new_sub_one: "Controleer of je het kent",
   net_problem_title_one: "1 apparaat met problemen",
   net_problem_title_many: "{n} apparaten met problemen",
   net_problem_sub: "Controleer signaal, verbinding of adres",

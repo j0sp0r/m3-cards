@@ -150,6 +150,7 @@ export const STATE_FOLD_OPTIONS: Record<string, { shape?: boolean; fill?: boolea
   "custom:m3-gauge-card": { collapsible: true, scroll: true },
   "custom:m3-cost-card": { collapsible: true, scroll: true },
   "custom:m3-energy-flow-card": { collapsible: true, scroll: true },
+  "custom:m3-energy-usage-card": { collapsible: true, scroll: true },
   "custom:m3-waste-card": { collapsible: true, scroll: true },
   "custom:m3-system-card": { collapsible: true, scroll: true },
 };
@@ -373,7 +374,6 @@ export function renderHapticsField(params: DetailModeFieldParams): TemplateResul
 export const NO_ICON_SHAPE_CARDS: ReadonlySet<string> = new Set([
   "m3-chip-buttons-card",
   "m3-clock-card",
-  "m3-energy-usage-card",
   "m3-group-card",
   "m3-nav-card",
   "m3-popup-card",

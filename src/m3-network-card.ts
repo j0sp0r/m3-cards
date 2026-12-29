@@ -584,7 +584,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
     const d = row.device;
     const facts: NetSheetFact[] = [];
     if (d.ip) facts.push({ label: this._t("net_d_ip"), value: d.ip, mono: true });
-    if (d.mac) facts.push({ label: this._t("net_d_mac"), value: d.mac + (d.randomMac ? ` · ${this._t("net_private")}` : ""), mono: true });
+    if (d.mac) facts.push({ label: this._t("net_d_mac"), value: d.mac, note: d.randomMac ? this._t("net_private") : undefined, mono: true });
     if (d.manufacturer) facts.push({ label: this._t("net_d_maker"), value: d.manufacturer });
     facts.push({ label: this._t("net_d_connection"), value: this._connectionText(row) || "–" });
     if (e?.first) facts.push({ label: this._t("net_d_first"), value: this._dateTime(e.first) });
@@ -829,7 +829,7 @@ export class M3NetworkCard extends TemplatedCard(LitElement) implements Lovelace
 
     const hint =
       newCount > 0
-        ? { kind: "new", icon: "mdi:creation-outline", title: localizeCount("net_new_title", newCount, this._language), sub: this._t("net_new_sub"), filter: "new" as Filter }
+        ? { kind: "new", icon: "mdi:creation-outline", title: localizeCount("net_new_title", newCount, this._language), sub: this._t(newCount === 1 ? "net_new_sub_one" : "net_new_sub"), filter: "new" as Filter }
         : problemCount > 0
           ? { kind: "problem", icon: "mdi:alert-outline", title: localizeCount("net_problem_title", problemCount, this._language), sub: this._t("net_problem_sub"), filter: "problems" as Filter }
           : undefined;

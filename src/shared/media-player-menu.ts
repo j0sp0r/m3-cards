@@ -80,6 +80,8 @@ export class M3MediaPlayerMenu extends LitElement {
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
+    // Put back with its view, its dialog would be open but no longer modal.
+    this.close();
     this._lockScroll(false);
     clearTimeout(this._volumeTimer);
   }

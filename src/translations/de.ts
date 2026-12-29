@@ -1913,6 +1913,7 @@ const de: Record<TranslationKey, string> = {
   net_new_title_one: "1 neues Gerät im Netz",
   net_new_title_many: "{n} neue Geräte im Netz",
   net_new_sub: "Prüfen, ob du sie kennst",
+  net_new_sub_one: "Prüfen, ob du es kennst",
   net_problem_title_one: "1 Gerät mit Problemen",
   net_problem_title_many: "{n} Geräte mit Problemen",
   net_problem_sub: "Signal, Verbindung oder Adresse prüfen",

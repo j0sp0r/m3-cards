@@ -3526,6 +3526,7 @@ const uk: CustomTranslations = {
   net_new_title_one: "1 новий пристрій у мережі",
   net_new_title_many: "Нові пристрої в мережі: {n}",
   net_new_sub: "Перевірте, чи це знайомі пристрої",
+  net_new_sub_one: "Перевірте, чи це знайомий пристрій",
   net_problem_title_one: "1 пристрій із проблемами",
   net_problem_title_many: "Пристрої з проблемами: {n}",
   net_problem_sub: "Перевірте сигнал, з’єднання або адресу",

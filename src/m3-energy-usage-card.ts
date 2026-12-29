@@ -1,3 +1,7 @@
+import { CardFold, foldKey } from "./shared/card-fold";
+import { foldArrowStyles as cardFoldStyles } from "./shared/fold-arrow";
+import { foldLine, foldNumber, foldReading } from "./shared/folded-row";
+import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
 import { AxisLabels, TipInside } from "./shared/chart-fit";
 import { TINT } from "./shared/tokens";
 import { LitElement, html, css, nothing, type PropertyValues, type TemplateResult } from "lit";
@@ -31,7 +35,7 @@ import {
   USAGE_STAGGER_TOTAL_MS,
   resolveCornerRadius,
 } from "./const";
-import { buildCssVars, foregroundOn, resolveCommonColors, resolveThemeColor, tintOn } from "./shared/color-config";
+import { buildCssVars, foregroundOn, resolveCommonColors, resolveThemeColor, tintInk, tintOn } from "./shared/color-config";
 import { glassCardClass, glassCardStyles } from "./shared/glass-card";
 import { isReducedMotion, shouldAnimate } from "./shared/animation";
 import { localize, type TranslationKey } from "./localize";
@@ -87,6 +91,9 @@ const DEFAULT_PERIODS: EnergyUsagePeriodKind[] = ["day", "week", "month"];
  */
 @customElement("m3-energy-usage-card")
 export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements LovelaceCard {
+  // collapsible: a header the card otherwise has no need of, alone while folded.
+  private _fold = new CardFold(this, "m3-energy-usage-folded", () => false);
+
   @property({ attribute: false }) public hass?: HomeAssistant;
 
   protected readonly _axisLabels = new AxisLabels(this, ".axis", ".axis > *");
@@ -109,6 +116,7 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
   private _fetchKey?: string;
 
   public setConfig(config: M3EnergyUsageCardConfig): void {
+    this._fold.configure(config, foldKey(config) || config.collection_key || "");
     // A new key is a different date selection: join that one (#111).
     if (this._config && this._config.collection_key !== config.collection_key) this._detach();
     this._config = config;
@@ -574,6 +582,19 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
     this._heroFrame = requestAnimationFrame(step);
   }
 
+  /** Of a card that folds: the period and its total in one row, the total only while folded. */
+  private _renderHead(p: EnergyPeriod, hero: { value: number; unit: string } | undefined, self: number | undefined): TemplateResult {
+    const folded = this._fold.folded;
+    const title = this._config!.title || this._t("usage_title");
+    const label = periodLabel(p, this._language, new Date(), { today: this._t("usage_today"), yesterday: this._t("usage_yesterday") });
+    return renderCardHeader({
+      icon: "mdi:chart-bar-stacked",
+      name: title,
+      subtitle: foldLine(label, folded && self !== undefined && this._t("usage_self").replace("{p}", String(self))),
+      right: this._fold.right(folded && hero ? foldReading(foldNumber(hero.value, this._language), hero.unit) : undefined, title),
+    });
+  }
+
   protected render() {
     const cfg = this._config;
     if (!cfg || !this.hass) return nothing;
@@ -599,6 +620,10 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
     const okBg = tintOn(this, USAGE_BATTERY_COLOR, undefined, TINT.container);
     const cssVars = buildCssVars({
+      "m3p-icon-bg": tintOn(this, "var(--primary-color)", undefined, TINT.container),
+      "m3p-icon-color": tintInk(this, "var(--primary-color)", undefined, TINT.container, 3),
+      "m3p-text": textColorCss,
+      "m3p-secondary-text": secondaryTextColorCss,
       "eu-text": textColorCss,
       "eu-secondary": secondaryTextColorCss,
       "eu-self-bg": okBg,
@@ -612,7 +637,12 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
           class="card-inner ${glassCardClass(cfg.glass_background)} ${animate ? "" : "no-animations"} ${this._loading ? "loading" : ""}"
           style=${`border-radius: ${radius};${cardBackgroundCss ? ` background: ${cardBackgroundCss};` : ""}`}
         >
-          ${cfg.title ? html`<div class="title">${cfg.title}</div>` : nothing}
+          ${this._fold.enabled
+            ? this._renderHead(p, hero, self)
+            : cfg.title
+              ? html`<div class="title">${cfg.title}</div>`
+              : nothing}
+          ${this._fold.folded ? nothing : html`
           ${cfg.show_date !== false ? this._renderDate(p) : nothing}
           ${this._noDashboard
             ? html`<div class="empty">${this._t("usage_no_dashboard")}</div>`
@@ -641,12 +671,15 @@ export class M3EnergyUsageCard extends TemplatedCard(LitElement) implements Love
                     )
                   : nothing}
               `}
+          `}
         </div>
       </ha-card>
     `;
   }
 
   static styles = [
+    cardHeaderStyles,
+    cardFoldStyles,
     glassCardStyles,
     css`
       .card-inner {

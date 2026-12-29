@@ -3206,7 +3206,7 @@ export interface M3DynamicTariffCardConfig extends DetailModeConfig, NotifyConfi
 
 export type EnergyUsagePeriodKind = "day" | "week" | "month" | "year";
 
-export interface M3EnergyUsageCardConfig extends DetailModeConfig, NotifyConfigBase {
+export interface M3EnergyUsageCardConfig extends DetailModeConfig, NotifyConfigBase, CardFold {
   type: string;
   title?: string;
   /** Cards with the same key move their period together. @default "default" */

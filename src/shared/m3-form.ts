@@ -372,7 +372,8 @@ export class M3Form extends LitElement {
     const row = !options.multiple && ROWS.has(type);
     // In one piece: a second line here belongs to the value.
     const title = field.label ?? "";
-    const picture = row && !["ui_action", "select", "attribute"].includes(type) && !!value;
+    // An icon field shows its placeholder's icon too, with nothing chosen.
+    const picture = row && !["ui_action", "select", "attribute"].includes(type) && !!(value || (type === "icon" && options.placeholder));
     const placeholder = type === "entity" ? this._t("editor_form_none_set") : this._t("editor_automatic");
     // Several values, a time, a template: under a title like every other field.
     if (!row) {
