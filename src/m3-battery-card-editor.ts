@@ -70,6 +70,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     const ids = await discoverBatteryEntities(this.hass, {
       excludeEntities: this._config.exclude_entities,
       excludeIntegrations: this._config.exclude_integration,
+      keep: this._config.entities?.map((e) => e.entity),
       ...areaFloorOpts(this._config),
       includeLabels: this._config.include_label,
       excludeLabels: this._config.exclude_label,
@@ -82,6 +83,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     const ids = await discoverBatteryEntities(this.hass, {
       excludeEntities: this._config.exclude_entities,
       excludeIntegrations: this._config.exclude_integration,
+      keep: this._config.entities?.map((e) => e.entity),
       ...areaFloorOpts(this._config),
       includeLabels: this._config.include_label,
       excludeLabels: this._config.exclude_label,
@@ -104,6 +106,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       ? await discoverBatteryEntities(this.hass, {
           excludeEntities: cfg.exclude_entities,
           excludeIntegrations: cfg.exclude_integration,
+          keep: cfg.entities?.map((e) => e.entity),
           ...areaFloorOpts(cfg),
           includeLabels: cfg.include_label,
           excludeLabels: cfg.exclude_label,

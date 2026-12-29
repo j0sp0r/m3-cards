@@ -195,9 +195,19 @@ export async function discoverMoistureEntities(
 
 export async function discoverBatteryEntities(
   hass: HomeAssistant,
-  opts: DiscoverPowerOptions,
+  opts: DiscoverPowerOptions & { keep?: string[] },
 ): Promise<string[]> {
-  return discoverByDeviceClass(hass, ["sensor", "binary_sensor"], ["battery"], opts);
+  const found = await discoverByDeviceClass(hass, ["sensor", "binary_sensor"], ["battery"], opts);
+  // Many devices report their battery twice, as a level and as "low: yes/no".
+  // The level says more, so the other one is left out — unless `keep` names it.
+  const registry = hass.entities as Record<string, { device_id?: string | null }> | undefined;
+  const deviceOf = (id: string): string | undefined => registry?.[id]?.device_id ?? undefined;
+  const withLevel = new Set(found.filter((id) => id.startsWith("sensor.")).map(deviceOf));
+  const keep = new Set(opts.keep ?? []);
+  return found.filter((id) => {
+    const device = deviceOf(id);
+    return id.startsWith("sensor.") || keep.has(id) || !device || !withLevel.has(device);
+  });
 }
 
 // Windows and doors for the openings card: binary sensors of the four

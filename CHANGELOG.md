@@ -18,6 +18,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   a theme). Cut off with "…" stays the default.
 - **Battery card: leave out integrations.** `exclude_integration` keeps the devices of
   whole integrations off the card, such as those of a second Home Assistant.
+- **Battery card: each device once.** Discovery leaves out the "battery low" sensor of
+  a device that also reports its level in percent.
 - **Irrigation card: a factor for each zone** (#238). `factor_entity` names a sensor
   or number the plan multiplies the time by, for example by soil moisture; `0`
   leaves the zone out. The docs now say that zones run one after the other, with an

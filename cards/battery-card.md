@@ -24,7 +24,9 @@ auto_discover: true
   with `device_class: battery`, optionally filtered via `include_area` /
   `include_label` / `exclude_entities`. Entries in `entities` act as a
   name/icon override per entity in this mode (not a full replacement of
-  the automatic list).
+  the automatic list). A device that reports both a level and a "battery low"
+  sensor is listed once, with its level; name the other one in `entities` to
+  keep it too.
 - **`auto_discover: false`**: only the selection explicitly listed in
   `entities`.
 

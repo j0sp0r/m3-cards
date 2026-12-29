@@ -529,3 +529,29 @@ describe("excludeIntegrations", () => {
     expect(await discoverBatteryEntities(hass, {})).toEqual(["sensor.a", "sensor.b", "sensor.c"]);
   });
 });
+
+describe("a battery reported twice", () => {
+  const battery = (id: string, state: string) => ({ entity_id: id, state, attributes: { device_class: "battery" } });
+  const hass = {
+    states: {
+      "binary_sensor.leak_low": battery("binary_sensor.leak_low", "off"),
+      "sensor.leak": battery("sensor.leak", "80"),
+      "binary_sensor.window_low": battery("binary_sensor.window_low", "off"),
+      "binary_sensor.loose_low": battery("binary_sensor.loose_low", "off"),
+      "sensor.loose": battery("sensor.loose", "70"),
+    },
+    entities: {
+      "binary_sensor.leak_low": { device_id: "leak" },
+      "sensor.leak": { device_id: "leak" },
+      "binary_sensor.window_low": { device_id: "window" },
+    },
+  } as never;
+
+  it("shows the level only, and keeps a low sensor that is all there is", async () => {
+    expect(await discoverBatteryEntities(hass, {})).toEqual(["sensor.leak", "binary_sensor.window_low", "binary_sensor.loose_low", "sensor.loose"]);
+  });
+
+  it("keeps one the config names", async () => {
+    expect(await discoverBatteryEntities(hass, { keep: ["binary_sensor.leak_low"] })).toContain("binary_sensor.leak_low");
+  });
+});

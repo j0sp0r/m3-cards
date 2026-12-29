@@ -194,6 +194,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
       labels: this._config.include_label ?? [],
       xlabels: this._config.exclude_label ?? [],
       xint: this._config.exclude_integration ?? [],
+      keep: (this._config.entities ?? []).map((e) => e.entity),
       // Which integration an entity is from, and whether it is hidden, is only
       // known once Home Assistant has sent its entities: look again then.
       known: !!this.hass.entities,
@@ -215,6 +216,7 @@ export class M3BatteryCard extends TemplatedCard(LitElement) implements Lovelace
         excludeLabels: this._config?.exclude_label,
         excludeEntities: this._config?.exclude_entities,
         excludeIntegrations: this._config?.exclude_integration,
+        keep: this._config?.entities?.map((e) => e.entity),
       });
       // eslint-disable-next-line no-console
       console.info(
