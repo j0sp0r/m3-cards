@@ -2097,7 +2097,6 @@ const pl: CustomTranslations = {
   lock_locked: "Zamknięty",
   lock_unlocked: "Otwarty",
   lock_open: "Drzwi otwarte",
-  lock_opened: "Drzwi otwarte",
   lock_locking: "Zamykanie …",
   lock_unlocking: "Otwieranie …",
   lock_opening: "Otwieranie drzwi …",

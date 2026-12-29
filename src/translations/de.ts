@@ -2733,7 +2733,6 @@ const de: Record<TranslationKey, string> = {
   lock_locked: "Verriegelt",
   lock_unlocked: "Entriegelt",
   lock_open: "Offen",
-  lock_opened: "Geöffnet",
   lock_locking: "Wird verriegelt …",
   lock_unlocking: "Wird entriegelt …",
   lock_opening: "Wird geöffnet …",

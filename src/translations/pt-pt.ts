@@ -2069,7 +2069,6 @@ const ptPt: CustomTranslations = {
   lock_locked: "Trancada",
   lock_unlocked: "Destrancada",
   lock_open: "Aberta",
-  lock_opened: "Aberta",
   lock_locking: "A trancar …",
   lock_unlocking: "A destrancar …",
   lock_opening: "A abrir …",

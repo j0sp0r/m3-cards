@@ -2175,7 +2175,6 @@ const uk: CustomTranslations = {
   lock_locked: "Зачинено",
   lock_unlocked: "Відчинено",
   lock_open: "Двері відчинені",
-  lock_opened: "Двері відчинені",
   lock_locking: "Зачиняється …",
   lock_unlocking: "Відчиняється …",
   lock_opening: "Відчиняє двері …",

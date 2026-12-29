@@ -2731,7 +2731,6 @@ const en = {
   lock_locked: "Locked",
   lock_unlocked: "Unlocked",
   lock_open: "Open",
-  lock_opened: "Opened",
   lock_locking: "Locking …",
   lock_unlocking: "Unlocking …",
   lock_opening: "Opening …",

@@ -1960,7 +1960,6 @@ const nlBe: CustomTranslations = {
   lock_locked: "Vergrendeld",
   lock_unlocked: "Ontgrendeld",
   lock_open: "Open",
-  lock_opened: "Geopend",
   lock_locking: "Vergrendelen …",
   lock_unlocking: "Ontgrendelen …",
   lock_opening: "Openen …",

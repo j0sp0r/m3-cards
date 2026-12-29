@@ -2670,7 +2670,6 @@ const zh: Record<TranslationKey, string> = {
   lock_locked: "已锁定",
   lock_unlocked: "已解锁",
   lock_open: "已打开",
-  lock_opened: "已打开",
   lock_locking: "锁定中 …",
   lock_unlocking: "解锁中 …",
   lock_opening: "开启中 …",

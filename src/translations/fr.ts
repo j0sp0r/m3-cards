@@ -2663,7 +2663,6 @@ const fr: Record<TranslationKey, string> = {
   lock_locked: "Verrouillée",
   lock_unlocked: "Déverrouillée",
   lock_open: "Ouverte",
-  lock_opened: "Ouverte",
   lock_locking: "Verrouillage …",
   lock_unlocking: "Déverrouillage …",
   lock_opening: "Ouverture …",
