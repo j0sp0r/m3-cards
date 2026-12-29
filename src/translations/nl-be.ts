@@ -5244,6 +5244,19 @@ const nlBe: CustomTranslations = {
   editor_alert_notify_alias: "nieuwe waarschuwing",
   editor_alert_description: "Aangemaakt door de M3 Weather Alert Card. Wijzigingen hier worden overschreven als de instellingen van de kaart opnieuw toegepast worden.",
   editor_weather_show_alerts: "Weerwaarschuwingen onder het huidige weer",
+  detail_gone_text: "{name} levert dit niet meer. Het apparaat is verwijderd of staat uit.",
+  detail_gone_offline: "{name} is nu niet verbonden, het apparaat is dus misschien alleen offline.",
+  detail_gone_delete: "Verwijderen",
+  detail_gone_ask: "“{name}” verwijderen?",
+  detail_gone_consequence: "Entiteiten die uit Home Assistant verdwijnen: {n}. Komt het apparaat terug, dan zijn hun namen en instellingen weg.",
+  detail_gone_done: "“{name}” is verwijderd",
+  detail_gone_back: "“{name}” is terug en werd niet verwijderd",
+  detail_gone_failed: "“{name}” kon niet worden verwijderd",
+  editor_missing_entries: "Niet meer in Home Assistant",
+  editor_missing_remove: "Van de kaart verwijderen",
+  battery_notify_no_value: "geen waarde",
+  editor_battery_notify_unavailable: "Ook batterijen zonder waarde melden",
+  editor_battery_notify_unavailable_helper: "Noemt apparaten die 12 uur niets hebben gestuurd. Een herstart van Home Assistant begint opnieuw te tellen.",
 };
 
 export default nlBe;

@@ -5244,6 +5244,19 @@ const ptPt: CustomTranslations = {
   editor_alert_notify_alias: "novo aviso",
   editor_alert_description: "Criada pelo M3 Weather Alert Card. As alterações feitas aqui são substituídas quando as definições do cartão forem aplicadas de novo.",
   editor_weather_show_alerts: "Avisos meteorológicos por baixo do tempo atual",
+  detail_gone_text: "{name} já não fornece isto. O dispositivo foi removido ou está desligado.",
+  detail_gone_offline: "{name} não está ligado neste momento, por isso o dispositivo pode estar apenas offline.",
+  detail_gone_delete: "Eliminar",
+  detail_gone_ask: "Eliminar “{name}”?",
+  detail_gone_consequence: "Entidades a remover do Home Assistant: {n}. Se o dispositivo voltar, os seus nomes e definições perdem-se.",
+  detail_gone_done: "“{name}” foi eliminado",
+  detail_gone_back: "“{name}” voltou e não foi eliminado",
+  detail_gone_failed: "Não foi possível eliminar “{name}”",
+  editor_missing_entries: "Já não existe no Home Assistant",
+  editor_missing_remove: "Remover do cartão",
+  battery_notify_no_value: "sem valor",
+  editor_battery_notify_unavailable: "Avisar também sobre baterias sem valor",
+  editor_battery_notify_unavailable_helper: "Indica os dispositivos que não enviam nada há 12 horas. Reiniciar o Home Assistant recomeça a contagem.",
 };
 
 export default ptPt;

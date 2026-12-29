@@ -5360,6 +5360,19 @@ const en = {
   editor_alert_notify_alias: "new warning",
   editor_alert_description: "Created by the M3 Weather Alert Card. Changes made here are overwritten when the card's settings are applied again.",
   editor_weather_show_alerts: "Weather warnings under the current conditions",
+  detail_gone_text: "{name} no longer provides this. The device was removed, or it is switched off.",
+  detail_gone_offline: "{name} is not connected right now, so the device may only be offline.",
+  detail_gone_delete: "Delete",
+  detail_gone_ask: "Delete “{name}”?",
+  detail_gone_consequence: "Entities to be removed from Home Assistant: {n}. If the device comes back, their names and settings are lost.",
+  detail_gone_done: "“{name}” was deleted",
+  detail_gone_back: "“{name}” is back and was not deleted",
+  detail_gone_failed: "“{name}” could not be deleted",
+  editor_missing_entries: "No longer in Home Assistant",
+  editor_missing_remove: "Remove from the card",
+  battery_notify_no_value: "no value",
+  editor_battery_notify_unavailable: "Also report batteries without a value",
+  editor_battery_notify_unavailable_helper: "Names devices that have sent nothing for 12 hours. Restarting Home Assistant starts the count again.",
 } as const;
 
 export default en;

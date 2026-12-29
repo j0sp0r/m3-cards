@@ -1060,6 +1060,8 @@ export interface M3BatteryCardConfig extends NotifyConfigBase, DetailModeConfig,
   notify_mode?: BatteryNotifyMode;
   notify_threshold?: number;
   notify_exclude_entities?: string[];
+  /** The daily or weekly message also names batteries without a value for 12 hours. */
+  notify_unavailable?: boolean;
   name?: string;
   icon?: string;
   critical_color?: string;

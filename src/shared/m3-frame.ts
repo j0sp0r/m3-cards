@@ -3,6 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { localize, type TranslationKey } from "../localize";
 import type { HomeAssistant } from "../types";
 import { onLightSurface, resolveThemeColor, syncSurface } from "./color-config";
+import { missingEntries, withoutEntries } from "./gone-entity";
 import { editorSurface, renderSearchBar, searchBarStyles } from "./editor-chrome";
 import { formSamples, namesOf, twinOf, type FormSample } from "./form-defaults";
 import { around, isRow, type FormFrame, type FormStats } from "./form-logic";
@@ -29,6 +30,8 @@ export class M3Frame extends LitElement implements FormFrame {
   @state() private _total = 0;
   @state() private _fields = 0;
   @state() private _none = false;
+  /** Entries of the card's list that Home Assistant no longer knows. */
+  @state() private _missing = "";
   private readonly _forms = new Set<M3Form>();
   private _samples: FormSample[] = [];
   private _samplesFor?: string;
@@ -120,6 +123,7 @@ export class M3Frame extends LitElement implements FormFrame {
   /** Counts, hits and the joined corners, from what stands in the frame right now. */
   private _survey(): void {
     this._twins = undefined;
+    this._missing = missingEntries(this._host?.hass, this._host?._config).join(", ");
     const { query, changedOnly } = this;
     const filtering = !!query || changedOnly;
     const stats = new Map<M3Form, FormStats>();
@@ -171,6 +175,15 @@ export class M3Frame extends LitElement implements FormFrame {
     if (moved) this.redraw();
   }
 
+  private _dropMissing(): void {
+    const host = this._host as (Host & { setConfig?: (config: unknown) => void }) | undefined;
+    if (!host?._config) return;
+    const config = withoutEntries(host._config, missingEntries(host.hass, host._config));
+    host.setConfig?.(config);
+    host.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
+    this._missing = "";
+  }
+
   protected updated(changed: Map<PropertyKey, unknown>): void {
     syncSurface(this);
     this.style.setProperty("--m3e-scheme", onLightSurface(this) ? "light" : "dark");
@@ -194,6 +207,13 @@ export class M3Frame extends LitElement implements FormFrame {
             onChangedOnly: (on) => (this._changedOnly = on),
           })
         : nothing}
+      ${this._missing
+        ? html`<div class="missing">
+            <ha-icon icon="mdi:link-variant-off"></ha-icon>
+            <span><b>${this._t("editor_missing_entries")}</b>${this._missing}</span>
+            <button type="button" @click=${this._dropMissing}>${this._t("editor_missing_remove")}</button>
+          </div>`
+        : nothing}
       <div class="rows"><slot @slotchange=${() => this.touch()}></slot></div>
       ${this._none
         ? html`<div class="none">
@@ -209,6 +229,39 @@ export class M3Frame extends LitElement implements FormFrame {
     css`
       .root {
         --m3e-accent: var(--primary-color);
+      }
+      .missing {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin-bottom: 8px;
+        padding: 12px 16px;
+        border-radius: 20px;
+        background: color-mix(in srgb, var(--warning-color, #ffa600) 18%, transparent);
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .missing span {
+        flex: 1 1 200px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .missing b {
+        display: block;
+        font-weight: 600;
+      }
+      .missing button {
+        margin-left: auto;
+        height: 40px;
+        padding: 0 18px;
+        border: none;
+        border-radius: 20px;
+        background: var(--m3e-field);
+        color: inherit;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
       }
       .rows {
         display: flex;

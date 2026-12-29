@@ -5246,6 +5246,19 @@ const pl: CustomTranslations = {
   editor_alert_notify_alias: "nowe ostrzeżenie",
   editor_alert_description: "Utworzona przez M3 Weather Alert Card. Zmiany wprowadzone tutaj zostaną nadpisane po ponownym zastosowaniu ustawień karty.",
   editor_weather_show_alerts: "Ostrzeżenia pogodowe pod bieżącą pogodą",
+  detail_gone_text: "{name} już tego nie dostarcza. Urządzenie zostało usunięte lub jest wyłączone.",
+  detail_gone_offline: "{name} nie ma teraz połączenia, więc urządzenie może być tylko offline.",
+  detail_gone_delete: "Usuń",
+  detail_gone_ask: "Usunąć „{name}”?",
+  detail_gone_consequence: "Encje usuwane z Home Assistant: {n}. Jeśli urządzenie wróci, ich nazwy i ustawienia przepadną.",
+  detail_gone_done: "Usunięto „{name}”",
+  detail_gone_back: "„{name}” znów działa i nie zostało usunięte",
+  detail_gone_failed: "Nie udało się usunąć „{name}”",
+  editor_missing_entries: "Nie ma już w Home Assistant",
+  editor_missing_remove: "Usuń z karty",
+  battery_notify_no_value: "brak wartości",
+  editor_battery_notify_unavailable: "Zgłaszaj też baterie bez wartości",
+  editor_battery_notify_unavailable_helper: "Wymienia urządzenia, które od 12 godzin nic nie wysłały. Ponowne uruchomienie Home Assistant zaczyna liczenie od nowa.",
 };
 
 export default pl;

@@ -91,6 +91,9 @@ The automation watches exactly the devices the card lists — the manual
 `entities` list, or auto-discovery including any area/label filters. That
 set is resolved when you press the button and written into the automation,
 so **press it again after adding new devices** to cover them too.
+`notify_unavailable: true` also names devices that have had no value for 12
+hours in the daily or weekly message, since a battery that is empty reports
+nothing at all. Restarting Home Assistant starts that count again.
 `notify_exclude_entities` mutes individual devices without removing them
 from the card — useful for sensors permanently reporting 1 %.
 
@@ -119,6 +122,7 @@ from the card — useful for sensors permanently reporting 1 %.
 | `notify_mode` | `daily` \| `weekly` \| `on_change` | `daily` | Digest at a fixed time, weekly, or immediately on crossing |
 | `notify_time` | string | `18:00:00` | Time of the digest (`daily`/`weekly` only) |
 | `notify_weekday` | string | `mon` | Weekday of the digest (`weekly` only) |
+| `notify_unavailable` | boolean | `false` | The daily or weekly message also names devices without a value for 12 hours |
 | `notify_exclude_entities` | list\<string\> | – | Devices that never trigger a notification |
 | `name` / `icon` | string | "Batteries" / `mdi:battery` | Header |
 | `critical_color` / `low_color` / `medium_color` / `ok_color` / `unavailable_color` | string | theme default | Threshold colors |

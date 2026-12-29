@@ -7,6 +7,7 @@ import {
   DEFAULT_BATTERY_THRESHOLD_LOW,
   DEFAULT_BATTERY_THRESHOLD_MEDIUM,
   DEFAULT_BATTERY_NAME_STRIP,
+  BATTERY_SILENT_HOURS,
   DEFAULT_BATTERY_NOTIFY_THRESHOLD,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
@@ -216,7 +217,12 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
           `{% if s.state == 'on' %}{% set ns.items = ns.items + [s.name] %}{% endif %}` +
           `{% elif s.state | float(101) <= ${threshold} %}` +
           `{% set ns.items = ns.items + [s.name ~ ' (' ~ s.state ~ ' %)'] %}` +
-          `{% endif %}{% endif %}{% endfor %}` +
+          `{% endif %}` +
+          (cfg.notify_unavailable
+            ? `{% elif s is not none and (now() - s.last_changed).total_seconds() >= ${BATTERY_SILENT_HOURS * 3600} %}` +
+              `{% set ns.items = ns.items + [s.name ~ ' (${this._t("battery_notify_no_value").replace(/'/g, "\\'")})'] %}`
+            : "") +
+          `{% endif %}{% endfor %}` +
           `{{ ns.items }}`;
         automation = {
           ...base,
@@ -348,6 +354,8 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
     if (mode === "weekly") {
       schema.push(notifyWeekdaySchema(this._language));
     }
+    // A message per change has no moment at which it could look for silence.
+    if (mode !== "on_change") schema.push({ name: "notify_unavailable", selector: { boolean: {} } });
     schema.push({
       name: "notify_exclude_entities",
       selector: { entity: { domain: ["sensor", "binary_sensor"], device_class: "battery", multiple: true } },
@@ -392,7 +400,9 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       ? this._t("editor_max_visible_helper")
       : schema.name === "max_level"
         ? this._t("editor_battery_max_level_helper")
-      : schema.name === "show_charging"
+      : schema.name === "notify_unavailable"
+        ? this._t("editor_battery_notify_unavailable_helper")
+        : schema.name === "show_charging"
         ? this._t("editor_battery_show_charging_helper")
         : undefined;
 
@@ -425,6 +435,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       notify_mode: "editor_notify_mode",
       notify_time: "editor_notify_time",
       notify_weekday: "editor_notify_weekday",
+      notify_unavailable: "editor_battery_notify_unavailable",
       notify_exclude_entities: "editor_notify_exclude",
       animation: "editor_progress_animation",
       glass_background: "editor_glass_background",
@@ -594,6 +605,7 @@ export class M3BatteryCardEditor extends LitElement implements LovelaceCardEdito
       notify_mode: this._config.notify_mode ?? "daily",
       notify_time: this._config.notify_time ?? "18:00:00",
       notify_weekday: this._config.notify_weekday ?? "mon",
+      notify_unavailable: this._config.notify_unavailable ?? false,
       notify_exclude_entities: this._config.notify_exclude_entities ?? [],
     };
     const overrides = this._config.entities ?? [];

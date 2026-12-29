@@ -714,6 +714,8 @@ export const DEFAULT_BATTERY_ICON_CRITICAL = "mdi:battery-alert-variant-outline"
 // battery red well before it dies, but a push notification should only fire
 // when it actually needs swapping.
 export const DEFAULT_BATTERY_NOTIFY_THRESHOLD = 1;
+/** A battery that has had no value for this long is named in the message (`notify_unavailable`). */
+export const BATTERY_SILENT_HOURS = 12;
 export const DEFAULT_BATTERY_THRESHOLD_CRITICAL = 10;
 export const DEFAULT_BATTERY_THRESHOLD_LOW = 20;
 export const DEFAULT_BATTERY_THRESHOLD_MEDIUM = 40;
