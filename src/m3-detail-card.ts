@@ -75,10 +75,6 @@ import { localize, type TranslationKey } from "./localize";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { openEntityDetail, openEntitySettings } from "./shared/entity-detail";
-import { deleteGone, isRestored, readGone, type GoneEntity } from "./shared/gone-entity";
-import { integrationTitle } from "./shared/availability";
-import { openConfirmDialog } from "./shared/confirm-dialog";
-import { showSnackbar } from "./shared/snackbar";
 import {
   DETAIL_RANGE_MS,
   bandBuckets,
@@ -192,9 +188,6 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
   /** Folding shut: the content is still there, animating, but the button already says closed. */
   @state() private _detailsClosing = false;
   /** A toggle sent and not yet confirmed by the entity: the state it asked for. */
-  /** Set for an entity nothing provides any more (shared/gone-entity.ts). */
-  @state() private _gone?: GoneEntity;
-  private _goneFor?: string;
   @state() private _pendingToggle?: { to: boolean; since: number };
   /** The period picked in this card, or remembered from the last time. */
   @state() private _picked?: DetailRange;
@@ -334,7 +327,6 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     if (changed.has("hass") || changed.has("_config")) {
       this._maybeFetch();
       this._syncControl();
-      void this._syncGone();
       const st = this._config ? this.hass?.states[this._config.entity] : undefined;
       if (this._pendingToggle && st && (st.state === "on") === this._pendingToggle.to) this._pendingToggle = undefined;
     }
@@ -1880,63 +1872,6 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
     </div>`;
   }
 
-  /** Asked once per entity and visit; an entity that is there costs nothing. */
-  private async _syncGone(): Promise<void> {
-    const id = this._config?.entity;
-    const key = this.hass && id && isRestored(this.hass.states[id]) ? id : undefined;
-    if (key === this._goneFor) return;
-    this._goneFor = key;
-    this._gone = undefined;
-    const gone = key ? await readGone(this.hass!, key) : undefined;
-    if (this._goneFor === key) this._gone = gone;
-  }
-
-  private _fill(key: TranslationKey, values: Record<string, string>): string {
-    return this._t(key).replace(/\{(\w+)\}/g, (all, k: string) => values[k] ?? all);
-  }
-
-  private _renderGone(st: HassEntity): TemplateResult | typeof nothing {
-    const gone = this._gone;
-    if (!gone || gone.entityId !== st.entity_id) return nothing;
-    const localizeHa = (this.hass as { localize?: (key: string) => string } | undefined)?.localize;
-    const who = integrationTitle(gone.platform, localizeHa);
-    return html`<div class="gone">
-      <ha-icon icon=${gone.loaded ? "mdi:link-variant-off" : "mdi:lan-disconnect"}></ha-icon>
-      <span>${this._fill(gone.loaded ? "detail_gone_text" : "detail_gone_offline", { name: who })}</span>
-      ${gone.loaded
-        ? html`<button class="gone-delete" @click=${() => this._askDelete(st, gone)}>${this._t("detail_gone_delete")}</button>`
-        : nothing}
-    </div>`;
-  }
-
-  private _askDelete(st: HassEntity, gone: GoneEntity): void {
-    const whole = gone.ids.length > 1;
-    const { device } = this._registry(st.entity_id);
-    const name = (whole && (device?.name_by_user || device?.name)) || this._names(st).title;
-    openConfirmDialog(
-      this,
-      {
-        title: this._fill("detail_gone_ask", { name }),
-        message: this._fill("detail_gone_consequence", { n: String(gone.ids.length) }),
-        confirmLabel: this._t("alarm_delete"),
-        cancelLabel: this._t("action_confirm_cancel"),
-        icon: "mdi:delete-outline",
-      },
-      () => void this._delete(gone, name),
-    );
-  }
-
-  private async _delete(gone: GoneEntity, name: string): Promise<void> {
-    if (!this.hass) return;
-    try {
-      const done = await deleteGone(this.hass, gone.ids);
-      showSnackbar({ message: this._fill(done ? "detail_gone_done" : "detail_gone_back", { name }) });
-      if (done) await this.closeHandler?.();
-    } catch {
-      showSnackbar({ message: this._fill("detail_gone_failed", { name }) });
-    }
-  }
-
   private _openSettings(): void {
     const entity = this._config?.entity;
     // Home Assistant's dialog opening on top of ours would leave two modals
@@ -1991,7 +1926,6 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
                 </button>`
               : nothing}
           </div>
-          ${this._renderGone(st)}
           ${this._renderBody(st, accent, available)}
           </div>
         </div>
@@ -2378,36 +2312,6 @@ export class M3DetailCard extends TemplatedCard(LitElement) implements LovelaceC
         hyphens: auto;
       }
 
-      .gone {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 12px;
-        padding: 12px 16px;
-        border-radius: 20px;
-        background: var(--dc-button-bg);
-        font-size: calc(13px * var(--m3-font-scale, 1));
-        line-height: 1.4;
-      }
-      .gone ha-icon {
-        --mdc-icon-size: 20px;
-        color: var(--dc-secondary, var(--secondary-text-color));
-      }
-      .gone span {
-        flex: 1 1 180px;
-      }
-      .gone-delete {
-        margin-left: auto;
-        height: 40px;
-        padding: 0 18px;
-        border: none;
-        border-radius: 20px;
-        background: color-mix(in srgb, var(--error-color, #db4437) 24%, transparent);
-        color: inherit;
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
-      }
       .hbtn {
         flex: 0 0 auto;
         width: ${DETAIL_BUTTON_SIZE}px;

@@ -18,10 +18,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
   a theme). Cut off with "…" stays the default.
 - **Battery card: leave out integrations.** `exclude_integration` keeps the devices of
   whole integrations off the card, such as those of a second Home Assistant.
-- **Clear out what is gone.** The detail view of an entity its integration no longer
-  provides says so and offers to delete it, after a question and for administrators
-  only; not while the integration itself is unreachable. A card's settings name
-  the entries Home Assistant no longer knows, with a button to remove them.
+- **Clear out what is gone.** A card's settings name the entries of its list that Home
+  Assistant no longer knows, with a button to take them off the card.
 - **Battery card: report silent batteries.** `notify_unavailable` adds devices without
   a value for 12 hours to the daily or weekly message.
 - **Battery card: each device once.** Discovery leaves out the "battery low" sensor of

@@ -3,7 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { localize, type TranslationKey } from "../localize";
 import type { HomeAssistant } from "../types";
 import { onLightSurface, resolveThemeColor, syncSurface } from "./color-config";
-import { missingEntries, withoutEntries } from "./gone-entity";
+import { missingEntries, withoutEntries } from "./missing-entries";
 import { editorSurface, renderSearchBar, searchBarStyles } from "./editor-chrome";
 import { formSamples, namesOf, twinOf, type FormSample } from "./form-defaults";
 import { around, isRow, type FormFrame, type FormStats } from "./form-logic";
