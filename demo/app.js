@@ -495,6 +495,8 @@ function views() {
         { type: "custom:m3-openings-card", outdoor_temperature: "sensor.outdoor_temperature" },
         { type: "custom:m3-detail-card", entity: "binary_sensor.front_door", show_related: false, variant: t("hover or tap the bar", "über den Balken fahren oder tippen") },
         { type: "custom:m3-leak-card", auto_discover: true, valve_entity: "valve.main_water" },
+        { type: "custom:m3-leak-card", auto_discover: true, valve_entity: "valve.main_water", layout: "list", collapsible: true, expand_mode: "sheet", variant: "layout: list · expand_mode: sheet" },
+        { type: "custom:m3-leak-card", auto_discover: true, layout: "grouped", collapsible: true, variant: "layout: grouped" },
       ]],
       [t("Through the day", "Über den Tag"), [
         { type: "custom:m3-history-card", entities: ["binary_sensor.front_door", "binary_sensor.terrace_door", "binary_sensor.bedroom_window", "cover.garage_door", { entity: "sensor.washer_state", icon: "mdi:washing-machine" }], variant: t("run a finger along a bar", "mit dem Finger über einen Balken fahren") },

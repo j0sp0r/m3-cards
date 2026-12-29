@@ -35,6 +35,7 @@ import {
   type AppearanceState,
 } from "./shared/appearance-editor";
 import { errorReason } from "./shared/error-text";
+import { leakFoldConfig } from "./shared/leak-layout";
 
 @customElement("m3-leak-card-editor")
 export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
@@ -133,7 +134,20 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
     return [
       { name: "name", selector: { text: {} } },
       { name: "icon", selector: { icon: {} } },
-      { name: "collapse_ok", selector: { boolean: {} } },
+      {
+        name: "layout",
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: (["classic", "list", "grouped"] as const).map((value) => ({
+              value,
+              label: this._t(`editor_leak_layout_${value}`),
+            })),
+          },
+        },
+      },
+      // The other two fold with the chevron, under Appearance.
+      ...((this._config?.layout ?? "classic") === "classic" ? [{ name: "collapse_ok", selector: { boolean: {} } }] : []),
       { name: "max_visible", selector: { number: { min: 0, max: 30, mode: "box" } } },
     ];
   }
@@ -269,6 +283,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
       battery_critical: "editor_leak_battery_critical",
       test_interval_days: "editor_leak_test_interval",
       last_test_entity: "editor_leak_last_test",
+      layout: "editor_layout",
       collapse_ok: "editor_leak_collapse_ok",
       max_visible: "editor_leak_max_visible",
       animation: "editor_progress_animation",
@@ -281,7 +296,9 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
 
   private _valueChanged(ev: CustomEvent): void {
     if (!this._config) return;
-    this._emit({ ...this._config, ...(ev.detail.value as Record<string, unknown>) } as M3LeakCardConfig);
+    const next = { ...this._config, ...(ev.detail.value as Record<string, unknown>) } as M3LeakCardConfig;
+    if (next.layout === "classic") delete next.layout;
+    this._emit(next);
   }
 
   private _sensorChanged(index: number, ev: CustomEvent): void {
@@ -293,6 +310,9 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
       ...(value.name ? { name: value.name } : {}),
       ...(value.icon ? { icon: value.icon } : {}),
       ...(value.battery_entity ? { battery_entity: value.battery_entity } : {}),
+      ...(value.last_seen_entity ? { last_seen_entity: value.last_seen_entity } : {}),
+      // No field of its own here; typed in YAML it stays.
+      ...(sensors[index]?.area ? { area: sensors[index].area } : {}),
     };
     this._emit({ ...this._config, sensors });
   }
@@ -370,6 +390,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
     const displayData = {
       name: this._config.name,
       icon: this._config.icon,
+      layout: this._config.layout ?? "classic",
       collapse_ok: this._config.collapse_ok ?? false,
       max_visible: this._config.max_visible ?? 0,
     };
@@ -379,6 +400,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
         <m3-panel .header=${this._t("editor_sensors")} expanded>
           <ha-icon slot="leading-icon" icon="mdi:water-alert-outline"></ha-icon>
           <div class="panel-content">
+            <div class="hint">${this._t("editor_leak_disclaimer")}</div>
             <m3-form
               .hass=${this.hass}
               .data=${sensorsData}
@@ -401,6 +423,7 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
                             name: sensor.name ?? "",
                             icon: sensor.icon ?? "",
                             battery_entity: sensor.battery_entity ?? "",
+                            last_seen_entity: sensor.last_seen_entity ?? "",
                           }}
                           .schema=${this._sensorSchema()}
                           .computeLabel=${this._computeLabel}
@@ -543,7 +566,8 @@ export class M3LeakCardEditor extends LitElement implements LovelaceCardEditor {
         ${renderAppearanceSection({
           hass: this.hass,
           language: this._language,
-          config: this._config,
+          // The fold as it works: `collapse_ok` counts as one in the newer layouts.
+          config: leakFoldConfig(this._config),
           defaultRadius: DEFAULT_LEAK_RADIUS,
           state: this._appearance,
           computeLabel: this._computeLabel,

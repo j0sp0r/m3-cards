@@ -5267,6 +5267,13 @@ const fr: Record<TranslationKey, string> = {
   battery_notify_no_value: "aucune valeur",
   editor_battery_notify_unavailable: "Signaler aussi les batteries sans valeur",
   editor_battery_notify_unavailable_helper: "Nomme les appareils qui n'ont rien envoyé depuis 12 heures. Un redémarrage de Home Assistant remet le compte à zéro.",
+  leak_count: "{n} capteurs",
+  leak_count_one: "{n} capteur",
+  leak_stale_multi: "{n} capteurs injoignables",
+  editor_leak_layout_classic: "Classique (bandeau coloré)",
+  editor_leak_layout_list: "Liste (en-tête comme les autres cartes)",
+  editor_leak_layout_grouped: "Groupé (capteurs secs en pastilles)",
+  editor_leak_disclaimer: "Cette carte affiche ce que signalent les capteurs. Capteurs, piles, liaisons radio et Home Assistant peuvent tomber en panne : ne comptez pas uniquement sur elle contre les dégâts des eaux et testez régulièrement vos capteurs.",
 };
 
 export default fr;

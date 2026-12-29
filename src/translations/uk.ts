@@ -5261,6 +5261,13 @@ const uk: CustomTranslations = {
   battery_notify_no_value: "немає значення",
   editor_battery_notify_unavailable: "Повідомляти й про батареї без значення",
   editor_battery_notify_unavailable_helper: "Називає пристрої, які нічого не надсилали 12 годин. Перезапуск Home Assistant починає відлік заново.",
+  leak_count: "Датчики: {n}",
+  leak_count_one: "{n} датчик",
+  leak_stale_multi: "Недоступні датчики: {n}",
+  editor_leak_layout_classic: "Класичне (кольоровий банер)",
+  editor_leak_layout_list: "Список (заголовок, як в інших картках)",
+  editor_leak_layout_grouped: "Згруповане (сухі датчики як позначки)",
+  editor_leak_disclaimer: "Ця картка показує те, що повідомляють датчики. Датчики, батареї, радіозв’язок і Home Assistant можуть відмовити. Не покладайтеся лише на неї для захисту від затоплення й регулярно перевіряйте датчики.",
 };
 
 export default uk;

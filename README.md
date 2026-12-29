@@ -921,6 +921,12 @@ and opening Home Assistant's card picker ran a full-house scan nine times over.
 The card and editor sections for those three cards are largely his prose,
 lightly adapted.
 
+## Not a safety device
+
+The cards show and switch what Home Assistant knows. Sensors, batteries, radio
+links and Home Assistant itself can fail, so don't rely on them alone where
+people or property are at stake: water, smoke, carbon monoxide, locks, heating.
+
 ## License
 
-MIT
+MIT, without warranty of any kind (see [LICENSE](LICENSE))

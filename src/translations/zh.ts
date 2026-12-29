@@ -5268,6 +5268,13 @@ const zh: Record<TranslationKey, string> = {
   battery_notify_no_value: "无数值",
   editor_battery_notify_unavailable: "也报告没有数值的电池",
   editor_battery_notify_unavailable_helper: "列出 12 小时内未发送任何数据的设备。重启 Home Assistant 会重新计时。",
+  leak_count: "{n} 个传感器",
+  leak_count_one: "{n} 个传感器",
+  leak_stale_multi: "{n} 个传感器无法连接",
+  editor_leak_layout_classic: "经典（彩色横幅）",
+  editor_leak_layout_list: "列表（标题与其他卡片一致）",
+  editor_leak_layout_grouped: "分组（干燥的传感器显示为标签）",
+  editor_leak_disclaimer: "此卡片显示传感器上报的内容。传感器、电池、无线连接和 Home Assistant 都可能失效，请勿仅依赖它来防范水损，并定期测试传感器。",
 };
 
 export default zh;

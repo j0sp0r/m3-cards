@@ -5261,6 +5261,13 @@ const ptPt: CustomTranslations = {
   battery_notify_no_value: "sem valor",
   editor_battery_notify_unavailable: "Avisar também sobre baterias sem valor",
   editor_battery_notify_unavailable_helper: "Indica os dispositivos que não enviam nada há 12 horas. Reiniciar o Home Assistant recomeça a contagem.",
+  leak_count: "{n} sensores",
+  leak_count_one: "{n} sensor",
+  leak_stale_multi: "{n} sensores inacessíveis",
+  editor_leak_layout_classic: "Clássico (faixa colorida)",
+  editor_leak_layout_list: "Lista (cabeçalho como nos outros cartões)",
+  editor_leak_layout_grouped: "Agrupado (sensores secos como etiquetas)",
+  editor_leak_disclaimer: "Este cartão mostra o que os sensores comunicam. Sensores, pilhas, ligações sem fios e o Home Assistant podem falhar. Não dependa apenas dele contra danos por água e teste os sensores regularmente.",
 };
 
 export default ptPt;

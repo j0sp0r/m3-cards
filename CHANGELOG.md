@@ -8,6 +8,10 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Added
 
+- **Leak card: two more layouts** (#179). `layout: list` has the header of the other
+  cards and a row for each sensor, `layout: grouped` shows dry sensors as chips and
+  gives rows only to wet and silent ones. Both fold with the chevron at the top
+  right, in place or as a sheet. The banner stays the default.
 - **Text size.** Every card has a "Text size" slider under Appearance
   (`font_scale`, 85 to 130 %), and `m3-font-scale` in a theme sets it for the
   whole dashboard. Icons keep their size, large figures grow half as much, and
@@ -52,6 +56,9 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- Leak card: the text is no longer squeezed when valve and test chip show together, the
+  folded icon is readable in a light theme, and the editor keeps a sensor's last-seen
+  entity.
 - Back with a menu or sheet open inside another sheet no longer leaves the page blocked
   by something invisible, and pulling an inner sheet down moves that one, not the one
   behind it.

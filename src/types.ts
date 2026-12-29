@@ -2586,6 +2586,11 @@ export interface M3LeakCardConfig extends NotifyConfigBase, DetailModeConfig, Ca
   battery_critical?: number;
   test_interval_days?: number;
   last_test_entity?: string;
+  /**
+   * `classic` (default): the coloured banner. `list`: a header like the other
+   * cards', a row for each sensor. `grouped`: dry sensors as chips (#179).
+   */
+  layout?: "classic" | "list" | "grouped";
   collapse_ok?: boolean;
   /** Show only this many sensors, the rest behind a toggle. 0 or unset shows all. */
   max_visible?: number;

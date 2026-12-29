@@ -5383,6 +5383,13 @@ const de: Record<TranslationKey, string> = {
   battery_notify_no_value: "kein Wert",
   editor_battery_notify_unavailable: "Auch Batterien ohne Wert melden",
   editor_battery_notify_unavailable_helper: "Nennt Geräte, die seit 12 Stunden nichts gesendet haben. Ein Neustart von Home Assistant beginnt die Zählung von vorn.",
+  leak_count: "{n} Sensoren",
+  leak_count_one: "{n} Sensor",
+  leak_stale_multi: "{n} Sensoren nicht erreichbar",
+  editor_leak_layout_classic: "Klassisch (farbiges Banner)",
+  editor_leak_layout_list: "Liste (Kopfzeile wie bei den anderen Karten)",
+  editor_leak_layout_grouped: "Gruppiert (trockene Sensoren als Chips)",
+  editor_leak_disclaimer: "Diese Karte zeigt, was die Sensoren melden. Sensoren, Batterien, Funk und Home Assistant können ausfallen. Verlass dich zum Schutz vor Wasserschäden nicht allein darauf und teste die Sensoren regelmäßig.",
 };
 
 export default de;

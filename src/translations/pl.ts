@@ -5263,6 +5263,13 @@ const pl: CustomTranslations = {
   battery_notify_no_value: "brak wartości",
   editor_battery_notify_unavailable: "Zgłaszaj też baterie bez wartości",
   editor_battery_notify_unavailable_helper: "Wymienia urządzenia, które od 12 godzin nic nie wysłały. Ponowne uruchomienie Home Assistant zaczyna liczenie od nowa.",
+  leak_count: "Czujniki: {n}",
+  leak_count_one: "{n} czujnik",
+  leak_stale_multi: "Niedostępne czujniki: {n}",
+  editor_leak_layout_classic: "Klasyczny (kolorowy baner)",
+  editor_leak_layout_list: "Lista (nagłówek jak w innych kartach)",
+  editor_leak_layout_grouped: "Pogrupowany (suche czujniki jako etykiety)",
+  editor_leak_disclaimer: "Ta karta pokazuje to, co zgłaszają czujniki. Czujniki, baterie, łączność radiowa i Home Assistant mogą zawieść. Nie polegaj wyłącznie na niej w ochronie przed zalaniem i regularnie testuj czujniki.",
 };
 
 export default pl;

@@ -5377,6 +5377,13 @@ const en = {
   battery_notify_no_value: "no value",
   editor_battery_notify_unavailable: "Also report batteries without a value",
   editor_battery_notify_unavailable_helper: "Names devices that have sent nothing for 12 hours. Restarting Home Assistant starts the count again.",
+  leak_count: "{n} sensors",
+  leak_count_one: "{n} sensor",
+  leak_stale_multi: "{n} sensors unreachable",
+  editor_leak_layout_classic: "Classic (colored banner)",
+  editor_leak_layout_list: "List (header like the other cards)",
+  editor_leak_layout_grouped: "Grouped (dry sensors as chips)",
+  editor_leak_disclaimer: "This card shows what the sensors report. Sensors, batteries, radio links and Home Assistant can fail, so don't rely on it alone to protect against water damage. Test your sensors regularly.",
 } as const;
 
 export default en;

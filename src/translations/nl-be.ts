@@ -5261,6 +5261,13 @@ const nlBe: CustomTranslations = {
   battery_notify_no_value: "geen waarde",
   editor_battery_notify_unavailable: "Ook batterijen zonder waarde melden",
   editor_battery_notify_unavailable_helper: "Noemt apparaten die 12 uur niets hebben gestuurd. Een herstart van Home Assistant begint opnieuw te tellen.",
+  leak_count: "{n} sensoren",
+  leak_count_one: "{n} sensor",
+  leak_stale_multi: "{n} sensoren onbereikbaar",
+  editor_leak_layout_classic: "Klassiek (gekleurde banner)",
+  editor_leak_layout_list: "Lijst (koptekst zoals de andere kaarten)",
+  editor_leak_layout_grouped: "Gegroepeerd (droge sensoren als chips)",
+  editor_leak_disclaimer: "Deze kaart toont wat de sensoren melden. Sensoren, batterijen, draadloze verbindingen en Home Assistant kunnen uitvallen. Vertrouw er niet alleen op tegen waterschade en test je sensoren regelmatig.",
 };
 
 export default nlBe;
