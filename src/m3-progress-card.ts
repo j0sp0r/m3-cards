@@ -28,6 +28,7 @@ import {
   NEW_CARD_ACCENT,
 } from "./const";
 import { localize, type TranslationKey } from "./localize";
+import { isBeingEdited, setCardHidden } from "./shared/card-hidden";
 import { hassChangeMatters } from "./shared/should-update";
 import { WaveLoop, paintWaves, waveAt } from "./shared/wave-loop";
 import { resolveCommonColors, tintOn, foregroundOn, tintBackground, resolveThemeColor, tintInk } from "./shared/color-config";
@@ -52,6 +53,9 @@ const DEFAULT_BAR_WIDTH = 220;
 @customElement("m3-progress-card")
 export class M3ProgressCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
+  /** Home Assistant sets these on the card, or on its wrapper, while the dashboard is edited. */
+  @property({ type: Boolean }) public editMode = false;
+  @property({ type: Boolean }) public preview = false;
 
   @state() private _config?: M3ProgressCardConfig;
   /** The clock a completion timestamp counts down against; see _onTick. */
@@ -72,6 +76,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
   @query(".bar-track") private _trackEl?: HTMLDivElement;
 
   private _resizeObserver?: ResizeObserver;
+  private _observed?: Element;
   private _targetAmplitude = WAVE_AMPLITUDE;
 
   public static async getConfigElement(): Promise<LovelaceCardEditor> {
@@ -129,7 +134,10 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
 
   public connectedCallback(): void {
     super.connectedCallback();
-    if (this.hasUpdated) this._wave.resume();
+    if (this.hasUpdated) {
+      this._wave.resume();
+      this._observeTrack();
+    }
     this._ticker.connect();
   }
 
@@ -137,25 +145,37 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
     super.disconnectedCallback();
     this._ticker.disconnect();
     this._resizeObserver?.disconnect();
+    this._resizeObserver = undefined;
+    this._observed = undefined;
     this._wave.stop();
   }
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    setCardHidden(this, this._hides());
+    this._observeTrack();
     this._wave.sync(this._phaseAnimating, this._targetAmplitude);
   }
 
-  protected firstUpdated(): void {
-    if (this._trackEl) {
-      this._resizeObserver = new ResizeObserver((entries) => {
-        const width = entries[0]?.contentRect.width;
-        if (width && Math.abs(width - this._measuredWidth) > 0.5) {
-          this._measuredWidth = width;
-        }
-      });
-      this._resizeObserver.observe(this._trackEl);
-      this._measuredWidth = this._trackEl.getBoundingClientRect().width || DEFAULT_BAR_WIDTH;
-    }
+  /** The bar comes and goes with the state, and the card with `hide_when_ready`. */
+  private _observeTrack(): void {
+    const track = this._trackEl ?? undefined;
+    if (track === this._observed) return;
+    this._resizeObserver?.disconnect();
+    this._observed = track;
+    if (!track) return;
+    this._resizeObserver ??= new ResizeObserver((entries) => {
+      const width = entries[entries.length - 1]?.contentRect.width;
+      if (width && Math.abs(width - this._measuredWidth) > 0.5) this._measuredWidth = width;
+    });
+    this._resizeObserver.observe(track);
+    const width = track.getBoundingClientRect().width;
+    if (width) this._measuredWidth = width;
+  }
+
+  private _hides(): boolean {
+    const st = this._config ? this.hass?.states[this._config.entity] : undefined;
+    return !!st && !!this._config?.hide_when_ready && this._classifyStatus(st.state ?? "") === "ready" && !isBeingEdited(this);
   }
 
   private get _language(): string {
@@ -274,9 +294,7 @@ export class M3ProgressCard extends TemplatedCard(LitElement) implements Lovelac
 
     let category = this._classifyStatus(entity.state ?? "");
 
-    if (category === "ready" && this._config.hide_when_ready) {
-      return nothing;
-    }
+    if (this._hides()) return nothing;
 
     const percentEntity = this._config.percentage_entity
       ? this.hass.states[this._config.percentage_entity]

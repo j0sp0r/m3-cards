@@ -20,6 +20,7 @@ import { RADIUS, TINT } from "./shared/tokens";
 import { resolveThemeColor, buildCssVars, tintOn, foregroundOn, resolveCommonColors, tintBackground, inkOn } from "./shared/color-config";
 import { glassCardStyles, glassCardClass, glassBackground } from "./shared/glass-card";
 import { renderCardHeader, cardHeaderStyles } from "./shared/card-header";
+import { isBeingEdited, setCardHidden } from "./shared/card-hidden";
 import { hassChangeMatters } from "./shared/should-update";
 import { TemplatedCard } from "./shared/templated-card";
 import { handleAction, isActionable } from "./shared/actions";
@@ -63,11 +64,6 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
   @property({ type: Boolean }) public editMode = false;
   @property({ type: Boolean }) public preview = false;
 
-  private _editing(): boolean {
-    if (this.editMode || this.preview) return true;
-    const wrapper = this.parentElement as unknown as { editMode?: boolean; preview?: boolean } | null;
-    return !!(wrapper?.editMode || wrapper?.preview);
-  }
   @state() private _config?: M3TimerCardConfig;
   private readonly _frameClock = new FrameClock();
   @state() private _timers: ListTimer[] = [];
@@ -151,8 +147,21 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
       this._fetchedFor = st;
       void this._refresh();
     }
+    setCardHidden(this, this._hides());
     this._observeBar();
     this._paint(this._animating ? Date.now() : this._now);
+  }
+
+  /**
+   * `hide_when_empty`: nothing to show, and none while the first answer is on
+   * its way, so the card does not flash up. What keeps it from working is said.
+   */
+  private _hides(): boolean {
+    const cfg = this._config;
+    const st = this._entity ? this.hass?.states[this._entity] : undefined;
+    if (!cfg?.hide_when_empty || isBeingEdited(this)) return false;
+    if (visibleTimers(this._timers, this._now, cfg.show_finished !== false).length) return false;
+    return this._loaded || (this._supported && !!st && st.state !== "unavailable");
   }
 
   private _observeBar(): void {
@@ -265,9 +274,7 @@ export class M3TimerCard extends TemplatedCard(LitElement) implements LovelaceCa
     const id = this._entity;
     const st = id ? this.hass.states[id] : undefined;
     const shown = visibleTimers(this._timers, this._now, cfg.show_finished !== false);
-    // In edit mode and in the editor's preview the card stays, or there would
-    // be nothing to click to edit it (#174).
-    if (cfg.hide_when_empty && this._loaded && !shown.length && !this._editing()) return nothing;
+    if (this._hides()) return nothing;
 
     const accent = resolveThemeColor(cfg.color ?? DEFAULT_TIMER_COLOR);
     const done = resolveThemeColor(TIMER_FINISHED_COLOR);

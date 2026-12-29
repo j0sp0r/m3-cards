@@ -1,6 +1,7 @@
 import { weekStart } from "./shared/week-start";
 import { CardFold, foldKey } from "./shared/card-fold";
-import { foldArrowStyles as cardFoldStyles, easeFoldHeight } from "./shared/fold-arrow";
+import { foldArrowStyles as cardFoldStyles, easeFoldHeight, pillChevronStyles, renderPillChevron } from "./shared/fold-arrow";
+import { openDropdownMenu } from "./shared/dropdown-menu";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -174,6 +175,8 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
   @state() private _hidden = new Set<string>();
   /** The new-event form (#109), while it is open. */
   @state() private _draft?: EventDraft;
+  /** The list of calendars in the new-event form is open. */
+  @state() private _pickingCalendar = false;
   /** Advanced by the minute ticker, so "now" is never stale on screen. */
   @state() private _now = Date.now();
 
@@ -781,6 +784,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     const d = this._draft;
     if (!d) return nothing;
     const writable = this._writable();
+    const calendar = writable.find((c) => c.entity === d.calendar)?.name ?? "—";
     const set = (patch: Partial<EventDraft>): void => {
       this._draft = { ...this._draft!, ...patch, error: undefined };
     };
@@ -806,9 +810,25 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
               void this._saveDraft();
             }} />
           ${writable.length > 1
-            ? html`<select class="field" aria-label=${this._t("calendar_add_calendar")} @change=${(e: Event) => set({ calendar: val(e) })}>
-                ${writable.map((c) => html`<option value=${c.entity} ?selected=${c.entity === d.calendar}>${c.name}</option>`)}
-              </select>`
+            ? html`<button
+                class="field pick"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded=${this._pickingCalendar ? "true" : "false"}
+                aria-label=${`${this._t("calendar_add_calendar")}: ${calendar}`}
+                @click=${(e: Event) => {
+                  this._pickingCalendar = true;
+                  openDropdownMenu({
+                    anchor: e.currentTarget as HTMLElement,
+                    label: this._t("calendar_add_calendar"),
+                    items: writable.map((c) => ({ value: c.entity, label: c.name, selected: c.entity === d.calendar })),
+                    onSelect: (value) => set({ calendar: value }),
+                    onClose: () => (this._pickingCalendar = false),
+                  });
+                }}
+              >
+                <span>${calendar}</span>${renderPillChevron(!this._pickingCalendar)}
+              </button>`
             : nothing}
           <div class="field-row">
             <input class="field" type="date" .value=${d.date} aria-label=${this._t("calendar_add_date")} @change=${(e: Event) => set({ date: val(e) })} />
@@ -1110,7 +1130,7 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     `;
   }
 
-  static styles = [cardFoldStyles, css`
+  static styles = [cardFoldStyles, pillChevronStyles, css`
     ${glassCardStyles}
     ${cardHeaderStyles}
 
@@ -1871,6 +1891,22 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
       font-family: inherit;
       font-size: calc(14px * var(--m3-font-scale, 1));
       color-scheme: light dark;
+    }
+
+    .field.pick {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .field.pick span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .field-row {
