@@ -364,6 +364,7 @@ export class M3MediaPlayerMenu extends LitElement {
                   type="range"
                   min="0"
                   max="100"
+                  style=${`--p: ${Math.round(volume * 100)}%`}
                   .value=${String(Math.round(volume * 100))}
                   aria-label=${this._t("media_players_all")}
                   @input=${(e: Event) => this._onVolume(e, members)}
@@ -411,6 +412,8 @@ export class M3MediaPlayerMenu extends LitElement {
       box-sizing: border-box;
       max-height: calc(100vh - 32px);
       overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--primary-text-color) 30%, transparent) transparent;
       padding: 6px;
       border-radius: 28px;
       background: var(
@@ -621,9 +624,48 @@ export class M3MediaPlayerMenu extends LitElement {
     }
     .group-volume input {
       width: 100%;
+      height: 44px;
       margin: 0;
-      accent-color: var(--mpm-accent);
+      appearance: none;
+      background: none;
+      cursor: pointer;
       touch-action: pan-x;
+      --gv-rest: color-mix(in srgb, var(--primary-text-color) var(--m3-tone-highest, 12%), transparent);
+    }
+    /* The suite's thick slider with a line for a handle, not the browser's. */
+    .group-volume input::-webkit-slider-runnable-track {
+      height: 16px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--mpm-accent) calc(var(--p) - 6px), transparent 0 calc(var(--p) + 6px), var(--gv-rest) 0);
+    }
+    .group-volume input::-webkit-slider-thumb {
+      appearance: none;
+      width: 4px;
+      height: 28px;
+      margin-top: -6px;
+      border-radius: 2px;
+      background: var(--mpm-accent);
+    }
+    .group-volume input::-moz-range-track {
+      height: 16px;
+      border-radius: 8px;
+      background: var(--gv-rest);
+    }
+    .group-volume input::-moz-range-progress {
+      height: 16px;
+      border-radius: 8px;
+      background: var(--mpm-accent);
+    }
+    .group-volume input::-moz-range-thumb {
+      width: 4px;
+      height: 28px;
+      border: none;
+      border-radius: 2px;
+      background: var(--mpm-accent);
+    }
+    .group-volume input:focus-visible {
+      outline: 2px solid var(--mpm-accent);
+      border-radius: 12px;
     }
     @keyframes eq {
       from {

@@ -26,6 +26,11 @@ export const miniTileStyles = css`
     min-height: calc(112px + 24px * max(0, var(--m3-font-scale, 1) - 1));
   }
 
+  /* Hides itself (shared/card-hidden.ts): no place taken in any container. */
+  :host([hidden]) {
+    display: none !important;
+  }
+
   ha-card {
     border-radius: 28px;
     container-type: size;

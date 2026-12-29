@@ -180,6 +180,8 @@ export const popupCardStyles = css`
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--primary-text-color) 30%, transparent) transparent;
     overscroll-behavior: contain;
     /* A little breathing room around the embedded card — not flush with
        the sheet's edges, and not the topbar's own padding either. */

@@ -2448,6 +2448,8 @@ export class M3RoomCard extends TemplatedCard(LitElement) implements LovelaceCar
         flex-direction: column;
         gap: 6px;
         overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--primary-text-color) 30%, transparent) transparent;
         /* Without this a flex child refuses to shrink below its content, so
            the list pushes the sheet past its max-height instead of scrolling —
            which is how the header ended up outside the card. */

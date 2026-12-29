@@ -566,9 +566,7 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
     return html`
       <m3-frame>
         ${mixed
-          ? html`<ha-alert alert-type="warning"
-              >${this._t("editor_multigraph_mixed_units").replace("{units}", mixed.units.join(", ")).replace("{unit}", mixed.unit)}</ha-alert
-            >`
+          ? html`<p class="hint warn">${this._t("editor_multigraph_mixed_units").replace("{units}", mixed.units.join(", ")).replace("{unit}", mixed.unit)}</p>`
           : nothing}
 
         <m3-panel .header=${this._t("editor_content")} expanded>
@@ -774,10 +772,6 @@ export class M3MultiGraphCardEditor extends LitElement implements LovelaceCardEd
     editorStyles,
     stateRulesEditorStyles,
     css`
-      ha-alert {
-        display: block;
-        margin-bottom: 8px;
-      }
     `,
   ];
 }

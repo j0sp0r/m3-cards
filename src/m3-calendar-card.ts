@@ -2,6 +2,8 @@ import { weekStart } from "./shared/week-start";
 import { CardFold, foldKey } from "./shared/card-fold";
 import { foldArrowStyles as cardFoldStyles, easeFoldHeight, pillChevronStyles, renderPillChevron } from "./shared/fold-arrow";
 import { openDropdownMenu } from "./shared/dropdown-menu";
+import "./shared/m3-switch";
+import type { M3Switch } from "./shared/m3-switch";
 import { LitElement, html, css, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { loadEditor } from "./shared/load-editor";
@@ -832,10 +834,14 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
             : nothing}
           <div class="field-row">
             <input class="field" type="date" .value=${d.date} aria-label=${this._t("calendar_add_date")} @change=${(e: Event) => set({ date: val(e) })} />
-            <label class="all-day-toggle">
-              <input type="checkbox" .checked=${d.allDay} @change=${(e: Event) => set({ allDay: (e.target as HTMLInputElement).checked })} />
-              ${this._t("calendar_add_all_day")}
-            </label>
+            <div class="all-day-toggle">
+              <span @click=${() => set({ allDay: !d.allDay })}>${this._t("calendar_add_all_day")}</span>
+              <m3-switch
+                .label=${this._t("calendar_add_all_day")}
+                .checked=${d.allDay}
+                @change=${(e: Event) => set({ allDay: (e.target as M3Switch).checked })}
+              ></m3-switch>
+            </div>
           </div>
           ${d.allDay
             ? nothing
@@ -1918,9 +1924,10 @@ export class M3CalendarCard extends TemplatedCard(LitElement) implements Lovelac
     .all-day-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: calc(13px * var(--m3-font-scale, 1));
       white-space: nowrap;
+      cursor: pointer;
       color: var(--m3c-text);
     }
 

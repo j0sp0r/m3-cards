@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { isBeingEdited, setCardHidden } from "./card-hidden";
 
-const SOURCES = import.meta.glob("../m3-*-card.ts", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const SOURCES = import.meta.glob(["../m3-*-card.ts", "../m3-*-mini.ts"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
 describe("a card that hides itself", () => {
   it("is marked hidden and says so once per change", () => {
@@ -26,8 +26,8 @@ describe("a card that hides itself", () => {
   });
 
   it("leaves no gap, whichever option hides it (#242)", () => {
-    const hiding = Object.entries(SOURCES).filter(([, src]) => /\bhide_when_(empty|idle|ready)\b|when_empty !== "row"/.test(src));
-    expect(hiding.length).toBeGreaterThanOrEqual(4);
+    const hiding = Object.entries(SOURCES).filter(([, src]) => /\bhide_when_(empty|idle|ready)\b|when_empty !== "row"|unavailable_style === "hidden"/.test(src));
+    expect(hiding.length).toBeGreaterThanOrEqual(12);
     for (const [file, src] of hiding) expect(/setCardHidden\(|card-visibility-changed/.test(src), file).toBe(true);
   });
 });

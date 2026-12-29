@@ -23,6 +23,7 @@ import { localize, type TranslationKey } from "./localize";
 import { glassCardClass } from "./shared/glass-card";
 import { miniTileStyles } from "./shared/mini-tile";
 import { hassChangeMatters } from "./shared/should-update";
+import { isBeingEdited, setCardHidden } from "./shared/card-hidden";
 import { formatNumber } from "./shared/formatting";
 import { renderMissingEntity } from "./shared/glass-card";
 import { shouldAnimate } from "./shared/animation";
@@ -52,6 +53,12 @@ console.info(
 @customElement("m3-climate-card-mini")
 export class M3ClimateCardMini extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
+
+  /** Home Assistant sets these on the card, or on its wrapper, while the dashboard is edited. */
+  @property({ type: Boolean }) public editMode = false;
+  @property({ type: Boolean }) public preview = false;
+  /** `unavailable_style: hidden` applies: the card is off the dashboard. Set in render. */
+  private _away = false;
 
   @state() private _config?: M3ClimateCardMiniConfig;
   /** Bumped when a draft target moves: a draft is not a property. */
@@ -184,6 +191,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
 
   protected updated(changed: PropertyValues): void {
     super.updated?.(changed);
+    setCardHidden(this, this._away);
     if (changed.has("_editing") && this._editing) {
       const input = this.renderRoot.querySelector<HTMLInputElement>(".target-input");
       input?.focus();
@@ -419,6 +427,7 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
   }
 
   protected render() {
+    this._away = false;
     if (!this._config || !this.hass) return nothing;
 
     const entity = this.hass.states[this._config.entity];
@@ -430,9 +439,8 @@ export class M3ClimateCardMini extends TemplatedCard(LitElement) implements Love
     const attrs = entity.attributes ?? {};
     const unavailable =
       entity.state === "unavailable" || entity.state === "unknown";
-    if (unavailable && this._config.unavailable_style === "hidden") {
-      return nothing;
-    }
+    this._away = unavailable && this._config.unavailable_style === "hidden" && !isBeingEdited(this);
+    if (this._away) return nothing;
     const dimUnavailable =
       unavailable && this._config.unavailable_style !== "normal";
     const currentMode = entity.state as HvacMode;

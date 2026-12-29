@@ -380,6 +380,8 @@ export abstract class M3SheetBase extends LitElement {
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--primary-text-color) 30%, transparent) transparent;
       overscroll-behavior: contain;
       /* What unfolds in the sheet scrolls itself into view; the browser's
          scroll anchoring would jump there first and leave nothing to glide. */

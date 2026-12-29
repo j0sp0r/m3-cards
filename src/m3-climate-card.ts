@@ -72,6 +72,7 @@ import {
   heroTempStyles,
 } from "./shared/climate-surface";
 import { hassChangeMatters } from "./shared/should-update";
+import { isBeingEdited, setCardHidden } from "./shared/card-hidden";
 import { formatNumber } from "./shared/formatting";
 import { renderMissingEntity } from "./shared/glass-card";
 import { foregroundOn, tintOn, foregroundColor, resolveThemeColor, inkOn } from "./shared/color-config";
@@ -118,6 +119,12 @@ interface SwingRow {
 @customElement("m3-climate-card")
 export class M3ClimateCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
+
+  /** Home Assistant sets these on the card, or on its wrapper, while the dashboard is edited. */
+  @property({ type: Boolean }) public editMode = false;
+  @property({ type: Boolean }) public preview = false;
+  /** `unavailable_style: hidden` applies: the card is off the dashboard. Set in render. */
+  private _away = false;
 
   @state() private _config?: M3ClimateCardConfig;
   @state() private _presetMenuOpen = false;
@@ -519,6 +526,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
   protected updated(changed: PropertyValues): void {
     super.updated?.(changed);
+    setCardHidden(this, this._away);
     {
       const st = this._config ? this.hass?.states[this._config.entity]?.state : undefined;
       this._fold.sync(!!st && st !== "off" && st !== "unavailable" && st !== "unknown");
@@ -801,6 +809,7 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
   }
 
   protected render() {
+    this._away = false;
     if (!this._config || !this.hass) return nothing;
 
     const entity = this.hass.states[this._config.entity];
@@ -811,9 +820,8 @@ export class M3ClimateCard extends TemplatedCard(LitElement) implements Lovelace
 
     const unavailable =
       entity.state === "unavailable" || entity.state === "unknown";
-    if (unavailable && this._config.unavailable_style === "hidden") {
-      return nothing;
-    }
+    this._away = unavailable && this._config.unavailable_style === "hidden" && !isBeingEdited(this);
+    if (this._away) return nothing;
 
     const view = this._resolveView(entity);
     return this._style === "expressive"

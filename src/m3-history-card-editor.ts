@@ -315,7 +315,7 @@ export class M3HistoryCardEditor extends LitElement implements LovelaceCardEdito
             </button>
           </div>
         </div>
-        ${this._needsRules(entry) ? html`<ha-alert alert-type="info">${this._t("editor_history_number_hint")}</ha-alert>` : nothing}
+        ${this._needsRules(entry) ? html`<p class="hint">${this._t("editor_history_number_hint")}</p>` : nothing}
         ${colorRow(this._t("editor_color"), entry.color, (v) => this._patchEntry(index, { color: v || undefined }), { key: "color" })}
         <m3-panel .header=${this._t("editor_value_colors")}>
           <div class="panel-content">${this._renderRules(entry.states ?? [], (states) => this._patchEntry(index, { states }))}</div>

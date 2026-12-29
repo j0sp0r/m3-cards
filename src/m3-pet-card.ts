@@ -1553,6 +1553,10 @@ export class M3PetCard extends TemplatedCard(LitElement) implements LovelaceCard
         color: inherit;
         font: inherit;
         font-size: calc(15px * var(--m3-font-scale, 1));
+        appearance: textfield;
+      }
+      .food-input input::-webkit-inner-spin-button {
+        display: none;
       }
       .chip {
         display: inline-flex;

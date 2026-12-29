@@ -25,6 +25,7 @@ import { HUMIDIFIER_ACTION_KEYS, readHumidifier, setHumidityTarget } from "./sha
 import { miniTileStyles } from "./shared/mini-tile";
 import { SetpointDraft, parseTarget } from "./shared/setpoint-draft";
 import { hassChangeMatters } from "./shared/should-update";
+import { isBeingEdited, setCardHidden } from "./shared/card-hidden";
 import { stateFill, stateRadius } from "./shared/state-shape";
 import { TemplatedCard } from "./shared/templated-card";
 import { TINT } from "./shared/tokens";
@@ -44,6 +45,12 @@ console.info(
 @customElement("m3-humidifier-card-mini")
 export class M3HumidifierCardMini extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
+
+  /** Home Assistant sets these on the card, or on its wrapper, while the dashboard is edited. */
+  @property({ type: Boolean }) public editMode = false;
+  @property({ type: Boolean }) public preview = false;
+  /** `unavailable_style: hidden` applies: the card is off the dashboard. Set in render. */
+  private _away = false;
 
   @state() private _config?: M3HumidifierCardMiniConfig;
   /** Bumped when the draft target moves: a draft is not a property. */
@@ -88,6 +95,7 @@ export class M3HumidifierCardMini extends TemplatedCard(LitElement) implements L
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    setCardHidden(this, this._away);
     if (changed.has("_editing") && this._editing) {
       const input = this.renderRoot.querySelector<HTMLInputElement>(".target-input");
       input?.focus();
@@ -119,12 +127,14 @@ export class M3HumidifierCardMini extends TemplatedCard(LitElement) implements L
   }
 
   protected render() {
+    this._away = false;
     const cfg = this._config;
     if (!cfg || !this.hass) return nothing;
     const reading = readHumidifier(this.hass, cfg);
     const { main, unavailable, on, action } = reading;
     if (!main) return renderMissingEntity(cfg.entity);
-    if (unavailable && cfg.unavailable_style === "hidden") return nothing;
+    this._away = unavailable && cfg.unavailable_style === "hidden" && !isBeingEdited(this);
+    if (this._away) return nothing;
     const dim = unavailable && cfg.unavailable_style !== "normal";
 
     const mode = String(main.attributes?.mode ?? "").toLowerCase();

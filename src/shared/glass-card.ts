@@ -36,6 +36,12 @@ export const glassCardStyles = css`
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* A card that hides itself (shared/card-hidden.ts) gives up its place in any
+     container, whatever display the card gives its host. */
+  :host([hidden]) {
+    display: none !important;
+  }
+
   /* The frame is .card-inner's border. ha-card draws one of its own from
      --ha-card-border-width, 1px unless the theme turns it off, and a popup
      sets it on purpose for Home Assistant's cards: on an M3 card that was a

@@ -4086,6 +4086,8 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
         flex-direction: column;
         gap: 4px;
         overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--primary-text-color) 30%, transparent) transparent;
         overscroll-behavior: contain;
       }
 

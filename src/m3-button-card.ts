@@ -34,6 +34,7 @@ import {
 import { localize, type TranslationKey } from "./localize";
 import { glassCardStyles, glassCardClass } from "./shared/glass-card";
 import { hassChangeMatters } from "./shared/should-update";
+import { isBeingEdited, setCardHidden } from "./shared/card-hidden";
 import { shouldAnimate, STANDARD_EASING } from "./shared/animation";
 import { migrateAnimationsField } from "./shared/config-migration";
 import { activateOnKey } from "./shared/a11y";
@@ -91,6 +92,12 @@ console.info(
 @customElement("m3-button-card")
 export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceCard {
   @property({ attribute: false }) public hass?: HomeAssistant;
+
+  /** Home Assistant sets these on the card, or on its wrapper, while the dashboard is edited. */
+  @property({ type: Boolean }) public editMode = false;
+  @property({ type: Boolean }) public preview = false;
+  /** `unavailable_style: hidden` applies: the card is off the dashboard. Set in render. */
+  private _away = false;
 
   @state() private _config?: M3ButtonCardConfig;
   @state() private _menuOpen = false;
@@ -607,6 +614,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
   private _capsuleRadius = BUTTON_SHAPE_OFF_RADIUS;
 
   protected updated(): void {
+    setCardHidden(this, this._away);
     joinNeighbours(this, this._config?.connect_cards === true);
     // Runs before the shape measuring below bails out: a chip row needs its
     // edge fades and label layout whether or not the shape follows the state.
@@ -624,6 +632,7 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
   }
 
   protected render() {
+    this._away = false;
     if (!this._config || !this.hass) return nothing;
     const hasEntity = !!this._config.entity;
     const entity: HassEntity | undefined = hasEntity
@@ -641,9 +650,8 @@ export class M3ButtonCard extends TemplatedCard(LitElement) implements LovelaceC
     }
 
     const unavailable = entity?.state === "unavailable";
-    if (unavailable && this._config.unavailable_style === "hidden") {
-      return nothing;
-    }
+    this._away = unavailable && this._config.unavailable_style === "hidden" && !isBeingEdited(this);
+    if (this._away) return nothing;
     const dimUnavailable = unavailable && this._config.unavailable_style !== "normal";
     const domain = this._config.entity?.split(".")[0] ?? "";
     // Action-only buttons (no entity) always render "active" — there is no

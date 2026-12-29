@@ -316,6 +316,8 @@ export class M3DropdownMenu extends LitElement {
       max-width: min(300px, calc(100vw - 24px));
       max-height: min(320px, calc(100vh - 24px));
       overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--primary-text-color) 30%, transparent) transparent;
       display: flex;
       flex-direction: column;
       gap: 2px;

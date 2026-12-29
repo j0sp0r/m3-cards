@@ -1439,6 +1439,8 @@ export class M3ClimateOverviewCard extends TemplatedCard(LitElement) implements 
         max-width: 420px;
         max-height: 100%;
         overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--primary-text-color) 30%, transparent) transparent;
         display: flex;
         flex-direction: column;
         gap: 6px;

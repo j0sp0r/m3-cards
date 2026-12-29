@@ -94,6 +94,7 @@ import { homePath, foldHides, readCollapsed, writeCollapsed, type CollapseTarget
 import { foldArrowStyles, renderFoldArrow, fadeInNewBlocks, foldBlocks } from "./shared/fold-arrow";
 import { foldLine, foldMark, foldReading } from "./shared/folded-row";
 import { hassChangeMatters } from "./shared/should-update";
+import { isBeingEdited, setCardHidden } from "./shared/card-hidden";
 import { infoChipStyles, renderInfoChips } from "./shared/info-chips";
 import { TemplatedCard } from "./shared/templated-card";
 import {
@@ -159,6 +160,12 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
   /** `camera_card`, built when its config changes and never in render. */
   private _cameraCard?: HTMLElement;
   private _cameraCardFor?: string;
+
+  /** Home Assistant sets these on the card, or on its wrapper, while the dashboard is edited. */
+  @property({ type: Boolean }) public editMode = false;
+  @property({ type: Boolean }) public preview = false;
+  /** `unavailable_style: hidden` applies: the card is off the dashboard. Set in render. */
+  private _away = false;
 
   @state() private _config?: M3PrinterCardConfig;
   private readonly _frameClock = new FrameClock();
@@ -282,6 +289,7 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
    * pending question and the element's own state are reconciled here.
    */
   protected updated(): void {
+    setCardHidden(this, this._away);
     syncDialogOpenState(
       this.renderRoot.querySelector("dialog.m3-confirm") as HTMLDialogElement | null,
       this._confirm !== undefined,
@@ -1405,13 +1413,15 @@ export class M3PrinterCard extends TemplatedCard(LitElement) implements Lovelace
   // ---- render -----------------------------------------------------------------
 
   protected render() {
+    this._away = false;
     if (!this._config || !this.hass) return nothing;
     if (!this.hass.states[this._config.entity]) {
       return renderMissingEntity(this._config.entity);
     }
 
     const { state, pending } = this._resolve();
-    if (state === "offline" && this._config.unavailable_style === "hidden") return nothing;
+    this._away = state === "offline" && this._config.unavailable_style === "hidden" && !isBeingEdited(this);
+    if (this._away) return nothing;
     const colors = resolveCommonColors(this._config);
     const accent = this._config.accent_color
       ? resolveThemeColor(this._config.accent_color)

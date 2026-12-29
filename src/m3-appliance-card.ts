@@ -139,6 +139,7 @@ import { foldArrowStyles, pillChevronStyles, renderFoldArrow, renderPillChevron 
 import { foldLine, foldMark, foldReading, midSentence } from "./shared/folded-row";
 import { openDropdownMenu } from "./shared/dropdown-menu";
 import { hassChangeMatters } from "./shared/should-update";
+import { isBeingEdited, setCardHidden } from "./shared/card-hidden";
 import { createCards, updateCardsHass } from "./shared/card-helpers";
 import { stopSwipe } from "./shared/swipe";
 import { findStateRule, numericState } from "./shared/state-rules";
@@ -226,6 +227,12 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
 
   /** The option row whose menu is open, for its `aria-expanded` and chevron. */
   @state() private _openMenu?: string;
+  /** Home Assistant sets these on the card, or on its wrapper, while the dashboard is edited. */
+  @property({ type: Boolean }) public editMode = false;
+  @property({ type: Boolean }) public preview = false;
+  /** `unavailable_style: hidden` applies: the card is off the dashboard. Set in render. */
+  private _away = false;
+
   @state() private _config?: M3ApplianceCardConfig;
   @state() private _popupOpen = false;
   @state() private _folded = false;
@@ -439,6 +446,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
 
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    setCardHidden(this, this._away);
     this._easeHeight();
     // An entity-backed fold can be changed elsewhere, so it is re-read rather
     // than only written on a tap.
@@ -789,6 +797,7 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
   // ---- render ---------------------------------------------------------------
 
   protected render(): TemplateResult | typeof nothing {
+    this._away = false;
     const cfg = this._config;
     if (!cfg || !this.hass) return nothing;
     // No entity at all is a plain tile — name, icon, action (#41). An entity
@@ -797,7 +806,8 @@ export class M3ApplianceCard extends TemplatedCard(LitElement) implements Lovela
     if (cfg.entity && !this.hass.states[cfg.entity]) return renderMissingEntity(cfg.entity);
 
     const unavailable = this._unavailable;
-    if (unavailable && cfg.unavailable_style === "hidden") return nothing;
+    this._away = unavailable && cfg.unavailable_style === "hidden" && !isBeingEdited(this);
+    if (this._away) return nothing;
     const accent = this._accent;
     const rule = this._rule;
     const { textColorCss, secondaryTextColorCss, cardBackgroundCss } = resolveCommonColors(cfg);
