@@ -6,6 +6,11 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Heading card:** `action` and a badge with `badge_position: right` stay at the right
+  when every button in `actions` is hidden at 0 (#245).
+
 ## [3.0.0-beta.4] – 2026-12-29
 
 ### Added

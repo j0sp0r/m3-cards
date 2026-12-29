@@ -1,3 +1,4 @@
+import { nothing } from "lit";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { M3HeadingCardConfig, M3HeadingChipConfig, StatusRule } from "./types";
 
@@ -83,5 +84,23 @@ describe("heading buttons with a value", () => {
   });
   it("need no value", () => {
     expect(value({ icon: "mdi:refresh" })).toBe("");
+  });
+});
+
+describe("heading row with buttons hidden at 0", () => {
+  const row = (config: Partial<M3HeadingCardConfig>, open: string): unknown[] => {
+    const card = cardWith({ actions: [{ entity: "sensor.open" }], ...config }, { "sensor.open": open });
+    const own = (key: string, value: unknown): void => {
+      Object.defineProperty(card, key, { value });
+    };
+    for (const part of ["_renderIcon", "_renderTitle", "_renderBadge", "_renderAction"]) own(part, () => part);
+    own("_renderChip", (chip: M3HeadingChipConfig) => (card._chipValue(chip) ? "chip" : nothing));
+    own("_color", "red");
+    return (card as unknown as { render(): { values: unknown[] } }).render().values;
+  };
+
+  it.each(["status", "card"] as const)("%s: wraps only while one of them shows", (style) => {
+    expect(row({ style }, "3")).toContain("wraps");
+    expect(row({ style }, "0")).not.toContain("wraps");
   });
 });

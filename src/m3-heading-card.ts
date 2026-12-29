@@ -602,12 +602,16 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     >${content}</button>`;
   }
 
-  /** Every button at the right: `actions`, then `action`. */
-  private _renderActions(): TemplateResult | typeof nothing {
-    const action = this._renderAction();
-    const chips = (this._config?.actions ?? [])
+  /** The buttons of `actions` that show: one at 0 is left out. */
+  private _renderChips(): TemplateResult[] {
+    return (this._config?.actions ?? [])
       .map((chip, i) => (chip ? this._renderChip(chip, i) : nothing))
       .filter((chip) => chip !== nothing);
+  }
+
+  /** Every button at the right: `actions`, then `action`. */
+  private _renderActions(chips: TemplateResult[]): TemplateResult | typeof nothing {
+    const action = this._renderAction();
     if (!chips.length) return action;
     return html`<div class="actions">${chips}${action}</div>`;
   }
@@ -662,7 +666,8 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
       "m3p-secondary-text": "var(--primary-text-color)",
     });
     const tappable = isActionable(cfg.tap_action) && !!cfg.tap_action;
-    const action = this._renderActions();
+    const chips = this._renderChips();
+    const action = this._renderActions(chips);
     const header = renderCardHeader({
       icon: cfg.icon ?? DEFAULT_HEADING_ICON,
       name: cfg.title ?? this._t("heading_default_title"),
@@ -670,7 +675,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
       onClick: tappable ? this._onHeadingTap : undefined,
       right: action === nothing ? undefined : action,
     });
-    return html`<div class="root card-style ${cfg.actions?.length ? "wraps" : ""} ${shouldAnimate(cfg.animation) ? "" : "no-animations"}" style=${vars}>
+    return html`<div class="root card-style ${chips.length ? "wraps" : ""} ${shouldAnimate(cfg.animation) ? "" : "no-animations"}" style=${vars}>
       ${header}
     </div>`;
   }
@@ -704,7 +709,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     const badgeRight = cfg.badge_position === "right";
     const tappable = collapsible || isActionable(cfg.tap_action);
     const interactive = tappable && (collapsible || !!cfg.tap_action);
-    const wraps = style === "status" && !!cfg.actions?.length;
+    const chips = style === "status" ? this._renderChips() : [];
 
     return html`
       <div
@@ -712,7 +717,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
         style=${cssVars}
       >
         <div
-          class="row m3-no-state ${interactive ? "tappable" : ""} ${wraps ? "wraps" : ""}"
+          class="row m3-no-state ${interactive ? "tappable" : ""} ${chips.length ? "wraps" : ""}"
           role=${interactive ? "button" : nothing}
           tabindex=${interactive ? "0" : nothing}
           @click=${interactive ? this._onHeadingTap : nothing}
@@ -722,7 +727,7 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
           ${style === "status" && !badgeRight ? this._renderBadge() : nothing}
           <span class="spacer"></span>
           ${style === "status" && badgeRight ? this._renderBadge() : nothing}
-          ${style === "status" ? this._renderActions() : nothing}
+          ${style === "status" ? this._renderActions(chips) : nothing}
           ${collapsible ? this._renderArrow() : nothing}
         </div>
       </div>
