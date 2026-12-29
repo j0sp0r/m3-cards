@@ -414,6 +414,14 @@ function haHeaderBottom(from: Element): number {
   return 0;
 }
 
+/**
+ * The window's width without its scrollbar. `innerWidth` counts a classic
+ * scrollbar (Windows, Linux), so the page itself looked narrower than the
+ * window and was taken for the content area: the bar centered on the page,
+ * sidebar and all (#243).
+ */
+const viewportWidth = (): number => document.documentElement?.clientWidth || window.innerWidth;
+
 /** The Lovelace view this card is in: sections, masonry, panel or sidebar. */
 function viewHost(from: Element): HTMLElement | undefined {
   let node: Node | null = from;
@@ -1219,7 +1227,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     const edge = (px: number): number =>
       px < NAV_DOCK_MIN_INSET ? 0 : Math.round(px);
     const left = edge(Math.max(0, rect.left));
-    const right = edge(Math.max(0, window.innerWidth - rect.right));
+    const right = edge(Math.max(0, viewportWidth() - rect.right));
     const moved =
       this.style.getPropertyValue("--nav-dock-left") !== `${left}px` ||
       this.style.getPropertyValue("--nav-dock-right") !== `${right}px`;
@@ -1335,6 +1343,8 @@ export class M3NavCard extends LitElement implements LovelaceCard {
     let node: Element | null = this;
     let best: DOMRect | undefined;
     let bestEl: Element | undefined;
+    // A pixel of slack: at a zoomed browser the page's own width is a fraction.
+    const full = viewportWidth() - 1;
     for (let depth = 0; depth < NAV_DOCK_MAX_DEPTH && node; depth++) {
       const parent: Element | null =
         node.parentElement ??
@@ -1342,7 +1352,7 @@ export class M3NavCard extends LitElement implements LovelaceCard {
         null;
       if (!parent) break;
       const rect = parent.getBoundingClientRect();
-      if (rect.width > 0 && rect.width < window.innerWidth) {
+      if (rect.width > 0 && rect.width < full) {
         if (!best || rect.width > best.width) {
           best = rect;
           bestEl = parent;

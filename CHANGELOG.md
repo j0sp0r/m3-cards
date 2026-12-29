@@ -58,6 +58,8 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ### Fixed
 
+- **Nav card**: a docked bar is centered on the content again in browsers with a visible scrollbar
+  (Windows, Linux). It sat half a sidebar too far left (#243).
 - Leak card: the text is no longer squeezed when valve and test chip show together, the
   folded icon is readable in a light theme, and the editor keeps a sensor's last-seen
   entity.
