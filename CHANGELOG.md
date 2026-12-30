@@ -6,6 +6,12 @@ Versionierung folgt [SemVer](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Media card** (#244). With `hide_when_idle`, an idle player no longer flashes
+  on dashboard load while the card checks the queue. A playing card stays
+  visible when playback stops until the queue answers.
+
 ## [3.0.0-beta.4] – 2026-12-29
 
 ### Added

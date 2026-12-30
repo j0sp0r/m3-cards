@@ -879,31 +879,31 @@ export class M3MediaCard extends TemplatedCard(LitElement) implements LovelaceCa
 
   // ---- hide_when_idle (#125) ---------------------------------------------------
 
-  /** The queue of an idle player, looked up once per stop: true when something is left in it. */
-  private _idleQueue?: boolean;
+  /** Keep the last playback decision while the queue loads, starting hidden on a cold start. */
+  private _resumable = false;
   private _idleQueueKey?: string;
 
   /** Playing, paused or buffering; idle only with a queue left, where the integration reports one. */
   private _hasSomethingToResume(): boolean {
     const st = this._config ? this.hass?.states[this._eid] : undefined;
-    if (!st) return false;
-    if (st.state === "playing" || st.state === "paused" || st.state === "buffering") return true;
-    if (st.state !== "idle") return false;
+    if (st?.state !== "idle") {
+      this._idleQueueKey = undefined;
+      this._resumable = st?.state === "playing" || st?.state === "paused" || st?.state === "buffering";
+      return this._resumable;
+    }
     const key = `${st.entity_id}:${st.last_changed}`;
     if (this._idleQueueKey !== key) {
       this._idleQueueKey = key;
-      this._idleQueue = undefined;
       void this._browseCall("", "queue")
         .then((res) => (res.children ?? []).some((c) => c.can_play))
         .catch(() => false)
         .then((left) => {
           if (this._idleQueueKey !== key) return;
-          this._idleQueue = left;
+          this._resumable = left;
           this._syncHidden();
         });
     }
-    // Until the queue has answered, the card stays as it was: no flicker on a stop.
-    return this._idleQueue ?? !this.hidden;
+    return this._resumable;
   }
 
   /** Home Assistant sets these on the card, or on its wrapper, while the dashboard is edited. */

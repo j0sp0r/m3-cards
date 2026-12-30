@@ -48,3 +48,34 @@ describe("media card content id", () => {
     expect(shown.artist).toBe("Artist");
   });
 });
+
+describe("hide_when_idle", () => {
+  function player(state: string, playable: boolean) {
+    const entity = { entity_id: "media_player.tv", state, last_changed: "now" };
+    const callWS = vi.fn(async () => ({ children: [{ can_play: playable }] }));
+    const card = Object.create(prototype, {
+      _config: { value: { entity: entity.entity_id, hide_when_idle: true } },
+      hass: { value: { states: { [entity.entity_id]: entity }, callWS } },
+      hidden: { value: false, writable: true },
+      dispatchEvent: { value: vi.fn() },
+    }) as { hidden: boolean; _syncHidden(): void };
+    return { card, entity, callWS };
+  }
+
+  it("starts hidden until the first idle queue confirms a playable item", async () => {
+    const { card, callWS } = player("idle", true);
+    card._syncHidden();
+    expect(card.hidden).toBe(true);
+    await vi.waitFor(() => expect(card.hidden).toBe(false));
+    expect(callWS).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays visible on a stop until the queue answers", async () => {
+    const { card, entity } = player("playing", false);
+    card._syncHidden();
+    entity.state = "idle";
+    card._syncHidden();
+    expect(card.hidden).toBe(false);
+    await vi.waitFor(() => expect(card.hidden).toBe(true));
+  });
+});
