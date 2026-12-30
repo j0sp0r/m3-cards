@@ -85,3 +85,27 @@ describe("heading buttons with a value", () => {
     expect(value({ icon: "mdi:refresh" })).toBe("");
   });
 });
+
+interface HeadingRenderInternals {
+  _renderActions(): { strings?: string[] } | undefined;
+}
+
+/** The template strings of the actions row, or "" when the card renders none. */
+function actionsMarkup(config: Partial<M3HeadingCardConfig>, states: Record<string, string>): string {
+  const card = cardWith(config, states) as unknown as HeadingRenderInternals;
+  const result = card._renderActions();
+  return result?.strings?.join("") ?? "";
+}
+
+describe("heading actions row", () => {
+  it("holds the action at the right when every chip is hidden at 0", () => {
+    const config: Partial<M3HeadingCardConfig> = {
+      actions: [{ entity: "sensor.fenster" }, { entity: "sensor.turen" }],
+      action: { name: "Alle", icon: "mdi:dots-grid" },
+    };
+    const hidden = { "sensor.fenster": "0", "sensor.turen": "0" };
+    expect(actionsMarkup(config, hidden)).toContain('class="actions"');
+    // A visible chip keeps the row, as before.
+    expect(actionsMarkup(config, { "sensor.fenster": "2", "sensor.turen": "0" })).toContain('class="actions"');
+  });
+});
