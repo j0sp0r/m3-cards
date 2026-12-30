@@ -326,6 +326,7 @@ implementiert sind. Ein Fehlschlag hier betrifft potenziell alle Karten gleichze
 | Bibliothek: große Ebene | Ordner mit >100 Einträgen öffnen | 100 Zeilen plus Hinweis „… und N weitere", Oberfläche bleibt flüssig |
 | Bibliothek: abspielen | Abspielbaren Eintrag antippen | Wiedergabe startet, Karte übernimmt den neuen Titel |
 | Warteschlange | Player mit und ohne Queue | Mit: zweiter Reiter und „Als Nächstes: …"; ohne: kein leerer Reiter, Zeile liest „Bibliothek durchsuchen" |
+| `hide_when_idle` (#244) | Dashboard mit inaktivem Player und leerer Warteschlange neu laden, dann Wiedergabe starten und stoppen | Beim Laden blitzt die Karte nicht auf. Beim Stopp bleibt sie bis zur Antwort sichtbar und verschwindet nur bei leerer Warteschlange. |
 | `show_browser: false` | Option setzen | Bereich verschwindet vollständig |
 | Cover über Music Assistant (#49) | MA-Player, Dashboard über https (Nabu Casa/App) | Cover erscheint, Akzent nimmt die Coverfarbe an (Bild kommt aus `entity_picture_local`) |
 | Lautstärke-Aktionen (#49) | `volume_down_action`/`volume_up_action` auf Skripte setzen | Statt Regler zwei Knöpfe Leiser/Lauter, jeder ruft sein Skript; ist nur eine Aktion gesetzt, ist der andere Knopf ausgegraut |
