@@ -608,7 +608,9 @@ export class M3HeadingCard extends TemplatedCard(LitElement) implements Lovelace
     const chips = (this._config?.actions ?? [])
       .map((chip, i) => (chip ? this._renderChip(chip, i) : nothing))
       .filter((chip) => chip !== nothing);
-    if (!chips.length) return action;
+    // The row is what puts the buttons at the right (margin-left: auto), so it stays even
+    // when every chip is hidden at 0 and only the action is left.
+    if (!chips.length && action === nothing) return nothing;
     return html`<div class="actions">${chips}${action}</div>`;
   }
 
